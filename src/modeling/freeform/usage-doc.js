@@ -20,11 +20,13 @@ export const FREEFORM_USAGE_DOC = `# 异形件建模与验收
 
 surfaceAnalysis({context,mode,bodyId,...}) 使用当前修订号。zebra 在视图中按法向生成反光条纹，zebraDirection 为 vertical 或 horizontal，stripes 为 6–36。comb 指定 edgeId，可用 8–64 点取样，返回实际采样位置、曲率和曲率向量。thickness 指定 1–4 张当前 faceIds、每方向采样数 grid 及可选的 thresholdMm 和世界方向 direction；总候选点不超过 100。使用每个点首次离开连续材料的厚度，回读 thinnest、belowThreshold、outside 和 unresolved。按已测出的点着色，最薄值以实际测点为范围。showInView:false 仅返回数据，mode=clear 清除临时覆盖。进入预览或更新几何后重新检查。
 
+## 半坡续面分析
+
+analyzeSlopeContinue({context,bodyId,seamAnchorMm,...}) 用世界锚点定位接缝边，回读两侧法向跳变与下降截面 peakCount/hasSecondPeak；applyHints 指向 surfaceBridge 或 replaceSurfacePatch。不改几何。应用仍走既有构面工具，固定 R 失败回退换面时分别回执。
+
 ## 提交、故障和示例
 
 预览和应用使用当前工具卡的 opVersion/schemaHash、明确 refs 与 params。预览只产生当前候选几何。复核 preview.scope 的拟合偏差或接缝数据后，用返回的 previewId 和 generation 提交。getState 可读回 bodies[].freeformReport、surfaceFillReport 或 surfaceSculptReport；measure、queryGeometry 和 surfaceAnalysis 对已提交的几何独立复核。指定公差、自由边或连续性失败时，当前工程保持原提交版本。检查断口、端点对应、来源面和冲突约束，再调整候选。
 
 例如先用 spatialSpline 画瓣脊，在 surfaceFill.guideEdges 指向该边，生成瓣面并预览，再用 surfaceSculpt 在瓣腹推抬，查询新的周边与孔圈。已有花瓣轮廓时，可用两组曲线做 networkSurface，再用 projectCurveOnFace 把叶脉投影到瓣面。旧件需要换面时先核对原剪裁环，新面在这些边界验收通过后缝回。最后用斑马纹看光顺，增厚后用壁厚色图查瓣尖及孔柱附近。
 `;
-
-analyzeSlopeContinue({context,bodyId,seamAnchorMm,...}) 用世界锚点定位接缝边，回读两侧法向跳变与下降截面 peakCount/hasSecondPeak；applyHints 指向 surfaceBridge 或 replaceSurfacePatch。不改几何。
