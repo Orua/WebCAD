@@ -1128,6 +1128,11 @@ async function performAction(action,params={}){
     if(result.status==='failed')throw Object.assign(new Error(result.error.message),result.error);
     return result;
   }
+  if(action==='analyzeSlopeContinue'){
+    const result=await pageAPI.analyzeSlopeContinue({context:pageAPI.createRequestContext(),...params});
+    if(result.status==='failed')throw Object.assign(new Error(result.error.message),result.error);
+    return result;
+  }
   if(action==='materialSettings')return runEditorAction('document.materials',{settings:params});
   if(action==='fit'){viewport.fit();return;}
   if(action==='floorSelected'){
@@ -1598,6 +1603,7 @@ const pageAPI=createPageAPI({
   inspectFit:(bodyAId,bodyBId,toleranceMm,volumeThresholdMm3)=>request('inspectFit',{bodyAId,bodyBId,toleranceMm,volumeThresholdMm3}),
   inspectThickness:input=>request('inspectThickness',{input}),
   surfaceAnalysis:input=>request('surfaceAnalysis',{input}),
+  analyzeSlopeContinue:input=>request('analyzeSlopeContinue',{input}),
   setSurfaceAnalysis:async report=>{
     const receipt=viewport.setSurfaceAnalysis(report);
     await viewport.frame();

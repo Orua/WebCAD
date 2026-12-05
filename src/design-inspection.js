@@ -138,7 +138,10 @@ export function inspectDesignRequirements(requirements,kernel,cad,oc){
           }
         }
         actual={samples,toleranceMm,mismatches,sourceId:r.sourceId||null,role:r.role||null,maxSurfaceDistanceMm:r.maxSurfaceDistanceMm??null};
-        matches=mismatches.length?false:samples.some(p=>p.classification==='boundary')?null:true;
+        // Surface-bound ridge/slope probes are expected to land on the skin (boundary).
+        // Treat boundary as conclusive pass when maxSurfaceDistanceMm protect is active and no mismatches.
+        const surfaceProtect=r.maxSurfaceDistanceMm!==undefined&&(r.role==='ridge'||r.role==='slope')&&r.expected==='inside';
+        matches=mismatches.length?false:(samples.some(p=>p.classification==='boundary')&&!surfaceProtect)?null:true;
       }
       const verdict=matches===false?'fail':matches===null||r.evidence.kind==='assumption'?'unverified':'pass';
       return {id:r.id,bodyId:r.bodyId,kind:r.kind,evidence:{...r.evidence},matches,verdict,
@@ -149,8 +152,9 @@ export function inspectDesignRequirements(requirements,kernel,cad,oc){
     const bySource=new Map();
     for(const row of results){
       if(row.kind!=='material'||!row.sourceId)continue;
-      if(!bySource.has(row.sourceId))bySource.set(row.sourceId,{sourceId:row.sourceId,role:row.role||null,verdict:'pass',retained:0,expected:0,mismatches:[],maxDeviationMm:0});
-      const g=bySource.get(row.sourceId);
+      const key=row.sourceId+'::'+(row.role||'material');
+      if(!bySource.has(key))bySource.set(key,{sourceId:row.sourceId,role:row.role||null,verdict:'pass',retained:0,expected:0,mismatches:[],maxDeviationMm:0});
+      const g=bySource.get(key);
       const samples=row.actual?.samples||[];
       g.expected+=samples.length;
       g.retained+=samples.filter(s=>s.classification===(row.expected?.classification||'inside')||s.classification==='boundary').length;

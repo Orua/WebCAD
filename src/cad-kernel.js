@@ -73,6 +73,7 @@ import {buildNetworkSurface} from './modeling/freeform/network-surface.js';
 import {projectCurveOnFace} from './modeling/freeform/project-curve.js';
 import {buildSurfaceBridge} from './modeling/freeform/surface-bridge.js';
 import {replaceSurfacePatch} from './modeling/freeform/replace-patch.js';
+import {analyzeSlopeContinue as analyzeSlopeContinueExact} from './modeling/freeform/slope-continue.js';
 import {calculateSurfaceAnalysis} from './modeling/freeform/surface-analysis.js';
 import {freeformIds} from './modeling/freeform/freeform-contracts.js';
 import { queryShapeGeometry } from './geometry-query.js';
@@ -1663,6 +1664,10 @@ export class CadKernel {
   surfaceAnalysis(input){
     const {bodyId}=input;
     return calculateSurfaceAnalysis(this.activeShape(bodyId),input,cad,(point,direction)=>this.inspectThickness({bodyId,point,direction}));
+  }
+  analyzeSlopeContinue(input){
+    const {bodyId}=input;
+    return analyzeSlopeContinueExact(this.activeShape(bodyId),cad,this.oc,input);
   }
   measureRelation(input){return measureRelationExact(input,id=>this.activeShape(id),this.oc,cad);}
   inspectDraft(input){return inspectDraftExact(this.activeShape(input.bodyId),input);}

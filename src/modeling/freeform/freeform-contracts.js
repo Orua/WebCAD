@@ -71,3 +71,5 @@ export const freeformErrors={
 
 export const analysisKeys=['context','mode','bodyId','edgeId','faceIds','direction','grid','thresholdMm',
   'samples','zebraDirection','stripes','showInView'];
+
+export const slopeContinueKeys=['context','bodyId','seamAnchorMm','descentOriginMm','descentDirectionMm','sectionLengthMm','reservedHoleCentersMm','reservedHoleRadiusMm'];

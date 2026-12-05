@@ -26,3 +26,5 @@ surfaceAnalysis({context,mode,bodyId,...}) 使用当前修订号。zebra 在视�
 
 例如先用 spatialSpline 画瓣脊，在 surfaceFill.guideEdges 指向该边，生成瓣面并预览，再用 surfaceSculpt 在瓣腹推抬，查询新的周边与孔圈。已有花瓣轮廓时，可用两组曲线做 networkSurface，再用 projectCurveOnFace 把叶脉投影到瓣面。旧件需要换面时先核对原剪裁环，新面在这些边界验收通过后缝回。最后用斑马纹看光顺，增厚后用壁厚色图查瓣尖及孔柱附近。
 `;
+
+analyzeSlopeContinue({context,bodyId,seamAnchorMm,...}) 用世界锚点定位接缝边，回读两侧法向跳变与下降截面 peakCount/hasSecondPeak；applyHints 指向 surfaceBridge 或 replaceSurfacePatch。不改几何。

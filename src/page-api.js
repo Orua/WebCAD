@@ -465,6 +465,22 @@ export function createPageAPI(host){
       return {status:'read',readOnly:true,context:current().context,source:input.mode==='zebra'?'display-normals':'exact-brep',
         viewApplied:!!view,...report};
     }),
+    analyzeSlopeContinue:guarded(async input=>{
+      check(input,['context','bodyId','seamAnchorMm','descentOriginMm','descentDirectionMm','sectionLengthMm','reservedHoleCentersMm','reservedHoleRadiusMm']);
+      if(typeof input.bodyId!=='string'||!current().bodies.some(body=>body.id===input.bodyId))fail('STALE_REFERENCE','请选择当前对象。');
+      if(!Array.isArray(input.seamAnchorMm)||input.seamAnchorMm.length!==3||input.seamAnchorMm.some(v=>!Number.isFinite(v)))fail('PARAM_SCHEMA_INVALID','seamAnchorMm 须为世界 XYZ mm');
+      const descentDirectionMm=input.descentDirectionMm??[0,1,-0.35];
+      if(!Array.isArray(descentDirectionMm)||descentDirectionMm.length!==3||descentDirectionMm.some(v=>!Number.isFinite(v))||Math.hypot(...descentDirectionMm)<1e-9)fail('PARAM_SCHEMA_INVALID','descentDirectionMm 须为非零方向');
+      const sectionLengthMm=input.sectionLengthMm??2;
+      if(!Number.isFinite(sectionLengthMm)||sectionLengthMm<=0||sectionLengthMm>50)fail('PARAM_RANGE_INVALID','sectionLengthMm 须在 (0,50] mm');
+      const reservedHoleCentersMm=input.reservedHoleCentersMm??[];
+      if(!Array.isArray(reservedHoleCentersMm)||reservedHoleCentersMm.length>8||reservedHoleCentersMm.some(c=>!Array.isArray(c)||c.length!==3||c.some(v=>!Number.isFinite(v))))fail('PARAM_SCHEMA_INVALID','reservedHoleCentersMm 为最多 8 个 XYZ');
+      const reservedHoleRadiusMm=input.reservedHoleRadiusMm??0;
+      if(!Number.isFinite(reservedHoleRadiusMm)||reservedHoleRadiusMm<0||reservedHoleRadiusMm>50)fail('PARAM_RANGE_INVALID','reservedHoleRadiusMm 无效');
+      const report=await host.analyzeSlopeContinue({...input,descentDirectionMm,sectionLengthMm,reservedHoleCentersMm,reservedHoleRadiusMm});
+      check(input,['context','bodyId','seamAnchorMm','descentOriginMm','descentDirectionMm','sectionLengthMm','reservedHoleCentersMm','reservedHoleRadiusMm']);
+      return {status:'read',readOnly:true,source:'exact-brep',units:{length:'mm',angle:'deg'},context:current().context,...report};
+    }),
     inspectThickness:guarded(async input=>{
       check(input,['context','bodyId','mode','point','direction','faceAId','faceBId','toleranceMm']);
       if(typeof input.bodyId!=='string'||!current().bodies.some(body=>body.id===input.bodyId&&body.solidCount===1))fail('STALE_REFERENCE','选择一个当前单一封闭实体');

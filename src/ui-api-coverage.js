@@ -72,6 +72,8 @@ export const UI_API_ROUTES = Object.freeze({
   replaceSurfacePatch:{tools:['replaceSurfacePatch','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'refs[0] 是原实体，选择待换面及独立替换面。校验外圈、孔圈及缝合后的有效封闭实体。'},
   inspectSurfaceQuality:{tools:['surfaceAnalysis'],method:'surfaceAnalysis',usage:'通过 mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。mode=clear 清除视图分析。'},
   inspectWallThicknessMap:{tools:['surfaceAnalysis'],method:'surfaceAnalysis',usage:'通过 mode=thickness 在指定实体的面上采样，读取各测点与最薄测点，可设置薄壁阈值。'},
+  inspectSlopeContinue:{tools:['analyzeSlopeContinue','surfaceBridge','replaceSurfacePatch'],method:'analyzeSlopeContinue',usage:'输入接缝世界锚点与下降方向，回读 seam.edgeId、法向跳变与截面第二峰；应用改走 surfaceBridge/replaceSurfacePatch。'},
+  analyzeSlopeContinue:{tools:['analyzeSlopeContinue'],method:'analyzeSlopeContinue',usage:'只读半坡续面分析；不改几何。'},
   surfaceAnalysis:{tools:['surfaceAnalysis'],method:'surfaceAnalysis',usage:'用当前 revision 的 bodyId、edgeId 或 faceIds 调用显式检查模式。showInView:false 只回读数值；clear 清除图层。'},
   revolve:{tools:['revolve','profileRevolve'],method:'execute',usage:'已画轮廓使用 profileRevolve，refs为截面及可选加工目标；旧尺寸模式使用 revolve。显式世界轴与角度，读取当前卡。'},
   sweep:{tools:['sweep','profileSweep'],method:'execute',usage:'已画轮廓使用 profileSweep，refs=[截面,开放精确路径,可选加工目标]；截面须在路径起点平面。旧折线尺寸模式使用 sweep。'},

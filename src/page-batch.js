@@ -21,6 +21,8 @@ methods.add('inspectRound');
 contextual.add('inspectRound');
 methods.add('surfaceAnalysis');
 contextual.add('surfaceAnalysis');
+methods.add('analyzeSlopeContinue');
+contextual.add('analyzeSlopeContinue');
 methods.add('prepareReliefSculpt');
 contextual.add('prepareReliefSculpt');
 methods.add('sampleReliefHeight');

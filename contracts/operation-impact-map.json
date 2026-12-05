@@ -4682,5 +4682,18 @@
       "display-probe light/dense <=0.02mm",
       "fusion positive/negative petalSummary P02/P03"
     ]
+  },
+  "petalSlopeContinue20261206": {
+    "methods": [
+      "analyzeSlopeContinue"
+    ],
+    "reuse": [
+      "surfaceBridge",
+      "replaceSurfacePatch",
+      "surfaceFill",
+      "surfaceAnalysis",
+      "planeSection"
+    ],
+    "note": "Spatial seam analysis for half-slope continuation; apply via existing freeform ops."
   }
 }
