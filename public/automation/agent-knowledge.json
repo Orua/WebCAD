@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "buildId": "3faa37d270a2058a2de8145717a4bbed362b9c86-public-src-6b12eec74a308246-working",
-  "knowledgeVersion": "sha256:c321412dcfe9acf4f1858fbc1f3fd1fc6710f2bc9874d69d37481fd9734b2c6a",
+  "buildId": "95e34c716b0a4a0e651c629e2bf238ef7d7060f0-public-src-f5120ed96614a555-working",
+  "knowledgeVersion": "sha256:62da7e21ff937d9157e333781fba071d87da8066c471af3a76a2846c888eac07",
   "pageApiVersion": "1.75.27",
   "catalogHash": "sha256:c366cd6ae59f637615c106a88ec6bdbf87309ecfafef1e077531b06acf07d0aa",
   "docsHash": "sha256:120ab557c9540edee5ad2eab1eff8108656aceb7cf679b3c30feb5e9a55ee7c7",
   "archive": {
     "url": "agent-bundle.zip",
     "format": "zip",
-    "sizeBytes": 734102,
-    "sha256": "sha256:ffb970e0ed85f137ada23db3972e87dcf43b1d48220c753946168e34e33081ff",
+    "sizeBytes": 734093,
+    "sha256": "sha256:0afc92f3e41c2ad2ebd05c9bdc54cc54f9873a3cab27d6ce1195c65b99f651bd",
     "files": [
       {
         "name": "index.json",
         "sizeBytes": 5579872,
-        "sha256": "sha256:7b53e454d908d145485bd46d53f99cbe4f37de1b810bbaecb239413cb7f21423"
+        "sha256": "sha256:013f13f541ee56fb81aa409d78e04c40dbc22bc9e2b1567db2bbba8c44dcadaa"
       },
       {
         "name": "agent-routing.json",
@@ -24,7 +24,7 @@
       {
         "name": "routes.json",
         "sizeBytes": 83021,
-        "sha256": "sha256:0d127b0c59368932e833a2e19182c6a94ad26afcb3242a3ead74c0d8fba8e200"
+        "sha256": "sha256:f2feac856fefe70c68fc454054081980a9812dd53e6b1abff9bf9f5710eb3b93"
       },
       {
         "name": "webcad-page-api/SKILL.md",
@@ -45,7 +45,7 @@
       "name": "index.json",
       "url": "index.json",
       "sizeBytes": 5579872,
-      "sha256": "sha256:7b53e454d908d145485bd46d53f99cbe4f37de1b810bbaecb239413cb7f21423"
+      "sha256": "sha256:013f13f541ee56fb81aa409d78e04c40dbc22bc9e2b1567db2bbba8c44dcadaa"
     },
     {
       "name": "agent-routing.json",
@@ -57,7 +57,7 @@
       "name": "routes.json",
       "url": "routes.json",
       "sizeBytes": 83021,
-      "sha256": "sha256:0d127b0c59368932e833a2e19182c6a94ad26afcb3242a3ead74c0d8fba8e200"
+      "sha256": "sha256:f2feac856fefe70c68fc454054081980a9812dd53e6b1abff9bf9f5710eb3b93"
     }
   ],
   "totalBytes": 5730957,
