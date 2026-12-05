@@ -4670,5 +4670,17 @@
       "assertWorkbenchMethodsRegistered drift guard",
       "prior T1-T5 / phase-2 A/B still pass"
     ]
+  },
+  "petalDisplayAndPreserve20261206": {
+    "localImpact": "Trimmed dense spline display uses OCCT trim-aware meshing at trimBoundaryChordMm; inspectDesign material checks gain sourceId/role/maxSurfaceDistanceMm and petalSummary mismatch locations.",
+    "servicesImpact": "None.",
+    "logoImpact": "None.",
+    "contractImpact": "Display budget constants; design inspection schema and petalSummary receipt fields.",
+    "documentImpact": "None for display; inspection is read-only.",
+    "cacheImpact": "Catalog/docs may change with inspectDesign card text.",
+    "requiredTests": [
+      "display-probe light/dense <=0.02mm",
+      "fusion positive/negative petalSummary P02/P03"
+    ]
   }
 }

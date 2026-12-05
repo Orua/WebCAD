@@ -15,7 +15,7 @@ export const DESIGN_INSPECTION_SCHEMA={type:'object',properties:{
   requirements:{type:'array',minItems:1,maxItems:64,items:{oneOf:[
     variant('bounds',{sizeMm:{...xyzSchema,items:{type:'number',minimum:0}},toleranceMm:{type:'number',exclusiveMinimum:0,maximum:1,description:'Absolute millimetres, must be >0 and <=1. Not a ratio.'}},['sizeMm','toleranceMm']),
     variant('solidCount',{count:{type:'integer',minimum:1,maximum:1000}},['count']),
-    variant('material',{points:{type:'array',items:xyzSchema,minItems:1,maxItems:128},expected:{enum:['inside','outside']},toleranceMm:{type:'number',exclusiveMinimum:0,maximum:0.01,default:0.00001}},['points','expected']),
+    variant('material',{points:{type:'array',items:xyzSchema,minItems:1,maxItems:128},expected:{enum:['inside','outside']},toleranceMm:{type:'number',exclusiveMinimum:0,maximum:0.01,default:0.00001},sourceId:{type:'string',minLength:1,maxLength:40},role:{enum:['ridge','slope','hole','modifiable']},maxSurfaceDistanceMm:{type:'number',exclusiveMinimum:0,maximum:5}},['points','expected']),
   ]}},
 },required:['context','requirements'],additionalProperties:false};
 export function validateDesignRequirements(requirements){
@@ -24,7 +24,7 @@ export function validateDesignRequirements(requirements){
   const ids=new Set();let samples=0;
   requirements.forEach((r,i)=>{
     const at=`requirements.${i}`;
-    keys(r,['id','bodyId','kind','evidence',...({bounds:['sizeMm','toleranceMm'],solidCount:['count'],material:['points','expected','toleranceMm']}[r?.kind]||[])],at);
+    keys(r,['id','bodyId','kind','evidence',...({bounds:['sizeMm','toleranceMm'],solidCount:['count'],material:['points','expected','toleranceMm','sourceId','role','maxSurfaceDistanceMm']}[r?.kind]||[])],at);
     if(typeof r.id!=='string'||!/^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/.test(r.id)||ids.has(r.id))fail('PARAM_SCHEMA_INVALID','Unique requirement ID required',`${at}.id`);
     ids.add(r.id);
     if(typeof r.bodyId!=='string'||!r.bodyId.length||r.bodyId.length>150)fail('PARAM_SCHEMA_INVALID','Current bodyId required',`${at}.bodyId`);
@@ -41,6 +41,9 @@ export function validateDesignRequirements(requirements){
       samples+=r.points.length;
       if(samples>128)fail('RESOURCE_LIMIT','At most 128 material samples per request',`${at}.points`);
       if(r.toleranceMm!==undefined&&(!Number.isFinite(r.toleranceMm)||r.toleranceMm<=0||r.toleranceMm>0.01))fail('PARAM_RANGE_INVALID','Material tolerance must be >0 and <=0.01 mm',`${at}.toleranceMm`);
+      if(r.sourceId!==undefined&&(typeof r.sourceId!=='string'||!r.sourceId.trim()||r.sourceId.length>40))fail('PARAM_SCHEMA_INVALID','sourceId is a short petal/source label',`${at}.sourceId`);
+      if(r.role!==undefined&&!['ridge','slope','hole','modifiable'].includes(r.role))fail('PARAM_SCHEMA_INVALID','role must be ridge/slope/hole/modifiable',`${at}.role`);
+      if(r.maxSurfaceDistanceMm!==undefined&&(!Number.isFinite(r.maxSurfaceDistanceMm)||r.maxSurfaceDistanceMm<=0||r.maxSurfaceDistanceMm>5))fail('PARAM_RANGE_INVALID','maxSurfaceDistanceMm must be >0 and <=5',`${at}.maxSurfaceDistanceMm`);
     }else fail('PARAM_SCHEMA_INVALID','kind must be bounds, solidCount or material',`${at}.kind`);
   });
   return requirements;
@@ -122,18 +125,49 @@ export function inspectDesignRequirements(requirements,kernel,cad,oc){
       }else{
         const toleranceMm=r.toleranceMm??1e-5;
         const samples=r.points.map(p=>sample(r.bodyId,p,toleranceMm));
-        actual={samples,toleranceMm};
-        matches=samples.some(p=>p.classification!==r.expected&&p.classification!=='boundary')?false:samples.some(p=>p.classification==='boundary')?null:true;
+        const mismatches=[];
+        for(const s of samples){
+          const classOk=s.classification===r.expected||s.classification==='boundary';
+          const surfaceOk=r.maxSurfaceDistanceMm===undefined||!(r.role==='ridge'||r.role==='slope')||s.boundaryDistanceMm<=r.maxSurfaceDistanceMm||s.classification==='boundary';
+          // Ridge/slope protect: interior material alone is not enough when maxSurfaceDistanceMm is set —
+          // a shaved crown stays "inside" with a large boundary distance.
+          if(r.maxSurfaceDistanceMm!==undefined&&(r.role==='ridge'||r.role==='slope')&&s.classification==='inside'&&s.boundaryDistanceMm>r.maxSurfaceDistanceMm){
+            mismatches.push({point:s.point,reason:'SURFACE_TOO_FAR',boundaryDistanceMm:s.boundaryDistanceMm,role:r.role||null,sourceId:r.sourceId||null});
+          }else if(!classOk){
+            mismatches.push({point:s.point,reason:'MATERIAL_CLASS',classification:s.classification,boundaryDistanceMm:s.boundaryDistanceMm,role:r.role||null,sourceId:r.sourceId||null});
+          }
+        }
+        actual={samples,toleranceMm,mismatches,sourceId:r.sourceId||null,role:r.role||null,maxSurfaceDistanceMm:r.maxSurfaceDistanceMm??null};
+        matches=mismatches.length?false:samples.some(p=>p.classification==='boundary')?null:true;
       }
       const verdict=matches===false?'fail':matches===null||r.evidence.kind==='assumption'?'unverified':'pass';
       return {id:r.id,bodyId:r.bodyId,kind:r.kind,evidence:{...r.evidence},matches,verdict,
-        expected:r.kind==='bounds'?{sizeMm:[...r.sizeMm],toleranceMm:r.toleranceMm}:r.kind==='solidCount'?{count:r.count}:{classification:r.expected},actual};
+        sourceId:r.sourceId||null,role:r.role||null,
+        expected:r.kind==='bounds'?{sizeMm:[...r.sizeMm],toleranceMm:r.toleranceMm}:r.kind==='solidCount'?{count:r.count}:{classification:r.expected,sourceId:r.sourceId||null,role:r.role||null},actual};
     });
     const summary=Object.fromEntries(['pass','fail','unverified'].map(k=>[k,results.filter(r=>r.verdict===k).length]));
-    return {verdict:summary.fail?'fail':summary.unverified?'unverified':'pass',summary,results,
+    const bySource=new Map();
+    for(const row of results){
+      if(row.kind!=='material'||!row.sourceId)continue;
+      if(!bySource.has(row.sourceId))bySource.set(row.sourceId,{sourceId:row.sourceId,role:row.role||null,verdict:'pass',retained:0,expected:0,mismatches:[],maxDeviationMm:0});
+      const g=bySource.get(row.sourceId);
+      const samples=row.actual?.samples||[];
+      g.expected+=samples.length;
+      g.retained+=samples.filter(s=>s.classification===(row.expected?.classification||'inside')||s.classification==='boundary').length;
+      for(const m of row.actual?.mismatches||[]){
+        g.mismatches.push(m);
+        g.maxDeviationMm=Math.max(g.maxDeviationMm,m.boundaryDistanceMm||0);
+        g.verdict='fail';
+      }
+      if(row.verdict==='fail')g.verdict='fail';
+      else if(row.verdict==='unverified'&&g.verdict==='pass')g.verdict='unverified';
+    }
+    const petalSummary=[...bySource.values()];
+    return {verdict:summary.fail?'fail':summary.unverified?'unverified':'pass',summary,results,petalSummary,
       scope:'specified-checks-only',sourceEvidenceVerified:false,
       limitations:['Evidence labels are supplied by the caller, not independently verified.',
         'Material samples do not prove whole-part connectivity, complete hole clearance, section shape or fillet continuity.',
+        'Ridge/slope roles with maxSurfaceDistanceMm also reject deep interior samples that no longer sit near the protected skin.',
         'This is not product acceptance, rendering, export or disk-write verification.']};
   }finally{boundaries.forEach(dispose);isolated.forEach(dispose);}
 }
