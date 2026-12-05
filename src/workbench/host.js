@@ -1,4 +1,5 @@
-import {putScript, setParameters, ensureWorkbenches, sourceHash} from './service.js';
+import {putScript, setParameters, ensureWorkbenches, sourceHash, attachProvenanceToWorkbench, saveDefinitionPack, readDefinitionPack, exportDefinitionPack, bindWorkbenchDefinition, diffFieldDefinitions, upgradeInstanceParameters, ensureDefinitions} from './service.js';
+import {resolveBodyProvenance, refreshProvenance, excerptForRange} from './provenance.js';
 
 const clone = v => typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v));
 
@@ -146,6 +147,9 @@ export function createWorkbenchHost({getDocument, setDocument, pushUndo, refresh
       const createdBodyIds = [];
       for (const item of list) {
         const id = `${workbenchId}__${item.key}`;
+        const provenance = item.provenance
+          ? {...item.provenance, instanceId: workbenchId, outputKey: String(item.key), sourceHash: srcHash}
+          : null;
         next.features.push({
           id,
           op: 'jsWorkbenchSolid',
@@ -160,6 +164,7 @@ export function createWorkbenchHost({getDocument, setDocument, pushUndo, refresh
             wall: item.net.wall,
             placement: item.placement || {rotationDeg: 0, xMm: 0, yMm: 0, zMm: 0},
             name: item.name || `P${item.key}`,
+            ...(provenance ? {provenance} : {}),
           },
         });
         createdFeatureIds.push(id);
@@ -169,7 +174,15 @@ export function createWorkbenchHost({getDocument, setDocument, pushUndo, refresh
           next.colors[id] = item.color;
         }
       }
-      wb.outputs = createdBodyIds.map((id, i) => ({key: list[i].key, featureId: id, color: list[i].color}));
+      wb.outputs = createdBodyIds.map((id, i) => ({
+        key: list[i].key,
+        featureId: id,
+        color: list[i].color,
+        provenance: list[i].provenance
+          ? {...list[i].provenance, instanceId: workbenchId, outputKey: String(list[i].key), sourceHash: srcHash, featureId: id, bodyId: id}
+          : null,
+      }));
+      wb.provenanceRevision = srcHash;
       wb.lastReceipt = {sourceHash: srcHash, parameterHash, createdBodyIds, createdFeatureIds};
       pushUndo(next, '应用脚本工作台');
       setDocument(next);
@@ -195,6 +208,217 @@ export function createWorkbenchHost({getDocument, setDocument, pushUndo, refresh
         pending.clear();
       }
       return {cancelled: true, runId};
+    },
+    exportWorkbenchDefinition({workbenchId, version = '1', definitionId = null, fieldUnits = null} = {}) {
+      const doc = getDocument();
+      const wb = ensureWorkbenches(doc)[workbenchId];
+      if (!wb) throw Object.assign(new Error('Workbench not found'), {code: 'WORKBENCH_NOT_FOUND'});
+      const pack = exportDefinitionPack({
+        title: wb.title,
+        source: wb.source ?? wb.draftSource,
+        fields: wb.fields || [],
+        apiVersion: wb.apiVersion || 1,
+        definitionId: definitionId || wb.definitionId || null,
+        version,
+        fieldUnits: fieldUnits || wb.fieldUnits || {},
+      });
+      return pack;
+    },
+    async importWorkbenchDefinition({pack, workbenchId = null, title = null, parameters = null, idempotencyKey = null} = {}) {
+      const next = clone(getDocument());
+      ensureWorkbenches(next);
+      ensureDefinitions(next);
+      const saved = saveDefinitionPack(next, pack);
+      const source = pack.source;
+      const interpreted = await interpret(source, parameters || {});
+      let receipt;
+      if (workbenchId) {
+        receipt = putScript(next, {
+          workbenchId,
+          source,
+          expectedSourceHash: next.workbenches[workbenchId]?.draftSourceHash || next.workbenches[workbenchId]?.sourceHash,
+          title: title || pack.title || interpreted.title,
+          definition: interpreted.definition,
+          fields: interpreted.fields,
+        });
+      } else {
+        receipt = putScript(next, {
+          source,
+          title: title || pack.title || interpreted.title,
+          definition: interpreted.definition,
+          fields: interpreted.fields,
+        });
+      }
+      const wb = next.workbenches[receipt.workbenchId];
+      bindWorkbenchDefinition(wb, saved);
+      if (parameters) {
+        setParameters(next, {workbenchId: receipt.workbenchId, parameters});
+      }
+      pushUndo(next, '导入工作台定义');
+      setDocument(next);
+      markDirty();
+      bumpRevision();
+      refresh();
+      return {status: 'committed', ...receipt, definitionId: saved.definitionId, definitionVersion: saved.version, sourceHash: saved.sourceHash};
+    },
+    previewDefinitionUpgrade({workbenchId, pack, renameMap = {}, unitMapFrom = {}, unitMapTo = {}} = {}) {
+      const doc = getDocument();
+      const wb = ensureWorkbenches(doc)[workbenchId];
+      if (!wb) throw Object.assign(new Error('Workbench not found'), {code: 'WORKBENCH_NOT_FOUND'});
+      const valid = pack;
+      const diff = diffFieldDefinitions(wb.fields || [], valid.fields || [], {
+        renameMap,
+        unitMapFrom: unitMapFrom || wb.fieldUnits || {},
+        unitMapTo: unitMapTo || valid.fieldUnits || {},
+        values: wb.draftParameters ?? wb.parameters ?? {},
+      });
+      const upgraded = diff.status === 'ok'
+        ? upgradeInstanceParameters(wb.draftParameters ?? wb.parameters ?? {}, diff, {
+            renameMap,
+            listKey: 'petals',
+            itemParameterKey: 'parameters',
+          })
+        : {parameters: wb.draftParameters ?? wb.parameters ?? {}, status: 'blocked'};
+      return {
+        status: 'preview',
+        workbenchId,
+        fromVersion: wb.definitionVersion || null,
+        toVersion: String(valid.version),
+        fromSourceHash: wb.sourceHash,
+        toSourceHash: valid.sourceHash,
+        diff,
+        parametersPreview: upgraded.parameters,
+        canApply: diff.status === 'ok',
+      };
+    },
+    async applyDefinitionUpgrade({workbenchId, pack, renameMap = {}, unitMapFrom = {}, unitMapTo = {}, unitConverters = {}, accept = true} = {}) {
+      if (!accept) {
+        return {status: 'rejected', workbenchId};
+      }
+      const current = getDocument();
+      const currentWb = ensureWorkbenches(current)[workbenchId];
+      if (!currentWb) throw Object.assign(new Error('Workbench not found'), {code: 'WORKBENCH_NOT_FOUND'});
+      const diff = diffFieldDefinitions(currentWb.fields || [], pack.fields || [], {
+        renameMap,
+        unitMapFrom: unitMapFrom || currentWb.fieldUnits || {},
+        unitMapTo: unitMapTo || pack.fieldUnits || {},
+        values: currentWb.draftParameters ?? currentWb.parameters ?? {},
+      });
+      if (diff.status !== 'ok') {
+        throw Object.assign(new Error('Upgrade requires explicit migration for type conflicts'), {code: 'WORKBENCH_DEFINITION_TYPE_CONFLICT', diff});
+      }
+      const upgraded = upgradeInstanceParameters(currentWb.draftParameters ?? currentWb.parameters ?? {}, diff, {
+        renameMap,
+        unitConverters,
+        listKey: 'petals',
+        itemParameterKey: 'parameters',
+      });
+      const next = clone(current);
+      ensureWorkbenches(next);
+      ensureDefinitions(next);
+      const saved = saveDefinitionPack(next, pack);
+      const wb = next.workbenches[workbenchId];
+      const interpreted = await interpret(pack.source, upgraded.parameters || {});
+      putScript(next, {
+        workbenchId,
+        source: pack.source,
+        expectedSourceHash: wb.draftSourceHash ?? wb.sourceHash,
+        title: pack.title || wb.title,
+        definition: interpreted.definition,
+        fields: interpreted.fields,
+      });
+      setParameters(next, {workbenchId, parameters: upgraded.parameters});
+      bindWorkbenchDefinition(next.workbenches[workbenchId], saved);
+      next.workbenches[workbenchId].fields = interpreted.fields;
+      pushUndo(next, '升级工作台定义');
+      setDocument(next);
+      markDirty();
+      bumpRevision();
+      refresh();
+      return {
+        status: 'committed',
+        workbenchId,
+        definitionId: saved.definitionId,
+        definitionVersion: saved.version,
+        sourceHash: saved.sourceHash,
+        diff,
+        parameters: upgraded.parameters,
+      };
+    },
+    resolveWorkbenchSelection(input = {}) {
+      return resolveBodyProvenance(getDocument(), input);
+    },
+    async recomputeWorkbenchProvenance({workbenchId, outputKey, persist = false} = {}) {
+      const doc = getDocument();
+      ensureWorkbenches(doc);
+      const wb = doc.workbenches[workbenchId];
+      if (!wb) throw Object.assign(new Error('Workbench not found'), {code: 'WORKBENCH_NOT_FOUND'});
+      const rebuilt = await request('workbenchBuild', {
+        workbenchId,
+        workbench: {
+          ...wb,
+          draftSource: wb.draftSource ?? wb.source,
+          draftParameters: wb.draftParameters ?? wb.parameters ?? {},
+          source: wb.draftSource ?? wb.source,
+          parameters: wb.draftParameters ?? wb.parameters ?? {},
+        },
+      });
+      const wanted = outputKey != null ? rebuilt.outputs.filter(o => String(o.key) === String(outputKey)) : rebuilt.outputs;
+      const byKey = new Map(wanted.map(o => [String(o.key), o.provenance]));
+      const candidates = wanted.map(o => {
+        const featureId = (wb.outputs || []).find(x => String(x.key) === String(o.key))?.featureId || `${workbenchId}__${o.key}`;
+        const provenance = {
+          ...(o.provenance || {}),
+          instanceId: workbenchId,
+          outputKey: String(o.key),
+          sourceHash: rebuilt.sourceHash,
+          featureId,
+          bodyId: featureId,
+        };
+        const source = wb.draftSource ?? wb.source ?? '';
+        const excerpt = excerptForRange(source, provenance.sourceRange);
+        return {
+          ...provenance,
+          parameterRecord: null,
+          title: wb.title || null,
+          sourceExcerpt: excerpt.excerpt,
+        };
+      });
+      if (persist) {
+        const next = typeof structuredClone === 'function' ? structuredClone(doc) : JSON.parse(JSON.stringify(doc));
+        ensureWorkbenches(next);
+        const target = next.workbenches[workbenchId];
+        target.outputs = (target.outputs || []).map(o => {
+          const prov = byKey.get(String(o.key));
+          if (!prov) return o;
+          return {...o, provenance: {...prov, featureId: o.featureId, bodyId: o.featureId}};
+        });
+        for (const feature of next.features || []) {
+          if (feature.op !== 'jsWorkbenchSolid' || feature.params?.workbenchId !== workbenchId) continue;
+          const prov = byKey.get(String(feature.params.outputKey));
+          if (!prov) continue;
+          feature.params = {...feature.params, provenance: {...prov, featureId: feature.id, bodyId: feature.id}};
+        }
+        target.provenanceRevision = rebuilt.sourceHash;
+        pushUndo(next, '重建工作台源码定位');
+        setDocument(next);
+        markDirty();
+        bumpRevision();
+        refresh();
+        const resolved = resolveBodyProvenance(next, {workbenchId, outputKey});
+        return {status: 'recomputed', persisted: true, sourceHash: rebuilt.sourceHash, ...resolved};
+      }
+      const primary = outputKey != null
+        ? candidates.find(c => String(c.outputKey) === String(outputKey)) || candidates[0] || null
+        : candidates[0] || null;
+      return {
+        status: 'recomputed',
+        persisted: false,
+        sourceHash: rebuilt.sourceHash,
+        primary,
+        candidates,
+        reason: primary ? null : 'NO_MATCH',
+      };
     },
   };
 }

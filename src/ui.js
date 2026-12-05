@@ -904,6 +904,73 @@ export function createUI(root,callbacks={}) {
   area.append(form);
  }
  function renderProperties(explicitFeature,explicitBody){const f=explicitFeature||state.document?.features?.find(f=>f.id===(propertyId||state.selectedIds[0])),body=explicitBody||state.bodies.find(b=>b.id===(f?.id||state.selectedIds[0]));const key=JSON.stringify([f,body?.id,body?.bounds,body?.volume,body?.area,body?.metricsDeferred,body?.boundsSource,body?.roundReport,state.selectedTopology,state.selectedIds,state.busy,state.document?.appearance,state.document?.colors,state.document?.surface,state.metalFinish,state.displayPreferences,state.document?.referenceSystem?.workFrame]);if(key===lastPropKey)return;lastPropKey=key;const area=q('.properties');const oldScroll=area.scrollTop;area.replaceChildren();area.scrollTop=oldScroll;for(const row of q('.feature-tree').children)row.classList.toggle('selected',row.dataset.featureId===(propertyId||state.selectedIds[0]));if(!f&&!body){area.append(element('h3',{class:'property-title'},state.document?.name||'新建工程'),element('p',{class:'property-footnote'},`毫米 · ${state.bodies.length} 个实体 · ${state.document?.features?.length||0} 个历史步骤`),element('p',{class:'property-footnote'},`参考锚点：${anchorLabel(state.document?.referenceSystem?.workFrame?.sourceLabel)}`));return;}area.append(element('h3',{class:'property-title'},f?.name||body?.name||'实体'));if(body&&state.selectedIds.length===1)area.append(button('修改实体尺寸',()=>run('resizeBody'),'secondary'));if(body?.bounds?.min?.[2]<-1e-6)area.append(button('落地（最低点 Z=0）',()=>emit('floorSelected',{bodyId:body.id}),'secondary'));if(state.selectedIds.length>1)area.append(element('div',{class:'property-callout'},`已选择 ${state.selectedIds.length} 个实体。相减顺序以选择顺序为准。`));if(state.selectedTopology)renderTopologyRange(area);
+ if(f?.op==='jsWorkbenchSolid'&&f.params?.workbenchId){
+   const wbBox=element('div',{class:'property-callout workbench-provenance'});
+   wbBox.append(element('p',{},`脚本工作台 · 输出 ${f.params.outputKey||'—'}`));
+   const pathLabel=f.params?.provenance?.parameterPath?.path || `outputKey=${f.params.outputKey||''}`;
+   wbBox.append(element('p',{class:'property-footnote'},`参数路径：${pathLabel}`));
+   const range=f.params?.provenance?.sourceRange;
+   if(range?.start) wbBox.append(element('p',{class:'property-footnote'},`源码 L${range.start.line}:${range.start.column}`+(range.end?`–L${range.end.line}:${range.end.column}`:'')));
+   if(f.params?.provenance?.status&&f.params.provenance.status!=='ok') wbBox.append(element('p',{class:'property-footnote'},`来源状态：${f.params.provenance.status}${f.params.provenance.reason?' · '+f.params.provenance.reason:''}`));
+   const sourceBtn=button('查看生成代码',async()=>{
+     try{
+       const pageApi=callbacks.pageApi || window.webcad?.api;
+       if(!pageApi?.workbench?.locateSource){api.setStatus?.('页面 API 不可用','error');return;}
+       const context=pageApi.getState?.().context;
+       const result=await pageApi.workbench.locateSource({context, bodyId:f.id, featureId:f.id, recompute:true});
+       q('.workbench-source-panel')?.remove();
+       const panel=element('div',{class:'workbench-source-panel property-callout'});
+       panel.append(element('strong',{},'生成代码'));
+       if(result.status==='ambiguous'){
+         panel.append(element('p',{},'存在多个可选来源，请选择：'));
+         for(const c of result.candidates||[]){
+           panel.append(button(`${c.outputKey||''} · ${c.parameterPath?.path||''}`,async()=>{
+             const one=await pageApi.workbench.locateSource({context, workbenchId:c.instanceId, outputKey:c.outputKey, recompute:true});
+             panel.replaceChildren(element('strong',{},'生成代码'), element('pre',{class:'workbench-source-excerpt'}, one.sourceExcerpt||JSON.stringify(one.sourceRange,null,2)));
+           },'secondary'));
+         }
+       }else{
+         panel.append(element('pre',{class:'workbench-source-excerpt'}, result.sourceExcerpt || (result.sourceRange?JSON.stringify(result.sourceRange,null,2):(result.reason||result.status||'无来源'))));
+         if(result.parameterPath?.path) panel.append(element('p',{class:'property-footnote'},`参数：${result.parameterPath.path}`));
+       }
+       panel.append(button('关闭',()=>panel.remove(),'secondary'));
+       area.prepend(panel);
+     }catch(error){callbacks.onError?.(error.message||String(error));}
+   },'secondary');
+   const paramBtn=button('定位参数',async()=>{
+     try{
+       const pageApi=callbacks.pageApi || window.webcad?.api;
+       if(!pageApi?.workbench?.locateParameters){return;}
+       const context=pageApi.getState?.().context;
+       const result=await pageApi.workbench.locateParameters({context, bodyId:f.id, featureId:f.id, selectBody:true, recompute:true});
+       q('.workbench-param-panel')?.remove();
+       const panel=element('div',{class:'workbench-param-panel property-callout'});
+       panel.append(element('strong',{},'参数定位'));
+       if(result.status==='ambiguous'){
+         panel.append(element('p',{},'参数记录不唯一，请选择：'));
+         for(const c of result.candidates||[]){
+           panel.append(element('p',{class:'property-footnote'},`${c.outputKey} · ${c.parameterPath?.path||''}`));
+         }
+       }else{
+         panel.append(element('p',{},result.parameterPath?.path || '—'));
+         if(result.parameterRecord){
+           const preview=element('pre',{class:'workbench-source-excerpt'}, JSON.stringify({
+             id: result.parameterRecord.id,
+             placement: result.parameterRecord.placement,
+             parameters: result.parameterRecord.parameters,
+             color: result.parameterRecord.color,
+           }, null, 2));
+           panel.append(preview);
+         }
+       }
+       panel.append(button('关闭',()=>panel.remove(),'secondary'));
+       area.prepend(panel);
+       propertyId=f.id; lastPropKey='';
+     }catch(error){callbacks.onError?.(error.message||String(error));}
+   },'secondary');
+   wbBox.append(sourceBtn, paramBtn);
+   area.append(wbBox);
+ }
  if(['transform','copy'].includes(f?.op)&&f.params.sizeMm){renderBodyResizeProperties(area,{feature:f,body,state,element,button,onEdit:callbacks.onEditFeature,onDraftChange:value=>{propertyDraftDirty=value;if(!value){lastPropKey='';renderProperties();}}});renderAppearance(area,body);return;}
  if(f?.op==='profileConstraints'){renderConstraintProperties({area,feature:f,body,element,addField,onEdit:callbacks.onEditFeature,onError:message=>api.showError(message)});return;}
  if(f?.op==='relief'){const compileButton=button('后台精确计算',()=>showServicesFeatureCompile({feature:f,getState:()=>state,openDialog,element,button,onCompile:callbacks.onCompileServicesFeature,prepareUpgrade:callbacks.onPrepareReliefTopologyUpgrade,applyUpgrade:callbacks.onApplyReliefTopologyUpgrade,close:closeDialog}),'secondary');compileButton.disabled=state.busy;area.append(compileButton);}

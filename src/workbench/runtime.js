@@ -1,4 +1,5 @@
 import {createHash} from './workbench-hash.js';
+import {WORKBENCH_SOURCE_PREAMBLE} from './provenance.js';
 
 export function sourceHash(source) {
   return createHash(String(source ?? ''));
@@ -13,7 +14,17 @@ export function createFieldUI() {
     color(key, opts = {}) { return {type: 'color', key, ...opts}; },
     readonly(key, opts = {}) { return {type: 'readonly', key, readOnly: true, ...opts}; },
     group(label, fields) { return {type: 'group', label, fields}; },
-    list(key, opts = {}) { return {type: 'list', key, ...opts}; },
+    // Keep list field path in `key`; item identity lives in `itemKey` (scripts may still pass key:"id").
+    list(key, opts = {}) {
+      const {key: legacyItemKey, itemKey, ...rest} = opts || {};
+      return {
+        type: 'list',
+        key,
+        listKey: key,
+        itemKey: itemKey || legacyItemKey || 'id',
+        ...rest,
+      };
+    },
   };
 }
 
@@ -28,7 +39,7 @@ export function evaluateWorkbenchScript(source, {apiVersion = 1} = {}) {
   const names = ['defineWorkbench','Math','Number','String','Boolean','Array','Object','JSON','Map','Set','WeakMap','WeakSet','Promise','Error','TypeError','RangeError','parseFloat','parseInt','isFinite','isNaN','Infinity','NaN','undefined','console','structuredClone'];
   const values = [defineWorkbench, Math, Number, String, Boolean, Array, Object, JSON, Map, Set, WeakMap, WeakSet, Promise, Error, TypeError, RangeError, parseFloat, parseInt, isFinite, isNaN, Infinity, NaN, undefined, {log(){}, warn(){}, error(){}, info(){}}, globalThis.structuredClone.bind(globalThis)];
   // Must execute inside a Worker (or Node worker_threads), never on the page UI thread.
-  const runner = new Function(...names, `"use strict";\n${source}\n`);
+  const runner = new Function(...names, `${WORKBENCH_SOURCE_PREAMBLE}${source}\n`);
   runner(...values);
   if (!defined) throw Object.assign(new Error('Script must call defineWorkbench({...})'), {stage: 'script', code: 'WORKBENCH_SCRIPT_INVALID'});
   return defined;

@@ -1,9 +1,9 @@
 {
   "version": "1.75.26",
-  "buildId": "79120120eae075af7a90a8d0ce6ed4d9af832743-public-src-d118da97326c4dfc-working",
+  "buildId": "09931eb18eb3295b4ea92aa003312321dd960940-public-src-5353ca82b7876ea2-working",
   "searchVersion": "2",
   "catalogHash": "sha256:0f1c41db8f12b3a50e2dc22973f00431157dd922eef09078718a38ae53aa9886",
-  "docsHash": "sha256:e4c7e60d749720e690d4b9ac0e08607fc1c6e20855bffefce8ee9675758f999e",
+  "docsHash": "sha256:61dd325d0bc6936b5654c1149970d8e9b7ed81d920b05e4d8f72f51214d6a1d3",
   "apiMethods": [
     "reliefWizard",
     "prepareToolCall",
@@ -2781,7 +2781,7 @@
     },
     {
       "id": "api.error-recovery",
-      "docsHash": "sha256:a6bd34d6f2760a683eb1c4d58411cdf956023d6c725c0c1d5ac78b109c2d01fd",
+      "docsHash": "sha256:5cdbef1ffe07b4de91f2139023de538b9ca95b2ba4f30f1e4da6cd53d8c9b07d",
       "url": "docs/api.error-recovery.md"
     },
     {

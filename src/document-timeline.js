@@ -10,7 +10,7 @@ const bytes=x=>new TextEncoder().encode(JSON.stringify(x)).length;
 const canonical=x=>JSON.stringify(x,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 const fail=m=>{throw Object.assign(new Error(m),{code:'HISTORY_INVALID'});};
 const unsafe=k=>['__proto__','constructor','prototype'].includes(String(k));
-function state(doc){const {timeline,imports,compiledArtifacts,binaryAssets,...rest}=doc;return clone(rest);}
+function state(doc){const {timeline,imports,compiledArtifacts,binaryAssets,workbenchDefinitions,...rest}=doc;return clone(rest);}
 // Heightfield reliefs keep their samples as a binary heightmap asset reached through imports.
 function importKeys(snapshot){return [...(snapshot.features||[]).flatMap(f=>f.op==='import'?[f.params?.key]:f.op==='meshHeightfieldRelief'&&f.params?.heights?.importKey?[f.params.heights.importKey]:[]),...(snapshot.reliefDesigns||[]).flatMap(d=>d.draft?.reference?[d.draft.reference.importKey]:[]),...Object.values(snapshot.surface||{}).flatMap(s=>s?.texture?.assetHash?['texture-'+s.texture.assetHash]:[])];}
 function retainImports(doc,timeline){
@@ -50,7 +50,7 @@ function diff(a,b,path=[]){
 function apply(base,patch){
  let out=clone(base);if(!Array.isArray(patch)||patch.length>20000)fail('历史差异过大或无效');
  for(const item of patch){
-  if(!Array.isArray(item.path)||item.path.length>40||item.path.some(unsafe)||['imports','timeline','compiledArtifacts','binaryAssets'].includes(item.path[0]))fail('历史路径无效');
+  if(!Array.isArray(item.path)||item.path.length>40||item.path.some(unsafe)||['imports','timeline','compiledArtifacts','binaryAssets','workbenchDefinitions'].includes(item.path[0]))fail('历史路径无效');
   if(!item.path.length){if(item.remove)fail('不能删除历史根状态');out=clone(item.value);continue;}
   let parent=out;for(const k of item.path.slice(0,-1)){if(parent===null||typeof parent!=='object'||!Object.hasOwn(parent,k))fail('历史路径不存在');parent=parent[k];}
   const k=item.path.at(-1);if(Array.isArray(parent)&&(!Number.isInteger(k)||k<0||k>parent.length))fail('历史数组下标无效');
@@ -71,6 +71,7 @@ export function recordTimeline(previous,next,{label,featureId,maxSteps=20,maxByt
  next.imports={...previous.imports,...next.imports};
  if(previous.binaryAssets||next.binaryAssets)next.binaryAssets={...previous.binaryAssets,...next.binaryAssets};
  if(previous.compiledArtifacts||next.compiledArtifacts)next.compiledArtifacts={...previous.compiledArtifacts,...next.compiledArtifacts};
+ if(previous.workbenchDefinitions||next.workbenchDefinitions)next.workbenchDefinitions={...previous.workbenchDefinitions,...next.workbenchDefinitions};
  const prune=()=>{
   const e=t.entries.shift();t.base=apply(t.base,e.patch);t.baseId=e.id;t.baseLabel=e.label;t.baseAt=e.at;t.pruned++;
  };
@@ -88,12 +89,12 @@ export function restoreTimeline(doc,id){
  const t=doc.timeline;if(!t||id!==t.baseId&&!t.entries.some(e=>e.id===id))fail('该工程状态已不在保留的历史范围');
  let out=clone(t.base);if(id!==t.baseId)for(const e of t.entries){out=apply(out,e.patch);if(e.id===id)break;}
  if(out.documentId!==doc.documentId)fail('历史不属于当前工程');
- return {...out,...(doc.version>=3?{version:doc.version}:{}),imports:clone(doc.imports),...(doc.binaryAssets?{binaryAssets:{...doc.binaryAssets}}:{}),...(doc.compiledArtifacts?{compiledArtifacts:clone(doc.compiledArtifacts)}:{}),timeline:clone(t)};
+ return {...out,...(doc.version>=3?{version:doc.version}:{}),imports:clone(doc.imports),...(doc.binaryAssets?{binaryAssets:{...doc.binaryAssets}}:{}),...(doc.compiledArtifacts?{compiledArtifacts:clone(doc.compiledArtifacts)}:{}),...(doc.workbenchDefinitions?{workbenchDefinitions:clone(doc.workbenchDefinitions)}:{}),timeline:clone(t)};
 }
 export function validateTimeline(doc){
  const t=doc.timeline;if(!t)return;
  if(t.version!==1||typeof t.baseId!=='string'||!t.base||!Array.isArray(t.entries)||t.entries.length>200||!Number.isInteger(t.maxSteps)||t.maxSteps<1||t.maxSteps>200||!Number.isFinite(t.maxBytes)||t.maxBytes<1||t.maxBytes>4*1024*1024||bytes(t)>4*1024*1024)fail('不支持的历史格式或大小');
- if(t.base.imports||t.base.binaryAssets||t.base.compiledArtifacts||t.base.timeline||t.base.documentId!==doc.documentId||!Array.isArray(t.base.features)||t.base.features.length>DOCUMENT_LIMITS.maxFeatures)fail('历史基线无效');
+ if(t.base.imports||t.base.binaryAssets||t.base.compiledArtifacts||t.base.workbenchDefinitions||t.base.timeline||t.base.documentId!==doc.documentId||!Array.isArray(t.base.features)||t.base.features.length>DOCUMENT_LIMITS.maxFeatures)fail('历史基线无效');
  let s=clone(t.base);validateImports(s,doc.imports);const ids=new Set([t.baseId]);for(const e of t.entries){if(typeof e.id!=='string'||ids.has(e.id)||typeof e.label!=='string')fail('历史标识无效');ids.add(e.id);s=apply(s,e.patch);if(s.documentId!==doc.documentId||!Array.isArray(s.features)||s.features.length>DOCUMENT_LIMITS.maxFeatures)fail('历史工程状态无效');validateImports(s,doc.imports);}
  if(canonical(s)!==canonical(state(doc)))fail('历史末状态与工程内容不一致');
 }

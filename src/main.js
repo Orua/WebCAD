@@ -90,7 +90,7 @@ import {appendProject,isFinalProject} from './project-insertion.js';
 import {createWorkbenchHost} from './workbench/host.js';
 
 
-const emptyDocument = () => ({version:2,documentId:crypto.randomUUID(),name:nextProjectName(),features:[],imports:{},hidden:[],materialSettings:loadMaterialSettings(),referenceSystem:createReferenceSystem(),workbenches:{}});
+const emptyDocument = () => ({version:2,documentId:crypto.randomUUID(),name:nextProjectName(),features:[],imports:{},hidden:[],materialSettings:loadMaterialSettings(),referenceSystem:createReferenceSystem(),workbenches:{},workbenchDefinitions:{}});
 const pageSessionId=crypto.randomUUID();
 // Read before the first refresh() rewrites ?document= to the starter blank id.
 const startupRequestedDocumentId=requestedDocumentId(location.search);let requestedDocumentHold=startupRequestedDocumentId?{documentId:startupRequestedDocumentId,blankDocumentId:null}:null;
@@ -846,7 +846,7 @@ function validateDocument(doc){
   const ids=new Set();for(const f of doc.features){if(!f.id||ids.has(f.id)||typeof f.op!=='string'||!f.params||!Array.isArray(f.refs))throw new Error('工程特征结构无效。');for(const ref of f.refs)if(!ids.has(ref))throw new Error('工程包含无效的操作引用。');if(f.placement!==undefined)validateResolvedPlacement(f.placement,f.op,{documentVersion:doc.version,semanticsVersion:f.semanticsVersion});ids.add(f.id);}
   validateReliefDesigns(doc.reliefDesigns);
   if(doc.timeline)validateTimedTimeline(doc);
-  const normalized={...(doc.renderMaterials?{renderMaterials:validateMetalMaterials(doc.renderMaterials)}:{}),materialSettings:validateMaterialSettings(doc.materialSettings??loadMaterialSettings()),...(doc.timeline?clone(doc):{}),...(doc.reliefDesigns!==undefined?{reliefDesigns:validateReliefDesigns(doc.reliefDesigns)}:{}),version:doc.version>=3?doc.version:2,...(doc.version===4?{binaryAssets:doc.binaryAssets||{}}:{}),...(doc.version>=3?{compiledArtifacts:doc.compiledArtifacts||{}}:{}),referenceSystem:doc.referenceSystem!==undefined?validateReferenceSystem(doc.referenceSystem):createReferenceSystem(),...(doc.parameters!==undefined?{parameters:doc.parameters}:{}),documentId:typeof doc.documentId==='string'&&doc.documentId.length>0&&doc.documentId.length<=150?doc.documentId:crypto.randomUUID(),name:String(doc.name||'导入工程'),features:doc.features,imports:doc.imports,hidden:Array.isArray(doc.hidden)?doc.hidden:[],appearance:doc.appearance&&typeof doc.appearance==='object'?doc.appearance:{},...(doc.surface!==undefined?{surface:sanitizeSurface(doc.surface)}:{}),colors:doc.colors&&typeof doc.colors==='object'?Object.fromEntries(Object.entries(doc.colors).filter(([,v])=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))):{},renderFinish:doc.renderFinish??null,...(doc.workbenches!==undefined?{workbenches:doc.workbenches}:{workbenches:{}})};
+  const normalized={...(doc.renderMaterials?{renderMaterials:validateMetalMaterials(doc.renderMaterials)}:{}),materialSettings:validateMaterialSettings(doc.materialSettings??loadMaterialSettings()),...(doc.timeline?clone(doc):{}),...(doc.reliefDesigns!==undefined?{reliefDesigns:validateReliefDesigns(doc.reliefDesigns)}:{}),version:doc.version>=3?doc.version:2,...(doc.version===4?{binaryAssets:doc.binaryAssets||{}}:{}),...(doc.version>=3?{compiledArtifacts:doc.compiledArtifacts||{}}:{}),referenceSystem:doc.referenceSystem!==undefined?validateReferenceSystem(doc.referenceSystem):createReferenceSystem(),...(doc.parameters!==undefined?{parameters:doc.parameters}:{}),documentId:typeof doc.documentId==='string'&&doc.documentId.length>0&&doc.documentId.length<=150?doc.documentId:crypto.randomUUID(),name:String(doc.name||'导入工程'),features:doc.features,imports:doc.imports,hidden:Array.isArray(doc.hidden)?doc.hidden:[],appearance:doc.appearance&&typeof doc.appearance==='object'?doc.appearance:{},...(doc.surface!==undefined?{surface:sanitizeSurface(doc.surface)}:{}),colors:doc.colors&&typeof doc.colors==='object'?Object.fromEntries(Object.entries(doc.colors).filter(([,v])=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))):{},renderFinish:doc.renderFinish??null,...(doc.workbenches!==undefined?{workbenches:doc.workbenches}:{workbenches:{}}),...(doc.workbenchDefinitions!==undefined?{workbenchDefinitions:doc.workbenchDefinitions}:{workbenchDefinitions:{}})};
   // Add missing legacy defaults as a new transition; never rewrite old states
   // or drop their source bytes. Explicit invalid reference data still fails.
   if(doc.timeline){recordTimedTimeline(doc,normalized,{label:'兼容旧版工程元数据'});validateTimedTimeline(normalized);}
@@ -1645,6 +1645,13 @@ const pageAPI=createPageAPI({
   mutateWorkbench:input=>workbenchHost.mutateWorkbench(input),
   previewWorkbench:input=>workbenchHost.previewWorkbench(input),
   applyWorkbench:input=>workbenchHost.applyWorkbench(input),
+  cancelWorkbench:input=>workbenchHost.cancelWorkbench(input),
+  resolveWorkbenchSelection:input=>workbenchHost.resolveWorkbenchSelection(input),
+  recomputeWorkbenchProvenance:input=>workbenchHost.recomputeWorkbenchProvenance(input),
+  exportWorkbenchDefinition:input=>workbenchHost.exportWorkbenchDefinition(input),
+  importWorkbenchDefinition:input=>workbenchHost.importWorkbenchDefinition(input),
+  previewDefinitionUpgrade:input=>workbenchHost.previewDefinitionUpgrade(input),
+  applyDefinitionUpgrade:input=>workbenchHost.applyDefinitionUpgrade(input),
   redraw:async()=>{flushDisplayBatch();viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);viewport.markModel({documentId:documentModel.documentId,documentInstanceId,revision});await viewport.frame();lastWarnings=lastWarnings.filter(w=>w.code!=='DISPLAY_FAILED');},
 });
 async function deliverLocationMarker(hit){

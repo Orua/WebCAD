@@ -4644,5 +4644,17 @@
       "workbench smoke volumes",
       "page API T1-T5 browser"
     ]
+  },
+  "jsWorkbenchProvenanceAndDefinitions20261205": {
+    "localImpact": "Body selection resolves to workbench cad.output sourceRange and stable parameterPath; definition packs export/import with field upgrade diffs (add/rename/unit/typeConflict).",
+    "servicesImpact": "None.",
+    "logoImpact": "None.",
+    "contractImpact": "New workbench.resolveSelection/locateSource/locateParameters/exportDefinition/importDefinition/previewUpgrade/applyUpgrade page methods; document.workbenchDefinitions.",
+    "documentImpact": "Outputs and jsWorkbenchSolid features store provenance; optional workbenchDefinitions map.",
+    "cacheImpact": "Catalog/docs hash change with new workbench methods and UI routes.",
+    "requiredTests": [
+      "workbench provenance P02 locate",
+      "definition pack import upgrade preview"
+    ]
   }
 }

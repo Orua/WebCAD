@@ -1,4 +1,5 @@
 import {listWorkbenches, readWorkbench, putScript, setParameters, runWorkbenchBuild, sourceHash, uid} from './service.js';
+import {excerptForRange} from './provenance.js';
 
 export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, requestContext, rawFiles}) {
   const runId = () => `run_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -57,6 +58,7 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
             volume: o.volume,
             bounds: o.bounds,
             solidCount: o.solidCount,
+            provenance: o.provenance || null,
           })),
           fields: result.fields,
           context: current().context,
@@ -112,6 +114,211 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
         sourceHash: run.sourceHash,
         parameterHash: run.parameterHash,
         idempotencyKey: input.idempotencyKey,
+      });
+      return {...receipt, context: current().context, requestContext: requestContext(current().context)};
+    }),
+
+    /**
+     * Resolve a selected body/feature to generating script range + parameter path.
+     * Loop petals sharing one source line still return distinct outputKey + parameterPath.
+     */
+    resolveSelection: guarded(async input => {
+      check(input, ['context', 'bodyId', 'featureId', 'workbenchId', 'outputKey']);
+      if (!input.bodyId && !input.featureId && !(input.workbenchId && input.outputKey != null)) {
+        fail('PARAM_SCHEMA_INVALID', 'bodyId, featureId, or workbenchId+outputKey required');
+      }
+      const resolved = host.resolveWorkbenchSelection({
+        bodyId: input.bodyId,
+        featureId: input.featureId,
+        workbenchId: input.workbenchId,
+        outputKey: input.outputKey,
+      });
+      return {
+        status: resolved.status,
+        reason: resolved.reason,
+        primary: resolved.primary,
+        candidates: resolved.candidates,
+        context: current().context,
+      };
+    }),
+
+    /** Return source excerpt for a body/output; recompute when stale if requested. */
+    locateSource: guarded(async input => {
+      check(input, ['context', 'bodyId', 'featureId', 'workbenchId', 'outputKey', 'recompute']);
+      let resolved = host.resolveWorkbenchSelection({
+        bodyId: input.bodyId,
+        featureId: input.featureId,
+        workbenchId: input.workbenchId,
+        outputKey: input.outputKey,
+      });
+      if ((resolved.status === 'stale' || resolved.status === 'missing') && input.recompute !== false) {
+        const wbId = resolved.primary?.instanceId || input.workbenchId || resolved.candidates[0]?.instanceId;
+        const outKey = resolved.primary?.outputKey || input.outputKey || resolved.candidates[0]?.outputKey;
+        if (wbId) {
+          const recomputed = await host.recomputeWorkbenchProvenance({workbenchId: wbId, outputKey: outKey});
+          resolved = {
+            status: recomputed.status === 'recomputed' ? (recomputed.primary?.status || recomputed.status) : recomputed.status,
+            reason: recomputed.reason,
+            primary: recomputed.primary,
+            candidates: recomputed.candidates,
+          };
+        }
+      }
+      if (resolved.status === 'ambiguous') {
+        return {
+          status: 'ambiguous',
+          reason: resolved.reason,
+          candidates: resolved.candidates,
+          context: current().context,
+        };
+      }
+      const primary = resolved.primary;
+      if (!primary) {
+        return {status: 'missing', reason: resolved.reason || 'NO_MATCH', context: current().context};
+      }
+      const doc = host.document();
+      const wb = doc.workbenches?.[primary.instanceId];
+      const source = wb ? (wb.source ?? wb.draftSource ?? '') : '';
+      const excerpt = primary.sourceExcerpt || excerptForRange(source, primary.sourceRange).excerpt;
+      return {
+        status: primary.status,
+        reason: primary.reason,
+        workbenchId: primary.instanceId,
+        outputKey: primary.outputKey,
+        sourceHash: primary.sourceHash,
+        sourceRange: primary.sourceRange,
+        sourceExcerpt: excerpt,
+        parameterPath: primary.parameterPath,
+        bodyId: primary.bodyId,
+        featureId: primary.featureId,
+        candidates: resolved.candidates.length > 1 ? resolved.candidates : undefined,
+        context: current().context,
+      };
+    }),
+
+    /**
+     * Locate the parameter record for a body/output.
+     * Optionally focuses page selection onto that body (identity-level UI change).
+     */
+    locateParameters: guarded(async input => {
+      check(input, ['context', 'bodyId', 'featureId', 'workbenchId', 'outputKey', 'selectBody', 'parameterPath', 'recompute']);
+      const resolved = host.resolveWorkbenchSelection({
+        bodyId: input.bodyId,
+        featureId: input.featureId,
+        workbenchId: input.workbenchId,
+        outputKey: input.outputKey,
+      });
+      if (resolved.status === 'ambiguous') {
+        return {
+          status: 'ambiguous',
+          reason: resolved.reason,
+          candidates: resolved.candidates,
+          context: current().context,
+        };
+      }
+      let primary = resolved.primary;
+      if (!primary && input.parameterPath && input.workbenchId) {
+        // Direct path lookup when body unknown.
+        const wb = host.document().workbenches?.[input.workbenchId];
+        if (wb) {
+          primary = {
+            instanceId: input.workbenchId,
+            outputKey: input.outputKey != null ? String(input.outputKey) : (input.parameterPath.itemId || null),
+            parameterPath: input.parameterPath,
+            parameterRecord: null,
+            bodyId: null,
+            featureId: null,
+            status: 'ok',
+          };
+        }
+      }
+      if (!primary) {
+        return {status: 'missing', reason: resolved.reason || 'NO_MATCH', context: current().context};
+      }
+      if (primary.status === 'stale' && input.recompute !== false) {
+        const recomputed = await host.recomputeWorkbenchProvenance({
+          workbenchId: primary.instanceId,
+          outputKey: primary.outputKey,
+        });
+        primary = recomputed.primary || primary;
+      }
+      const wb = host.document().workbenches?.[primary.instanceId];
+      const parameters = wb ? (wb.draftParameters ?? wb.parameters ?? {}) : {};
+      const path = primary.parameterPath || input.parameterPath;
+      let record = primary.parameterRecord || null;
+      if (!record && path?.fieldKey && path?.itemId != null) {
+        const items = Array.isArray(parameters[path.fieldKey]) ? parameters[path.fieldKey] : [];
+        record = items.find(entry => String(entry?.[path.itemKey || 'id']) === String(path.itemId)) || null;
+      }
+      if (input.selectBody !== false && primary.bodyId && typeof host.selectBodies === 'function') {
+        host.selectBodies([primary.bodyId]);
+      } else if (input.selectBody !== false && primary.bodyId && api.setView) {
+        // Prefer formal selection via setView when host helper absent.
+        try {
+          await api.setView({context: input.context, selectedIds: [primary.bodyId], selectionMode: 'body'});
+        } catch {
+          /* selection is best-effort for locate */
+        }
+      }
+      return {
+        status: primary.status || 'ok',
+        reason: primary.reason || null,
+        workbenchId: primary.instanceId,
+        outputKey: primary.outputKey,
+        parameterPath: path,
+        parameterRecord: record,
+        bodyId: primary.bodyId,
+        featureId: primary.featureId,
+        sourceRange: primary.sourceRange || null,
+        selected: input.selectBody !== false && !!primary.bodyId,
+        context: current().context,
+      };
+    }),
+    exportDefinition: guarded(async input => {
+      check(input, ['context', 'workbenchId', 'version', 'definitionId', 'fieldUnits']);
+      const pack = host.exportWorkbenchDefinition({
+        workbenchId: input.workbenchId,
+        version: input.version || '1',
+        definitionId: input.definitionId,
+        fieldUnits: input.fieldUnits,
+      });
+      return {status: 'read', pack, context: current().context};
+    }),
+    importDefinition: guarded(async input => {
+      check(input, ['context', 'pack', 'workbenchId', 'title', 'parameters', 'idempotencyKey']);
+      if (!input.pack) fail('PARAM_SCHEMA_INVALID', 'pack required', 'pack');
+      const receipt = await host.importWorkbenchDefinition({
+        pack: input.pack,
+        workbenchId: input.workbenchId,
+        title: input.title,
+        parameters: input.parameters,
+        idempotencyKey: input.idempotencyKey,
+      });
+      return {...receipt, context: current().context, requestContext: requestContext(current().context)};
+    }),
+    previewUpgrade: guarded(async input => {
+      check(input, ['context', 'workbenchId', 'pack', 'renameMap', 'unitMapFrom', 'unitMapTo']);
+      if (!input.pack) fail('PARAM_SCHEMA_INVALID', 'pack required', 'pack');
+      const preview = host.previewDefinitionUpgrade({
+        workbenchId: input.workbenchId,
+        pack: input.pack,
+        renameMap: input.renameMap || {},
+        unitMapFrom: input.unitMapFrom || {},
+        unitMapTo: input.unitMapTo || {},
+      });
+      return {...preview, context: current().context};
+    }),
+    applyUpgrade: guarded(async input => {
+      check(input, ['context', 'workbenchId', 'pack', 'renameMap', 'unitMapFrom', 'unitMapTo', 'unitConverters', 'accept', 'idempotencyKey']);
+      if (!input.pack) fail('PARAM_SCHEMA_INVALID', 'pack required', 'pack');
+      const receipt = await host.applyDefinitionUpgrade({
+        workbenchId: input.workbenchId,
+        pack: input.pack,
+        renameMap: input.renameMap || {},
+        unitMapFrom: input.unitMapFrom || {},
+        unitMapTo: input.unitMapTo || {},
+        unitConverters: input.unitConverters || {},
+        accept: input.accept !== false,
       });
       return {...receipt, context: current().context, requestContext: requestContext(current().context)};
     }),

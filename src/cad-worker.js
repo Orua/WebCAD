@@ -103,7 +103,7 @@ self.onmessage = ({ data }) => {
           const volume=Math.abs(cadlib.measureVolume(item.shape));
           const box=item.shape.boundingBox; let bounds;
           try{const [min,max]=box.bounds; bounds={min,max};}finally{try{box.delete();}catch{}}
-          outputs.push({key:item.key,color:item.color,name:item.name,volume,bounds,solidCount:1,net:item.net,placement:item.placement});
+          outputs.push({key:item.key,color:item.color,name:item.name,volume,bounds,solidCount:1,net:item.net,placement:item.placement,provenance:item.provenance||null});
           try{item.shape.delete();}catch{}
         }
         result={sourceHash:built.sourceHash,values:built.values,fields:built.fields,outputs,title:built.definition.title};
