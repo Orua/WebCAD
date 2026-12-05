@@ -7,17 +7,21 @@
     "contractImpact": "setView accepts translationAxes xy or xyz and reports it in view.transform.",
     "documentImpact": "The view constraint is transient. The committed transform records an explicit zero Z translation.",
     "cacheImpact": "Regenerate setView contract, routes and the knowledge bundle.",
-    "requiredTests": ["Default three-axis translation and XY-only mouse drag with zero Z in the committed feature."]
+    "requiredTests": [
+      "Default three-axis translation and XY-only mouse drag with zero Z in the committed feature."
+    ]
   },
   "freeformInspection": {
-    "localImpact":"Read exact edge curvature and sampled wall thickness; view-only stripe and sample overlays.",
-    "servicesImpact":"Local browser Worker and viewport; no Services capability is required.",
-    "nativeImpact":"No Native service change.",
-    "logoImpact":"None.",
-    "contractImpact":"Revision-bound surfaceAnalysis with four modes and measured results, plus the two corresponding UI entries.",
-    "documentImpact":"Temporary analysis follows the current geometry and adds no feature or saved data.",
-    "cacheImpact":"Regenerate tool cards, routing and the complete knowledge bundle.",
-    "requiredTests":["tests/freeform-tools.test.mjs"]
+    "localImpact": "Read exact edge curvature and sampled wall thickness; view-only stripe and sample overlays.",
+    "servicesImpact": "Local browser Worker and viewport; no Services capability is required.",
+    "nativeImpact": "No Native service change.",
+    "logoImpact": "None.",
+    "contractImpact": "Revision-bound surfaceAnalysis with four modes and measured results, plus the two corresponding UI entries.",
+    "documentImpact": "Temporary analysis follows the current geometry and adds no feature or saved data.",
+    "cacheImpact": "Regenerate tool cards, routing and the complete knowledge bundle.",
+    "requiredTests": [
+      "tests/freeform-tools.test.mjs"
+    ]
   },
   "buttonQuickModels": {
     "localImpact": "Local WASM builds snap and sew-on button sets or individual parts using tangent-continuous revolved profiles, and builds magnetic snaps with dimensioned discs, folded legs and backing plates.",
@@ -39,7 +43,14 @@
     "contractImpact": "Page API 1.75.0 adds projectMode and scale to files.import and a source-only files.inspectInsert. files.capabilities and file tool cards report v4 ZIP capacity in projectContainerLimits. The authorized host may materialize an immutable conversation artifact for the same files.import page job.",
     "documentImpact": "Insertion retains the target document identity and contributes one undo step. Native v4 assembly records reference ordered typed geometry and member appearance assets. Cold open restores assemblies directly from those assets; local BRep checkpoints cover individual BRep shapes. Readers that lack the assembly format reject it during import.",
     "cacheImpact": "Source preparation and v4 assets reuse SHA-256 identities. Nested imports contribute to rebuild fingerprints and participate in asset retention. The v4 reader and writer allow 512 ZIP entries with the existing 1024 MiB unpacked budget; v3 limits stay at 256 entries and 20 MiB.",
-    "requiredTests": ["Original STL via menu and page API", "Complete ASCII, binary solid header and truncated STL", "Native project assembly, parts, reuse, undo and reopen", "Cold open with local checkpoint baking enabled", "Native part insertion with assets retained across undo and v4 ZIP boundary round trip", "Bound host file import receipts and cross-conversation denial"]
+    "requiredTests": [
+      "Original STL via menu and page API",
+      "Complete ASCII, binary solid header and truncated STL",
+      "Native project assembly, parts, reuse, undo and reopen",
+      "Cold open with local checkpoint baking enabled",
+      "Native part insertion with assets retained across undo and v4 ZIP boundary round trip",
+      "Bound host file import receipts and cross-conversation denial"
+    ]
   },
   "exactAlignmentAndFraming": {
     "localImpact": "Quick alignment resolves only the participating world-space geometry bounds in the Worker. Explicit orthographic camera poses support a visible height in millimeters. Proper rigid frame alignment shares validated BRep geometry and transformed display.",
@@ -49,7 +60,13 @@
     "contractImpact": "Page API 1.74.0 adds camera.orthographicHeightMm and reports the effective orthographic height. planAlignment and body.align share authoritative bounds. Static tool cards and knowledge are regenerated.",
     "documentImpact": "The current v4 format stores the original BRep asset and each copy's rigid location. Body IDs, appearance, history semantics and ZIP storage policy follow the existing format.",
     "cacheImpact": "Exact bounds cache uses immutable located shape identity. Saved copies share the SHA-256 source asset without sharing document body IDs.",
-    "requiredTests": ["Real project exact alignment and orthographic framing", "Frame-aligned rigid copy with per-solid colors, undo and final-state reopen", "Invalidated checkpoints reported after a rigid transform recipe changes", "Targeted kernel and viewport regression tests", "Verified release and knowledge ZIP"]
+    "requiredTests": [
+      "Real project exact alignment and orthographic framing",
+      "Frame-aligned rigid copy with per-solid colors, undo and final-state reopen",
+      "Invalidated checkpoints reported after a rigid transform recipe changes",
+      "Targeted kernel and viewport regression tests",
+      "Verified release and knowledge ZIP"
+    ]
   },
   "largeProjectColdOpen": {
     "localImpact": "Opening a saved project defers whole-body BRep area and volume until requested. Exact topology validation remains on the open path. Standard project-open edge display samples the original exact curves at the existing linear and angular deflections and avoids a second surface tessellation. Per-request hard-stop diagnostics retain phase and object ID.",
@@ -59,7 +76,11 @@
     "contractImpact": "Page API 1.73.0 documents pending metrics and revision-bound writeback through existing measure, measureMass and inspectPrintability. Geometry revision and dirty state remain unchanged by reads.",
     "documentImpact": "Existing container formats and authoritative BRep assets remain unchanged. Saved identity locations reopen as the same exact BRep placement and preserve its geometry fingerprint. Derived measurements are session data.",
     "cacheImpact": "Per-Worker exact geometry measurement cache keyed by immutable shape identity. Page writeback checks Worker, document instance, revision and object identity.",
-    "requiredTests": ["Cold real project open twice with rendered picking and orbit", "Exact area and volume writeback plus saved project cold reopen", "Kernel timeout and geometry cache checks"]
+    "requiredTests": [
+      "Cold real project open twice with rendered picking and orbit",
+      "Exact area and volume writeback plus saved project cold reopen",
+      "Kernel timeout and geometry cache checks"
+    ]
   },
   "realPartDisplayAndInspection": {
     "localImpact": "Local BRep display retries only missing faces; cold open defers unused hidden BRep meshes, preserves exact snapshots and reports source-bound timings. View depth range follows visible bounds. Compound design colors, sided projected decals, metal confirmation and fit location run in the browser.",
@@ -69,7 +90,12 @@
     "contractImpact": "Page API 1.72.0. Open receipts identify source and counts; display reports recovered faces, camera clipping and refraction submissions. inspectFit includes positive overlap below threshold and location. Texture inputs add side and backRotationDeg.",
     "documentImpact": "Existing v4 surface metadata now carries optional per-solid design colors and texture orientation; exact BRep assets and geometry are preserved.",
     "cacheImpact": "Reveal invalidates a deferred display entry only; full agent knowledge and static manifest regenerated.",
-    "requiredTests": ["Original narrow face and split control", "Cold real project open, reveal and source-preserving save", "Compound color round-trip, scoped projection and transparency", "Fit classifications and one localhost page check"]
+    "requiredTests": [
+      "Original narrow face and split control",
+      "Cold real project open, reveal and source-preserving save",
+      "Compound color round-trip, scoped projection and transparency",
+      "Fit classifications and one localhost page check"
+    ]
   },
   "rebuildPerformance": {
     "localImpact": "Mesh/mixed removal lifecycle fix; dependency fingerprints reuse independent branches; validated rigid BRep copies share immutable sources and reuse transformed display without changing precision. Finite started/queue/recovery clocks and real phase progress. Adaptive surface/edge draw batches retain original triangles and topology picking, share edge materials, and reuse stationary visibility without background refinement during geometry computation.",
@@ -1280,58 +1306,83 @@
   "operations": [
     {
       "operation": "spatialSpline",
-      "sourcePaths": ["src/modeling/freeform/spatial-spline.js","src/modeling/freeform/freeform-contracts.js"],
-      "localImpact":"Construct an exact 3D B-spline edge from ordered points or current CAD vertices.",
-      "servicesImpact":"Fixed local; no Services or Native worker change.",
-      "logoImpact":"None.",
-      "contractImpact":"Strict point/vertex and open/closed modes with a fitted position report.",
-      "documentImpact":"Preserve referenced geometry and add one reusable exact edge.",
-      "cacheImpact":"Coordinates and current indexed references are part of rebuild identity.",
-      "requiredTests":["tests/freeform-tools.test.mjs"]
+      "sourcePaths": [
+        "src/modeling/freeform/spatial-spline.js",
+        "src/modeling/freeform/freeform-contracts.js"
+      ],
+      "localImpact": "Construct an exact 3D B-spline edge from ordered points or current CAD vertices.",
+      "servicesImpact": "Fixed local; no Services or Native worker change.",
+      "logoImpact": "None.",
+      "contractImpact": "Strict point/vertex and open/closed modes with a fitted position report.",
+      "documentImpact": "Preserve referenced geometry and add one reusable exact edge.",
+      "cacheImpact": "Coordinates and current indexed references are part of rebuild identity.",
+      "requiredTests": [
+        "tests/freeform-tools.test.mjs"
+      ]
     },
     {
       "operation": "networkSurface",
-      "sourcePaths": ["src/modeling/freeform/network-surface.js","src/modeling/freeform/freeform-contracts.js"],
-      "localImpact":"Bounded two-family interpolation checked against all selected network curves.",
-      "servicesImpact":"Fixed local; no Services or Native worker change.",
-      "logoImpact":"None.",
-      "contractImpact":"Two ordered lists of current edges, explicit tolerance and separate error readback.",
-      "documentImpact":"Add a separate exact face and retain input curves.",
-      "cacheImpact":"Both edge families and source geometry participate in rebuild identity.",
-      "requiredTests":["tests/freeform-tools.test.mjs"]
+      "sourcePaths": [
+        "src/modeling/freeform/network-surface.js",
+        "src/modeling/freeform/freeform-contracts.js"
+      ],
+      "localImpact": "Bounded two-family interpolation checked against all selected network curves.",
+      "servicesImpact": "Fixed local; no Services or Native worker change.",
+      "logoImpact": "None.",
+      "contractImpact": "Two ordered lists of current edges, explicit tolerance and separate error readback.",
+      "documentImpact": "Add a separate exact face and retain input curves.",
+      "cacheImpact": "Both edge families and source geometry participate in rebuild identity.",
+      "requiredTests": [
+        "tests/freeform-tools.test.mjs"
+      ]
     },
     {
       "operation": "projectCurveOnFace",
-      "sourcePaths": ["src/modeling/freeform/project-curve.js","src/modeling/freeform/freeform-contracts.js"],
-      "localImpact":"Intersect directional curve extrusions with one trimmed face, or divide that face into precise patches.",
-      "servicesImpact":"Fixed local; no Services or Native worker change.",
-      "logoImpact":"None; independent of logo curve preparation.",
-      "contractImpact":"Explicit target face, source edges, direction, reach and curve or face output.",
-      "documentImpact":"Add a separate result with source and original trimming preserved.",
-      "cacheImpact":"Pose and current topology are included in feature dependencies.",
-      "requiredTests":["tests/freeform-tools.test.mjs"]
+      "sourcePaths": [
+        "src/modeling/freeform/project-curve.js",
+        "src/modeling/freeform/freeform-contracts.js"
+      ],
+      "localImpact": "Intersect directional curve extrusions with one trimmed face, or divide that face into precise patches.",
+      "servicesImpact": "Fixed local; no Services or Native worker change.",
+      "logoImpact": "None; independent of logo curve preparation.",
+      "contractImpact": "Explicit target face, source edges, direction, reach and curve or face output.",
+      "documentImpact": "Add a separate result with source and original trimming preserved.",
+      "cacheImpact": "Pose and current topology are included in feature dependencies.",
+      "requiredTests": [
+        "tests/freeform-tools.test.mjs"
+      ]
     },
     {
       "operation": "surfaceBridge",
-      "sourcePaths": ["src/modeling/freeform/surface-bridge.js","src/modeling/freeform/freeform-contracts.js"],
-      "localImpact":"Construct derivative-aware end connections and fit a bridge with measured seam continuity.",
-      "servicesImpact":"Fixed local; no Services or Native worker change.",
-      "logoImpact":"None.",
-      "contractImpact":"Two explicit supports, separate continuity and selected endpoint correspondence.",
-      "documentImpact":"Add a precise face and keep both sources.",
-      "cacheImpact":"Source edge and support topology participate in feature identity.",
-      "requiredTests":["tests/freeform-tools.test.mjs"]
+      "sourcePaths": [
+        "src/modeling/freeform/surface-bridge.js",
+        "src/modeling/freeform/freeform-contracts.js"
+      ],
+      "localImpact": "Construct derivative-aware end connections and fit a bridge with measured seam continuity.",
+      "servicesImpact": "Fixed local; no Services or Native worker change.",
+      "logoImpact": "None.",
+      "contractImpact": "Two explicit supports, separate continuity and selected endpoint correspondence.",
+      "documentImpact": "Add a precise face and keep both sources.",
+      "cacheImpact": "Source edge and support topology participate in feature identity.",
+      "requiredTests": [
+        "tests/freeform-tools.test.mjs"
+      ]
     },
     {
       "operation": "replaceSurfacePatch",
-      "sourcePaths": ["src/modeling/freeform/replace-patch.js","src/modeling/freeform/freeform-contracts.js"],
-      "localImpact":"Compare all free boundaries and check sewing to one valid exact solid.",
-      "servicesImpact":"Fixed local; no Services or Native worker change.",
-      "logoImpact":"None.",
-      "contractImpact":"Specify the original solid, removed face IDs, replacement faces and tolerance.",
-      "documentImpact":"Retain the original and create one closed result with retained-face and boundary readback.",
-      "cacheImpact":"Removal and replacement IDs are scoped to actual source topology.",
-      "requiredTests":["tests/freeform-tools.test.mjs"]
+      "sourcePaths": [
+        "src/modeling/freeform/replace-patch.js",
+        "src/modeling/freeform/freeform-contracts.js"
+      ],
+      "localImpact": "Compare all free boundaries and check sewing to one valid exact solid.",
+      "servicesImpact": "Fixed local; no Services or Native worker change.",
+      "logoImpact": "None.",
+      "contractImpact": "Specify the original solid, removed face IDs, replacement faces and tolerance.",
+      "documentImpact": "Retain the original and create one closed result with retained-face and boundary readback.",
+      "cacheImpact": "Removal and replacement IDs are scoped to actual source topology.",
+      "requiredTests": [
+        "tests/freeform-tools.test.mjs"
+      ]
     },
     {
       "operation": "badge",
@@ -2971,8 +3022,13 @@
       "contractImpact": "Strict world-space inputs and reference indices, UI and page API preview, measured residuals, and generated tool card.",
       "documentImpact": "Creates a separate exact BRep feature; all source bodies remain available. History tracks upstream indexed topology.",
       "cacheImpact": "Feature signatures bind parameters and source geometry. Regenerate the static catalog, docs and knowledge bundle together.",
-      "requiredTests": ["tests/operation-contract.test.mjs", "tests/surface-fill.test.mjs"],
-      "manualChecks": ["Use the localhost WebCAD tool to preview and apply samples driven by XYZ, guide edges and an adjacent face. Check precise geometry and rendered display."]
+      "requiredTests": [
+        "tests/operation-contract.test.mjs",
+        "tests/surface-fill.test.mjs"
+      ],
+      "manualChecks": [
+        "Use the localhost WebCAD tool to preview and apply samples driven by XYZ, guide edges and an adjacent face. Check precise geometry and rendered display."
+      ]
     },
     {
       "operation": "surfaceSculpt",
@@ -2991,8 +3047,12 @@
       "contractImpact": "Strict v2 operation with explicit face, spatial samples, signed displacement and direction; UI, preview and generated tool card.",
       "documentImpact": "One undoable exact BRep feature; source remains readable for edit and undo, final geometry export and save use the repaired BRep.",
       "cacheImpact": "Current face and displacement are part of the feature signature; static catalog, docs and knowledge hashes are regenerated together.",
-      "requiredTests": ["tests/operation-contract.test.mjs"],
-      "manualChecks": ["Use a repaired STEP in localhost WebCAD, select the exact freeform face, preview and commit a directional displacement, then export and independently verify the trim and closed solid."]
+      "requiredTests": [
+        "tests/operation-contract.test.mjs"
+      ],
+      "manualChecks": [
+        "Use a repaired STEP in localhost WebCAD, select the exact freeform face, preview and commit a directional displacement, then export and independently verify the trim and closed solid."
+      ]
     },
     {
       "operation": "surfaceFairing",
@@ -3010,8 +3070,12 @@
       "contractImpact": "Strict v2 operation, file hash binding, fit and solid error receipts, menu and generated documentation.",
       "documentImpact": "Source import and field recipe persist for editor rebuilds; final-state save uses the resulting exact BRep.",
       "cacheImpact": "Field and source hash are part of the feature key; generated catalog, docs and knowledge package change together.",
-      "requiredTests": ["tests/operation-contract.test.mjs"],
-      "manualChecks": ["Use a source STEP in localhost WebCAD, inspect the physical curvature and preserved cylinders, then export and independently read the closed STEP."]
+      "requiredTests": [
+        "tests/operation-contract.test.mjs"
+      ],
+      "manualChecks": [
+        "Use a source STEP in localhost WebCAD, inspect the physical curvature and preserved cylinders, then export and independently read the closed STEP."
+      ]
     },
     {
       "operation": "relief",
@@ -3163,6 +3227,25 @@
       "manualChecks": [
         "17674 targeted R creation and tool UI"
       ]
+    },
+    {
+      "operation": "jsWorkbenchSolid",
+      "sourcePaths": [
+        "src/cad-kernel.js",
+        "src/workbench/bspline-solid.js",
+        "src/operation-catalog.js",
+        "src/operation-registry.js"
+      ],
+      "localImpact": "Browser-local JS workbench builds B-spline control nets and sews them into independent solids via OCCT WASM",
+      "servicesImpact": "Local-only; no Services or remote solver path",
+      "logoImpact": "none: unrelated to logo conversion",
+      "contractImpact": "Source operation schema, page workbench.* methods, shared command execution and generated tool card",
+      "documentImpact": "Workbench script, parameters and applied feature recipes retained in document.workbenches and features",
+      "cacheImpact": "Feature signature/render cache and static contract hashes",
+      "requiredTests": [
+        "tests/operation-contract.test.mjs"
+      ],
+      "manualChecks": []
     }
   ],
   "executionRouting": {
@@ -3825,9 +3908,19 @@
         "tests/browser-files.test.mjs",
         "tests/page-api.test.mjs"
       ],
-      "publicToolIds": ["files.capabilities","files.export","files.read","files.download"],
-      "targetedTests": ["tests/mesh-kernel.test.mjs","tests/browser-files.test.mjs"],
-      "manualChecks": ["Download all and selected bodies from the local export menu, then independently reopen and verify each shell."]
+      "publicToolIds": [
+        "files.capabilities",
+        "files.export",
+        "files.read",
+        "files.download"
+      ],
+      "targetedTests": [
+        "tests/mesh-kernel.test.mjs",
+        "tests/browser-files.test.mjs"
+      ],
+      "manualChecks": [
+        "Download all and selected bodies from the local export menu, then independently reopen and verify each shell."
+      ]
     },
     {
       "operation": "workspace-model-library",
@@ -4504,7 +4597,11 @@
     "contractImpact": "Existing body displayReport can identify tessellationMode shared-trimmed-edges.",
     "documentImpact": "No changes to geometry, feature parameters or serialized source.",
     "cacheImpact": "Renderer and Worker build identity changes; old visible frames require the new build.",
-    "requiredTests": ["Native vs grid depth on the sculpted nostril trim", "Bounded trim policy and retained heavy-face limits", "Matched-camera rendering in localhost WebCAD"]
+    "requiredTests": [
+      "Native vs grid depth on the sculpted nostril trim",
+      "Bounded trim policy and retained heavy-face limits",
+      "Matched-camera rendering in localhost WebCAD"
+    ]
   },
   "organicSculpting": {
     "localImpact": "Explicit directional SubD cage brush, absolute roll and stable ellipse correspondence for newly authored spine features, local union input extent validation, material-stable edge repair, and repeated bump seam selection.",
@@ -4534,6 +4631,18 @@
       "Default split still rejected",
       "Actual aircraft localized fragment bounds reviewed; exact import and save",
       "One minute polling remains below anonymous read quota"
+    ]
+  },
+  "jsParametricWorkbench20261205": {
+    "localImpact": "Add JS parametric workbench: page API workbench.*, sandboxed Worker script evaluation, shared field helpers, jsWorkbenchSolid kernel op, and double-curl ridge sample script. Modeling stays browser-local WASM.",
+    "servicesImpact": "None.",
+    "logoImpact": "None.",
+    "contractImpact": "New workbench.* invoke methods; jsWorkbenchSolid creation op; document.workbenches persistence.",
+    "documentImpact": "Optional document.workbenches map; jsWorkbenchSolid features with control nets.",
+    "cacheImpact": "Catalog/docs hash change with new tools.",
+    "requiredTests": [
+      "workbench smoke volumes",
+      "page API T1-T5 browser"
     ]
   }
 }

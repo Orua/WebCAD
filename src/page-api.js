@@ -46,6 +46,7 @@ import {planReliefTopologyUpgrade} from './services/relief-plan.js';
 import {reliefSculptPreflight} from './services/relief-sculpt-preflight.js';
 import {geometryRecipeFingerprint} from './services/geometry-exchange.js';
 import {boundedDiagnosticReport} from './modeling/diagnostic-report.js';
+import {attachWorkbenchAPI} from './workbench/page-api.js';
 import {assertHistoryEditSafe} from './history-edit-safety.js';
 import {validateDesignRequirements} from './design-inspection.js';
 import {normalizeOperationParams,normalizeOperationPatch} from './operation-registry.js';
@@ -879,8 +880,9 @@ export function createPageAPI(host){
   toolCallPreparation=createToolCallPreparation({state:current,getCard:getTool,normalizePatch:normalizeOperationPatch});
   const run=createPageBatch(api,{display:host.displayBatch,revisionStamp:host.revisionStamp});
   api.run=guarded(input=>run(input));
+  attachWorkbenchAPI(api,{host,check,guarded,fail,current,requestContext,rawFiles});
   api.getBatchReceipt=guarded(input=>{if(!input||Object.keys(input).some(key=>!['idempotencyKey','documentInstanceId'].includes(key)))fail('PARAM_SCHEMA_INVALID','Provide only idempotencyKey and original documentInstanceId');return run.getReceipt(input);});
-  const callable=new Set([...Object.keys(api),...Object.keys(files).map(k=>`files.${k}`)]);
+  const callable=new Set([...Object.keys(api),...Object.keys(files).map(k=>`files.${k}`),...Object.keys(api.workbench||{}).map(k=>`workbench.${k}`)]);
   api.invoke=async(input={})=>{
     try{
       if(!input||Object.keys(input).some(k=>!['method','args'].includes(k))||!callable.has(input.method))fail('PARAM_SCHEMA_INVALID','Unknown method; read info().methods');
@@ -897,7 +899,7 @@ export function createPageAPI(host){
   for(const name of Object.keys(PAGE_METHOD_SCHEMAS))if(typeof api[name]==='function'){
     const original=api[name];api[name]=(...args)=>{try{const request=pageInput(args[0]??{});validatePageInput(name,request);return original(request,...args.slice(1));}catch(error){if(name==='getState')throw error;return failure(error);}};
   }
-  api.contextPolicies=Object.freeze(Object.fromEntries([...Object.keys(api).filter(k=>typeof api[k]==='function'),...Object.keys(files).map(k=>'files.'+k)].map(name=>[name,contextPolicy(name)])));
+  api.contextPolicies=Object.freeze(Object.fromEntries([...Object.keys(api).filter(k=>typeof api[k]==='function'),...Object.keys(files).map(k=>'files.'+k),...Object.keys(api.workbench||{}).map(k=>'workbench.'+k)].map(name=>[name,contextPolicy(name)])));
   const quiet=new Set(['getDebugReport','setDebugPanel','getPerformanceState','info','getState','getUILayout','getAgentPanel','getJob','waitFor','getBatchReceipt','searchTools','getTools','getTool','readDocs','createRequestContext']);
   for(const name of Object.keys(api))if(typeof api[name]==='function'){
     const original=api[name];api[name]=explained(quiet.has(name)?original:(...args)=>traceDebug(name==='connect'?'agent':'api',name,args[0],()=>original(...args)));

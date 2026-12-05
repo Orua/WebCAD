@@ -1,9 +1,9 @@
 {
   "version": "1.75.26",
-  "buildId": "6308ccdb2c6c6999cdd1db53030330a5313843c2-src-9ace60404cfca3b6-working",
+  "buildId": "79120120eae075af7a90a8d0ce6ed4d9af832743-public-src-d118da97326c4dfc-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:f77107355b60c28f72875005d0baa77d277ae94c3081a1748021c137c028376b",
-  "docsHash": "sha256:8e97722d67a08cd0e52eb70503d7951f93167da5cf16f6f9bb516e1314212d9c",
+  "catalogHash": "sha256:0f1c41db8f12b3a50e2dc22973f00431157dd922eef09078718a38ae53aa9886",
+  "docsHash": "sha256:e4c7e60d749720e690d4b9ac0e08607fc1c6e20855bffefce8ee9675758f999e",
   "apiMethods": [
     "reliefWizard",
     "prepareToolCall",
@@ -432,6 +432,15 @@
       "version": "1.0.0",
       "docsHash": "sha256:701a54b463900a4382c132e837edc96b4043325450a6a49a68dae493ddf4f1de",
       "url": "tools/intersect.json"
+    },
+    {
+      "id": "jsWorkbenchSolid",
+      "title": "脚本工作台实体 / JS workbench solid",
+      "label": "脚本工作台实体 / JS workbench solid",
+      "category": "creation",
+      "version": "legacy-1",
+      "docsHash": "sha256:690596eef0ac6417a05736f10e6112507133fe2b68c7f9326fb6cbd9e6f24747",
+      "url": "tools/jsWorkbenchSolid.json"
     },
     {
       "id": "linearPattern",
@@ -2772,7 +2781,7 @@
     },
     {
       "id": "api.error-recovery",
-      "docsHash": "sha256:86436c1ce79906d1784efcc9b69001d884f32ce80003046ba5ec974d7911d20b",
+      "docsHash": "sha256:a6bd34d6f2760a683eb1c4d58411cdf956023d6c725c0c1d5ac78b109c2d01fd",
       "url": "docs/api.error-recovery.md"
     },
     {
@@ -3292,12 +3301,12 @@
     },
     {
       "id": "api.tool-selection",
-      "docsHash": "sha256:1790d824e5f7f1786a8413420e53dc7b72f413fbc8c7f254f051c4024e46336a",
+      "docsHash": "sha256:27ad2f42a8f001da3a3214abba6cb93b14da95807f72268dfd56734ac62e48fd",
       "url": "docs/api.tool-selection.md"
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:9c91f4e3b50b63cb9f3dae4f8c322e936faa76e0b3192311ed0b3ec01d6ed5a7",
+      "docsHash": "sha256:8500332589633744379be9c44a1675539770a6d4d025918e0c397b6fcae7bfb2",
       "url": "docs/api.ui-coverage.md"
     },
     {

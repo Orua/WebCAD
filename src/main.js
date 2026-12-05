@@ -78,6 +78,7 @@ import {formatBodyCount} from './count-summary.js';
 import {bodyState,bodyWarnings,deferredMetricFields} from './body-state.js';
 import {webcadShortcut} from './webcad-shortcuts.js';
 import { normalizeOperationParams, normalizeOperationPatch, migratedOperationIds, getOperation } from './operation-registry.js';
+import {putScript as wbPutScript, setParameters as wbSetParameters, runWorkbenchBuild, ensureWorkbenches, sourceHash as wbSourceHash} from './workbench/service.js';
 import {mechanicalIds,mechanicalNames,mechanicalRefRange} from './mechanical-tool-contracts.js';
 import {resolveProfileRecipe,constrainProfileRecipe} from './modeling/profiles/profile-constraint-history.js';
 import {classifyFile,extensionOf,assertOpenAllowed,assertNewAllowed,assertOpenable,assertInsertable,dropDecision,INSERT_EXTENSIONS} from './open-import-policy.js';
@@ -86,9 +87,10 @@ import {createLoadingTracker,LOADING_TEXT} from './loading-progress.js';
 import {packWorkerDocument} from './worker-assets.js';
 import {installSnapshotDelta,snapshotLeafSources} from './geometry-snapshot.js';
 import {appendProject,isFinalProject} from './project-insertion.js';
+import {createWorkbenchHost} from './workbench/host.js';
 
 
-const emptyDocument = () => ({version:2,documentId:crypto.randomUUID(),name:nextProjectName(),features:[],imports:{},hidden:[],materialSettings:loadMaterialSettings(),referenceSystem:createReferenceSystem()});
+const emptyDocument = () => ({version:2,documentId:crypto.randomUUID(),name:nextProjectName(),features:[],imports:{},hidden:[],materialSettings:loadMaterialSettings(),referenceSystem:createReferenceSystem(),workbenches:{}});
 const pageSessionId=crypto.randomUUID();
 // Read before the first refresh() rewrites ?document= to the starter blank id.
 const startupRequestedDocumentId=requestedDocumentId(location.search);let requestedDocumentHold=startupRequestedDocumentId?{documentId:startupRequestedDocumentId,blankDocumentId:null}:null;
@@ -844,7 +846,7 @@ function validateDocument(doc){
   const ids=new Set();for(const f of doc.features){if(!f.id||ids.has(f.id)||typeof f.op!=='string'||!f.params||!Array.isArray(f.refs))throw new Error('工程特征结构无效。');for(const ref of f.refs)if(!ids.has(ref))throw new Error('工程包含无效的操作引用。');if(f.placement!==undefined)validateResolvedPlacement(f.placement,f.op,{documentVersion:doc.version,semanticsVersion:f.semanticsVersion});ids.add(f.id);}
   validateReliefDesigns(doc.reliefDesigns);
   if(doc.timeline)validateTimedTimeline(doc);
-  const normalized={...(doc.renderMaterials?{renderMaterials:validateMetalMaterials(doc.renderMaterials)}:{}),materialSettings:validateMaterialSettings(doc.materialSettings??loadMaterialSettings()),...(doc.timeline?clone(doc):{}),...(doc.reliefDesigns!==undefined?{reliefDesigns:validateReliefDesigns(doc.reliefDesigns)}:{}),version:doc.version>=3?doc.version:2,...(doc.version===4?{binaryAssets:doc.binaryAssets||{}}:{}),...(doc.version>=3?{compiledArtifacts:doc.compiledArtifacts||{}}:{}),referenceSystem:doc.referenceSystem!==undefined?validateReferenceSystem(doc.referenceSystem):createReferenceSystem(),...(doc.parameters!==undefined?{parameters:doc.parameters}:{}),documentId:typeof doc.documentId==='string'&&doc.documentId.length>0&&doc.documentId.length<=150?doc.documentId:crypto.randomUUID(),name:String(doc.name||'导入工程'),features:doc.features,imports:doc.imports,hidden:Array.isArray(doc.hidden)?doc.hidden:[],appearance:doc.appearance&&typeof doc.appearance==='object'?doc.appearance:{},...(doc.surface!==undefined?{surface:sanitizeSurface(doc.surface)}:{}),colors:doc.colors&&typeof doc.colors==='object'?Object.fromEntries(Object.entries(doc.colors).filter(([,v])=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))):{},renderFinish:doc.renderFinish??null};
+  const normalized={...(doc.renderMaterials?{renderMaterials:validateMetalMaterials(doc.renderMaterials)}:{}),materialSettings:validateMaterialSettings(doc.materialSettings??loadMaterialSettings()),...(doc.timeline?clone(doc):{}),...(doc.reliefDesigns!==undefined?{reliefDesigns:validateReliefDesigns(doc.reliefDesigns)}:{}),version:doc.version>=3?doc.version:2,...(doc.version===4?{binaryAssets:doc.binaryAssets||{}}:{}),...(doc.version>=3?{compiledArtifacts:doc.compiledArtifacts||{}}:{}),referenceSystem:doc.referenceSystem!==undefined?validateReferenceSystem(doc.referenceSystem):createReferenceSystem(),...(doc.parameters!==undefined?{parameters:doc.parameters}:{}),documentId:typeof doc.documentId==='string'&&doc.documentId.length>0&&doc.documentId.length<=150?doc.documentId:crypto.randomUUID(),name:String(doc.name||'导入工程'),features:doc.features,imports:doc.imports,hidden:Array.isArray(doc.hidden)?doc.hidden:[],appearance:doc.appearance&&typeof doc.appearance==='object'?doc.appearance:{},...(doc.surface!==undefined?{surface:sanitizeSurface(doc.surface)}:{}),colors:doc.colors&&typeof doc.colors==='object'?Object.fromEntries(Object.entries(doc.colors).filter(([,v])=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))):{},renderFinish:doc.renderFinish??null,...(doc.workbenches!==undefined?{workbenches:doc.workbenches}:{workbenches:{}})};
   // Add missing legacy defaults as a new transition; never rewrite old states
   // or drop their source bytes. Explicit invalid reference data still fails.
   if(doc.timeline){recordTimedTimeline(doc,normalized,{label:'兼容旧版工程元数据'});validateTimedTimeline(normalized);}
@@ -1516,6 +1518,16 @@ const commandService=createCommandService({
   execute:executeAI,
   query:args=>request('queryGeometry',args),
 });
+const workbenchHost=createWorkbenchHost({
+  getDocument:()=>documentModel,
+  setDocument:doc=>{documentModel=doc;},
+  pushUndo:(next,title)=>pushUndo(next,title),
+  refresh:async(opts)=>{if(opts?.rebuild){const result=await request('rebuild',{document:documentModel});bodies=result.bodies||bodies;viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);}refresh();},
+  markDirty:()=>{dirty=true;},
+  bumpRevision:()=>{revision++;},
+  request:(type,payload)=>request(type,payload),
+  setStatus,
+});
 const pageAPI=createPageAPI({
   performance:()=>({...performanceRuntime.state(),kernelRebuild:kernelPerformance}),
   revisionStamp:()=>({context:{sessionId:pageSessionId,documentId:documentModel.documentId,documentInstanceId,revision},summary:{name:documentModel.name,featureCount:documentModel.features.length,bodyCount:bodies.length,busy:busy||!!recoveryPromise,kernelReady,dirty:!!dirty},preview:{active:!!previewNext,computing:!!previewComputing},display:viewport.displayState(),bodies:bodies.map(body=>({id:body.id,name:body.name,bounds:body.bounds,volume:body.volume,solidCount:body.solidCount,...deferredMetricFields(body)}))}),
@@ -1629,6 +1641,10 @@ const pageAPI=createPageAPI({
     if(input.fit)viewport.fit();
     viewport.setSelection(selectedIds,selectedTopology);refresh();await viewport.frame();
   },
+  document:()=>documentModel,
+  mutateWorkbench:input=>workbenchHost.mutateWorkbench(input),
+  previewWorkbench:input=>workbenchHost.previewWorkbench(input),
+  applyWorkbench:input=>workbenchHost.applyWorkbench(input),
   redraw:async()=>{flushDisplayBatch();viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);viewport.markModel({documentId:documentModel.documentId,documentInstanceId,revision});await viewport.frame();lastWarnings=lastWarnings.filter(w=>w.code!=='DISPLAY_FAILED');},
 });
 async function deliverLocationMarker(hit){

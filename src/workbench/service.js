@@ -1,0 +1,161 @@
+import {evaluateWorkbenchScript, describeFields, sourceHash} from './runtime.js';
+import {buildBSplineSolid, placeSolid} from './bspline-solid.js';
+
+function uid(prefix='wb'){return `${prefix}_${Math.random().toString(36).slice(2,10)}${Date.now().toString(36)}`;}
+
+export function ensureWorkbenches(document) {
+  if (!document.workbenches || typeof document.workbenches !== 'object') document.workbenches = {};
+  return document.workbenches;
+}
+
+export function listWorkbenches(document) {
+  const items = ensureWorkbenches(document);
+  return Object.values(items).map(wb => ({
+    workbenchId: wb.workbenchId,
+    title: wb.title,
+    sourceHash: wb.sourceHash,
+    draftSourceHash: wb.draftSourceHash ?? wb.sourceHash,
+    parameterHash: wb.parameterHash,
+    status: wb.status ?? 'idle',
+    outputKeys: (wb.outputs || []).map(o => o.key),
+    error: wb.error ?? null,
+  }));
+}
+
+export function readWorkbench(document, workbenchId) {
+  const wb = ensureWorkbenches(document)[workbenchId];
+  if (!wb) throw Object.assign(new Error('Workbench not found'), {code: 'WORKBENCH_NOT_FOUND'});
+  const fields = Array.isArray(wb.fields) ? wb.fields : [];
+  return {
+    workbenchId: wb.workbenchId,
+    title: wb.title,
+    apiVersion: wb.apiVersion ?? 1,
+    source: wb.draftSource ?? wb.source,
+    activeSource: wb.source,
+    sourceHash: wb.sourceHash,
+    draftSourceHash: wb.draftSourceHash ?? wb.sourceHash,
+    parameters: wb.draftParameters ?? wb.parameters ?? {},
+    committedParameters: wb.parameters ?? {},
+    fields,
+    outputs: wb.outputs || [],
+    status: wb.status ?? 'idle',
+    error: wb.error ?? null,
+    lastReceipt: wb.lastReceipt ?? null,
+  };
+}
+
+export function putScript(document, {workbenchId, source, expectedSourceHash, title, definition, fields}) {
+  const items = ensureWorkbenches(document);
+  const text = String(source ?? '');
+  const hash = sourceHash(text);
+  // Prefer Worker-prevalidated definition; never evaluate arbitrary source on the UI thread.
+  const def = definition || (typeof DedicatedWorkerGlobalScope !== 'undefined'
+    ? evaluateWorkbenchScript(text)
+    : null);
+  if (!def || typeof def !== 'object') {
+    throw Object.assign(new Error('Workbench script must be validated in the interpreter Worker before putScript'), {code: 'WORKBENCH_SCRIPT_INVALID', stage: 'script'});
+  }
+  if (def.apiVersion !== 1) {
+    throw Object.assign(new Error(`Unsupported workbench apiVersion ${def.apiVersion}`), {code: 'WORKBENCH_API_VERSION', stage: 'script'});
+  }
+  if (!workbenchId) {
+    const id = uid('wb');
+    items[id] = {
+      workbenchId: id,
+      title: title || def.title || '脚本工作台',
+      apiVersion: def.apiVersion,
+      source: text,
+      sourceHash: hash,
+      draftSource: text,
+      draftSourceHash: hash,
+      parameters: {},
+      draftParameters: {},
+      parameterHash: sourceHash('{}'),
+      outputs: [],
+      status: 'draft',
+      fields: Array.isArray(fields) ? fields : [],
+    };
+    return {workbenchId: id, sourceHash: hash, draftSourceHash: hash, title: items[id].title, created: true, fields: items[id].fields};
+  }
+  const wb = items[workbenchId];
+  if (!wb) throw Object.assign(new Error('Workbench not found'), {code: 'WORKBENCH_NOT_FOUND'});
+  const current = wb.draftSourceHash ?? wb.sourceHash;
+  if (expectedSourceHash && expectedSourceHash !== current) {
+    throw Object.assign(new Error('expectedSourceHash conflict'), {code: 'WORKBENCH_SOURCE_CONFLICT', sourceHash: current, source: wb.draftSource ?? wb.source});
+  }
+  wb.draftSource = text;
+  wb.draftSourceHash = hash;
+  wb.title = title || def.title || wb.title;
+  wb.apiVersion = def.apiVersion;
+  wb.status = 'draft';
+  wb.error = null;
+  if (Array.isArray(fields)) wb.fields = fields;
+  return {workbenchId, sourceHash: wb.sourceHash, draftSourceHash: hash, title: wb.title, created: false, fields: wb.fields || []};
+}
+
+export function setParameters(document, {workbenchId, parameters, patch}) {
+  const wb = ensureWorkbenches(document)[workbenchId];
+  if (!wb) throw Object.assign(new Error('Workbench not found'), {code: 'WORKBENCH_NOT_FOUND'});
+  const base = {...(wb.draftParameters ?? wb.parameters ?? {})};
+  const next = parameters ? structuredClone(parameters) : structuredClone(base);
+  if (patch && typeof patch === 'object') Object.assign(next, patch);
+  wb.draftParameters = next;
+  wb.parameterHash = sourceHash(JSON.stringify(next));
+  wb.status = 'draft';
+  return {workbenchId, parameters: next, parameterHash: wb.parameterHash};
+}
+
+export function runWorkbenchBuild(cad, document, {workbenchId, useDraft = true}) {
+  const wb = ensureWorkbenches(document)[workbenchId];
+  if (!wb) throw Object.assign(new Error('Workbench not found'), {code: 'WORKBENCH_NOT_FOUND'});
+  const source = useDraft ? (wb.draftSource ?? wb.source) : wb.source;
+  const values = useDraft ? (wb.draftParameters ?? wb.parameters ?? {}) : (wb.parameters ?? {});
+  const def = evaluateWorkbenchScript(source);
+  const outputs = [];
+  const seen = new Set();
+  cad.__workbenchBuildBSplineSolid = (net) => buildBSplineSolid(cad, net);
+  cad.__workbenchPlaceSolid = (shape, placement) => placeSolid(shape, placement);
+  const facade = {
+    makeBSplineSolid(net) {
+      const shape = buildBSplineSolid(cad, net);
+      shape.__workbenchNet = net;
+      shape.__workbenchPlacement = {rotationDeg:0,xMm:0,yMm:0,zMm:0};
+      return shape;
+    },
+    place(shape, placement) {
+      const next = placeSolid(shape, placement);
+      if (shape.__workbenchNet) next.__workbenchNet = shape.__workbenchNet;
+      next.__workbenchPlacement = {...(shape.__workbenchPlacement||{}), ...placement};
+      return next;
+    },
+    rotate(shape, deg) {
+      const next = shape.rotate(deg, [0,0,0], [0,0,1]);
+      if (shape.__workbenchNet) next.__workbenchNet = shape.__workbenchNet;
+      const prev = shape.__workbenchPlacement || {rotationDeg:0,xMm:0,yMm:0,zMm:0};
+      next.__workbenchPlacement = {...prev, rotationDeg:(prev.rotationDeg||0)+deg};
+      return next;
+    },
+    translate(shape, xyz) {
+      const next = shape.translate(xyz);
+      if (shape.__workbenchNet) next.__workbenchNet = shape.__workbenchNet;
+      const prev = shape.__workbenchPlacement || {rotationDeg:0,xMm:0,yMm:0,zMm:0};
+      next.__workbenchPlacement = {...prev, xMm:(prev.xMm||0)+(xyz[0]||0), yMm:(prev.yMm||0)+(xyz[1]||0), zMm:(prev.zMm||0)+(xyz[2]||0)};
+      return next;
+    },
+    output({key, shape, color, name}) {
+      const k = String(key);
+      if (seen.has(k)) throw Object.assign(new Error(`Duplicate output key ${k}`), {stage:'build', code:'WORKBENCH_DUPLICATE_OUTPUT', path:`outputs.${k}`});
+      seen.add(k);
+      if (!shape) throw Object.assign(new Error('output shape required'), {stage:'build', code:'WORKBENCH_OUTPUT'});
+      outputs.push({key:k, shape, color, name, net: shape.__workbenchNet || null, placement: shape.__workbenchPlacement || null});
+    },
+  };
+  try {
+    def.build(values, facade);
+  } catch (error) {
+    throw Object.assign(error, {stage: error.stage || 'build'});
+  }
+  return {definition: def, values, source, sourceHash: sourceHash(source), outputs, fields: describeFields(def, values)};
+}
+
+export {sourceHash, evaluateWorkbenchScript, describeFields, uid};

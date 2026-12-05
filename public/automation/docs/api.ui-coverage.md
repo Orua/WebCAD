@@ -321,6 +321,13 @@
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
   },
+  "jsWorkbenchSolid": {
+    "tools": [
+      "jsWorkbenchSolid"
+    ],
+    "method": "execute",
+    "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+  },
   "linearPattern": {
     "tools": [
       "linearPattern"

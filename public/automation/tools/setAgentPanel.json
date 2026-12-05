@@ -35,7 +35,7 @@
   "outputContract": "status=applied；getAgentPanel().layout返回version/mobile/axis/widthPx/heightPx/effectiveSizePx/collapsed/visible，floating返回visible/activity/position/elapsedSeconds/phase/text。collapsed:true仅折叠，保留任务和连接，腾出全部面板空间；任务期间显示透明机器人，头顶小号计时图标与秒数，下方单行小字轮换公开摘要及工具状态；等待响应显示..，成功结束显示绿色打钩并冻结计时，失败或取消显示相应状态；空闲用普通展开按钮恢复面板。单击或Enter/Space展开，拖动或方向键移位，松手不展开。动画遵循减少动态设置，保留无障碍名称。PC画布与助手左右并排、分隔线调宽，手机调高，至少保留画布280/160px、助手240/156px。不改revision/dirty/历史，不写工程。字段错误PARAM_SCHEMA_INVALID。网络失败releasePending=true；旧会话须核对释放，不重跑。仅匹配配置origin、实际iframe、一次性channel消息可用。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
-  "runtimeAvailability": "requires_page",
+  "runtimeAvailability": "unavailable",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [],
   "preparationSchema": {
@@ -75,5 +75,6 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:527846d14ba705f00763104601dfdb8b55c00552e40fd8789fc6e1b0a41290d6"
+  "docsHash": "sha256:527846d14ba705f00763104601dfdb8b55c00552e40fd8789fc6e1b0a41290d6",
+  "unavailableReason": "public-edition"
 }

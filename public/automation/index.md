@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.75.26 · 操作目录 sha256:f77107355b60c28f72875005d0baa77d277ae94c3081a1748021c137c028376b
+API 1.75.26 · 操作目录 sha256:0f1c41db8f12b3a50e2dc22973f00431157dd922eef09078718a38ae53aa9886
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -166,6 +166,7 @@ API 1.75.26 · 操作目录 sha256:f77107355b60c28f72875005d0baa77d277ae94c3081a
 - `import` · advisory · Open STEP/BREP through browser file picker; MCP has no arbitrary filesystem access
 - `innerTurn` · migrated · Bore inside a selected planar section
 - `intersect` · migrated · Common volume of bodies
+- `jsWorkbenchSolid` · advisory · 脚本工作台实体 / JS workbench solid
 - `linearPattern` · migrated · Linear copies as a compound or explicitly fused solid
 - `loft` · advisory · Ruled loft between parallel XY profiles
 - `logo` · migrated · Reviewed LOGO: single-face normal depth or connected-face directional projection

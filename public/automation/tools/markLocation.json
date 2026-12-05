@@ -59,7 +59,7 @@
   "outputContract": "返回marker（id/label/context/bodyId/faceId/point/units/coordinateSystem/source/precision/text/tooltip）和delivery。视口标注P1/P2；text仅为【位置P1】，输入框上方临时chips只显示编号、hover坐标、点击移除；发送时仅将文本中引用的编号展开为绑定当前修订的结构化位置，过期拒绝。坐标是世界mm、display-mesh近似，仅用于对话指位置；精确加工须按当前修订重查几何。不改几何/历史/dirty，不自动发送；必须连接原生Agent，未连接返回AGENT_COMPOSER_UNAVAILABLE。LOCATION_NO_HIT表示点到空白，UI_TASK_ACTIVE表示当前操作未完成。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
-  "runtimeAvailability": "requires_page",
+  "runtimeAvailability": "unavailable",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [
     "PARAM_SCHEMA_INVALID",
@@ -166,5 +166,6 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:35f2febccabed3ac8886ee530d7cbd500125e7b652b5eb3a554c96eebf1fb21a"
+  "docsHash": "sha256:35f2febccabed3ac8886ee530d7cbd500125e7b652b5eb3a554c96eebf1fb21a",
+  "unavailableReason": "public-edition"
 }

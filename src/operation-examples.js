@@ -6,7 +6,7 @@ import {SUBD_EXAMPLE} from './subd-contract.js';
 import {guidedLoftFiniteExample} from './guided-loft-contract.js';
 const {matchTo:unusedGuidedMatch,...guidedExample}=guidedLoftFiniteExample;guidedExample.startCondition='G0';
 import {mechanicalDefaults,mechanicalExamples} from './mechanical-tool-contracts.js';
-export const operationDefaults = {badge:{side:'single',direction:1,radiusMm:0},reliefShoulder:{}, meshReliefEdit:{},meshReliefPlate:{}, cylinder:{},sphere:{},cone:{radius1:10,radius2:0},torus:{},round:{mode:'auto',strength:.5}, roundEnd:{axis:'Y',direction:1,profileAxis:'Z'}, rounding:{strength:1}, autoRound:{}, smoothTransition: {}, box: {}, hole: { x: 0, y: 0, z: 0, axis: 'Z', direction: 1 },holeWizard:{kind:'plain',axis:'Z',direction:1,through:false},
+export const operationDefaults = {jsWorkbenchSolid:{},badge:{side:'single',direction:1,radiusMm:0},reliefShoulder:{}, meshReliefEdit:{},meshReliefPlate:{}, cylinder:{},sphere:{},cone:{radius1:10,radius2:0},torus:{},round:{mode:'auto',strength:.5}, roundEnd:{axis:'Y',direction:1,profileAxis:'Z'}, rounding:{strength:1}, autoRound:{}, smoothTransition: {}, box: {}, hole: { x: 0, y: 0, z: 0, axis: 'Z', direction: 1 },holeWizard:{kind:'plain',axis:'Z',direction:1,through:false},
   mirror:{plane:'XY',offsetMm:0,keepOriginal:false},linearPattern:{count:3,dx:0,dy:0,dz:0,outputMode:'compound'},circularPattern:{count:3,angle:360,axis:'Z',cx:0,cy:0,cz:0,outputMode:'compound'},
   multiHole: { axis: 'Z', direction: 1 }, multiPocket:{axis:'Z',direction:-1}, multiBoss:{axis:'Z',direction:1}, faceHole: { through: false }, fillet: {}, chamfer: {}, shell: {}, draftFaces:{}, extractFaces:{}, extractShell:{}, sketchProfile:{}, profileOffset:{}, profileRepair:{}, profileExtrude:{},...mechanicalDefaults };
 const triangle = [[-1, -1], [1, -1], [0, 1]];
@@ -38,6 +38,7 @@ export const operationExamples = {badge:{faceId:0,thicknessMm:2,side:'double',di
   curveSweep: { pathType: 'arc', points: [[10, 0, 0], [7.071, 7.071, 0], [0, 10, 0]], radius: 1 },
   advancedLoft: { sections: [{ z: 0, points: triangle }, { z: 10, points: triangle }] },
   fittedSurface: { points: [0, 5, 10].map(y => [0, 5, 10].map(x => [x, y, 0])) },
+  jsWorkbenchSolid: { workbenchId:'wb_example', outputKey:'1', mirror:true, top:{poles:[[[0,0,0]]],uKnots:[0,0,0,0,0,0,1,1,1,1,1,1],vKnots:[0,0,0,1,1,1],uDegree:5,vDegree:3}, wall:{poles:[[[0,0,0]]],uKnots:[0,0,0,1,1,1],vKnots:[0,0,0,1,1,1],uDegree:2,vDegree:3}, placement:{rotationDeg:0,xMm:0,yMm:0,zMm:0} },
   thickenFace: { faceId: 0, thickness: 1 }, curvedLogo: { faceId: 0, point: [10, 0, 5], depth: 0.2, regions },
   planeSection: { plane: 'XY', offset: 1 }, faceBoundary: { faceId: 0 }, extractFaces:{faceIds:[0]}, extractShell:{shellIndex:0},
   sewFaces: { tolerance: 0.01, makeSolid: false }, surfaceTrim: { faceId: 0, mode: 'intersect' },

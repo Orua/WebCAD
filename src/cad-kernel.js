@@ -1,3 +1,4 @@
+import {buildBSplineSolid} from './workbench/bspline-solid.js';
 import {releaseNativeBoolean} from './modeling/io/native-boolean-lifetime.js';
 import {applyBodyResize} from './body-resize.js';
 import {selectBooleanSolid,validSolidSelection} from './modeling/boolean-result-selection.js';
@@ -544,6 +545,14 @@ export class CadKernel {
           vector=new cad.Vector(info.normal.map(v=>v*height));tool=cad.basicFaceExtrusion(info.face,vector);
           return height>0?shape.fuse(tool):shape.cut(tool);
         } finally {[info.face,tool,vector].forEach(dispose);}
+      }
+      case 'jsWorkbenchSolid': {
+        let solid=buildBSplineSolid(cad,{top:p.top,wall:p.wall,mirror:!!p.mirror});
+        const place=p.placement||{};
+        if(place.rotationDeg) solid=solid.rotate(place.rotationDeg,[0,0,0],[0,0,1]);
+        if(place.xMm||place.yMm||place.zMm) solid=solid.translate([place.xMm||0,place.yMm||0,place.zMm||0]);
+        if(p.color) solid.color=p.color;
+        return solid;
       }
       case 'box': return cad.makeBox([0, 0, 0], [positive(p, 'width'), positive(p, 'depth'), positive(p, 'height')]);
       case 'cylinder': return cad.makeCylinder(positive(p, 'radius'), positive(p, 'height'));

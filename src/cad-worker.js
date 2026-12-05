@@ -13,8 +13,10 @@ import {boundedDiagnosticReport} from './modeling/diagnostic-report.js';
 import {snapshotDelta} from './geometry-snapshot.js';
 import {unpackWorkerDocument} from './worker-assets.js';
 import {finalStateProject} from './project-final-state.js';
+import {runWorkbenchBuild} from './workbench/service.js';
+import * as cadlib from 'replicad';
 
-const kernel = initOpenCascade({ locateFile: () => wasmURL }).then(oc => new CadKernel(oc));
+const kernel = initOpenCascade({ locateFile: () => wasmURL }).then(oc => { cadlib.setOC(oc); return new CadKernel(oc); });
 // Serialize requests: imports await file reads, so onmessage alone is not a lock.
 let queue = Promise.resolve();
 const assetCache=new Map();
@@ -89,6 +91,22 @@ self.onmessage = ({ data }) => {
           if(!data.topologyType||data.topologyType==='body')engine.onProgress({kind:'measure',phase:'body-measurement',featureId:data.bodyId});
           result=engine.measure(data.bodyId,data.topologyType,data.topologyId);
         }
+      } else if(type==='workbenchBuild'){
+        const engine=await kernel;
+        const cad={getOC:()=>engine.oc, measureVolume:(s)=>cadlib.measureVolume(s), cast:(x)=>cadlib.cast(x), assembleWire:(e)=>cadlib.assembleWire(e), makeFace:(w)=>cadlib.makeFace(w), Face:cadlib.Face, Solid:cadlib.Solid, iterTopo:cadlib.iterTopo};
+        // Provide replicad methods used by sewFaces/build via Object.assign from a live shape prototype if needed
+        Object.assign(cad, cadlib);
+        cad.getOC=()=>engine.oc;
+        const built=runWorkbenchBuild(cad, {workbenches:{[data.workbenchId]:data.workbench}}, {workbenchId:data.workbenchId, useDraft:true});
+        const outputs=[];
+        for(const item of built.outputs){
+          const volume=Math.abs(cadlib.measureVolume(item.shape));
+          const box=item.shape.boundingBox; let bounds;
+          try{const [min,max]=box.bounds; bounds={min,max};}finally{try{box.delete();}catch{}}
+          outputs.push({key:item.key,color:item.color,name:item.name,volume,bounds,solidCount:1,net:item.net,placement:item.placement});
+          try{item.shape.delete();}catch{}
+        }
+        result={sourceHash:built.sourceHash,values:built.values,fields:built.fields,outputs,title:built.definition.title};
       } else throw new Error(`未知请求 ${type}`);
       if(data.assetRefs){const retained=new Set(Object.entries(data.assetRefs).flatMap(([table,hashes])=>hashes.map(hash=>`${table}:${hash}`)));for(const key of assetCache.keys())if(!retained.has(key))assetCache.delete(key);}
       const transfers=type==='export'&&result.data instanceof Uint8Array&&!result.meshReport?.sourceBytesUnchanged?[result.data.buffer]
