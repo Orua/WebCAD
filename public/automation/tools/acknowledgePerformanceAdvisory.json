@@ -2,12 +2,12 @@
   "id": "acknowledgePerformanceAdvisory",
   "title": "acknowledgePerformanceAdvisory",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "acknowledgePerformanceAdvisory 不能作为 api.run 的 method。请直接调用 api.acknowledgePerformanceAdvisory。",
+  "batchNote": "acknowledgePerformanceAdvisory 不能作为 api.run 的 method。请直接调用 api.workbench.acknowledgePerformanceAdvisory。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -183,5 +183,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:99f9e44ff23dc8b74467dbcbc2afd19b0b3857cd876060e8dc92758c304acd6c"
+  "docsHash": "sha256:1c00100ac8082e56421271bf291fdb400471dd393c4dddbc7495eb68a33c0b1d"
 }

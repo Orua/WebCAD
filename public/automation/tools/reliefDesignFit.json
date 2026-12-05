@@ -2,12 +2,12 @@
   "id": "reliefDesignFit",
   "title": "reliefDesignFit",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "reliefDesignFit 不能作为 api.run 的 method。请直接调用 api.reliefDesignFit。",
+  "batchNote": "reliefDesignFit 不能作为 api.run 的 method。请直接调用 api.workbench.reliefDesignFit。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "reliefDesignFit",
@@ -270,5 +270,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:78ff11be89d5a9f5a77e1c17f8e41bb90c66242c093aa5a672538004f8b51f0a"
+  "docsHash": "sha256:5340a5e33c8d7f2071aea859e654f0f4d05f4d7cd0aab49f268e1de0ee514878"
 }

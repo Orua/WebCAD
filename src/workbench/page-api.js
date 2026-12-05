@@ -1,5 +1,6 @@
 import {listWorkbenches, readWorkbench, putScript, setParameters, runWorkbenchBuild, sourceHash, uid} from './service.js';
 import {excerptForRange} from './provenance.js';
+import {assertWorkbenchMethodsRegistered} from './contracts.js';
 
 export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, requestContext, rawFiles}) {
   const runId = () => `run_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -322,8 +323,53 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
       });
       return {...receipt, context: current().context, requestContext: requestContext(current().context)};
     }),
+
+    listExtensions: guarded(async input => {
+      check(input, ['context', 'workbenchId']);
+      const listed = host.listWorkbenchExtensions({workbenchId: input.workbenchId || null});
+      return {...listed, context: current().context};
+    }),
+
+    getExtension: guarded(async input => {
+      check(input, ['context', 'workbenchId', 'extensionId', 'scope']);
+      if (!input.extensionId) fail('PARAM_SCHEMA_INVALID', 'extensionId required', 'extensionId');
+      const got = host.getWorkbenchExtension({
+        workbenchId: input.workbenchId || null,
+        extensionId: input.extensionId,
+        scope: input.scope || null,
+      });
+      return {...got, context: current().context};
+    }),
+
+    invokeExtension: guarded(async input => {
+      check(input, ['context', 'workbenchId', 'extensionId', 'args', 'idempotencyKey', 'expectedSourceHash']);
+      if (!input.workbenchId) fail('PARAM_SCHEMA_INVALID', 'workbenchId required', 'workbenchId');
+      if (!input.extensionId) fail('PARAM_SCHEMA_INVALID', 'extensionId required', 'extensionId');
+      try {
+        const receipt = await host.invokeWorkbenchExtension({
+          workbenchId: input.workbenchId,
+          extensionId: input.extensionId,
+          args: input.args || {},
+          expectedSourceHash: input.expectedSourceHash,
+        });
+        return {...receipt, context: current().context, requestContext: requestContext(current().context)};
+      } catch (error) {
+        return {
+          status: 'failed',
+          workbenchId: input.workbenchId,
+          extensionId: input.extensionId,
+          error: {
+            code: error.code || 'WORKBENCH_EXTENSION_NOT_FOUND',
+            message: error.message,
+            stage: error.stage || 'extension',
+          },
+          context: current().context,
+        };
+      }
+    }),
   };
 
+  assertWorkbenchMethodsRegistered(Object.keys(workbench));
   api.workbench = Object.freeze(workbench);
   return workbench;
 }

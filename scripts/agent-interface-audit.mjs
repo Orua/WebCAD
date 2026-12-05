@@ -28,7 +28,7 @@ export function auditAgentMethodRoutes(methods,{contract=AGENT_CONTRACT,cardFor=
 // Structural registration gate. It deliberately does not label geometry tested.
 export async function auditAgentInterfaces(root){
  const unexpected=()=>{throw Error('Structural audit must never execute a host operation');};
- const api=createPageAPI({files:unexpected,confirmSaved:unexpected}),metadata=infoMetadata(),methods=[...metadata.methods,...metadata.filesMethods.map(k=>'files.'+k)];
+ const api=createPageAPI({files:unexpected,confirmSaved:unexpected}),metadata=infoMetadata(),methods=[...metadata.methods,...metadata.filesMethods.map(k=>'files.'+k),...(metadata.workbenchMethods||[]).map(k=>'workbench.'+k)];
  for(const id of methods){const target=id.split('.').reduce((v,k)=>v?.[k],api);if(typeof target!=='function')throw Error(`Documented Agent method has no callable implementation: ${id}`);getTool({id});}
  const methodRoutes=auditAgentMethodRoutes(methods);
  for(const action of AGENT_CONTRACT.editActions){

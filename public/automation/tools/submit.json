@@ -2,12 +2,12 @@
   "id": "submit",
   "title": "submit",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "submit 不能作为 api.run 的 method。请直接调用 api.submit。",
+  "batchNote": "submit 不能作为 api.run 的 method。请直接调用 api.workbench.submit。",
   "mcpCall": {
     "tool": "host-only",
     "method": "submit",
@@ -100,5 +100,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f75acac3ce87098d274e9aba907afc414ad5228112366bf4efd10950b83c332c"
+  "docsHash": "sha256:7b0ae8dfbc73a8ae5a23aff41f2049aaf7283fa76f55c32980c3ea5870c35d05"
 }

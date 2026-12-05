@@ -2,12 +2,12 @@
   "id": "copySelection",
   "title": "copySelection",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "copySelection 不能作为 api.run 的 method。请直接调用 api.copySelection。",
+  "batchNote": "copySelection 不能作为 api.run 的 method。请直接调用 api.workbench.copySelection。",
   "mcpCall": {
     "tool": "webcad_submit",
     "method": "copySelection",
@@ -207,5 +207,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:910d798f5df24b96cf106b4abf7d9614f6f3d0aea530921ee173b542817fad35"
+  "docsHash": "sha256:01e8abe3f4719931c35018920568fd3248d4ddd49ba2b053be180ba0d287d86d"
 }

@@ -2,12 +2,12 @@
   "id": "exportDrawing",
   "title": "exportDrawing",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "exportDrawing 不能作为 api.run 的 method。请直接调用 api.exportDrawing。",
+  "batchNote": "exportDrawing 不能作为 api.run 的 method。请直接调用 api.workbench.exportDrawing。",
   "mcpCall": {
     "tool": "webcad_artifact",
     "method": "exportDrawing",
@@ -211,5 +211,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2a4ed8867959309d4150cd4d58d39163d51d3a6eb237cb2df032bd8029fc8183"
+  "docsHash": "sha256:4b693ac30a8f4df1b021a4bf9bf0a9b5b0fb9985184573960254b8de161abfd2"
 }

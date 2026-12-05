@@ -2,12 +2,12 @@
   "id": "traceTwinWindow",
   "title": "traceTwinWindow",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "traceTwinWindow 不能作为 api.run 的 method。请直接调用 api.traceTwinWindow。",
+  "batchNote": "traceTwinWindow 不能作为 api.run 的 method。请直接调用 api.workbench.traceTwinWindow。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "traceTwinWindow",
@@ -215,5 +215,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b114774d971f7cbdfc0a60ee6ed5d861ceb197d8e2d957c2f09e877613663ab8"
+  "docsHash": "sha256:90675bda1840a1ecf8c94e0d48e80b7741b1a47201fc52342c31506352418ceb"
 }

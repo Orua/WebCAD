@@ -2,12 +2,12 @@
   "id": "getPerformanceState",
   "title": "getPerformanceState",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getPerformanceState 不能作为 api.run 的 method。请直接调用 api.getPerformanceState。",
+  "batchNote": "getPerformanceState 不能作为 api.run 的 method。请直接调用 api.workbench.getPerformanceState。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -134,5 +134,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b5bd2066e4d6ca7c7bbe56d6c1aaeb7d79b14d532ac2b625a06472c47e5210bb"
+  "docsHash": "sha256:2848eb2067ec9bcfedd37d6b63c60818328148a4ad8c896f2b69d6db9ac78ceb"
 }

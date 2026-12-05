@@ -2,12 +2,12 @@
   "id": "probeBlendRadius",
   "title": "probeBlendRadius",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "probeBlendRadius 不能作为 api.run 的 method。请直接调用 api.probeBlendRadius。",
+  "batchNote": "probeBlendRadius 不能作为 api.run 的 method。请直接调用 api.workbench.probeBlendRadius。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "probeBlendRadius",
@@ -277,5 +277,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:cde2de68c0b7e9b003e9a4d61cce6850294b8931dd96d7318279519a442a116c"
+  "docsHash": "sha256:3acf9712682cf57d6ec932adfe2d6be830e3c02cf34c5c725f30e82612cbe89b"
 }

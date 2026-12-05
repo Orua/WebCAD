@@ -2,12 +2,12 @@
   "id": "executeText",
   "title": "executeText",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "executeText 不能作为 api.run 的 method。请直接调用 api.executeText。",
+  "batchNote": "executeText 不能作为 api.run 的 method。请直接调用 api.workbench.executeText。",
   "mcpCall": {
     "tool": "host-only",
     "method": "executeText",
@@ -96,10 +96,26 @@
       {
         "id": "cancelJob",
         "chooseWhen": "请求取消指定页面作业；是否停止/提交以最终回执为准。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7936f0434fb2296cc47921a06735ae2347a5f71fe98ead12652dcc3ac6a80ac2"
+  "docsHash": "sha256:b06f732bb77665ec32bbb1f868d894b89cd0054d4dc14386127c8b6012b6bb26"
 }

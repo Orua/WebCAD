@@ -2,12 +2,12 @@
   "id": "getHistory",
   "title": "getHistory",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getHistory 不能作为 api.run 的 method。请直接调用 api.getHistory。",
+  "batchNote": "getHistory 不能作为 api.run 的 method。请直接调用 api.workbench.getHistory。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "getHistory",
@@ -103,5 +103,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6a593391a41c3cdf667f20097cf79e83ec8c1fa0482a7585a6fd42ee3f29c214"
+  "docsHash": "sha256:afb6586279ba908c6c4d5defb7b7e141aa65e466d25faa0636a7919f442defe5"
 }

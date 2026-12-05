@@ -4656,5 +4656,19 @@
       "workbench provenance P02 locate",
       "definition pack import upgrade preview"
     ]
+  },
+  "jsWorkbenchApiCatalog20261206": {
+    "localImpact": "Catalog emits a complete workbench.* card per attached page method from src/workbench/contracts.js; scripts may declare versioned extensions discovered via listExtensions/getExtension and invoked in the interpreter Worker.",
+    "servicesImpact": "None.",
+    "logoImpact": "None.",
+    "contractImpact": "Page API 1.75.27; new workbench.listExtensions/getExtension/invokeExtension; connect/searchTools/getTools cards for every workbench method; api.workbench doc; UI route jsWorkbench; knowledge route js-workbench.",
+    "documentImpact": "document.workbenches[*].extensions stores serializable extension descriptors bound to sourceHash; run functions never leave the Worker.",
+    "cacheImpact": "Catalog/docs hash change with new workbench cards and extension methods.",
+    "requiredTests": [
+      "workbench catalog cards after connect",
+      "script extension list/get/invoke via Worker",
+      "assertWorkbenchMethodsRegistered drift guard",
+      "prior T1-T5 / phase-2 A/B still pass"
+    ]
   }
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:0f1c41db8f12b3a50e2dc22973f00431157dd922eef09078718a38ae53aa9886",
-  "docsHash": "sha256:61dd325d0bc6936b5654c1149970d8e9b7ed81d920b05e4d8f72f51214d6a1d3",
+  "catalogHash": "sha256:b1e9fc7c70bfb70202f85925556454491fc68cf084820be64c32492f5a9b6780",
+  "docsHash": "sha256:f663bd7d41d3da2890d17943f57869d315fc5cd85c7f91968b09c9aa7c6e24db",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -57,6 +57,44 @@
   },
   "selectionPolicy": "Read api.reading-map once; route by task; read only readFirst; compare selectionGuide; fetch selected complete cards. docs/tools are candidates, not mandatory bulk reads. Exact UI actions use routes.json. Live IDs come from the page.",
   "routes": [
+    {
+      "id": "js-workbench",
+      "title": "JS 参数化脚本工作台",
+      "keywords": [
+        "脚本工作台",
+        "workbench",
+        "参数化脚本",
+        "putScript",
+        "listExtensions",
+        "动态函数"
+      ],
+      "docs": [
+        "api.workbench",
+        "api.workflow",
+        "api.connection"
+      ],
+      "tools": [
+        "workbench.list",
+        "workbench.read",
+        "workbench.putScript",
+        "workbench.setParameters",
+        "workbench.preview",
+        "workbench.apply",
+        "workbench.listExtensions",
+        "workbench.getExtension",
+        "workbench.invokeExtension",
+        "workbench.resolveSelection",
+        "workbench.locateSource",
+        "workbench.locateParameters",
+        "workbench.exportDefinition",
+        "workbench.importDefinition",
+        "workbench.previewUpgrade",
+        "workbench.applyUpgrade"
+      ],
+      "note": "connect后用searchTools/getTools读取workbench.*完整卡。闭环putScript→setParameters→preview→apply；动态函数经listExtensions发现并用invokeExtension调用（Worker）。",
+      "readFirst": "api.workbench",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
     {
       "id": "freeform-modeling",
       "title": "异形件曲线、曲面与验收",

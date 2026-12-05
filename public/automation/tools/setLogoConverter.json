@@ -2,12 +2,12 @@
   "id": "setLogoConverter",
   "title": "setLogoConverter",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "setLogoConverter 不能作为 api.run 的 method。请直接调用 api.setLogoConverter。",
+  "batchNote": "setLogoConverter 不能作为 api.run 的 method。请直接调用 api.workbench.setLogoConverter。",
   "mcpCall": {
     "tool": "host-only",
     "method": "setLogoConverter",
@@ -138,5 +138,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:a56a107935737f860c89863e504fc136c5128968bac32ff563e103ffc0ccdea8"
+  "docsHash": "sha256:c0b14562257abb4943e77a8591b0e8df0656bfe71f1643a91f8fa4de92289ff6"
 }

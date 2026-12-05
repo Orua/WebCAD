@@ -2,12 +2,12 @@
   "id": "pasteSelection",
   "title": "pasteSelection",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "pasteSelection 不能作为 api.run 的 method。请直接调用 api.pasteSelection。",
+  "batchNote": "pasteSelection 不能作为 api.run 的 method。请直接调用 api.workbench.pasteSelection。",
   "mcpCall": {
     "tool": "webcad_submit",
     "method": "pasteSelection",
@@ -191,5 +191,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:01396a5fcdca6b5210ccd8e768afb68fa85e46217fb0ae2988e598462d890b21"
+  "docsHash": "sha256:d5b4d269b6ada4d0138e46d47efe2684aff844c21c441b429429a2421533298f"
 }

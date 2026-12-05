@@ -2,12 +2,12 @@
   "id": "setAgentPanel",
   "title": "setAgentPanel",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "setAgentPanel 不能作为 api.run 的 method。请直接调用 api.setAgentPanel。",
+  "batchNote": "setAgentPanel 不能作为 api.run 的 method。请直接调用 api.workbench.setAgentPanel。",
   "mcpCall": {
     "tool": "host-only",
     "method": "setAgentPanel",
@@ -75,6 +75,6 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:527846d14ba705f00763104601dfdb8b55c00552e40fd8789fc6e1b0a41290d6",
+  "docsHash": "sha256:5511b330b37e4f45596c3334516ebb7f5989ddff6868b217c28b55032917ce33",
   "unavailableReason": "public-edition"
 }

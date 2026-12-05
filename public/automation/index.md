@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.75.26 · 操作目录 sha256:0f1c41db8f12b3a50e2dc22973f00431157dd922eef09078718a38ae53aa9886
+API 1.75.27 · 操作目录 sha256:b1e9fc7c70bfb70202f85925556454491fc68cf084820be64c32492f5a9b6780
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -127,6 +127,27 @@ API 1.75.26 · 操作目录 sha256:0f1c41db8f12b3a50e2dc22973f00431157dd922eef09
 - `files.write`
 - `files.confirmWritten`
 - `files.release`
+
+## 工作台方法
+
+- `workbench.list`
+- `workbench.read`
+- `workbench.putScript`
+- `workbench.setParameters`
+- `workbench.preview`
+- `workbench.status`
+- `workbench.cancel`
+- `workbench.apply`
+- `workbench.resolveSelection`
+- `workbench.locateSource`
+- `workbench.locateParameters`
+- `workbench.exportDefinition`
+- `workbench.importDefinition`
+- `workbench.previewUpgrade`
+- `workbench.applyUpgrade`
+- `workbench.listExtensions`
+- `workbench.getExtension`
+- `workbench.invokeExtension`
 
 ## 工具目录
 
@@ -434,6 +455,24 @@ API 1.75.26 · 操作目录 sha256:0f1c41db8f12b3a50e2dc22973f00431157dd922eef09
 - `files.write` · browser-file-adapter · write({resourceId,handle}); previously authorized FileSystemFileHandle.
 - `files.confirmWritten` · browser-file-adapter · confirmWritten({resourceId,size,sha256}); only after the authorized client has written and read back this native project artifact. Exact size and hash must match the retained generated resource.
 - `files.release` · browser-file-adapter · release({resourceId}); current page resource ID.
+- `workbench.list` · page-workbench-adapter · 列出当前工程中的脚本工作台实例及源码/参数哈希与输出键。
+- `workbench.read` · page-workbench-adapter · 按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。
+- `workbench.putScript` · page-workbench-adapter · 创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。
+- `workbench.setParameters` · page-workbench-adapter · 按字段路径/条目 ID 原子更新草稿参数；不改写源码。
+- `workbench.preview` · page-workbench-adapter · 用当前草稿源码与参数在本地 Worker/WASM 构建，返回 outputs 与 provenance，不提交实体。
+- `workbench.status` · page-workbench-adapter · 按 runId 回读预览任务状态。
+- `workbench.cancel` · page-workbench-adapter · 取消进行中的预览并回收解释器 Worker。
+- `workbench.apply` · page-workbench-adapter · 核对源码/参数哈希后一次性写入特征与全部输出；一次撤销恢复整组。
+- `workbench.resolveSelection` · page-workbench-adapter · 把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。
+- `workbench.locateSource` · page-workbench-adapter · 返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。
+- `workbench.locateParameters` · page-workbench-adapter · 返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。
+- `workbench.exportDefinition` · page-workbench-adapter · 导出最小可移植定义包（schema、源码哈希、字段定义）。
+- `workbench.importDefinition` · page-workbench-adapter · 导入已验收定义并创建/更新实例；参数可不同。
+- `workbench.previewUpgrade` · page-workbench-adapter · 预览新增/改名/单位/类型冲突；不提交。类型冲突 canApply=false。
+- `workbench.applyUpgrade` · page-workbench-adapter · 只升级所选实例；accept:false 拒绝；成功后可用 history.undo 撤销。
+- `workbench.listExtensions` · page-workbench-adapter · 列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。
+- `workbench.getExtension` · page-workbench-adapter · 按 extensionId 读取完整扩展卡（参数 schema、可调用性、阻塞原因）。
+- `workbench.invokeExtension` · page-workbench-adapter · 在解释器 Worker 中调用脚本声明的纯函数扩展；不在页面主线程求值。CAD 运行时扩展仅在 build 内可用。
 - `import.iges` · unavailable · 当前静态版不含原本的本机 IGES 转换。可先在现有 CAD 工具中离线转 STEP。
 - `import.vector-server` · unavailable · 当前静态版不含原本的本机矢量转换服务；浏览器已有的直接输入能力以运行时界面为准。
 

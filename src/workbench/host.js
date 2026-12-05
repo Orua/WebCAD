@@ -1,5 +1,6 @@
 import {putScript, setParameters, ensureWorkbenches, sourceHash, attachProvenanceToWorkbench, saveDefinitionPack, readDefinitionPack, exportDefinitionPack, bindWorkbenchDefinition, diffFieldDefinitions, upgradeInstanceParameters, ensureDefinitions} from './service.js';
 import {resolveBodyProvenance, refreshProvenance, excerptForRange} from './provenance.js';
+import {WORKBENCH_RUNTIME_EXTENSIONS, WORKBENCH_API_VERSION} from './contracts.js';
 
 const clone = v => typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v));
 
@@ -57,10 +58,29 @@ export function createWorkbenchHost({getDocument, setDocument, pushUndo, refresh
       title: result.title,
       apiVersion: result.apiVersion,
       fields: result.fields,
+      extensions: Array.isArray(result.extensions) ? result.extensions : [],
       sourceHash: result.sourceHash,
       // Lightweight definition stub for putScript metadata (build stays in CAD worker).
       definition: {apiVersion: result.apiVersion, title: result.title, fields: true, build: true},
     };
+  }
+
+  async function invokeExtensionInWorker(source, extensionId, args = {}) {
+    const w = ensureWorker();
+    if (!w.onmessage) {
+      w.onmessage = ({data}) => {
+        const wait = pending.get(data.requestId);
+        if (!wait) return;
+        pending.delete(data.requestId);
+        if (data.ok) wait.resolve(data);
+        else wait.reject(Object.assign(new Error(data.error || 'Interpreter failed'), {code: data.code || 'WORKBENCH_SCRIPT_INVALID', stage: data.stage || 'script', path: data.path || null}));
+      };
+    }
+    const requestId = `wb_ext_${++seq}`;
+    return new Promise((resolve, reject) => {
+      pending.set(requestId, {resolve, reject});
+      w.postMessage({requestId, type: 'invokeExtension', source, extensionId, args, apiVersion: WORKBENCH_API_VERSION});
+    });
   }
 
   return {
@@ -76,8 +96,10 @@ export function createWorkbenchHost({getDocument, setDocument, pushUndo, refresh
           title: input.title || interpreted.title,
           definition: interpreted.definition,
           fields: interpreted.fields,
+          extensions: interpreted.extensions,
         });
         receipt.fields = interpreted.fields;
+        receipt.extensions = interpreted.extensions;
         receipt.draftSourceHash = receipt.draftSourceHash || interpreted.sourceHash;
       } else if (input.action === 'setParameters') {
         receipt = setParameters(next, input);
@@ -86,7 +108,9 @@ export function createWorkbenchHost({getDocument, setDocument, pushUndo, refresh
           try {
             const interpreted = await interpret(wb.draftSource ?? wb.source, wb.draftParameters ?? wb.parameters ?? {});
             wb.fields = interpreted.fields;
+            wb.extensions = interpreted.extensions;
             receipt.fields = interpreted.fields;
+            receipt.extensions = interpreted.extensions;
           } catch {
             /* keep previous fields on describe failure */
           }
@@ -240,6 +264,7 @@ export function createWorkbenchHost({getDocument, setDocument, pushUndo, refresh
           title: title || pack.title || interpreted.title,
           definition: interpreted.definition,
           fields: interpreted.fields,
+          extensions: interpreted.extensions,
         });
       } else {
         receipt = putScript(next, {
@@ -247,6 +272,7 @@ export function createWorkbenchHost({getDocument, setDocument, pushUndo, refresh
           title: title || pack.title || interpreted.title,
           definition: interpreted.definition,
           fields: interpreted.fields,
+          extensions: interpreted.extensions,
         });
       }
       const wb = next.workbenches[receipt.workbenchId];
@@ -326,6 +352,7 @@ export function createWorkbenchHost({getDocument, setDocument, pushUndo, refresh
         title: pack.title || wb.title,
         definition: interpreted.definition,
         fields: interpreted.fields,
+        extensions: interpreted.extensions,
       });
       setParameters(next, {workbenchId, parameters: upgraded.parameters});
       bindWorkbenchDefinition(next.workbenches[workbenchId], saved);
@@ -343,6 +370,95 @@ export function createWorkbenchHost({getDocument, setDocument, pushUndo, refresh
         sourceHash: saved.sourceHash,
         diff,
         parameters: upgraded.parameters,
+      };
+    },
+    listWorkbenchExtensions({workbenchId = null} = {}) {
+      const doc = getDocument();
+      const revision = doc.revision ?? doc.meta?.revision ?? null;
+      const runtime = WORKBENCH_RUNTIME_EXTENSIONS.map(card => ({
+        ...card,
+        status: 'available',
+        blockingReasons: card.callable ? [] : ['BUILD_ONLY'],
+      }));
+      if (!workbenchId) {
+        return {
+          status: 'read',
+          apiVersion: WORKBENCH_API_VERSION,
+          revision,
+          runtime,
+          script: [],
+          stale: false,
+        };
+      }
+      const wb = ensureWorkbenches(doc)[workbenchId];
+      if (!wb) throw Object.assign(new Error('Workbench not found'), {code: 'WORKBENCH_NOT_FOUND'});
+      const sourceHashNow = wb.draftSourceHash ?? wb.sourceHash ?? null;
+      const script = (wb.extensions || []).map(card => ({
+        ...card,
+        status: 'available',
+        sourceHash: sourceHashNow,
+        revision,
+        blockingReasons: card.callable ? [] : ['NOT_CALLABLE'],
+      }));
+      return {
+        status: 'read',
+        apiVersion: WORKBENCH_API_VERSION,
+        workbenchId,
+        sourceHash: sourceHashNow,
+        revision,
+        runtime,
+        script,
+        stale: false,
+      };
+    },
+    getWorkbenchExtension({workbenchId = null, extensionId, scope = null} = {}) {
+      const listed = this.listWorkbenchExtensions({workbenchId});
+      const id = String(extensionId || '');
+      const pools = [];
+      if (scope !== 'script') pools.push(...listed.runtime);
+      if (scope !== 'runtime') pools.push(...listed.script);
+      const card = pools.find(item => item.id === id) || null;
+      if (!card) {
+        return {status: 'missing', card: null, reason: 'WORKBENCH_EXTENSION_NOT_FOUND', ...listed};
+      }
+      return {status: 'read', card, ...listed};
+    },
+    async invokeWorkbenchExtension({workbenchId, extensionId, args = {}, expectedSourceHash = null} = {}) {
+      const doc = getDocument();
+      const wb = ensureWorkbenches(doc)[workbenchId];
+      if (!wb) throw Object.assign(new Error('Workbench not found'), {code: 'WORKBENCH_NOT_FOUND'});
+      const source = wb.draftSource ?? wb.source ?? '';
+      const currentHash = wb.draftSourceHash ?? wb.sourceHash;
+      if (expectedSourceHash && expectedSourceHash !== currentHash) {
+        throw Object.assign(new Error('expectedSourceHash conflict for extension invoke'), {
+          code: 'WORKBENCH_EXTENSION_STALE',
+          sourceHash: currentHash,
+        });
+      }
+      const runtimeHit = WORKBENCH_RUNTIME_EXTENSIONS.find(item => item.id === extensionId);
+      if (runtimeHit) {
+        throw Object.assign(new Error(`${extensionId} is build-only; call it inside build(values, cad)`), {
+          code: 'WORKBENCH_EXTENSION_NOT_CALLABLE',
+          stage: 'extension',
+        });
+      }
+      const descriptor = (wb.extensions || []).find(item => item.id === extensionId);
+      if (!descriptor) {
+        throw Object.assign(new Error(`Unknown extension ${extensionId}`), {code: 'WORKBENCH_EXTENSION_NOT_FOUND', stage: 'extension'});
+      }
+      if (!descriptor.callable) {
+        throw Object.assign(new Error(`Extension ${extensionId} is not callable via invokeExtension`), {
+          code: 'WORKBENCH_EXTENSION_NOT_CALLABLE',
+          stage: 'extension',
+        });
+      }
+      const result = await invokeExtensionInWorker(source, extensionId, args);
+      return {
+        status: 'read',
+        workbenchId,
+        extensionId,
+        sourceHash: result.sourceHash || currentHash,
+        result: result.result,
       };
     },
     resolveWorkbenchSelection(input = {}) {

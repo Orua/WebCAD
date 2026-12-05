@@ -2,12 +2,12 @@
   "id": "readRelief",
   "title": "readRelief",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "readRelief 不能作为 api.run 的 method。请直接调用 api.readRelief。",
+  "batchNote": "readRelief 不能作为 api.run 的 method。请直接调用 api.workbench.readRelief。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "readRelief",
@@ -362,5 +362,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:cbda3db1ec77b8518543c9353f7b959303f4190d0d8c7c16bc14631aa7fe2542"
+  "docsHash": "sha256:2a536506e8367dfcfe4c559e90718a444a8bc43be241e71f84c0d8f034bfa440"
 }

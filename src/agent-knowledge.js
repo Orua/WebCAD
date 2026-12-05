@@ -11,6 +11,11 @@ export const AGENT_KNOWLEDGE = Object.freeze({
   bootstrapDocIds:['api.reading-map','api.knowledge-cache','api.connection'],
 });
 export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
+  'workbench.putScript':['脚本工作台','写脚本','参数化脚本','js workbench','putScript'],
+  'workbench.preview':['工作台预览','脚本预览'],
+  'workbench.apply':['应用工作台','提交脚本实体'],
+  'workbench.listExtensions':['工作台扩展','动态函数','listExtensions'],
+  'workbench.invokeExtension':['调用扩展','invokeExtension'],
   'template.keyRing':['钥匙圈','钥匙环','匙圈','双层钥匙圈','双层扁线匙圈','split key ring'],
   cut:['差集','减法','布尔相减','布尔差集','布尔切削','布尔切除','boolean cut','subtract'],
   curveSweep:['截面站','stations','sections','截面扫掠','pipe','圆管','沿路径圆管','弯曲渐缩体','变截面弯曲','滚转'],
@@ -35,6 +40,10 @@ export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
   'reference.setBodyAnchor':['对象锚点','实体锚点'],
 });
 export const KNOWLEDGE_ROUTES = [
+  {id:'js-workbench',title:'JS 参数化脚本工作台',keywords:['脚本工作台','workbench','参数化脚本','putScript','listExtensions','动态函数'],
+    docs:['api.workbench','api.workflow','api.connection'],
+    tools:['workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.listExtensions','workbench.getExtension','workbench.invokeExtension','workbench.resolveSelection','workbench.locateSource','workbench.locateParameters','workbench.exportDefinition','workbench.importDefinition','workbench.previewUpgrade','workbench.applyUpgrade'],
+    note:'connect后用searchTools/getTools读取workbench.*完整卡。闭环putScript→setParameters→preview→apply；动态函数经listExtensions发现并用invokeExtension调用（Worker）。'},
   {id:'freeform-modeling',title:'异形件曲线、曲面与验收',keywords:['异形件','花瓣','曲面','接顺','换面','曲线网','斑马纹','壁厚色图'],
     docs:['api.freeform-modeling','api.surface-fill','api.surface-sculpt','api.surface-fairing'],
     tools:['spatialSpline','networkSurface','surfaceFill','surfaceSculpt','surfaceBridge','projectCurveOnFace','replaceSurfacePatch','surfaceAnalysis','surfaceFairing','thickenFace','sewFaces'],

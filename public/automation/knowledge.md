@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.75.26 · sha256:0f1c41db8f12b3a50e2dc22973f00431157dd922eef09078718a38ae53aa9886
+API 1.75.27 · sha256:b1e9fc7c70bfb70202f85925556454491fc68cf084820be64c32492f5a9b6780
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -137,6 +137,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.agent-runtime
 
@@ -313,6 +331,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.blend-radius
 
@@ -439,6 +475,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.connection
 
@@ -579,6 +633,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.creation-placement
 
@@ -701,6 +773,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.design-checks
 
@@ -847,6 +937,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.discovery
 
@@ -973,6 +1081,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.display-preferences
 
@@ -1095,6 +1221,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.dwg-spline-twin-window
 
@@ -1217,6 +1361,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.editor
 
@@ -1339,6 +1501,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.error-recovery
 
@@ -1487,7 +1667,7 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 
 保留当前工程与原始错误回执，先检查提交和任务状态；将明确的失败原因及需要的下一项信息告知用户。
 
-代码：`BOOLEAN_DISCARD_LIMIT`、`BOOLEAN_RESULT_LIMIT`、`BOOLEAN_RESULT_POINT_INVALID`、`FAIRING_FIELD_INVALID`、`FAIRING_FIT_FAILED`、`FAIRING_INVALID_SOLID`、`FAIRING_SOURCE_MISMATCH`、`FREEFORM_BRIDGE`、`FREEFORM_CURVE`、`FREEFORM_INSPECTION`、`FREEFORM_NETWORK`、`FREEFORM_PROJECTION`、`FREEFORM_REFERENCE`、`FREEFORM_REPLACE`、`FREEFORM_TOLERANCE`、`KERNEL_QUEUE_TIMEOUT`、`KERNEL_RECOVERY_TIMEOUT`、`SCULPT_BOUNDARY_CHANGED`、`SCULPT_CAPACITY`、`SCULPT_DISPLACEMENT_UNMET`、`SCULPT_FOLD`、`SCULPT_INVALID_REGION`、`SCULPT_OUTSIDE_FACE`、`SURFACE_FILL_BOUNDARY`、`SURFACE_FILL_REFERENCE`、`SURFACE_FILL_SOLVER`、`SURFACE_FILL_SUPPORT`、`SURFACE_FILL_THICKNESS`、`SURFACE_FILL_TOLERANCE`、`UNION_NOT_FUSED`、`UNION_ONE_SIDED_EDGES`、`WORKBENCH_API_VERSION`、`WORKBENCH_BUILD_FAILED`、`WORKBENCH_CANCELLED`、`WORKBENCH_DEFINITION_HASH`、`WORKBENCH_DEFINITION_INVALID`、`WORKBENCH_DEFINITION_NOT_FOUND`、`WORKBENCH_DEFINITION_SCHEMA`、`WORKBENCH_DEFINITION_TYPE_CONFLICT`、`WORKBENCH_DUPLICATE_OUTPUT`、`WORKBENCH_INTERPRETER_FAILED`、`WORKBENCH_NOT_FOUND`、`WORKBENCH_OUTPUT`、`WORKBENCH_PARAM_CONFLICT`、`WORKBENCH_RUN_REQUIRED`、`WORKBENCH_SCRIPT_INVALID`、`WORKBENCH_SOURCE_CONFLICT`、`WORKBENCH_SOURCE_MAP`
+代码：`BOOLEAN_DISCARD_LIMIT`、`BOOLEAN_RESULT_LIMIT`、`BOOLEAN_RESULT_POINT_INVALID`、`FAIRING_FIELD_INVALID`、`FAIRING_FIT_FAILED`、`FAIRING_INVALID_SOLID`、`FAIRING_SOURCE_MISMATCH`、`FREEFORM_BRIDGE`、`FREEFORM_CURVE`、`FREEFORM_INSPECTION`、`FREEFORM_NETWORK`、`FREEFORM_PROJECTION`、`FREEFORM_REFERENCE`、`FREEFORM_REPLACE`、`FREEFORM_TOLERANCE`、`KERNEL_QUEUE_TIMEOUT`、`KERNEL_RECOVERY_TIMEOUT`、`SCULPT_BOUNDARY_CHANGED`、`SCULPT_CAPACITY`、`SCULPT_DISPLACEMENT_UNMET`、`SCULPT_FOLD`、`SCULPT_INVALID_REGION`、`SCULPT_OUTSIDE_FACE`、`SURFACE_FILL_BOUNDARY`、`SURFACE_FILL_REFERENCE`、`SURFACE_FILL_SOLVER`、`SURFACE_FILL_SUPPORT`、`SURFACE_FILL_THICKNESS`、`SURFACE_FILL_TOLERANCE`、`UNION_NOT_FUSED`、`UNION_ONE_SIDED_EDGES`、`WORKBENCH_API_VERSION`、`WORKBENCH_BUILD_FAILED`、`WORKBENCH_CANCELLED`、`WORKBENCH_CATALOG_DRIFT`、`WORKBENCH_DEFINITION_HASH`、`WORKBENCH_DEFINITION_INVALID`、`WORKBENCH_DEFINITION_NOT_FOUND`、`WORKBENCH_DEFINITION_SCHEMA`、`WORKBENCH_DEFINITION_TYPE_CONFLICT`、`WORKBENCH_DUPLICATE_OUTPUT`、`WORKBENCH_EXTENSION_INVALID`、`WORKBENCH_EXTENSION_NOT_CALLABLE`、`WORKBENCH_EXTENSION_NOT_FOUND`、`WORKBENCH_EXTENSION_STALE`、`WORKBENCH_INTERPRETER_FAILED`、`WORKBENCH_NOT_FOUND`、`WORKBENCH_OUTPUT`、`WORKBENCH_PARAM_CONFLICT`、`WORKBENCH_RUN_REQUIRED`、`WORKBENCH_SCRIPT_INVALID`、`WORKBENCH_SOURCE_CONFLICT`、`WORKBENCH_SOURCE_MAP`
 
 ### display
 
@@ -2023,6 +2203,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.evidence
 
@@ -2145,6 +2343,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.exact-source-assets
 
@@ -2267,6 +2483,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.execute
 
@@ -2390,6 +2624,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.execution-core
 
@@ -2574,6 +2826,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.feature-plan
 
@@ -2699,6 +2969,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.file-errors
 
@@ -2821,6 +3109,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.freeform-modeling
 
@@ -2970,6 +3276,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.guide.boolean
 
@@ -3097,6 +3421,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.guide.errors
 
@@ -3226,6 +3568,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.guide.files
 
@@ -3353,6 +3713,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.guide.pattern
 
@@ -3481,6 +3859,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.guide.rounding
 
@@ -3608,6 +4004,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.guide.source
 
@@ -3735,6 +4149,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.guide.sweep-loft
 
@@ -3862,6 +4294,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.host-control
 
@@ -3984,6 +4434,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.interaction
 
@@ -4107,6 +4575,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.knowledge-cache
 
@@ -4235,6 +4721,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.location-marker
 
@@ -4357,6 +4861,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.logo
 
@@ -4501,6 +5023,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.mechanical
 
@@ -4629,6 +5169,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.mesh-assets
 
@@ -4752,6 +5310,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.mesh-relief-edit
 
@@ -4874,6 +5450,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.metal-materials
 
@@ -4996,6 +5590,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.model-library
 
@@ -5118,6 +5730,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.modeling-pitfalls
 
@@ -5291,6 +5921,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.modeling.domain.hardware
 
@@ -6342,6 +6990,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.pattern-machining
 
@@ -6483,6 +7149,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.performance
 
@@ -6618,6 +7302,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.placement
 
@@ -6758,6 +7460,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.prepare-machining
 
@@ -6890,6 +7610,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.prepare-operation
 
@@ -7022,6 +7760,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.prepare-tools
 
@@ -7158,6 +7914,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.printability
 
@@ -7280,6 +8054,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.product-source
 
@@ -7409,6 +8201,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.profile-fitting
 
@@ -7531,6 +8341,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.public-compute
 
@@ -7653,6 +8481,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.query-geometry
 
@@ -7775,6 +8621,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.quick-chains
 
@@ -7897,6 +8761,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.quick-eyelets
 
@@ -8019,6 +8901,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.quick-hardware
 
@@ -8141,6 +9041,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.quick-installation
 
@@ -8263,6 +9181,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.reading-map
 
@@ -8395,6 +9331,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.reconstruction
 
@@ -8531,6 +9485,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.references
 
@@ -8653,6 +9625,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.refine
 
@@ -8775,6 +9765,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.reliability
 
@@ -8897,6 +9905,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.relief
 
@@ -9027,6 +10053,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.relief-taxonomy
 
@@ -9162,6 +10206,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.round-preflight
 
@@ -9284,6 +10346,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.run
 
@@ -9414,6 +10494,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.smooth-transition
 
@@ -9536,6 +10634,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.source-curves
 
@@ -9658,6 +10774,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.state-facts
 
@@ -9782,6 +10916,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.surface-fairing
 
@@ -9904,6 +11056,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.surface-fill
 
@@ -10026,6 +11196,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.surface-sculpt
 
@@ -10148,6 +11336,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.text-command
 
@@ -10270,6 +11476,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.tool-selection
 
@@ -10635,6 +11859,26 @@ files.release: contextPolicy=none
 - import.iges：当前静态版不可用的 IGES 入口；不能宣称直接导入成功。
 - import.vector-server：当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。
 
+## JS 参数化脚本工作台
+- workbench.list：列出当前工程脚本工作台实例；不返回完整源码或执行构建。
+- workbench.read：按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。
+- workbench.putScript：写入或整段替换草稿源码；与正式 apply 分离，不提交实体。
+- workbench.setParameters：更新草稿参数；不改写源码，不提交实体。
+- workbench.preview：用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。
+- workbench.status：按 runId 只读预览状态；不启动新构建。
+- workbench.cancel：取消进行中的预览；不是撤销已提交实体。
+- workbench.apply：核对哈希后一次性提交成功预览的全部输出；不是预览。
+- workbench.resolveSelection：把选中实体解析到来源/参数路径；不修改工程。
+- workbench.locateSource：返回生成该实体的源码区间与摘录；可 recompute。
+- workbench.locateParameters：定位稳定条目参数记录并可选选中实体。
+- workbench.exportDefinition：导出可移植定义包；不创建新实例。
+- workbench.importDefinition：导入定义并创建/更新实例；参数可不同。
+- workbench.previewUpgrade：预览字段升级差异；类型冲突时 canApply=false，不提交。
+- workbench.applyUpgrade：应用或拒绝定义升级；成功后可用 history.undo。
+- workbench.listExtensions：列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。
+- workbench.getExtension：读取单个扩展完整卡；不执行该扩展。
+- workbench.invokeExtension：在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。
+
 ## 工程保存、导出与送达
 - files.save：生成保留配方/历史/源资产的原生工程；生成资源不等于写盘。
 - files.export：生成指定 STEP/STL/BREP/PNG 交换产物，不保存全部原生历史。
@@ -10764,6 +12008,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.ui-coverage
 
@@ -12347,6 +13609,31 @@ files.release: contextPolicy=none
     ],
     "method": "capture"
   },
+  "jsWorkbench": {
+    "tools": [
+      "workbench.list",
+      "workbench.read",
+      "workbench.putScript",
+      "workbench.setParameters",
+      "workbench.preview",
+      "workbench.apply",
+      "workbench.listExtensions",
+      "workbench.getExtension",
+      "workbench.invokeExtension",
+      "workbench.resolveSelection",
+      "workbench.locateSource",
+      "workbench.locateParameters",
+      "workbench.exportDefinition",
+      "workbench.importDefinition",
+      "workbench.previewUpgrade",
+      "workbench.applyUpgrade",
+      "getState",
+      "searchTools",
+      "getTools"
+    ],
+    "method": "workbench.putScript",
+    "usage": "脚本工作台：connect后searchTools/getTools读取workbench.*完整卡；putScript→setParameters→preview→apply；动态函数用listExtensions/getExtension/invokeExtension（Worker隔离）。"
+  },
   "fit": {
     "tools": [
       "setView"
@@ -12577,6 +13864,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.vector-import
 
@@ -12699,6 +14004,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.views
 
@@ -12822,6 +14145,164 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
+
+## api.workbench
+
+脚本工作台页面 API（AI 主入口）。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；定义复用用 exportDefinition/importDefinition/previewUpgrade/applyUpgrade。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（解释器 Worker，不在主线程 eval）。卡片由 src/workbench/contracts.js 单一注册源生成，attachWorkbenchAPI 用 assertWorkbenchMethodsRegistered 防漂移。apiVersion=1。
+
+Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+reliefWizard: contextPolicy=identity
+prepareToolCall: contextPolicy=identity
+prepareOperation: contextPolicy=identity
+applyPreparedOperation: contextPolicy=identity
+getDebugReport: contextPolicy=none
+setDebugPanel: contextPolicy=identity
+getMetalMaterials: contextPolicy=none
+setMetalMaterials: contextPolicy=identity
+getMaterials: contextPolicy=none
+measureMass: contextPolicy=identity
+reliefDesignFit: contextPolicy=revision
+prepareReliefDesignRelief: contextPolicy=revision
+reliefDesignReference: contextPolicy=revision
+reliefDesignField: contextPolicy=revision
+readLogo: contextPolicy=identity
+reviewLogo: contextPolicy=identity
+logoWizard: contextPolicy=identity
+getBatchReceipt: contextPolicy=none
+probeBlendRadius: contextPolicy=identity
+recoverUnsaved: contextPolicy=revision
+recoverKernel: contextPolicy=revision
+sampleMeshRelief: contextPolicy=identity
+getModelLibrary: contextPolicy=none
+updateModelLibrary: contextPolicy=revision
+resolveModelLibrary: contextPolicy=identity
+planPatternMachining: contextPolicy=identity
+decideServicesWait: contextPolicy=none
+recoverServicesJob: contextPolicy=none
+prepareReliefTopologyUpgrade: contextPolicy=identity
+sampleReliefHeight: contextPolicy=identity
+prepareReliefSculpt: contextPolicy=identity
+readRelief: contextPolicy=identity
+getHistory: contextPolicy=none
+planAlignment: contextPolicy=identity
+selectRectangle: contextPolicy=identity
+createDrawing: contextPolicy=revision
+exportDrawing: contextPolicy=revision
+getQuickModelUsage: contextPolicy=none
+copySelection: contextPolicy=revision
+pasteSelection: contextPolicy=revision
+createRequestContext: contextPolicy=none
+getUILayout: contextPolicy=none
+setRenderQuality: contextPolicy=identity
+invoke: contextPolicy=none
+submit: contextPolicy=none
+getJob: contextPolicy=none
+cancelJob: contextPolicy=none
+waitFor: contextPolicy=none
+awaitJob: contextPolicy=revision
+connect: contextPolicy=none
+info: contextPolicy=none
+getState: contextPolicy=none
+searchTools: contextPolicy=none
+getTools: contextPolicy=none
+getTool: contextPolicy=none
+readDocs: contextPolicy=none
+queryGeometry: contextPolicy=identity
+queryReferences: contextPolicy=identity
+resolvePlacement: contextPolicy=identity
+execute: contextPolicy=revision
+measure: contextPolicy=identity
+measureRelation: contextPolicy=identity
+inspectDesign: contextPolicy=identity
+inspectPrintability: contextPolicy=identity
+inspectProfile: contextPolicy=identity
+prepareProfileEdit: contextPolicy=identity
+inspectConstraints: contextPolicy=identity
+projectProfile: contextPolicy=identity
+inspectFit: contextPolicy=identity
+surfaceAnalysis: contextPolicy=revision
+inspectThickness: contextPolicy=identity
+inspectDraft: contextPolicy=identity
+inspectRound: contextPolicy=identity
+readVector: contextPolicy=identity
+connectVector: contextPolicy=none
+fitProfile: contextPolicy=identity
+traceTwinWindow: contextPolicy=identity
+executeText: contextPolicy=revision
+setDisplayPreferences: contextPolicy=identity
+getAgentPanel: contextPolicy=none
+configureAgentPanel: contextPolicy=revision
+setAgentPanel: contextPolicy=revision
+markLocation: contextPolicy=revision
+getServices: contextPolicy=none
+setServices: contextPolicy=revision
+getServicesCapabilities: contextPolicy=none
+getServicesRouting: contextPolicy=none
+clearServicesCredential: contextPolicy=revision
+getServicesJob: contextPolicy=none
+getServicesRequest: contextPolicy=none
+cancelServicesJob: contextPolicy=revision
+getLogoConverter: contextPolicy=none
+setLogoConverter: contextPolicy=revision
+convertLogoPdf: contextPolicy=revision
+setView: contextPolicy=identity
+redraw: contextPolicy=identity
+capture: contextPolicy=identity
+getEvidenceImage: contextPolicy=revision
+run: contextPolicy=revision
+getPerformanceState: contextPolicy=none
+configurePerformance: contextPolicy=identity
+acknowledgePerformanceAdvisory: contextPolicy=identity
+files.capabilities: contextPolicy=none
+files.register: contextPolicy=none
+files.new: contextPolicy=none
+files.open: contextPolicy=revision
+files.import: contextPolicy=revision
+files.inspectInsert: contextPolicy=none
+files.save: contextPolicy=revision
+files.export: contextPolicy=revision
+files.reattach: contextPolicy=none
+files.read: contextPolicy=none
+files.download: contextPolicy=none
+files.write: contextPolicy=none
+files.confirmWritten: contextPolicy=none
+files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.workflow
 
@@ -12965,6 +14446,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## api.workspace
 
@@ -13087,6 +14586,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## coordinates
 
@@ -13234,6 +14751,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.bridge
 
@@ -13360,6 +14895,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.chain
 
@@ -13486,6 +15039,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.cord-lock
 
@@ -13612,6 +15183,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.end-cap
 
@@ -13738,6 +15327,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.eyelet
 
@@ -13864,6 +15471,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.flap-lock
 
@@ -13990,6 +15615,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.flat-loop
 
@@ -14116,6 +15759,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.gate
 
@@ -14242,6 +15903,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.handle
 
@@ -14368,6 +16047,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.headed-fastener
 
@@ -14494,6 +16191,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.hinge
 
@@ -14620,6 +16335,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.hollow-cap
 
@@ -14746,6 +16479,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.insert-lock
 
@@ -14872,6 +16623,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.keeper
 
@@ -14998,6 +16767,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.magnetic
 
@@ -15124,6 +16911,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.multi-window
 
@@ -15250,6 +17055,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.plate-mount
 
@@ -15376,6 +17199,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.prong
 
@@ -15502,6 +17343,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.pull-core
 
@@ -15628,6 +17487,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.pull-tab
 
@@ -15754,6 +17631,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.rivet
 
@@ -15880,6 +17775,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.sliding-clasp
 
@@ -16006,6 +17919,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.snap
 
@@ -16132,6 +18063,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.split-ring
 
@@ -16258,6 +18207,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.stud
 
@@ -16384,6 +18351,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.tbar
 
@@ -16510,6 +18495,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.turn-lock
 
@@ -16636,6 +18639,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.variable-loop
 
@@ -16762,6 +18783,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## product.wire-loop
 
@@ -16888,6 +18927,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipe.examples
 
@@ -17010,6 +19067,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipe.file-workflow
 
@@ -17133,6 +19208,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.analytic-arc-profile
 
@@ -17255,6 +19348,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.analytic-root-revolve
 
@@ -17377,6 +19488,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.arc-band-plate
 
@@ -17499,6 +19628,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.arched-twin-window
 
@@ -17621,6 +19768,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.bowed-twin-window
 
@@ -17743,6 +19908,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.capsule-wire
 
@@ -17865,6 +20048,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.chamfered-wire-frame
 
@@ -17987,6 +20188,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.clevis-practice
 
@@ -18109,6 +20328,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.closed-chamfered-path
 
@@ -18231,6 +20468,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.compact-rect-buckle
 
@@ -18353,6 +20608,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.compact-slider-buckle
 
@@ -18475,6 +20748,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.d-flat-frame
 
@@ -18597,6 +20888,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.dxf-arc-profile
 
@@ -18719,6 +21028,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.dxf-bulge-analytic-profile
 
@@ -18841,6 +21168,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.dxf-paired-midline
 
@@ -18963,6 +21308,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.ellipse-bar
 
@@ -19085,6 +21448,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.ellipse-open-wire
 
@@ -19207,6 +21588,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.ellipse-section-rect
 
@@ -19329,6 +21728,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.ellipse-section-ring
 
@@ -19451,6 +21868,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.ellipse-u-wire
 
@@ -19573,6 +22008,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.figure-eight-capsule
 
@@ -19695,6 +22148,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.flat-washer
 
@@ -19817,6 +22288,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.gable-open-frame
 
@@ -19939,6 +22428,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.hardware-practice
 
@@ -20061,6 +22568,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.mounting-plate
 
@@ -20184,6 +22709,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.multi-boss
 
@@ -20306,6 +22849,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.multi-pocket
 
@@ -20428,6 +22989,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.open-oval
 
@@ -20550,6 +23129,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.pg11419-analytic-profile
 
@@ -20672,6 +23269,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.pg5752-two-source-parts
 
@@ -20794,6 +23409,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.pg8091-analytic-profile
 
@@ -20916,6 +23549,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.polar-hole-ring
 
@@ -21038,6 +23689,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.profile-loop
 
@@ -21160,6 +23829,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.rectangle-profile
 
@@ -21284,6 +23971,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.reference-reconstruction
 
@@ -21406,6 +24111,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.ring-bar
 
@@ -21528,6 +24251,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.round-wire-slider
 
@@ -21650,6 +24391,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.rounded-flat-frame
 
@@ -21772,6 +24531,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.segmented-curve-sweep
 
@@ -21894,6 +24671,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.small-twin-window
 
@@ -22016,6 +24811,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.source-analytic-round
 
@@ -22138,6 +24951,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.source-arc-band-profile
 
@@ -22260,6 +25091,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.source-faces
 
@@ -22382,6 +25231,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.source-round-rect
 
@@ -22504,6 +25371,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.twin-window-plate
 
@@ -22626,6 +25511,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.u-end-hole-plate
 
@@ -22748,6 +25651,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## start
 
@@ -22872,6 +25793,24 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
 
 ## 工具 advancedLoft · Solid or open shell through hand-defined XY sections
 
@@ -126939,7 +129878,7 @@ files.release: contextPolicy=none
   "title": "高度图浮雕精修",
   "label": "高度图浮雕精修",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "description": "发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。",
   "implementationStatus": "implemented",
   "runtimeAvailability": "requires_ready_page",
@@ -127056,7 +129995,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:e8e28efee06c833c1ef942b4f61817c927cdc7145f4eff9f87a4e0cd85f3901c"
+  "docsHash": "sha256:e301fbfa8aacdc247544b391663703845ba9d50417fd02de5fb7e098b4f5636e"
 }
 ```
 
@@ -127068,7 +130007,7 @@ files.release: contextPolicy=none
   "title": "精确浮雕精修",
   "label": "精确浮雕精修",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "description": "发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。",
   "implementationStatus": "implemented",
   "runtimeAvailability": "requires_ready_page",
@@ -127185,7 +130124,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:5a4ab7e82a4d2fe6ed16ab99558bf060048e56afd15d1bc598bf3ee36cca5084"
+  "docsHash": "sha256:cf8fec3e1a42245084944a47bed0ad4e8a7c8aa3e21bf54d2121e5d5cedbfeef"
 }
 ```
 
@@ -166756,12 +169695,12 @@ files.release: contextPolicy=none
   "id": "reliefWizard",
   "title": "reliefWizard",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "reliefWizard 不能作为 api.run 的 method。请直接调用 api.reliefWizard。",
+  "batchNote": "reliefWizard 不能作为 api.run 的 method。请直接调用 api.workbench.reliefWizard。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -167050,7 +169989,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:b9646c4d96fe86760ff55d7572f5c26d8d8aada51116091e9cbfb32f8905ff9d"
+  "docsHash": "sha256:535b24e0b0d731171e51158bc218a6f32ebd1d1d8bfd994565b03b92f78ac203"
 }
 ```
 
@@ -167061,12 +170000,12 @@ files.release: contextPolicy=none
   "id": "prepareToolCall",
   "title": "prepareToolCall",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "prepareToolCall 不能作为 api.run 的 method。请直接调用 api.prepareToolCall。",
+  "batchNote": "prepareToolCall 不能作为 api.run 的 method。请直接调用 api.workbench.prepareToolCall。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -167252,7 +170191,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9b3c2853d6848b4ef79fc33fc6490be584f3298891dfae6ae755ab0306b6d0ce"
+  "docsHash": "sha256:d3ba0ed32115f9eb7e3499f435d781ab8e59e87b48d08b2c2bd214a0b8cc1604"
 }
 ```
 
@@ -167263,12 +170202,12 @@ files.release: contextPolicy=none
   "id": "prepareOperation",
   "title": "prepareOperation",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "prepareOperation 不能作为 api.run 的 method。请直接调用 api.prepareOperation。",
+  "batchNote": "prepareOperation 不能作为 api.run 的 method。请直接调用 api.workbench.prepareOperation。",
   "docs": "api.prepare-operation",
   "relatedTools": [
     "prepareOperation",
@@ -167694,7 +170633,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:60ff1cee3b900b8fc9dd7cf6185064a8991af6f5347d6be317ab31f1388377bb"
+  "docsHash": "sha256:263d8789389335f6b6fc5d03d78ee19e7de2e00fa757f25a936565dd69149311"
 }
 ```
 
@@ -167705,12 +170644,12 @@ files.release: contextPolicy=none
   "id": "applyPreparedOperation",
   "title": "applyPreparedOperation",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "applyPreparedOperation 不能作为 api.run 的 method。请直接调用 api.applyPreparedOperation。",
+  "batchNote": "applyPreparedOperation 不能作为 api.run 的 method。请直接调用 api.workbench.applyPreparedOperation。",
   "docs": "api.prepare-operation",
   "relatedTools": [
     "prepareOperation",
@@ -167908,7 +170847,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2e80c13fadd1ce4977f6408c15c076ba28f71a805d8507964806070ba56ffedc"
+  "docsHash": "sha256:186327ec1923e670803d80d1f5be1ace0a4c17fd15fe1b961f3878a1d1d5db82"
 }
 ```
 
@@ -167919,12 +170858,12 @@ files.release: contextPolicy=none
   "id": "getDebugReport",
   "title": "getDebugReport",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getDebugReport 不能作为 api.run 的 method。请直接调用 api.getDebugReport。",
+  "batchNote": "getDebugReport 不能作为 api.run 的 method。请直接调用 api.workbench.getDebugReport。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -168021,7 +170960,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:95067d0db779a7a983ba8efeafd1e29478af63123c565533de2c0bccd7078298"
+  "docsHash": "sha256:bd9ee3dda3d9b25e4ab3eca4f7d530b4ffac4541c637f342c1ea4d19c1775bad"
 }
 ```
 
@@ -168032,12 +170971,12 @@ files.release: contextPolicy=none
   "id": "setDebugPanel",
   "title": "setDebugPanel",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "setDebugPanel 不能作为 api.run 的 method。请直接调用 api.setDebugPanel。",
+  "batchNote": "setDebugPanel 不能作为 api.run 的 method。请直接调用 api.workbench.setDebugPanel。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -168134,7 +171073,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3b668563ea3097f6006ff6e3e3c0df25bda6ed5a129e30f4b92578d194742eba"
+  "docsHash": "sha256:45909a1d45788a3be0a53b5425eaa0e9ac8141423627975e371c58b24d0bb205"
 }
 ```
 
@@ -168145,12 +171084,12 @@ files.release: contextPolicy=none
   "id": "getMetalMaterials",
   "title": "getMetalMaterials",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getMetalMaterials 不能作为 api.run 的 method。请直接调用 api.getMetalMaterials。",
+  "batchNote": "getMetalMaterials 不能作为 api.run 的 method。请直接调用 api.workbench.getMetalMaterials。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -168278,7 +171217,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bf74c5a437cd3b3d1b4ba6dfc3697cc148bcbddfcb07dd4e9e6f375e82b079cd"
+  "docsHash": "sha256:f76c25d0d1027ce0e307c439864801b1d4373780e183c8a641252dd8fc458f1e"
 }
 ```
 
@@ -168289,12 +171228,12 @@ files.release: contextPolicy=none
   "id": "setMetalMaterials",
   "title": "setMetalMaterials",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "setMetalMaterials 不能作为 api.run 的 method。请直接调用 api.setMetalMaterials。",
+  "batchNote": "setMetalMaterials 不能作为 api.run 的 method。请直接调用 api.workbench.setMetalMaterials。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -168465,7 +171404,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a787e37f6b24ef9091dc8871b0a86178694447571f43464666da8c268473cc2f"
+  "docsHash": "sha256:0455339c7de1f325ad571ed05bd5b3c0f1f2ebe826eea2cb8abcff272f51e720"
 }
 ```
 
@@ -168476,7 +171415,7 @@ files.release: contextPolicy=none
   "id": "getMaterials",
   "title": "getMaterials",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -168542,7 +171481,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bea2799a4e472b1e4ab3d67c38c2512e8c68bb568070212c83215305777e7cbd"
+  "docsHash": "sha256:6680944ae23d942538918dd19c3004732a97a6f1f9e87b1e3a308924a0ab8539"
 }
 ```
 
@@ -168553,7 +171492,7 @@ files.release: contextPolicy=none
   "id": "measureMass",
   "title": "measureMass",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -168644,7 +171583,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:30164041eddc4d6dc9897875bb90083804eb1aad88e232684e3489b4f17b0b54"
+  "docsHash": "sha256:a4ce03cf39b78f672d64203720ca31d0550f1ac2e0497dc1bcd350dcb50e9c3d"
 }
 ```
 
@@ -168655,12 +171594,12 @@ files.release: contextPolicy=none
   "id": "reliefDesignFit",
   "title": "reliefDesignFit",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "reliefDesignFit 不能作为 api.run 的 method。请直接调用 api.reliefDesignFit。",
+  "batchNote": "reliefDesignFit 不能作为 api.run 的 method。请直接调用 api.workbench.reliefDesignFit。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "reliefDesignFit",
@@ -168923,7 +171862,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:78ff11be89d5a9f5a77e1c17f8e41bb90c66242c093aa5a672538004f8b51f0a"
+  "docsHash": "sha256:5340a5e33c8d7f2071aea859e654f0f4d05f4d7cd0aab49f268e1de0ee514878"
 }
 ```
 
@@ -168934,12 +171873,12 @@ files.release: contextPolicy=none
   "id": "prepareReliefDesignRelief",
   "title": "prepareReliefDesignRelief",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "prepareReliefDesignRelief 不能作为 api.run 的 method。请直接调用 api.prepareReliefDesignRelief。",
+  "batchNote": "prepareReliefDesignRelief 不能作为 api.run 的 method。请直接调用 api.workbench.prepareReliefDesignRelief。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "prepareReliefDesignRelief",
@@ -169349,7 +172288,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:b7ad518ea9c70c9ccf8a50c3d7f006910c089ce7488994da5136ac5eba137a01"
+  "docsHash": "sha256:116e69c26f88eb5b9fd62fb27975536dbd1295dcbf11920f0933fb23415deb22"
 }
 ```
 
@@ -169360,7 +172299,7 @@ files.release: contextPolicy=none
   "id": "reliefDesignReference",
   "title": "reliefDesignReference",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -169566,7 +172505,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:8265e2b1d6f7411311c56bcfbe0fe514c5787d8cfba44253de53eb025054b35a"
+  "docsHash": "sha256:922c4b8a93d35b76629ac15798a3d915dce03978329ef4c85419a1c844a5e152"
 }
 ```
 
@@ -169577,7 +172516,7 @@ files.release: contextPolicy=none
   "id": "reliefDesignField",
   "title": "reliefDesignField",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -169837,7 +172776,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:051f316f4179562e44f0fc096af7bbcabe1fac813b640002df4787073d69492f"
+  "docsHash": "sha256:9c9ea6836666f0c7caf161b8a8aa3db088d2b459a9841bbed23209e57c38b0b7"
 }
 ```
 
@@ -169848,7 +172787,7 @@ files.release: contextPolicy=none
   "id": "readLogo",
   "title": "readLogo",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -170189,7 +173128,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:19a50411065f1a5c6d87c1ef33aaa82e099c210166bcb352e8c9819a5e989bfd"
+  "docsHash": "sha256:f1737f461ed1915122c47bc5781faa7b5fc530696b14b3bf241027ed31668a3a"
 }
 ```
 
@@ -170200,7 +173139,7 @@ files.release: contextPolicy=none
   "id": "reviewLogo",
   "title": "reviewLogo",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -170417,7 +173356,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:c978d6a39736fc247796a0e395fb5da59e1279f4b9ed455869845e7c0ce37881"
+  "docsHash": "sha256:850b7857f198308b53aaaf802a61b51f021e3fdab8f685e53e7842e854389072"
 }
 ```
 
@@ -170428,7 +173367,7 @@ files.release: contextPolicy=none
   "id": "logoWizard",
   "title": "logoWizard",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -170794,7 +173733,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:8ff01231a393a94dc4c6baa7c4ed63e7d886a44785118ef46d7768fa9b663b0d"
+  "docsHash": "sha256:3c32d5a1a349d76a40b51bf19b18f9fb37293f8534c596970173d5fa07b7e201"
 }
 ```
 
@@ -170805,12 +173744,12 @@ files.release: contextPolicy=none
   "id": "getBatchReceipt",
   "title": "getBatchReceipt",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getBatchReceipt 不能作为 api.run 的 method。请直接调用 api.getBatchReceipt。",
+  "batchNote": "getBatchReceipt 不能作为 api.run 的 method。请直接调用 api.workbench.getBatchReceipt。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "getBatchReceipt",
@@ -170918,7 +173857,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f7712c147cb7006d67a8fcb1bfadcf76816020dcfd185f9019f8013192c9786f"
+  "docsHash": "sha256:6144f72ab840b1728dd5faf0017ac630f1d64ef4239f2c8fabbfb20d7d22cbb8"
 }
 ```
 
@@ -170929,12 +173868,12 @@ files.release: contextPolicy=none
   "id": "probeBlendRadius",
   "title": "probeBlendRadius",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "probeBlendRadius 不能作为 api.run 的 method。请直接调用 api.probeBlendRadius。",
+  "batchNote": "probeBlendRadius 不能作为 api.run 的 method。请直接调用 api.workbench.probeBlendRadius。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "probeBlendRadius",
@@ -171204,7 +174143,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:cde2de68c0b7e9b003e9a4d61cce6850294b8931dd96d7318279519a442a116c"
+  "docsHash": "sha256:3acf9712682cf57d6ec932adfe2d6be830e3c02cf34c5c725f30e82612cbe89b"
 }
 ```
 
@@ -171215,12 +174154,12 @@ files.release: contextPolicy=none
   "id": "recoverUnsaved",
   "title": "recoverUnsaved",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "recoverUnsaved 不能作为 api.run 的 method。请直接调用 api.recoverUnsaved。",
+  "batchNote": "recoverUnsaved 不能作为 api.run 的 method。请直接调用 api.workbench.recoverUnsaved。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -171370,7 +174309,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3d4f992727d81b879f7de48331a854322a1fd9d1b80864b60ce5ff847a814903"
+  "docsHash": "sha256:e08d09635afd0ccd6bbdc5f99ad7dc23bf1c9b8ad07e95ba0ae34a68db3c4eec"
 }
 ```
 
@@ -171381,12 +174320,12 @@ files.release: contextPolicy=none
   "id": "recoverKernel",
   "title": "recoverKernel",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "recoverKernel 不能作为 api.run 的 method。请直接调用 api.recoverKernel。",
+  "batchNote": "recoverKernel 不能作为 api.run 的 method。请直接调用 api.workbench.recoverKernel。",
   "mcpCall": {
     "tool": "webcad_submit",
     "method": "recoverKernel",
@@ -171569,7 +174508,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5257b8aab257990746a3f10222cfa6fb9a5430dd0e2b8e8352ac87e2e516ff0b"
+  "docsHash": "sha256:e36c4600b0caa1b0a8395ca60c3436951a88374bfc32e025932d24ade0ce0e46"
 }
 ```
 
@@ -171580,7 +174519,7 @@ files.release: contextPolicy=none
   "id": "sampleMeshRelief",
   "title": "sampleMeshRelief",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -171798,7 +174737,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:5a1e7501224174e205a20e4383e5e68592f84769c4d2911b1710bd109360ce06"
+  "docsHash": "sha256:f13c898653d19888049f0a1a765dd3c18013edb2a3320dcac42ed76067e38547"
 }
 ```
 
@@ -171809,7 +174748,7 @@ files.release: contextPolicy=none
   "id": "getModelLibrary",
   "title": "getModelLibrary",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -171925,7 +174864,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b13f08032ec7e7bb796f1d14579704c064b5c5f89875e2fb942871a48fe6003f"
+  "docsHash": "sha256:4bbe6806e386803fe9149c3a9080765fdbe8af0a13e2c7ce7c0aa6af2c427b30"
 }
 ```
 
@@ -171936,7 +174875,7 @@ files.release: contextPolicy=none
   "id": "updateModelLibrary",
   "title": "updateModelLibrary",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -172167,7 +175106,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:565c0829b30ad2cc766948f1646c0e0a2b2568bf6b334cf2d3409c3fa79995d1"
+  "docsHash": "sha256:785bc7b2bd9a0a613fc364c116eb497c4f0a3f5de8a38711929a70ccfd12ca98"
 }
 ```
 
@@ -172178,7 +175117,7 @@ files.release: contextPolicy=none
   "id": "resolveModelLibrary",
   "title": "resolveModelLibrary",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -172392,7 +175331,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c8badd0a87fac3e82c21a0feb6cdb6a7632c9f3c00a495e4b6f7e23f37082557"
+  "docsHash": "sha256:5cd94fcb4b268349ef76e4841a49e7609b5e2839575f7f9fc71ee3c15196bcc7"
 }
 ```
 
@@ -172403,7 +175342,7 @@ files.release: contextPolicy=none
   "id": "planPatternMachining",
   "title": "planPatternMachining",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -172699,7 +175638,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:e35bf11facb942a1d856e4a741746a9d2a13f5a91f63cf7f31c81a4aeb1a3467"
+  "docsHash": "sha256:80879128427c141a7369929d685e7170a04ca3dbb3cc1c9681aba6cc32fc6930"
 }
 ```
 
@@ -172710,12 +175649,12 @@ files.release: contextPolicy=none
   "id": "decideServicesWait",
   "title": "decideServicesWait",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "decideServicesWait 不能作为 api.run 的 method。请直接调用 api.decideServicesWait。",
+  "batchNote": "decideServicesWait 不能作为 api.run 的 method。请直接调用 api.workbench.decideServicesWait。",
   "mcpCall": {
     "tool": "host-only",
     "method": "decideServicesWait",
@@ -172845,7 +175784,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b6a7313fb440aecf82540657a35a2e4ccefaab517a3c58da06e088d55f4c2ba2"
+  "docsHash": "sha256:2273f80f3e4405691c4caec0a2205eae3f50aaeb62b8e4aeece7097fb699654b"
 }
 ```
 
@@ -172856,12 +175795,12 @@ files.release: contextPolicy=none
   "id": "recoverServicesJob",
   "title": "recoverServicesJob",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "recoverServicesJob 不能作为 api.run 的 method。请直接调用 api.recoverServicesJob。",
+  "batchNote": "recoverServicesJob 不能作为 api.run 的 method。请直接调用 api.workbench.recoverServicesJob。",
   "mcpCall": {
     "tool": "host-only",
     "method": "recoverServicesJob",
@@ -172996,7 +175935,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ff2b96c0fa0c7c1e60f881f3bf156639244e27f6c637523804752462d2a19ba2"
+  "docsHash": "sha256:98e395f6932a6b70f63542c21092f56a76709ee9d75609295b8a3a8bb974ff31"
 }
 ```
 
@@ -173007,12 +175946,12 @@ files.release: contextPolicy=none
   "id": "prepareReliefTopologyUpgrade",
   "title": "prepareReliefTopologyUpgrade",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "prepareReliefTopologyUpgrade 不能作为 api.run 的 method。请直接调用 api.prepareReliefTopologyUpgrade。",
+  "batchNote": "prepareReliefTopologyUpgrade 不能作为 api.run 的 method。请直接调用 api.workbench.prepareReliefTopologyUpgrade。",
   "mcpCall": {
     "tool": "host-only",
     "method": "prepareReliefTopologyUpgrade",
@@ -173149,7 +176088,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:a97b62640648fe334d3cc3aa5fc146f99c9b56f44a13839eda3b2e35da0d19f1"
+  "docsHash": "sha256:0c927999a2e798f3a171f9ab1ff78f5304e0bb93b7fabf279af77bbdf24a162e"
 }
 ```
 
@@ -173160,7 +176099,7 @@ files.release: contextPolicy=none
   "id": "sampleReliefHeight",
   "title": "sampleReliefHeight",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -173435,7 +176374,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:886d372c3f853a606d91900ba9ac1a616912e52e85ffda2a1346c572b89dac9d"
+  "docsHash": "sha256:48e8862981a4f47c3c4933a641bc0b44cb67de604d33f71a0ebf74f344cf3b29"
 }
 ```
 
@@ -173446,7 +176385,7 @@ files.release: contextPolicy=none
   "id": "prepareReliefSculpt",
   "title": "prepareReliefSculpt",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -173688,7 +176627,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:2fd62b439da5c03895c7692dfa9062efc2e490dbb71c42fc27c10f4c0ed274d9"
+  "docsHash": "sha256:ab0de1631be0d7c2d7d95dfb2dddf6d93bc9896916493aa9b675b7f1dfcebb4b"
 }
 ```
 
@@ -173699,12 +176638,12 @@ files.release: contextPolicy=none
   "id": "readRelief",
   "title": "readRelief",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "readRelief 不能作为 api.run 的 method。请直接调用 api.readRelief。",
+  "batchNote": "readRelief 不能作为 api.run 的 method。请直接调用 api.workbench.readRelief。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "readRelief",
@@ -174059,7 +176998,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:cbda3db1ec77b8518543c9353f7b959303f4190d0d8c7c16bc14631aa7fe2542"
+  "docsHash": "sha256:2a536506e8367dfcfe4c559e90718a444a8bc43be241e71f84c0d8f034bfa440"
 }
 ```
 
@@ -174070,12 +177009,12 @@ files.release: contextPolicy=none
   "id": "getHistory",
   "title": "getHistory",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getHistory 不能作为 api.run 的 method。请直接调用 api.getHistory。",
+  "batchNote": "getHistory 不能作为 api.run 的 method。请直接调用 api.workbench.getHistory。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "getHistory",
@@ -174171,7 +177110,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6a593391a41c3cdf667f20097cf79e83ec8c1fa0482a7585a6fd42ee3f29c214"
+  "docsHash": "sha256:afb6586279ba908c6c4d5defb7b7e141aa65e466d25faa0636a7919f442defe5"
 }
 ```
 
@@ -174182,12 +177121,12 @@ files.release: contextPolicy=none
   "id": "planAlignment",
   "title": "planAlignment",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "planAlignment 不能作为 api.run 的 method。请直接调用 api.planAlignment。",
+  "batchNote": "planAlignment 不能作为 api.run 的 method。请直接调用 api.workbench.planAlignment。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "planAlignment",
@@ -174457,7 +177396,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f16eae7f88cc9fdc60c99291eada73fb541558cb12375bcd71cf591c95f3407d"
+  "docsHash": "sha256:4ab686cbdad81ba7e35841812b5c7db5415447321526906a128432544f08cddf"
 }
 ```
 
@@ -174468,12 +177407,12 @@ files.release: contextPolicy=none
   "id": "selectRectangle",
   "title": "selectRectangle",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "selectRectangle 不能作为 api.run 的 method。请直接调用 api.selectRectangle。",
+  "batchNote": "selectRectangle 不能作为 api.run 的 method。请直接调用 api.workbench.selectRectangle。",
   "mcpCall": {
     "tool": "webcad_view",
     "method": "selectRectangle",
@@ -174713,7 +177652,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:152e73f1a7afeb41dd604923498cd63c3d56461ad8874da5abd8521c2a30480d"
+  "docsHash": "sha256:2d95357462a8d4412f7458a0ab67d1de0acdded6453ff564087e6654d3e9bb07"
 }
 ```
 
@@ -174724,12 +177663,12 @@ files.release: contextPolicy=none
   "id": "createDrawing",
   "title": "createDrawing",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "createDrawing 不能作为 api.run 的 method。请直接调用 api.createDrawing。",
+  "batchNote": "createDrawing 不能作为 api.run 的 method。请直接调用 api.workbench.createDrawing。",
   "mcpCall": {
     "tool": "webcad_artifact",
     "method": "createDrawing",
@@ -174983,7 +177922,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8c0a15f918d2f71fd70c3cab125dd9b1d9a2e489f2c88d88a6b7395e53c64d1f"
+  "docsHash": "sha256:e4e86af273b444c62d3f147f07134ca1a4fa12d49aee265ac6a8ec6ef8398857"
 }
 ```
 
@@ -174994,12 +177933,12 @@ files.release: contextPolicy=none
   "id": "exportDrawing",
   "title": "exportDrawing",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "exportDrawing 不能作为 api.run 的 method。请直接调用 api.exportDrawing。",
+  "batchNote": "exportDrawing 不能作为 api.run 的 method。请直接调用 api.workbench.exportDrawing。",
   "mcpCall": {
     "tool": "webcad_artifact",
     "method": "exportDrawing",
@@ -175203,7 +178142,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2a4ed8867959309d4150cd4d58d39163d51d3a6eb237cb2df032bd8029fc8183"
+  "docsHash": "sha256:4b693ac30a8f4df1b021a4bf9bf0a9b5b0fb9985184573960254b8de161abfd2"
 }
 ```
 
@@ -175214,7 +178153,7 @@ files.release: contextPolicy=none
   "id": "getQuickModelUsage",
   "title": "getQuickModelUsage",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -175324,7 +178263,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:472550de5819566e0059cce3d94c57f738183ffcc5a9775c3dcd65b35d925b67"
+  "docsHash": "sha256:2d6cfb927c2381cd2ab0ef56a77a9d7b99bd9097fcfb01a697e19b2a1def6435"
 }
 ```
 
@@ -175335,12 +178274,12 @@ files.release: contextPolicy=none
   "id": "copySelection",
   "title": "copySelection",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "copySelection 不能作为 api.run 的 method。请直接调用 api.copySelection。",
+  "batchNote": "copySelection 不能作为 api.run 的 method。请直接调用 api.workbench.copySelection。",
   "mcpCall": {
     "tool": "webcad_submit",
     "method": "copySelection",
@@ -175540,7 +178479,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:910d798f5df24b96cf106b4abf7d9614f6f3d0aea530921ee173b542817fad35"
+  "docsHash": "sha256:01e8abe3f4719931c35018920568fd3248d4ddd49ba2b053be180ba0d287d86d"
 }
 ```
 
@@ -175551,12 +178490,12 @@ files.release: contextPolicy=none
   "id": "pasteSelection",
   "title": "pasteSelection",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "pasteSelection 不能作为 api.run 的 method。请直接调用 api.pasteSelection。",
+  "batchNote": "pasteSelection 不能作为 api.run 的 method。请直接调用 api.workbench.pasteSelection。",
   "mcpCall": {
     "tool": "webcad_submit",
     "method": "pasteSelection",
@@ -175740,7 +178679,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:01396a5fcdca6b5210ccd8e768afb68fa85e46217fb0ae2988e598462d890b21"
+  "docsHash": "sha256:d5b4d269b6ada4d0138e46d47efe2684aff844c21c441b429429a2421533298f"
 }
 ```
 
@@ -175751,12 +178690,12 @@ files.release: contextPolicy=none
   "id": "createRequestContext",
   "title": "createRequestContext",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "createRequestContext 不能作为 api.run 的 method。请直接调用 api.createRequestContext。",
+  "batchNote": "createRequestContext 不能作为 api.run 的 method。请直接调用 api.workbench.createRequestContext。",
   "mcpCall": {
     "tool": "host-only",
     "method": "createRequestContext",
@@ -175854,7 +178793,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:db60590e0667d4cdc0c3e2510ff2186d50d4edf18c35cabd2180e022a76598e3"
+  "docsHash": "sha256:92ad4f96cdc8011fe876f093496e1a51afe86f25200e7f1a2d62867fd1c6e33e"
 }
 ```
 
@@ -175865,12 +178804,12 @@ files.release: contextPolicy=none
   "id": "getUILayout",
   "title": "getUILayout",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getUILayout 不能作为 api.run 的 method。请直接调用 api.getUILayout。",
+  "batchNote": "getUILayout 不能作为 api.run 的 method。请直接调用 api.workbench.getUILayout。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "getUILayout",
@@ -176012,7 +178951,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b3cf72cb7a34fa5985528902a3ceb353cb02252f7f9370119e35218d220285f8"
+  "docsHash": "sha256:1cd3e67b55fc6142eac60e91fb13edc46fa52025f0b3d00d1bc39f7d1b4867b2"
 }
 ```
 
@@ -176023,7 +178962,7 @@ files.release: contextPolicy=none
   "id": "setRenderQuality",
   "title": "setRenderQuality",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -176249,7 +179188,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:816b0211013a394bd26aa4ecefd9a639e20dffec87f821f167a4b1ca81afcbd2"
+  "docsHash": "sha256:9e19baf3f3a6db8d3fe7eb043dacbb8c2d8bdf8c8d8aed7645fe23aaf548dfbb"
 }
 ```
 
@@ -176260,12 +179199,12 @@ files.release: contextPolicy=none
   "id": "invoke",
   "title": "invoke",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "invoke 不能作为 api.run 的 method。请直接调用 api.invoke。",
+  "batchNote": "invoke 不能作为 api.run 的 method。请直接调用 api.workbench.invoke。",
   "mcpCall": {
     "tool": "host-only",
     "method": "invoke",
@@ -176354,7 +179293,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0d3497d4bd08a135d589e1d0057b587dbf8e0f2d036651e3ba219646c5882c6c"
+  "docsHash": "sha256:2d5914aa52969ba5bfa356f6d06917e75e174e4329b5b2ee14cf5d7a117d40be"
 }
 ```
 
@@ -176365,12 +179304,12 @@ files.release: contextPolicy=none
   "id": "submit",
   "title": "submit",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "submit 不能作为 api.run 的 method。请直接调用 api.submit。",
+  "batchNote": "submit 不能作为 api.run 的 method。请直接调用 api.workbench.submit。",
   "mcpCall": {
     "tool": "host-only",
     "method": "submit",
@@ -176463,7 +179402,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f75acac3ce87098d274e9aba907afc414ad5228112366bf4efd10950b83c332c"
+  "docsHash": "sha256:7b0ae8dfbc73a8ae5a23aff41f2049aaf7283fa76f55c32980c3ea5870c35d05"
 }
 ```
 
@@ -176474,12 +179413,12 @@ files.release: contextPolicy=none
   "id": "getJob",
   "title": "getJob",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getJob 不能作为 api.run 的 method。请直接调用 api.getJob。",
+  "batchNote": "getJob 不能作为 api.run 的 method。请直接调用 api.workbench.getJob。",
   "mcpCall": {
     "tool": "host-only",
     "method": "getJob",
@@ -176599,7 +179538,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b31a9850fce7c0f1d3bbb324b873df444dc0d824c689206262b55501e545348f"
+  "docsHash": "sha256:4460031207ba26dae8f942fe3cbe3aa04cfd56e90fbfc00f9077e0c12fb86529"
 }
 ```
 
@@ -176610,12 +179549,12 @@ files.release: contextPolicy=none
   "id": "cancelJob",
   "title": "cancelJob",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "cancelJob 不能作为 api.run 的 method。请直接调用 api.cancelJob。",
+  "batchNote": "cancelJob 不能作为 api.run 的 method。请直接调用 api.workbench.cancelJob。",
   "mcpCall": {
     "tool": "host-only",
     "method": "cancelJob",
@@ -176725,7 +179664,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:63baf7e28fdccda1733865a53eab9860e3ffdb88f52557003f0c27e58adf6c99"
+  "docsHash": "sha256:ec7b6d9d99962b37340c6afa09ee38b1fd02efc86c22cc982d2bdd137bf5cc2a"
 }
 ```
 
@@ -176736,12 +179675,12 @@ files.release: contextPolicy=none
   "id": "waitFor",
   "title": "waitFor",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "waitFor 不能作为 api.run 的 method。请直接调用 api.waitFor。",
+  "batchNote": "waitFor 不能作为 api.run 的 method。请直接调用 api.workbench.waitFor。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "waitFor",
@@ -176921,7 +179860,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6763a8028ae89d2fc8ce1ce20e78f64a04d98d1368ff2297a88084472adde9c0"
+  "docsHash": "sha256:33002c25c26654f2d7eae23b2ad1a22a9be035e3823e65f2358035b2a5e14329"
 }
 ```
 
@@ -176932,12 +179871,12 @@ files.release: contextPolicy=none
   "id": "awaitJob",
   "title": "awaitJob",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "awaitJob 不能作为 api.run 的 method。请直接调用 api.awaitJob。",
+  "batchNote": "awaitJob 不能作为 api.run 的 method。请直接调用 api.workbench.awaitJob。",
   "mcpCall": {
     "tool": "host-only",
     "method": "awaitJob",
@@ -177046,7 +179985,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a7f408dfd4cae0bae753712c4168f66324d8b6dc8ab1176e32c31c5d6fbc2b3e"
+  "docsHash": "sha256:690b80083a1a06d84826a666bc73a4323c11aaaa61b89da7b2f4786909756a6a"
 }
 ```
 
@@ -177057,7 +179996,7 @@ files.release: contextPolicy=none
   "id": "connect",
   "title": "connect",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -177181,7 +180120,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b0de41089d84095a98983049e7bdef3a90578ed4217ca3d471cdadaefcd9b9f6"
+  "docsHash": "sha256:5ac2172ca65bf80970fb58952d3471c5cbb536ad6f397cfb893178938837290d"
 }
 ```
 
@@ -177192,7 +180131,7 @@ files.release: contextPolicy=none
   "id": "info",
   "title": "info",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -177295,7 +180234,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:722e8ac99df4321f3720f859b2a2c5dd37e5bf50f12ed780c20214c523fe6a95"
+  "docsHash": "sha256:95599939a77cd07250eabca7fad534c2847a2f0cc2bd1b9155b4518334bb7901"
 }
 ```
 
@@ -177306,7 +180245,7 @@ files.release: contextPolicy=none
   "id": "getState",
   "title": "getState",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -177494,7 +180433,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c4d650b62ed181e6096f04a12de75ff48bd68518a0819c32b361192ee533a661"
+  "docsHash": "sha256:4afa3b6271af2adcfc3e9f1b5485d57f16bfd3eba916ea84e779e1e882df4c3d"
 }
 ```
 
@@ -177505,7 +180444,7 @@ files.release: contextPolicy=none
   "id": "searchTools",
   "title": "searchTools",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -177653,7 +180592,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3c409df199e5b964f1723f745f7385cbdf67c621d5aa921b696b38ffb3cbb7f0"
+  "docsHash": "sha256:5eb48626f5383c02d1cfe773b79bf715697a95870bc74643293bb88f29eae1a8"
 }
 ```
 
@@ -177664,7 +180603,7 @@ files.release: contextPolicy=none
   "id": "getTools",
   "title": "getTools",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -177800,12 +180739,24 @@ files.release: contextPolicy=none
       {
         "id": "getQuickModelUsage",
         "chooseWhen": "只读本浏览器已成功创建次数，非产品覆盖率。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0c09894e6d35d9826ac9c8d8e3550fa793a8eb8bd82e09f991011d88578e8def"
+  "docsHash": "sha256:d3ace0667a64931714994e782e9b1a5c3c84ec81503b50879e42939985773067"
 }
 ```
 
@@ -177816,7 +180767,7 @@ files.release: contextPolicy=none
   "id": "getTool",
   "title": "getTool",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -177946,7 +180897,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5325d6c886e2bd90ae9e5aa2554f72f839fde093a0812421dcdf5b2ab3b3439c"
+  "docsHash": "sha256:68ac0de3a0ac6b6b2a9fabde5617c86bff48f0a5e6f5fa7acfda097b4539c615"
 }
 ```
 
@@ -177957,7 +180908,7 @@ files.release: contextPolicy=none
   "id": "readDocs",
   "title": "readDocs",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -178089,7 +181040,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bb2fde43d5e181ccaf4a24d79000bdbb13fd8cfcd6887b68876b797c7b7ffa5e"
+  "docsHash": "sha256:9df55655a760cc9d4ffd9a9769d3be8b4b356a844f3b7ba3397d8008286e4e23"
 }
 ```
 
@@ -178100,7 +181051,7 @@ files.release: contextPolicy=none
   "id": "queryGeometry",
   "title": "queryGeometry",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -178280,12 +181231,24 @@ files.release: contextPolicy=none
       {
         "id": "inspectConstraints",
         "chooseWhen": "只读已有轮廓约束及自由度；求解修改用 profileConstraints。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9f4c46d47cb8ca831bd6da18b241557ff64f35dfd5b63f7e3c77204c5eaa4ad8"
+  "docsHash": "sha256:157ebaa9689ab762906ff241abc59ca2ad544328994a303881d8f1be4502f7b4"
 }
 ```
 
@@ -178296,7 +181259,7 @@ files.release: contextPolicy=none
   "id": "queryReferences",
   "title": "queryReferences",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -178483,7 +181446,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c6d541d42caa1d847a1313aea5ca21b7d26eba5c4ad18083fbe3e9cb6691980d"
+  "docsHash": "sha256:acc0cd28c1762f0f7d4ad540960f1650674487baf65629a6d469ede7d4d9d6d4"
 }
 ```
 
@@ -178494,7 +181457,7 @@ files.release: contextPolicy=none
   "id": "resolvePlacement",
   "title": "resolvePlacement",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -178838,7 +181801,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a14026eaccb9eb580355dbdaaff0daf475a402e1a614f0267224cbfb46c4a28c"
+  "docsHash": "sha256:ce8738a68bf47a257ee89a728e9c3b313b6d8d49a9e8b4584e4aa599d1abaad7"
 }
 ```
 
@@ -178849,7 +181812,7 @@ files.release: contextPolicy=none
   "id": "execute",
   "title": "execute",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -179057,7 +182020,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:320fb2a6e4c8ad0874ba9f061ea7196877e808aae11a2515f13f6abeef7b003b"
+  "docsHash": "sha256:6ff43e6454c31e8967a20d6716bb5edc459d2f8ab30bc4a3dcc17b47e75d1def"
 }
 ```
 
@@ -179068,7 +182031,7 @@ files.release: contextPolicy=none
   "id": "measure",
   "title": "measure",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -179345,7 +182308,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8360f01f01699cc976bd04105450c24dbfcf2dd7fd53e0b33d959f4de032e838"
+  "docsHash": "sha256:7fc6cccd7fddbfa65c0b88c51f7b1c3bc98e365a2d03935c509aafd0eb6f5cbc"
 }
 ```
 
@@ -179356,7 +182319,7 @@ files.release: contextPolicy=none
   "id": "measureRelation",
   "title": "measureRelation",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -179645,7 +182608,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:036559d597c083ae6eb4b67df32091838f79cf5ee887b645bd753a8816cfc072"
+  "docsHash": "sha256:b5c2dfd10d30a82ca3302cf44814ffa30ae6ef2d6545ad2f0faa593925acdaa7"
 }
 ```
 
@@ -179656,7 +182619,7 @@ files.release: contextPolicy=none
   "id": "inspectDesign",
   "title": "inspectDesign",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -180021,7 +182984,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9ec6cd0a2bdb1713b76721cd33848f09c4801c9dd19c700b36313547b7f47d07"
+  "docsHash": "sha256:42b8fb2458137ddcf33720056d28d6134e2ebd09f857f16f6bf79903aff1dbb6"
 }
 ```
 
@@ -180032,7 +182995,7 @@ files.release: contextPolicy=none
   "id": "inspectPrintability",
   "title": "inspectPrintability",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -180231,7 +183194,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5cdf2283244b06cf87262ef766aa16d14180ab8a0b88fe2a341480e89e907e16"
+  "docsHash": "sha256:6ddd59abfa49a0a386f949f5e0bdd3513fed9de4262f4d9bddfe29220b8f4602"
 }
 ```
 
@@ -180242,7 +183205,7 @@ files.release: contextPolicy=none
   "id": "inspectProfile",
   "title": "inspectProfile",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -180439,7 +183402,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b642778e63dff2c806f19b53b2ee9335490b8bfea1d54d8f72bb640eff3e9d97"
+  "docsHash": "sha256:5bdf5d9fa524f2c8fcf66cea07de4a1dc945ce7699977bd8215f9434881fad26"
 }
 ```
 
@@ -180450,7 +183413,7 @@ files.release: contextPolicy=none
   "id": "prepareProfileEdit",
   "title": "prepareProfileEdit",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -180695,7 +183658,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:62a4853c83dddaf836a7015e745e198e6a04c3c51eaa5bd98d88dcb10ff99686"
+  "docsHash": "sha256:2b41120d0363fcd20b3bfa5de674912a202cefb90df9ed20e4f5c508795e1ad5"
 }
 ```
 
@@ -180706,7 +183669,7 @@ files.release: contextPolicy=none
   "id": "inspectConstraints",
   "title": "inspectConstraints",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -180913,7 +183876,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b4955ae02f235da56799d33ef26741c3f11f65550b525b127173b71008a7cd62"
+  "docsHash": "sha256:bb6fd3ace41350b0161124fdae1497fc7f6672fc5e16c082042f0738d53acea4"
 }
 ```
 
@@ -180924,7 +183887,7 @@ files.release: contextPolicy=none
   "id": "projectProfile",
   "title": "projectProfile",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -181160,7 +184123,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9803f17beca6575bfe1374679158324f3e9cec302bd9bb581b313e4ee3d41cfb"
+  "docsHash": "sha256:2ee5454f02134a9160fae77603012df4a6863a2c5a32b035fef5141617e806a5"
 }
 ```
 
@@ -181171,7 +184134,7 @@ files.release: contextPolicy=none
   "id": "inspectFit",
   "title": "inspectFit",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -181388,7 +184351,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:eb366e08ee502463e04e5e5d35e02f7d087aa0549dbe2baf6e5225367c6b84fb"
+  "docsHash": "sha256:8b6a2a5b0c2702b8301e514b31ec9fceed61b2f6f48c5441dbfdb482625ff849"
 }
 ```
 
@@ -181399,7 +184362,7 @@ files.release: contextPolicy=none
   "id": "surfaceAnalysis",
   "title": "surfaceAnalysis",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -181768,7 +184731,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7bda283b1989df4bc09fe3764e1397a3db93b09ff377e434d5cf9902ed4afe74"
+  "docsHash": "sha256:50b4c4b6ef66fe5410c0470108fa8de70e4fbe336fc3fa2bd0e2f4935f8744ad"
 }
 ```
 
@@ -181779,7 +184742,7 @@ files.release: contextPolicy=none
   "id": "inspectThickness",
   "title": "inspectThickness",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -182034,7 +184997,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8119c041d9273c5865478c348478e3e2a5c7aaf562ab1f7a292c8b27eac1922c"
+  "docsHash": "sha256:2b6b0f608c7a4863b248a4131dcff5533f5f90578be43d0b20d8d7f7cc84223f"
 }
 ```
 
@@ -182045,7 +185008,7 @@ files.release: contextPolicy=none
   "id": "inspectDraft",
   "title": "inspectDraft",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -182270,7 +185233,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0e09d2c440550fbec6a2a98c93820759392be3d5299237792afaa0977c11404b"
+  "docsHash": "sha256:b56ab8cb148760283133870e5345c9ba52448f0c797feac90e7c6d83f04c1c31"
 }
 ```
 
@@ -182281,7 +185244,7 @@ files.release: contextPolicy=none
   "id": "inspectRound",
   "title": "inspectRound",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -182487,7 +185450,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:f23fbfbda826dc89c6b0d2c8e3a3d2be3940f7221eef31e9d86d88794075db9c"
+  "docsHash": "sha256:561dc9011837440565c1ae91a7fee3473a003401a99d19966113d6a5e5e48f13"
 }
 ```
 
@@ -182498,7 +185461,7 @@ files.release: contextPolicy=none
   "id": "readVector",
   "title": "readVector",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -182714,7 +185677,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f19297092de4b136489516446fe9e51d1a5b5a5095e9c45ae6cd53e4c84d718e"
+  "docsHash": "sha256:663414fc3b85fd6ca3ec6a0d3bc953aa37a65b567f11a73d781f79cc04dce624"
 }
 ```
 
@@ -182725,7 +185688,7 @@ files.release: contextPolicy=none
   "id": "connectVector",
   "title": "connectVector",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -182949,7 +185912,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f032bb6025ff4a1a1afff65c24a0541435bd9de523222c004562b3c2f4b4d355"
+  "docsHash": "sha256:8fb11d4324254193ca5ea8a853cc2bdb36f80479cc591264d5cb1b074a30d047"
 }
 ```
 
@@ -182960,7 +185923,7 @@ files.release: contextPolicy=none
   "id": "fitProfile",
   "title": "fitProfile",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -183190,7 +186153,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b6f1616c58dec101075a84710b6f53ee6c72eee7b2ee57c710f018842f538274"
+  "docsHash": "sha256:6cd11bc9b9e8beba61cd706375f70ac1970564da446ed05a37a32562ef5f744a"
 }
 ```
 
@@ -183201,12 +186164,12 @@ files.release: contextPolicy=none
   "id": "traceTwinWindow",
   "title": "traceTwinWindow",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "traceTwinWindow 不能作为 api.run 的 method。请直接调用 api.traceTwinWindow。",
+  "batchNote": "traceTwinWindow 不能作为 api.run 的 method。请直接调用 api.workbench.traceTwinWindow。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "traceTwinWindow",
@@ -183414,7 +186377,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b114774d971f7cbdfc0a60ee6ed5d861ceb197d8e2d957c2f09e877613663ab8"
+  "docsHash": "sha256:90675bda1840a1ecf8c94e0d48e80b7741b1a47201fc52342c31506352418ceb"
 }
 ```
 
@@ -183425,12 +186388,12 @@ files.release: contextPolicy=none
   "id": "executeText",
   "title": "executeText",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "executeText 不能作为 api.run 的 method。请直接调用 api.executeText。",
+  "batchNote": "executeText 不能作为 api.run 的 method。请直接调用 api.workbench.executeText。",
   "mcpCall": {
     "tool": "host-only",
     "method": "executeText",
@@ -183519,12 +186482,28 @@ files.release: contextPolicy=none
       {
         "id": "cancelJob",
         "chooseWhen": "请求取消指定页面作业；是否停止/提交以最终回执为准。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7936f0434fb2296cc47921a06735ae2347a5f71fe98ead12652dcc3ac6a80ac2"
+  "docsHash": "sha256:b06f732bb77665ec32bbb1f868d894b89cd0054d4dc14386127c8b6012b6bb26"
 }
 ```
 
@@ -183535,7 +186514,7 @@ files.release: contextPolicy=none
   "id": "setDisplayPreferences",
   "title": "setDisplayPreferences",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -183752,7 +186731,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:373e18266a492650f3d992f47fcdd1742de8b7745b487aeff5b99a99b40f79a8"
+  "docsHash": "sha256:fa3f55c4badd1320aba8b3bccb724356fc331d18c18cf6b56b3df2d98ba2ec99"
 }
 ```
 
@@ -183763,12 +186742,12 @@ files.release: contextPolicy=none
   "id": "getAgentPanel",
   "title": "getAgentPanel",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getAgentPanel 不能作为 api.run 的 method。请直接调用 api.getAgentPanel。",
+  "batchNote": "getAgentPanel 不能作为 api.run 的 method。请直接调用 api.workbench.getAgentPanel。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "getAgentPanel",
@@ -183835,7 +186814,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b68df88e094d72ef56c5ed95b4aea1c850f88082ade96cbe846d19933dc1bfb3"
+  "docsHash": "sha256:4475f12d5db4ce4890a9c87e5ed8b4db1c6a56d88e6ecd9608112404830d78f1"
 }
 ```
 
@@ -183846,12 +186825,12 @@ files.release: contextPolicy=none
   "id": "configureAgentPanel",
   "title": "configureAgentPanel",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "configureAgentPanel 不能作为 api.run 的 method。请直接调用 api.configureAgentPanel。",
+  "batchNote": "configureAgentPanel 不能作为 api.run 的 method。请直接调用 api.workbench.configureAgentPanel。",
   "mcpCall": {
     "tool": "host-only",
     "method": "configureAgentPanel",
@@ -183910,7 +186889,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e82c31ff5c2bb2581dc0a2a9562dd6d5453f2235283eabc1e4c0216a154ccef7",
+  "docsHash": "sha256:d521d3a5fb5e09da5677942d880c8ed6d095c21ae8c60716d314a4eb231be654",
   "unavailableReason": "public-edition"
 }
 ```
@@ -183922,12 +186901,12 @@ files.release: contextPolicy=none
   "id": "setAgentPanel",
   "title": "setAgentPanel",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "setAgentPanel 不能作为 api.run 的 method。请直接调用 api.setAgentPanel。",
+  "batchNote": "setAgentPanel 不能作为 api.run 的 method。请直接调用 api.workbench.setAgentPanel。",
   "mcpCall": {
     "tool": "host-only",
     "method": "setAgentPanel",
@@ -183995,7 +186974,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:527846d14ba705f00763104601dfdb8b55c00552e40fd8789fc6e1b0a41290d6",
+  "docsHash": "sha256:5511b330b37e4f45596c3334516ebb7f5989ddff6868b217c28b55032917ce33",
   "unavailableReason": "public-edition"
 }
 ```
@@ -184007,12 +186986,12 @@ files.release: contextPolicy=none
   "id": "markLocation",
   "title": "markLocation",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "markLocation 不能作为 api.run 的 method。请直接调用 api.markLocation。",
+  "batchNote": "markLocation 不能作为 api.run 的 method。请直接调用 api.workbench.markLocation。",
   "mcpCall": {
     "tool": "webcad_view",
     "method": "markLocation",
@@ -184171,7 +187150,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:35f2febccabed3ac8886ee530d7cbd500125e7b652b5eb3a554c96eebf1fb21a",
+  "docsHash": "sha256:334da645b4e747ac5f356fdcec5e16735fa8b3c4d62ae378c9fdf6850cb1beac",
   "unavailableReason": "public-edition"
 }
 ```
@@ -184183,7 +187162,7 @@ files.release: contextPolicy=none
   "id": "getServices",
   "title": "getServices",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -184321,7 +187300,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d4f226c422b4c48854d088a43aefbb0dd68f0743514a3fbf3e9a2d621c815f95"
+  "docsHash": "sha256:054ec0b7fdc3ddb7c2cd6b1c56cc2dc37aa3ed941130e7ed3c1ecc47d7b1ebfe"
 }
 ```
 
@@ -184332,7 +187311,7 @@ files.release: contextPolicy=none
   "id": "setServices",
   "title": "setServices",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -184471,7 +187450,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bec3f6493b8a211ca2a0a89598a4f84477411d60bea508f15e2fff27c77c0a6c"
+  "docsHash": "sha256:02be91922f592d9b0f26e70ecb3ad3bf9902de5b0f2d388d9e503563a2c8e6da"
 }
 ```
 
@@ -184482,7 +187461,7 @@ files.release: contextPolicy=none
   "id": "getServicesCapabilities",
   "title": "getServicesCapabilities",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -184625,7 +187604,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6bee5e9cec0a93cc49857a4e33b323f37314d82004cccfb654c18b4ca90b2979"
+  "docsHash": "sha256:255a7da61af6c475c8386fdd791e20047b469f3422f705c575d9015113ef82e8"
 }
 ```
 
@@ -184636,12 +187615,12 @@ files.release: contextPolicy=none
   "id": "getServicesRouting",
   "title": "getServicesRouting",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getServicesRouting 不能作为 api.run 的 method。请直接调用 api.getServicesRouting。",
+  "batchNote": "getServicesRouting 不能作为 api.run 的 method。请直接调用 api.workbench.getServicesRouting。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "getServicesRouting",
@@ -184774,7 +187753,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9f3e99ac7caab51f8b0318a540bdd57c7d0c60c29a71039fd5e23926308513b0"
+  "docsHash": "sha256:a5a5ddfaa69eb34afe4dd5d95511f0eacec76f805010fa55e7976f463e639bc4"
 }
 ```
 
@@ -184785,7 +187764,7 @@ files.release: contextPolicy=none
   "id": "clearServicesCredential",
   "title": "clearServicesCredential",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -184919,7 +187898,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f156dd63af7cc43e4423b0ed4d1785cac8fa4a45678eb2b13607ffc3719c9f50"
+  "docsHash": "sha256:3df99825330e31006b543defaae29a31454a1b24dbdd8a5f70983f274c8da12d"
 }
 ```
 
@@ -184930,7 +187909,7 @@ files.release: contextPolicy=none
   "id": "getServicesJob",
   "title": "getServicesJob",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -185071,7 +188050,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bbf331fef3abe16501cabc13c5be64d8d217fe423e5d2e96e2043b3f30e971ee"
+  "docsHash": "sha256:fbb58211f6d9208ea9c39835aaeb226f57b779e6b940d858eaf87581fe5a1cdc"
 }
 ```
 
@@ -185082,7 +188061,7 @@ files.release: contextPolicy=none
   "id": "getServicesRequest",
   "title": "getServicesRequest",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -185224,7 +188203,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:69082a92743bc92aeba93297fc2df85c3a93aa0df4ff5dd8be24e4689ac944fa"
+  "docsHash": "sha256:263b825f38997e94b50127b2c52cb1a58997d15298ac03c72f6cb6a08b24f770"
 }
 ```
 
@@ -185235,7 +188214,7 @@ files.release: contextPolicy=none
   "id": "cancelServicesJob",
   "title": "cancelServicesJob",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -185381,7 +188360,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:56783458043b13afa8e585b2e97d44cbda92bb7107158e24eca603d29ca4a7c2"
+  "docsHash": "sha256:e03ec1d9cdab97604a482b38c71a5ea73294b2d9efdb897ebcec78e6ceed4e5c"
 }
 ```
 
@@ -185392,12 +188371,12 @@ files.release: contextPolicy=none
   "id": "getLogoConverter",
   "title": "getLogoConverter",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getLogoConverter 不能作为 api.run 的 method。请直接调用 api.getLogoConverter。",
+  "batchNote": "getLogoConverter 不能作为 api.run 的 method。请直接调用 api.workbench.getLogoConverter。",
   "mcpCall": {
     "tool": "host-only",
     "method": "getLogoConverter",
@@ -185523,7 +188502,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:5622030fcee7629098b0b1c1a4a3d8919d843bec1f7ec1e41aed3d4b7e2858e3"
+  "docsHash": "sha256:fc3c0333bede903409dc5bb7d13947f41c244ddb629d520b24f29f3bf5cf3dac"
 }
 ```
 
@@ -185534,12 +188513,12 @@ files.release: contextPolicy=none
   "id": "setLogoConverter",
   "title": "setLogoConverter",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "setLogoConverter 不能作为 api.run 的 method。请直接调用 api.setLogoConverter。",
+  "batchNote": "setLogoConverter 不能作为 api.run 的 method。请直接调用 api.workbench.setLogoConverter。",
   "mcpCall": {
     "tool": "host-only",
     "method": "setLogoConverter",
@@ -185670,7 +188649,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:a56a107935737f860c89863e504fc136c5128968bac32ff563e103ffc0ccdea8"
+  "docsHash": "sha256:c0b14562257abb4943e77a8591b0e8df0656bfe71f1643a91f8fa4de92289ff6"
 }
 ```
 
@@ -185681,12 +188660,12 @@ files.release: contextPolicy=none
   "id": "convertLogoPdf",
   "title": "convertLogoPdf",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "convertLogoPdf 不能作为 api.run 的 method。请直接调用 api.convertLogoPdf。",
+  "batchNote": "convertLogoPdf 不能作为 api.run 的 method。请直接调用 api.workbench.convertLogoPdf。",
   "mcpCall": {
     "tool": "host-only",
     "method": "convertLogoPdf",
@@ -185831,7 +188810,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:a6059c360cd89cb04634ea25b8414fb285265a062387bb54b9e99c64db4abd61"
+  "docsHash": "sha256:ae378333ecf587eff09f55a16743e77ac31ec56b80edb2ff41c69cd62c4b4f5c"
 }
 ```
 
@@ -185842,7 +188821,7 @@ files.release: contextPolicy=none
   "id": "setView",
   "title": "setView",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -186237,7 +189216,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:aa08a6d2ce590b52212bd6583392490fd55248be820fdb6fe764edf02d7ba53e"
+  "docsHash": "sha256:ef4f47f6b28ffe77f8afcd86c1e879f45fe8fe7fd9d27d71a6a306f1d15eba12"
 }
 ```
 
@@ -186248,7 +189227,7 @@ files.release: contextPolicy=none
   "id": "redraw",
   "title": "redraw",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -186453,7 +189432,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6d87969b447dfd3494103c0abc2415b5a163c16658019d05be7387a8c45ece32"
+  "docsHash": "sha256:fd30891e35990023f632cf6d4ce332e0e10a01fb531090300649da498cc65eff"
 }
 ```
 
@@ -186464,12 +189443,12 @@ files.release: contextPolicy=none
   "id": "capture",
   "title": "capture",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "capture 不能作为 api.run 的 method。请直接调用 api.capture。",
+  "batchNote": "capture 不能作为 api.run 的 method。请直接调用 api.workbench.capture。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -186663,7 +189642,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e39778061600e39150c7cccd981be70c630529f30507ad0b53407164f0bf1929"
+  "docsHash": "sha256:10bf7c2dc3ee225004267ccf6c841daf7c398069e713f740502a22e26dc1b5cc"
 }
 ```
 
@@ -186674,12 +189653,12 @@ files.release: contextPolicy=none
   "id": "getEvidenceImage",
   "title": "getEvidenceImage",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getEvidenceImage 不能作为 api.run 的 method。请直接调用 api.getEvidenceImage。",
+  "batchNote": "getEvidenceImage 不能作为 api.run 的 method。请直接调用 api.workbench.getEvidenceImage。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -186905,7 +189884,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:003929d524078c7453f97a0cb34f0130b6bc62ddee8424be22d8e1639ea3627d"
+  "docsHash": "sha256:8c852da407a81957713b7d81bf1afbf47666a0c85923559cf45b44b226881509"
 }
 ```
 
@@ -186916,12 +189895,12 @@ files.release: contextPolicy=none
   "id": "run",
   "title": "run",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "run 不能作为 api.run 的 method。请直接调用 api.run。",
+  "batchNote": "run 不能作为 api.run 的 method。请直接调用 api.workbench.run。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -187578,7 +190557,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a20cbd6c043ae7bbca8472e90f58b472da53f385da2241316338d7e63ba99d64"
+  "docsHash": "sha256:6402d292969f0a30cf29700e44cb828fdae10ce6fdd40aa2ad270a9a7f6f5e8e"
 }
 ```
 
@@ -187589,12 +190568,12 @@ files.release: contextPolicy=none
   "id": "getPerformanceState",
   "title": "getPerformanceState",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getPerformanceState 不能作为 api.run 的 method。请直接调用 api.getPerformanceState。",
+  "batchNote": "getPerformanceState 不能作为 api.run 的 method。请直接调用 api.workbench.getPerformanceState。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -187721,7 +190700,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b5bd2066e4d6ca7c7bbe56d6c1aaeb7d79b14d532ac2b625a06472c47e5210bb"
+  "docsHash": "sha256:2848eb2067ec9bcfedd37d6b63c60818328148a4ad8c896f2b69d6db9ac78ceb"
 }
 ```
 
@@ -187732,12 +190711,12 @@ files.release: contextPolicy=none
   "id": "configurePerformance",
   "title": "configurePerformance",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "configurePerformance 不能作为 api.run 的 method。请直接调用 api.configurePerformance。",
+  "batchNote": "configurePerformance 不能作为 api.run 的 method。请直接调用 api.workbench.configurePerformance。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -187947,7 +190926,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0d78baaa3760313f8bcb6cb09014a8d0f6e773de340495439677fe7223d963d4"
+  "docsHash": "sha256:d13fa32a892a16722ffc0a471cf3f2b3700d96297d0980224b1dbe684cdf1d20"
 }
 ```
 
@@ -187958,12 +190937,12 @@ files.release: contextPolicy=none
   "id": "acknowledgePerformanceAdvisory",
   "title": "acknowledgePerformanceAdvisory",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "acknowledgePerformanceAdvisory 不能作为 api.run 的 method。请直接调用 api.acknowledgePerformanceAdvisory。",
+  "batchNote": "acknowledgePerformanceAdvisory 不能作为 api.run 的 method。请直接调用 api.workbench.acknowledgePerformanceAdvisory。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -188139,7 +191118,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:99f9e44ff23dc8b74467dbcbc2afd19b0b3857cd876060e8dc92758c304acd6c"
+  "docsHash": "sha256:1c00100ac8082e56421271bf291fdb400471dd393c4dddbc7495eb68a33c0b1d"
 }
 ```
 
@@ -188156,7 +191135,7 @@ files.release: contextPolicy=none
   "title": "材料密度与重量",
   "description": "设置参考密度g/cm³、默认材料和对象材料映射，保存工程、可撤销；新工程记住浏览器默认值，与电镀外观独立。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -188391,7 +191370,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:86473504b8f132b353897c33a6e2a0fbaf3f8af938e2f7b47dd063727bb9ff79"
+  "docsHash": "sha256:8cf5d7bd8a68055b142f0175e6b620396b1059e49d8a086d5eb6f785c95d58ef"
 }
 ```
 
@@ -188408,7 +191387,7 @@ files.release: contextPolicy=none
   "title": "Services 原特征编译",
   "description": "按服务能力执行世界坐标纯平移、均匀柱面凸雕层、多刀具 cut 或带一边旧R的矩形面完整边界 round。round 仅支持一个无孔矩形面、六个正交支撑面和一条完整同R旧圆角；四侧精确R，四角光滑自由曲面，保留4个孤立终止点。cut 的 refs 首项为目标，其余 1–32 项为刀具，各来源必须是已提交单实体，结果须为非空单实体；keepTools 保持原历史语义。全部来源按顺序校验，单项限 20 MiB、合计 64 MiB。浮雕通过几何意图匹配原宿主面，保留轮廓与孔，显式刀具策略不重试。验证精确结果后原子安装原特征，保留 op/参数/依赖。原生任务成功不等于工程提交。若修改来源会使下游复杂运算失效，先移除下游步骤、完成来源修改后重新执行，禁止转到本地偷算。失败保留真实错误码、jobId、stage、diagnosticsRef 和 commitState；等待中断保留原任务查询信息，不自动重算。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -188708,7 +191687,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:af30a4f350b0f1bc4522b0b792de9bbc00aa4d003c61dd8bae6cecf6951e0dc5"
+  "docsHash": "sha256:e6041988fc4db67be5d3cec4d4dfebc832327463b8169f28eef33a12044133f1"
 }
 ```
 
@@ -188725,7 +191704,7 @@ files.release: contextPolicy=none
   "title": "快速对齐",
   "description": "按世界轴平移对齐。与 planAlignment 共同按需读取参与对象的正式几何范围。完整例 args:{bodyIds:[移动实体ID],target:{kind:\"body\",bodyId:基准实体ID},axes:[\"Y\"],sourceSide:\"center\",targetSide:\"center\",group:true,gapMm:[0,0,0]}；axes为X/Y/Z数组，侧为min/center/max，group为布尔，gapMm必须是三个毫米数值的数组（不是标量）。基准实体不能同时在bodyIds内。默认 axes=[X,Y,Z]、两侧center、group=true、gapMm=[0,0,0]。group 语义必须先按用户意图确认：group=true 把全部 bodyIds 当作一个整体，按它们的联合包围盒对齐并保持彼此相对位置（整体平移）；group=false 每个实体分别按自身包围盒对齐到目标（例如多个件各自居中到同一中心线）。“分别/各自/每个都对齐”必须用 group:false，不要先 group:true 再补偏移。run 回执的 bodyBounds 给出移动后实体的 center/size，可直接核对，无需再读 getState。提交后移动件ID可能替换：用回执replacements中的{before,after}或createdBodyIds绑定后续measure，不能继续测量已替换的旧ID。no_change时保留原ID。一次原子历史操作。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -189194,7 +192173,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:291d5513ae12617754dd416fcd57e1675f4368dbb9115dba38a30223378c1c20"
+  "docsHash": "sha256:5292ea818727a07feeb6a62275d9dd511164046a4f8df8d2fc5f1af5e6ce0da3"
 }
 ```
 
@@ -189211,7 +192190,7 @@ files.release: contextPolicy=none
   "title": "退回工程状态",
   "description": "用 getHistory 返回的状态 ID 恢复当时参数、显隐、外观和基准。导入来源只存一份，历史差异最多100状态/2MiB。恢复自身可撤销。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -189474,7 +192453,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b14593be3610a282b013a3d650757cb357f700c8dc7f58005c912268344f56bf"
+  "docsHash": "sha256:c1498d0c3273750cde9c6137163272aa7ddb9831fe56a023252832b98964c677"
 }
 ```
 
@@ -189491,7 +192470,7 @@ files.release: contextPolicy=none
   "title": "浮雕设计约束草稿",
   "description": "保存人工设计约束到当前工程，支持撤销、历史和工程重开。id最多64字符；新建expectedDraftRevision=0，编辑/删除传当前草稿revision；remove:true删除，不能同时传draft。draft完整替换：schemaVersion:1、name、support(circle/rect)、throughHoles/protectedZones各最多32区域、heightRangeMm:[min,max](-100..100)、points最多256项{id,pointMm:[x,y],heightMm}。区域均有centerMm，circle有radiusMm，rect有widthMm/heightMm。点须在支撑内、孔与保护区外。最多16草稿。heightSource可选{source,depthMm,edgeKeepoutMm?,edgeFadeMm?,weight?}：source为浏览器转换生成的高度来源记录（原图sha256、转换设置及哈希、u16le网格≤1025²）；照片须带derivedFrom及用户确认“我确认此结果为我制作的高度图”，否则MACHINING_SOURCE_CONFLICT；高度图覆盖支撑外接矩形，亮=高，按depthMm映射到最低高度之上，作为求解观测。fieldSettings可选servicesQuality:{mode:adaptive/off,maxControlSide:16–1025}（纯图像无人工点/局部编辑时默认adaptive/1025，Services自动选控制网，结果报告实际ladder和误差；off保留旧拟合），以及machiningPrecisionMm(0.01–0.5 mm，默认0.05，可调：小于该值的起伏/噪声/台阶以C1平滑方式去除，边缘与基线平齐，记入草稿指纹)、columns/rows(9–129)、smoothWeight、maxIterations(1–20000)、toleranceMm及edits笔刷数组(最多256笔，按顺序执行)。每笔显式mode:raise/lower/flatten/smooth、centerMm:[x,y]、radiusMm:0.001..10000；strength可选0..1默认1；raise/lower必填amountMm:0..100，flatten必填targetMm:-100..100，smooth为一次邻域平滑。坐标与草稿支撑同一毫米坐标系；孔、边缘固定节点及保护区保持基线，高度不超heightRangeMm。UI新增/更新/移除笔画会连同当前其他有效表单字段一次保存，Agent等价传整份draft并携带expectedDraftRevision；原图reference及其他既有设置必须保留。随工程保留可重算设计。使用reliefDesignField求解/残差回读和保留圆/矩形支撑、孔与作者保护基线的采样闭网格候选（边界近似，不是精确圆）；不从原图亮度推断设计高度。getState({include:[\"reliefDesigns\"]})读取。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -189816,7 +192795,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:386cefc68371915eee805b1b970da28e8759148fdb8ac4f4ce5dff20a252aade"
+  "docsHash": "sha256:c56a9e093918c1f1bf920209161354c8aa748095a4710539cc8779c92aeb39b5"
 }
 ```
 
@@ -189833,7 +192812,7 @@ files.release: contextPolicy=none
   "title": "工程改名",
   "description": "修改工程名称，保留几何。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -190119,7 +193098,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:64dc189e336f96d46098ad05503fb2ca1fef4132aa0a021494e1666b90033a63"
+  "docsHash": "sha256:33fe64d0c6929e9fdb585644ada94cfab1aab2ac29d2838e19990bdbf0ee5a16"
 }
 ```
 
@@ -190136,7 +193115,7 @@ files.release: contextPolicy=none
   "title": "特征改名 实体名称",
   "description": "修改历史步骤及同 ID 实体名称，导入件也可使用。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -190432,7 +193411,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d9c253c383e9fad1e43e495da7424ed4dc4e6302b94aff5c23fea2ac1239ab7b"
+  "docsHash": "sha256:1e7ab2644b4a433b63c2842eeea4115ced99b1e5c4f61798ed425e1e546251b7"
 }
 ```
 
@@ -190449,7 +193428,7 @@ files.release: contextPolicy=none
   "title": "显示 隐藏实体",
   "description": "显隐指定当前实体，不删除几何。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -190719,7 +193698,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:bf152c31b3f6ffeb17c6393dc531942b6ec4897e40c81b9edd456b2db003475c"
+  "docsHash": "sha256:bf894b5afb00c7080a831cff3ba7086eecb742135905dd69b4f65eb180bda313"
 }
 ```
 
@@ -190746,7 +193725,7 @@ files.release: contextPolicy=none
   "title": "实体原色 颜色 金属 材质",
   "description": "color 为 #RRGGBB 或 null 恢复默认；finish 为材质键或 null 跟随工程。仅改 color 不改变金属设置；需显示原色时同时设 finish:design。roughness 0–1（null 恢复 0.42 默认）只作用于 design 饰面的该实体，例如 0.9 做哑光漆，随工程保存；金属饰面忽略。opacity 0–1 为不透明度；transmission 0–1、ior 1–2.5、thicknessMm 0–10000 表达玻璃透射。texture 为 PNG/JPEG/WebP dataUrl（约4.5MiB以内、4096像素以内），或当前工程assetHash+mime；mapping box/xy/xz/yz、sizeMm二元毫米尺寸、offsetMm二元偏移、rotationDeg。平面投射可指定 side=positive|negative|both，按外法向与有限图幅贴花，negative 侧可用 backRotationDeg 独立定向。opacity 控制普通透明，transmission>0 开启额外场景绘制的折射通道。null清除对应覆盖。整实体投射只改外观；图片随工程保存且可撤销。任一可见实体用金属饰面时全场切到金属光照（ACES、较暗灯强），design 实体会变暗；回执警告 METAL_LIGHTING_GLOBAL，getState().display.metalRendering.sceneLighting 读回。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -191472,7 +194451,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7e83fd3709642d163941937a5cfab6020117e06876cd665eb4f8ed60045aae03"
+  "docsHash": "sha256:c73bbbd2ad992c2c52342f381cc86878bae5e776f00b1593ce3ccf2c8e7bd5b5"
 }
 ```
 
@@ -191489,7 +194468,7 @@ files.release: contextPolicy=none
   "title": "工程渲染 金属色",
   "description": "设置当前工程材质覆盖，null 跟随全局默认，仅影响未单独指定材质的实体。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -191791,7 +194770,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7f689ecf9b58df747ea605fe990d7426dc3b04690cd37c12d28e67b504605c4a"
+  "docsHash": "sha256:9705e11b98bd588a87b3be0f78bedd34f8ee10f86e3f0416907759534a280980"
 }
 ```
 
@@ -191808,7 +194787,7 @@ files.release: contextPolicy=none
   "title": "组合拆散 多实体分解",
   "description": "将含 2–500 个封闭体的组合拆成独立实体；一个撤销步骤。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -192070,7 +195049,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:c7a42eb8897f5f765c6b702cae2051756b6765112545a71d3365be87c6a656b4"
+  "docsHash": "sha256:25d871c53071aa3d37a41366a13d38bae4b03529995232ac2d49794535136c3b"
 }
 ```
 
@@ -192087,7 +195066,7 @@ files.release: contextPolicy=none
   "title": "设置参考锚点（工作基准）",
   "description": "args:{origin:[x,y,z],quaternion:[x,y,z,w],sourceLabel?}；修改唯一可见插入锚点，不修改固定世界坐标；单位四元数，锁定时拒绝。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -192349,7 +195328,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d3617719eb6a8b4f02f36ef5bffb75e532673b51d6cc086b6205012e73563c44"
+  "docsHash": "sha256:13186e09c4674660a5cc3d519b5a7723356270893bc403541853bc3fb2dcd459"
 }
 ```
 
@@ -192366,7 +195345,7 @@ files.release: contextPolicy=none
   "title": "重置参考锚点（工作基准）",
   "description": "args:{scope:\"position\"|\"orientation\"|\"all\"}；只重置指定部分。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -192596,7 +195575,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:23d9e2d34b3aa67eaab39223329f2c6a8efe9f2c3788e92eb44e76dac3274bdd"
+  "docsHash": "sha256:bd09de0bbc9d8a66ff4e1a51c82c2c856deffe5740b3ad98ec2ac6517e73222c"
 }
 ```
 
@@ -192613,7 +195592,7 @@ files.release: contextPolicy=none
   "title": "锁定参考锚点（工作基准）",
   "description": "args:{locked:boolean}；可撤销的元数据操作。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -192843,7 +195822,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e3aacf859d894388c6fa86ba408151042aee3ba771d3ca59281badd5ebaf26f2"
+  "docsHash": "sha256:aaea65e8313a5a2a1158f4a1fe86d15bd22c098e077e5d1d708a17328cd8672a"
 }
 ```
 
@@ -192860,7 +195839,7 @@ files.release: contextPolicy=none
   "title": "保存具名基准",
   "description": "args:{name,frame:{origin,quaternion},frameId?,expectedFrameVersion?}；更新需版本匹配。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -193106,7 +196085,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e30b152365de7d19574d8fbebe0156e007159f6c6c9e8dd5386bd005c44455aa"
+  "docsHash": "sha256:2df0c641b8a8c92f733f757d384a5fb5bb97142b7ada37ae86f21badb763b40c"
 }
 ```
 
@@ -193123,7 +196102,7 @@ files.release: contextPolicy=none
   "title": "激活具名基准",
   "description": "args:{frameId,expectedFrameVersion}；复制快照到当前工作基准。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -193361,7 +196340,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:89182cef1698ea846b5dd4da01b2da458637ec99f525bfe59bd966b394ee4ff6"
+  "docsHash": "sha256:26da5c699321458ca58ade6b3873f86efe71d21815cef128b7709bfb49d5a4d3"
 }
 ```
 
@@ -193378,7 +196357,7 @@ files.release: contextPolicy=none
   "title": "重命名具名基准",
   "description": "args:{frameId,expectedFrameVersion,name}。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -193624,7 +196603,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f60b66cde7735a6c8115c9dd69f909ccf46bf8f50dc786225129916d482ba60d"
+  "docsHash": "sha256:92d59c705b3d7d872d41cd0990d8d62ec1894c7702d112e25ae243f02060ba51"
 }
 ```
 
@@ -193641,7 +196620,7 @@ files.release: contextPolicy=none
   "title": "删除具名基准",
   "description": "args:{frameId,expectedFrameVersion}；已冻结特征不受影响。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -193879,7 +196858,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1b0667ce0f998bb097646ff7f1e59b252d1ef1ceafa3e4c87ea49525866bbe51"
+  "docsHash": "sha256:b63af195c243e55af8ccc667bf41a209bdb18e430fcf107ee879f0e441c3833a"
 }
 ```
 
@@ -193896,7 +196875,7 @@ files.release: contextPolicy=none
   "title": "对象锚点",
   "description": "args:{bodyId,name,referenceId,quaternion,anchorId?,expectedAnchorVersion?}；referenceId 来自当前 queryReferences 精确点，绑定 B-Rep 指纹。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -194162,7 +197141,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:63e4fcfb3ca5ab597f06fb07e7442b044994aac5a97d9f3836053ef43faa40f6"
+  "docsHash": "sha256:9c4240e709a7809bf03e67e0beb28a8341cfe8ffbf8dc360ba7c30f455fc5909"
 }
 ```
 
@@ -194179,7 +197158,7 @@ files.release: contextPolicy=none
   "title": "删除对象锚点",
   "description": "args:{bodyId,anchorId,expectedAnchorVersion}；仅删除元数据。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -194425,7 +197404,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:73525e2b2c83abced6886cacbd9f2aa654d0d01349a8834591d5ddc286823e25"
+  "docsHash": "sha256:a2bceb06e311a60d67fdf6a42bba85f12006c5d3d1ba797e60bbfa3aed6ea244"
 }
 ```
 
@@ -194442,7 +197421,7 @@ files.release: contextPolicy=none
   "title": "新增几何",
   "description": "args:{op,opVersion,schemaHash,params,refs,name?,placement?}；先 getTool 读取操作卡，按 placementPolicy 判断定位。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -194716,7 +197695,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8306385837dfc325cfa2a8ea573c6998be4be121baf9c2345bd7f689f88db820"
+  "docsHash": "sha256:c0411138f2fbc1ee686a69f38aa63e7a6f81e90e8897563247bb9dfc7dad6df7"
 }
 ```
 
@@ -195054,7 +198033,7 @@ files.release: contextPolicy=none
   "title": "一次提交多特征",
   "description": "args:{features:[{key,op,opVersion,schemaHash,params,refs,name?,placement?}]}；1–64项，前序引用{feature:key}。一次重建、一个撤销步骤；读api.feature-plan。api.run 里用 method:addMany（本卡 batchCapable=true，batchMethod=addMany），不要逐步 add。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -195725,7 +198704,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:320d413ec31d4a020634c1b748d732e703ed3b8c8f3d38c29859d4840ed8633a"
+  "docsHash": "sha256:fbf545336124b7aa138e77831b695cf4f367518bde59ebab09fb66e83337f470"
 }
 ```
 
@@ -195742,7 +198721,7 @@ files.release: contextPolicy=none
   "title": "修改参数",
   "description": "args:{featureId,params,name?,placement?,opVersion?,schemaHash?}；省略 opVersion/schemaHash 时按被编辑特征的 op 当前工具卡自动补齐，显式传入且不一致才报错。params 为补丁，placement 提供时完整替换。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -196004,7 +198983,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4e73e5dc994b6ecae711f7dc5a4733f0a4efe99714b7e9269eb3f8d35ce874b7"
+  "docsHash": "sha256:349a6f0823c57c70cae3cc62f535de11a3a78a5a8a92a57a6992c46b457137a2"
 }
 ```
 
@@ -196021,7 +199000,7 @@ files.release: contextPolicy=none
   "title": "删除实体",
   "description": "args:{bodyIds}，不可使用历史已替换 ID。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -196263,7 +199242,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:3cb73a746edf570db6ea82fbc748be35cdf5e4af9d443d9a0ce18eaeee00734b"
+  "docsHash": "sha256:d0a47d6a34e975f19fd159bb6b2db65921b03a86a65c70b0961c78d11aa5f718"
 }
 ```
 
@@ -196280,7 +199259,7 @@ files.release: contextPolicy=none
   "title": "撤销",
   "description": "args:{}；撤销一个已提交步骤。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -196502,7 +199481,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cdc810608ef50aae5a2a45d527481822b0aced0597b2aa9a148e0534a4823940"
+  "docsHash": "sha256:ee3d84e38b281b8753d353ab769edc2144fc9aecc7a734db308cc96eec668255"
 }
 ```
 
@@ -196519,7 +199498,7 @@ files.release: contextPolicy=none
   "title": "重做",
   "description": "args:{}；重做一个步骤。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -196741,7 +199720,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ba44d2452add83b906ff975edc601cd7308cac273a7e0c19e6261a5b1b46730d"
+  "docsHash": "sha256:8af5038534bcc733003b74c43112922dd512f377d724208448fbd5b2fe885430"
 }
 ```
 
@@ -196758,7 +199737,7 @@ files.release: contextPolicy=none
   "title": "重建工程",
   "description": "args:{}；重建当前历史。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -196992,7 +199971,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:52cd84eb9b6ba71da4f59c320f15b15e3a03c875357d17341046a71e2542f641"
+  "docsHash": "sha256:a3de084fbd22cf6f237923c3ba1c8084ee481407289ef8cdf286697cfed08330"
 }
 ```
 
@@ -197009,7 +199988,7 @@ files.release: contextPolicy=none
   "title": "预览模型、原特征编辑或文件插入",
   "description": "普通特征 args 同 feature.add；原特征编辑 args:{featureEdit:{featureId,params,name?}}，保留原 ID/位置/引用，精确重建当前宿主及邻层；文件插入 args:{fileImport:{resourceId,placement}}。预览编号在 result.preview.previewId，同时在回执顶层提供 previewId、generation、baseRevision 别名。提交前工程 revision 不变。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -197247,7 +200226,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2f78664e43ae899b65ee818edb750085c75f17c3db3da7a517b8c3148ab3c309"
+  "docsHash": "sha256:998b3d182194a0cf602c097bb7f4bf6900a1b49a9b2a875c1ed9a8f88799264c"
 }
 ```
 
@@ -197264,7 +200243,7 @@ files.release: contextPolicy=none
   "title": "更新预览",
   "description": "args:{previewId,expectedGeneration,patch:{params?,placement?}}；文件预览仅可更新 placement。旧代次拒绝，不修改工程 revision。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -197490,7 +200469,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7a46f879fd7292ae4b7d0eeeb18c85f4f9678d3faff6798154feed0011bf369a"
+  "docsHash": "sha256:a8ca111a522e2145b5c8cc59f7d612eedf53aa69d981244d7851b272b1da19c8"
 }
 ```
 
@@ -197507,7 +200486,7 @@ files.release: contextPolicy=none
   "title": "应用预览",
   "description": "新版 args:{previewId,expectedGeneration}。preview.start 回执的 generation 可作为 expectedGeneration 的别名。字段名错误时 error.details.unknownField 与 expected 会指出应使用的字段。仅旧版 UI 预览允许 args:{}。提交为一个撤销步骤，并复用预览已算出的形状。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -197725,7 +200704,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3cad6c326eafa1d96cf4578b78e78743199430ee4befd8ecb1031ebb97f84155"
+  "docsHash": "sha256:82cd91f4c96d822d7180219152658419338f7cae9469666c62e10183d6950daf"
 }
 ```
 
@@ -197742,7 +200721,7 @@ files.release: contextPolicy=none
   "title": "取消预览",
   "description": "新版 args:{previewId,expectedGeneration}。generation 是 expectedGeneration 的别名。仅旧版 UI 预览允许 args:{}。取消不增加 revision。",
   "category": "command",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -197968,7 +200947,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9d0017b4f1ec4103c91d14ebceeb6c4ddff749b2efcdf8b5287367bfd52daeec"
+  "docsHash": "sha256:8282447aa8d3d13e27c095ccd37795f4aa52cc07caefd66ae401656db92079d9"
 }
 ```
 
@@ -197979,7 +200958,7 @@ files.release: contextPolicy=none
   "id": "document.parameters",
   "title": "命名参数与尺寸联动",
   "category": "document",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "mcpCall": {
     "tool": "webcad_submit",
     "method": "execute",
@@ -198255,7 +201234,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f7f7f99f9d185884f55698f2c369705e443f433cbf4a2146d841f820226992ac"
+  "docsHash": "sha256:30f567296e13a8f4109cc818e4a02c377ae02395d40a4b38e5cb0001a5c41e3a"
 }
 ```
 
@@ -198271,7 +201250,7 @@ files.release: contextPolicy=none
   "id": "files.capabilities",
   "title": "files.capabilities",
   "category": "file",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "label": "文件能力",
   "synonyms": [
@@ -198394,7 +201373,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:a0b38ba658e6d6f55cb10fbba9b086c4c3c61bb9379cb0f5b3a874e29430b6d5"
+  "docsHash": "sha256:59b1d59e02fbfb78e64c6ba64a2a8abd9617b5d987c5a77e61d029f1bf46221f"
 }
 ```
 
@@ -198411,7 +201390,7 @@ files.release: contextPolicy=none
   "id": "files.register",
   "title": "files.register",
   "category": "file",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "label": "登记文件资源",
   "synonyms": [
@@ -198556,7 +201535,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:4a2c9f18723bd656b068c228b65fb200282a4a2d0561e171904185043e407b4c"
+  "docsHash": "sha256:3da9ca2f2ef9a85e8e48a859832729c0b30d296610e433985c00b922e7e0266a"
 }
 ```
 
@@ -198573,7 +201552,7 @@ files.release: contextPolicy=none
   "id": "files.new",
   "title": "files.new",
   "category": "file",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "label": "新建工程",
   "synonyms": [
@@ -198782,7 +201761,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:030228cbc08f46e566a5a4c84373995f02de9b51e1f8e30859c2c8a92f0edeb4"
+  "docsHash": "sha256:42f3441ce09a7f2d08e43586ce0e96ab26715902ff24d2a2c136703ccd8abeee"
 }
 ```
 
@@ -198799,7 +201778,7 @@ files.release: contextPolicy=none
   "id": "files.open",
   "title": "files.open",
   "category": "file",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "label": "打开工程",
   "synonyms": [
@@ -199041,7 +202020,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:c3a5901a817338f5917ab58c2589dd8e4890f5ce89f7acedf3a5e7ab3a9e7231"
+  "docsHash": "sha256:48a41633a51aa93be909fa2808f7a555f6a220a4308726a763c2bb1d3c4df394"
 }
 ```
 
@@ -199057,7 +202036,7 @@ files.release: contextPolicy=none
   "id": "files.import",
   "title": "files.import",
   "category": "file",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "label": "导入",
   "synonyms": [
@@ -199313,7 +202292,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:89faf8ca12fa804b5139ef84c47dd8f9ecf1238c39e4b4e24d8b83d53ca49bfa"
+  "docsHash": "sha256:51d4c578433c56ce87dcccf667bd2bf72a89d2d797a4e83bac40ae4af6caa482"
 }
 ```
 
@@ -199329,7 +202308,7 @@ files.release: contextPolicy=none
   "id": "files.inspectInsert",
   "title": "files.inspectInsert",
   "category": "file",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "label": "inspectInsert",
   "synonyms": [
@@ -199544,7 +202523,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:d5fe5824319d774d1dea37a5600bd242ab4f780f7fad8d8c4128b1e0f888d4f3"
+  "docsHash": "sha256:46fc601e587f38eb2c1afd46f5909bb48b3048ee5bfb544a5e7f7a31920cd0ce"
 }
 ```
 
@@ -199560,7 +202539,7 @@ files.release: contextPolicy=none
   "id": "files.save",
   "title": "files.save",
   "category": "file",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "label": "保存工程",
   "synonyms": [
@@ -199775,7 +202754,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:80535e558d1bdf2e1890a743cf2f6727c999af0721be04e436c5662c8ee48e79"
+  "docsHash": "sha256:fe8605ab7877c9569d1df73c0d5a9c21ec8722cb94328da9b707812d4023ffbc"
 }
 ```
 
@@ -199791,7 +202770,7 @@ files.release: contextPolicy=none
   "id": "files.export",
   "title": "files.export",
   "category": "file",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "label": "导出文件",
   "synonyms": [
@@ -200001,7 +202980,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:f7bbbe91885ba5b9623f772bcd56e309408bfd80fa71e59b95b1d52e181f7db1"
+  "docsHash": "sha256:f0a6747bd49eaa97ad39d8e2877e39ac611020b6b978721071261c1305a6c025"
 }
 ```
 
@@ -200017,7 +202996,7 @@ files.release: contextPolicy=none
   "id": "files.reattach",
   "title": "files.reattach",
   "category": "file",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "label": "reattach",
   "synonyms": [
@@ -200224,7 +203203,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:53fd720b1830aa24161717c7a0b22645a3513b3e56c0d64a1914499fd66b1b36"
+  "docsHash": "sha256:eabeb1fbd77de53408c1e45b96c59619253b53cbea66fe6451edba473a623842"
 }
 ```
 
@@ -200241,7 +203220,7 @@ files.release: contextPolicy=none
   "id": "files.read",
   "title": "files.read",
   "category": "file",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "label": "读取文件字节",
   "synonyms": [
@@ -200392,7 +203371,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:9b4c19cf0862bad5838bb85653d221fa10e83e8f0f15b84864a444ed5e0c2345"
+  "docsHash": "sha256:d5df8c5d464e8e4e58674c25163d77985aa20dd0a61c58605c7264bffd61303c"
 }
 ```
 
@@ -200409,7 +203388,7 @@ files.release: contextPolicy=none
   "id": "files.download",
   "title": "files.download",
   "category": "file",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "label": "下载文件",
   "synonyms": [
@@ -200552,7 +203531,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:4e0a03dc90f54d3860b4e68603056777bc04631ac88201892b53b37c7642175c"
+  "docsHash": "sha256:3b38ebfe9a20d1824d3d519732e36464430c4f4ab91e6817b1c06ba1ebf5a837"
 }
 ```
 
@@ -200569,7 +203548,7 @@ files.release: contextPolicy=none
   "id": "files.write",
   "title": "files.write",
   "category": "file",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "label": "写入文件",
   "synonyms": [
@@ -200721,7 +203700,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:db839d5b1a6c9133e1deba790318aab481076075ad7c5bcaac12796418c18731"
+  "docsHash": "sha256:117501a1b2d8238d55cd3ae0ee8b3aeebad111af0dec89fcaa9253a2091a6877"
 }
 ```
 
@@ -200738,7 +203717,7 @@ files.release: contextPolicy=none
   "id": "files.confirmWritten",
   "title": "files.confirmWritten",
   "category": "file",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "label": "confirmWritten",
   "synonyms": [
@@ -200894,7 +203873,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:2ad7af383c4510bcdc9929daa072ec6f054a42977349921815190f043eb156aa"
+  "docsHash": "sha256:0a09b78cbf70f383fbb231bd861ce9f9d374ebc3c5f40a1f172f01504193a6df"
 }
 ```
 
@@ -200911,7 +203890,7 @@ files.release: contextPolicy=none
   "id": "files.release",
   "title": "files.release",
   "category": "file",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "label": "释放文件资源",
   "synonyms": [
@@ -201050,7 +204029,3223 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:5c50380f94a2f9a205d06e88e8765752eb37dae3dc16f0459720ea02420a38ac"
+  "docsHash": "sha256:f52ed6e0870ba25ad9d7dbe2766d2e4ce0ec316fd9e8f65a22c8a6401b8dc36d"
+}
+```
+
+## 工具 workbench.list · 列出脚本工作台实例
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "workbench.list",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.list",
+  "title": "列出脚本工作台实例",
+  "label": "列出脚本工作台实例",
+  "synonyms": [
+    "工作台列表",
+    "workbench list",
+    "脚本实例",
+    "workbench.list",
+    "list"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "identity",
+  "description": "列出当前工程中的脚本工作台实例及源码/参数哈希与输出键。",
+  "purpose": "列出当前工程中的脚本工作台实例及源码/参数哈希与输出键。",
+  "inputContract": "workbench.list({context})",
+  "outputContract": "status:read, items[{workbenchId,title,sourceHash,draftSourceHash,parameterHash,status,outputKeys,error}], context",
+  "argumentKeys": [
+    "context"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.list\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply",
+    "workbench.resolveSelection"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.list 不能作为 api.run 的 method。请直接调用 api.workbench.list。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      }
+    }
+  },
+  "minimalExample": {
+    "context": {
+      "sessionId": "<live sessionId>",
+      "documentId": "<live documentId>",
+      "documentInstanceId": "<live documentInstanceId>"
+    }
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.list",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。",
+    "alternatives": [
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:06d633ed2b4c1037d1c39b5f4819ef316d08a9c8529e940bc2088aadb6a08ff7"
+}
+```
+
+## 工具 workbench.read · 读取脚本工作台
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "workbench.read",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.read",
+  "title": "读取脚本工作台",
+  "label": "读取脚本工作台",
+  "synonyms": [
+    "工作台读取",
+    "workbench read",
+    "源码参数",
+    "workbench.read",
+    "read"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "identity",
+  "description": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。",
+  "purpose": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。",
+  "inputContract": "workbench.read({context,workbenchId})",
+  "outputContract": "status:read, workbenchId, title, apiVersion, source, activeSource, sourceHash, draftSourceHash, parameters, committedParameters, fields, outputs, provenance, status, error, lastReceipt, context",
+  "argumentKeys": [
+    "context",
+    "workbenchId"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.read\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply",
+    "workbench.resolveSelection"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.read 不能作为 api.run 的 method。请直接调用 api.workbench.read。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "minimalExample": {
+    "context": {
+      "sessionId": "<live sessionId>",
+      "documentId": "<live documentId>",
+      "documentInstanceId": "<live documentInstanceId>"
+    },
+    "workbenchId": "<wb_…>"
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.read",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:2ab5284f75dcf631de05d89d46a7b808461f839ef1af40fd8532aecc0f035aee"
+}
+```
+
+## 工具 workbench.putScript · 写入或替换工作台脚本
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "workbench.putScript",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.putScript",
+  "title": "写入或替换工作台脚本",
+  "label": "写入或替换工作台脚本",
+  "synonyms": [
+    "写脚本",
+    "putScript",
+    "热改源码",
+    "workbench.putScript",
+    "脚本工作台",
+    "参数化脚本",
+    "js workbench"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "revision",
+  "description": "创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。",
+  "purpose": "创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。",
+  "inputContract": "workbench.putScript({context,workbenchId?,source,expectedSourceHash,title?,idempotencyKey})",
+  "outputContract": "status:committed, workbenchId, sourceHash, draftSourceHash, title, fields, context, requestContext",
+  "argumentKeys": [
+    "context",
+    "workbenchId",
+    "source",
+    "expectedSourceHash",
+    "title",
+    "idempotencyKey"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE",
+    "WORKBENCH_SOURCE_CONFLICT",
+    "WORKBENCH_PARAM_CONFLICT",
+    "WORKBENCH_SCRIPT_INVALID",
+    "WORKBENCH_API_VERSION",
+    "IDEMPOTENCY_KEY_REUSED"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.putScript\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply",
+    "workbench.resolveSelection"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.putScript 不能作为 api.run 的 method。请直接调用 api.workbench.putScript。",
+  "minimalExample": {
+    "context": {
+      "sessionId": "<live sessionId>",
+      "documentId": "<live documentId>",
+      "documentInstanceId": "<live documentInstanceId>",
+      "expectedRevision": 0
+    },
+    "source": "defineWorkbench({apiVersion:1,title:\"…\",fields(){return []},build(){}})",
+    "expectedSourceHash": "",
+    "idempotencyKey": "<uuid>"
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.putScript",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      },
+      {
+        "id": "executeText",
+        "chooseWhen": "执行受限文本命令语法或 dryRun；不是自然语言建模或 JS。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:c1f18fd3f92ba1f32dc624f5bd3889abfa7f7892f451bbae7bb5833a3c16c023"
+}
+```
+
+## 工具 workbench.setParameters · 设置工作台参数
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "workbench.setParameters",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.setParameters",
+  "title": "设置工作台参数",
+  "label": "设置工作台参数",
+  "synonyms": [
+    "改参数",
+    "setParameters",
+    "字段值",
+    "workbench.setParameters",
+    "setParameters"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "revision",
+  "description": "按字段路径/条目 ID 原子更新草稿参数；不改写源码。",
+  "purpose": "按字段路径/条目 ID 原子更新草稿参数；不改写源码。",
+  "inputContract": "workbench.setParameters({context,workbenchId,parameters?,patch?,idempotencyKey})",
+  "outputContract": "status:committed, workbenchId, parameters, parameterHash, fields?, context, requestContext",
+  "argumentKeys": [
+    "context",
+    "workbenchId",
+    "parameters",
+    "patch",
+    "idempotencyKey"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE",
+    "WORKBENCH_SOURCE_CONFLICT",
+    "WORKBENCH_PARAM_CONFLICT",
+    "WORKBENCH_SCRIPT_INVALID",
+    "WORKBENCH_API_VERSION",
+    "IDEMPOTENCY_KEY_REUSED"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.setParameters\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply",
+    "workbench.resolveSelection"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.setParameters 不能作为 api.run 的 method。请直接调用 api.workbench.setParameters。",
+  "minimalExample": {
+    "context": {
+      "sessionId": "<live sessionId>",
+      "documentId": "<live documentId>",
+      "documentInstanceId": "<live documentInstanceId>",
+      "expectedRevision": 0
+    },
+    "workbenchId": "<wb_…>",
+    "parameters": {
+      "petalCount": 1,
+      "petals": []
+    },
+    "idempotencyKey": "<uuid>"
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.setParameters",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "更新草稿参数；不改写源码，不提交实体。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      },
+      {
+        "id": "executeText",
+        "chooseWhen": "执行受限文本命令语法或 dryRun；不是自然语言建模或 JS。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:3b431100c4ab80b6afcd99ae846d81566177d65a632802f476b187e968c96112"
+}
+```
+
+## 工具 workbench.preview · 预览工作台构建
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "workbench.preview",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.preview",
+  "title": "预览工作台构建",
+  "label": "预览工作台构建",
+  "synonyms": [
+    "预览",
+    "preview",
+    "试跑",
+    "workbench.preview",
+    "工作台预览",
+    "脚本预览"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "revision",
+  "description": "用当前草稿源码与参数在本地 Worker/WASM 构建，返回 outputs 与 provenance，不提交实体。",
+  "purpose": "用当前草稿源码与参数在本地 Worker/WASM 构建，返回 outputs 与 provenance，不提交实体。",
+  "inputContract": "workbench.preview({context,workbenchId,idempotencyKey})",
+  "outputContract": "status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance}], fields, error?",
+  "argumentKeys": [
+    "context",
+    "workbenchId",
+    "idempotencyKey"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE",
+    "WORKBENCH_SOURCE_CONFLICT",
+    "WORKBENCH_PARAM_CONFLICT",
+    "WORKBENCH_SCRIPT_INVALID",
+    "WORKBENCH_API_VERSION",
+    "IDEMPOTENCY_KEY_REUSED",
+    "WORKBENCH_BUILD_FAILED",
+    "WORKBENCH_DUPLICATE_OUTPUT",
+    "KERNEL_BUSY"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.preview\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply",
+    "workbench.resolveSelection"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.preview 不能作为 api.run 的 method。请直接调用 api.workbench.preview。",
+  "minimalExample": {
+    "context": {
+      "sessionId": "<live sessionId>",
+      "documentId": "<live documentId>",
+      "documentInstanceId": "<live documentInstanceId>",
+      "expectedRevision": 0
+    },
+    "workbenchId": "<wb_…>",
+    "idempotencyKey": "<uuid>"
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.preview",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      },
+      {
+        "id": "executeText",
+        "chooseWhen": "执行受限文本命令语法或 dryRun；不是自然语言建模或 JS。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:8be72ae551e6ce517ae4342f1fd553b016cb39c0891c4153474028d5bc677e2e"
+}
+```
+
+## 工具 workbench.status · 查询预览运行状态
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "workbench.status",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.status",
+  "title": "查询预览运行状态",
+  "label": "查询预览运行状态",
+  "synonyms": [
+    "运行状态",
+    "run status",
+    "workbench.status",
+    "status"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "identity",
+  "description": "按 runId 回读预览任务状态。",
+  "purpose": "按 runId 回读预览任务状态。",
+  "inputContract": "workbench.status({context,runId,workbenchId})",
+  "outputContract": "status:read, run, context",
+  "argumentKeys": [
+    "context",
+    "runId",
+    "workbenchId"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE",
+    "RESOURCE_EXPIRED"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.status\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.cancel",
+    "workbench.apply",
+    "workbench.resolveSelection"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.status 不能作为 api.run 的 method。请直接调用 api.workbench.status。",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.status",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "按 runId 只读预览状态；不启动新构建。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:372d5b53c74f1a48ccfde13d98a7bbc3807521ab2b5898171dc2c470b80bb28b"
+}
+```
+
+## 工具 workbench.cancel · 取消工作台预览
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "workbench.cancel",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.cancel",
+  "title": "取消工作台预览",
+  "label": "取消工作台预览",
+  "synonyms": [
+    "取消预览",
+    "cancel",
+    "workbench.cancel",
+    "cancel"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "revision",
+  "description": "取消进行中的预览并回收解释器 Worker。",
+  "purpose": "取消进行中的预览并回收解释器 Worker。",
+  "inputContract": "workbench.cancel({context,runId,workbenchId})",
+  "outputContract": "status:cancelled, runId, context",
+  "argumentKeys": [
+    "context",
+    "runId",
+    "workbenchId"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE",
+    "WORKBENCH_CANCELLED"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.cancel\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.apply",
+    "workbench.resolveSelection"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.cancel 不能作为 api.run 的 method。请直接调用 api.workbench.cancel。",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.cancel",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "取消进行中的预览；不是撤销已提交实体。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:fb0fa2703617c3f67b4425f0506915a28bb86dc6674764e909ff2f472e8ff166"
+}
+```
+
+## 工具 workbench.apply · 应用成功预览
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "workbench.apply",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.apply",
+  "title": "应用成功预览",
+  "label": "应用成功预览",
+  "synonyms": [
+    "提交",
+    "apply",
+    "应用工作台",
+    "workbench.apply",
+    "提交脚本实体"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "revision",
+  "description": "核对源码/参数哈希后一次性写入特征与全部输出；一次撤销恢复整组。",
+  "purpose": "核对源码/参数哈希后一次性写入特征与全部输出；一次撤销恢复整组。",
+  "inputContract": "workbench.apply({context,workbenchId,runId,expectedSourceHash,expectedParameterHash,idempotencyKey})",
+  "outputContract": "status:committed, createdBodyIds, createdFeatureIds, outputs, sourceHash, parameterHash, context, requestContext",
+  "argumentKeys": [
+    "context",
+    "workbenchId",
+    "runId",
+    "expectedSourceHash",
+    "expectedParameterHash",
+    "idempotencyKey"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE",
+    "WORKBENCH_SOURCE_CONFLICT",
+    "WORKBENCH_PARAM_CONFLICT",
+    "WORKBENCH_SCRIPT_INVALID",
+    "WORKBENCH_API_VERSION",
+    "IDEMPOTENCY_KEY_REUSED",
+    "WORKBENCH_RUN_REQUIRED"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.apply\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.resolveSelection"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.apply 不能作为 api.run 的 method。请直接调用 api.workbench.apply。",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.apply",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      },
+      {
+        "id": "executeText",
+        "chooseWhen": "执行受限文本命令语法或 dryRun；不是自然语言建模或 JS。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:62b2afcf2ede819f1b75a8f7d5d371a2e0afbff332d507e9f475d013114e73e7"
+}
+```
+
+## 工具 workbench.resolveSelection · 解析选中实体到来源
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "workbench.resolveSelection",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.resolveSelection",
+  "title": "解析选中实体到来源",
+  "label": "解析选中实体到来源",
+  "synonyms": [
+    "溯源",
+    "resolveSelection",
+    "点选定位",
+    "workbench.resolveSelection",
+    "resolveSelection"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "identity",
+  "description": "把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。",
+  "purpose": "把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。",
+  "inputContract": "workbench.resolveSelection({context,bodyId?,featureId?,workbenchId?,outputKey?})",
+  "outputContract": "status:ok|stale|missing|ambiguous, primary?, candidates[], reason?, context",
+  "argumentKeys": [
+    "context",
+    "bodyId",
+    "featureId",
+    "workbenchId",
+    "outputKey"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.resolveSelection\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.resolveSelection 不能作为 api.run 的 method。请直接调用 api.workbench.resolveSelection。",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.resolveSelection",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      },
+      {
+        "id": "queryGeometry",
+        "chooseWhen": "按面/边类型和几何条件查询当前拓扑，取得当前编号；不是仅按名称选面。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:9611232e9c55588d8facf537aa228b78881dc25c7e91cbaf9d9a6eaaa7d2760c"
+}
+```
+
+## 工具 workbench.locateSource · 定位生成源码
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "workbench.locateSource",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.locateSource",
+  "title": "定位生成源码",
+  "label": "定位生成源码",
+  "synonyms": [
+    "查看生成代码",
+    "locateSource",
+    "workbench.locateSource",
+    "locateSource"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "identity",
+  "description": "返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。",
+  "purpose": "返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。",
+  "inputContract": "workbench.locateSource({context,bodyId?,featureId?,workbenchId?,outputKey?,recompute?})",
+  "outputContract": "status, workbenchId, outputKey, sourceHash, sourceRange, sourceExcerpt, parameterPath, bodyId, featureId, candidates?, context",
+  "argumentKeys": [
+    "context",
+    "bodyId",
+    "featureId",
+    "workbenchId",
+    "outputKey",
+    "recompute"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.locateSource\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.locateSource 不能作为 api.run 的 method。请直接调用 api.workbench.locateSource。",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.locateSource",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      },
+      {
+        "id": "queryGeometry",
+        "chooseWhen": "按面/边类型和几何条件查询当前拓扑，取得当前编号；不是仅按名称选面。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:ba3bc9a9f9a37ed742e99d39dcd6e80094577f2c708ff98db664b2cbf3d3a41b"
+}
+```
+
+## 工具 workbench.locateParameters · 定位参数记录
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "workbench.locateParameters",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.locateParameters",
+  "title": "定位参数记录",
+  "label": "定位参数记录",
+  "synonyms": [
+    "定位参数",
+    "locateParameters",
+    "workbench.locateParameters",
+    "locateParameters"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "identity",
+  "description": "返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。",
+  "purpose": "返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。",
+  "inputContract": "workbench.locateParameters({context,bodyId?,featureId?,workbenchId?,outputKey?,selectBody?,parameterPath?,recompute?})",
+  "outputContract": "status, workbenchId, outputKey, parameterPath, parameterRecord, bodyId, featureId, sourceRange?, selected, context",
+  "argumentKeys": [
+    "context",
+    "bodyId",
+    "featureId",
+    "workbenchId",
+    "outputKey",
+    "selectBody",
+    "parameterPath",
+    "recompute"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.locateParameters\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.locateParameters 不能作为 api.run 的 method。请直接调用 api.workbench.locateParameters。",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.locateParameters",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "定位稳定条目参数记录并可选选中实体。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      },
+      {
+        "id": "queryGeometry",
+        "chooseWhen": "按面/边类型和几何条件查询当前拓扑，取得当前编号；不是仅按名称选面。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:0374c4a6b866a326dc174d6361e154afaeb3daef2316bad1caa49e3c1cc79ffe"
+}
+```
+
+## 工具 workbench.exportDefinition · 导出工作台定义包
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "workbench.exportDefinition",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.exportDefinition",
+  "title": "导出工作台定义包",
+  "label": "导出工作台定义包",
+  "synonyms": [
+    "导出定义",
+    "exportDefinition",
+    "workbench.exportDefinition",
+    "exportDefinition"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "identity",
+  "description": "导出最小可移植定义包（schema、源码哈希、字段定义）。",
+  "purpose": "导出最小可移植定义包（schema、源码哈希、字段定义）。",
+  "inputContract": "workbench.exportDefinition({context,workbenchId,version?,definitionId?,fieldUnits?})",
+  "outputContract": "status:read, pack, context",
+  "argumentKeys": [
+    "context",
+    "workbenchId",
+    "version",
+    "definitionId",
+    "fieldUnits"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE",
+    "WORKBENCH_DEFINITION_INVALID"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.exportDefinition\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.exportDefinition 不能作为 api.run 的 method。请直接调用 api.workbench.exportDefinition。",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.exportDefinition",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "导出可移植定义包；不创建新实例。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:4125b13ea4e167ab7bd946b959b93d027f2808c73794a78335dab790eaab8f1a"
+}
+```
+
+## 工具 workbench.importDefinition · 导入工作台定义包
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "workbench.importDefinition",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.importDefinition",
+  "title": "导入工作台定义包",
+  "label": "导入工作台定义包",
+  "synonyms": [
+    "导入定义",
+    "importDefinition",
+    "workbench.importDefinition",
+    "importDefinition"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "revision",
+  "description": "导入已验收定义并创建/更新实例；参数可不同。",
+  "purpose": "导入已验收定义并创建/更新实例；参数可不同。",
+  "inputContract": "workbench.importDefinition({context,pack,workbenchId?,title?,parameters?,idempotencyKey})",
+  "outputContract": "status:committed, workbenchId, definitionId, definitionVersion, sourceHash, context, requestContext",
+  "argumentKeys": [
+    "context",
+    "pack",
+    "workbenchId",
+    "title",
+    "parameters",
+    "idempotencyKey"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE",
+    "WORKBENCH_SOURCE_CONFLICT",
+    "WORKBENCH_PARAM_CONFLICT",
+    "WORKBENCH_SCRIPT_INVALID",
+    "WORKBENCH_API_VERSION",
+    "IDEMPOTENCY_KEY_REUSED",
+    "WORKBENCH_DEFINITION_INVALID",
+    "WORKBENCH_DEFINITION_SCHEMA",
+    "WORKBENCH_DEFINITION_HASH"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.importDefinition\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.importDefinition 不能作为 api.run 的 method。请直接调用 api.workbench.importDefinition。",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.importDefinition",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "导入定义并创建/更新实例；参数可不同。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:e926bd39274760bf61884dfda0a30e2c0fbe926d3f06444f5c9c02865b867d0d"
+}
+```
+
+## 工具 workbench.previewUpgrade · 预览定义升级差异
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "workbench.previewUpgrade",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.previewUpgrade",
+  "title": "预览定义升级差异",
+  "label": "预览定义升级差异",
+  "synonyms": [
+    "升级预览",
+    "previewUpgrade",
+    "字段差异",
+    "workbench.previewUpgrade",
+    "previewUpgrade"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "identity",
+  "description": "预览新增/改名/单位/类型冲突；不提交。类型冲突 canApply=false。",
+  "purpose": "预览新增/改名/单位/类型冲突；不提交。类型冲突 canApply=false。",
+  "inputContract": "workbench.previewUpgrade({context,workbenchId,pack,renameMap?,unitMapFrom?,unitMapTo?})",
+  "outputContract": "status:preview, diff, parametersPreview, canApply, fromVersion, toVersion, context",
+  "argumentKeys": [
+    "context",
+    "workbenchId",
+    "pack",
+    "renameMap",
+    "unitMapFrom",
+    "unitMapTo"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE",
+    "WORKBENCH_DEFINITION_TYPE_CONFLICT"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.previewUpgrade\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.previewUpgrade 不能作为 api.run 的 method。请直接调用 api.workbench.previewUpgrade。",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.previewUpgrade",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:5a4889d72447eafc1d2112fdb1d7fc0b04792daee3649b8ea24a384033a39da9"
+}
+```
+
+## 工具 workbench.applyUpgrade · 应用或拒绝定义升级
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "workbench.applyUpgrade",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.applyUpgrade",
+  "title": "应用或拒绝定义升级",
+  "label": "应用或拒绝定义升级",
+  "synonyms": [
+    "应用升级",
+    "applyUpgrade",
+    "拒绝升级",
+    "workbench.applyUpgrade",
+    "applyUpgrade"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "revision",
+  "description": "只升级所选实例；accept:false 拒绝；成功后可用 history.undo 撤销。",
+  "purpose": "只升级所选实例；accept:false 拒绝；成功后可用 history.undo 撤销。",
+  "inputContract": "workbench.applyUpgrade({context,workbenchId,pack,renameMap?,unitMapFrom?,unitMapTo?,unitConverters?,accept?,idempotencyKey})",
+  "outputContract": "status:committed|rejected, definitionId?, definitionVersion?, diff?, parameters?, context, requestContext",
+  "argumentKeys": [
+    "context",
+    "workbenchId",
+    "pack",
+    "renameMap",
+    "unitMapFrom",
+    "unitMapTo",
+    "unitConverters",
+    "accept",
+    "idempotencyKey"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE",
+    "WORKBENCH_SOURCE_CONFLICT",
+    "WORKBENCH_PARAM_CONFLICT",
+    "WORKBENCH_SCRIPT_INVALID",
+    "WORKBENCH_API_VERSION",
+    "IDEMPOTENCY_KEY_REUSED",
+    "WORKBENCH_DEFINITION_TYPE_CONFLICT",
+    "HISTORY_INVALID"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.applyUpgrade\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.applyUpgrade 不能作为 api.run 的 method。请直接调用 api.workbench.applyUpgrade。",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.applyUpgrade",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:c9e29c7d046b9e1a90c0496d485b114fa72c9a027ab313221209d6568cdbcea3"
+}
+```
+
+## 工具 workbench.listExtensions · 列出工作台扩展函数
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "workbench.listExtensions",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.listExtensions",
+  "title": "列出工作台扩展函数",
+  "label": "列出工作台扩展函数",
+  "synonyms": [
+    "扩展目录",
+    "listExtensions",
+    "动态函数",
+    "workbench.listExtensions",
+    "工作台扩展"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "identity",
+  "description": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
+  "purpose": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
+  "inputContract": "workbench.listExtensions({context,workbenchId?})",
+  "outputContract": "status:read, apiVersion, sourceHash?, revision?, runtime[], script[], stale?, context",
+  "argumentKeys": [
+    "context",
+    "workbenchId"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.listExtensions\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.listExtensions 不能作为 api.run 的 method。请直接调用 api.workbench.listExtensions。",
+  "runtimeExtensions": [
+    {
+      "id": "cad.makeBSplineSolid",
+      "scope": "runtime",
+      "callable": false,
+      "callSite": "build",
+      "title": "由控制网缝合 B 样条实体",
+      "description": "cad.makeBSplineSolid({top,wall,mirror?}) → shape；仅在 build 内使用。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "top",
+          "wall"
+        ],
+        "properties": {
+          "top": {
+            "type": "object"
+          },
+          "wall": {
+            "type": "object"
+          },
+          "mirror": {
+            "type": "boolean"
+          }
+        }
+      },
+      "apiVersion": 1
+    },
+    {
+      "id": "cad.place",
+      "scope": "runtime",
+      "callable": false,
+      "callSite": "build",
+      "title": "放置实体",
+      "description": "cad.place(shape,{rotationDeg,xMm,yMm,zMm}) → shape",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rotationDeg": {
+            "type": "number"
+          },
+          "xMm": {
+            "type": "number"
+          },
+          "yMm": {
+            "type": "number"
+          },
+          "zMm": {
+            "type": "number"
+          }
+        }
+      },
+      "apiVersion": 1
+    },
+    {
+      "id": "cad.rotate",
+      "scope": "runtime",
+      "callable": false,
+      "callSite": "build",
+      "title": "绕 Z 旋转",
+      "description": "cad.rotate(shape, deg) → shape",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "deg"
+        ],
+        "properties": {
+          "deg": {
+            "type": "number"
+          }
+        }
+      },
+      "apiVersion": 1
+    },
+    {
+      "id": "cad.translate",
+      "scope": "runtime",
+      "callable": false,
+      "callSite": "build",
+      "title": "平移",
+      "description": "cad.translate(shape,[x,y,z]) → shape",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "xyz"
+        ],
+        "properties": {
+          "xyz": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "apiVersion": 1
+    },
+    {
+      "id": "cad.output",
+      "scope": "runtime",
+      "callable": false,
+      "callSite": "build",
+      "title": "输出稳定实体",
+      "description": "cad.output({key,shape,color?,name?,parameterPath?})；循环多瓣须稳定 key，并采集 provenance。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "shape"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shape": {
+            "type": "object"
+          },
+          "color": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parameterPath": {
+            "type": "object"
+          }
+        }
+      },
+      "apiVersion": 1
+    }
+  ],
+  "extensionDiscovery": "After putScript, call workbench.listExtensions({context,workbenchId}) for script-declared extensions bound to sourceHash/revision; getExtension for one card; invokeExtension for callable script helpers. cad.* helpers are build-only.",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.listExtensions",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      },
+      {
+        "id": "getTools",
+        "chooseWhen": "批量取具体 ID 的完整卡并检查静态哈希，不是搜索。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:b4e4e29a02e4a9d05f2ad669e99dcccd6dd6c27f87a89cc72981d274386d881c"
+}
+```
+
+## 工具 workbench.getExtension · 读取扩展函数契约
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "workbench.getExtension",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.getExtension",
+  "title": "读取扩展函数契约",
+  "label": "读取扩展函数契约",
+  "synonyms": [
+    "扩展卡片",
+    "getExtension",
+    "workbench.getExtension",
+    "getExtension"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "identity",
+  "description": "按 extensionId 读取完整扩展卡（参数 schema、可调用性、阻塞原因）。",
+  "purpose": "按 extensionId 读取完整扩展卡（参数 schema、可调用性、阻塞原因）。",
+  "inputContract": "workbench.getExtension({context,workbenchId?,extensionId,scope?})",
+  "outputContract": "status:read|missing|stale, card, context",
+  "argumentKeys": [
+    "context",
+    "workbenchId",
+    "extensionId",
+    "scope"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE",
+    "WORKBENCH_EXTENSION_NOT_FOUND",
+    "WORKBENCH_EXTENSION_STALE"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.getExtension\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.getExtension 不能作为 api.run 的 method。请直接调用 api.workbench.getExtension。",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.getExtension",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "读取单个扩展完整卡；不执行该扩展。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      },
+      {
+        "id": "getTools",
+        "chooseWhen": "批量取具体 ID 的完整卡并检查静态哈希，不是搜索。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:55381da076b02462e7ed2df7480d085369364a048b236044fb2dc24b87c623b2"
+}
+```
+
+## 工具 workbench.invokeExtension · 调用脚本扩展函数
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "workbench.invokeExtension",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.invokeExtension",
+  "title": "调用脚本扩展函数",
+  "label": "调用脚本扩展函数",
+  "synonyms": [
+    "调用扩展",
+    "invokeExtension",
+    "workbench.invokeExtension"
+  ],
+  "category": "workbench",
+  "version": "1.75.27",
+  "contextPolicy": "revision",
+  "description": "在解释器 Worker 中调用脚本声明的纯函数扩展；不在页面主线程求值。CAD 运行时扩展仅在 build 内可用。",
+  "purpose": "在解释器 Worker 中调用脚本声明的纯函数扩展；不在页面主线程求值。CAD 运行时扩展仅在 build 内可用。",
+  "inputContract": "workbench.invokeExtension({context,workbenchId,extensionId,args?,idempotencyKey,expectedSourceHash?})",
+  "outputContract": "status:read|failed, extensionId, sourceHash, result?, error?, context, requestContext?",
+  "argumentKeys": [
+    "context",
+    "workbenchId",
+    "extensionId",
+    "args",
+    "idempotencyKey",
+    "expectedSourceHash"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE",
+    "WORKBENCH_SOURCE_CONFLICT",
+    "WORKBENCH_PARAM_CONFLICT",
+    "WORKBENCH_SCRIPT_INVALID",
+    "WORKBENCH_API_VERSION",
+    "IDEMPOTENCY_KEY_REUSED",
+    "WORKBENCH_EXTENSION_NOT_FOUND",
+    "WORKBENCH_EXTENSION_STALE",
+    "WORKBENCH_EXTENSION_NOT_CALLABLE"
+  ],
+  "errorModel": "Page workbench methods throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"workbench.invokeExtension\",args}) catches failures into a structured failed result.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.invokeExtension 不能作为 api.run 的 method。请直接调用 api.workbench.invokeExtension。",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.invokeExtension",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。",
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "getTools",
+        "chooseWhen": "批量取具体 ID 的完整卡并检查静态哈希，不是搜索。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:b1f34b5deed01e348ab780b6dbff9303ce41b59a07ba6f85e7f407da7facf731"
 }
 ```
 
@@ -201062,7 +207257,7 @@ files.release: contextPolicy=none
   "title": "IGES/IGS 导入",
   "description": "当前静态版不含原本的本机 IGES 转换。可先在现有 CAD 工具中离线转 STEP。",
   "category": "unavailable",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "unavailable",
   "contractStatus": "unavailable",
   "runtimeAvailability": "unavailable",
@@ -201125,7 +207320,7 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5ad33df017747e4b2574908e2acaea0d832ea9c11360644a9fb021893560d696"
+  "docsHash": "sha256:7fd254c434a1930843ab335eac38fb6a05d8115bd649ea150cdc53dba9b5a4b5"
 }
 ```
 
@@ -201137,7 +207332,7 @@ files.release: contextPolicy=none
   "title": "SVG/DWG/DXF/PDF/AI 服务端矢量转换",
   "description": "当前静态版不含原本的本机矢量转换服务；浏览器已有的直接输入能力以运行时界面为准。",
   "category": "unavailable",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "implementationStatus": "unavailable",
   "contractStatus": "unavailable",
   "runtimeAvailability": "unavailable",
@@ -201200,6 +207395,6 @@ files.release: contextPolicy=none
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6da40442c471396026180df3b7fd442cfed78793a17b8db7726f5265b6f3665d"
+  "docsHash": "sha256:678257671fdda507060a56f4dd629a0dfb3f98886c4a50c82d297e3286139c8e"
 }
 ```

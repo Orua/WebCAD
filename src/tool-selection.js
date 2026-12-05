@@ -361,6 +361,26 @@ const groups = [
     'import.iges':'当前静态版不可用的 IGES 入口；不能宣称直接导入成功。',
     'import.vector-server':'当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。',
   }],
+  ['js-workbench','JS 参数化脚本工作台',{
+    'workbench.list':'列出当前工程脚本工作台实例；不返回完整源码或执行构建。',
+    'workbench.read':'按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。',
+    'workbench.putScript':'写入或整段替换草稿源码；与正式 apply 分离，不提交实体。',
+    'workbench.setParameters':'更新草稿参数；不改写源码，不提交实体。',
+    'workbench.preview':'用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。',
+    'workbench.status':'按 runId 只读预览状态；不启动新构建。',
+    'workbench.cancel':'取消进行中的预览；不是撤销已提交实体。',
+    'workbench.apply':'核对哈希后一次性提交成功预览的全部输出；不是预览。',
+    'workbench.resolveSelection':'把选中实体解析到来源/参数路径；不修改工程。',
+    'workbench.locateSource':'返回生成该实体的源码区间与摘录；可 recompute。',
+    'workbench.locateParameters':'定位稳定条目参数记录并可选选中实体。',
+    'workbench.exportDefinition':'导出可移植定义包；不创建新实例。',
+    'workbench.importDefinition':'导入定义并创建/更新实例；参数可不同。',
+    'workbench.previewUpgrade':'预览字段升级差异；类型冲突时 canApply=false，不提交。',
+    'workbench.applyUpgrade':'应用或拒绝定义升级；成功后可用 history.undo。',
+    'workbench.listExtensions':'列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。',
+    'workbench.getExtension':'读取单个扩展完整卡；不执行该扩展。',
+    'workbench.invokeExtension':'在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。',
+  }],
   ['file-output','工程保存、导出与送达',{
     'files.save':'生成保留配方/历史/源资产的原生工程；生成资源不等于写盘。',
     'files.export':'生成指定 STEP/STL/BREP/PNG 交换产物，不保存全部原生历史。',
@@ -401,6 +421,9 @@ const crossComparisons=[
   ['files.save','files.export','createDrawing','exportDrawing'],
   ['getJob','getServicesJob','getServicesRequest'],
   ['cancelJob','cancelServicesJob','preview.cancel'],
+  ['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','executeText'],
+  ['workbench.listExtensions','workbench.getExtension','workbench.invokeExtension','getTools'],
+  ['workbench.resolveSelection','workbench.locateSource','workbench.locateParameters','queryGeometry'],
 ];
 export function withToolSelection(card){
   const match=byId.get(card.id);

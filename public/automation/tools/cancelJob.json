@@ -2,12 +2,12 @@
   "id": "cancelJob",
   "title": "cancelJob",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "cancelJob 不能作为 api.run 的 method。请直接调用 api.cancelJob。",
+  "batchNote": "cancelJob 不能作为 api.run 的 method。请直接调用 api.workbench.cancelJob。",
   "mcpCall": {
     "tool": "host-only",
     "method": "cancelJob",
@@ -117,5 +117,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:63baf7e28fdccda1733865a53eab9860e3ffdb88f52557003f0c27e58adf6c99"
+  "docsHash": "sha256:ec7b6d9d99962b37340c6afa09ee38b1fd02efc86c22cc982d2bdd137bf5cc2a"
 }

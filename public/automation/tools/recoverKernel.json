@@ -2,12 +2,12 @@
   "id": "recoverKernel",
   "title": "recoverKernel",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "recoverKernel 不能作为 api.run 的 method。请直接调用 api.recoverKernel。",
+  "batchNote": "recoverKernel 不能作为 api.run 的 method。请直接调用 api.workbench.recoverKernel。",
   "mcpCall": {
     "tool": "webcad_submit",
     "method": "recoverKernel",
@@ -190,5 +190,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5257b8aab257990746a3f10222cfa6fb9a5430dd0e2b8e8352ac87e2e516ff0b"
+  "docsHash": "sha256:e36c4600b0caa1b0a8395ca60c3436951a88374bfc32e025932d24ade0ce0e46"
 }

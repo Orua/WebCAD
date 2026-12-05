@@ -1652,6 +1652,9 @@ const pageAPI=createPageAPI({
   importWorkbenchDefinition:input=>workbenchHost.importWorkbenchDefinition(input),
   previewDefinitionUpgrade:input=>workbenchHost.previewDefinitionUpgrade(input),
   applyDefinitionUpgrade:input=>workbenchHost.applyDefinitionUpgrade(input),
+  listWorkbenchExtensions:input=>workbenchHost.listWorkbenchExtensions(input),
+  getWorkbenchExtension:input=>workbenchHost.getWorkbenchExtension(input),
+  invokeWorkbenchExtension:input=>workbenchHost.invokeWorkbenchExtension(input),
   redraw:async()=>{flushDisplayBatch();viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);viewport.markModel({documentId:documentModel.documentId,documentInstanceId,revision});await viewport.frame();lastWarnings=lastWarnings.filter(w=>w.code!=='DISPLAY_FAILED');},
 });
 async function deliverLocationMarker(hit){

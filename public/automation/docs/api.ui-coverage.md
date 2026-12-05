@@ -1580,6 +1580,31 @@
     ],
     "method": "capture"
   },
+  "jsWorkbench": {
+    "tools": [
+      "workbench.list",
+      "workbench.read",
+      "workbench.putScript",
+      "workbench.setParameters",
+      "workbench.preview",
+      "workbench.apply",
+      "workbench.listExtensions",
+      "workbench.getExtension",
+      "workbench.invokeExtension",
+      "workbench.resolveSelection",
+      "workbench.locateSource",
+      "workbench.locateParameters",
+      "workbench.exportDefinition",
+      "workbench.importDefinition",
+      "workbench.previewUpgrade",
+      "workbench.applyUpgrade",
+      "getState",
+      "searchTools",
+      "getTools"
+    ],
+    "method": "workbench.putScript",
+    "usage": "脚本工作台：connect后searchTools/getTools读取workbench.*完整卡；putScript→setParameters→preview→apply；动态函数用listExtensions/getExtension/invokeExtension（Worker隔离）。"
+  },
   "fit": {
     "tools": [
       "setView"
@@ -1810,3 +1835,21 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision

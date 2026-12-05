@@ -1141,3 +1141,23 @@ getState().kernelPerformance 含 workerTiming、phaseTimings、snapshotStats、r
 原生 `.webcad` 可以用 `files.inspectInsert` 读取来源范围和对象数。插入时 `projectMode:'assembly'` 生成一个可选、移动、旋转和复制的装配对象，`projectMode:'parts'` 保留各零件的独立可选性。省略 `placement` 时原生工程保留源坐标，`scale` 为统一比例且默认 1。使用显式快照坐标架可指定姿态。装配按子件保存精确几何、网格、显隐和外观，逐件面边查询使用分件模式。
 
 插入只提交一次。原生、网格和显式定位请求须携带同一实例的 `context` 和唯一 `idempotencyKey`。在 `inserted` 读取来源 SHA-256、对象数、资产增量字节及各对象范围。几何提交以 `status:'committed'` 为准，匹配帧从 `display.rendered` 核对。工作台可把已授权对话文件交给同一插入命令，返回原命令回执和渲染核对结果。
+
+
+## 脚本工作台（AI 主入口）
+
+页面入口：`window.webcad.api.connect()` → `searchTools({query:'workbench'})` / `getTools({ids:['workbench.putScript', ...]})` 读取完整卡片（含参数 schema、可执行状态、阻塞原因）。卡片由 `src/workbench/contracts.js` 单一注册源生成，与 `attachWorkbenchAPI` 实表用 `assertWorkbenchMethodsRegistered` 对齐。
+
+闭环：
+
+1. `workbench.putScript({context, source, expectedSourceHash, idempotencyKey, title?})`
+2. `workbench.setParameters({context, workbenchId, parameters|patch, idempotencyKey})`
+3. `workbench.preview({context, workbenchId, idempotencyKey})`
+4. `workbench.apply({context, workbenchId, runId, expectedSourceHash, expectedParameterHash, idempotencyKey})`
+
+动态扩展（脚本 `defineWorkbench({extensions:[...]})` 或平台 `cad.*`）：
+
+- `workbench.listExtensions({context, workbenchId?})`
+- `workbench.getExtension({context, workbenchId?, extensionId, scope?})`
+- `workbench.invokeExtension({context, workbenchId, extensionId, args?, idempotencyKey, expectedSourceHash?})`（仅脚本可调用扩展；在解释器 Worker 中执行，不在主线程 eval）
+
+溯源与定义升级：`resolveSelection` / `locateSource` / `locateParameters` / `exportDefinition` / `importDefinition` / `previewUpgrade` / `applyUpgrade`。

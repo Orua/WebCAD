@@ -2,12 +2,12 @@
   "id": "getBatchReceipt",
   "title": "getBatchReceipt",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.27",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getBatchReceipt 不能作为 api.run 的 method。请直接调用 api.getBatchReceipt。",
+  "batchNote": "getBatchReceipt 不能作为 api.run 的 method。请直接调用 api.workbench.getBatchReceipt。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "getBatchReceipt",
@@ -115,5 +115,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f7712c147cb7006d67a8fcb1bfadcf76816020dcfd185f9019f8013192c9786f"
+  "docsHash": "sha256:6144f72ab840b1728dd5faf0017ac630f1d64ef4239f2c8fabbfb20d7d22cbb8"
 }

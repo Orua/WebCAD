@@ -48,6 +48,7 @@ export function readWorkbench(document, workbenchId) {
     parameters: wb.draftParameters ?? wb.parameters ?? {},
     committedParameters: wb.parameters ?? {},
     fields,
+    extensions: Array.isArray(wb.extensions) ? wb.extensions : [],
     outputs: wb.outputs || [],
     provenance: (wb.outputs || []).map(o => o.provenance).filter(Boolean),
     status: wb.status ?? 'idle',
@@ -56,7 +57,7 @@ export function readWorkbench(document, workbenchId) {
   };
 }
 
-export function putScript(document, {workbenchId, source, expectedSourceHash, title, definition, fields}) {
+export function putScript(document, {workbenchId, source, expectedSourceHash, title, definition, fields, extensions}) {
   const items = ensureWorkbenches(document);
   const text = String(source ?? '');
   const hash = sourceHash(text);
@@ -86,9 +87,10 @@ export function putScript(document, {workbenchId, source, expectedSourceHash, ti
       outputs: [],
       status: 'draft',
       fields: Array.isArray(fields) ? fields : [],
+      extensions: Array.isArray(extensions) ? extensions : [],
       provenanceRevision: null,
     };
-    return {workbenchId: id, sourceHash: hash, draftSourceHash: hash, title: items[id].title, created: true, fields: items[id].fields};
+    return {workbenchId: id, sourceHash: hash, draftSourceHash: hash, title: items[id].title, created: true, fields: items[id].fields, extensions: items[id].extensions};
   }
   const wb = items[workbenchId];
   if (!wb) throw Object.assign(new Error('Workbench not found'), {code: 'WORKBENCH_NOT_FOUND'});
@@ -103,6 +105,7 @@ export function putScript(document, {workbenchId, source, expectedSourceHash, ti
   wb.status = 'draft';
   wb.error = null;
   if (Array.isArray(fields)) wb.fields = fields;
+  if (Array.isArray(extensions)) wb.extensions = extensions;
   // Script rewrite invalidates prior source ranges until the next successful build/apply.
   if (Array.isArray(wb.outputs)) {
     wb.outputs = wb.outputs.map(o => ({
@@ -112,7 +115,7 @@ export function putScript(document, {workbenchId, source, expectedSourceHash, ti
         : o.provenance,
     }));
   }
-  return {workbenchId, sourceHash: wb.sourceHash, draftSourceHash: hash, title: wb.title, created: false, fields: wb.fields || []};
+  return {workbenchId, sourceHash: wb.sourceHash, draftSourceHash: hash, title: wb.title, created: false, fields: wb.fields || [], extensions: wb.extensions || []};
 }
 
 export function setParameters(document, {workbenchId, parameters, patch}) {
