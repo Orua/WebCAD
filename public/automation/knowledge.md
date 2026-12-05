@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.75.27 · sha256:b1e9fc7c70bfb70202f85925556454491fc68cf084820be64c32492f5a9b6780
+API 1.75.27 · sha256:c366cd6ae59f637615c106a88ec6bdbf87309ecfafef1e077531b06acf07d0aa
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -91,6 +91,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -285,6 +286,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -429,6 +431,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -587,6 +590,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -727,6 +731,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -891,6 +896,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -1035,6 +1041,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -1175,6 +1182,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -1315,6 +1323,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -1455,6 +1464,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -2157,6 +2167,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -2297,6 +2308,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -2437,6 +2449,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -2578,6 +2591,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -2780,6 +2794,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -2923,6 +2938,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -3063,6 +3079,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -3152,6 +3169,10 @@ workbench.invokeExtension: contextPolicy=revision
 
 surfaceAnalysis({context,mode,bodyId,...}) 使用当前修订号。zebra 在视图中按法向生成反光条纹，zebraDirection 为 vertical 或 horizontal，stripes 为 6–36。comb 指定 edgeId，可用 8–64 点取样，返回实际采样位置、曲率和曲率向量。thickness 指定 1–4 张当前 faceIds、每方向采样数 grid 及可选的 thresholdMm 和世界方向 direction；总候选点不超过 100。使用每个点首次离开连续材料的厚度，回读 thinnest、belowThreshold、outside 和 unresolved。按已测出的点着色，最薄值以实际测点为范围。showInView:false 仅返回数据，mode=clear 清除临时覆盖。进入预览或更新几何后重新检查。
 
+## 半坡续面分析
+
+analyzeSlopeContinue({context,bodyId,seamAnchorMm,...}) 用世界锚点定位接缝边，回读两侧法向跳变与下降截面 peakCount/hasSecondPeak；applyHints 指向 surfaceBridge 或 replaceSurfacePatch。不改几何。应用仍走既有构面工具，固定 R 失败回退换面时分别回执。
+
 ## 提交、故障和示例
 
 预览和应用使用当前工具卡的 opVersion/schemaHash、明确 refs 与 params。预览只产生当前候选几何。复核 preview.scope 的拟合偏差或接缝数据后，用返回的 previewId 和 generation 提交。getState 可读回 bodies[].freeformReport、surfaceFillReport 或 surfaceSculptReport；measure、queryGeometry 和 surfaceAnalysis 对已提交的几何独立复核。指定公差、自由边或连续性失败时，当前工程保持原提交版本。检查断口、端点对应、来源面和冲突约束，再调整候选。
@@ -3230,6 +3251,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -3375,6 +3397,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -3522,6 +3545,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -3667,6 +3691,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -3813,6 +3838,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -3958,6 +3984,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -4103,6 +4130,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -4248,6 +4276,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -4388,6 +4417,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -4529,6 +4559,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -4675,6 +4706,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -4815,6 +4847,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -4977,6 +5010,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -5123,6 +5157,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -5264,6 +5299,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -5404,6 +5440,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -5544,6 +5581,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -5684,6 +5722,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -5875,6 +5914,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -6944,6 +6984,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -7103,6 +7144,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -7256,6 +7298,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -7414,6 +7457,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -7564,6 +7608,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -7714,6 +7759,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -7868,6 +7914,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -8008,6 +8055,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -8155,6 +8203,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -8295,6 +8344,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -8435,6 +8485,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -8575,6 +8626,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -8715,6 +8767,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -8855,6 +8908,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -8995,6 +9049,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -9135,6 +9190,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -9285,6 +9341,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -9439,6 +9496,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -9579,6 +9637,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -9719,6 +9778,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -9859,6 +9919,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -10007,6 +10068,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -10160,6 +10222,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -10300,6 +10363,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -10448,6 +10512,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -10588,6 +10653,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -10728,6 +10794,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -10870,6 +10937,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -11010,6 +11078,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -11150,6 +11219,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -11290,6 +11360,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -11430,6 +11501,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -11739,6 +11811,7 @@ workbench.invokeExtension: contextPolicy=revision
 - inspectFit：检查两体干涉/配合关系；不是单体壁厚。
 - inspectThickness：沿明确射线测局部厚度；不代表整件最小壁厚证明。
 - surfaceAnalysis：用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。
+- analyzeSlopeContinue：按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。
 - inspectDraft：按指定脱模方向检查拔模；不是修改斜度。
 - inspectPrintability：按过程合同检查打印相关几何；不能替代一般产品验收。
 - inspectProfile：只读解析轮廓的闭合、交点等情况，不修复图元。
@@ -11962,6 +12035,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -13214,6 +13288,22 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "surfaceAnalysis",
     "usage": "通过 mode=thickness 在指定实体的面上采样，读取各测点与最薄测点，可设置薄壁阈值。"
   },
+  "inspectSlopeContinue": {
+    "tools": [
+      "analyzeSlopeContinue",
+      "surfaceBridge",
+      "replaceSurfacePatch"
+    ],
+    "method": "analyzeSlopeContinue",
+    "usage": "输入接缝世界锚点与下降方向，回读 seam.edgeId、法向跳变与截面第二峰；应用改走 surfaceBridge/replaceSurfacePatch。"
+  },
+  "analyzeSlopeContinue": {
+    "tools": [
+      "analyzeSlopeContinue"
+    ],
+    "method": "analyzeSlopeContinue",
+    "usage": "只读半坡续面分析；不改几何。"
+  },
   "surfaceAnalysis": {
     "tools": [
       "surfaceAnalysis"
@@ -13818,6 +13908,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -13958,6 +14049,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -14099,6 +14191,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -14239,6 +14332,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -14400,6 +14494,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -14540,6 +14635,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -14705,6 +14801,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -14849,6 +14946,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -14993,6 +15091,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -15137,6 +15236,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -15281,6 +15381,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -15425,6 +15526,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -15569,6 +15671,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -15713,6 +15816,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -15857,6 +15961,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -16001,6 +16106,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -16145,6 +16251,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -16289,6 +16396,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -16433,6 +16541,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -16577,6 +16686,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -16721,6 +16831,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -16865,6 +16976,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -17009,6 +17121,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -17153,6 +17266,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -17297,6 +17411,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -17441,6 +17556,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -17585,6 +17701,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -17729,6 +17846,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -17873,6 +17991,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -18017,6 +18136,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -18161,6 +18281,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -18305,6 +18426,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -18449,6 +18571,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -18593,6 +18716,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -18737,6 +18861,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -18881,6 +19006,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -19021,6 +19147,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -19162,6 +19289,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -19302,6 +19430,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -19442,6 +19571,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -19582,6 +19712,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -19722,6 +19853,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -19862,6 +19994,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -20002,6 +20135,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -20142,6 +20276,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -20282,6 +20417,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -20422,6 +20558,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -20562,6 +20699,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -20702,6 +20840,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -20842,6 +20981,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -20982,6 +21122,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -21122,6 +21263,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -21262,6 +21404,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -21402,6 +21545,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -21542,6 +21686,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -21682,6 +21827,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -21822,6 +21968,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -21962,6 +22109,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -22102,6 +22250,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -22242,6 +22391,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -22382,6 +22532,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -22522,6 +22673,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -22663,6 +22815,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -22803,6 +22956,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -22943,6 +23097,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -23083,6 +23238,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -23223,6 +23379,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -23363,6 +23520,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -23503,6 +23661,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -23643,6 +23802,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -23783,6 +23943,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -23925,6 +24086,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -24065,6 +24227,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -24205,6 +24368,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -24345,6 +24509,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -24485,6 +24650,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -24625,6 +24791,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -24765,6 +24932,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -24905,6 +25073,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -25045,6 +25214,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -25185,6 +25355,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -25325,6 +25496,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -25465,6 +25637,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -25605,6 +25778,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -25747,6 +25921,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -181217,6 +181392,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+      },
+      {
         "id": "inspectDraft",
         "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
       },
@@ -181248,7 +181427,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:157ebaa9689ab762906ff241abc59ca2ad544328994a303881d8f1be4502f7b4"
+  "docsHash": "sha256:b540076dc8112d5c4da3a0a85a68f0b613e45c85be4a8e04dbb345f240cddeec"
 }
 ```
 
@@ -181427,6 +181606,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+      },
+      {
         "id": "inspectDraft",
         "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
       },
@@ -181446,7 +181629,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:acc0cd28c1762f0f7d4ad540960f1650674487baf65629a6d469ede7d4d9d6d4"
+  "docsHash": "sha256:d3af659e7cb533031a700a3240029f7f0988674d45615a257ed9777a1c949609"
 }
 ```
 
@@ -182289,6 +182472,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+      },
+      {
         "id": "inspectDraft",
         "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
       },
@@ -182308,7 +182495,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7fc6cccd7fddbfa65c0b88c51f7b1c3bc98e365a2d03935c509aafd0eb6f5cbc"
+  "docsHash": "sha256:c1a0009bbd56664617cb5b21c9c5514251aa838b2ab4850982ff8b6da7123cde"
 }
 ```
 
@@ -182589,6 +182776,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+      },
+      {
         "id": "inspectDraft",
         "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
       },
@@ -182608,7 +182799,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b5c2dfd10d30a82ca3302cf44814ffa30ae6ef2d6545ad2f0faa593925acdaa7"
+  "docsHash": "sha256:7509fbca73f241678b143630f40745a8701d91e00164cb2dea19a71034214ff1"
 }
 ```
 
@@ -182629,7 +182820,7 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "inspectDesign",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "inspectDesign({context,requirements,requirePass?:false})；1–64项{id,bodyId,kind:bounds|solidCount|material,evidence:{kind:drawing|user|assumption,reference}}。bounds加sizeMm:[X,Y,Z]/明确toleranceMm；solidCount加count；material加points/expected:inside|outside，可选toleranceMm。总计<=128个世界XYZ材料点。完整字段与示例见api.design-checks。",
+  "description": "inspectDesign({context,requirements,requirePass?:false})；1–64项{id,bodyId,kind:bounds|solidCount|material,evidence:{kind:drawing|user|assumption,reference}}。bounds加sizeMm:[X,Y,Z]/明确toleranceMm；solidCount加count；material加points/expected:inside|outside，可选toleranceMm、sourceId、role:ridge|slope|hole|modifiable、maxSurfaceDistanceMm。总计<=128个世界XYZ材料点。回执含petalSummary（按sourceId汇总失配点与最大偏差）。完整字段见api.design-checks。",
   "synonyms": [
     "inspectDesign",
     "源图",
@@ -182641,10 +182832,11 @@ workbench.invokeExtension: contextPolicy=revision
     "横杆",
     "保留孔",
     "验收",
-    "假设"
+    "假设",
+    "花瓣保形"
   ],
-  "inputContract": "inspectDesign({context,requirements,requirePass?:false})；1–64项{id,bodyId,kind:bounds|solidCount|material,evidence:{kind:drawing|user|assumption,reference}}。bounds加sizeMm:[X,Y,Z]/明确toleranceMm；solidCount加count；material加points/expected:inside|outside，可选toleranceMm。总计<=128个世界XYZ材料点。完整字段与示例见api.design-checks。",
-  "outputContract": "只读精确BRep，逐项matches、expected/actual、verdict:pass|fail|unverified；假设和边界点不放行，sourceEvidenceVerified=false；requirePass:true在不通过时返回failed并保留诊断，可阻止批次后续导出。点采样不证明完整连接、截面或圆角。",
+  "inputContract": "inspectDesign({context,requirements,requirePass?:false})；1–64项{id,bodyId,kind:bounds|solidCount|material,evidence:{kind:drawing|user|assumption,reference}}。bounds加sizeMm:[X,Y,Z]/明确toleranceMm；solidCount加count；material加points/expected:inside|outside，可选toleranceMm、sourceId、role:ridge|slope|hole|modifiable、maxSurfaceDistanceMm。总计<=128个世界XYZ材料点。回执含petalSummary（按sourceId汇总失配点与最大偏差）。完整字段见api.design-checks。",
+  "outputContract": "只读精确BRep，逐项matches、expected/actual、verdict:pass|fail|unverified；petalSummary指出哪一瓣、何处失配；假设和边界点不放行；requirePass:true在不通过时返回failed并保留原工程。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -182890,6 +183082,24 @@ workbench.invokeExtension: contextPolicy=revision
                   "exclusiveMinimum": 0,
                   "maximum": 0.01,
                   "default": 0.00001
+                },
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "role": {
+                  "enum": [
+                    "ridge",
+                    "slope",
+                    "hole",
+                    "modifiable"
+                  ]
+                },
+                "maxSurfaceDistanceMm": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 5
                 }
               },
               "required": [
@@ -182965,6 +183175,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+      },
+      {
         "id": "inspectDraft",
         "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
       },
@@ -182984,7 +183198,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:42b8fb2458137ddcf33720056d28d6134e2ebd09f857f16f6bf79903aff1dbb6"
+  "docsHash": "sha256:03d186a2ba51c132050e96ffe0c1f62ea845a7c8ba13a8fde91ea5c56d12dae7"
 }
 ```
 
@@ -183179,6 +183393,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+      },
+      {
         "id": "inspectDraft",
         "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
       },
@@ -183194,7 +183412,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6ddd59abfa49a0a386f949f5e0bdd3513fed9de4262f4d9bddfe29220b8f4602"
+  "docsHash": "sha256:87e67a577df984601ec82141cfb698adeafe6c5a11ed23553a530e5c3f6cc4ef"
 }
 ```
 
@@ -183379,6 +183597,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+      },
+      {
         "id": "inspectDraft",
         "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
       },
@@ -183402,7 +183624,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5bdf5d9fa524f2c8fcf66cea07de4a1dc945ce7699977bd8215f9434881fad26"
+  "docsHash": "sha256:211923987f5c05153075fb544f50f8cee2452a2506f3efdab1684aa0fd294646"
 }
 ```
 
@@ -183853,6 +184075,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+      },
+      {
         "id": "inspectDraft",
         "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
       },
@@ -183876,7 +184102,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bb6fd3ace41350b0161124fdae1497fc7f6672fc5e16c082042f0738d53acea4"
+  "docsHash": "sha256:d052cf148708123b469172f6aa048f753db6e777f2ee344dcad28f2a9ac64fb9"
 }
 ```
 
@@ -184332,6 +184558,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+      },
+      {
         "id": "inspectDraft",
         "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
       },
@@ -184351,7 +184581,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8b6a2a5b0c2702b8301e514b31ec9fceed61b2f6f48c5441dbfdb482625ff849"
+  "docsHash": "sha256:2191d8f867b809d69a4761c0a9066d0ff44f9fee9b1b5203cf0e16a8722f5076"
 }
 ```
 
@@ -184712,6 +184942,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "沿明确射线测局部厚度；不代表整件最小壁厚证明。"
       },
       {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+      },
+      {
         "id": "inspectDraft",
         "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
       },
@@ -184731,7 +184965,124 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:50b4c4b6ef66fe5410c0470108fa8de70e4fbe336fc3fa2bd0e2f4935f8744ad"
+  "docsHash": "sha256:36cc9631969610bbeeaf2870568e3cb9a3a7fcecc48f3086b3b7755c3482a13d"
+}
+```
+
+## 工具 analyzeSlopeContinue · analyzeSlopeContinue
+
+```json
+{
+  "id": "analyzeSlopeContinue",
+  "title": "analyzeSlopeContinue",
+  "category": "page-method",
+  "version": "1.75.27",
+  "contextPolicy": "revision",
+  "invocation": "page-or-batch",
+  "batchCapable": true,
+  "batchNote": "此方法可以放进 api.run，也可以页面直调。",
+  "mcpCall": {
+    "tool": "webcad_view",
+    "method": "analyzeSlopeContinue",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "description": "analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})",
+  "synonyms": [
+    "analyzeSlopeContinue",
+    "半坡续面接缝分析",
+    "半坡续面",
+    "接缝分析",
+    "第二峰",
+    "续面",
+    "slope continue",
+    "seam"
+  ],
+  "inputContract": "analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})",
+  "outputContract": "read：seam.edgeId/adjacentFaceIds、normalJumpDeg、section.hasSecondPeak、applyHints。只读；应用仍走 surfaceBridge/replaceSurfacePatch。",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-method",
+  "runtimeAvailability": "requires_page",
+  "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "PARAM_RANGE_INVALID",
+    "STALE_REFERENCE",
+    "REVISION_CONFLICT",
+    "FREEFORM_REFERENCE",
+    "CAPABILITY_UNAVAILABLE"
+  ],
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "analyzeSlopeContinue",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "inspection",
+    "groupTitle": "测量、拓扑与质量检查",
+    "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。",
+    "alternatives": [
+      {
+        "id": "measure",
+        "chooseWhen": "读取一个体/面/边的尺寸面积体积，用 kind:region 读取轴对齐盒内的只读交集体积，或明确点间距离。"
+      },
+      {
+        "id": "measureRelation",
+        "chooseWhen": "读取两个目标的最短距、中心距、平行度、轴关系等相互关系。"
+      },
+      {
+        "id": "queryGeometry",
+        "chooseWhen": "按面/边类型和几何条件查询当前拓扑，取得当前编号；不是仅按名称选面。"
+      },
+      {
+        "id": "queryReferences",
+        "chooseWhen": "查询点、轴、标架等几何参考；不直接修改工作锚点。"
+      },
+      {
+        "id": "inspectDesign",
+        "chooseWhen": "按显式验收要求检查尺寸、材料点或实体数等；不猜产品合格标准。"
+      },
+      {
+        "id": "inspectFit",
+        "chooseWhen": "检查两体干涉/配合关系；不是单体壁厚。"
+      },
+      {
+        "id": "inspectThickness",
+        "chooseWhen": "沿明确射线测局部厚度；不代表整件最小壁厚证明。"
+      },
+      {
+        "id": "surfaceAnalysis",
+        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+      },
+      {
+        "id": "inspectDraft",
+        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+      },
+      {
+        "id": "inspectPrintability",
+        "chooseWhen": "按过程合同检查打印相关几何；不能替代一般产品验收。"
+      },
+      {
+        "id": "inspectProfile",
+        "chooseWhen": "只读解析轮廓的闭合、交点等情况，不修复图元。"
+      },
+      {
+        "id": "inspectConstraints",
+        "chooseWhen": "只读已有轮廓约束及自由度；求解修改用 profileConstraints。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:9d09bdd7ec05ce3d39591f42a86a878016fda4b184b7480392eea13bea622588"
 }
 ```
 
@@ -184978,6 +185329,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+      },
+      {
         "id": "inspectDraft",
         "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
       },
@@ -184997,7 +185352,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2b6b0f608c7a4863b248a4131dcff5533f5f90578be43d0b20d8d7f7cc84223f"
+  "docsHash": "sha256:6f259e506bdf8536289e61b8d9a1c8fba32512af0a7c73e70af238f33f33d447"
 }
 ```
 
@@ -185210,6 +185565,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+      },
+      {
         "id": "inspectPrintability",
         "chooseWhen": "按过程合同检查打印相关几何；不能替代一般产品验收。"
       },
@@ -185233,7 +185592,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b56ab8cb148760283133870e5345c9ba52448f0c797feac90e7c6d83f04c1c31"
+  "docsHash": "sha256:8697cbaaf7f22ff9717985477f369ea6dfeef4b144491104cc4d6a52c30f2e18"
 }
 ```
 

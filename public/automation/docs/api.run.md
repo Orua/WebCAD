@@ -81,6 +81,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity

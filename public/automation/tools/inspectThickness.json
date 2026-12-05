@@ -238,6 +238,10 @@
         "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+      },
+      {
         "id": "inspectDraft",
         "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
       },
@@ -257,5 +261,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2b6b0f608c7a4863b248a4131dcff5533f5f90578be43d0b20d8d7f7cc84223f"
+  "docsHash": "sha256:6f259e506bdf8536289e61b8d9a1c8fba32512af0a7c73e70af238f33f33d447"
 }

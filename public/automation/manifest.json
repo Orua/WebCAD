@@ -1,9 +1,9 @@
 {
   "version": "1.75.27",
-  "buildId": "f74893880af7a2278da4a392501a834f51bd4d36-public-src-5cf0341380832d08",
+  "buildId": "3faa37d270a2058a2de8145717a4bbed362b9c86-public-src-6b12eec74a308246-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:b1e9fc7c70bfb70202f85925556454491fc68cf084820be64c32492f5a9b6780",
-  "docsHash": "sha256:f663bd7d41d3da2890d17943f57869d315fc5cd85c7f91968b09c9aa7c6e24db",
+  "catalogHash": "sha256:c366cd6ae59f637615c106a88ec6bdbf87309ecfafef1e077531b06acf07d0aa",
+  "docsHash": "sha256:120ab557c9540edee5ad2eab1eff8108656aceb7cf679b3c30feb5e9a55ee7c7",
   "apiMethods": [
     "reliefWizard",
     "prepareToolCall",
@@ -75,6 +75,7 @@
     "projectProfile",
     "inspectFit",
     "surfaceAnalysis",
+    "analyzeSlopeContinue",
     "inspectThickness",
     "inspectDraft",
     "inspectRound",
@@ -1966,7 +1967,7 @@
       "title": "queryGeometry",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:157ebaa9689ab762906ff241abc59ca2ad544328994a303881d8f1be4502f7b4",
+      "docsHash": "sha256:b540076dc8112d5c4da3a0a85a68f0b613e45c85be4a8e04dbb345f240cddeec",
       "url": "tools/queryGeometry.json"
     },
     {
@@ -1974,7 +1975,7 @@
       "title": "queryReferences",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:acc0cd28c1762f0f7d4ad540960f1650674487baf65629a6d469ede7d4d9d6d4",
+      "docsHash": "sha256:d3af659e7cb533031a700a3240029f7f0988674d45615a257ed9777a1c949609",
       "url": "tools/queryReferences.json"
     },
     {
@@ -1998,7 +1999,7 @@
       "title": "measure",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:7fc6cccd7fddbfa65c0b88c51f7b1c3bc98e365a2d03935c509aafd0eb6f5cbc",
+      "docsHash": "sha256:c1a0009bbd56664617cb5b21c9c5514251aa838b2ab4850982ff8b6da7123cde",
       "url": "tools/measure.json"
     },
     {
@@ -2006,7 +2007,7 @@
       "title": "measureRelation",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:b5c2dfd10d30a82ca3302cf44814ffa30ae6ef2d6545ad2f0faa593925acdaa7",
+      "docsHash": "sha256:7509fbca73f241678b143630f40745a8701d91e00164cb2dea19a71034214ff1",
       "url": "tools/measureRelation.json"
     },
     {
@@ -2014,7 +2015,7 @@
       "title": "inspectDesign",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:42b8fb2458137ddcf33720056d28d6134e2ebd09f857f16f6bf79903aff1dbb6",
+      "docsHash": "sha256:03d186a2ba51c132050e96ffe0c1f62ea845a7c8ba13a8fde91ea5c56d12dae7",
       "url": "tools/inspectDesign.json"
     },
     {
@@ -2022,7 +2023,7 @@
       "title": "inspectPrintability",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:6ddd59abfa49a0a386f949f5e0bdd3513fed9de4262f4d9bddfe29220b8f4602",
+      "docsHash": "sha256:87e67a577df984601ec82141cfb698adeafe6c5a11ed23553a530e5c3f6cc4ef",
       "url": "tools/inspectPrintability.json"
     },
     {
@@ -2030,7 +2031,7 @@
       "title": "inspectProfile",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:5bdf5d9fa524f2c8fcf66cea07de4a1dc945ce7699977bd8215f9434881fad26",
+      "docsHash": "sha256:211923987f5c05153075fb544f50f8cee2452a2506f3efdab1684aa0fd294646",
       "url": "tools/inspectProfile.json"
     },
     {
@@ -2046,7 +2047,7 @@
       "title": "inspectConstraints",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:bb6fd3ace41350b0161124fdae1497fc7f6672fc5e16c082042f0738d53acea4",
+      "docsHash": "sha256:d052cf148708123b469172f6aa048f753db6e777f2ee344dcad28f2a9ac64fb9",
       "url": "tools/inspectConstraints.json"
     },
     {
@@ -2062,7 +2063,7 @@
       "title": "inspectFit",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:8b6a2a5b0c2702b8301e514b31ec9fceed61b2f6f48c5441dbfdb482625ff849",
+      "docsHash": "sha256:2191d8f867b809d69a4761c0a9066d0ff44f9fee9b1b5203cf0e16a8722f5076",
       "url": "tools/inspectFit.json"
     },
     {
@@ -2070,15 +2071,23 @@
       "title": "surfaceAnalysis",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:50b4c4b6ef66fe5410c0470108fa8de70e4fbe336fc3fa2bd0e2f4935f8744ad",
+      "docsHash": "sha256:36cc9631969610bbeeaf2870568e3cb9a3a7fcecc48f3086b3b7755c3482a13d",
       "url": "tools/surfaceAnalysis.json"
+    },
+    {
+      "id": "analyzeSlopeContinue",
+      "title": "analyzeSlopeContinue",
+      "category": "page-method",
+      "version": "1.75.27",
+      "docsHash": "sha256:9d09bdd7ec05ce3d39591f42a86a878016fda4b184b7480392eea13bea622588",
+      "url": "tools/analyzeSlopeContinue.json"
     },
     {
       "id": "inspectThickness",
       "title": "inspectThickness",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:2b6b0f608c7a4863b248a4131dcff5533f5f90578be43d0b20d8d7f7cc84223f",
+      "docsHash": "sha256:6f259e506bdf8536289e61b8d9a1c8fba32512af0a7c73e70af238f33f33d447",
       "url": "tools/inspectThickness.json"
     },
     {
@@ -2086,7 +2095,7 @@
       "title": "inspectDraft",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:b56ab8cb148760283133870e5345c9ba52448f0c797feac90e7c6d83f04c1c31",
+      "docsHash": "sha256:8697cbaaf7f22ff9717985477f369ea6dfeef4b144491104cc4d6a52c30f2e18",
       "url": "tools/inspectDraft.json"
     },
     {
@@ -2893,182 +2902,182 @@
   "docs": [
     {
       "id": "api.agent-contracts",
-      "docsHash": "sha256:1515d095fb8891b6c724c0044a04aad2e65abc93bd361ace632a12c918bb4a20",
+      "docsHash": "sha256:d9df8938e07fd314647537ba2f44aeb227e0f046d5e6729cec1e62f06f4dec56",
       "url": "docs/api.agent-contracts.md"
     },
     {
       "id": "api.agent-runtime",
-      "docsHash": "sha256:31d590c11435815ed48fd8f88c9c667d67c3e3213d21d928a5d27fd0cb0b0c8a",
+      "docsHash": "sha256:d99b13caa08cfaef92bba79635b07c01bab1a2372b747ca1c4aa5da5d0ef2ec2",
       "url": "docs/api.agent-runtime.md"
     },
     {
       "id": "api.blend-radius",
-      "docsHash": "sha256:2b6dfc9eba38166f6cb11572de5d0b3ab2bb81bacfeaca8088f38221a00d75f8",
+      "docsHash": "sha256:10daca14f270b31e9636909a6356c445d8dce9f7ac3bb036cb40d79c3517807f",
       "url": "docs/api.blend-radius.md"
     },
     {
       "id": "api.connection",
-      "docsHash": "sha256:c09e576c8396810722ac1f2affe1136dc8799690649d6072bbdb40fdbfe766e6",
+      "docsHash": "sha256:ed79f6897b0d31df665699aef20bb0eba0ee24d802e913c4994f85b8512eefb0",
       "url": "docs/api.connection.md"
     },
     {
       "id": "api.creation-placement",
-      "docsHash": "sha256:dee276b37400cb02b92ad6453da112de5647a228671ad50005adf18b0fb92514",
+      "docsHash": "sha256:e7eb8dcd83380cdc0044c5df0b4cdbd763728cd55e694e852e3fe48badb347dd",
       "url": "docs/api.creation-placement.md"
     },
     {
       "id": "api.design-checks",
-      "docsHash": "sha256:d638c1eec1eafe768213dc6827101cccfab98bf48496c2b9947e6190f57b0077",
+      "docsHash": "sha256:62da2bff9272c51c9b3117f274a3b98099e1341527ec73dd366e90f40bdb5028",
       "url": "docs/api.design-checks.md"
     },
     {
       "id": "api.discovery",
-      "docsHash": "sha256:678703c6ececa8ceab5789ac535de1665f96718f191590dff9b733cfc3d53a55",
+      "docsHash": "sha256:2434e4ed972c485d5c6f3ecf8c738b3a651e94c4719d9e992ce92c0674c488e9",
       "url": "docs/api.discovery.md"
     },
     {
       "id": "api.display-preferences",
-      "docsHash": "sha256:c35b1c48bb73975b2fef9e2083d59a3f3ec172a4d19941e2cca2acfa2c72f7f5",
+      "docsHash": "sha256:a4653f4a15df27ac1c75142a568fd288e9172002426daf50d77f2f236f3cfa0c",
       "url": "docs/api.display-preferences.md"
     },
     {
       "id": "api.dwg-spline-twin-window",
-      "docsHash": "sha256:e76ebafd16c2220e7accb72f2ce43e3792bdf2bafbb671eaf0256d1e4cee9d2c",
+      "docsHash": "sha256:13c17de6a8005dd22c1721b6e060b52dea0e3ed218d01b03a1513d9bcd889113",
       "url": "docs/api.dwg-spline-twin-window.md"
     },
     {
       "id": "api.editor",
-      "docsHash": "sha256:9ee2151c2586f1bafe2bc7721c771565149d174a063a726bd1be0fb70d710591",
+      "docsHash": "sha256:6d13e158becb66a71c0b56659fdb03d3b4144b13079d5d70bb5a36f02f33ba42",
       "url": "docs/api.editor.md"
     },
     {
       "id": "api.error-recovery",
-      "docsHash": "sha256:95ae815408d806b7cd7155dc6200be30de8ffcc7a48c9064d3dfd7361524b0f0",
+      "docsHash": "sha256:357deefbcece23f0137c39341960de0960d3526bf4607772e7c522a036cc4de4",
       "url": "docs/api.error-recovery.md"
     },
     {
       "id": "api.evidence",
-      "docsHash": "sha256:e973664adf672764da84152977516ecb47d6c948849888c9265a906669b4e4c2",
+      "docsHash": "sha256:c523786becd074d46b2f4ad3ff7a4e1eca455908a41a5813a49e355951264e74",
       "url": "docs/api.evidence.md"
     },
     {
       "id": "api.exact-source-assets",
-      "docsHash": "sha256:2dc877def76e83a1b4077cafd2119ea0d74a466863f609e16807e1b71c856f4f",
+      "docsHash": "sha256:4effad475df389d6fad623f24f68486e9c790218188158ed5de3da6c1432e6d9",
       "url": "docs/api.exact-source-assets.md"
     },
     {
       "id": "api.execute",
-      "docsHash": "sha256:78493a4fdc8e4e950adaed59c19d028a76c92510c9d2db1dca51bb07675a7196",
+      "docsHash": "sha256:e4e1baa853790afdfc536546ff46f21353907fd436b36b2586789449b0b0c9c3",
       "url": "docs/api.execute.md"
     },
     {
       "id": "api.execution-core",
-      "docsHash": "sha256:591055b3c4c877762a95de65ad9031253ebd9af9cd1c45f3bb0871f2e392cb54",
+      "docsHash": "sha256:f017ae448b82bee7e79d315faf236ccca57eaf707d7a3d10f49479be175ae562",
       "url": "docs/api.execution-core.md"
     },
     {
       "id": "api.feature-plan",
-      "docsHash": "sha256:dfd2b3d7779b901ea9a97dd6b63430ac44e04ede3e43044475f2c346483e7d93",
+      "docsHash": "sha256:29bf894466adee0c0a1c230d815b6fc1897704c31fab2da9662d8410f1854511",
       "url": "docs/api.feature-plan.md"
     },
     {
       "id": "api.file-errors",
-      "docsHash": "sha256:be981c3edc90da730bddacf9706a0fa0a3c36f83be2c321b34957cd353b72844",
+      "docsHash": "sha256:28cb613f30e55e470d8781dac0ab2e47c71bf87c8d997a585d383a584bf97aa8",
       "url": "docs/api.file-errors.md"
     },
     {
       "id": "api.freeform-modeling",
-      "docsHash": "sha256:d948a3a3dd6db7030576ee151b50e2f2228dadbd94a0e6fc9be6c6b12287ad08",
+      "docsHash": "sha256:8c81488bfce0079e8eab16dd1e8c8017883172947f7c7164d812b5d6ae0bd8ed",
       "url": "docs/api.freeform-modeling.md"
     },
     {
       "id": "api.guide.boolean",
-      "docsHash": "sha256:75a125b8a040c092668d749f47506ed9ba6125a23cbdfa524adff5d968768394",
+      "docsHash": "sha256:08e89ed6648ab181e94b915810e10a293facefde5caeec18111430e7421ae94d",
       "url": "docs/api.guide.boolean.md"
     },
     {
       "id": "api.guide.errors",
-      "docsHash": "sha256:2ef787bff5f3f27dd0b98b74a8ecfccc573cc5f6cf02d63ee1b02758eab25956",
+      "docsHash": "sha256:96222459ece3e72116363a9dcb81ba3b929cb713ff45d40c4b1e3f344960e9c2",
       "url": "docs/api.guide.errors.md"
     },
     {
       "id": "api.guide.files",
-      "docsHash": "sha256:f994c6ba3a4b10e9ee374c0b807fa62e6de8e35f9fd8733370b8523694204769",
+      "docsHash": "sha256:c6d0c7a0c664b6140caffbfb86d43e0f0c270644fd7a333d56ce6a576bb05493",
       "url": "docs/api.guide.files.md"
     },
     {
       "id": "api.guide.pattern",
-      "docsHash": "sha256:7c7145a55b90a082d065a28b71c388ed8ae0d87b2781a466345e6283a7674029",
+      "docsHash": "sha256:401cbec5db1fd1a2263eca6f119e7e3640e0137daa23cf7eadcb49fc0be9151a",
       "url": "docs/api.guide.pattern.md"
     },
     {
       "id": "api.guide.rounding",
-      "docsHash": "sha256:217bb8af3d29a15c0e17d763cbfcc136661183714a2631eb720b3284e59a39b3",
+      "docsHash": "sha256:2109662043bd270e1ea992c7dccee45a9f90c4e0f82a48e9232f7794a26ab267",
       "url": "docs/api.guide.rounding.md"
     },
     {
       "id": "api.guide.source",
-      "docsHash": "sha256:4a765f1cfc4612bcd1856200238da22aac9701f3500ab8185310c2ce6a8d8070",
+      "docsHash": "sha256:c8ab2150e5e080652d8fa965c963007790e9bb1c5676a7e3b5620ace0345e404",
       "url": "docs/api.guide.source.md"
     },
     {
       "id": "api.guide.sweep-loft",
-      "docsHash": "sha256:0f7ff044a7774a0a964126dc60a96f8271d01948e6fd21b480d333be3eca398d",
+      "docsHash": "sha256:6513457b9c8ba25b12d1a973330c7751025de99fc529df97c5f2432523caacd9",
       "url": "docs/api.guide.sweep-loft.md"
     },
     {
       "id": "api.host-control",
-      "docsHash": "sha256:90d2e2409a8f3a36cd85f693ed330671b091ff04618d9a91d909cfa348dffd35",
+      "docsHash": "sha256:5ee7c80f1a36d0f0857b0a70f8d3cdc57fbbad4cc48f7a52782638a14f8f0595",
       "url": "docs/api.host-control.md"
     },
     {
       "id": "api.interaction",
-      "docsHash": "sha256:66eed42521d5bacdda8539e22657df549a6663c6a5b54e688a4856562b0c622d",
+      "docsHash": "sha256:7c6600ae93088940b4c994dd969858fc24855bc3a201286c9ca1c5fd3be77b78",
       "url": "docs/api.interaction.md"
     },
     {
       "id": "api.knowledge-cache",
-      "docsHash": "sha256:0ca10e65d5cbef7afcb771a8fefea3d30d7f7c1f8ec8ceffc2164f379a76d4fe",
+      "docsHash": "sha256:adeef1506ae73dfa4ca9f6c29889a1bd740cb0d26d66600a501dbece046fe2de",
       "url": "docs/api.knowledge-cache.md"
     },
     {
       "id": "api.location-marker",
-      "docsHash": "sha256:2e667b332a3a2632e573c9274ae22414499ee0804736917f1ede5810f53f359a",
+      "docsHash": "sha256:83e9a623ed04c874919cd9a09033d161cb0e66d99a10216e56649d33af8c1810",
       "url": "docs/api.location-marker.md"
     },
     {
       "id": "api.logo",
-      "docsHash": "sha256:4e5e45534a4825ee8dde2bc65a129a79bc21d2972fc2e58161c8b910a2551d31",
+      "docsHash": "sha256:9a0ed57ad54af2fe5617fada88b04d8c75ede8b5530b9e664a0de2e20a699bc9",
       "url": "docs/api.logo.md"
     },
     {
       "id": "api.mechanical",
-      "docsHash": "sha256:f27604faea8c35ee9c3caa05c5678bcefcc979028f83fb4586b9d7533a85e566",
+      "docsHash": "sha256:72f6cea751a4fb3ae42681f19654c25814410dfcfbcb990569ec21369e727113",
       "url": "docs/api.mechanical.md"
     },
     {
       "id": "api.mesh-assets",
-      "docsHash": "sha256:c2d5527883d814445acf2646ef68eb20b45b9f43a94d1c7798f481e6ca71b846",
+      "docsHash": "sha256:01160fc538b6a0b961c7f2f316da1221bc9df8e14a40f238b649f307d287f6ce",
       "url": "docs/api.mesh-assets.md"
     },
     {
       "id": "api.mesh-relief-edit",
-      "docsHash": "sha256:5b42ce1ddeca1c8a0271f842c3ad5e8eb550a5dbdb14017aed99db9462fce824",
+      "docsHash": "sha256:5dcb68097309a93a6d059543476270f500450af58cfd992696de4becd79cd113",
       "url": "docs/api.mesh-relief-edit.md"
     },
     {
       "id": "api.metal-materials",
-      "docsHash": "sha256:89393757aa34d618086cb0b50907563b1da74c7665a12b0f1795f296a78446d2",
+      "docsHash": "sha256:2560b3d9633e26e27055944d9eb1a533d87cf0af7e30ebdf9b29818bafe62c25",
       "url": "docs/api.metal-materials.md"
     },
     {
       "id": "api.model-library",
-      "docsHash": "sha256:8009e2b37a1529daa9260eba9bc2fab40323b11a0cd5d4ef4940b29aed826682",
+      "docsHash": "sha256:67b0dcf0cb9334f7cf361c583a36d762cff0a1d9443bab1df4f37fa500c2587b",
       "url": "docs/api.model-library.md"
     },
     {
       "id": "api.modeling-pitfalls",
-      "docsHash": "sha256:0b639a7c5e86f5d6766db09c7761475395cb48fd11a07b7b8974970401fc5ef3",
+      "docsHash": "sha256:1550c3c2ffceb553db11c1f0f4e84f82b10d489d7f79e7d8ac4651c7db497dec",
       "url": "docs/api.modeling-pitfalls.md"
     },
     {
@@ -3303,197 +3312,197 @@
     },
     {
       "id": "api.named-parameters",
-      "docsHash": "sha256:9587381cc889be92a97634c44e49653c8f8051468fafb0924a2d103784a59e08",
+      "docsHash": "sha256:27774432bc09a1bc90b21fb56122dd9300bd8a63eb2fe33e6e312f3e756a072f",
       "url": "docs/api.named-parameters.md"
     },
     {
       "id": "api.pattern-machining",
-      "docsHash": "sha256:b1d3921f34cf4614717d902b98b28ef34ded9f4110b8185a4712eb3ca239e557",
+      "docsHash": "sha256:fa08c38d8380cb66b9e3a669dda7f5bd231b9c3bcfe5fc6686e6f5af6266dbc0",
       "url": "docs/api.pattern-machining.md"
     },
     {
       "id": "api.performance",
-      "docsHash": "sha256:243904ad25489e4e0b80e0adcd5951242252b5374716bd8748064ba271d2b31f",
+      "docsHash": "sha256:30a0beb658d4c2b7e8149625619a875688a91b248cdab8271a0727c110c0e5b5",
       "url": "docs/api.performance.md"
     },
     {
       "id": "api.placement",
-      "docsHash": "sha256:2b98b3f52a809bad2743a895886cce349049e07959bc8fe66842b6ce1e196858",
+      "docsHash": "sha256:54bd497b94833e21b622b9b08a8d7087d4bec662db18d5300a7460ebec772961",
       "url": "docs/api.placement.md"
     },
     {
       "id": "api.prepare-machining",
-      "docsHash": "sha256:6b4cb2a909d856f0fc16722f2976341135a176cd54f9f32c9bc22bb61b719d50",
+      "docsHash": "sha256:aacbb2a55cceffbcba12f73f6b0f5928ed262c5acb3b9cc9376c360d1f1e3a88",
       "url": "docs/api.prepare-machining.md"
     },
     {
       "id": "api.prepare-operation",
-      "docsHash": "sha256:71562be9b979330ed86210d7c3f115da982915cc22991cfeb4310523ca157365",
+      "docsHash": "sha256:42285c3d55b7d38d89df1ba046093294edfd7ccb54272407eb12ea10eec78cf6",
       "url": "docs/api.prepare-operation.md"
     },
     {
       "id": "api.prepare-tools",
-      "docsHash": "sha256:0fdda2a3a914b2643ed202de2151398436b00ae5f324bc27a5b7f174f8b36a88",
+      "docsHash": "sha256:39a36ac8f39d7307e025055a632b39574a7ff6d473dc067dd779bf6dc3743305",
       "url": "docs/api.prepare-tools.md"
     },
     {
       "id": "api.printability",
-      "docsHash": "sha256:f2f74a2e99c819988fd309469f11a30c19e3c8d12e6218ad6a0c1a939e77fb18",
+      "docsHash": "sha256:9fd6a7ca917cf31cef5d207db4f0c3fc226cee0012df75f4f2bfd15473dc6244",
       "url": "docs/api.printability.md"
     },
     {
       "id": "api.product-source",
-      "docsHash": "sha256:3fa9e5e5f784ef364fe93902847e45c6b2dcab56d8780d27f458931873a12ce0",
+      "docsHash": "sha256:239461ab5b891754c9225210e3c00d487adda8dae74034706a517dc99034506c",
       "url": "docs/api.product-source.md"
     },
     {
       "id": "api.profile-fitting",
-      "docsHash": "sha256:f326ba0a9600e58d6675a5f8268c27a7cde832c623e1f88adf1fee49da485ad5",
+      "docsHash": "sha256:92bacfbd4addb79fe5e4782d8e5af0a5fa1c7d567f8bedde42fee047f800e40f",
       "url": "docs/api.profile-fitting.md"
     },
     {
       "id": "api.public-compute",
-      "docsHash": "sha256:71e22573a3f5a1c7db2fbab367dd29f428ee4ceff8b4a646a5933596f2ac518b",
+      "docsHash": "sha256:6c51b7fbbcb746f0f21bccd6788c287edf215f2c18584175f757b93c4e17827a",
       "url": "docs/api.public-compute.md"
     },
     {
       "id": "api.query-geometry",
-      "docsHash": "sha256:2ad4f1cd7c3b15a05c87e0086c4e894d10c77dbb5cadcf0adc14df39096e1d00",
+      "docsHash": "sha256:a74d06585ab1d0637336bd3694d58807acfeace0b9a04027127891c9e8c7ddbd",
       "url": "docs/api.query-geometry.md"
     },
     {
       "id": "api.quick-chains",
-      "docsHash": "sha256:ab55ca4bad3b072e628cae1c495e4267364cbf9d3dcd134073cd95ab749f8194",
+      "docsHash": "sha256:b409d0e960d45c2f574e9a8bb9fc88e36d22e03422d05aeb8e78e1b96d5d4b7f",
       "url": "docs/api.quick-chains.md"
     },
     {
       "id": "api.quick-eyelets",
-      "docsHash": "sha256:7589f1055070dc4c4c27cdc61e185ee19b49b1e5b42fe8dc46847f7234b7661b",
+      "docsHash": "sha256:bd6d44cdd832581113263b4c369c9cea71d65550e90be8874ef08344d14a513d",
       "url": "docs/api.quick-eyelets.md"
     },
     {
       "id": "api.quick-hardware",
-      "docsHash": "sha256:06fd88134096dc248141d4db0bce5874cbbcf41b85e664fca4dc43d2b5dc6b08",
+      "docsHash": "sha256:594f48d58a220693f8bf76de3631b7a647cb7d3292232b0943e055805aafb30c",
       "url": "docs/api.quick-hardware.md"
     },
     {
       "id": "api.quick-installation",
-      "docsHash": "sha256:4a276ed3719583f3c4ba0f7a5766f5d8ead0e134835d1eb3579526c0f0fc8703",
+      "docsHash": "sha256:b25e6f86c26858634b0c5e38986142cbcf5e60ff25b442fcb1fc9f3f6819b704",
       "url": "docs/api.quick-installation.md"
     },
     {
       "id": "api.reading-map",
-      "docsHash": "sha256:043fc78b8591cb012b7c99f71c7652ed73acb5a47661452e827c993f3c6f17c8",
+      "docsHash": "sha256:7434b958444e8ebf40c09b8d836f68973e754bc0fc1f4e7f6a76691f02421e8d",
       "url": "docs/api.reading-map.md"
     },
     {
       "id": "api.reconstruction",
-      "docsHash": "sha256:863dcdd391b2d8fb2d9e413170f83768fb19a75ee21acc517a290698f60b100e",
+      "docsHash": "sha256:55995347709811fbc648622a48bb4f33bd138ef3c69f6c3dcc7ba35d1a609693",
       "url": "docs/api.reconstruction.md"
     },
     {
       "id": "api.references",
-      "docsHash": "sha256:a1c17bdfe1456cd503c177371d3ab65402cf98ba248997cef91dd4788019d81e",
+      "docsHash": "sha256:a3f36c2bc63ef1e61a730b6ecfbb5169684486a8209d0c55ae448316ac8448f7",
       "url": "docs/api.references.md"
     },
     {
       "id": "api.refine",
-      "docsHash": "sha256:0660ca4ce350de98f8fb73e5c8b9e20fd695e4e8a1438eb8faeef5e396994fb0",
+      "docsHash": "sha256:eac4a4d1223e9431a0e2a5d4b2ed0f987ee0c8beaefb73717ba62c947e004889",
       "url": "docs/api.refine.md"
     },
     {
       "id": "api.reliability",
-      "docsHash": "sha256:b8e03f69efb4095abeee0ceebc277e507d6bc497d372448d89d8d7e5e1ddaa5a",
+      "docsHash": "sha256:b8574f3529e2d2cea13225040d20140f3fb60ee098ce14107805d92d51dd41a4",
       "url": "docs/api.reliability.md"
     },
     {
       "id": "api.relief",
-      "docsHash": "sha256:7c290b7c682cc5e155b19f811a2d00636bf2db4dbfc6b9036efc8c637cfa2c66",
+      "docsHash": "sha256:818a45a0ab63a9a15e415bab97071f2488358e77967d43ea1e52f67b4cb8675a",
       "url": "docs/api.relief.md"
     },
     {
       "id": "api.relief-taxonomy",
-      "docsHash": "sha256:4ac83935caa2b16ce3ab56f1610ffa29079b9fa44a9e19e6e3d26a380c5a5b70",
+      "docsHash": "sha256:ce6d8e28f25e73a4d4540094e146935597939848a445b93d549a8df45ad1e923",
       "url": "docs/api.relief-taxonomy.md"
     },
     {
       "id": "api.round-preflight",
-      "docsHash": "sha256:88962a013355c69ff267ffb75549e02c5e9695b1aae0e176f44d047e284ae9ae",
+      "docsHash": "sha256:d8a6c63c7ce36ec07cc113b61be3ff618078452d417bc63b753416213d5841f1",
       "url": "docs/api.round-preflight.md"
     },
     {
       "id": "api.run",
-      "docsHash": "sha256:401edfd5f5b6ac33483dee56b77438fe0905471ebad2b8cff0c92c0747bafdbc",
+      "docsHash": "sha256:a90f5ff7de2c8029563e527ff4e5d1894c1137b1dcb57e2d2c0ae41dda3dbebc",
       "url": "docs/api.run.md"
     },
     {
       "id": "api.smooth-transition",
-      "docsHash": "sha256:e263001d560d2fa199c4b271eb94cd2a4a71a8fc5c32c4bc816ec1fd995ccf0b",
+      "docsHash": "sha256:ad4a1dfd375cd606eea4a16cd7e231591ff57cb2c9ed85f053049baac90908b8",
       "url": "docs/api.smooth-transition.md"
     },
     {
       "id": "api.source-curves",
-      "docsHash": "sha256:cfaf24ba8310623130d620766581fd89cf9dc99705ee2368dd0968eec899daa3",
+      "docsHash": "sha256:6aea3d3fa3b49188257ec131ebe720cb23aa341ffae7e7b6371e23b43d97f9de",
       "url": "docs/api.source-curves.md"
     },
     {
       "id": "api.state-facts",
-      "docsHash": "sha256:da5eed3b0c9dfbb9ca59ec964d528e52c17cde0c144ea10e833b0c1057e71f6d",
+      "docsHash": "sha256:7fe1d3f6fc74a8f53d58f5dbc365f984b006aeb5986cd7704ba63a44b532589a",
       "url": "docs/api.state-facts.md"
     },
     {
       "id": "api.surface-fairing",
-      "docsHash": "sha256:77a5090f3f8b02213a50789a82655f1a3d2aa5a94abafa8a90566502b9e45c3f",
+      "docsHash": "sha256:9a2a1433bee7d9ad7c97c09d712b4151b117c6aa5bfd766d24dbfa54a7dfd20d",
       "url": "docs/api.surface-fairing.md"
     },
     {
       "id": "api.surface-fill",
-      "docsHash": "sha256:a80628ecb2d10092e1d71e2139c530dbb07c9238262cef6f4c02677607e367a8",
+      "docsHash": "sha256:937aced99fb4bec7f21051767280ae3735332ff1ee6087708b1d47ed99080aea",
       "url": "docs/api.surface-fill.md"
     },
     {
       "id": "api.surface-sculpt",
-      "docsHash": "sha256:74e9cae173800078ca10600336672aa374c82211e6ab3c8f5f2eec798ef066ba",
+      "docsHash": "sha256:ecfdec96aeec32ae9a4ee78c8b29eccddc4527bfb5c790aea19364ad22933b5e",
       "url": "docs/api.surface-sculpt.md"
     },
     {
       "id": "api.text-command",
-      "docsHash": "sha256:315a6cab4f0a2dac5a6c3ea4a56385bd6a8275de12ae08e34c135d8c9ff07afb",
+      "docsHash": "sha256:f197dbc1836bfcc4c37afeef2945b08c7a16d16e3dc4dca5967a2ca90377bbb9",
       "url": "docs/api.text-command.md"
     },
     {
       "id": "api.tool-selection",
-      "docsHash": "sha256:aafdf55a967a9a16380af8a9672cdad5d2f3431adb14c545ff313aff6e2308ef",
+      "docsHash": "sha256:4eb49c97b79d012613bc2ea23861fa8d093a402faca627b1b31c07d659aac84a",
       "url": "docs/api.tool-selection.md"
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:e4e357dbf2cbca45e5361307748b4ddcda416d9aa38f0e16ab07db350be35c4b",
+      "docsHash": "sha256:aa51df1d4a0ef24d19d6854fa1082be1f86943d6f7c858c1fa87d1ab341c9f82",
       "url": "docs/api.ui-coverage.md"
     },
     {
       "id": "api.vector-import",
-      "docsHash": "sha256:264f34979268e54756cb0396a5775f28dec661b3b75920118689a1400d587d6c",
+      "docsHash": "sha256:54196f559869b5c30b0a6f7b0d519ba6958cbeeabcc1a2d12dc07678082a413e",
       "url": "docs/api.vector-import.md"
     },
     {
       "id": "api.views",
-      "docsHash": "sha256:49ed32eea6a7d6dc5ca64deae09b26eb6e40cda6b5353487f35ad984ce162284",
+      "docsHash": "sha256:987797efba7adc386153f9a757346af2f69abf85ba2aa10a82329657b822e4ab",
       "url": "docs/api.views.md"
     },
     {
       "id": "api.workbench",
-      "docsHash": "sha256:b50f8fad12601e1942d3698f2c8efbbdf57bb7dd579368e165a11f4d2de3e8d5",
+      "docsHash": "sha256:34874439bee5a37da644f79a06e861b7d6f460b1912f5c9efed1aaf86adcea5f",
       "url": "docs/api.workbench.md"
     },
     {
       "id": "api.workflow",
-      "docsHash": "sha256:ed8c7d08d0bb964a42f5bee6c5fbd5f8cbdf407f9d2f5525141c4bd6c5900bd3",
+      "docsHash": "sha256:10a2368edcbd4b1894aaf1af242399d9ed7e2df5e2b50aed8f2ac2c7dac70c05",
       "url": "docs/api.workflow.md"
     },
     {
       "id": "api.workspace",
-      "docsHash": "sha256:7a13ebe28e62223b2ab6f4231f0bb609f38895d0259e5e5f7bed46d200aa7709",
+      "docsHash": "sha256:05572d5679643ea21130649a2b3af1e81cae71ab23770aa1c6e63385dad974cd",
       "url": "docs/api.workspace.md"
     },
     {
@@ -3508,397 +3517,397 @@
     },
     {
       "id": "product.bar-heads",
-      "docsHash": "sha256:72275a8918cb17d1d71c37c6cd94adbe2f04aa3c1b7376e8cddb07bb70a03fa1",
+      "docsHash": "sha256:a729f8d5615ce05fec22a2ef4084b2f4e37ef07cb340ff55dba45ee63e342c49",
       "url": "docs/product.bar-heads.md"
     },
     {
       "id": "product.bridge",
-      "docsHash": "sha256:ffb638bafeffbaba1fa8fffa3e17518d9544cdf35bf940dd79db55997cc4aa2c",
+      "docsHash": "sha256:12407e0a33946faa2e043ec83fa6d8c827b8779dbd56cef3e1b61e65236ad627",
       "url": "docs/product.bridge.md"
     },
     {
       "id": "product.chain",
-      "docsHash": "sha256:3fe4292e368e29b1f1a986cc783afd068b0eeee1ff34895c4ff878620184b7e2",
+      "docsHash": "sha256:a02a60b7788c1b7c9c62ec630b784db863cac1cacb344716546f2cd58b4c6ec7",
       "url": "docs/product.chain.md"
     },
     {
       "id": "product.cord-lock",
-      "docsHash": "sha256:c82a479acf0886f468623553acf95632a77507e6ed042466778ed502a55f3541",
+      "docsHash": "sha256:63c7280d4de318d214c9d91d3b94c00b0851b35da378210649331baf225f4bc9",
       "url": "docs/product.cord-lock.md"
     },
     {
       "id": "product.end-cap",
-      "docsHash": "sha256:d53a9e3c54a3ecacc1da1a3dc491fd0ad62205118265da33f10609d4ed8caafa",
+      "docsHash": "sha256:eafeafcb27cdff7071349702f0b2200819289f7e1a94749a3013590c38c1605e",
       "url": "docs/product.end-cap.md"
     },
     {
       "id": "product.eyelet",
-      "docsHash": "sha256:3e89593dfd82900cea74fd5e810c304ed2cc0d714c596e670a6c654378ecf1e2",
+      "docsHash": "sha256:9a566dad9a877f64a03dee57c48ebee4fb4ee144391d2f4b241e6b80dfa449f1",
       "url": "docs/product.eyelet.md"
     },
     {
       "id": "product.flap-lock",
-      "docsHash": "sha256:056397aa585378c43404f2a6f879c260c9bd26026b084f23bab5695500699476",
+      "docsHash": "sha256:4f83c2b94769a098e74a8702eb8289a0afa72fc41e12af7f1834fd38f7f3c18d",
       "url": "docs/product.flap-lock.md"
     },
     {
       "id": "product.flat-loop",
-      "docsHash": "sha256:7129534a00b085d96b139eeb7c990a2236f3593bc3d415c4d3995c3d686a01b5",
+      "docsHash": "sha256:4baf7a924a5174b02f040c85c8f71cc23447ab5846205b6d5c2473496b12e5ab",
       "url": "docs/product.flat-loop.md"
     },
     {
       "id": "product.gate",
-      "docsHash": "sha256:28f3a8ea867c9e6b6dd1051fe8379d9c14b8befd9ed0fff126976b83447f148f",
+      "docsHash": "sha256:b462abe4659b558e13e7d3db2752116d5c5d031ebd15f1d731d44be797a27d06",
       "url": "docs/product.gate.md"
     },
     {
       "id": "product.handle",
-      "docsHash": "sha256:951fbbb1d1695f966b99096091b343e960229285947926c3503e5b960d2511c8",
+      "docsHash": "sha256:51dc178ebf0af43d3e4221733b6c7a3d839bf2bd6d6507ad85574c099be7b862",
       "url": "docs/product.handle.md"
     },
     {
       "id": "product.headed-fastener",
-      "docsHash": "sha256:8c266a5ac2697f6785037ccc7a7f86635b186bafcb8f4fda5b30a7746bb5bc36",
+      "docsHash": "sha256:7a3f1100b06c52b11fd8e12f64e352f5ff2bd50447a5784b452a198c21b1279d",
       "url": "docs/product.headed-fastener.md"
     },
     {
       "id": "product.hinge",
-      "docsHash": "sha256:2f6207dc4b5abf755f62e80e89fdd56b24108499c97b1589f947bf6bc62514e0",
+      "docsHash": "sha256:a4948ee958e815577cb4a3c9caee97a656429d367acd1a4eff2d42f789459be5",
       "url": "docs/product.hinge.md"
     },
     {
       "id": "product.hollow-cap",
-      "docsHash": "sha256:27d336bab5570c42832f7674ff65e88e56857925c7a04ee9179dba9273e230f4",
+      "docsHash": "sha256:b5980ac63947dd386e6fa6b129a37eec2107d956118930bded1458862c674ef0",
       "url": "docs/product.hollow-cap.md"
     },
     {
       "id": "product.insert-lock",
-      "docsHash": "sha256:0d1f677a77288df1818d2ca13de4ea048bb38d268cab589784c3b5a8111c59f9",
+      "docsHash": "sha256:15cc5b71c508ab86f7579ad3d5ddd0bf422901c3692f825ecac59718e333325d",
       "url": "docs/product.insert-lock.md"
     },
     {
       "id": "product.keeper",
-      "docsHash": "sha256:7a13d6504ad62d94839467bda94ef0dc4a60ab3e7369ba49198dff5e5f5d4eb1",
+      "docsHash": "sha256:1dd0953685cc1cbf3e4d9de79f39415d88344e4bc3f9a4c9b6d70055cd68d1fe",
       "url": "docs/product.keeper.md"
     },
     {
       "id": "product.magnetic",
-      "docsHash": "sha256:36fe2da3a82b980aa27e99f3f00bc4d45c2fa2e4872d78a5e576b995c4ecd499",
+      "docsHash": "sha256:0a52e1db3e0fb371bd964ae38b5f8bfa389f64684c9350595e9867e1b669e4bb",
       "url": "docs/product.magnetic.md"
     },
     {
       "id": "product.multi-window",
-      "docsHash": "sha256:2cbaac38c326738b1a0c9fecb1594387b5033d97b01580c6705b28f88a0c7d9b",
+      "docsHash": "sha256:c756843706b00049b8ce1b64e1acc612fa2ca8a2da3121273bfa12f07f358762",
       "url": "docs/product.multi-window.md"
     },
     {
       "id": "product.plate-mount",
-      "docsHash": "sha256:b4f23d45730763a77ce7b55d78ad86c5257cb2c3b38a931b201997a04a2dd3ce",
+      "docsHash": "sha256:1d64e3864ba1dd24577d274ba390a165162e768e75232864119c961b218400a6",
       "url": "docs/product.plate-mount.md"
     },
     {
       "id": "product.prong",
-      "docsHash": "sha256:6d7bb912ca281350884ec1ef6918f741e029ed6d7ad2e74c9a491143c37e88bb",
+      "docsHash": "sha256:819097a6311e9bf87ccd74cd9067731069f62f922d6f77c6d72dfc21e7b8a16b",
       "url": "docs/product.prong.md"
     },
     {
       "id": "product.pull-core",
-      "docsHash": "sha256:86aa371e43655d2c4abd2e550afa22329c2dbe40f1ea456969a049a15b12097f",
+      "docsHash": "sha256:944ce2560d1565b9988d33a2af8f6caea5b78e803690778359252d7e390c10df",
       "url": "docs/product.pull-core.md"
     },
     {
       "id": "product.pull-tab",
-      "docsHash": "sha256:de08d0e9d505935a77be8d3d8c96060fca657aebf452843874aae423466296eb",
+      "docsHash": "sha256:4f37f49e83b32d07c2a7bce064af17cfdcf641d8767b5d167eb12c7c949844cc",
       "url": "docs/product.pull-tab.md"
     },
     {
       "id": "product.rivet",
-      "docsHash": "sha256:3fb52e8c9d10b050e4dff459080449d429d0761294cf324e18959dce95746d28",
+      "docsHash": "sha256:24fc850405fc2fd5aa95b71a9cbea2724a30ffd8aef9ae7384b67efc57360494",
       "url": "docs/product.rivet.md"
     },
     {
       "id": "product.sliding-clasp",
-      "docsHash": "sha256:70f55959a3a1475518896567b55401f2a6d79801342854be39e761fe7eae1efc",
+      "docsHash": "sha256:4cf8bf559c51ef25bba17aa6f00bf75ce4d7a8f0f795939f3affe034b667353c",
       "url": "docs/product.sliding-clasp.md"
     },
     {
       "id": "product.snap",
-      "docsHash": "sha256:3aa5ed95beb3e874c23fd5f154df684b106037d2a5ffcd4bd4654466de6b9b6d",
+      "docsHash": "sha256:bd2af9d1ade59541e9f963fc5a291502f7180b5b60823a5145fba0a4c059c6ff",
       "url": "docs/product.snap.md"
     },
     {
       "id": "product.split-ring",
-      "docsHash": "sha256:6c0eafcf554d1266dd0d5ade0ee5479d4a069402af410ccd4d3e2a8e08527851",
+      "docsHash": "sha256:e19a66e219fc4106519a6568350acdd8eee2a2db201c4df57f91eb6b45cb9a0b",
       "url": "docs/product.split-ring.md"
     },
     {
       "id": "product.stud",
-      "docsHash": "sha256:9887c1ad7a8517b124e10cc93c4c054124d2c63d164c70abe8587af6973332aa",
+      "docsHash": "sha256:8e0827dd3cccc932c51b87b4c95020059c750a528c6dc9337a081b5945bfd3d9",
       "url": "docs/product.stud.md"
     },
     {
       "id": "product.tbar",
-      "docsHash": "sha256:d98a37ae531cf496c059f723f814d6bbb6ddf6042c02dadc0fd7c470a13645d6",
+      "docsHash": "sha256:0a9bb35cb3c0717264d0acd0762ca847b931a9b95e016816d8a5b86dce522d1e",
       "url": "docs/product.tbar.md"
     },
     {
       "id": "product.turn-lock",
-      "docsHash": "sha256:6a4c7a86761694b212090fb29d9413bfe7ba697aa9bd71f689bfe496fe27c4a7",
+      "docsHash": "sha256:16b60bd1cf2a7efcbd2f9ba8f9b56cf75859aafddfab7ca58c84a1a41e40bca7",
       "url": "docs/product.turn-lock.md"
     },
     {
       "id": "product.variable-loop",
-      "docsHash": "sha256:1c2fffa33850f2f4108bf1e0a4ad5c0ec803dae046315505d95076a3ea1a5169",
+      "docsHash": "sha256:8dd7298bc758d62a728ec367b28d8547e1076cd15bf9a7bf51b2201f40fed3d9",
       "url": "docs/product.variable-loop.md"
     },
     {
       "id": "product.wire-loop",
-      "docsHash": "sha256:6447518fbeb4f9fed3351a28d61823edbe0b1fd9492f21b2ffbb2b0c56dbee98",
+      "docsHash": "sha256:1d8d0aa0a74909630cf51ea7cc23b579e6fa197c08765d51b3de3bde1aae6126",
       "url": "docs/product.wire-loop.md"
     },
     {
       "id": "recipe.examples",
-      "docsHash": "sha256:fb6eb3c105d89f238e8908996f1fe6569d14b71ea4c1971fc2abc74cc44a90cc",
+      "docsHash": "sha256:2c9174645d6335c8c32945188eab83f440ddf8a20c2f67621d09e0e31ca06ebd",
       "url": "docs/recipe.examples.md"
     },
     {
       "id": "recipe.file-workflow",
-      "docsHash": "sha256:3474fa13d32e4435cd9305e0858cb13cc7635086f11f71ea41f0fd53ef72124d",
+      "docsHash": "sha256:fd272bc39d1a6d2ff8ef122b1c8a50f0618fb79225ada335a1387d29bac452f2",
       "url": "docs/recipe.file-workflow.md"
     },
     {
       "id": "recipes.analytic-arc-profile",
-      "docsHash": "sha256:b3f25694c76b2471bc968bfc5a0a6b7ed1bf365e0ef6f5f113b517dd4267326e",
+      "docsHash": "sha256:2ff723aab1faf1be31eff4749a3f6eeb42465762441ddffd3e1c6967d5407b76",
       "url": "docs/recipes.analytic-arc-profile.md"
     },
     {
       "id": "recipes.analytic-root-revolve",
-      "docsHash": "sha256:07ba0c85f2c548146deff2936b293e318318f47602715a063364e6ed38067757",
+      "docsHash": "sha256:7a64b36f7f5eff1e91c9ba6ebc11464f931059864feb7f5ddbe7be81fc1ab378",
       "url": "docs/recipes.analytic-root-revolve.md"
     },
     {
       "id": "recipes.arc-band-plate",
-      "docsHash": "sha256:7580239422ec4f5b4f975faacfd4aadc79b3981b73f07b41ac86cd09a3c7b812",
+      "docsHash": "sha256:3c0a78c7a711b3d40b5829dc88aaa0bcbf70472437433686d65b8e12be95e888",
       "url": "docs/recipes.arc-band-plate.md"
     },
     {
       "id": "recipes.arched-twin-window",
-      "docsHash": "sha256:5e929f973bea4905e1257b3a3cd97f462051891d8e74a63a4fc0650320421fc1",
+      "docsHash": "sha256:5473be3dea620d481b9096801be9d3146f7e6249ebadcf1b709794e4d59f703f",
       "url": "docs/recipes.arched-twin-window.md"
     },
     {
       "id": "recipes.bowed-twin-window",
-      "docsHash": "sha256:4045a573e478c5c330535a15c0372e227e7a34b7d6e9919f860d5c99bdc34e43",
+      "docsHash": "sha256:aad4db7ba872d342eb22fec25bd5acab18e3db2acac44b0310e951a694797a09",
       "url": "docs/recipes.bowed-twin-window.md"
     },
     {
       "id": "recipes.capsule-wire",
-      "docsHash": "sha256:194a60b5ba191931fb0b37906da651bfbf6ec92621b8f9c479e2612c8cd1b3c8",
+      "docsHash": "sha256:ae4368f817bd56a5e04976812fe45579d31486d1c4f8c83de4c3012699ad97e8",
       "url": "docs/recipes.capsule-wire.md"
     },
     {
       "id": "recipes.chamfered-wire-frame",
-      "docsHash": "sha256:23255b1f036a6384aa253cefbebb39986e8d9a1175fd7e685ffbe9ee7df8e680",
+      "docsHash": "sha256:a3e4422b6b47087ecb0bb3a1bb9a0d520bd704166c2f52a87ce13bf4f3984d97",
       "url": "docs/recipes.chamfered-wire-frame.md"
     },
     {
       "id": "recipes.clevis-practice",
-      "docsHash": "sha256:61860d5519b49ee9572cc0c2d99618bc085d6bb4abe3d63f4c3cc84a1e5fd860",
+      "docsHash": "sha256:9aeb1c4e5d12398f47eef4e08d1ade14941dd8e1d8dd2c9db95f75b0df34cdb7",
       "url": "docs/recipes.clevis-practice.md"
     },
     {
       "id": "recipes.closed-chamfered-path",
-      "docsHash": "sha256:94f3dfc8b49c9811d44a94759fc8136f5f146e927db30f02556160eae1fcf432",
+      "docsHash": "sha256:2d57fe037d2b38ca0cc5b8aea0f59052aa8d46c6f54d7d7812b1161448ac0b54",
       "url": "docs/recipes.closed-chamfered-path.md"
     },
     {
       "id": "recipes.compact-rect-buckle",
-      "docsHash": "sha256:13f24c9aafcb9eccd65a28cadf71ead579a813ed0f37cde1a7304532014aae89",
+      "docsHash": "sha256:c2c84c2347e1d2558f86b7be9fc884723cdacf3bf71206ee97bb301e51f693ea",
       "url": "docs/recipes.compact-rect-buckle.md"
     },
     {
       "id": "recipes.compact-slider-buckle",
-      "docsHash": "sha256:44269ce437eb923295f284430c606431002258b70ea72b4589da1798a9874062",
+      "docsHash": "sha256:c311e85bad383986fbd4a6a47a065601f5b3b922d7e488fa4bf3c4418b373398",
       "url": "docs/recipes.compact-slider-buckle.md"
     },
     {
       "id": "recipes.d-flat-frame",
-      "docsHash": "sha256:76c8e13d9db2e8320d03ac60243ed02090c95d357f16be160a87c02aa548d35b",
+      "docsHash": "sha256:d192984b1a9c15f84ba1db52645927a0f6e932e811e05b27f1d3e338b643e401",
       "url": "docs/recipes.d-flat-frame.md"
     },
     {
       "id": "recipes.dxf-arc-profile",
-      "docsHash": "sha256:ffc245ee3b8bfda19b5bf66e4c92628270e762d2e01f31d1993085ff157499c7",
+      "docsHash": "sha256:0388eca6ac4edffb853771a9737955124f21687d125f8c65068686b51770573d",
       "url": "docs/recipes.dxf-arc-profile.md"
     },
     {
       "id": "recipes.dxf-bulge-analytic-profile",
-      "docsHash": "sha256:1d638a2962da2cb57b3348168bdbd480c62b4b8f4124a4cad82216fcd5b5db53",
+      "docsHash": "sha256:0bcd58075f92ed5bef4e25a58748b2988363d0a082c67ed92238af9fd0e24732",
       "url": "docs/recipes.dxf-bulge-analytic-profile.md"
     },
     {
       "id": "recipes.dxf-paired-midline",
-      "docsHash": "sha256:1495ba6a0a852da5a020e1461a6d338eded3d6016849febfe1697c9acf4b0fc1",
+      "docsHash": "sha256:31fc0c2971deb451a9ee6237a1249308404329c8ea8fb14c769d82e4ec59a661",
       "url": "docs/recipes.dxf-paired-midline.md"
     },
     {
       "id": "recipes.ellipse-bar",
-      "docsHash": "sha256:0b20f33b7283d06788dc03fdf9b78d90408932688e1e35e2ebcfcbbfaca9fd6f",
+      "docsHash": "sha256:17596bfb6d63d681a714874f5bff40bd1e364703dde380f1659a3d18b59e8c58",
       "url": "docs/recipes.ellipse-bar.md"
     },
     {
       "id": "recipes.ellipse-open-wire",
-      "docsHash": "sha256:0b8d00d8bc2fe13f10448ce36ce3db294c61d8b03497b57b390514de2c01d883",
+      "docsHash": "sha256:62ab015c40cde6a0b07044f80a65da3b25760a4936275e3d0c99ee7141174fdb",
       "url": "docs/recipes.ellipse-open-wire.md"
     },
     {
       "id": "recipes.ellipse-section-rect",
-      "docsHash": "sha256:9386db648c538a0be7b2c752d7658c05bd65c8a68e7aff52708ddf4521ebb5a6",
+      "docsHash": "sha256:3391535a01094c7a0d59873e824a111a030d09b7901d69300687b936a42629c7",
       "url": "docs/recipes.ellipse-section-rect.md"
     },
     {
       "id": "recipes.ellipse-section-ring",
-      "docsHash": "sha256:ceaa4597b418970de2906972f7c3378eb6bbb263b73422b04c7fc59328489d3b",
+      "docsHash": "sha256:8e14ad2c084a34340e1fc5b38b25814d469ccc5ec1d40578b6230fe50cecbb4b",
       "url": "docs/recipes.ellipse-section-ring.md"
     },
     {
       "id": "recipes.ellipse-u-wire",
-      "docsHash": "sha256:ac3a9471284a3e902544f004345f9325b67e5c705eb93ebf1313e3c93c7f0c4d",
+      "docsHash": "sha256:b6f96da14a5191b24ffc03246d7300e0bc73b46c6234b0d3c49f2a34b50cdec2",
       "url": "docs/recipes.ellipse-u-wire.md"
     },
     {
       "id": "recipes.figure-eight-capsule",
-      "docsHash": "sha256:499b9d1806c94be2db1c74db4d1c13843e7d957870e6043fcc23acef9191743a",
+      "docsHash": "sha256:1e294d73c8bd53ccab11e94e17ee2fcd836928c1664360f63d56351e8280d4f3",
       "url": "docs/recipes.figure-eight-capsule.md"
     },
     {
       "id": "recipes.flat-washer",
-      "docsHash": "sha256:30e6af1a1eca7b73481aaff0f2c495bbe2e5737d291122d03ef8c6381869b818",
+      "docsHash": "sha256:f2a872992b4e12175dc09827d24f5bbdca342e6112da910fcbb67a0449b1a058",
       "url": "docs/recipes.flat-washer.md"
     },
     {
       "id": "recipes.gable-open-frame",
-      "docsHash": "sha256:ca34761360f82d8d03f56b7a394a62dcdd21cb9e82fcbc23032e9c5c1bd07887",
+      "docsHash": "sha256:085db0761c293c241e947b446a8e9bb56480709d61f76dd5ccf28401e480c048",
       "url": "docs/recipes.gable-open-frame.md"
     },
     {
       "id": "recipes.hardware-practice",
-      "docsHash": "sha256:066f934ca4ccbb15e1e1df2355b5c576be2c30ed54f54dffb741932647c35f41",
+      "docsHash": "sha256:4548f6633b4895675cbb06ed5ba80e6569c2d5a415d37d0e328aedaaed04ab69",
       "url": "docs/recipes.hardware-practice.md"
     },
     {
       "id": "recipes.mounting-plate",
-      "docsHash": "sha256:33d5673d997ec0f4e2cec13c41654042a204648a79a3e196a8512bf9868c3822",
+      "docsHash": "sha256:235e22d1587171f9b592153b6e9e8bc621c432d9d82ed2b41ad7e8c2a6784fa3",
       "url": "docs/recipes.mounting-plate.md"
     },
     {
       "id": "recipes.multi-boss",
-      "docsHash": "sha256:7f9af051c8e3dc2cf6f750b8f60fe9c8ba0bf01aa8576e33af5a531c6c6dbd03",
+      "docsHash": "sha256:9c979a4a780ce47b0b642ce2ff91537070d600ab8d8952a17a606249b7ad1234",
       "url": "docs/recipes.multi-boss.md"
     },
     {
       "id": "recipes.multi-pocket",
-      "docsHash": "sha256:1a1a4b183a80b8125daf72c905a63ee0a61d3d461fcff3d5f0f0ffce4e61194b",
+      "docsHash": "sha256:ff29aafcd24091416727ced15d6dde5766c3395d88c1ff4e194732be3bbeeb7f",
       "url": "docs/recipes.multi-pocket.md"
     },
     {
       "id": "recipes.open-oval",
-      "docsHash": "sha256:03d2e54eb52c384eff5c2b26a6e5a920594076a94fdf1fcd43d4a9239051fc27",
+      "docsHash": "sha256:428162d987372ad0e76d0e5035573721f68803ba9cf8a6123ee2096f67ee5907",
       "url": "docs/recipes.open-oval.md"
     },
     {
       "id": "recipes.pg11419-analytic-profile",
-      "docsHash": "sha256:d2717263a78b3d6a7f5f530562153ceba40d8a7af06bb959ca14aaad3fe4f06d",
+      "docsHash": "sha256:2fa17406e71f5817e3988df01cd4f4f4aed4bde7bf7e9253e17921aeea165913",
       "url": "docs/recipes.pg11419-analytic-profile.md"
     },
     {
       "id": "recipes.pg5752-two-source-parts",
-      "docsHash": "sha256:b3840a4f2ef93a85aa4137f3c31dd837b213faf3528c04638a67c10f27e9dd0c",
+      "docsHash": "sha256:a90dd078173399b93ec92e63e211b7e42a61d226fdb385ba06cfdf9ef2d9d0a6",
       "url": "docs/recipes.pg5752-two-source-parts.md"
     },
     {
       "id": "recipes.pg8091-analytic-profile",
-      "docsHash": "sha256:ca6d4d729bc550c729d50abcc72539a4e5d5c29712ec809157d6a73b4bf92168",
+      "docsHash": "sha256:b565f7e970d758cfce59ed09d2ad4c6e79d80ce8b663bf89fc1b0ac49cbe4e26",
       "url": "docs/recipes.pg8091-analytic-profile.md"
     },
     {
       "id": "recipes.polar-hole-ring",
-      "docsHash": "sha256:598fccf38fe66ae003d4e759f3c90e5a75b7870ec1d346ff93ca5fd36b4c685b",
+      "docsHash": "sha256:45e2c53392db1117cc560219ff32e5dd58e2775e5e83cc7df0f38c3c3512e30d",
       "url": "docs/recipes.polar-hole-ring.md"
     },
     {
       "id": "recipes.profile-loop",
-      "docsHash": "sha256:22a35d47dab784bef3a81cabb83d9bc31bce9cf77d80e65e98ab04bd5d0c1fc7",
+      "docsHash": "sha256:991ac30bcc4f6f3793c59a19db919a1dffdcf8b6ca158bfa271d4f5d4dc3a25c",
       "url": "docs/recipes.profile-loop.md"
     },
     {
       "id": "recipes.rectangle-profile",
-      "docsHash": "sha256:5b7c327e1abf258928d0474c67b8ac90de39bc3659681bf284456d5e84d03dd1",
+      "docsHash": "sha256:4a69f6df6de2e8ca2738e310e55fffbf11227c8f3963f023b17118792ac62f15",
       "url": "docs/recipes.rectangle-profile.md"
     },
     {
       "id": "recipes.reference-reconstruction",
-      "docsHash": "sha256:1e8fa9c09dae02e89d0270b41150815f2a59a1a784e45af30ce92e0566df723a",
+      "docsHash": "sha256:f8a9a2f09e3468bf58e25cf4067afcfe54885d863680306d5abfd2cd519e2ae3",
       "url": "docs/recipes.reference-reconstruction.md"
     },
     {
       "id": "recipes.ring-bar",
-      "docsHash": "sha256:f3c1dffea3228e9a24252233ae5dc046fcb44704404f5951db03eac9382eff2f",
+      "docsHash": "sha256:c6123d677d22b9a726c5de60003a67cdc5e86dcc07eaf85373e290b77f1700ff",
       "url": "docs/recipes.ring-bar.md"
     },
     {
       "id": "recipes.round-wire-slider",
-      "docsHash": "sha256:2b992c1651f6c2ac5058d0bbb693f2d07335b21b4c7e718c238a9f83b1e35f4a",
+      "docsHash": "sha256:71d72ecdc1e73ee5d46a8fb9c3fc2ad3d7b195f1c328d2435678c64e70f753f8",
       "url": "docs/recipes.round-wire-slider.md"
     },
     {
       "id": "recipes.rounded-flat-frame",
-      "docsHash": "sha256:cf5dc8919dc8178e594f597cf838abc85d00e4b68af36fc267dbd72493e1311c",
+      "docsHash": "sha256:ee9af958fa17bc444afb0d1f60e2ce9a51cd479a6a6eacb75df8bba13ac8a1cc",
       "url": "docs/recipes.rounded-flat-frame.md"
     },
     {
       "id": "recipes.segmented-curve-sweep",
-      "docsHash": "sha256:06ef7160ef077f7f50042d22d9948f10c0418046da6120f5fb9c1756c28f2bdb",
+      "docsHash": "sha256:07fda90e929e3c4f008e2b48e8d22b54e7860fe0322ce407612b7226e4b07334",
       "url": "docs/recipes.segmented-curve-sweep.md"
     },
     {
       "id": "recipes.small-twin-window",
-      "docsHash": "sha256:01075a01dc98b5ec9165ba09ea5a88c01a406f0f4e5f7ab0389b301572dc8b36",
+      "docsHash": "sha256:9ded0efeed460903ed267015ce2a537563ca703fd9bc4fe9f8f034da8e5159fe",
       "url": "docs/recipes.small-twin-window.md"
     },
     {
       "id": "recipes.source-analytic-round",
-      "docsHash": "sha256:5bf6303291e964379fbcf9f7e52736037c6259c64c7912620db869c04adb5f24",
+      "docsHash": "sha256:4a65d1016e52dae47cc27b7b1711cfca1edcd374792286a872d5e13d2f6829e9",
       "url": "docs/recipes.source-analytic-round.md"
     },
     {
       "id": "recipes.source-arc-band-profile",
-      "docsHash": "sha256:87739eb7ae6fc25937f222d3e07a83d7582a58500d5fee161dc4a9ae96201dd7",
+      "docsHash": "sha256:0c8af4715831ad53b2cb37bf221dc0769f14584a75492e25a492c97da93422bd",
       "url": "docs/recipes.source-arc-band-profile.md"
     },
     {
       "id": "recipes.source-faces",
-      "docsHash": "sha256:56db84a3da23108339447ff84b5a27f1af01509f0f5a2fed628e907869fc4653",
+      "docsHash": "sha256:8d12897be886941c89cd844470eddbd86004396f86a4ef67b74ed04a643968e1",
       "url": "docs/recipes.source-faces.md"
     },
     {
       "id": "recipes.source-round-rect",
-      "docsHash": "sha256:0dbcf65d7567d0518a01e1da49c9ee494e3b934dc1c1c89921a3fc23d80231bf",
+      "docsHash": "sha256:e73cc3de0d1512a0450ec127536c7f2ac1b0d67008b179651b5d73ec67835fa2",
       "url": "docs/recipes.source-round-rect.md"
     },
     {
       "id": "recipes.twin-window-plate",
-      "docsHash": "sha256:8a4cbd93c51ee89372abb20c277b5bffc304da543c6c581f9716f58608c7e1c0",
+      "docsHash": "sha256:051e956956810c7406437eee3ced1bce742d898ff5b80f03cd77b830a496cebe",
       "url": "docs/recipes.twin-window-plate.md"
     },
     {
       "id": "recipes.u-end-hole-plate",
-      "docsHash": "sha256:f14911fe9e6b6b79ca3b5f2762ce8f02994fa0a7c9374602f1ee4ea408e8696e",
+      "docsHash": "sha256:eacc4102a923bdc7180de6cd051b1c40f0466191d34c235cf73703204121516f",
       "url": "docs/recipes.u-end-hole-plate.md"
     },
     {
       "id": "start",
-      "docsHash": "sha256:4f01e0c7d637cdfc20749ce93fc0e791bd10d8ceab16efa05784c702faa04bb9",
+      "docsHash": "sha256:f63e308888c7f0ee05912ea52cfd2f06733590ca3e6bb4c8c9aa69f7808c9724",
       "url": "docs/start.md"
     }
   ],

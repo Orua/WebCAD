@@ -12,7 +12,7 @@
     "method": "inspectDesign",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "inspectDesign({context,requirements,requirePass?:false})；1–64项{id,bodyId,kind:bounds|solidCount|material,evidence:{kind:drawing|user|assumption,reference}}。bounds加sizeMm:[X,Y,Z]/明确toleranceMm；solidCount加count；material加points/expected:inside|outside，可选toleranceMm。总计<=128个世界XYZ材料点。完整字段与示例见api.design-checks。",
+  "description": "inspectDesign({context,requirements,requirePass?:false})；1–64项{id,bodyId,kind:bounds|solidCount|material,evidence:{kind:drawing|user|assumption,reference}}。bounds加sizeMm:[X,Y,Z]/明确toleranceMm；solidCount加count；material加points/expected:inside|outside，可选toleranceMm、sourceId、role:ridge|slope|hole|modifiable、maxSurfaceDistanceMm。总计<=128个世界XYZ材料点。回执含petalSummary（按sourceId汇总失配点与最大偏差）。完整字段见api.design-checks。",
   "synonyms": [
     "inspectDesign",
     "源图",
@@ -24,10 +24,11 @@
     "横杆",
     "保留孔",
     "验收",
-    "假设"
+    "假设",
+    "花瓣保形"
   ],
-  "inputContract": "inspectDesign({context,requirements,requirePass?:false})；1–64项{id,bodyId,kind:bounds|solidCount|material,evidence:{kind:drawing|user|assumption,reference}}。bounds加sizeMm:[X,Y,Z]/明确toleranceMm；solidCount加count；material加points/expected:inside|outside，可选toleranceMm。总计<=128个世界XYZ材料点。完整字段与示例见api.design-checks。",
-  "outputContract": "只读精确BRep，逐项matches、expected/actual、verdict:pass|fail|unverified；假设和边界点不放行，sourceEvidenceVerified=false；requirePass:true在不通过时返回failed并保留诊断，可阻止批次后续导出。点采样不证明完整连接、截面或圆角。",
+  "inputContract": "inspectDesign({context,requirements,requirePass?:false})；1–64项{id,bodyId,kind:bounds|solidCount|material,evidence:{kind:drawing|user|assumption,reference}}。bounds加sizeMm:[X,Y,Z]/明确toleranceMm；solidCount加count；material加points/expected:inside|outside，可选toleranceMm、sourceId、role:ridge|slope|hole|modifiable、maxSurfaceDistanceMm。总计<=128个世界XYZ材料点。回执含petalSummary（按sourceId汇总失配点与最大偏差）。完整字段见api.design-checks。",
+  "outputContract": "只读精确BRep，逐项matches、expected/actual、verdict:pass|fail|unverified；petalSummary指出哪一瓣、何处失配；假设和边界点不放行；requirePass:true在不通过时返回failed并保留原工程。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -273,6 +274,24 @@
                   "exclusiveMinimum": 0,
                   "maximum": 0.01,
                   "default": 0.00001
+                },
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "role": {
+                  "enum": [
+                    "ridge",
+                    "slope",
+                    "hole",
+                    "modifiable"
+                  ]
+                },
+                "maxSurfaceDistanceMm": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 5
                 }
               },
               "required": [
@@ -348,6 +367,10 @@
         "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+      },
+      {
         "id": "inspectDraft",
         "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
       },
@@ -367,5 +390,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:42b8fb2458137ddcf33720056d28d6134e2ebd09f857f16f6bf79903aff1dbb6"
+  "docsHash": "sha256:03d186a2ba51c132050e96ffe0c1f62ea845a7c8ba13a8fde91ea5c56d12dae7"
 }

@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.75.27",
-  "buildId": "f74893880af7a2278da4a392501a834f51bd4d36-public-src-5cf0341380832d08",
-  "catalogHash": "sha256:b1e9fc7c70bfb70202f85925556454491fc68cf084820be64c32492f5a9b6780",
-  "docsHash": "sha256:f663bd7d41d3da2890d17943f57869d315fc5cd85c7f91968b09c9aa7c6e24db",
+  "buildId": "3faa37d270a2058a2de8145717a4bbed362b9c86-public-src-6b12eec74a308246-working",
+  "catalogHash": "sha256:c366cd6ae59f637615c106a88ec6bdbf87309ecfafef1e077531b06acf07d0aa",
+  "docsHash": "sha256:120ab557c9540edee5ad2eab1eff8108656aceb7cf679b3c30feb5e9a55ee7c7",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -70,6 +70,13 @@
       ],
       "method": "execute",
       "usage": "显式指定移动bodyIds和target、世界轴、对齐位置和group。查看位移与应用都按需读取参与对象的正式几何范围。"
+    },
+    "analyzeSlopeContinue": {
+      "tools": [
+        "analyzeSlopeContinue"
+      ],
+      "method": "analyzeSlopeContinue",
+      "usage": "只读半坡续面分析；不改几何。"
     },
     "anchorDrag": {
       "tools": [
@@ -563,6 +570,15 @@
       ],
       "method": "inspectProfile",
       "usage": "选定当前可编辑解析轮廓 bodyId；返回端点、零长、重线和直线相交问题，不修改工程。"
+    },
+    "inspectSlopeContinue": {
+      "tools": [
+        "analyzeSlopeContinue",
+        "surfaceBridge",
+        "replaceSurfacePatch"
+      ],
+      "method": "analyzeSlopeContinue",
+      "usage": "输入接缝世界锚点与下降方向，回读 seam.edgeId、法向跳变与截面第二峰；应用改走 surfaceBridge/replaceSurfacePatch。"
     },
     "inspectSurfaceQuality": {
       "tools": [
@@ -1865,6 +1881,8 @@
     "reliefSculpt": "精确浮雕精修 / sampleReliefHeight / prepareReliefSculpt / 修改参数 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销",
     "inspectSurfaceQuality": "曲面光顺检查 / surfaceAnalysis",
     "inspectWallThicknessMap": "壁厚色图 / surfaceAnalysis",
+    "inspectSlopeContinue": "半坡续面分析 / analyzeSlopeContinue / 双边光顺过渡面 / 局部换面",
+    "analyzeSlopeContinue": "analyzeSlopeContinue",
     "surfaceAnalysis": "surfaceAnalysis",
     "precisionSettings": "精度 / setDisplayPreferences",
     "themeSettings": "风格 / setDisplayPreferences",

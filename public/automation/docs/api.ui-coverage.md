@@ -1185,6 +1185,22 @@
     "method": "surfaceAnalysis",
     "usage": "通过 mode=thickness 在指定实体的面上采样，读取各测点与最薄测点，可设置薄壁阈值。"
   },
+  "inspectSlopeContinue": {
+    "tools": [
+      "analyzeSlopeContinue",
+      "surfaceBridge",
+      "replaceSurfacePatch"
+    ],
+    "method": "analyzeSlopeContinue",
+    "usage": "输入接缝世界锚点与下降方向，回读 seam.edgeId、法向跳变与截面第二峰；应用改走 surfaceBridge/replaceSurfacePatch。"
+  },
+  "analyzeSlopeContinue": {
+    "tools": [
+      "analyzeSlopeContinue"
+    ],
+    "method": "analyzeSlopeContinue",
+    "usage": "只读半坡续面分析；不改几何。"
+  },
   "surfaceAnalysis": {
     "tools": [
       "surfaceAnalysis"
@@ -1789,6 +1805,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
