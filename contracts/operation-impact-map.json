@@ -1,4 +1,14 @@
 {
+  "planarTranslationGizmo": {
+    "localImpact": "The browser translation gizmo can restrict handle visibility, preview motion and committed translation to world XY.",
+    "servicesImpact": "None. The existing local transform operation commits the gesture.",
+    "nativeImpact": "None.",
+    "logoImpact": "None.",
+    "contractImpact": "setView accepts translationAxes xy or xyz and reports it in view.transform.",
+    "documentImpact": "The view constraint is transient. The committed transform records an explicit zero Z translation.",
+    "cacheImpact": "Regenerate setView contract, routes and the knowledge bundle.",
+    "requiredTests": ["Default three-axis translation and XY-only mouse drag with zero Z in the committed feature."]
+  },
   "freeformInspection": {
     "localImpact":"Read exact edge curvature and sampled wall thickness; view-only stripe and sample overlays.",
     "servicesImpact":"Local browser Worker and viewport; no Services capability is required.",

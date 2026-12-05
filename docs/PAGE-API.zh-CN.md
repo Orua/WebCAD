@@ -727,6 +727,8 @@ AI 可用 `execute` 调用 `document.rename`、`feature.rename`、`body.visibili
 
 `setView` 还支持 `display:solid|edges|wire`、`grid/snap:布尔值`、`gizmo:off|translate|rotate`、`selectionMode:body|face|edge`、`camera:{position:[x,y,z],target:[x,y,z]}` 和 `language:zh|en`。`measure({context,points:[XYZ,XYZ]})` 测输入坐标间距，结果来源为 provided-coordinates；不会冒称自动吸附所得精确几何。
 
+`setView({context,gizmo:"translate",translationAxes:"xy"})` 将该视口的鼠标移动限制在世界 XY 平面。手柄隐藏 Z 轴，拖动预览和提交均保持 Z 不变。`translationAxes:"xyz"` 恢复三轴移动，当前约束以 `getState().view.transform.translationAxes` 回读。约束仅用于平移手柄，旋转与显式 `transform` 参数遵循各自契约。
+
 按需读取：[轻量目录](../public/automation/manifest.json)、`automation/tools/<id>.json` 与 `automation/docs/<id>.md`。全量知识库：[Markdown](../public/automation/knowledge.md) / [JSON](../public/automation/index.json)。网页 AI 面板提供下载按钮。所有说明与卡片完整分页导出；导入知识库后仍应比较 `info().catalogHash`，有变化重新读取当前卡片。
 
 WebCAD 的页面自动化入口是 `window.webcad.api`。正常产品使用是通过 HTTPS 或本机 localhost 打开构建后的静态页面。建模计算在浏览器 Worker 中完成。客户端需要具备获授权的页面 JS 调用及返回能力；页面公开这个对象本身，不代表现有 ChatGPT 侧边栏已接通。此文档是接口目标和发现说明，实际可用性以当前构建的 `info()` 与真实调用结果为准。

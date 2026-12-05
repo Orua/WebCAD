@@ -2204,7 +2204,7 @@
       "files": [
         {
           "path": "public/automation/remote-agent/host-adapter.js",
-          "sha256": "c2b08eb4e75f71e9171769797ccc11c04d4ae0bb54cb4d82992b5bd4fa825f16"
+          "sha256": "821a4b15115892ed84c83300a977b11bc4eac87c18fa2b50fed3d4b55bcdff69"
         },
         {
           "path": "public/automation/remote-agent/layout-planner.py.txt",
@@ -2216,7 +2216,7 @@
         },
         {
           "path": "public/automation/remote-agent/runtime-contract.json",
-          "sha256": "bdc821109264d066b2effadc07a9fabadfa1971de09b98924682f63d4666a2f5"
+          "sha256": "19fe4c5db3f355a5c7e675ac48566b3f6e91d6857e602efd090ae3f8256cb384"
         },
         {
           "path": "public/automation/webcad-page-api/scripts/knowledge-cache.mjs",
@@ -2243,6 +2243,10 @@
         {
           "path": "src/agent/protocol.js",
           "normalizedSha256": "5587dbda8ad426d1934d56015a34e3fe54a978df92896cf82379b58d8c340ec0"
+        },
+        {
+          "path": "src/page-input-contracts.js",
+          "normalizedSha256": "ede16ce166c86d0240c31ec7d14aa3dbc80dd0e2205767f6654d53c70554a97e"
         },
         {
           "path": "src/agent/layout-planner.py",

@@ -1304,7 +1304,7 @@
       "transform"
     ],
     "method": "setView",
-    "usage": "setView({context,gizmo:\"translate\",selectedIds?}) 开启鼠标移动；自动使用实体选择。getState().view.transform 读可拖状态与 blocker；精确移动用 transform 的显式 params/refs，经 execute 或 run 提交。"
+    "usage": "setView({context,gizmo:\"translate\",selectedIds?,translationAxes?}) 开启鼠标移动；默认 xyz。设为 xy 时隐藏 Z 手柄并锁定 Z。getState().view.transform 读轴约束、可拖状态与 blocker；精确移动用 transform 的显式 params/refs，经 execute 或 run 提交。"
   },
   "rotateTool": {
     "tools": [

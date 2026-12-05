@@ -107,7 +107,7 @@ export function createPageAPI(host){
     if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(name=>!keys.includes(name)))fail('PARAM_SCHEMA_INVALID',`Unexpected files.${key} arguments`);
     return traceDebug('api','files.'+key,input,()=>rawFiles[key](normalizeRequest(input)));
   })]));
-  const viewKeys=['context','interactionPhase','direction','projection','fit','selectedIds','section','display','grid','snap','gizmo','selectionMode','camera','language','temporaryDisplay','anchorVisible','panels','toolbar','workspace','libraryMode','focus','header','modelLibraryChange'];
+  const viewKeys=['context','interactionPhase','direction','projection','fit','selectedIds','section','display','grid','snap','gizmo','translationAxes','selectionMode','camera','language','temporaryDisplay','anchorVisible','panels','toolbar','workspace','libraryMode','focus','header','modelLibraryChange'];
   const pasteReceipts=new Map();
   const vectorCache=new Map();
   const drawingCache=new Map();
@@ -795,7 +795,7 @@ export function createPageAPI(host){
       check(input,viewKeys);
       if(input.modelLibraryChange!==undefined){if(Object.keys(input).some(key=>!['context','modelLibraryChange'].includes(key))||!input.modelLibraryChange||typeof input.modelLibraryChange!=='object'||Array.isArray(input.modelLibraryChange)||Object.hasOwn(input.modelLibraryChange,'context'))fail('PARAM_SCHEMA_INVALID','Library change must be standalone with outer context');return api.updateModelLibrary({context:input.context,...input.modelLibraryChange});}
       if(input.interactionPhase!==undefined&&!['start','update','end'].includes(input.interactionPhase))fail('PARAM_SCHEMA_INVALID','interactionPhase must be start/update/end');
-      for(const [key,values] of Object.entries({display:['solid','edges','wire','transparentEdges'],gizmo:['off','translate','rotate'],selectionMode:['view','body','face','edge'],language:['zh','en'],temporaryDisplay:['normal','selectedOnly','transparentOthers']}))if(input[key]!==undefined&&!values.includes(input[key]))fail('PARAM_SCHEMA_INVALID',`Unknown ${key}`);
+      for(const [key,values] of Object.entries({display:['solid','edges','wire','transparentEdges'],gizmo:['off','translate','rotate'],translationAxes:['xyz','xy'],selectionMode:['view','body','face','edge'],language:['zh','en'],temporaryDisplay:['normal','selectedOnly','transparentOthers']}))if(input[key]!==undefined&&!values.includes(input[key]))fail('PARAM_SCHEMA_INVALID',`Unknown ${key}`);
       if(input.gizmo!==undefined&&input.gizmo!=='off'&&input.selectionMode!==undefined&&input.selectionMode!=='body')fail('SELECTION_CONFLICT','Move/rotate handles require body selection; omit selectionMode or use body','selectionMode');
       for(const key of ['grid','snap','anchorVisible','toolbar','focus','header'])if(input[key]!==undefined&&typeof input[key]!=='boolean')fail('PARAM_SCHEMA_INVALID',`${key} must be boolean`);
       if(PUBLIC_EDITION&&input.workspace==='agent')requireIntegratedCapability();

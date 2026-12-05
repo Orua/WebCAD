@@ -1616,6 +1616,7 @@ const pageAPI=createPageAPI({
     if(input.temporaryDisplay)viewport.setTemporaryDisplay(input.temporaryDisplay);
     if(input.grid!==undefined)viewport.grid.visible=input.grid;
     if(input.snap!==undefined)viewport.snapEnabled=input.snap;
+    if(input.translationAxes!==undefined)viewport.setTranslationAxes(input.translationAxes);
     if(input.gizmo){if(input.gizmo!=='off'){viewport.setAnchorDrag(false);viewport.setSelectionMode('body');selectedTopology=null;}viewport.setGizmo(input.gizmo);}
     if(input.selectionMode){if(input.selectionMode!=='body')viewport.setGizmo('off');viewport.setSelectionMode(input.selectionMode);selectedTopology=null;}
     if(input.language){setLanguage(input.language);viewport.updateLanguage();ui.update({language:input.language});}

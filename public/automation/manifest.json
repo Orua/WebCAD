@@ -1,9 +1,9 @@
 {
   "version": "1.75.26",
-  "buildId": "6e6a9c946738c16f15ebe1b35dc03d7a58ad28bd-src-a4dfd89013906264-working",
+  "buildId": "6308ccdb2c6c6999cdd1db53030330a5313843c2-src-9ace60404cfca3b6-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:01eb80253a82f1747c54046afae0dfcade810c611af08c6c3c418c93a3919ac4",
-  "docsHash": "sha256:0d77234147fb840b85a366afabae9caa0d7e6f5c774ff3e84ce88f50d9328c28",
+  "catalogHash": "sha256:f77107355b60c28f72875005d0baa77d277ae94c3081a1748021c137c028376b",
+  "docsHash": "sha256:8e97722d67a08cd0e52eb70503d7951f93167da5cf16f6f9bb516e1314212d9c",
   "apiMethods": [
     "reliefWizard",
     "prepareToolCall",
@@ -2261,7 +2261,7 @@
       "title": "setView",
       "category": "page-method",
       "version": "1.75.26",
-      "docsHash": "sha256:d270b206f5da3d8b5fbbc40276268012436a3fa53fbc0e4028bca42b52b84d69",
+      "docsHash": "sha256:aa08a6d2ce590b52212bd6583392490fd55248be820fdb6fe764edf02d7ba53e",
       "url": "tools/setView.json"
     },
     {
@@ -2852,7 +2852,7 @@
     },
     {
       "id": "api.interaction",
-      "docsHash": "sha256:9e55d337de1d623c57dad4bda88db0f77ebfa40af4ddf6c8e20e92a8a66a0482",
+      "docsHash": "sha256:5de852cbfc21372ed19337d59862cedc546e048a81a51aa2a3de3014024705a9",
       "url": "docs/api.interaction.md"
     },
     {
@@ -3297,7 +3297,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:c158a2f3e3bf6b5673294c43b823740991276ae404b77ee1dbdd1e1e7b7def7b",
+      "docsHash": "sha256:9c91f4e3b50b63cb9f3dae4f8c322e936faa76e0b3192311ed0b3ec01d6ed5a7",
       "url": "docs/api.ui-coverage.md"
     },
     {
@@ -3307,7 +3307,7 @@
     },
     {
       "id": "api.views",
-      "docsHash": "sha256:363a57fa8bf9539e588d5f12fda531afc2990ca255f950b48a5372009aa6c6eb",
+      "docsHash": "sha256:817be51f674a114f9b0c03369959e1c8842dadcf519fef90ebca0bc0c76dc5d2",
       "url": "docs/api.views.md"
     },
     {

@@ -47,7 +47,7 @@ export class CADViewport {
     this.controls.addEventListener('change',()=>{this.viewCube.update();if(this.userViewActive||this.viewInteraction==='settling')this.interactionDeadline=performance.now()+160;});
     this.partFinishes={};this.partColors={};this.snapEnabled=true;this.clipPlanes=[];this.renderer.localClippingEnabled=true;
     this.gizmoProxy=new THREE.Object3D();this.scene.add(this.gizmoProxy);
-    this.gizmo=new TransformControls(this.camera,this.renderer.domElement);this.gizmo.setSize(.8);this.gizmo.setSpace('world');this.gizmoMode='off';this.scene.add(this.gizmo.getHelper());
+    this.gizmo=new TransformControls(this.camera,this.renderer.domElement);this.gizmo.setSize(.8);this.gizmo.setSpace('world');this.gizmoMode='off';this.translationAxes='xyz';this.scene.add(this.gizmo.getHelper());
     this.gizmo.addEventListener('dragging-changed',event=>{this.controls.enabled=!event.value;});
     this.gizmo.addEventListener('mouseDown',()=>this.beginTransform());
     this.gizmo.addEventListener('objectChange',()=>this.previewTransform());
@@ -248,6 +248,11 @@ export class CADViewport {
   setPartMetal(ids,key){if(!METAL_FINISHES[key])throw new Error('Unknown material');for(const id of ids)this.partFinishes={...this.partFinishes,[id]:key};this.setMetalFinish(this.finishKey);}
   setBusy(value){this.busy=value;this.gizmo.enabled=!this.interactionLocked&&!value&&!this.transformPending;}
   setModelingPrecision(){const mm=this.displayPreferences?.dimensionPrecisionMm??0.01,deg=this.displayPreferences?.anglePrecisionDeg??0.1;this.gizmo.setTranslationSnap(mm);this.gizmo.setRotationSnap(THREE.MathUtils.degToRad(deg));this.anchorGizmo.setTranslationSnap(mm);}
+  setTranslationAxes(axes){
+    if(this.translationAxes===axes)return;
+    this.cancelTransform();this.translationAxes=axes;this.syncGizmo();
+  }
+  get translationZLocked(){return this.gizmoMode==='translate'&&this.translationAxes==='xy';}
   setGizmo(mode){this.setModelingPrecision();if(!['off','translate','rotate'].includes(mode))throw new Error('Invalid transform mode');if(this.interactionLocked)mode='off';if(mode==='off')this.cancelTransform();this.cancelTask();this.gizmoMode=mode;this.syncGizmo();this.updateHud();}
   beginTransform(){
     if(!this.getTransformState().canDrag)return;
@@ -264,17 +269,18 @@ export class CADViewport {
   getTransformState(){
     const bodyIds=[...this.selected],entry=bodyIds.length===1?this.objects.get(bodyIds[0]):null;
     const blocker=this.gizmoMode==='off'?'MODE_OFF':this.busy||this.transformPending?'BUSY':!bodyIds.length?'NO_SELECTION':bodyIds.length!==1?'MULTIPLE_SELECTION':!entry?'STALE_SELECTION':!entry.root.visible?'HIDDEN_SELECTION':null;
-    return {mode:this.gizmoMode,bodyIds,attached:!!this.gizmo.object,canDrag:!blocker,blocker};
+    return {mode:this.gizmoMode,bodyIds,attached:!!this.gizmo.object,canDrag:!blocker,blocker,translationAxes:this.translationAxes};
   }
   syncGizmo(){
     if(this.draggingGizmo||this.transformPending)return;this.gizmo.detach();
     const entry=this.selected.length===1?this.objects.get(this.selected[0]):null;
     if(this.gizmoMode==='off'||!entry?.root.visible)return;
     this.gizmoProxy.position.copy(new THREE.Box3().setFromObject(entry.mesh).getCenter(new THREE.Vector3()));this.gizmoProxy.quaternion.identity();this.gizmoProxy.updateMatrixWorld();
-    this.gizmo.setMode(this.gizmoMode);this.gizmo.attach(this.gizmoProxy);
+    this.gizmo.showZ=!this.translationZLocked;this.gizmo.setMode(this.gizmoMode);this.gizmo.attach(this.gizmoProxy);
   }
   previewTransform(){
     if(!this.draggingGizmo)return;const entry=this.objects.get(this.transformGesture?.bodyId||this.selected[0]);if(!entry)return;
+    if(this.translationZLocked)this.gizmoProxy.position.z=this.gizmoOrigin.z;
     this.gizmoProxy.updateMatrix();entry.root.matrixAutoUpdate=false;
     entry.root.matrix.copy(this.gizmoProxy.matrix).multiply(new THREE.Matrix4().makeTranslation(...this.gizmoOrigin.clone().negate().toArray()));entry.root.matrixWorldNeedsUpdate=true;
   }
@@ -285,7 +291,10 @@ export class CADViewport {
   async finishTransform(){
     if(!this.draggingGizmo)return;this.draggingGizmo=false;this.suppressPickUntil=Date.now()+150;
     const gesture=this.transformGesture||{bodyId:this.selected[0]},sourceId=gesture.bodyId,center=this.gizmoOrigin.clone(),position=this.gizmoProxy.position.clone(),quaternion=this.gizmoProxy.quaternion.clone();this.transformPending=true;this.gizmo.enabled=false;let snapped=false;
+    const lockZ=this.translationZLocked;
+    if(lockZ)position.z=center.z;
     try{if(this.gizmoMode==='translate'&&!this.objects.get(sourceId)?.parts){const delta=position.clone().sub(center);if(delta.length()>1e-8){const snap=await snapReleasedDrag(this,{bodyId:sourceId,translation:delta.toArray(),axis:this.dragAxis,skip:this.dragSkipSnap});if(snap){position.add(new THREE.Vector3(...snap.delta));this.gizmoProxy.position.copy(position);snapped=true;}}}}catch(error){this.callbacks.onTransformError?.(error);this.transformPending=false;this.transformGesture=null;this.gizmo.enabled=!this.interactionLocked&&!this.busy;const failed=this.objects.get(sourceId);if(failed){failed.root.matrixAutoUpdate=true;failed.root.matrix.identity();failed.root.updateMatrix();}this.syncGizmo();return;}
+    if(lockZ)position.z=center.z;
     const euler=new THREE.Euler().setFromQuaternion(quaternion,'ZYX');
     const shift=position.sub(center.clone().applyQuaternion(quaternion));
     const params={x:shift.x,y:shift.y,z:shift.z,rx:THREE.MathUtils.radToDeg(euler.x),ry:THREE.MathUtils.radToDeg(euler.y),rz:THREE.MathUtils.radToDeg(euler.z)};

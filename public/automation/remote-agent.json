@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "adapterVersion": 2,
-  "buildId": "6e6a9c946738c16f15ebe1b35dc03d7a58ad28bd-src-a4dfd89013906264-working",
-  "catalogHash": "sha256:01eb80253a82f1747c54046afae0dfcade810c611af08c6c3c418c93a3919ac4",
-  "docsHash": "sha256:0d77234147fb840b85a366afabae9caa0d7e6f5c774ff3e84ce88f50d9328c28",
-  "contractHash": "sha256:7674fa5f155aadc6cf33a9f47b55467d03560045b44cba294b87ae8d7b6557f9",
+  "buildId": "6308ccdb2c6c6999cdd1db53030330a5313843c2-src-9ace60404cfca3b6-working",
+  "catalogHash": "sha256:f77107355b60c28f72875005d0baa77d277ae94c3081a1748021c137c028376b",
+  "docsHash": "sha256:8e97722d67a08cd0e52eb70503d7951f93167da5cf16f6f9bb516e1314212d9c",
+  "contractHash": "sha256:fe8760b17caeed689e50d15021f85ff0a621476bade0d8058b497c11fa645060",
   "protocol": "goldenluck.webcad/1",
   "files": [
     {
       "name": "host-adapter.mjs",
       "url": "remote-agent/host-adapter.js",
-      "sizeBytes": 124529,
-      "sha256": "sha256:c2b08eb4e75f71e9171769797ccc11c04d4ae0bb54cb4d82992b5bd4fa825f16"
+      "sizeBytes": 124575,
+      "sha256": "sha256:821a4b15115892ed84c83300a977b11bc4eac87c18fa2b50fed3d4b55bcdff69"
     },
     {
       "name": "runtime-contract.json",
       "url": "remote-agent/runtime-contract.json",
-      "sizeBytes": 74271,
-      "sha256": "sha256:bdc821109264d066b2effadc07a9fabadfa1971de09b98924682f63d4666a2f5"
+      "sizeBytes": 74379,
+      "sha256": "sha256:19fe4c5db3f355a5c7e675ac48566b3f6e91d6857e602efd090ae3f8256cb384"
     },
     {
       "name": "layout-planner.py",
