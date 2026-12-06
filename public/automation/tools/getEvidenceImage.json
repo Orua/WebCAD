@@ -2,12 +2,12 @@
   "id": "getEvidenceImage",
   "title": "getEvidenceImage",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getEvidenceImage 不能作为 api.run 的 method。请直接调用 api.getEvidenceImage。",
+  "batchNote": "getEvidenceImage 不能作为 api.run 的 method。请直接调用 api.workbench.getEvidenceImage。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -233,5 +233,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:003929d524078c7453f97a0cb34f0130b6bc62ddee8424be22d8e1639ea3627d"
+  "docsHash": "sha256:17bffdb5196cb7778ef513a768a90fcae91ad83b92755d57f8601e99a346c211"
 }

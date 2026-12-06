@@ -1141,3 +1141,32 @@ getState().kernelPerformance 含 workerTiming、phaseTimings、snapshotStats、r
 原生 `.webcad` 可以用 `files.inspectInsert` 读取来源范围和对象数。插入时 `projectMode:'assembly'` 生成一个可选、移动、旋转和复制的装配对象，`projectMode:'parts'` 保留各零件的独立可选性。省略 `placement` 时原生工程保留源坐标，`scale` 为统一比例且默认 1。使用显式快照坐标架可指定姿态。装配按子件保存精确几何、网格、显隐和外观，逐件面边查询使用分件模式。
 
 插入只提交一次。原生、网格和显式定位请求须携带同一实例的 `context` 和唯一 `idempotencyKey`。在 `inserted` 读取来源 SHA-256、对象数、资产增量字节及各对象范围。几何提交以 `status:'committed'` 为准，匹配帧从 `display.rendered` 核对。工作台可把已授权对话文件交给同一插入命令，返回原命令回执和渲染核对结果。
+
+
+## 脚本工作台（AI 主入口）
+
+页面入口：`window.webcad.api.connect()` → `searchTools({query:'workbench'})` / `getTools({ids:['workbench.putScript', ...]})` 读取完整卡片（含参数 schema、可执行状态、阻塞原因）。卡片由 `src/workbench/contracts.js` 单一注册源生成，与 `attachWorkbenchAPI` 实表用 `assertWorkbenchMethodsRegistered` 对齐。
+
+闭环：
+
+1. `workbench.putScript({context, source, expectedSourceHash, idempotencyKey, title?})`
+2. `workbench.setParameters({context, workbenchId, parameters|patch, idempotencyKey})`
+3. `workbench.preview({context, workbenchId, idempotencyKey})`
+4. `workbench.apply({context, workbenchId, runId, expectedSourceHash, expectedParameterHash, idempotencyKey})`
+
+`preview` 在当前画布显示候选，返回 `runId`、输出的体积及包围盒。只可应用当前运行。取消用 `workbench.cancel({context, workbenchId, runId?})`，省略 `runId` 取消该工作台的当前运行。应用一次产生一条几何历史记录。`.webcad` 保留脚本、草稿参数和已应用实体。
+
+`fields`、`build` 和扩展在独立的 QuickJS/WASM 中运行。脚本接收本次 JSON 参数及建模句柄，超时返回 `WORKBENCH_TIMEOUT`。字段支持 `path: ['parameters','height_pct']` 绑定嵌套记录。列表可声明 `countKey`、`minItems`、`maxItems`、`items` 和 `nextItem`，使增删与数量控件使用同一组参数。
+
+### 半坡续面
+
+读取 `analyzeSlopeContinue` 工具卡，用原件的世界坐标定位接缝并检查截面。`slopeContinue` 默认 `output: 'solid'`，沿接缝两侧原边界拟合及缝合。`freeformReport` 回读闭合状态、下降截面和指定孔区探测。用 `preview.start` 和 `preview.commit` 提交该候选。只需要独立续面时传 `output: 'surface'`。在新拓扑上复查旧锚点时，`matched: false` 表示没有匹配边。
+
+
+动态扩展（脚本 `defineWorkbench({extensions:[...]})` 或平台 `cad.*`）：
+
+- `workbench.listExtensions({context, workbenchId?})`
+- `workbench.getExtension({context, workbenchId?, extensionId, scope?})`
+- `workbench.invokeExtension({context, workbenchId, extensionId, args?, idempotencyKey, expectedSourceHash?})`（在隔离解释器中运行脚本声明的同步扩展）
+
+溯源与定义升级：`resolveSelection` / `locateSource` / `locateParameters` / `exportDefinition` / `importDefinition` / `previewUpgrade` / `applyUpgrade`。

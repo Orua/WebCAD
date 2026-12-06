@@ -2,12 +2,12 @@
   "id": "selectRectangle",
   "title": "selectRectangle",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "selectRectangle 不能作为 api.run 的 method。请直接调用 api.selectRectangle。",
+  "batchNote": "selectRectangle 不能作为 api.run 的 method。请直接调用 api.workbench.selectRectangle。",
   "mcpCall": {
     "tool": "webcad_view",
     "method": "selectRectangle",
@@ -247,5 +247,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:152e73f1a7afeb41dd604923498cd63c3d56461ad8874da5abd8521c2a30480d"
+  "docsHash": "sha256:6c83d22e3b16c4db5ee80bfe236e81afdf306a47d4ef1f7d38fa3369ef0c84c7"
 }

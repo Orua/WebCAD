@@ -1,0 +1,624 @@
+/** Double-curl ridge math (browser JS port of 03-doublecurl-math.md). */
+export const UP = 0.30, DEFAULT_RADIUS = 5.0, K = 0.5522847498307936, BODY = 12.0;
+export const START0 = [14.583827355133497, 32.2449804352646];
+export const T = [0.936974867073807, 0.3493967636828108];
+export const N = [T[1], -T[0]];
+
+export const RANGES = {
+  length_pct:[75,500], area_pct:[65,200], angle_deg:[30,160], height_pct:[90,200],
+  crown_width_pct:[80,200], inner_gentle_pct:[80,200], outer_steep_pct:[90,200],
+  high_hold_pct:[0,80], hold_drop_pct:[5,30], tail_curl_diameter:[-1,180],
+  inner_root_steep_pct:[0,200], outer_foot_mm:[0,2], inner_curl_diameter:[6,30]
+};
+
+export function defaultParams() {
+  return {
+    length_pct:100, area_pct:100, angle_deg:150, height_pct:100, crown_width_pct:100,
+    inner_gentle_pct:100, outer_steep_pct:100, mirror:true, high_hold_pct:0, hold_drop_pct:10,
+    tail_curl_diameter:60, inner_root_steep_pct:60, outer_foot_mm:0.65, inner_curl_diameter:10
+  };
+}
+
+function require(ok, msg) { if (!ok) throw new Error(msg); }
+function clip(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
+function comb(n, k) { if (k<0||k>n) return 0; let a=1; for (let i=1;i<=k;i++) a = a*(n-k+i)/i; return a; }
+
+export function sm(t) {
+  const x = clip(+t, 0, 1); return x*x*x*(10 + x*(-15 + 6*x));
+}
+
+export function bez(p, tArr) {
+  const ts = Array.isArray(tArr) ? tArr : [tArr];
+  const n = p.length - 1;
+  const out = ts.map(t => {
+    const dim = Array.isArray(p[0]) ? p[0].length : 0;
+    if (!dim) {
+      let s = 0; for (let i=0;i<=n;i++) s += comb(n,i)*t**i*(1-t)**(n-i)*p[i];
+      return s;
+    }
+    const r = new Array(dim).fill(0);
+    for (let i=0;i<=n;i++) {
+      const w = comb(n,i)*t**i*(1-t)**(n-i);
+      for (let d=0;d<dim;d++) r[d] += w*p[i][d];
+    }
+    return r;
+  });
+  return Array.isArray(tArr) ? out : out[0];
+}
+
+export function brentq(f, a, b, xtol=1e-12, maxIter=200) {
+  let fa = f(a), fb = f(b);
+  if (!Number.isFinite(fa) || !Number.isFinite(fb)) throw new Error('brentq: non-finite');
+  if (fa*fb > 0) throw new Error('brentq: root not bracketed');
+  let c=a, fc=fa, d=b-a, e=d;
+  for (let it=0; it<maxIter; it++) {
+    if (fb*fc > 0) { c=a; fc=fa; d=e=b-a; }
+    if (Math.abs(fc) < Math.abs(fb)) { [a,b,c]=[b,c,b]; [fa,fb,fc]=[fb,fc,fb]; }
+    const tol = 2*Number.EPSILON*Math.abs(b) + 0.5*xtol;
+    const m = 0.5*(c-b);
+    if (Math.abs(m) <= tol || fb === 0) return b;
+    if (Math.abs(e) >= tol && Math.abs(fa) > Math.abs(fb)) {
+      const s = fb/fa; let p,q;
+      if (a===c) { p=2*m*s; q=1-s; }
+      else { const r=fb/fc, t=fa/fc; p=s*(2*m*r*(r-t)-(b-a)*(t-1)); q=(r-1)*(t-1)*(s-1); }
+      if (p>0) q=-q; else p=-p;
+      if (2*p < Math.min(3*m*q-Math.abs(tol*q), Math.abs(e*q))) { e=d; d=p/q; }
+      else { d=e=m; }
+    } else { d=e=m; }
+    a=b; fa=fb;
+    b = Math.abs(d)>tol ? b+d : b+(m>0?tol:-tol);
+    fb = f(b);
+  }
+  return b;
+}
+
+export function trapezoid(y, x) {
+  let s=0; for (let i=1;i<y.length;i++) s += 0.5*(y[i]+y[i-1])*(x[i]-x[i-1]); return s;
+}
+export function cumulativeTrapezoid(y, x) {
+  const out=[0]; for (let i=1;i<y.length;i++) out.push(out[i-1]+0.5*(y[i]+y[i-1])*(x[i]-x[i-1])); return out;
+}
+
+/** Natural-ish cubic spline with optional 1st-derivative BCs (clamped). */
+export function cubicSpline(xs, ys, bc) {
+  const n = xs.length;
+  const h = Array.from({length:n-1},(_,i)=>xs[i+1]-xs[i]);
+  const a = ys.slice();
+  const multi = Array.isArray(ys[0]);
+  if (multi) {
+    const dim = ys[0].length;
+    const comps = Array.from({length:dim},(_,d)=>cubicSpline(xs, ys.map(p=>p[d]), bc && {
+      left: bc.left && [bc.left[0], Array.isArray(bc.left[1])?bc.left[1][d]:bc.left[1]],
+      right: bc.right && [bc.right[0], Array.isArray(bc.right[1])?bc.right[1][d]:bc.right[1]]
+    }));
+    const fn = (x, nu=0) => comps.map(c => c(x, nu));
+    fn.dim = dim; return fn;
+  }
+  // Solve for second derivatives m[i]
+  const alpha = new Array(n).fill(0);
+  const l = new Array(n).fill(1), mu = new Array(n).fill(0), z = new Array(n).fill(0);
+  if (bc?.left?.[0]===1) { // clamped
+    l[0]=2*h[0]; mu[0]=0.5; z[0]=((a[1]-a[0])/h[0]-bc.left[1])*3/h[0]; // wait, standard clamped uses first derivative
+  }
+  // Use scipy-like clamped: bc_type=((1, deriv),(1,deriv))
+  const leftDeriv = bc?.left?.[0]===1 ? bc.left[1] : null;
+  const rightDeriv = bc?.right?.[0]===1 ? bc.right[1] : null;
+  if (leftDeriv != null) {
+    l[0]=2*h[0]; mu[0]=0.5; z[0]=3*((a[1]-a[0])/h[0]-leftDeriv)/h[0];
+  } else {
+    l[0]=1; mu[0]=0; z[0]=0; // natural
+  }
+  for (let i=1;i<n-1;i++) {
+    l[i]=2*(xs[i+1]-xs[i-1])-h[i-1]*mu[i-1];
+    mu[i]=h[i]/l[i];
+    z[i]=(3*((a[i+1]-a[i])/h[i]-(a[i]-a[i-1])/h[i-1])-h[i-1]*z[i-1])/l[i];
+  }
+  const c = new Array(n).fill(0), b = new Array(n-1), d = new Array(n-1);
+  if (rightDeriv != null) {
+    l[n-1]=h[n-2]*(2-mu[n-2]);
+    z[n-1]=(3*(rightDeriv-(a[n-1]-a[n-2])/h[n-2])-h[n-2]*z[n-2])/l[n-1];
+    c[n-1]=z[n-1];
+  } else {
+    l[n-1]=1; z[n-1]=0; c[n-1]=0;
+  }
+  for (let j=n-2;j>=0;j--) {
+    c[j]=z[j]-mu[j]*c[j+1];
+    b[j]=(a[j+1]-a[j])/h[j]-h[j]*(c[j+1]+2*c[j])/3;
+    d[j]=(c[j+1]-c[j])/(3*h[j]);
+  }
+  function evalAt(x, nu=0) {
+    // find segment
+    let i = 0;
+    if (x <= xs[0]) i=0;
+    else if (x >= xs[n-1]) i=n-2;
+    else {
+      let lo=0, hi=n-1;
+      while (hi-lo>1) { const mid=(lo+hi)>>1; if (xs[mid]<=x) lo=mid; else hi=mid; }
+      i=lo;
+    }
+    const dx = x-xs[i];
+    if (nu===0) return a[i]+b[i]*dx+c[i]*dx*dx+d[i]*dx*dx*dx;
+    if (nu===1) return b[i]+2*c[i]*dx+3*d[i]*dx*dx;
+    if (nu===2) return 2*c[i]+6*d[i]*dx;
+    return 6*d[i];
+  }
+  return evalAt;
+}
+
+/** B-spline basis matrix evaluation: BSpline(knots, eye(n), degree)(x) -> row vector */
+export function bsplineBasisRows(knots, nPoles, degree, xs) {
+  // Cox-de Boor for each basis at each x
+  const rows = xs.map(x => {
+    const N = new Array(nPoles).fill(0);
+    // find span
+    let span = degree;
+    if (x >= knots[nPoles]) span = nPoles-1;
+    else {
+      let low=degree, high=nPoles;
+      while (high-low>1) { const mid=(low+high)>>1; if (x < knots[mid]) high=mid; else low=mid; }
+      span = low;
+    }
+    const left = new Array(degree+1), right = new Array(degree+1);
+    const ndu = Array.from({length:degree+1},()=>new Array(degree+1).fill(0));
+    ndu[0][0]=1;
+    for (let j=1;j<=degree;j++) {
+      left[j]=x-knots[span+1-j]; right[j]=knots[span+j]-x; let saved=0;
+      for (let r=0;r<j;r++) {
+        ndu[j][r]=right[r+1]+left[j-r];
+        const temp = ndu[r][j-1]/ndu[j][r];
+        ndu[r][j]=saved+right[r+1]*temp; saved=left[j-r]*temp;
+      }
+      ndu[j][j]=saved;
+    }
+    for (let j=0;j<=degree;j++) N[span-degree+j]=ndu[j][degree];
+    return N;
+  });
+  return rows;
+}
+
+export function solveLinear(A, b) {
+  // Gaussian elimination with partial pivoting; A is matrix rows, b vector or matrix columns as rows of B
+  const n = A.length;
+  const B = Array.isArray(b[0]) ? b.map(row => row.slice()) : b.map(v => [v]);
+  const M = A.map((row,i)=>row.concat(B[i]));
+  const m = B[0].length;
+  for (let col=0; col<n; col++) {
+    let piv=col; for (let r=col+1;r<n;r++) if (Math.abs(M[r][col])>Math.abs(M[piv][col])) piv=r;
+    if (Math.abs(M[piv][col])<1e-15) throw new Error('singular');
+    [M[col],M[piv]]=[M[piv],M[col]];
+    const div=M[col][col];
+    for (let j=col;j<n+m;j++) M[col][j]/=div;
+    for (let r=0;r<n;r++) if (r!==col) {
+      const f=M[r][col];
+      if (f===0) continue;
+      for (let j=col;j<n+m;j++) M[r][j]-=f*M[col][j];
+    }
+  }
+  const X = M.map(row => row.slice(n));
+  return Array.isArray(b[0]) ? X : X.map(r=>r[0]);
+}
+
+export function linspace(a,b,n){return Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));}
+export function uniqueSorted(arr){return [...new Set(arr.map(x=>+x))].sort((a,b)=>a-b);}
+
+export function bodyPoles(k, radius=DEFAULT_RADIUS) {
+  const p5=START0.slice();
+  const p4=[p5[0]-BODY*T[0]/5, p5[1]-BODY*T[1]/5];
+  const p3=[2*p4[0]-p5[0]+BODY**2/radius*N[0]/20, 2*p4[1]-p5[1]+BODY**2/radius*N[1]/20];
+  const p2=[p5[0]-3*p4[0]+3*p3[0]+BODY**3/radius**2*T[0]/60, p5[1]-3*p4[1]+3*p3[1]+BODY**3/radius**2*T[1]/60];
+  const p=[[0,0],[0,10],p2,p3,p4,p5];
+  p[1]=[p[1][0]*k, p[1][1]*k];
+  for (let i=2;i<p.length;i++) p[i]=[p[i][0]+(k-1)*START0[0], p[i][1]+(k-1)*START0[1]];
+  return p;
+}
+
+export function bodyLength(k, radius=DEFAULT_RADIUS) {
+  const poles = bodyPoles(k, radius);
+  const dpoles = [];
+  for (let i=0;i<poles.length-1;i++) dpoles.push([(poles[i+1][0]-poles[i][0])*5, (poles[i+1][1]-poles[i][1])*5]);
+  const t = linspace(0,1,2001);
+  const speed = t.map(tt => {
+    const d = bez(dpoles, tt); return Math.hypot(d[0], d[1]);
+  });
+  return trapezoid(speed, t);
+}
+
+export const BASE_BODY_LENGTH = bodyLength(1);
+
+function diff1(poles) {
+  const out=[]; for (let i=0;i<poles.length-1;i++) out.push([poles[i+1][0]-poles[i][0], poles[i+1][1]-poles[i][1]]); return out;
+}
+function scaleRows(rows, s) { return rows.map(r => [r[0]*s, r[1]*s]); }
+
+function polygonValid(ring) {
+  // Test exact segment intersections where the 2D bounds overlap.
+  const n=ring.length;
+  const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const onSeg=(a,b,c)=>Math.min(a[0],b[0])-1e-12<=c[0]&&c[0]<=Math.max(a[0],b[0])+1e-12&&Math.min(a[1],b[1])-1e-12<=c[1]&&c[1]<=Math.max(a[1],b[1])+1e-12;
+  const intersect=(a,b,c,d)=>{
+    const d1=cross(a,b,c), d2=cross(a,b,d), d3=cross(c,d,a), d4=cross(c,d,b);
+    if (((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0))) return true;
+    if (Math.abs(d1)<1e-12&&onSeg(a,b,c)) return true;
+    if (Math.abs(d2)<1e-12&&onSeg(a,b,d)) return true;
+    if (Math.abs(d3)<1e-12&&onSeg(c,d,a)) return true;
+    if (Math.abs(d4)<1e-12&&onSeg(c,d,b)) return true;
+    return false;
+  };
+  const epsilon = 1e-12;
+  const segments = ring.slice(0,-1).map((a,i)=>{
+    const b = ring[i+1];
+    return {i,a,b,minX:Math.min(a[0],b[0]),maxX:Math.max(a[0],b[0]),minY:Math.min(a[1],b[1]),maxY:Math.max(a[1],b[1])};
+  }).sort((a,b)=>a.minX-b.minX);
+  for (let i=0;i<segments.length;i++) {
+    const a = segments[i];
+    for (let j=i+1;j<segments.length;j++) {
+      const b = segments[j];
+      if (b.minX>a.maxX+epsilon) break;
+      const gap = Math.abs(a.i-b.i);
+      if (gap<=1 || gap===n-2 || b.minY>a.maxY+epsilon || a.minY>b.maxY+epsilon) continue;
+      if (intersect(a.a,a.b,b.a,b.b)) return false;
+    }
+  }
+  return n>=4;
+}
+
+export class Ridge {
+  constructor(p = {}) {
+    this.p = {...defaultParams(), ...p};
+    for (const [name,[lo,hi]] of Object.entries(RANGES)) {
+      const v = this.p[name];
+      require(Number.isFinite(v) && (name==='area_pct' ? v>=0 : v>=lo && v<=hi),
+        name==='area_pct' ? `${name} must be non-negative` : `${name} must be in [${lo}, ${hi}]`);
+    }
+    this.radius = this.p.inner_curl_diameter/2;
+    this.neck_width = Math.min(4.3, 0.72*this.radius);
+    if (this.p.length_pct===100 && this.radius===DEFAULT_RADIUS) this.body_scale=1;
+    else this.body_scale = brentq(k => bodyLength(k,this.radius)-BASE_BODY_LENGTH*this.p.length_pct/100, 0.40, 8., 1e-12);
+    this.path_poles = bodyPoles(this.body_scale, this.radius);
+    const t_len = linspace(0,1,8193);
+    const dpoles = scaleRows(diff1(this.path_poles), 5);
+    const speed_len = t_len.map(t => { const d=bez(dpoles,t); return Math.hypot(d[0],d[1]); });
+    const lengths = cumulativeTrapezoid(speed_len, t_len);
+    this.body_length_map = cubicSpline(t_len, lengths);
+    this.body_arc_length = lengths.at(-1);
+    this.tail_diameter = +this.p.tail_curl_diameter;
+    require(this.tail_diameter===-1 || this.tail_diameter===0 || (this.tail_diameter>=30 && this.tail_diameter<=180), '大回旋直径须为原曲线、0（直线）或30–180mm。');
+    this.body_transition = 0;
+    this.start = this.path_poles.at(-1).slice();
+    if (this.tail_diameter >= 0) {
+      const L = this.body_arc_length;
+      this.body_k = this.tail_diameter===0 ? 0 : 2/this.tail_diameter;
+      this.body_transition = this.tail_diameter>0 ? Math.min(4, 0.15*L) : 0;
+      const agrid = linspace(0, L, 8193);
+      let kgrid;
+      if (this.body_transition>0) kgrid = agrid.map(a => this.body_k+(1/this.radius-this.body_k)*sm((a-(L-this.body_transition))/this.body_transition));
+      else kgrid = agrid.map(()=>0);
+      const phi = cumulativeTrapezoid(kgrid, agrid);
+      const ang = agrid.map((_,i)=>Math.atan2(T[1],T[0])+phi.at(-1)-phi[i]);
+      const tang = ang.map(a=>[Math.cos(a), Math.sin(a)]);
+      const coords = [[0,0]];
+      for (let i=1;i<agrid.length;i++) {
+        const prev=coords[i-1];
+        coords.push([
+          prev[0]+0.5*(tang[i][0]+tang[i-1][0])*(agrid[i]-agrid[i-1]),
+          prev[1]+0.5*(tang[i][1]+tang[i-1][1])*(agrid[i]-agrid[i-1])
+        ]);
+      }
+      this.body_curve = cubicSpline(agrid, coords, {left:[1,tang[0]], right:[1,T]});
+      this.start = coords.at(-1).slice();
+    }
+    this.center = [this.start[0]+this.radius*N[0], this.start[1]+this.radius*N[1]];
+    this.theta0 = Math.atan2(this.start[1]-this.center[1], this.start[0]-this.center[0]);
+    this.sweep = this.p.angle_deg*Math.PI/180;
+    this.arc = this.radius*this.sweep*0.8;
+    this.cap_unit = this.radius*this.sweep*0.2;
+    this.cap = this.cap_unit*Math.PI/2;
+    this.total = BODY+this.arc+this.cap;
+    this.v_arc = BODY/this.total;
+    this.v_peak = (BODY+this.arc)/this.total;
+    this.target_h = 8*this.p.height_pct/100;
+    require(this.p.high_hold_pct===0 || this.p.high_hold_pct>=10, '高位维持比例须为 0（原造型）或 10–80%。');
+    this.v_hold_start = null;
+    if (this.p.high_hold_pct>0) {
+      this.rise_arc_length = this.body_arc_length+this.arc;
+      this.hold_start_x = 1-this.p.high_hold_pct/100;
+      this.hold_drop = this.p.hold_drop_pct/100+0.00001;
+      this.v_hold_start = brentq(v => this.longitudinal_x([v])[0]-this.hold_start_x, 0, this.v_peak, 1e-13);
+    }
+    this.v_test = uniqueSorted([...linspace(0,1,2501), this.v_arc, this.v_peak]).filter(v=>v>0&&v<1);
+    const path = this.path(this.v_test);
+    this.area_kap = path.kap;
+    this.area_speed = path.speed.map(s=>s*this.total);
+    this.area0 = this.inner_area(1);
+    this.requested_area_pct = this.p.area_pct;
+    this.resolve_area();
+    const laws = this.laws(this.v_test);
+    require(Math.min(...this.area_kap.map((k,i)=>1-k*laws.w[i]))>0.025, 'Inner slope too wide for local bend: reduce inner area or increase length.');
+    require(Math.min(...this.area_kap.map((k,i)=>1+k*laws.a[i]))>0.025, 'Outer shoulder too wide for local bend: reduce crown width.');
+    this.inner_area_target = this.inner_area(this.area_scale);
+  }
+
+  longitudinal_x(v) {
+    return v.map(vv => {
+      const s = clip(vv*this.total, 0, BODY+this.arc);
+      return (this.body_length_map(Math.min(s/BODY,1))+Math.max(s-BODY,0))/this.rise_arc_length;
+    });
+  }
+
+  path(vArr) {
+    const radius=this.radius, sArr=vArr.map(v=>v*this.total);
+    const poles=this.path_poles;
+    const dpoles=scaleRows(diff1(poles),5);
+    const ddpoles=[];
+    for (let j=0;j<poles.length-2;j++) ddpoles.push([
+      (poles[j+2][0]-2*poles[j+1][0]+poles[j][0])*20,
+      (poles[j+2][1]-2*poles[j+1][1]+poles[j][1])*20,
+    ]);
+    const c=sArr.map(()=>[0,0]), d=sArr.map(()=>[0,0]), dd=sArr.map(()=>[0,0]);
+    for (let i=0;i<sArr.length;i++) {
+      const s=sArr[i];
+      if (s<=BODY) {
+        const t=s/BODY;
+        c[i]=bez(poles,t);
+        const dv=bez(dpoles,t); d[i]=[dv[0]/BODY,dv[1]/BODY];
+        const ddv=bez(ddpoles,t); dd[i]=[ddv[0]/BODY**2,ddv[1]/BODY**2];
+        if (this.tail_diameter>=0) {
+          const ell=clip(this.body_length_map(t),0,this.body_arc_length);
+          const ep=this.body_length_map(t,1)/BODY, epp=this.body_length_map(t,2)/BODY**2;
+          c[i]=this.body_curve(ell);
+          const d1c=this.body_curve(ell,1), d2c=this.body_curve(ell,2);
+          d[i]=[d1c[0]*ep, d1c[1]*ep];
+          dd[i]=[d2c[0]*ep*ep+d1c[0]*epp, d2c[1]*ep*ep+d1c[1]*epp];
+        }
+      } else if (s<=BODY+this.arc) {
+        const theta=this.theta0-(s-BODY)/radius;
+        const radial=[Math.cos(theta), Math.sin(theta)];
+        c[i]=[this.center[0]+radius*radial[0], this.center[1]+radius*radial[1]];
+        d[i]=[Math.sin(theta), -Math.cos(theta)];
+        dd[i]=[-radial[0]/radius, -radial[1]/radius];
+      } else {
+        const phi=(s-BODY-this.arc)/this.cap_unit;
+        const theta=this.theta0-this.arc/radius-(this.cap_unit/radius)*Math.sin(phi);
+        const radial=[Math.cos(theta), Math.sin(theta)];
+        const tt=[Math.sin(theta), -Math.cos(theta)];
+        c[i]=[this.center[0]+radius*radial[0], this.center[1]+radius*radial[1]];
+        d[i]=[tt[0]*Math.cos(phi), tt[1]*Math.cos(phi)];
+        dd[i]=[-radial[0]*Math.cos(phi)**2/radius - tt[0]*(Math.sin(phi)/this.cap_unit), -radial[1]*Math.cos(phi)**2/radius - tt[1]*(Math.sin(phi)/this.cap_unit)];
+      }
+    }
+    const speed=d.map(v=>Math.hypot(v[0],v[1]));
+    const tangent=d.map((v,i)=>{ const sp=Math.max(speed[i],1e-14); return [v[0]/sp,v[1]/sp]; });
+    for (let i=0;i<sArr.length;i++) if (sArr[i]>=this.total-1e-10) {
+      const te=this.theta0-this.sweep; tangent[i]=[Math.sin(te), -Math.cos(te)];
+    }
+    const normal=tangent.map(t=>[t[1], -t[0]]);
+    const kap=d.map((v,i)=>{
+      const sp=Math.max(speed[i],1e-12);
+      return -(v[0]*dd[i][1]-v[1]*dd[i][0])/(sp**3);
+    });
+    for (let i=0;i<sArr.length;i++) if (sArr[i]>=this.total-1e-10) kap[i]=1/radius;
+    return {c, normal, kap, speed};
+  }
+
+  high_profile(xArr) {
+    const k=this.hold_start_x, p=1-k, delta=this.hold_drop, y0=1-delta;
+    const d=Math.min(2*delta/p, 2*y0/k);
+    return xArr.map(x => {
+      x=clip(x,0,1);
+      if (x<=k) return bez([0,0,0,y0-2*d*k/5,y0-d*k/5,y0], x/k);
+      return bez([y0,y0+d*p/5,y0+2*d*p/5,1,1,1], (x-k)/p);
+    });
+  }
+
+  raw_laws(vArr, area_scale) {
+    const sArr=vArr.map(v=>v*this.total);
+    const h=new Array(sArr.length), a=new Array(sArr.length), w=new Array(sArr.length);
+    for (let i=0;i<sArr.length;i++) {
+      const s=sArr[i];
+      if (s<=BODY) {
+        const t=s/BODY;
+        h[i]=50.4*t**3-73.2*t**4+28.8*t**5;
+        const tau=clip(t/0.22,0,1); const tail=tau+4*tau**3-7*tau**4+3*tau**5;
+        a[i]=1.25*tail;
+        const travel=this.body_length_map(t)/this.body_arc_length;
+        const ramp=clip(travel/0.40,0,1);
+        const inner_tail=2*ramp-2*ramp**3+ramp**4;
+        w[i]=(4.3+(this.neck_width-4.3)*sm((travel-0.42)/0.50)+7.7*area_scale*(1-sm((travel-0.24)/0.66)))*inner_tail;
+      } else if (s<=BODY+this.arc) {
+        const x=(s-BODY)/this.arc, D=0.2*this.arc;
+        h[i]=6+D*x+(20-6*D)*x**3+(-30+8*D)*x**4+(12-3*D)*x**5;
+        a[i]=1.25;
+        const curl=0.8*x;
+        const ease=clip((curl-0.40)/0.60,0,1);
+        w[i]=this.neck_width*Math.sqrt((1-ease)*(1+ease)*(1+ease**2));
+      } else {
+        const phi=(s-BODY-this.arc)/this.cap_unit;
+        const f=Math.max(Math.cos(phi)*Math.sqrt(1+Math.sin(phi)**2),0);
+        h[i]=8*f; a[i]=1.25*f;
+        const curl=0.8+0.2*Math.sin(phi);
+        const ease=clip((curl-0.40)/0.60,0,1);
+        w[i]=this.neck_width*Math.sqrt((1-ease)*(1+ease)*(1+ease**2));
+      }
+    }
+    if (this.v_hold_start != null) {
+      for (let i=0;i<sArr.length;i++) if (!(sArr[i]>BODY+this.arc)) {
+        h[i]=8*this.high_profile(this.longitudinal_x([vArr[i]]))[0];
+      }
+    }
+    return {h:h.map(v=>Math.max(v,0)), a:a.map(v=>Math.max(v,0)), w};
+  }
+
+  inner_area(k) {
+    const {w}=this.raw_laws(this.v_test,k);
+    const y=w.map((wi,i)=>(wi-0.5*this.area_kap[i]*wi*wi)*this.area_speed[i]);
+    return trapezoid(y, this.v_test);
+  }
+
+  laws(vArr) {
+    let {h,a,w}=this.raw_laws(vArr, this.area_scale);
+    h=h.map(v=>v*this.p.height_pct/100);
+    a=a.map(v=>v*this.p.crown_width_pct/100);
+    const fac=this.p.outer_steep_pct/100;
+    a=a.map((ai,i)=>{ const ah=0.60*h[i]/fac; return (ai+ah)>0 ? ai*ah/((ai**4+ah**4)**0.25) : 0; });
+    const b=a.map(ai=>ai*fac);
+    return {h,a,w,b};
+  }
+
+  resolve_area() {
+    const w0=this.raw_laws(this.v_test,0).w;
+    const gain=this.raw_laws(this.v_test,1).w.map((w,i)=>w-w0[i]);
+    const room=[];
+    for (let i=0;i<this.v_test.length;i++) if (this.area_kap[i]>0 && gain[i]>1e-10)
+      room.push((0.76/this.area_kap[i]-w0[i])/gain[i]);
+    const limit = room.length ? Math.min(4, Math.min(...room)) : 4;
+    require(limit>0, '当前回旋参数没有可用的内坡宽度，请放宽回旋。');
+    const scale_for=(target,upper)=>brentq(scale=>this.inner_area(scale)-target, 0, upper, 1e-11);
+    const low_area=this.inner_area(0);
+    const requested=Math.min(this.requested_area_pct,200);
+    const upper_area=this.inner_area(limit);
+    const target=clip(this.area0*requested/100, low_area, upper_area);
+    this.area_scale=scale_for(target, limit);
+    const v=uniqueSorted([...linspace(0,1,1601), this.v_arc, this.v_peak]);
+    const {c,normal}=this.path(v);
+    const simple=(scale)=>{
+      this.area_scale=scale;
+      const {h,a,w}=this.laws(v);
+      const foot=h.map(hh=>this.p.outer_foot_mm*(hh/this.target_h)**0.8);
+      const outer=c.map((ci,i)=>[ci[0]-(a[i]+foot[i])*normal[i][0], ci[1]-(a[i]+foot[i])*normal[i][1]]);
+      const inner=c.map((ci,i)=>[ci[0]+w[i]*normal[i][0], ci[1]+w[i]*normal[i][1]]);
+      const ring=[...outer, ...inner.slice(1,-1).reverse()];
+      return polygonValid(ring);
+    };
+    let clipped = this.area0*requested/100 > upper_area;
+    if (!simple(this.area_scale)) {
+      require(simple(0), '最窄内坡仍发生轮廓自交，请增大主回旋直径或缩短山脊。');
+      let lo=0, hi=this.area_scale;
+      for (let i=0;i<20;i++) { const mid=(lo+hi)/2; if (simple(mid)) lo=mid; else hi=mid; }
+      this.area_scale=lo; clipped=true;
+    }
+    let resolved=Math.max(requested, low_area/this.area0*100);
+    if (clipped) {
+      const feasible=this.inner_area(this.area_scale)/this.area0*100;
+      resolved=Math.max(low_area/this.area0*100, Math.floor((feasible-0.01)*100+1e-8)/100);
+      const upper=this.area_scale;
+      this.area_scale=scale_for(this.area0*resolved/100, upper);
+    }
+    if (Math.abs(resolved-this.requested_area_pct)>1e-8) this.p={...this.p, area_pct:resolved};
+  }
+
+  section(uArr, h, a, w, b) {
+    const q=uArr.map(()=>new Array(h.length));
+    const z=uArr.map(()=>new Array(h.length));
+    for (let ui=0;ui<uArr.length;ui++) {
+      const u=uArr[ui];
+      if (u<=UP) {
+        const t=u/UP;
+        let f=this.p.inner_root_steep_pct/100;
+        if (f>1) f=1-0.18*Math.expm1(-(f-1)/0.18);
+        const kx=K+(0.38-K)*f, kz=K+(0.25-K)*f;
+        for (let j=0;j<h.length;j++) {
+          const qp=[-a[j],-a[j],-kx*a[j],0];
+          const zp=[h[j]-b[j], h[j]-(1-kz)*b[j], h[j], h[j]];
+          q[ui][j]=bez(qp,t); z[ui][j]=bez(zp,t);
+        }
+      } else {
+        let f=this.p.inner_root_steep_pct/100;
+        if (f>1) f=1-0.18*Math.expm1(-(f-1)/0.18);
+        const kx=K+(0.38-K)*f, kz=K+(0.25-K)*f;
+        const ratio=(1-UP)/UP;
+        let g=this.p.inner_gentle_pct/100-1;
+        if (g>0.20) g=0.20-0.32*Math.expm1(-(g-0.20)/0.32);
+        const t=(u-UP)/(1-UP);
+        for (let j=0;j<h.length;j++) {
+          const q1=ratio*3*kx*a[j]/5;
+          const q2=2*q1+ratio**2*6*(2*kx-1)*a[j]/20;
+          const z2=h[j]-ratio**2*6*(1-kz)*b[j]/20;
+          let q3=(0.66+0.45*g)*w[j], q4=(0.84+0.27*g)*w[j];
+          q3=(1-0.60*f)*q3+0.60*f*Math.min(q3,q2+0.08*w[j]);
+          q4=(1-0.45*f)*q4+0.45*f*(q3+0.15*(w[j]-q3));
+          const qp=[0,q1,q2,q3,q4,w[j]];
+          const zp=[h[j],h[j],z2,0,0,0];
+          q[ui][j]=bez(qp,t); z[ui][j]=bez(zp,t);
+        }
+      }
+    }
+    return {q,z};
+  }
+
+  controlNet() {
+    const ut=[...Array(6).fill(0), ...Array(3).fill(UP), ...Array(6).fill(1)];
+    const nu=ut.length-6;
+    const uk=Array.from({length:nu},(_,i)=>{ let s=0; for(let k=1;k<=5;k++) s+=ut[i+k]; return s/5; });
+    const Au = bsplineBasisRows(ut, nu, 5, uk);
+    let extra=[];
+    if (this.body_transition!==0) {
+      const tStar=brentq(x=>this.body_length_map(x)-(this.body_arc_length-this.body_transition),0,1,1e-12);
+      extra=[tStar*this.v_arc];
+    }
+    const vu=uniqueSorted([...linspace(0,1,241), this.v_arc, this.v_peak, ...extra, ...(this.v_hold_start==null?[]:[this.v_hold_start])]);
+    const vt=[0,0,0, ...vu, 1,1,1];
+    const nv=vt.length-4;
+    const vg=Array.from({length:nv},(_,i)=>{ let s=0; for(let k=1;k<=3;k++) s+=vt[i+k]; return s/3; });
+    const Av = bsplineBasisRows(vt, nv, 3, vg);
+    const {c,normal}=this.path(vg);
+    const {h,a,w,b}=this.laws(vg);
+    const {q,z}=this.section(uk,h,a,w,b);
+    const pts=Array.from({length:nu},()=>Array.from({length:nv},()=>[0,0,0]));
+    for (let i=0;i<nu;i++) for (let j=0;j<nv;j++) {
+      pts[i][j][0]=c[j][0]+q[i][j]*normal[j][0];
+      pts[i][j][1]=c[j][1]+q[i][j]*normal[j][1];
+      pts[i][j][2]=z[i][j];
+    }
+    // Factor each basis matrix once for all coordinate columns and the wall foot.
+    const uSolved=solveLinear(Au,pts.map(row=>row.flat()));
+    const vTargets=vg.map((_,j)=>{
+      const foot=this.p.outer_foot_mm*(Math.max(h[j],0)/this.target_h)**0.8;
+      return [...uSolved.flatMap(row=>row.slice(j*3,j*3+3)),foot*normal[j][0],foot*normal[j][1]];
+    });
+    const vSolved=solveLinear(Av,vTargets);
+    const cp=Array.from({length:nu},(_,i)=>vSolved.map(row=>row.slice(i*3,i*3+3)));
+    for (let i=0;i<nu;i++) { cp[i][0]=[0,0,0]; }
+    const end=[this.center[0]+this.radius*Math.cos(this.theta0-this.sweep), this.center[1]+this.radius*Math.sin(this.theta0-this.sweep)];
+    for (let i=0;i<nu;i++) cp[i][nv-1]=[end[0], end[1], 0];
+    for (let j=0;j<nv;j++) cp[nu-1][j][2]=0;
+    // height normalize along crest u=UP
+    const bu = bsplineBasisRows(ut, nu, 5, [UP])[0];
+    const crestZ = Array.from({length:nv},(_,j)=>{ let s=0; for(let i=0;i<nu;i++) s+=bu[i]*cp[i][j][2]; return s; });
+    // maximize BSpline(vt, crestZ, 3) near v_peak
+    const hm = (v) => {
+      const basis=bsplineBasisRows(vt,nv,3,[v])[0];
+      let s=0; for (let j=0;j<nv;j++) s+=basis[j]*crestZ[j]; return s;
+    };
+    let lo=Math.max(0,this.v_peak-0.05), hi=Math.min(1,this.v_peak+0.05), best=lo, bestVal=hm(lo);
+    for (let i=0;i<80;i++) {
+      const m1=lo+(hi-lo)/3, m2=hi-(hi-lo)/3;
+      if (-hm(m1) < -hm(m2)) { hi=m2; } else { lo=m1; }
+    }
+    const peak = hm((lo+hi)/2);
+    const scale = this.target_h/peak;
+    for (let i=0;i<nu;i++) for (let j=0;j<nv;j++) cp[i][j][2]*=scale;
+
+    // wall
+    let wall, wallU, wallDeg;
+    if (this.p.outer_foot_mm>0) {
+      wall = [cp[0].map(p=>p.slice()), cp[0].map(p=>p.slice()), cp[0].map(p=>p.slice())];
+      for (let j=0;j<nv;j++) {
+        wall[0][j][0]-=vSolved[j][nu*3]; wall[0][j][1]-=vSolved[j][nu*3+1]; wall[0][j][2]=0;
+        wall[1][j][2]*=0.5;
+      }
+      wall[0][0]=cp[0][0].slice(); wall[1][0]=cp[0][0].slice(); wall[2][0]=cp[0][0].slice();
+      wall[0][nv-1]=cp[0][nv-1].slice(); wall[1][nv-1]=cp[0][nv-1].slice(); wall[2][nv-1]=cp[0][nv-1].slice();
+      // wp[:,0]=cp[0,0]; wp[:,-1]=cp[0,-1] — already set above for all three
+      for (let r=0;r<3;r++){ wall[r][0]=cp[0][0].slice(); wall[r][nv-1]=cp[0][nv-1].slice(); }
+      wallU=[0,0,0,1,1,1]; wallDeg=2;
+    } else {
+      wall=[cp[0].map(p=>[p[0],p[1],0]), cp[0].map(p=>p.slice())];
+      wallU=[0,0,1,1]; wallDeg=1;
+    }
+    return {
+      top:{poles:cp, uKnots:ut, vKnots:vt, uDegree:5, vDegree:3},
+      wall:{poles:wall, uKnots:wallU, vKnots:vt, uDegree:wallDeg, vDegree:3},
+      meta:{target_h:this.target_h, area_pct:this.p.area_pct, area_scale:this.area_scale, v_peak:this.v_peak, mirror:this.p.mirror, peak_unscaled:peak}
+    };
+  }
+}

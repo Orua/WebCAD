@@ -2,12 +2,12 @@
   "id": "setMetalMaterials",
   "title": "setMetalMaterials",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "setMetalMaterials 不能作为 api.run 的 method。请直接调用 api.setMetalMaterials。",
+  "batchNote": "setMetalMaterials 不能作为 api.run 的 method。请直接调用 api.workbench.setMetalMaterials。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -178,5 +178,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a787e37f6b24ef9091dc8871b0a86178694447571f43464666da8c268473cc2f"
+  "docsHash": "sha256:b9cc50efc904d8bd08e6067065487591679fc6711697a1ad39f0f16b21aa9880"
 }

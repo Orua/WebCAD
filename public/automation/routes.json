@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
-  "pageApiVersion": "1.75.26",
-  "buildId": "6308ccdb2c6c6999cdd1db53030330a5313843c2-src-9ace60404cfca3b6-working",
-  "catalogHash": "sha256:f77107355b60c28f72875005d0baa77d277ae94c3081a1748021c137c028376b",
-  "docsHash": "sha256:8e97722d67a08cd0e52eb70503d7951f93167da5cf16f6f9bb516e1314212d9c",
+  "pageApiVersion": "1.75.28",
+  "buildId": "edaf493ecb9358a8467c66b3ae1117d0a60eca46-src-6a9d4e51cf4be55a-working",
+  "catalogHash": "sha256:c5a5b81d614138564f07992e501137f2ec37a030076b3f1f985f2ced378787eb",
+  "docsHash": "sha256:8b3608c920e31904e6622cc92f8239feb9296277a55383b6ebb6db7623521ad6",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -70,6 +70,14 @@
       ],
       "method": "execute",
       "usage": "显式指定移动bodyIds和target、世界轴、对齐位置和group。查看位移与应用都按需读取参与对象的正式几何范围。"
+    },
+    "analyzeSlopeContinue": {
+      "tools": [
+        "analyzeSlopeContinue",
+        "slopeContinue"
+      ],
+      "method": "analyzeSlopeContinue",
+      "usage": "半坡续面分析；matched:false 表示旧缝无匹配。"
     },
     "anchorDrag": {
       "tools": [
@@ -564,6 +572,17 @@
       "method": "inspectProfile",
       "usage": "选定当前可编辑解析轮廓 bodyId；返回端点、零长、重线和直线相交问题，不修改工程。"
     },
+    "inspectSlopeContinue": {
+      "tools": [
+        "analyzeSlopeContinue",
+        "slopeContinue",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel"
+      ],
+      "method": "analyzeSlopeContinue",
+      "usage": "输入接缝世界锚点与下降方向；旧缝消失回读 matched:false；预览/应用走 slopeContinue。"
+    },
     "inspectSurfaceQuality": {
       "tools": [
         "surfaceAnalysis"
@@ -591,6 +610,45 @@
       ],
       "method": "execute",
       "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+    },
+    "jsWorkbench": {
+      "tools": [
+        "workbench.list",
+        "workbench.read",
+        "workbench.putScript",
+        "workbench.setParameters",
+        "workbench.preview",
+        "workbench.apply",
+        "workbench.listExtensions",
+        "workbench.getExtension",
+        "workbench.invokeExtension",
+        "workbench.resolveSelection",
+        "workbench.locateSource",
+        "workbench.locateParameters",
+        "workbench.exportDefinition",
+        "workbench.importDefinition",
+        "workbench.previewUpgrade",
+        "workbench.applyUpgrade",
+        "getState",
+        "searchTools",
+        "getTools"
+      ],
+      "method": "workbench.putScript",
+      "usage": "脚本工作台：connect后searchTools/getTools读取workbench.*完整卡；putScript→setParameters→preview→apply；动态函数用listExtensions/getExtension/invokeExtension（Worker隔离）。"
+    },
+    "jsWorkbenchSolid": {
+      "tools": [
+        "workbench.list",
+        "workbench.read",
+        "workbench.putScript",
+        "workbench.setParameters",
+        "workbench.preview",
+        "workbench.apply",
+        "workbench.cancel",
+        "getState"
+      ],
+      "method": "workbench.preview",
+      "usage": "脚本工作台参数面板：共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
     },
     "language": {
       "tools": [
@@ -1346,6 +1404,18 @@
       ],
       "method": "capture"
     },
+    "scriptWorkbench": {
+      "tools": [
+        "workbench.list",
+        "workbench.read",
+        "workbench.putScript",
+        "workbench.setParameters",
+        "workbench.preview",
+        "workbench.apply"
+      ],
+      "method": "workbench.read",
+      "usage": "脚本工作台入口别名。"
+    },
     "section": {
       "tools": [
         "setView"
@@ -1442,6 +1512,16 @@
       ],
       "method": "execute",
       "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+    },
+    "slopeContinue": {
+      "tools": [
+        "slopeContinue",
+        "analyzeSlopeContinue",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "半坡续面闭合实体：沿原边界缝合并核对孔区及下降截面。预览后提交，或用 feature.add slopeContinue。"
     },
     "slot": {
       "tools": [
@@ -1680,6 +1760,19 @@
       ],
       "method": "execute"
     },
+    "workbenchPanel": {
+      "tools": [
+        "workbench.list",
+        "workbench.read",
+        "workbench.putScript",
+        "workbench.setParameters",
+        "workbench.preview",
+        "workbench.apply",
+        "workbench.cancel"
+      ],
+      "method": "workbench.read",
+      "usage": "打开可操作脚本工作台面板。"
+    },
     "workspace": {
       "tools": [
         "setView",
@@ -1734,6 +1827,7 @@
     "import": "导入",
     "innerTurn": "内车",
     "intersect": "相交",
+    "jsWorkbenchSolid": "脚本工作台 / 列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览 / getState",
     "linearPattern": "直线阵列",
     "loft": "放样 / 轮廓放样",
     "logo": "LOGO / readLogo / reviewLogo / logoWizard / getServices / getServicesCapabilities / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",
@@ -1771,6 +1865,7 @@
     "sewFaces": "曲面缝合",
     "shell": "抽壳",
     "sketchProfile": "绘制轮廓 / 轮廓",
+    "slopeContinue": "半坡续面 / analyzeSlopeContinue / 预览模型、原特征编辑或文件插入 / 应用预览",
     "slot": "长圆槽",
     "smoothTransition": "平滑过渡",
     "spatialSpline": "空间样条曲线 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
@@ -1832,6 +1927,8 @@
     "reliefSculpt": "精确浮雕精修 / sampleReliefHeight / prepareReliefSculpt / 修改参数 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销",
     "inspectSurfaceQuality": "曲面光顺检查 / surfaceAnalysis",
     "inspectWallThicknessMap": "壁厚色图 / surfaceAnalysis",
+    "inspectSlopeContinue": "半坡续面 / analyzeSlopeContinue / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",
+    "analyzeSlopeContinue": "analyzeSlopeContinue / 半坡续面",
     "surfaceAnalysis": "surfaceAnalysis",
     "precisionSettings": "精度 / setDisplayPreferences",
     "themeSettings": "风格 / setDisplayPreferences",
@@ -1885,6 +1982,9 @@
     "textCommand": "executeText",
     "fitProfile": "fitProfile",
     "screenshot": "capture / 导出文件",
+    "workbenchPanel": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览",
+    "scriptWorkbench": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览",
+    "jsWorkbench": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 列出工作台扩展函数 / 读取扩展函数契约 / 调用脚本扩展函数 / 解析选中实体到来源 / 定位生成源码 / 定位参数记录 / 导出工作台定义包 / 导入工作台定义包 / 预览定义升级差异 / 应用或拒绝定义升级 / getState / searchTools / getTools",
     "fit": "setView",
     "view": "setView",
     "display": "setView",

@@ -2,12 +2,12 @@
   "id": "getJob",
   "title": "getJob",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getJob 不能作为 api.run 的 method。请直接调用 api.getJob。",
+  "batchNote": "getJob 不能作为 api.run 的 method。请直接调用 api.workbench.getJob。",
   "mcpCall": {
     "tool": "host-only",
     "method": "getJob",
@@ -127,5 +127,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b31a9850fce7c0f1d3bbb324b873df444dc0d824c689206262b55501e545348f"
+  "docsHash": "sha256:5ec418d0192c1de8a3829a28a9aba2067a46a5514ace4347b8032de2322e7e07"
 }

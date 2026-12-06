@@ -9,7 +9,8 @@ import {auditLicensePolicy} from './license-policy.mjs';
 
 const documents=['LICENSE.md','THIRD_PARTY_NOTICES.md','CORRESPONDING_SOURCE.md',
   'docs/compliance/source-license-map.json','docs/compliance/LICENSE_DECISION.md','corresponding-source/native-materials.json','corresponding-source/NATIVE-BUILD.md'];
-const browserPackages=['three','replicad','replicad-opencascadejs','manifold-3d','polygon-clipping'];
+const browserPackages=['three','replicad','replicad-opencascadejs','manifold-3d','polygon-clipping',
+  'quickjs-emscripten-core','@jitl/quickjs-wasmfile-release-sync'];
 const localPackages=['@modelcontextprotocol/sdk','ws','zod'];
 const slash=path=>path.replaceAll('\\','/');
 const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -98,7 +99,8 @@ function upstream(metadata){
     status:metadata.gitHead?'package-declared-commit-not-rebuilt':'package-version-only-no-exact-source-claim'};
 }
 const runtimeSources=['cad-viewer/bindings/libredwg-web.js','cad-viewer/wasm/libredwg-web.js','cad-viewer/wasm/libredwg-web.wasm',
-  'node_modules/replicad-opencascadejs/dist/replicad_single.wasm','node_modules/manifold-3d/manifold.wasm'];
+  'node_modules/replicad-opencascadejs/dist/replicad_single.wasm','node_modules/manifold-3d/manifold.wasm',
+  'node_modules/@jitl/quickjs-wasmfile-release-sync/dist/emscripten-module.wasm'];
 function runtimeEvidence(root,artifacts){
   return runtimeSources.map(path=>{
     const input=describe(path,readFileSync(resolve(root,path)));

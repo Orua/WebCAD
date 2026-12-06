@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:f77107355b60c28f72875005d0baa77d277ae94c3081a1748021c137c028376b",
-  "docsHash": "sha256:8e97722d67a08cd0e52eb70503d7951f93167da5cf16f6f9bb516e1314212d9c",
+  "catalogHash": "sha256:c5a5b81d614138564f07992e501137f2ec37a030076b3f1f985f2ced378787eb",
+  "docsHash": "sha256:8b3608c920e31904e6622cc92f8239feb9296277a55383b6ebb6db7623521ad6",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -58,6 +58,44 @@
   "selectionPolicy": "Read api.reading-map once; route by task; read only readFirst; compare selectionGuide; fetch selected complete cards. docs/tools are candidates, not mandatory bulk reads. Exact UI actions use routes.json. Live IDs come from the page.",
   "routes": [
     {
+      "id": "js-workbench",
+      "title": "JS 参数化脚本工作台",
+      "keywords": [
+        "脚本工作台",
+        "workbench",
+        "参数化脚本",
+        "putScript",
+        "listExtensions",
+        "动态函数"
+      ],
+      "docs": [
+        "api.workbench",
+        "api.workflow",
+        "api.connection"
+      ],
+      "tools": [
+        "workbench.list",
+        "workbench.read",
+        "workbench.putScript",
+        "workbench.setParameters",
+        "workbench.preview",
+        "workbench.apply",
+        "workbench.listExtensions",
+        "workbench.getExtension",
+        "workbench.invokeExtension",
+        "workbench.resolveSelection",
+        "workbench.locateSource",
+        "workbench.locateParameters",
+        "workbench.exportDefinition",
+        "workbench.importDefinition",
+        "workbench.previewUpgrade",
+        "workbench.applyUpgrade"
+      ],
+      "note": "connect后用searchTools/getTools读取workbench.*完整卡。闭环putScript→setParameters→preview→apply；动态函数经listExtensions发现并用invokeExtension调用（Worker）。",
+      "readFirst": "api.workbench",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
+    {
       "id": "freeform-modeling",
       "title": "异形件曲线、曲面与验收",
       "keywords": [
@@ -85,6 +123,7 @@
         "projectCurveOnFace",
         "replaceSurfacePatch",
         "surfaceAnalysis",
+        "analyzeSlopeContinue",
         "surfaceFairing",
         "thickenFace",
         "sewFaces"

@@ -1,3 +1,4 @@
+import {buildBSplineSolid} from './workbench/bspline-solid.js';
 import {releaseNativeBoolean} from './modeling/io/native-boolean-lifetime.js';
 import {applyBodyResize} from './body-resize.js';
 import {selectBooleanSolid,validSolidSelection} from './modeling/boolean-result-selection.js';
@@ -72,6 +73,7 @@ import {buildNetworkSurface} from './modeling/freeform/network-surface.js';
 import {projectCurveOnFace} from './modeling/freeform/project-curve.js';
 import {buildSurfaceBridge} from './modeling/freeform/surface-bridge.js';
 import {replaceSurfacePatch} from './modeling/freeform/replace-patch.js';
+import {analyzeSlopeContinue as analyzeSlopeContinueExact, buildSlopeContinue} from './modeling/freeform/slope-continue.js';
 import {calculateSurfaceAnalysis} from './modeling/freeform/surface-analysis.js';
 import {freeformIds} from './modeling/freeform/freeform-contracts.js';
 import { queryShapeGeometry } from './geometry-query.js';
@@ -352,6 +354,7 @@ export class CadKernel {
       case 'networkSurface': return buildNetworkSurface(sources,p,cad);
       case 'projectCurveOnFace': return projectCurveOnFace(sources,p,cad);
       case 'surfaceBridge': return buildSurfaceBridge(sources,p,cad);
+      case 'slopeContinue': return buildSlopeContinue(sources,p,cad);
       case 'replaceSurfacePatch': return replaceSurfacePatch(sources,p,cad);
       case 'surfaceSculpt': {
         const input=source(),solids=input.solids,faces=input.faces;
@@ -544,6 +547,14 @@ export class CadKernel {
           vector=new cad.Vector(info.normal.map(v=>v*height));tool=cad.basicFaceExtrusion(info.face,vector);
           return height>0?shape.fuse(tool):shape.cut(tool);
         } finally {[info.face,tool,vector].forEach(dispose);}
+      }
+      case 'jsWorkbenchSolid': {
+        let solid=buildBSplineSolid(cad,{top:p.top,wall:p.wall,mirror:!!p.mirror});
+        const place=p.placement||{};
+        if(place.rotationDeg) solid=solid.rotate(place.rotationDeg,[0,0,0],[0,0,1]);
+        if(place.xMm||place.yMm||place.zMm) solid=solid.translate([place.xMm||0,place.yMm||0,place.zMm||0]);
+        if(p.color) solid.color=p.color;
+        return solid;
       }
       case 'box': return cad.makeBox([0, 0, 0], [positive(p, 'width'), positive(p, 'depth'), positive(p, 'height')]);
       case 'cylinder': return cad.makeCylinder(positive(p, 'radius'), positive(p, 'height'));
@@ -1392,6 +1403,7 @@ export class CadKernel {
        const keepOriginal = ['guidedLoft','badge','copy','planeSection','faceBoundary','extractFaces','extractShell','surfaceTrim','referenceExtrude','referenceLoft','profileOffset','profileRepair',...mechanicalPreservedIds].includes(feature.op) || (['mirror','extractSolid'].includes(feature.op) && feature.params?.keepOriginal !== false);
         if (feature.op==='profileExtrude') { if(feature.refs?.[1])active.delete(feature.refs[1]); }
         else if(profileSolidIds.includes(feature.op)){if((feature.params?.operation??'newBody')!=='newBody')active.delete(feature.refs.at(-1));}
+        else if(feature.op==='slopeContinue'&&feature.params?.output!=='surface'){active.delete(feature.refs[0]);}
         else if(['union','cut','intersect'].includes(feature.op)&&feature.params?.keepTools===true){active.delete(feature.refs?.[0]);}
         else if (!keepOriginal) for (const id of feature.refs || []) active.delete(id);
         perFeatureMs.push({featureId:feature.id,op:feature.op,ms:performance.now()-featureStarted,reused:reused.has(feature.id),checkpoint:compiledReuse.includes(feature.id)});
@@ -1654,6 +1666,10 @@ export class CadKernel {
   surfaceAnalysis(input){
     const {bodyId}=input;
     return calculateSurfaceAnalysis(this.activeShape(bodyId),input,cad,(point,direction)=>this.inspectThickness({bodyId,point,direction}));
+  }
+  analyzeSlopeContinue(input){
+    const {bodyId}=input;
+    return analyzeSlopeContinueExact(this.activeShape(bodyId),cad,this.oc,input);
   }
   measureRelation(input){return measureRelationExact(input,id=>this.activeShape(id),this.oc,cad);}
   inspectDraft(input){return inspectDraftExact(this.activeShape(input.bodyId),input);}

@@ -46,6 +46,7 @@ import {planReliefTopologyUpgrade} from './services/relief-plan.js';
 import {reliefSculptPreflight} from './services/relief-sculpt-preflight.js';
 import {geometryRecipeFingerprint} from './services/geometry-exchange.js';
 import {boundedDiagnosticReport} from './modeling/diagnostic-report.js';
+import {attachWorkbenchAPI} from './workbench/page-api.js';
 import {assertHistoryEditSafe} from './history-edit-safety.js';
 import {validateDesignRequirements} from './design-inspection.js';
 import {normalizeOperationParams,normalizeOperationPatch} from './operation-registry.js';
@@ -464,6 +465,25 @@ export function createPageAPI(host){
       return {status:'read',readOnly:true,context:current().context,source:input.mode==='zebra'?'display-normals':'exact-brep',
         viewApplied:!!view,...report};
     }),
+    analyzeSlopeContinue:guarded(async input=>{
+      check(input,['context','bodyId','seamAnchorMm','descentOriginMm','descentDirectionMm','sectionLengthMm','maxAnchorDistanceMm','neighborAnchorMm','reservedHoleCentersMm','reservedHoleRadiusMm']);
+      if(typeof input.bodyId!=='string'||!current().bodies.some(body=>body.id===input.bodyId))fail('STALE_REFERENCE','请选择当前对象。');
+      if(!Array.isArray(input.seamAnchorMm)||input.seamAnchorMm.length!==3||input.seamAnchorMm.some(v=>!Number.isFinite(v)))fail('PARAM_SCHEMA_INVALID','seamAnchorMm 须为世界 XYZ mm');
+      const descentDirectionMm=input.descentDirectionMm??[0,1,-0.35];
+      if(!Array.isArray(descentDirectionMm)||descentDirectionMm.length!==3||descentDirectionMm.some(v=>!Number.isFinite(v))||Math.hypot(descentDirectionMm[0],descentDirectionMm[1])<=1e-9)fail('PARAM_SCHEMA_INVALID','下降方向须包含非零的 XY 分量。','descentDirectionMm');
+      const sectionLengthMm=input.sectionLengthMm??2;
+      if(!Number.isFinite(sectionLengthMm)||sectionLengthMm<=0||sectionLengthMm>50)fail('PARAM_RANGE_INVALID','sectionLengthMm 须在 (0,50] mm');
+      const maxAnchorDistanceMm=input.maxAnchorDistanceMm??0.35;
+      if(!Number.isFinite(maxAnchorDistanceMm)||maxAnchorDistanceMm<=0||maxAnchorDistanceMm>5)fail('PARAM_RANGE_INVALID','maxAnchorDistanceMm 须在 (0,5] mm');
+      if(input.neighborAnchorMm!=null&&(!Array.isArray(input.neighborAnchorMm)||input.neighborAnchorMm.length!==3||input.neighborAnchorMm.some(v=>!Number.isFinite(v))))fail('PARAM_SCHEMA_INVALID','neighborAnchorMm 须为世界 XYZ mm');
+      const reservedHoleCentersMm=input.reservedHoleCentersMm??[];
+      if(!Array.isArray(reservedHoleCentersMm)||reservedHoleCentersMm.length>8||reservedHoleCentersMm.some(c=>!Array.isArray(c)||c.length!==3||c.some(v=>!Number.isFinite(v))))fail('PARAM_SCHEMA_INVALID','reservedHoleCentersMm 为最多 8 个 XYZ');
+      const reservedHoleRadiusMm=input.reservedHoleRadiusMm??0;
+      if(!Number.isFinite(reservedHoleRadiusMm)||reservedHoleRadiusMm<0||reservedHoleRadiusMm>50)fail('PARAM_RANGE_INVALID','reservedHoleRadiusMm 无效');
+      const report=await host.analyzeSlopeContinue({...input,descentDirectionMm,sectionLengthMm,maxAnchorDistanceMm,reservedHoleCentersMm,reservedHoleRadiusMm});
+      check(input,['context','bodyId','seamAnchorMm','descentOriginMm','descentDirectionMm','sectionLengthMm','maxAnchorDistanceMm','neighborAnchorMm','reservedHoleCentersMm','reservedHoleRadiusMm']);
+      return {status:'read',readOnly:true,source:'exact-brep',units:{length:'mm',angle:'deg'},context:current().context,...report};
+    }),
     inspectThickness:guarded(async input=>{
       check(input,['context','bodyId','mode','point','direction','faceAId','faceBId','toleranceMm']);
       if(typeof input.bodyId!=='string'||!current().bodies.some(body=>body.id===input.bodyId&&body.solidCount===1))fail('STALE_REFERENCE','选择一个当前单一封闭实体');
@@ -879,8 +899,9 @@ export function createPageAPI(host){
   toolCallPreparation=createToolCallPreparation({state:current,getCard:getTool,normalizePatch:normalizeOperationPatch});
   const run=createPageBatch(api,{display:host.displayBatch,revisionStamp:host.revisionStamp});
   api.run=guarded(input=>run(input));
+  attachWorkbenchAPI(api,{host,check,guarded,fail,current,requestContext,rawFiles});
   api.getBatchReceipt=guarded(input=>{if(!input||Object.keys(input).some(key=>!['idempotencyKey','documentInstanceId'].includes(key)))fail('PARAM_SCHEMA_INVALID','Provide only idempotencyKey and original documentInstanceId');return run.getReceipt(input);});
-  const callable=new Set([...Object.keys(api),...Object.keys(files).map(k=>`files.${k}`)]);
+  const callable=new Set([...Object.keys(api),...Object.keys(files).map(k=>`files.${k}`),...Object.keys(api.workbench||{}).map(k=>`workbench.${k}`)]);
   api.invoke=async(input={})=>{
     try{
       if(!input||Object.keys(input).some(k=>!['method','args'].includes(k))||!callable.has(input.method))fail('PARAM_SCHEMA_INVALID','Unknown method; read info().methods');
@@ -897,7 +918,7 @@ export function createPageAPI(host){
   for(const name of Object.keys(PAGE_METHOD_SCHEMAS))if(typeof api[name]==='function'){
     const original=api[name];api[name]=(...args)=>{try{const request=pageInput(args[0]??{});validatePageInput(name,request);return original(request,...args.slice(1));}catch(error){if(name==='getState')throw error;return failure(error);}};
   }
-  api.contextPolicies=Object.freeze(Object.fromEntries([...Object.keys(api).filter(k=>typeof api[k]==='function'),...Object.keys(files).map(k=>'files.'+k)].map(name=>[name,contextPolicy(name)])));
+  api.contextPolicies=Object.freeze(Object.fromEntries([...Object.keys(api).filter(k=>typeof api[k]==='function'),...Object.keys(files).map(k=>'files.'+k),...Object.keys(api.workbench||{}).map(k=>'workbench.'+k)].map(name=>[name,contextPolicy(name)])));
   const quiet=new Set(['getDebugReport','setDebugPanel','getPerformanceState','info','getState','getUILayout','getAgentPanel','getJob','waitFor','getBatchReceipt','searchTools','getTools','getTool','readDocs','createRequestContext']);
   for(const name of Object.keys(api))if(typeof api[name]==='function'){
     const original=api[name];api[name]=explained(quiet.has(name)?original:(...args)=>traceDebug(name==='connect'?'agent':'api',name,args[0],()=>original(...args)));

@@ -2,12 +2,12 @@
   "id": "markLocation",
   "title": "markLocation",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "markLocation 不能作为 api.run 的 method。请直接调用 api.markLocation。",
+  "batchNote": "markLocation 不能作为 api.run 的 method。请直接调用 api.workbench.markLocation。",
   "mcpCall": {
     "tool": "webcad_view",
     "method": "markLocation",
@@ -166,5 +166,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:35f2febccabed3ac8886ee530d7cbd500125e7b652b5eb3a554c96eebf1fb21a"
+  "docsHash": "sha256:5de119be94db3df1077ab0a676caf48d52c0a38517fd6563a1323d46a9482aa5"
 }

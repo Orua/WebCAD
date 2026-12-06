@@ -2,12 +2,12 @@
   "id": "awaitJob",
   "title": "awaitJob",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "awaitJob 不能作为 api.run 的 method。请直接调用 api.awaitJob。",
+  "batchNote": "awaitJob 不能作为 api.run 的 method。请直接调用 api.workbench.awaitJob。",
   "mcpCall": {
     "tool": "host-only",
     "method": "awaitJob",
@@ -116,5 +116,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a7f408dfd4cae0bae753712c4168f66324d8b6dc8ab1176e32c31c5d6fbc2b3e"
+  "docsHash": "sha256:7dcc82798a72b6e01091be25b13d7575203db03e022cc5cf1896fd91088af886"
 }

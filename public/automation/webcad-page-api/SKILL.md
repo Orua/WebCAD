@@ -56,3 +56,5 @@ Read [references/connection.md](references/connection.md) for installation/updat
 
 先读当前api.logo和readLogo卡。原生宿主优先readLogo({context,sessionFileId,allowUpload:true,targetWidthMm,reviewPolicy})，宿主直接Services并验证/本地保存矢量，只把矢量送入页面。不得取Cookie/服务密钥、伪造Origin或自行调用内部接口。没有此能力就明确报告，不谎称已走直连。
 默认automatic接受已验证稿并输出“已完成矢量化”等真实进度，再用logo.params.logoId继续雕刻。只有用户要求先看/调整才preview，logoWizard action open打开大窗并结束本阶段等待确认。继续时读取当前wizard.logoId，保留用户编辑；不重复转换、不把整个轮廓数组交给模型。点数/精度由发布适配器自动处理。图像35mm默认是可缩放放置稿，不是源尺寸实测。目标面/深度/定位和最终几何仍由当前卡及页面内核验证。
+
+工作台先取 `workbench.putScript`、`workbench.setParameters`、`workbench.preview` 和 `workbench.apply` 的卡片。用当前源码和参数哈希应用最新 `runId`。半坡续面先用 `analyzeSlopeContinue` 定位接缝，按 `slopeContinue` 实体模式预览，并回读闭合状态、下降截面及指定孔区探测。

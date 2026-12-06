@@ -2,7 +2,7 @@
   "id": "getTools",
   "title": "getTools",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -138,10 +138,22 @@
       {
         "id": "getQuickModelUsage",
         "chooseWhen": "只读本浏览器已成功创建次数，非产品覆盖率。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0c09894e6d35d9826ac9c8d8e3550fa793a8eb8bd82e09f991011d88578e8def"
+  "docsHash": "sha256:1dcd8511aa1b623083e22506c5d4c3a185e1bbbc8389bd40baa6e432cd5f5df1"
 }

@@ -1,0 +1,211 @@
+{
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "workbench.read",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.read",
+  "title": "读取脚本工作台",
+  "label": "读取脚本工作台",
+  "synonyms": [
+    "工作台读取",
+    "workbench read",
+    "源码参数",
+    "workbench.read",
+    "read"
+  ],
+  "category": "workbench",
+  "version": "1.75.28",
+  "contextPolicy": "identity",
+  "description": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。",
+  "purpose": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。",
+  "inputContract": "workbench.read({context,workbenchId})",
+  "outputContract": "status:read, workbenchId, title, apiVersion, source, activeSource, sourceHash, draftSourceHash, parameters, committedParameters, parameterHash, fields, outputs, provenance, status, error, lastReceipt, context",
+  "argumentKeys": [
+    "context",
+    "workbenchId"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE"
+  ],
+  "errorModel": "Returns status:failed with error.code/message and stage/path/line/column when available. MCP callers follow mcpCall.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply",
+    "workbench.resolveSelection"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.read 不能作为 api.run 的 method。请直接调用 api.workbench.read。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId"
+    ],
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "workbenchId": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "minimalExample": {
+    "context": {
+      "sessionId": "<live sessionId>",
+      "documentId": "<live documentId>",
+      "documentInstanceId": "<live documentInstanceId>"
+    },
+    "workbenchId": "<wb_…>"
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.read",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。",
+    "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:70b055fcebd7c2804f649a1ed2d218fe82d9018a51803f012202e08fb257a32d"
+}

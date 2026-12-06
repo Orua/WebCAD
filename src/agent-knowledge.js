@@ -11,6 +11,11 @@ export const AGENT_KNOWLEDGE = Object.freeze({
   bootstrapDocIds:['api.reading-map','api.knowledge-cache','api.connection'],
 });
 export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
+  'workbench.putScript':['脚本工作台','写脚本','参数化脚本','js workbench','putScript'],
+  'workbench.preview':['工作台预览','脚本预览'],
+  'workbench.apply':['应用工作台','提交脚本实体'],
+  'workbench.listExtensions':['工作台扩展','动态函数','listExtensions'],
+  'workbench.invokeExtension':['调用扩展','invokeExtension'],
   'template.keyRing':['钥匙圈','钥匙环','匙圈','双层钥匙圈','双层扁线匙圈','split key ring'],
   cut:['差集','减法','布尔相减','布尔差集','布尔切削','布尔切除','boolean cut','subtract'],
   curveSweep:['截面站','stations','sections','截面扫掠','pipe','圆管','沿路径圆管','弯曲渐缩体','变截面弯曲','滚转'],
@@ -24,6 +29,8 @@ export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
   surfaceBridge:['光顺桥接','两边过渡','双边曲面过渡','blend surface'],
   replaceSurfacePatch:['局部换面','更换旧面','缝回原实体','repair patch','replace face'],
   surfaceAnalysis:['斑马纹','曲率梳','壁厚色图','曲面光顺检查','zebra','curvature comb','thickness map'],
+  analyzeSlopeContinue:['半坡续面','接缝分析','第二峰','续面','slope continue','seam'],
+  inspectSlopeContinue:['半坡续面分析','接缝','下降截面'],
   thickenFace:['thicken','加厚','单面加厚'],
   meshHeightfieldRelief:['heightfield','高度场','高度图'],
   shell:['thicken','抽壳'],
@@ -35,9 +42,13 @@ export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
   'reference.setBodyAnchor':['对象锚点','实体锚点'],
 });
 export const KNOWLEDGE_ROUTES = [
+  {id:'js-workbench',title:'JS 参数化脚本工作台',keywords:['脚本工作台','workbench','参数化脚本','putScript','listExtensions','动态函数'],
+    docs:['api.workbench','api.workflow','api.connection'],
+    tools:['workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.listExtensions','workbench.getExtension','workbench.invokeExtension','workbench.resolveSelection','workbench.locateSource','workbench.locateParameters','workbench.exportDefinition','workbench.importDefinition','workbench.previewUpgrade','workbench.applyUpgrade'],
+    note:'connect后用searchTools/getTools读取workbench.*完整卡。闭环putScript→setParameters→preview→apply；动态函数经listExtensions发现并用invokeExtension调用（Worker）。'},
   {id:'freeform-modeling',title:'异形件曲线、曲面与验收',keywords:['异形件','花瓣','曲面','接顺','换面','曲线网','斑马纹','壁厚色图'],
     docs:['api.freeform-modeling','api.surface-fill','api.surface-sculpt','api.surface-fairing'],
-    tools:['spatialSpline','networkSurface','surfaceFill','surfaceSculpt','surfaceBridge','projectCurveOnFace','replaceSurfacePatch','surfaceAnalysis','surfaceFairing','thickenFace','sewFaces'],
+    tools:['spatialSpline','networkSurface','surfaceFill','surfaceSculpt','surfaceBridge','projectCurveOnFace','replaceSurfacePatch','surfaceAnalysis','analyzeSlopeContinue','surfaceFairing','thickenFace','sewFaces'],
     note:'按当前精确来源选择建线、建面、接面或修面分支。先读取当前编号与公差，预览并查误差，再提交与验收。只读检查不改变几何。'},
   {id:'adaptive-performance',title:'交互性能与显示策略',keywords:['性能','卡顿','帧率','自动显示','锁档','组合建议','performance','LOD'],docs:['api.performance','api.workspace'],tools:['getPerformanceState','configurePerformance','acknowledgePerformanceAdvisory','setRenderQuality','group'],note:'Read qualified foreground interaction samples. Object count is advisory only. Display changes preserve precise geometry/export quality. No model call or compound/union/fuse runs automatically; any authorized grouping needs fresh context and semantic checks.'},
   {id:'agent-contracts',title:'页面 API 与 Agent 调用契约',keywords:['接口','契约','API','Agent','预检','批次','幂等','schema','contract'],docs:['api.agent-contracts','api.prepare-tools','api.run'],tools:['prepareToolCall','prepareOperation','getTool','readDocs','getBatchReceipt'],note:'Follow mcpCall; command argsSchema and callSchema describe different nesting. Prepared inputs do not prove geometry or file delivery.'},

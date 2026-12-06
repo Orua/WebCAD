@@ -4,3 +4,8 @@
 agent/output/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 tests/fixtures/rounding/pg15191-current-document.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 agent/temp/rounding-round3-final-*.log -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# The release policy hashes the exact bytes of these distributed scripts.
+examples/workbench/*.js text eol=lf
+public/examples/workbench/*.js text eol=lf
+skills/webcad-page-api/scripts/*.mjs text eol=lf
+public/automation/webcad-page-api/scripts/*.mjs text eol=lf

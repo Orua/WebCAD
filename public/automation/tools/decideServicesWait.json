@@ -2,12 +2,12 @@
   "id": "decideServicesWait",
   "title": "decideServicesWait",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "decideServicesWait 不能作为 api.run 的 method。请直接调用 api.decideServicesWait。",
+  "batchNote": "decideServicesWait 不能作为 api.run 的 method。请直接调用 api.workbench.decideServicesWait。",
   "mcpCall": {
     "tool": "host-only",
     "method": "decideServicesWait",
@@ -137,5 +137,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b6a7313fb440aecf82540657a35a2e4ccefaab517a3c58da06e088d55f4c2ba2"
+  "docsHash": "sha256:29c1455c82440bf42e2d2f951632f1e180c6511830a9b72e842994c92a1bbdd1"
 }

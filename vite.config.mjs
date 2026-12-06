@@ -10,6 +10,7 @@ const {buildId}=identity;
 let outputDirectory;
 export default defineConfig({
   base:'./',
+  worker:{format:'es'},
   resolve:{alias:{'#webcad-host':resolve(root,identity.edition==='public'?'src/editions/public-host.js':'src/editions/integrated-host.js')}},
   ...(identity.edition==='public'?{publicDir:false}:{}),
   build:{outDir:process.env.WEBCAD_DIST_DIR||'dist',...(process.env.WEBCAD_DIST_DIR&&resolve(process.env.WEBCAD_DIST_DIR).replaceAll('\\','/').toLowerCase()==='f:/webcadservices-local/frontend-dist'?{emptyOutDir:true}:{})},

@@ -2,12 +2,12 @@
   "id": "setDebugPanel",
   "title": "setDebugPanel",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "setDebugPanel 不能作为 api.run 的 method。请直接调用 api.setDebugPanel。",
+  "batchNote": "setDebugPanel 不能作为 api.run 的 method。请直接调用 api.workbench.setDebugPanel。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -104,5 +104,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3b668563ea3097f6006ff6e3e3c0df25bda6ed5a129e30f4b92578d194742eba"
+  "docsHash": "sha256:a6b33e70bb17845a117ab0ebd380a3e7d700493c50db3d819ba9c54060bdbd18"
 }

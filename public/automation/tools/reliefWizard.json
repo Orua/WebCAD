@@ -2,12 +2,12 @@
   "id": "reliefWizard",
   "title": "reliefWizard",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "reliefWizard 不能作为 api.run 的 method。请直接调用 api.reliefWizard。",
+  "batchNote": "reliefWizard 不能作为 api.run 的 method。请直接调用 api.workbench.reliefWizard。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -296,5 +296,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:b9646c4d96fe86760ff55d7572f5c26d8d8aada51116091e9cbfb32f8905ff9d"
+  "docsHash": "sha256:7549ac1d74b264aa48176a0c811cb01e2f8c541515c2c62065b619b36e94c18e"
 }

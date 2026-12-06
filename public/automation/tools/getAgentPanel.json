@@ -2,12 +2,12 @@
   "id": "getAgentPanel",
   "title": "getAgentPanel",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getAgentPanel 不能作为 api.run 的 method。请直接调用 api.getAgentPanel。",
+  "batchNote": "getAgentPanel 不能作为 api.run 的 method。请直接调用 api.workbench.getAgentPanel。",
   "mcpCall": {
     "tool": "webcad_read",
     "method": "getAgentPanel",
@@ -74,5 +74,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b68df88e094d72ef56c5ed95b4aea1c850f88082ade96cbe846d19933dc1bfb3"
+  "docsHash": "sha256:bba33c913989bdc2aba7de234177550fc7cfdd0423595e0d72c94015f3ad2a7b"
 }

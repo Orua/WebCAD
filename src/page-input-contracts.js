@@ -33,6 +33,18 @@ export const PAGE_METHOD_SCHEMAS={
    surfaceAnalysisMode('thickness',{faceIds:{type:'array',items:{type:'integer',minimum:0},minItems:1,maxItems:4,uniqueItems:true},
      direction:vector,grid:{type:'integer',minimum:2,maximum:10},thresholdMm:{type:'number',exclusiveMinimum:0,maximum:500}},['faceIds']),
  ]},
+ analyzeSlopeContinue:object({
+   context:IDENTITY_CONTEXT_SCHEMA,
+   bodyId:{...str,maxLength:150},
+   seamAnchorMm:vector,
+   descentOriginMm:vector,
+   descentDirectionMm:vector,
+   sectionLengthMm:{type:'number',exclusiveMinimum:0,maximum:50},
+   maxAnchorDistanceMm:{type:'number',exclusiveMinimum:0,maximum:5},
+   neighborAnchorMm:vector,
+   reservedHoleCentersMm:{type:'array',maxItems:8,items:vector},
+   reservedHoleRadiusMm:{type:'number',minimum:0,maximum:50},
+ },['context','bodyId','seamAnchorMm']),
  getPerformanceState:object({}),
  configurePerformance:object({context:IDENTITY_CONTEXT_SCHEMA,settings:PERFORMANCE_SETTINGS_SCHEMA},['context','settings']),
  acknowledgePerformanceAdvisory:object({context:IDENTITY_CONTEXT_SCHEMA,advisoryId:str,status:{enum:PERFORMANCE_RESPONSE_STATUSES}},['context','advisoryId','status']),
@@ -61,7 +73,7 @@ export const PAGE_METHOD_SCHEMAS={
  queryGeometry:object({context:IDENTITY_CONTEXT_SCHEMA,bodyId:str,kind:{enum:['face','edge']},filter:{type:'object'},requireUnique:boolean,expectedCount:{type:'integer',minimum:1,maximum:100000},limit:{type:'integer',minimum:1,maximum:100},cursor:{type:'string',minLength:1,maxLength:2048},fields:{type:'array',minItems:1,maxItems:32,items:{type:'string',pattern:'^[A-Za-z][A-Za-z0-9]{0,47}$'}},includeSpline:boolean},['context','bodyId','kind']),
  getState:object({featureIds:{type:'array',minItems:1,maxItems:50,uniqueItems:true,items:str},featureFields:{type:'array',minItems:1,maxItems:50,uniqueItems:true,items:str},bodyIds:{type:'array',minItems:1,maxItems:50,uniqueItems:true,items:str},bodyFields:{type:'array',minItems:1,maxItems:50,uniqueItems:true,items:str},include:{type:'array',items:{enum:['summary','features','bodies','bodiesLite','selection','capabilities','references','reliefDesigns']}},compact:boolean,fields:{type:'array',minItems:1,maxItems:32,items:{type:'string',minLength:1,maxLength:40}},sinceRevision:{type:'integer',minimum:0}})
 };
-export const METHOD_TOOL=name=>['run','applyPreparedOperation'].includes(name)?'webcad_submit':['capture','getEvidenceImage','setView','setMetalMaterials','setDebugPanel','surfaceAnalysis'].includes(name)?'webcad_view':['add','addMany'].includes(name)?'run-step':'webcad_read';
+export const METHOD_TOOL=name=>['run','applyPreparedOperation'].includes(name)?'webcad_submit':['capture','getEvidenceImage','setView','setMetalMaterials','setDebugPanel','surfaceAnalysis','analyzeSlopeContinue'].includes(name)?'webcad_view':['add','addMany'].includes(name)?'run-step':'webcad_read';
 export function validatePageInput(method,input,path='args'){
  const schema=PAGE_METHOD_SCHEMAS[method];if(schema)validateSchema(schema,input,path);
 }

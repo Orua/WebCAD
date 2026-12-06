@@ -1,0 +1,414 @@
+import {IDENTITY_CONTEXT_SCHEMA} from '../page-input-contracts.js';
+
+/**
+ * Single registration source for workbench.* page API cards and the versioned
+ * CAD/runtime extension surface available inside build().
+ * Cards are generated from this table so a new attached method cannot ship silent.
+ */
+export const WORKBENCH_API_VERSION = 1;
+
+const commonErrors = Object.freeze([
+  'PARAM_SCHEMA_INVALID',
+  'INSTANCE_MISMATCH',
+  'REVISION_CONFLICT',
+  'WORKBENCH_NOT_FOUND',
+  'CAPABILITY_UNAVAILABLE',
+]);
+
+const writeErrors = Object.freeze([
+  ...commonErrors,
+  'WORKBENCH_SOURCE_CONFLICT',
+  'WORKBENCH_PARAM_CONFLICT',
+  'WORKBENCH_SCRIPT_INVALID',
+  'WORKBENCH_API_VERSION',
+  'WORKBENCH_TIMEOUT',
+  'WORKBENCH_INTERPRETER_UNAVAILABLE',
+  'WORKBENCH_INTERPRETER_FAILED',
+]);
+
+/** @type {Record<string, {
+ *  title: string,
+ *  synonyms: string[],
+ *  purpose: string,
+ *  input: string,
+ *  output: string,
+ *  argumentKeys: string[],
+ *  contextPolicy: 'identity'|'revision',
+ *  errorCodes: string[],
+ *  minimalExample?: object,
+ *  inputSchema?: object,
+ * }>} */
+export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
+  list: {
+    title: '列出脚本工作台实例',
+    synonyms: ['工作台列表', 'workbench list', '脚本实例'],
+    purpose: '列出当前工程中的脚本工作台实例及源码/参数哈希与输出键。',
+    input: 'workbench.list({context})',
+    output: 'status:read, items[{workbenchId,title,sourceHash,draftSourceHash,parameterHash,status,outputKeys,error}], context',
+    argumentKeys: ['context'],
+    contextPolicy: 'identity',
+    errorCodes: [...commonErrors],
+    minimalExample: {context: {sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>'}},
+    inputSchema: {type: 'object', additionalProperties: false, required: ['context'], properties: {context: {type: 'object'}}},
+  },
+  read: {
+    title: '读取脚本工作台',
+    synonyms: ['工作台读取', 'workbench read', '源码参数'],
+    purpose: '按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。',
+    input: 'workbench.read({context,workbenchId})',
+    output: 'status:read, workbenchId, title, apiVersion, source, activeSource, sourceHash, draftSourceHash, parameters, committedParameters, parameterHash, fields, outputs, provenance, status, error, lastReceipt, context',
+    argumentKeys: ['context', 'workbenchId'],
+    contextPolicy: 'identity',
+    errorCodes: [...commonErrors],
+    minimalExample: {context: {sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>'}, workbenchId: '<wb_…>'},
+    inputSchema: {type: 'object', additionalProperties: false, required: ['context', 'workbenchId'], properties: {context: {type: 'object'}, workbenchId: {type: 'string', minLength: 1}}},
+  },
+  putScript: {
+    title: '写入或替换工作台脚本',
+    synonyms: ['写脚本', 'putScript', '热改源码'],
+    purpose: '创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。',
+    input: 'workbench.putScript({context,workbenchId?,source,expectedSourceHash?,title?,idempotencyKey})',
+    output: 'status:committed, workbenchId, sourceHash, draftSourceHash, title, fields, context, requestContext',
+    argumentKeys: ['context', 'workbenchId', 'source', 'expectedSourceHash', 'title', 'idempotencyKey'],
+    contextPolicy: 'revision',
+    errorCodes: [...writeErrors],
+    minimalExample: {context: {sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>',expectedRevision:0}, source: 'defineWorkbench({apiVersion:1,title:"…",fields(){return []},build(){}})', expectedSourceHash: '', idempotencyKey: '<uuid>'},
+  },
+  setParameters: {
+    title: '设置工作台参数',
+    synonyms: ['改参数', 'setParameters', '字段值'],
+    purpose: '替换草稿参数对象或按顶层键合并 patch。按条目 ID 在当前列表中找到要更新的记录后提交新列表。',
+    input: 'workbench.setParameters({context,workbenchId,parameters?,patch?,idempotencyKey})',
+    output: 'status:committed, workbenchId, parameters, parameterHash, fields?, context, requestContext',
+    argumentKeys: ['context', 'workbenchId', 'parameters', 'patch', 'idempotencyKey'],
+    contextPolicy: 'revision',
+    errorCodes: [...writeErrors],
+    minimalExample: {context: {sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>',expectedRevision:0}, workbenchId: '<wb_…>', parameters: {petalCount: 1, petals: []}, idempotencyKey: '<uuid>'},
+  },
+  preview: {
+    title: '预览工作台构建',
+    synonyms: ['预览', 'preview', '试跑'],
+    purpose: '在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。',
+    input: 'workbench.preview({context,workbenchId,idempotencyKey})',
+    output: 'status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance}], fields, error?',
+    argumentKeys: ['context', 'workbenchId', 'idempotencyKey'],
+    contextPolicy: 'revision',
+    errorCodes: [...writeErrors, 'WORKBENCH_BUILD_FAILED', 'WORKBENCH_DUPLICATE_OUTPUT', 'WORKBENCH_OUTPUT', 'WORKBENCH_CANCELLED', 'KERNEL_BUSY'],
+    minimalExample: {context: {sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>',expectedRevision:0}, workbenchId: '<wb_…>', idempotencyKey: '<uuid>'},
+  },
+  status: {
+    title: '查询预览运行状态',
+    synonyms: ['运行状态', 'run status'],
+    purpose: '按 runId 回读预览任务状态。',
+    input: 'workbench.status({context,runId,workbenchId?})',
+    output: 'status:read, run, context',
+    argumentKeys: ['context', 'runId', 'workbenchId'],
+    contextPolicy: 'identity',
+    errorCodes: [...commonErrors, 'RESOURCE_EXPIRED'],
+  },
+  cancel: {
+    title: '取消工作台预览',
+    synonyms: ['取消预览', 'cancel'],
+    purpose: '取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。',
+    input: 'workbench.cancel({context,runId?,workbenchId?})',
+    output: 'status:cancelled, runId, context',
+    argumentKeys: ['context', 'runId', 'workbenchId'],
+    contextPolicy: 'revision',
+    errorCodes: [...commonErrors, 'WORKBENCH_CANCELLED'],
+  },
+  apply: {
+    title: '应用成功预览',
+    synonyms: ['提交', 'apply', '应用工作台'],
+    purpose: '核对源码/参数哈希后一次性写入特征与全部输出；一次撤销恢复整组。',
+    input: 'workbench.apply({context,workbenchId,runId,expectedSourceHash?,expectedParameterHash?,idempotencyKey})',
+    output: 'status:committed, createdBodyIds, createdFeatureIds, outputs, sourceHash, parameterHash, context, requestContext',
+    argumentKeys: ['context', 'workbenchId', 'runId', 'expectedSourceHash', 'expectedParameterHash', 'idempotencyKey'],
+    contextPolicy: 'revision',
+    errorCodes: [...writeErrors, 'WORKBENCH_RUN_REQUIRED'],
+  },
+  resolveSelection: {
+    title: '解析选中实体到来源',
+    synonyms: ['溯源', 'resolveSelection', '点选定位'],
+    purpose: '把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。',
+    input: 'workbench.resolveSelection({context,bodyId?,featureId?,workbenchId?,outputKey?})',
+    output: 'status:ok|stale|missing|ambiguous, primary?, candidates[], reason?, context',
+    argumentKeys: ['context', 'bodyId', 'featureId', 'workbenchId', 'outputKey'],
+    contextPolicy: 'identity',
+    errorCodes: [...commonErrors],
+  },
+  locateSource: {
+    title: '定位生成源码',
+    synonyms: ['查看生成代码', 'locateSource'],
+    purpose: '返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。',
+    input: 'workbench.locateSource({context,bodyId?,featureId?,workbenchId?,outputKey?,recompute?})',
+    output: 'status, workbenchId, outputKey, sourceHash, sourceRange, sourceExcerpt, parameterPath, bodyId, featureId, candidates?, context',
+    argumentKeys: ['context', 'bodyId', 'featureId', 'workbenchId', 'outputKey', 'recompute'],
+    contextPolicy: 'identity',
+    errorCodes: [...commonErrors],
+  },
+  locateParameters: {
+    title: '定位参数记录',
+    synonyms: ['定位参数', 'locateParameters'],
+    purpose: '返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。',
+    input: 'workbench.locateParameters({context,bodyId?,featureId?,workbenchId?,outputKey?,selectBody?,parameterPath?,recompute?})',
+    output: 'status, workbenchId, outputKey, parameterPath, parameterRecord, bodyId, featureId, sourceRange?, selected, context',
+    argumentKeys: ['context', 'bodyId', 'featureId', 'workbenchId', 'outputKey', 'selectBody', 'parameterPath', 'recompute'],
+    contextPolicy: 'identity',
+    errorCodes: [...commonErrors],
+  },
+  exportDefinition: {
+    title: '导出工作台定义包',
+    synonyms: ['导出定义', 'exportDefinition'],
+    purpose: '导出最小可移植定义包（schema、源码哈希、字段定义）。',
+    input: 'workbench.exportDefinition({context,workbenchId,version?,definitionId?,fieldUnits?})',
+    output: 'status:read, pack, context',
+    argumentKeys: ['context', 'workbenchId', 'version', 'definitionId', 'fieldUnits'],
+    contextPolicy: 'identity',
+    errorCodes: [...commonErrors, 'WORKBENCH_DEFINITION_INVALID'],
+  },
+  importDefinition: {
+    title: '导入工作台定义包',
+    synonyms: ['导入定义', 'importDefinition'],
+    purpose: '导入已验收定义并创建/更新实例；参数可不同。',
+    input: 'workbench.importDefinition({context,pack,workbenchId?,title?,parameters?,idempotencyKey})',
+    output: 'status:committed, workbenchId, definitionId, definitionVersion, sourceHash, context, requestContext',
+    argumentKeys: ['context', 'pack', 'workbenchId', 'title', 'parameters', 'idempotencyKey'],
+    contextPolicy: 'revision',
+    errorCodes: [...writeErrors, 'WORKBENCH_DEFINITION_INVALID', 'WORKBENCH_DEFINITION_SCHEMA', 'WORKBENCH_DEFINITION_HASH'],
+  },
+  previewUpgrade: {
+    title: '预览定义升级差异',
+    synonyms: ['升级预览', 'previewUpgrade', '字段差异'],
+    purpose: '预览新增/改名/单位/类型冲突；不提交。类型冲突 canApply=false。',
+    input: 'workbench.previewUpgrade({context,workbenchId,pack,renameMap?,unitMapFrom?,unitMapTo?})',
+    output: 'status:preview, diff, parametersPreview, canApply, fromVersion, toVersion, context',
+    argumentKeys: ['context', 'workbenchId', 'pack', 'renameMap', 'unitMapFrom', 'unitMapTo'],
+    contextPolicy: 'identity',
+    errorCodes: [...commonErrors, 'WORKBENCH_DEFINITION_TYPE_CONFLICT'],
+  },
+  applyUpgrade: {
+    title: '应用或拒绝定义升级',
+    synonyms: ['应用升级', 'applyUpgrade', '拒绝升级'],
+    purpose: '只升级所选实例；accept:false 拒绝；成功后可用 history.undo 撤销。',
+    input: 'workbench.applyUpgrade({context,workbenchId,pack,renameMap?,unitMapFrom?,unitMapTo?,unitConverters?,accept?,idempotencyKey})',
+    output: 'status:committed|rejected, definitionId?, definitionVersion?, diff?, parameters?, context, requestContext',
+    argumentKeys: ['context', 'workbenchId', 'pack', 'renameMap', 'unitMapFrom', 'unitMapTo', 'unitConverters', 'accept', 'idempotencyKey'],
+    contextPolicy: 'revision',
+    errorCodes: [...writeErrors, 'WORKBENCH_DEFINITION_TYPE_CONFLICT', 'HISTORY_INVALID'],
+  },
+  listExtensions: {
+    title: '列出工作台扩展函数',
+    synonyms: ['扩展目录', 'listExtensions', '动态函数'],
+    purpose: '列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。',
+    input: 'workbench.listExtensions({context,workbenchId?})',
+    output: 'status:read, apiVersion, sourceHash?, revision?, runtime[], script[], stale?, context',
+    argumentKeys: ['context', 'workbenchId'],
+    contextPolicy: 'identity',
+    errorCodes: [...commonErrors],
+  },
+  getExtension: {
+    title: '读取扩展函数契约',
+    synonyms: ['扩展卡片', 'getExtension'],
+    purpose: '按 extensionId 读取完整扩展卡（参数 schema、可调用性、阻塞原因）。',
+    input: 'workbench.getExtension({context,workbenchId?,extensionId,scope?})',
+    output: 'status:read|missing|stale, card, context',
+    argumentKeys: ['context', 'workbenchId', 'extensionId', 'scope'],
+    contextPolicy: 'identity',
+    errorCodes: [...commonErrors, 'WORKBENCH_EXTENSION_NOT_FOUND', 'WORKBENCH_EXTENSION_STALE'],
+  },
+  invokeExtension: {
+    title: '调用脚本扩展函数',
+    synonyms: ['调用扩展', 'invokeExtension'],
+    purpose: '在隔离解释器中调用脚本声明的同步纯函数扩展。CAD 运行时扩展仅在 build 内可用。',
+    input: 'workbench.invokeExtension({context,workbenchId,extensionId,args?,idempotencyKey,expectedSourceHash?})',
+    output: 'status:read|failed, extensionId, sourceHash, result?, error?, context, requestContext?',
+    argumentKeys: ['context', 'workbenchId', 'extensionId', 'args', 'idempotencyKey', 'expectedSourceHash'],
+    contextPolicy: 'revision',
+    errorCodes: [...writeErrors, 'WORKBENCH_EXTENSION_NOT_FOUND', 'WORKBENCH_EXTENSION_STALE', 'WORKBENCH_EXTENSION_NOT_CALLABLE'],
+  },
+});
+
+
+const string = {type: 'string', minLength: 1};
+const record = {type: 'object'};
+const bool = {type: 'boolean'};
+const fields = {
+  source: string, expectedSourceHash: {type: 'string'}, expectedParameterHash: string,
+  idempotencyKey: {...string, maxLength: 80}, outputKey: {type: ['string', 'number']},
+  parameters: record, patch: record, pack: record, args: record, fieldUnits: record,
+  parameterPath: record, renameMap: record, unitMapFrom: record, unitMapTo: record, unitConverters: record,
+  accept: bool, selectBody: bool, recompute: bool,
+  scope: {enum: ['runtime', 'script']},
+};
+const requiredFields = {
+  read: ['workbenchId'], putScript: ['source', 'idempotencyKey'], setParameters: ['workbenchId', 'idempotencyKey'],
+  preview: ['workbenchId', 'idempotencyKey'], status: ['runId'], apply: ['workbenchId', 'runId', 'idempotencyKey'],
+  exportDefinition: ['workbenchId'], importDefinition: ['pack', 'idempotencyKey'], previewUpgrade: ['workbenchId', 'pack'],
+  applyUpgrade: ['workbenchId', 'pack', 'idempotencyKey'], getExtension: ['extensionId'],
+  invokeExtension: ['workbenchId', 'extensionId', 'idempotencyKey'],
+};
+for (const [name, spec] of Object.entries(WORKBENCH_METHOD_CONTRACTS)) {
+  const context = spec.contextPolicy === 'identity' ? IDENTITY_CONTEXT_SCHEMA
+    : {...IDENTITY_CONTEXT_SCHEMA, required: [...IDENTITY_CONTEXT_SCHEMA.required, 'expectedRevision']};
+  spec.inputSchema = {
+    type: 'object', additionalProperties: false,
+    required: ['context', ...(requiredFields[name] || [])],
+    properties: Object.fromEntries(spec.argumentKeys.map(key => [key, key === 'context' ? context : fields[key] || string])),
+    ...(name === 'setParameters' ? {anyOf: [{required:['parameters']}, {required:['patch']}]} : {}),
+  };
+}
+export const WORKBENCH_METHODS = Object.freeze(Object.keys(WORKBENCH_METHOD_CONTRACTS));
+
+export const WORKBENCH_ARGUMENT_KEYS = Object.freeze(Object.fromEntries(
+  WORKBENCH_METHODS.map(name => [name, Object.freeze([...(WORKBENCH_METHOD_CONTRACTS[name].argumentKeys || [])])])
+));
+
+export const WORKBENCH_ERROR_CODES = Object.freeze(Object.fromEntries(
+  WORKBENCH_METHODS.map(name => [name, Object.freeze([...(WORKBENCH_METHOD_CONTRACTS[name].errorCodes || [])])])
+));
+
+export const WORKBENCH_IDENTITY_METHODS = Object.freeze(
+  WORKBENCH_METHODS.filter(name => WORKBENCH_METHOD_CONTRACTS[name].contextPolicy === 'identity')
+);
+
+/** Versioned CAD helpers available inside build(values, cad). Documented for AI; not free-standing geometry commits. */
+export const WORKBENCH_RUNTIME_EXTENSIONS = Object.freeze([
+  {
+    id: 'cad.makeBSplineSolid',
+    scope: 'runtime',
+    callable: false,
+    callSite: 'build',
+    title: '由控制网缝合 B 样条实体',
+    description: 'cad.makeBSplineSolid({top,wall,mirror?}) → shape；仅在 build 内使用。',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['top', 'wall'],
+      properties: {
+        top: {type: 'object'},
+        wall: {type: 'object'},
+        mirror: {type: 'boolean'},
+      },
+    },
+    apiVersion: WORKBENCH_API_VERSION,
+  },
+  {
+    id: 'cad.place',
+    scope: 'runtime',
+    callable: false,
+    callSite: 'build',
+    title: '放置实体',
+    description: 'cad.place(shape,{rotationDeg,xMm,yMm,zMm}) → shape',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        rotationDeg: {type: 'number'},
+        xMm: {type: 'number'},
+        yMm: {type: 'number'},
+        zMm: {type: 'number'},
+      },
+    },
+    apiVersion: WORKBENCH_API_VERSION,
+  },
+  {
+    id: 'cad.rotate',
+    scope: 'runtime',
+    callable: false,
+    callSite: 'build',
+    title: '绕 Z 旋转',
+    description: 'cad.rotate(shape, deg) → shape',
+    inputSchema: {type: 'object', required: ['deg'], properties: {deg: {type: 'number'}}},
+    apiVersion: WORKBENCH_API_VERSION,
+  },
+  {
+    id: 'cad.translate',
+    scope: 'runtime',
+    callable: false,
+    callSite: 'build',
+    title: '平移',
+    description: 'cad.translate(shape,[x,y,z]) → shape',
+    inputSchema: {type: 'object', required: ['xyz'], properties: {xyz: {type: 'array', minItems: 3, maxItems: 3, items: {type: 'number'}}}},
+    apiVersion: WORKBENCH_API_VERSION,
+  },
+  {
+    id: 'cad.output',
+    scope: 'runtime',
+    callable: false,
+    callSite: 'build',
+    title: '输出稳定实体',
+    description: 'cad.output({key,shape,color?,name?,parameterPath?})；循环多瓣须稳定 key，并采集 provenance。',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['key', 'shape'],
+      properties: {
+        key: {type: 'string', minLength: 1},
+        shape: {type: 'object'},
+        color: {type: 'string'},
+        name: {type: 'string'},
+        parameterPath: {type: 'object'},
+      },
+    },
+    apiVersion: WORKBENCH_API_VERSION,
+  },
+]);
+
+export function normalizeScriptExtensions(raw, apiVersion = 1) {
+  if (!raw) return [];
+  const list = Array.isArray(raw)
+    ? raw
+    : (typeof raw === 'object' ? Object.entries(raw).map(([id, spec]) => ({id, ...spec})) : []);
+  const out = [];
+  const seen = new Set();
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    const id = String(item.id || '').trim();
+    if (!id || seen.has(id)) {
+      throw Object.assign(new Error(`Invalid or duplicate extension id ${id || '(empty)'}`), {
+        code: 'WORKBENCH_EXTENSION_INVALID',
+        stage: 'script',
+        path: `extensions.${id || '?'}`,
+      });
+    }
+    if (id.startsWith('cad.')) {
+      throw Object.assign(new Error('Script extensions cannot use reserved cad.* ids'), {
+        code: 'WORKBENCH_EXTENSION_INVALID',
+        stage: 'script',
+        path: `extensions.${id}`,
+      });
+    }
+    seen.add(id);
+    const callable = item.callable !== false && typeof item.run === 'function';
+    out.push({
+      id,
+      scope: 'script',
+      callable,
+      callSite: callable ? 'invokeExtension' : (item.callSite || 'build'),
+      title: item.title || id,
+      description: item.description || '',
+      inputSchema: item.inputSchema && typeof item.inputSchema === 'object' ? item.inputSchema : {type: 'object'},
+      apiVersion,
+      run: typeof item.run === 'function' ? item.run : null,
+    });
+  }
+  return out;
+}
+
+export function assertWorkbenchMethodsRegistered(liveNames) {
+  const live = new Set(liveNames || []);
+  const missing = WORKBENCH_METHODS.filter(name => !live.has(name));
+  const extra = [...live].filter(name => !WORKBENCH_METHOD_CONTRACTS[name]);
+  if (missing.length || extra.length) {
+    throw Object.assign(new Error(`Workbench API/catalog drift: missing=[${missing}] extra=[${extra}]`), {
+      code: 'WORKBENCH_CATALOG_DRIFT',
+      missing,
+      extra,
+    });
+  }
+  return true;
+}
+
+export function workbenchToolId(name) {
+  return `workbench.${name}`;
+}

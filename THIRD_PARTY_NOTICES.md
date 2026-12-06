@@ -26,6 +26,10 @@ The retained notices below are preserved. The [scope map](docs/compliance/source
 
 The maintainer explicitly approved distribution of the exact supplied antique reference and new application work under existing scoped terms. Reviewed examples and generated previews retain per-file provenance and parent-scope checks. Pinned complete native source materials and retained build inputs are recorded in [corresponding source](CORRESPONDING_SOURCE.md). No creator identity, unrelated image grant or new uniform license is invented. See [scoped decisions](docs/compliance/LICENSE_DECISION.md) and the actual generated distribution report.
 
+## Workbench interpreter / 工作台解释器
+
+QuickJS and quickjs-emscripten 0.32.0 run in the browser interpreter Worker. Their original MIT notices are retained in [LICENSES](LICENSES/). The scope map links the locked npm archives, and the generated inventory records the distributed JavaScript and WebAssembly hashes.
+
 ## mlightcad/cad-viewer
 
 This project is derived from [mlightcad/cad-viewer](https://github.com/mlightcad/cad-viewer), which is distributed under the MIT License. The retained license text is in [`LICENSES/MIT.txt`](LICENSES/MIT.txt).

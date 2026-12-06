@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {RECOVERY_KEYS,chooseRecovery,recoveryRowKeys,recoveryPrompt} from '../src/recovery-discovery.js';
-const source=await readFile(new URL('../src/main.js',import.meta.url),'utf8');
+const source=(await readFile(new URL('../src/main.js',import.meta.url),'utf8')).replaceAll('\r\n','\n');
 
 test('startup opens a blank document without querying or prompting for recovery',async()=>{
   const startup=source.slice(source.indexOf('const ready=(async()=>{'),source.indexOf('// Public automation surface'));

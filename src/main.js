@@ -86,9 +86,10 @@ import {createLoadingTracker,LOADING_TEXT} from './loading-progress.js';
 import {packWorkerDocument} from './worker-assets.js';
 import {installSnapshotDelta,snapshotLeafSources} from './geometry-snapshot.js';
 import {appendProject,isFinalProject} from './project-insertion.js';
+import {createWorkbenchHost} from './workbench/host.js';
 
 
-const emptyDocument = () => ({version:2,documentId:crypto.randomUUID(),name:nextProjectName(),features:[],imports:{},hidden:[],materialSettings:loadMaterialSettings(),referenceSystem:createReferenceSystem()});
+const emptyDocument = () => ({version:2,documentId:crypto.randomUUID(),name:nextProjectName(),features:[],imports:{},hidden:[],materialSettings:loadMaterialSettings(),referenceSystem:createReferenceSystem(),workbenches:{},workbenchDefinitions:{}});
 const pageSessionId=crypto.randomUUID();
 // Read before the first refresh() rewrites ?document= to the starter blank id.
 const startupRequestedDocumentId=requestedDocumentId(location.search);let requestedDocumentHold=startupRequestedDocumentId?{documentId:startupRequestedDocumentId,blankDocumentId:null}:null;
@@ -844,7 +845,7 @@ function validateDocument(doc){
   const ids=new Set();for(const f of doc.features){if(!f.id||ids.has(f.id)||typeof f.op!=='string'||!f.params||!Array.isArray(f.refs))throw new Error('工程特征结构无效。');for(const ref of f.refs)if(!ids.has(ref))throw new Error('工程包含无效的操作引用。');if(f.placement!==undefined)validateResolvedPlacement(f.placement,f.op,{documentVersion:doc.version,semanticsVersion:f.semanticsVersion});ids.add(f.id);}
   validateReliefDesigns(doc.reliefDesigns);
   if(doc.timeline)validateTimedTimeline(doc);
-  const normalized={...(doc.renderMaterials?{renderMaterials:validateMetalMaterials(doc.renderMaterials)}:{}),materialSettings:validateMaterialSettings(doc.materialSettings??loadMaterialSettings()),...(doc.timeline?clone(doc):{}),...(doc.reliefDesigns!==undefined?{reliefDesigns:validateReliefDesigns(doc.reliefDesigns)}:{}),version:doc.version>=3?doc.version:2,...(doc.version===4?{binaryAssets:doc.binaryAssets||{}}:{}),...(doc.version>=3?{compiledArtifacts:doc.compiledArtifacts||{}}:{}),referenceSystem:doc.referenceSystem!==undefined?validateReferenceSystem(doc.referenceSystem):createReferenceSystem(),...(doc.parameters!==undefined?{parameters:doc.parameters}:{}),documentId:typeof doc.documentId==='string'&&doc.documentId.length>0&&doc.documentId.length<=150?doc.documentId:crypto.randomUUID(),name:String(doc.name||'导入工程'),features:doc.features,imports:doc.imports,hidden:Array.isArray(doc.hidden)?doc.hidden:[],appearance:doc.appearance&&typeof doc.appearance==='object'?doc.appearance:{},...(doc.surface!==undefined?{surface:sanitizeSurface(doc.surface)}:{}),colors:doc.colors&&typeof doc.colors==='object'?Object.fromEntries(Object.entries(doc.colors).filter(([,v])=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))):{},renderFinish:doc.renderFinish??null};
+  const normalized={...(doc.renderMaterials?{renderMaterials:validateMetalMaterials(doc.renderMaterials)}:{}),materialSettings:validateMaterialSettings(doc.materialSettings??loadMaterialSettings()),...(doc.timeline?clone(doc):{}),...(doc.reliefDesigns!==undefined?{reliefDesigns:validateReliefDesigns(doc.reliefDesigns)}:{}),version:doc.version>=3?doc.version:2,...(doc.version===4?{binaryAssets:doc.binaryAssets||{}}:{}),...(doc.version>=3?{compiledArtifacts:doc.compiledArtifacts||{}}:{}),referenceSystem:doc.referenceSystem!==undefined?validateReferenceSystem(doc.referenceSystem):createReferenceSystem(),...(doc.parameters!==undefined?{parameters:doc.parameters}:{}),documentId:typeof doc.documentId==='string'&&doc.documentId.length>0&&doc.documentId.length<=150?doc.documentId:crypto.randomUUID(),name:String(doc.name||'导入工程'),features:doc.features,imports:doc.imports,hidden:Array.isArray(doc.hidden)?doc.hidden:[],appearance:doc.appearance&&typeof doc.appearance==='object'?doc.appearance:{},...(doc.surface!==undefined?{surface:sanitizeSurface(doc.surface)}:{}),colors:doc.colors&&typeof doc.colors==='object'?Object.fromEntries(Object.entries(doc.colors).filter(([,v])=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))):{},renderFinish:doc.renderFinish??null,...(doc.workbenches!==undefined?{workbenches:doc.workbenches}:{workbenches:{}}),...(doc.workbenchDefinitions!==undefined?{workbenchDefinitions:doc.workbenchDefinitions}:{workbenchDefinitions:{}})};
   // Add missing legacy defaults as a new transition; never rewrite old states
   // or drop their source bytes. Explicit invalid reference data still fails.
   if(doc.timeline){recordTimedTimeline(doc,normalized,{label:'兼容旧版工程元数据'});validateTimedTimeline(normalized);}
@@ -1123,6 +1124,11 @@ async function performAction(action,params={}){
   if(action==='measureRelation'){const {revision:r,...identity}=pageAPI.getState().context;const result=await pageAPI.measureRelation({context:{...identity,expectedRevision:r},...params});if(result.status==='failed')throw Object.assign(new Error(result.error.message),result.error);return result;}
   if(action==='surfaceAnalysis'){
     const result=await pageAPI.surfaceAnalysis({context:pageAPI.createRequestContext(),...params});
+    if(result.status==='failed')throw Object.assign(new Error(result.error.message),result.error);
+    return result;
+  }
+  if(action==='analyzeSlopeContinue'){
+    const result=await pageAPI.analyzeSlopeContinue({context:pageAPI.createRequestContext(),...params});
     if(result.status==='failed')throw Object.assign(new Error(result.error.message),result.error);
     return result;
   }
@@ -1516,6 +1522,52 @@ const commandService=createCommandService({
   execute:executeAI,
   query:args=>request('queryGeometry',args),
 });
+async function showWorkbenchDocumentPreview(next, identity={}){
+  if(busy)throw new Error('Please wait for the current operation.');
+  const previousPreview=previewNext,previousIdentity=previewIdentity;
+  assertDocumentCapacity(next,{includeTimeline:false,reserveBytes:DOCUMENT_LIMITS.preflightReserveBytes});
+  const generation=++previewGeneration;previewComputing=true;previewComputingOwner=identity?.owner??'workbench';setBusy(true,'工作台预览 / Workbench preview…');
+  try{
+    const result=await request('rebuild',{document:next},{hardTimeoutMs:rebuildHardTimeoutMs(getServicesConfig().localTimeoutMs)});
+    if(generation!==previewGeneration){await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;previewKernelCache=null;viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);return false;}
+    const solids=new Set(result.bodies.filter(body=>body.solidCount===1).map(body=>body.id));
+    if(identity.outputIds?.some(id=>!solids.has(id)))throw Object.assign(new Error('工作台输出未生成单个实体。'),{code:'WORKBENCH_OUTPUT'});
+    previewNext=next;
+    previewIdentity={owner:identity.owner||'workbench',previewId:identity.previewId||crypto.randomUUID(),generation,workbenchId:identity.workbenchId||null};
+    previewKernelCache={signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};
+    previewScopeReport=null;viewport.clearScopeOverlay();
+    viewport.setBodies(result.bodies,next.hidden);viewport.setSelection([]);
+    setStatus('工作台预览未保存 · 应用或取消 / Workbench preview: apply or cancel');
+    return result.bodies;
+  }catch(error){
+    previewKernelCache=null;
+    if(error.code==='PREVIEW_CANCELLED')return false;
+    if(previousPreview&&previousIdentity?.owner==='workbench'){const restored=await request('rebuild',{document:previousPreview});previewNext=previousPreview;previewIdentity=previousIdentity;viewport.setBodies(restored.bodies,previousPreview.hidden);}
+    else{previewNext=null;previewIdentity=null;await request('rebuild',{document:documentModel});viewport.setBodies(bodies,documentModel.hidden);}
+    throw error;
+  }finally{previewComputing=false;if(recoveryPromise)await recoveryPromise.catch(()=>{});setBusy(false);}
+}
+async function clearWorkbenchDocumentPreview({owner='workbench',previewId}={}){
+  if(previewComputing?previewComputingOwner!==owner:previewIdentity?.owner!==owner)return;
+  if(!previewComputing&&previewId&&previewIdentity?.previewId!==previewId)return;
+  await cancelPreview();
+}
+const workbenchHost=createWorkbenchHost({
+  getDocument:()=>documentModel,
+  getRevision:()=>revision,
+  setDocument:doc=>{documentModel=doc;},
+  pushUndo:(next,title)=>pushUndo(next,title),
+  refresh,
+  markDirty:()=>{dirty=true;},
+  bumpRevision:()=>{revision++;},
+  commitDocument:(next,{expectedRevision,previewId})=>{
+    if(previewIdentity?.owner!=='workbench'||previewIdentity.previewId!==previewId)throw Object.assign(new Error('工作台画布预览已取消或替换。'),{code:'WORKBENCH_RUN_REQUIRED'});
+    return rebuild(next,{expectedRevision,historyLabel:'应用脚本工作台',origin:'agent'});
+  },
+  setStatus,
+  showDocumentPreview:showWorkbenchDocumentPreview,
+  clearDocumentPreview:clearWorkbenchDocumentPreview,
+});
 const pageAPI=createPageAPI({
   performance:()=>({...performanceRuntime.state(),kernelRebuild:kernelPerformance}),
   revisionStamp:()=>({context:{sessionId:pageSessionId,documentId:documentModel.documentId,documentInstanceId,revision},summary:{name:documentModel.name,featureCount:documentModel.features.length,bodyCount:bodies.length,busy:busy||!!recoveryPromise,kernelReady,dirty:!!dirty},preview:{active:!!previewNext,computing:!!previewComputing},display:viewport.displayState(),bodies:bodies.map(body=>({id:body.id,name:body.name,bounds:body.bounds,volume:body.volume,solidCount:body.solidCount,...deferredMetricFields(body)}))}),
@@ -1586,6 +1638,7 @@ const pageAPI=createPageAPI({
   inspectFit:(bodyAId,bodyBId,toleranceMm,volumeThresholdMm3)=>request('inspectFit',{bodyAId,bodyBId,toleranceMm,volumeThresholdMm3}),
   inspectThickness:input=>request('inspectThickness',{input}),
   surfaceAnalysis:input=>request('surfaceAnalysis',{input}),
+  analyzeSlopeContinue:input=>request('analyzeSlopeContinue',{input}),
   setSurfaceAnalysis:async report=>{
     const receipt=viewport.setSurfaceAnalysis(report);
     await viewport.frame();
@@ -1629,6 +1682,20 @@ const pageAPI=createPageAPI({
     if(input.fit)viewport.fit();
     viewport.setSelection(selectedIds,selectedTopology);refresh();await viewport.frame();
   },
+  document:()=>documentModel,
+  mutateWorkbench:input=>workbenchHost.mutateWorkbench(input),
+  previewWorkbench:input=>workbenchHost.previewWorkbench(input),
+  applyWorkbench:input=>workbenchHost.applyWorkbench(input),
+  cancelWorkbench:input=>workbenchHost.cancelWorkbench(input),
+  resolveWorkbenchSelection:input=>workbenchHost.resolveWorkbenchSelection(input),
+  recomputeWorkbenchProvenance:input=>workbenchHost.recomputeWorkbenchProvenance(input),
+  exportWorkbenchDefinition:input=>workbenchHost.exportWorkbenchDefinition(input),
+  importWorkbenchDefinition:input=>workbenchHost.importWorkbenchDefinition(input),
+  previewDefinitionUpgrade:input=>workbenchHost.previewDefinitionUpgrade(input),
+  applyDefinitionUpgrade:input=>workbenchHost.applyDefinitionUpgrade(input),
+  listWorkbenchExtensions:input=>workbenchHost.listWorkbenchExtensions(input),
+  getWorkbenchExtension:input=>workbenchHost.getWorkbenchExtension(input),
+  invokeWorkbenchExtension:input=>workbenchHost.invokeWorkbenchExtension(input),
   redraw:async()=>{flushDisplayBatch();viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);viewport.markModel({documentId:documentModel.documentId,documentInstanceId,revision});await viewport.frame();lastWarnings=lastWarnings.filter(w=>w.code!=='DISPLAY_FAILED');},
 });
 async function deliverLocationMarker(hit){

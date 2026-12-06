@@ -2,12 +2,12 @@
   "id": "run",
   "title": "run",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "run 不能作为 api.run 的 method。请直接调用 api.run。",
+  "batchNote": "run 不能作为 api.run 的 method。请直接调用 api.workbench.run。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -664,5 +664,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a20cbd6c043ae7bbca8472e90f58b472da53f385da2241316338d7e63ba99d64"
+  "docsHash": "sha256:9b816cb98dfc43544d721dafa87249b35629a8fde8141b84f944fb6e26b076b5"
 }

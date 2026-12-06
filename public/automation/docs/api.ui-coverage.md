@@ -321,6 +321,20 @@
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
   },
+  "jsWorkbenchSolid": {
+    "tools": [
+      "workbench.list",
+      "workbench.read",
+      "workbench.putScript",
+      "workbench.setParameters",
+      "workbench.preview",
+      "workbench.apply",
+      "workbench.cancel",
+      "getState"
+    ],
+    "method": "workbench.preview",
+    "usage": "脚本工作台参数面板：共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
+  },
   "linearPattern": {
     "tools": [
       "linearPattern"
@@ -643,6 +657,16 @@
     ],
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+  },
+  "slopeContinue": {
+    "tools": [
+      "slopeContinue",
+      "analyzeSlopeContinue",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "半坡续面闭合实体：沿原边界缝合并核对孔区及下降截面。预览后提交，或用 feature.add slopeContinue。"
   },
   "slot": {
     "tools": [
@@ -1178,6 +1202,25 @@
     "method": "surfaceAnalysis",
     "usage": "通过 mode=thickness 在指定实体的面上采样，读取各测点与最薄测点，可设置薄壁阈值。"
   },
+  "inspectSlopeContinue": {
+    "tools": [
+      "analyzeSlopeContinue",
+      "slopeContinue",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
+    ],
+    "method": "analyzeSlopeContinue",
+    "usage": "输入接缝世界锚点与下降方向；旧缝消失回读 matched:false；预览/应用走 slopeContinue。"
+  },
+  "analyzeSlopeContinue": {
+    "tools": [
+      "analyzeSlopeContinue",
+      "slopeContinue"
+    ],
+    "method": "analyzeSlopeContinue",
+    "usage": "半坡续面分析；matched:false 表示旧缝无匹配。"
+  },
   "surfaceAnalysis": {
     "tools": [
       "surfaceAnalysis"
@@ -1573,6 +1616,56 @@
     ],
     "method": "capture"
   },
+  "workbenchPanel": {
+    "tools": [
+      "workbench.list",
+      "workbench.read",
+      "workbench.putScript",
+      "workbench.setParameters",
+      "workbench.preview",
+      "workbench.apply",
+      "workbench.cancel"
+    ],
+    "method": "workbench.read",
+    "usage": "打开可操作脚本工作台面板。"
+  },
+  "scriptWorkbench": {
+    "tools": [
+      "workbench.list",
+      "workbench.read",
+      "workbench.putScript",
+      "workbench.setParameters",
+      "workbench.preview",
+      "workbench.apply"
+    ],
+    "method": "workbench.read",
+    "usage": "脚本工作台入口别名。"
+  },
+  "jsWorkbench": {
+    "tools": [
+      "workbench.list",
+      "workbench.read",
+      "workbench.putScript",
+      "workbench.setParameters",
+      "workbench.preview",
+      "workbench.apply",
+      "workbench.listExtensions",
+      "workbench.getExtension",
+      "workbench.invokeExtension",
+      "workbench.resolveSelection",
+      "workbench.locateSource",
+      "workbench.locateParameters",
+      "workbench.exportDefinition",
+      "workbench.importDefinition",
+      "workbench.previewUpgrade",
+      "workbench.applyUpgrade",
+      "getState",
+      "searchTools",
+      "getTools"
+    ],
+    "method": "workbench.putScript",
+    "usage": "脚本工作台：connect后searchTools/getTools读取workbench.*完整卡；putScript→setParameters→preview→apply；动态函数用listExtensions/getExtension/invokeExtension（Worker隔离）。"
+  },
   "fit": {
     "tools": [
       "setView"
@@ -1757,6 +1850,7 @@ inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity
 inspectFit: contextPolicy=identity
 surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
 inspectThickness: contextPolicy=identity
 inspectDraft: contextPolicy=identity
 inspectRound: contextPolicy=identity
@@ -1803,3 +1897,21 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision

@@ -2,12 +2,12 @@
   "id": "getMetalMaterials",
   "title": "getMetalMaterials",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getMetalMaterials 不能作为 api.run 的 method。请直接调用 api.getMetalMaterials。",
+  "batchNote": "getMetalMaterials 不能作为 api.run 的 method。请直接调用 api.workbench.getMetalMaterials。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -135,5 +135,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bf74c5a437cd3b3d1b4ba6dfc3697cc148bcbddfcb07dd4e9e6f375e82b079cd"
+  "docsHash": "sha256:37fbaa7b46d4aa02069ccbe982dbafccabc5e50db766034b755e83a47d700704"
 }

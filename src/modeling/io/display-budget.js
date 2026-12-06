@@ -118,6 +118,25 @@ export function meshDenseRectangle(face,oc,options={}){
 
 
 function meshFaceSafely(face,settings,oc){
+  // Use the exact trim wires for medium-density splines. Very large control
+  // nets retain the existing bounded grid to protect the WASM heap.
+  const poles=oc?splinePoles(face,oc):0;
+  if(poles>=DISPLAY_BUDGET.adaptivePoles&&poles<=DISPLAY_BUDGET.heavyShapePoles){
+    let wires=[],edges=[];
+    try{
+      wires=face.wires;
+      edges=face.edges;
+      if(wires.length>1||edges.length!==4||edges.some(edge=>edge.geomType!=='LINE')){
+        const mesh=face.mesh({tolerance:Math.min(settings.tolerance,0.015),
+          angularTolerance:Math.min(settings.angularTolerance??0.15,0.15)});
+        if(mesh?.triangles?.length)return mesh;
+      }
+    }catch(error){
+      if(isWasmMemoryError(error))throw displayRefinementError(error);
+    }finally{
+      [...wires,...edges].forEach(dispose);
+    }
+  }
   try{
     const dense=meshDenseRectangle(face,oc);
     if(dense?.triangles?.length)return dense;

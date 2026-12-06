@@ -2,12 +2,12 @@
   "id": "applyPreparedOperation",
   "title": "applyPreparedOperation",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "applyPreparedOperation 不能作为 api.run 的 method。请直接调用 api.applyPreparedOperation。",
+  "batchNote": "applyPreparedOperation 不能作为 api.run 的 method。请直接调用 api.workbench.applyPreparedOperation。",
   "docs": "api.prepare-operation",
   "relatedTools": [
     "prepareOperation",
@@ -205,5 +205,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2e80c13fadd1ce4977f6408c15c076ba28f71a805d8507964806070ba56ffedc"
+  "docsHash": "sha256:c1ee84d35a5472b7a708e15fcdf520e92657c8cf6f430b1099b298aec3d69258"
 }

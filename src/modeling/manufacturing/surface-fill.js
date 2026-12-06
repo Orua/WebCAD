@@ -24,26 +24,26 @@ function edgeSamples(edge, oc, segments = 1) {
   } finally {p.delete();curve.delete();}
 }
 
-function closedOrder(items, oc, hold) {
+function closedOrder(items, oc, hold, endpointTolerance) {
   const pending = items.map(item => ({...item, ends:edgeSamples(item.edge,oc)}));
   for (const item of pending) {
     if (item.ends.some(end => pending.flatMap(other => other.ends)
-      .filter(other => distance(end,other)<=JOIN_MM).length!==2)) {
+      .filter(other => distance(end,other)<=endpointTolerance).length!==2)) {
       fail('SURFACE_FILL_BOUNDARY','边界含缺口或分支，端点必须连成一个闭环。');
     }
   }
   const first = pending.shift(), ordered = [first];
   const start = first.ends[0];
   let cursor = first.ends[1];
-  while (pending.length && distance(cursor,start)>JOIN_MM) {
-    const index = pending.findIndex(item => item.ends.some(end => distance(end,cursor)<=JOIN_MM));
+  while (pending.length && distance(cursor,start)>endpointTolerance) {
+    const index = pending.findIndex(item => item.ends.some(end => distance(end,cursor)<=endpointTolerance));
     if (index<0) fail('SURFACE_FILL_BOUNDARY','边界含断开的边。');
     const [item] = pending.splice(index,1);
-    const reverse = distance(item.ends[1],cursor)<=JOIN_MM;
+    const reverse = distance(item.ends[1],cursor)<=endpointTolerance;
     cursor = item.ends[reverse?0:1];
     ordered.push(reverse?{...item,edge:hold(item.edge.flipOrientation())}:item);
   }
-  if (pending.length || distance(cursor,start)>JOIN_MM) fail('SURFACE_FILL_BOUNDARY','请只选择一个闭合边界。');
+  if (pending.length || distance(cursor,start)>endpointTolerance) fail('SURFACE_FILL_BOUNDARY','请只选择一个闭合边界。');
   return ordered;
 }
 
@@ -131,7 +131,7 @@ function measureSeams(ordered, face, oc, toleranceMm, hold) {
   return {angleRad,curvatureError};
 }
 
-export function buildSurfaceFill(sources, params, cad) {
+export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_MM} = {}) {
   const oc = cad.getOC(), owned = [], hold = item => {owned.push(item);return item;};
   const topology = new Map(), usedRefs = new Set();
   let face, solid;
@@ -189,7 +189,7 @@ export function buildSurfaceFill(sources, params, cad) {
       fail('SURFACE_FILL_BOUNDARY','同一条边只能选一次，请检查边界和导向边。');
     }
     if (usedRefs.size!==sources.length) fail('SURFACE_FILL_REFERENCE','请移除没有用于约束的来源对象。');
-    const ordered = closedOrder(entries,oc,hold);
+    const ordered = closedOrder(entries,oc,hold,endpointTolerance);
     const order = oc.GeomAbs_Shape;
     // BRepFill passes the numeric GeomAbs_Shape value through as the plate
     // constraint order (0, 1, 2). GeomAbs_C1 is the binding's value for 2.

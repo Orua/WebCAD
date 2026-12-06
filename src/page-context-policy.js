@@ -9,6 +9,7 @@ export function contextPolicy(method){
  if(none.has(method))return 'none';
  if(identity.has(method)||/^(inspect|sample)/.test(method))return 'identity';
  if(method.startsWith('files.'))return ['import','export','open','save'].includes(method.slice(6))?'revision':'none';
+ if(method.startsWith('workbench.'))return ['list','read','status','resolveSelection','locateSource','locateParameters','exportDefinition','previewUpgrade','listExtensions','getExtension'].includes(method.slice(10))?'identity':'revision';
  return 'revision';
 }
 export function identityContext(context){

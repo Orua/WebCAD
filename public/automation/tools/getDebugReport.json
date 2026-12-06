@@ -2,12 +2,12 @@
   "id": "getDebugReport",
   "title": "getDebugReport",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "getDebugReport 不能作为 api.run 的 method。请直接调用 api.getDebugReport。",
+  "batchNote": "getDebugReport 不能作为 api.run 的 method。请直接调用 api.workbench.getDebugReport。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -104,5 +104,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:95067d0db779a7a983ba8efeafd1e29478af63123c565533de2c0bccd7078298"
+  "docsHash": "sha256:db2ac4d49b1f1f1754b89c6a52fb6fb4b7f27dd1ca87485e0efe913ef4eaf88e"
 }

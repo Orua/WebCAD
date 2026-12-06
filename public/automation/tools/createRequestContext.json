@@ -2,12 +2,12 @@
   "id": "createRequestContext",
   "title": "createRequestContext",
   "category": "page-method",
-  "version": "1.75.26",
+  "version": "1.75.28",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
   "pageMethodOnly": true,
-  "batchNote": "createRequestContext 不能作为 api.run 的 method。请直接调用 api.createRequestContext。",
+  "batchNote": "createRequestContext 不能作为 api.run 的 method。请直接调用 api.workbench.createRequestContext。",
   "mcpCall": {
     "tool": "host-only",
     "method": "createRequestContext",
@@ -105,5 +105,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:db60590e0667d4cdc0c3e2510ff2186d50d4edf18c35cabd2180e022a76598e3"
+  "docsHash": "sha256:fb0ae8f6373e6e51677579b05b011ee20cd9292e46d1ce3cbcc742819d4744f1"
 }

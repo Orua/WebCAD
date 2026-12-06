@@ -41,7 +41,14 @@ import {MACHINING_INTENT_SCHEMA,PATTERN_MACHINING_GUIDANCE} from './machining-in
 import {FEATURE_PLAN_GUIDANCE,FEATURE_PLAN_SCHEMA} from './feature-plan.js';
 import {LOGO_RASTER_SCHEMA} from './logo-raster-options.js';
 import {ERROR_RECOVERY_VERSION,errorRecoveryCatalogDoc,errorRecovery} from './error-recovery.js';
-const PAGE_DOC_VERSION = '1.75.26';
+import {
+  WORKBENCH_METHOD_CONTRACTS,
+  WORKBENCH_METHODS,
+  WORKBENCH_RUNTIME_EXTENSIONS,
+  WORKBENCH_API_VERSION,
+  workbenchToolId,
+} from './workbench/contracts.js';
+const PAGE_DOC_VERSION = '1.75.28';
 const EXAMPLE_CONTEXT={sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>',expectedRevision:0};
 const RECTANGLE_PROFILE_EXAMPLE = {
   op:'sketchProfile',refs:[],params:{profileVersion:1,
@@ -76,7 +83,7 @@ const commandSpecs={...EDITOR_ACTIONS,
 function commandCard(id){const s=commandSpecs[id];return {mcpCall:{tool:'webcad_submit',method:'execute',action:id},...(id==='body.appearance'?{metalExample:{action:id,args:{bodyIds:['<live bodyId>'],finish:'light-gold'}},appearanceGuide:'金属颜色由 finish 预设选择；仅修改 color 并使用 design 是普通原色。使用 allowedFinishes 中已有的金属无需先读取或重写全局材质配置。'}:{}),...(id==="feature.addMany"?{inputSchema:FEATURE_PLAN_SCHEMA,executionPolicy:{atomic:true,revisionCount:1,undoSteps:1,geometryRebuilds:1},docs:"api.feature-plan"}:{}),id,title:s.title,description:s.description,category:'command',version:PAGE_DOC_VERSION,implementationStatus:s.status??'implemented',contractStatus:'page-command',runtimeAvailability:s.status==='unavailable'?'unavailable':'requires_ready_page',inputContract:'execute({context,idempotencyKey,action:"'+id+'",args}); '+s.description,fields:s.fields,documentLimits:DOCUMENT_LIMITS,errorCodes:['PARAM_SCHEMA_INVALID','PARAM_RANGE_INVALID','INSTANCE_MISMATCH','DOCUMENT_MISMATCH','REVISION_CONFLICT','IDEMPOTENCY_KEY_REUSED','CAPABILITY_UNAVAILABLE','PREVIEW_ACTIVE','STALE_REFERENCE','UI_TASK_ACTIVE','GEOMETRY_INVALID','SIZE_LIMIT'],errorModel:'CommandService returns failed/not_committed with error.code, message, path and recoveryAction; operation and downstream rebuild errors also follow the selected operation card. Unknown outcome requires state inspection before retry.',stateReadback:['getState'],...(['body.align','history.restore'].includes(id)?{errorCodes:['PARAM_SCHEMA_INVALID','STALE_REFERENCE','INSTANCE_MISMATCH','REVISION_CONFLICT','UI_TASK_ACTIVE','GEOMETRY_INVALID','SIZE_LIMIT',...(id==='history.restore'?['HISTORY_INVALID']:[])],stateReadback:['getState','getHistory']}:{}),allowedFinishes:id.includes('appearance')?FINISH_KEYS:undefined,minimalExample:s.example?{action:id,args:s.example}:undefined,outputContract:'检查 status/revisionAfter/warnings；读回 getState。'+(id.startsWith('reference.')?'参考元数据不重建几何。':['body.align','history.restore','body.explode'].includes(id)?'经同一 Worker 重建；committed 回执 validation.geometry=passed，no_change 为 unchanged；几何通过后仍须检查当前渲染修订。':''),docs:id==='feature.addMany'?'api.feature-plan':id.startsWith('reference.')?'api.references':'api.editor'};}
 export const EXAMPLES=Object.freeze([]);
 const PAGE_METHODS = Object.freeze(['reliefWizard','prepareToolCall','prepareOperation','applyPreparedOperation','getDebugReport','setDebugPanel','getMetalMaterials','setMetalMaterials','getMaterials','measureMass','reliefDesignFit','prepareReliefDesignRelief','reliefDesignReference','reliefDesignField','readLogo','reviewLogo','logoWizard','getBatchReceipt','probeBlendRadius','recoverUnsaved','recoverKernel','sampleMeshRelief','getModelLibrary','updateModelLibrary','resolveModelLibrary','planPatternMachining','decideServicesWait','recoverServicesJob','prepareReliefTopologyUpgrade','sampleReliefHeight','prepareReliefSculpt','readRelief','getHistory','planAlignment','selectRectangle','createDrawing','exportDrawing','getQuickModelUsage','copySelection','pasteSelection','createRequestContext','getUILayout','setRenderQuality','invoke','submit','getJob','cancelJob','waitFor','awaitJob','connect', 'info', 'getState', 'searchTools', 'getTools', 'getTool', 'readDocs', 'queryGeometry','queryReferences','resolvePlacement',
-  'execute', 'measure', 'measureRelation', 'inspectDesign', 'inspectPrintability', 'inspectProfile','prepareProfileEdit','inspectConstraints', 'projectProfile', 'inspectFit', 'surfaceAnalysis','inspectThickness', 'inspectDraft', 'inspectRound', 'readVector', 'connectVector', 'fitProfile', 'traceTwinWindow', 'executeText', 'setDisplayPreferences','getAgentPanel','configureAgentPanel','setAgentPanel','markLocation', 'getServices', 'setServices', 'getServicesCapabilities', 'getServicesRouting', 'clearServicesCredential', 'getServicesJob', 'getServicesRequest', 'cancelServicesJob', 'getLogoConverter', 'setLogoConverter', 'convertLogoPdf', 'setView', 'redraw', 'capture', 'getEvidenceImage', 'run','getPerformanceState','configurePerformance','acknowledgePerformanceAdvisory']);
+  'execute', 'measure', 'measureRelation', 'inspectDesign', 'inspectPrintability', 'inspectProfile','prepareProfileEdit','inspectConstraints', 'projectProfile', 'inspectFit', 'surfaceAnalysis','analyzeSlopeContinue','inspectThickness', 'inspectDraft', 'inspectRound', 'readVector', 'connectVector', 'fitProfile', 'traceTwinWindow', 'executeText', 'setDisplayPreferences','getAgentPanel','configureAgentPanel','setAgentPanel','markLocation', 'getServices', 'setServices', 'getServicesCapabilities', 'getServicesRouting', 'clearServicesCredential', 'getServicesJob', 'getServicesRequest', 'cancelServicesJob', 'getLogoConverter', 'setLogoConverter', 'convertLogoPdf', 'setView', 'redraw', 'capture', 'getEvidenceImage', 'run','getPerformanceState','configurePerformance','acknowledgePerformanceAdvisory']);
 const FILE_METHODS = Object.freeze(Object.keys(FILE_ARGUMENT_KEYS));
 const RELIEF_TAXONOMY = `浮雕 Agent 决策表\n输入/目标 | 工具 | 输出 | 限制\n作者制作的灰度高度图，毛发/纹理、打印 | meshHeightfieldRelief | 封闭网格/STL | 2049/边，1900000采样\n高度图局部抬高/压低/平滑/压平 | heightfieldSculpt，feature.edit追加params.sculpt | 网格/STL | 512笔，20000点\n网格与实体合并/挖出 | transform定位，再meshBoolean | 网格/STL | 2–16封闭实体\n恒深矢量LOGO | logo | BRep/STEP | 单精确面\n小图案或分层矢量、精确STEP | readRelief→relief | BRep/STEP | 4–65采样，32层\n精确浮雕局部修整 | reliefSculpt，prepareReliefSculpt→feature.edit | BRep | 7–65局部网格，128笔\n外凸圆柱浮雕 | relief | BRep | 外凸、角宽≤90°、总高≤R×20%、无旋转\n层间肩部过渡 | reliefShoulder | BRep | 需要Services\n已有STL局部修高 | sampleMeshRelief→meshReliefEdit | 网格 | 200000三角面\n圆形起伏底板 | meshReliefPlate | 网格 | 200000三角面\n照片/光影参考 | 先人工制作高度图，再meshHeightfieldRelief | 不直接加工 | 禁止把照片亮度当几何深度\nheightfieldSculpt和reliefSculpt是发现入口，执行真实feature.edit/prepareReliefSculpt，并非独立建模op。`;
 const RUN_TRANSPORT_GUIDE = '兼容 MCP 宿主 调用 webcad_submit：method、requestKey、args 在外层；完整 run 请求放在 args 内。外层 requestKey 不会代替 args.idempotencyKey，run 不接受 key 字段；不要把 method、requestKey 或第二层 args 放进 run 请求。页面直接调用 api.run 时只传 args 的内容。替换示例 context 为当前 requestContext，保留两个层次，不自动改写 revision 或重试未知结果。参数拒绝先读 error.details.path/missingFields/allowedFields/commitState，按已读契约修正；不要把报错的简称当成字段，也不要输出全量 index。';
@@ -171,6 +178,7 @@ thread refs=[单一实体]，当前圆柱 faceId、kind=external/internal、pitc
   'api.query-geometry':'queryGeometry({context,bodyId,kind:"face"|"edge",filter:{},requireUnique:false,limit:100}) 返回精确 BRep 候选、总数、分页及快照绑定令牌。face.surfaceType 筛选支持 plane/cylinder/cone/sphere/torus/bspline/bezier/revolution/extrusion/offset/other；edge.curveType 支持 line/circle/ellipse/hyperbola/parabola/bspline/bezier/offset/other，也兼容内核原始小写类型（cylindre、bspline_surface、bspline_curve 等）。返回 geomType/surfaceType/curveType 保留实际内核编码，并另给 surfaceClass（cylindre/CYLINDRE 规范为 cylinder，PLANE 规范为 plane）。面结果的 center 仍是面积重心，柱面重心在轴线上、不能当刻字落点；pointOnFace 与 closestPoint 默认是该重心到修剪面的最近点。若该点距周期接缝不超过 0.05 mm，则改到面参数域中点并设 periodicSeamAvoided:true，避免刻字中心压在接缝上。centerOnSurface 标明重心是否已在面上。边结果含 periodicSeam。targetSurfaceType 接受 cylinder 与 cylindre/CYLINDRE，仅大小写不同不算面类型改变。无 filter 或 filter 为空时默认 requireUnique:false、limit 100，便于列出全部边或面再做圆角/倒角。带筛选时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，同时附带本页 items 和 nextCursor（如还有剩余）且不生成 selectionToken；列出候选请传 requireUnique:false。fields 只接受已登记字段名，未知名（如 convexity、length、tangent）返回 PARAM_SCHEMA_INVALID，并给出允许列表；圆边和面有 center，边长是 lengthMm，凹凸用 sharp 与 normalAngleDeg。plane 另包含已证实共面的 BSpline（planar=true）。normal 和 atExtreme 仍仅适用于可识别平面；非平面不能伪造统一法向。BSpline 返回 spline 次数、控制点数量与节点数量，尚不返回完整控制网或 G0/G1/G2 认证。圆边返回 radiusMm/center/axis；radiusRangeMm 不适用于椭圆。拓扑编号和 selectionToken 只属于返回的工程实例与 revision。改模型后重新查询。 新筛选 bounds:{min:[x,y,z],max:[x,y,z],mode:"contained"|"intersects",toleranceMm?:0.000001} 使用世界坐标 BRep 包围盒；默认完整包含，不是实体体积相交证明。边支持 adjacentSurfaceTypes:["plane","cylinder"]，按实际相邻曲面类型匹配（两项要求两个邻面）。onFaceToken 限定当前面后可用 loopIndex，边返回 boundaryLoopIndices；环索引仅当前修订有效，不猜内外环。解析柱面返回 cylinder:{radiusMm,origin,axis}。expectedCount 为正整数，与匹配数量不符返回 SELECTION_COUNT_CHANGED（0 匹配为 NO_MATCH），报告 matchCount/expectedCount，且不创建选择令牌、不进入加工。',
 'api.reliability':'本章 invoke/submit/getJob 示例用于已获授权的页面脚本通道；兼容 MCP 宿主 应按各工具卡 mcpCall 调用具体方法，不把这些内部包装器作为 method 发送。所有带 context 的页面入口接受 getState().context（revision）或 connect().requestContext（expectedRevision）。createRequestContext(context?) 可显式转换；两字段同时出现且不一致时报错，绝不自动采用新版本。大文件使用 files.register/read，禁止塞进批次或反复回传模型上下文。files.save 生成资源，files.download 只发起下载；files.write 返回 verified 才证明句柄文件写入校验。单文件和资源池限额由files.capabilities().typedByteBudgets、maxBytes与maxTotalBytes返回，v4 ZIP容器限额由projectContainerLimits返回。统一异常入口 await api.invoke({method,args}) 支持当前页面方法及 files.*；原同步发现和 files 方法保持兼容，可抛带 code 的异常。后台计算回执：submit({jobId,method,args}) 立即返回 queued，轮询 getJob({jobId})，完全相同 jobId/参数只取原任务；不得换 key 重复提交超时任务。状态 queued/running/committed/completed/partial/failed/unknown/cancelled，result 保留原回执与 context。分层浮雕通过 getJob.progress 或 getState.kernelProgress 提供实际层/轮廓计数及合成阶段，不是时间百分比；工程重建也返回kind=rebuild的阶段进度（特征、校验、源快照、显示、吸附、测量），elapsedMs为已用时间，不是完成百分比；其他操作可能progress:null。已路由本地的计算超过localTimeoutMs只提醒并继续同一任务，可保存最后已提交工程；不因时限终止Worker或推荐不存在的Services。内核初始化仍有保护时限，未就绪可recoverKernel，不刷新、不重放。cancelJob 可取消尚未运行任务；运行中的 run 请求会返回 STOP_REQUESTED_AFTER_CURRENT_STAGE，并在当前步骤回执后停止后续步骤，已提交结果保留。运行中的单次同步内核不承诺中断。run 的每步可提供 stage 描述，getJob.progress 返回当前 stepId、stage、completedSteps、totalSteps 及实际 kernel 子进度。当前页面最多保留100个完整任务；已确定终态转为archived:true摘要并保留原status/result、指纹及写入身份，后续同ID只读原结果，不重跑；未知任务不归档。刷新后先检查模型，不自动重放；无额外服务。',
   'api.workspace':'UI配置源src/ui-layout.js。顶层只有CAD工具菜单。实体→快捷模型打开画布中央非全屏浮动模型选择工具，设置→Agent 配置打开软件配置弹窗；建模工具按编辑/路径/创建/实体/面加工/实体加工/曲面/修饰/检查/视图/设置分类。setView的workspace、toolbar、libraryMode、focus显式控制布局；getUILayout().current与getState().view.workspaceLayout读回。快捷模型工具保留工具与两侧栏的原显隐；关闭按钮或Esc返回画布；modelLibraryOpen/modelLibraryPresentation=floating-menu读回；Agent 配置不切换画布或显隐；专注画布保留顶栏恢复入口及查看/选体/选面/选边模式栏；setView.selectionMode 与 getState().view.selectionMode 同步，选中实体显示蓝色高亮、面和边橙色强调，清除选择恢复原外观，不修改工程颜色。Agent 模式进入（包括外部 Agent 入口 bindExternal）或 hostControl.connected 首次变为 true 时自动 focus:true、toolbar:false；退出 Agent 后恢复之前的工具及面板显隐，已有专注状态保持；活动任务先保留，完成后进入专注。视图工具栏与其他菜单同为44px；所有工具图标统一20px，按钮34px且不压缩，选中态只用背景色、不用外框占空间。左右属性栏仍独立可隐藏。模型库可卡片/详细列表、搜索及显示排序；工具定义固定，仅创建参数可调；getModelLibrary/updateModelLibrary/resolveModelLibrary与UI共用服务。setView切换遇活动任务或草稿时拒绝UI_TASK_ACTIVE；先应用或取消预览。浏览器标题显示未保存标记；URL document参数不是可恢复分享链接。setRenderQuality({context,quality}) 提供 draft/standard/fine/ultra 四档，getState().renderQuality 提供毫米公差、角度公差（弧度）及三角面数。只重算显示网格，不改工程 revision、精确 BRep 或 STEP 导出；不是屏幕自适应网格。OpenCascade 可保留已有更细网格，降档不承诺减少三角面数。当前不提供斑马纹、曲率梳和精确 G0/G1/G2 连续性认证；导入 STEP 也不能反推原始特征历史。',
+  'api.workbench': `脚本工作台页面 API（AI 主入口）。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；定义复用用 exportDefinition/importDefinition/previewUpgrade/applyUpgrade。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数随 .webcad 持久化。卡片由 src/workbench/contracts.js 生成。apiVersion=` + String(WORKBENCH_API_VERSION) + `。`,
   'api.connection': CONNECTION_GUIDE,
   'api.location-marker':'Pointer marking is silent: no instruction overlay or success toast; empty space is ignored without a dialog. Explicit API screen requests still return LOCATION_NO_HIT. All toolbar mode buttons use equal 32px square backgrounds. Toolbar: Select and View are primary controls; body/face/edge belong to Select, location marker belongs to View. Focus mode shows only the active group; leaving focus shows all. Move body shortcut is removed. Requires a connected native Agent. Click Mark location then the model surface, or double-click in body selection mode. markLocation({context,screen:[u,v]}) uses normalized viewport coordinates; active:true/false arms/cancels; context alone reads active/last. Coordinates are approximate world mm from the display mesh, bound to body/face and current revision. Shows P labels on the viewport. Inserts only 【位置P1】 in the native composer, with a compact P1 chip above it and coordinates on hover. The host keeps temporary point data and resolves only referenced tokens at send time; stale revision references fail. Existing draft is preserved, never automatically sent. Disconnected hosts fail AGENT_COMPOSER_UNAVAILABLE. No geometry/history/dirty change; host editing lock remains.',
   'api.workflow': MODELING_WORKFLOW+'\n坐标错位、变换引用、UNKNOWN_OUTCOME、崩核恢复及SubD限制见 api.modeling-pitfalls。'+'\n组合建模练习见 readDocs({docId:"recipes.hardware-practice"})：保留轮廓的槽轮旋转与四孔加工、三截面扭转旋钮放样与轴孔。多零件配合流程见 readDocs({docId:"recipes.clevis-practice"})：开口叉架、跨两耳贯穿孔、销轴、双垫片及间隙验证。示例只在获得建模授权后执行，追加当前工程，不自动保存或导出。',
@@ -321,6 +329,46 @@ function fileCard(name) {
     ...(name==='export'?{inputSchema:FILE_PREPARATION_SCHEMAS['files.export']}:{}),
     ...(name==='read'?{inputSchema:FILE_PREPARATION_SCHEMAS['files.read'],minimalExample:{resourceId:'<current resourceId>',as:'bytes'},normalExample:{resourceId:'<current resourceId>',as:'text'}}:{}) };
 }
+function workbenchCard(name) {
+  const spec = WORKBENCH_METHOD_CONTRACTS[name];
+  const id = workbenchToolId(name);
+  return {
+    mcpCall: agentMethodRoute(id),
+    id,
+    title: spec.title || id,
+    label: spec.title || id,
+    synonyms: [...(spec.synonyms || []), id, name],
+    category: 'workbench',
+    version: PAGE_DOC_VERSION,
+    contextPolicy: contextPolicy(id),
+    description: spec.purpose,
+    purpose: spec.purpose,
+    inputContract: spec.input,
+    outputContract: spec.output,
+    argumentKeys: [...(spec.argumentKeys || [])],
+    unknownFields: 'rejected',
+    implementationStatus: 'implemented',
+    contractStatus: 'page-workbench-adapter',
+    runtimeAvailability: 'requires_ready_page',
+    executableStatus: 'executable',
+    blockingReasons: [],
+    units: { length: 'mm', angle: 'degrees', volume: 'mm^3' },
+    errorCodes: [...(spec.errorCodes || [])],
+    errorModel: 'Returns status:failed with error.code/message and stage/path/line/column when available. MCP callers follow mcpCall.',
+    docs: 'api.workbench',
+    relatedTools: WORKBENCH_METHODS.map(workbenchToolId).filter(other => other !== id).slice(0, 8),
+    pageMethodOnly: true,
+    invocation: 'page-method-only',
+    batchCapable: false,
+    batchNote: id + ' 不能作为 api.run 的 method。请直接调用 api.workbench.' + name + ' 或 invoke({method:"' + id + '",args})。',
+    ...(spec.inputSchema ? {inputSchema: spec.inputSchema} : {}),
+    ...(spec.minimalExample ? {minimalExample: spec.minimalExample} : {}),
+    ...(name === 'listExtensions' ? {
+      runtimeExtensions: WORKBENCH_RUNTIME_EXTENSIONS,
+      extensionDiscovery: 'After putScript, call workbench.listExtensions({context,workbenchId}) for script-declared extensions bound to sourceHash/revision; getExtension for one card; invokeExtension for callable script helpers. cad.* helpers are build-only.',
+    } : {}),
+  };
+}
 function namedParameterCard() {
   return { id: 'document.parameters', title: '命名参数与尺寸联动', category: 'document', version: PAGE_DOC_VERSION,
     mcpCall:{tool:'webcad_submit',method:'execute',action:'document.parameters'},
@@ -382,6 +430,7 @@ const METHOD_DETAILS = Object.freeze({
   submit:['异步 任务 超时 后台 回执','submit({jobId,method,args}); method=run/execute/queryGeometry/measure/measureRelation/inspectProfile/prepareProfileEdit/inspectConstraints/projectProfile/inspectFit/inspectThickness/inspectDraft/setView/setRenderQuality/files.save/files.export/files.import.','立即返回 jobId/status；参数中保留原 context 和幂等键；详见 api.reliability。'],
   getJob:['任务 状态 轮询 结果','getJob({jobId})','任务 status/progress/phase/elapsedMs/result；result 保留原提交回执。'],
   surfaceAnalysis:['斑马纹 曲率梳 壁厚色图','surfaceAnalysis({context,mode,bodyId,edgeId?,faceIds?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,showInView?})；mode=clear 仅发 context 与 mode。','read、viewApplied、采样与最薄测点。按当前修订绑定对象与拓扑，显示层不参与几何提交。'],
+  analyzeSlopeContinue:['半坡续面接缝分析','analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,maxAnchorDistanceMm?,neighborAnchorMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})','read：matched/seam、normalJumpDeg、精确截面 hitCount 和 peakCount。旧缝消失时 matched:false。使用 slopeContinue 的 solid 模式预览或提交闭合实体。'],
   cancelJob:['任务 取消','cancelJob({jobId})','cancelled 布尔；运行中拒绝取消且继续可查原回执。'],
   connect: ['连接 发现 工具 缓存', 'connect({queries?:string[],toolIds?:string[],limit?:1..10,includeContracts?:boolean,knownCatalogHash?,knownDocsHash?,knownHashes?}={}); queries 最多 4 项，limit 是每项返回条数 1..10（默认 5），不是查询条数。toolIds 最多 20 个且自动附带契约。不修改工程，内核启动期间可用。外部AI首次成功连接自动进入专注画布；用户退出后不因重复查询再次收起。原生AI沿用已有布局。layout与getUILayout回读实际布局。', '当前 context/requestContext、canExecute/blockers/nextAction、版本与迁移说明、实体引用和完整工具契约。搜索自动附带卡最多64000字符，contractIdsOmitted 和 contractReadPolicy 明示省略项；显式 toolIds 与按需 getTools 不受字符预算限制。ready 仅为内核状态；canExecute 才计入 busy/preview。详见 api.workflow。'],
   run: ['批量 AI JSON 指令 无CLI', 'run({context,idempotencyKey,steps}); 每步必须有唯一 id 和 method，可选 args/stage。add.args 只接受 op/params/refs/name/placement，不接受 opVersion/schemaHash；版本字段由页面补充。执行前必须取得 api.run 的本上下文代完整正文并读取所用操作完整卡；executionWorkflows 已提供完整 api.run 时直接复用，仅缺失或分页未完时 readDocs({docId:"api.run"}) 补齐；本卡概览不替代完整执行契约。不要传 atomic：atomic:true 会被 PARAM_SCHEMA_INVALID 拒绝。api.run 始终 atomic:false，中途失败会保留已经提交的步骤。需要同一修订里原子提交多个特征时用 feature.addMany，见 api.feature-plan。', 'completed/partial/failed/unknown、逐步回执、progress/recovery、elapsedMs、回执时的 context/requestContext/summary/display；atomic=false，失败保留前序已提交步骤。后续操作前核对实时状态。'],
@@ -407,7 +456,7 @@ reliefDesignFit:['浮雕 设计 B样条 拟合 控制极点 保护 误差','reli
   prepareProfileEdit: ['解析轮廓修剪 延伸 二维圆角 交点候选', 'prepareProfileEdit({context,bodyId,mode:"intersections"|"trim"|"extend"|"trimCircle"|"fillet",entityId?,targetId?,edgeIds?,endpoint?,candidateId?,startCandidateId?,endCandidateId?,keepSide?,radiusMm?,arcId?,output?})。二维圆角可用 edgeIds:[两条当前边索引] 替代 entityId/targetId，支持解析轮廓及其未缩放的移动/旋转副本，选择先后不限；须显式 radiusMm 与新 arcId。', '只读返回完整 profile 和 sourceFeatureId。edgeIds 按当前精确几何端点唯一匹配原始直线，不依赖边数组顺序；非相邻直线、缩放来源或歧义会拒绝。经 feature.edit 编辑 sourceFeatureId 并提交 profile，一次历史事务，所有依赖此来源的副本/后续特征一起重建。其它模式缺少交点选择时 selectionRequired=true；人工草稿锁继续适用。'],
   projectProfile: ['投影几何 到轮廓平面 引用源边 圆心', 'projectProfile({context,bodyId,edgeIds:[当前边索引],frame?:{origin,quaternion}})；或用 pointWorld:[x,y,z] 投影明确坐标点。', '返回局部解析直线/平行平面圆及圆弧和来源几何快照；不自动关联源体。斜投圆退回 UNSUPPORTED_CURVE_PROJECTION，不制造椭圆替身；只读。'],
   inspectFit: ['干涉 间隙 接触 配合检查 两实体', 'inspectFit({context,bodyAId,bodyBId,toleranceMm?:0.00001,volumeThresholdMm3?:0.000001})；选择两个当前单一封闭实体。', 'status=read，含两个 bodyId、公共体积、最短距离、locationMm 与当前 context。分类为 overlap、overlapBelowThreshold、contactWithinTolerance、separated。正体积返回 overlapBoundsMm，其他返回 witnessPoints。定位可用 setView.camera.target；位置是包围盒中心或见证点中点。多实体复合件先 extractSolid；对称件显式指定配对。布尔仅在隔离 BRep 副本执行。'],
-  inspectDesign:['源图 要求 核对 尺寸 材料 漏接 横杆 保留孔 验收 假设','inspectDesign({context,requirements,requirePass?:false})；1–64项{id,bodyId,kind:bounds|solidCount|material,evidence:{kind:drawing|user|assumption,reference}}。bounds加sizeMm:[X,Y,Z]/明确toleranceMm；solidCount加count；material加points/expected:inside|outside，可选toleranceMm。总计<=128个世界XYZ材料点。完整字段与示例见api.design-checks。','只读精确BRep，逐项matches、expected/actual、verdict:pass|fail|unverified；假设和边界点不放行，sourceEvidenceVerified=false；requirePass:true在不通过时返回failed并保留诊断，可阻止批次后续导出。点采样不证明完整连接、截面或圆角。'],
+  inspectDesign:['源图 要求 核对 尺寸 材料 漏接 横杆 保留孔 验收 假设 花瓣保形','inspectDesign({context,requirements,requirePass?:false})；1–64项{id,bodyId,kind:bounds|solidCount|material,evidence:{kind:drawing|user|assumption,reference}}。bounds加sizeMm:[X,Y,Z]/明确toleranceMm；solidCount加count；material加points/expected:inside|outside，可选toleranceMm、sourceId、role:ridge|slope|hole|modifiable、maxSurfaceDistanceMm。总计<=128个世界XYZ材料点。回执含petalSummary（按sourceId汇总失配点与最大偏差）。完整字段见api.design-checks。','只读精确BRep，逐项matches、expected/actual、verdict:pass|fail|unverified；petalSummary指出哪一瓣、何处失配；假设和边界点不放行；requirePass:true在不通过时返回failed并保留原工程。'],
   inspectThickness: ['指定位置壁厚 连续材料 平行壁面', 'inspectThickness({context,bodyId,mode:"ray",point:[x,y,z],direction:[dx,dy,dz]})；或 mode:"faces",faceAId,faceBId,point；两面须平行且射线穿过连续材料。', '返回第一段连续材料的进入、离开点与精确厚度 mm；不是全件最小壁厚证明。'],
   inspectDraft: ['拔模检查 拉出方向 平面倾角', 'inspectDraft({context,bodyId,pullDirection:[0,0,1],thresholdDeg:2})；用户决定阈值。', '返回每个解析平面的精确有符号倾角与封口面分类；非平面返回 unsupported。负倾角不等于已证明倒扣。'],
   inspectRound: ['圆角预检 圆润规划 选边 支撑面', 'inspectRound({context,bodyId,params:{edgeIds:[0],mode:"edge",radiusMm:0.3}})；params 同 round 工具卡，亦可 faceIds 解析平面边界。', '只读实际选区、目标数、支撑面类型、构造类别和限制；attemptCount=0，不构造几何、不扫描半径、不保证加工成功。'],
@@ -501,6 +550,7 @@ function methodCard(name) {
     inspectDesign:['PARAM_SCHEMA_INVALID','PARAM_RANGE_INVALID','RESOURCE_LIMIT','STALE_REFERENCE','INSTANCE_MISMATCH','REVISION_CONFLICT','CAPABILITY_UNAVAILABLE','DESIGN_CHECK_UNSUPPORTED','DESIGN_CHECK_INCONCLUSIVE','DESIGN_REQUIREMENTS_NOT_MET'],
     inspectThickness: ['PARAM_SCHEMA_INVALID', 'PARAM_RANGE_INVALID', 'STALE_REFERENCE', 'REVISION_CONFLICT', 'CAPABILITY_UNAVAILABLE'],
     surfaceAnalysis: ['PARAM_SCHEMA_INVALID','STALE_REFERENCE','REVISION_CONFLICT','FREEFORM_INSPECTION','FREEFORM_REFERENCE','CAPABILITY_UNAVAILABLE'],
+    analyzeSlopeContinue: ['PARAM_SCHEMA_INVALID','PARAM_RANGE_INVALID','STALE_REFERENCE','REVISION_CONFLICT','FREEFORM_REFERENCE','SLOPE_SEAM_NO_MATCH','CAPABILITY_UNAVAILABLE'],
     inspectDraft: ['PARAM_SCHEMA_INVALID', 'PARAM_RANGE_INVALID', 'STALE_REFERENCE', 'REVISION_CONFLICT', 'CAPABILITY_UNAVAILABLE'],
     inspectRound: ['PARAM_SCHEMA_INVALID','PARAM_RANGE_INVALID','STALE_REFERENCE','SELECTION_CONFLICT','ROUND_SELECTION_AMBIGUOUS','REVISION_CONFLICT','CAPABILITY_UNAVAILABLE'],
     measureRelation: ['PARAM_SCHEMA_INVALID', 'STALE_REFERENCE', 'REVISION_CONFLICT', 'CAPABILITY_UNAVAILABLE'],
@@ -677,13 +727,13 @@ function pageCards() {
       normalExample: card.id==='sketchProfile'?RECTANGLE_PROFILE_EXAMPLE:card.normalExample,
       }; }),
     ...['heightfieldSculpt','reliefSculpt'].map(id=>({id,title:id==='heightfieldSculpt'?'高度图浮雕精修':'精确浮雕精修',label:id==='heightfieldSculpt'?'高度图浮雕精修':'精确浮雕精修',category:'command',version:PAGE_DOC_VERSION,description:'发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。',implementationStatus:'implemented',runtimeAvailability:'requires_ready_page',contextPolicy:'revision',docs:'api.relief-taxonomy',relatedTools:['feature.edit',id==='heightfieldSculpt'?'meshHeightfieldRelief':'prepareReliefSculpt'],executableOperation:false,usage:id==='heightfieldSculpt'?'execute({context,action:"feature.edit",args:{featureId,params:{sculpt:完整笔画数组}}})':'prepareReliefSculpt后用feature.edit提交返回params',synonyms:[id,'浮雕精修','sculpt']})),
-    ...templateCards(), ...PAGE_METHODS.map(methodCard), ...Object.keys(commandSpecs).map(commandCard), namedParameterCard(), ...FILE_METHODS.map(fileCard),
+    ...templateCards(), ...PAGE_METHODS.map(methodCard), ...Object.keys(commandSpecs).map(commandCard), namedParameterCard(), ...FILE_METHODS.map(fileCard), ...WORKBENCH_METHODS.map(workbenchCard),
     ...unavailable.map(card => ({ ...card, category: 'unavailable', version: PAGE_DOC_VERSION,
       implementationStatus: 'unavailable', contractStatus: 'unavailable', runtimeAvailability: 'unavailable',
       errorCodes: ['CAPABILITY_UNAVAILABLE'] })),
   ].map(card=>{
     const batchCapable=cardBatchCapable(card.id);
-    const batchCard=batchCapable?{...card,batchCapable,...(card.id==='feature.addMany'?{batchMethod:'addMany',batchNote:'api.run 的 method 是 addMany（不是 feature.addMany）。一次重建、一个撤销步骤。独立图元优先用它，而不是逐步 add。'}:{})}:{...card,batchCapable,...(card.category==='page-method'||card.category==='file'?{invocation:'page-method-only',pageMethodOnly:true,batchNote:`${card.id} 不能作为 api.run 的 method。请直接调用 api.${card.id}。`}:{})};
+    const batchCard=batchCapable?{...card,batchCapable,...(card.id==='feature.addMany'?{batchMethod:'addMany',batchNote:'api.run 的 method 是 addMany（不是 feature.addMany）。一次重建、一个撤销步骤。独立图元优先用它，而不是逐步 add。'}:{})}:{...card,batchCapable,...(card.category==='page-method'||card.category==='file'||card.category==='workbench'?{invocation:'page-method-only',pageMethodOnly:true,batchNote:`${card.id} 不能作为 api.run 的 method。请直接调用 api.${card.id.startsWith('workbench.')||card.id.startsWith('files.')?card.id:'workbench.'+card.id}。`}:{})};
     const named=Object.hasOwn(KNOWLEDGE_TOOL_SYNONYMS,batchCard.id)?{...batchCard,synonyms:[...new Set([...(batchCard.synonyms||[]),...KNOWLEDGE_TOOL_SYNONYMS[batchCard.id]])]}:batchCard;
     return withReadingGuide(withToolSelection(withPreparationContract(named)));
   });
@@ -739,7 +789,7 @@ export function infoMetadata({ buildId = 'unreported', browserReady = false } = 
     entrypoint: 'window.webcad.api', catalogHash: pageCatalogHash, docsHash: pageDocsHash, workflowDelivery: WORKFLOW_DELIVERY, discovery: discoveryMetadata(),agentProtocol:AGENT_CONTRACT,
     units: { length: 'mm', angle: 'degrees', volume: 'mm^3', scale: 'dimensionless' },
     ready: browserReady, modeling: browserReady ? 'available' : 'not_ready',
-    methods: [...PAGE_METHODS], filesMethods: [...FILE_METHODS],
+    methods: [...PAGE_METHODS], filesMethods: [...FILE_METHODS], workbenchMethods: [...WORKBENCH_METHODS],
     examples:EXAMPLES,knowledge:{agentStart:PUBLIC_EDITION?'automation/index.md':AGENT_ONBOARDING.startUrl,agentBootstrap:PUBLIC_EDITION?'automation/manifest.json':AGENT_ONBOARDING.bootstrapUrl,...(!PUBLIC_EDITION?{agentKit:AGENT_ONBOARDING.localKit.manifestUrl}:{}),requiredManifest:AGENT_ONBOARDING.knowledge.manifestUrl,taskRoutes:AGENT_ONBOARDING.knowledge.routingUrl,quickstart:'automation/quickstart.md',manifest:'automation/manifest.json',markdown:'automation/knowledge.md',json:'automation/index.json'},
     docs: [...new Set([...Object.keys(PAGE_DOCS), ...LEGACY_READABLE])].sort(),
     fileLimits: FILE_LIMITS,
@@ -839,7 +889,7 @@ export function readDocs(input) {
     // Modeling prose points to exact cards for execution policy; do not append
     // the full method context table to each small on-demand chapter.
     if (Object.hasOwn(MODELING_DOCS, id)) return page(PAGE_DOCS[id], PAGE_DOC_VERSION);
-    const policies=[...PAGE_METHODS,...FILE_METHODS.map(name=>'files.'+name)].map(name=>`${name}: contextPolicy=${contextPolicy(name)}`).join('\n');
+    const policies=[...PAGE_METHODS,...FILE_METHODS.map(name=>'files.'+name),...WORKBENCH_METHODS.map(name=>'workbench.'+name)].map(name=>`${name}: contextPolicy=${contextPolicy(name)}`).join('\n');
     const viewOrder=id==='api.views'?'\n同次请求先应用display、selectedIds和temporaryDisplay，再按camera→projection→direction→fit顺序取景；后项优先。display未带selectedIds仍沿用清空选择的旧行为，显式selectedIds（含空数组）优先。selectedOnly空选择显示空场景，fit使用默认空场景范围。默认 fit 不含地坪网格，只框当前可见实体；远处还有对象时近处零件会显得很小，此时用 selectedIds 加 temporaryDisplay:"selectedOnly"。不改变几何revision。':'';
     const facts=id==='api.state-facts'?'\nfacts.activeCreatedBodyIds/removedSinceStartBodyIds比较本批起点与结束时的实际对象集合，objectSet提供前后对象数和scope=this_batch；按coverage判断是否截断。跨批次要另记任务基线。delivery区分geometry/render revision，framing=not_verified、saved=not_asserted不代表已验收或保存。\nsewFaces 提交后，用 createdBodyIds[0] 在 getState({bodyIds:[id],bodyFields:["id","surfaceDiagnostics"]}) 中读取复查结果。surfaceDiagnostics 包含 faces、edges、solids、freeEdges、multipleEdges 和以毫米计的复查 tolerance。页面状态栏同时显示缝合检查摘要。':'';
     return page(PAGE_DOCS[id]+viewOrder+facts+'\n\nContext policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.\n'+policies, PAGE_DOC_VERSION);
@@ -864,7 +914,8 @@ export function createStaticPageApiIndex() {
     '入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。', '',
     '长度 mm、角度 degrees、体积 mm³。严格契约：' + migratedOperationIds.join('、') + '；其余操作为 advisory。', '',
     '## 页面方法', '', ...PAGE_METHODS.map(name => `- \`${name}\``), '', '## 文件方法', '',
-    ...FILE_METHODS.map(name => `- \`files.${name}\``), '', '## 工具目录', ''];
+    ...FILE_METHODS.map(name => `- \`files.${name}\``), '', '## 工作台方法', '',
+    ...WORKBENCH_METHODS.map(name => `- \`workbench.${name}\``), '', '## 工具目录', ''];
   for (const card of pageCards().filter(card=>!card.legacyOnly)) lines.push(`- \`${card.id}\` · ${card.contractStatus} · ${card.description}`);
   lines.push('', '旧工程兼容：已知旧操作可通过 getTool({id}) 读取原契约；不作为新建工具展示。');
   return lines.join('\n') + '\n';

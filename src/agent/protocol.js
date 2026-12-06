@@ -3,6 +3,7 @@ import {LIMITS} from '../limits.js';
 import {contextPolicy} from '../page-context-policy.js';
 import {PAGE_METHOD_SCHEMAS,validatePageInput} from '../page-input-contracts.js';
 import {errorRecovery} from '../error-recovery.js';
+import {WORKBENCH_METHODS, WORKBENCH_IDENTITY_METHODS} from '../workbench/contracts.js';
 export const PROTOCOL = 'goldenluck.webcad/1';
 export const IDENTITY_KEYS = Object.freeze(['sessionId','documentId','documentInstanceId']);
 export const READ_METHODS = new Set(['getBatchReceipt','connect','info','getState','waitFor','getAgentPanel','getHistory','searchTools','getTools','getTool','readDocs',
@@ -17,6 +18,7 @@ VIEW_METHODS.add('configurePerformance');
 VIEW_METHODS.add('acknowledgePerformanceAdvisory');
 VIEW_METHODS.add('setDebugPanel');
 VIEW_METHODS.add('surfaceAnalysis');
+VIEW_METHODS.add('analyzeSlopeContinue');
 export const DISCOVERY_METHODS = new Set(['getBatchReceipt','connect','info','getState','getAgentPanel','getHistory','searchTools','getTools','getTool','readDocs','files.capabilities','getUILayout','getQuickModelUsage','getModelLibrary']);
 export const EDIT_ACTIONS = new Set(['feature.add','feature.addMany','feature.edit','feature.rename','document.rename',
   'document.materials','feature.compileServices','document.reliefDesign',
@@ -32,9 +34,16 @@ export const EXPORT_METHODS = new Set(['files.save','files.export','files.reatta
 JOB_METHODS.add('recoverKernel');
 JOB_METHODS.add('measureMass');
 JOB_METHODS.add('surfaceAnalysis');
+JOB_METHODS.add('analyzeSlopeContinue');
 READ_METHODS.add('probeBlendRadius');
 READ_METHODS.add('files.inspectInsert');
 JOB_METHODS.add('files.inspectInsert');
+
+for (const name of WORKBENCH_METHODS) {
+  const id = `workbench.${name}`;
+  if (WORKBENCH_IDENTITY_METHODS.includes(name)) READ_METHODS.add(id);
+  else JOB_METHODS.add(id);
+}
 for(const method of ['getServices','getServicesCapabilities','getServicesRouting','readLogo'])READ_METHODS.add(method);
 for(const method of ['reviewLogo','logoWizard','reliefDesignField','reliefDesignReference','reliefDesignFit']){READ_METHODS.add(method);JOB_METHODS.add(method);}
 READ_METHODS.add('prepareReliefDesignRelief');
@@ -66,7 +75,7 @@ const contract={schemaVersion:1,adapterVersion:2,protocol:PROTOCOL,hostImportVer
     hostOnly:'该方法由宿主管理，不通过 invoke/submit 包装绕过。若工具卡给出 alternative，使用该公开入口；convertLogoPdf 的 PDF 转换由 webcad_read readLogo({context,sessionFileId,page,allowUpload:true})公开支持，不得把旧适配器 host-only 误报为 PDF 不可用。无公开替代时报告具体方法未开放。',
     notExposed:'当前绑定契约没有开放此方法；有页面文档不等于 MCP 可执行。核对 methodTools 和工具卡 mcpCall；同一版本无新证据时停止换入口/重连/反复查卡。'
   },
-  methodSchemas:PAGE_METHOD_SCHEMAS,contextPolicies:Object.fromEntries([...READ_METHODS,...VIEW_METHODS,...EDIT_METHODS,...EXPORT_METHODS,'run','add','addMany'].map(name=>[name,contextPolicy(name)])),
+  methodSchemas:PAGE_METHOD_SCHEMAS,contextPolicies:Object.fromEntries([...READ_METHODS,...VIEW_METHODS,...EDIT_METHODS,...EXPORT_METHODS,...WORKBENCH_METHODS.map(n=>`workbench.${n}`),'run','add','addMany'].map(name=>[name,contextPolicy(name)])),
   methodTools:Object.fromEntries([...READ_METHODS,...VIEW_METHODS,...EXPORT_METHODS,...JOB_METHODS].map(name=>[name,VIEW_METHODS.has(name)?'webcad_view':EXPORT_METHODS.has(name)?'webcad_artifact':READ_METHODS.has(name)?'webcad_read':'webcad_submit']))};
 export const AGENT_CONTRACT=Object.freeze({...contract,contractHash:contractHash(contract)});
 // A task may think/read for minutes; only a command that changes the document

@@ -30,9 +30,11 @@
     "test:ui:page": "node scripts/test.mjs page-ui"
   },
   "dependencies": {
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "manifold-3d": "^3.5.4",
     "polygon-clipping": "0.15.7",
+    "quickjs-emscripten-core": "0.32.0",
     "replicad": "1.1.0",
     "replicad-opencascadejs": "file:vendor/replicad-opencascadejs",
     "three": "^0.180.0",
