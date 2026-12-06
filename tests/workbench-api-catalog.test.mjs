@@ -12,6 +12,7 @@ import {
 import {evaluateWorkbenchScript, describeExtensions, invokeScriptExtension, sourceHash} from '../src/workbench/runtime.js';
 import {pageCatalogHash, pageDocsHash, searchTools, getTools, infoMetadata, readDocs} from '../src/page-api-docs.js';
 import {contextPolicy} from '../src/page-context-policy.js';
+import {attachWorkbenchAPI} from '../src/workbench/page-api.js';
 
 test('contracts cover every planned workbench method with complete fields', () => {
   assert.ok(WORKBENCH_METHODS.includes('putScript'));
@@ -66,6 +67,38 @@ test('api.workbench docs readable', () => {
   const doc = readDocs({docId: 'api.workbench'});
   assert.equal(doc.status, 'read');
   assert.match(doc.body || doc.content || JSON.stringify(doc), /listExtensions|putScript/);
+});
+
+test('workbench apply rejects stale previews after drafting or opening another instance', async () => {
+  const context = {sessionId:'s', documentId:'p', documentInstanceId:'instance-1', revision:1};
+  const draft = {workbenchId:'wb_id', draftSourceHash:sourceHash('v1'), draftParameters:{height:8}};
+  const doc = {workbenches:{wb_id:draft}};
+  let applied = 0;
+  const api = {};
+  attachWorkbenchAPI(api, {
+    host: {
+      document: () => doc,
+      previewWorkbench: async () => ({sourceHash:draft.draftSourceHash, values:{...draft.draftParameters}, outputs:[]}),
+      applyWorkbench: async () => {applied++; return {status:'committed'};},
+    },
+    current: () => ({context}),
+    requestContext: value => value,
+    check() {},
+    guarded: operation => operation,
+    fail: (code, message) => {throw Object.assign(new Error(message), {code});},
+  });
+  const args = {workbenchId:'wb_id'};
+  const preview = await api.workbench.preview(args);
+  assert.equal(preview.status, 'preview');
+  draft.draftParameters.height = 10;
+  await assert.rejects(api.workbench.apply({...args, runId:preview.runId}), {code:'WORKBENCH_PARAM_CONFLICT'});
+  context.revision++;
+  await assert.rejects(api.workbench.apply({...args, runId:preview.runId}), {code:'REVISION_CONFLICT'});
+  const fresh = await api.workbench.preview(args);
+  assert.equal((await api.workbench.apply({...args, runId:fresh.runId})).status, 'committed');
+  context.documentInstanceId = 'instance-2';
+  await assert.rejects(api.workbench.apply({...args, runId:fresh.runId}), {code:'REVISION_CONFLICT'});
+  assert.equal(applied, 1);
 });
 
 test('script extensions normalize, describe, and invoke without main-thread CAD', () => {

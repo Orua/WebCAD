@@ -9,10 +9,7 @@ import {measureArea} from 'replicad';
 const dispose=v=>{try{v?.delete?.();}catch{}};
 export const DISPLAY_BUDGET=Object.freeze({heavyFacePoles:20000,heavyShapePoles:60000,heavySourceBytes:8*1024*1024,
   // Display chord targets as a fraction of the bounding-box diagonal.
-  heavyDiagonalFraction:1/128,maxTolerance:5,coarsenFactor:4,streamTriangleBatch:60000,adaptivePoles:4096,
-  // Trim-boundary display: refine only cells that cross a trim loop so stair-step
-  // jaggies stay under the petal acceptance chord without global remesh.
-  trimBoundaryChordMm:0.015,trimBoundaryMaxDepth:5,trimEdgeSamplesMin:64,trimEdgeSamplesPerSpan:4});
+  heavyDiagonalFraction:1/128,maxTolerance:5,coarsenFactor:4,streamTriangleBatch:60000,adaptivePoles:4096});
 const emptyFaceMesh=()=>({vertices:new Float32Array(),normals:new Float32Array(),triangles:new Uint32Array()});
 // The knot-grid preview masks whole cells at a trim. On a moderately dense
 // spline this can erase real material around a hole. Mesh the bounded solid
@@ -72,49 +69,9 @@ export function displayComplexity(shape,faces,oc,{sourceBytes=0,coarsen=1,faceTh
 const concat=(parts,key,Type,offsetKey)=>{const out=new Type(parts.reduce((n,m)=>n+m[key].length,0));let k=0,base=0;
   for(const m of parts){if(offsetKey){for(let i=0;i<m[key].length;i++)out[k+i]=m[key][i]+base;base+=m[offsetKey].length/3;}else out.set(m[key],k);k+=m[key].length;}return out;};
 
-function segmentCrossesCell(p,q,u0,u1,v0,v1){
-  // Liang–Barsky style reject; treat endpoints inside as crossing for mask purposes.
-  const inside=(u,v)=>u>=u0&&u<=u1&&v>=v0&&v<=v1;
-  if(inside(p[0],p[1])||inside(q[0],q[1]))return true;
-  const dx=q[0]-p[0],dy=q[1]-p[1];
-  let t0=0,t1=1;
-  const clip=(pVal,qVal,d)=>{
-    if(Math.abs(d)<1e-18)return pVal>=0;
-    const r=pVal/d;
-    if(d<0){if(r>t1)return false;if(r>t0)t0=r;}
-    else{if(r<t0)return false;if(r<t1)t1=r;}
-    return true;
-  };
-  return clip(u0-p[0],p[0]-u1,dx)&&clip(v0-p[1],p[1]-v1,dy)&&t0<t1;
-}
-
-function pointInTrim(u,v,segments){
-  let crossings=0;
-  for(const [p,q] of segments){
-    if((p[1]>v)!==(q[1]>v)){
-      const x=p[0]+(v-p[1])*(q[0]-p[0])/(q[1]-p[1]||1e-18);
-      if(x>=u)continue;
-      crossings++;
-    }
-  }
-  return crossings%2===1;
-}
-
-function cellWorldChord(point,u0,u1,v0,v1){
-  const a=point(u0,v0),b=point(u1,v0),c=point(u0,v1),d=point(u1,v1);
-  return Math.max(
-    Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),
-    Math.hypot(c[0]-a[0],c[1]-a[1],c[2]-a[2]),
-    Math.hypot(d[0]-b[0],d[1]-b[1],d[2]-b[2]),
-    Math.hypot(d[0]-c[0],d[1]-c[1],d[2]-c[2]),
-  );
-}
-
 // Dense spline display: sample the exact surface across its knot domain. For
 // trimmed faces, scan-convert their real parameter-space edge curves (including
 // holes) instead of reverting to the old nearly flat coarse mesh.
-// Cells that cross a trim boundary are refined locally so display edges follow
-// the shared discretized loops; exact BRep is unchanged.
 export function meshDenseRectangle(face,oc,options={}){
  if(!oc||face.geomType!=='BSPLINE_SURFACE')return null;
  const edges=face.edges;let a,s;
@@ -129,175 +86,56 @@ export function meshDenseRectangle(face,oc,options={}){
   if(!rectangle){
    if(!oc.BRepAdaptor_Curve2d)return null;
    try{for(const edge of edges){const curve=new oc.BRepAdaptor_Curve2d(edge.wrapped,face.wrapped);try{
-    const first=curve.FirstParameter(),last=curve.LastParameter();
-    const samples=Math.max(DISPLAY_BUDGET.trimEdgeSamplesMin, Math.ceil(Math.max(nu,nv)*DISPLAY_BUDGET.trimEdgeSamplesPerSpan/16));
-    let previous;
-    for(let i=0;i<=samples;i++){const p=curve.Value(first+(last-first)*i/samples),q=[p.X(),p.Y()];dispose(p);if(previous)segments.push([previous,q]);previous=q;}
+    const first=curve.FirstParameter(),last=curve.LastParameter();let previous;
+    for(let i=0;i<=64;i++){const p=curve.Value(first+(last-first)*i/64),q=[p.X(),p.Y()];dispose(p);if(previous)segments.push([previous,q]);previous=q;}
    }finally{dispose(curve);}}}catch{return null;}
    if(!segments.length)return null;
   }
   const knots=(count,get,lo,hi)=>{const out=[lo];for(let k=1;k<count;k++){const x=get(k),y=get(k+1);if(x<lo||y>hi)continue;out.push((x+y)/2,y);}return out;};
   let us=knots(s.NbUKnots(),k=>s.UKnot(k),u0,u1),vs=knots(s.NbVKnots(),k=>s.VKnot(k),v0,v1);
+  // A 513-pole relief exceeds the old sampling cap and used to fall back to
+  // a handful of coarse triangles permanently. Keep a bounded grid spanning
+  // the complete exact surface instead; this changes display only.
   if(us.length*vs.length>300000){
    const scale=Math.sqrt(300000/(us.length*vs.length));
    const reduce=(axis,n)=>Array.from({length:n},(_,i)=>axis[Math.round(i*(axis.length-1)/(n-1))]);
    us=reduce(us,Math.max(2,Math.floor(us.length*scale)));vs=reduce(vs,Math.max(2,Math.floor(vs.length*scale)));
   }
-  let capacity=us.length*vs.length+4096;
-  let vertices=new Float64Array(capacity*3),normals=new Float64Array(capacity*3),vertexCount=0;
-  const ensure=(need)=>{
-    if(vertexCount+need<=capacity)return;
-    capacity=Math.max(capacity*2,vertexCount+need);
-    const nv=new Float64Array(capacity*3),nn=new Float64Array(capacity*3);
-    nv.set(vertices.subarray(0,vertexCount*3));nn.set(normals.subarray(0,vertexCount*3));
-    vertices=nv;normals=nn;
-  };
-  const addVertex=(xyz)=>{ensure(1);const k=vertexCount++;vertices.set(xyz,k*3);return k;};
-  const vertCache=new Map();
-  const vertAt=(u,v)=>{
-    const key=`${Math.round(u*1e9)},${Math.round(v*1e9)}`;
-    let id=vertCache.get(key);
-    if(id==null){id=addVertex(point(u,v));vertCache.set(key,id);} 
-    return id;
-  };
-  const gridIndex=new Int32Array(us.length*vs.length);
-  for(let j=0;j<vs.length;j++)for(let i=0;i<us.length;i++){
-    const id=vertAt(us[i],vs[j]);
-    gridIndex[j*us.length+i]=id;
-  }
-  const triangles=[];
-  const triangle=(ia,ib,ic)=>{
-    let a=ia,b=ib,c=ic;
-    if(face.orientation==='backward')[b,c]=[c,b];
-    triangles.push(a,b,c);
-    const p=a*3,q=b*3,r=c*3,x=vertices[q]-vertices[p],y=vertices[q+1]-vertices[p+1],z=vertices[q+2]-vertices[p+2],X=vertices[r]-vertices[p],Y=vertices[r+1]-vertices[p+1],Z=vertices[r+2]-vertices[p+2],n=[y*Z-z*Y,z*X-x*Z,x*Y-y*X];
-    for(const k of [p,q,r])for(let d=0;d<3;d++)normals[k+d]+=n[d];
-  };
-  const emitQuad=(i00,i10,i01,i11)=>{triangle(i00,i10,i11);triangle(i00,i11,i01);};
-
-  // Mark coarse cells that the discretized trim polylines cross (shared edge samples).
-  const boundaryCells=new Uint8Array(Math.max(0,(us.length-1)*(vs.length-1)));
-  const locateU=(u)=>{let lo=0,hi=us.length-2;while(lo<hi){const mid=(lo+hi+1)>>1;if(us[mid]<=u)lo=mid;else hi=mid-1;}return Math.max(0,Math.min(us.length-2,lo));};
-  const locateV=(v)=>{let lo=0,hi=vs.length-2;while(lo<hi){const mid=(lo+hi+1)>>1;if(vs[mid]<=v)lo=mid;else hi=mid-1;}return Math.max(0,Math.min(vs.length-2,lo));};
-  const markCell=(i,j)=>{if(i>=0&&j>=0&&i<us.length-1&&j<vs.length-1)boundaryCells[j*(us.length-1)+i]=1;};
-  for(const [p,q] of segments){
-    const steps=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])*Math.max(us.length,vs.length)*2));
-    for(let s=0;s<=steps;s++){
-      const t=s/steps,u=p[0]+(q[0]-p[0])*t,v=p[1]+(q[1]-p[1])*t;
-      markCell(locateU(u),locateV(v));
-    }
-  }
-
-  const pointInTrim=(u,v)=>{
-    let crossings=0;
-    for(const [p,q] of segments){
-      if((p[1]>v)!==(q[1]>v)){
-        const x=p[0]+(v-p[1])*(q[0]-p[0])/(q[1]-p[1]||1e-18);
-        if(x<u)crossings++;
-      }
-    }
-    return crossings%2===1;
-  };
-  const cellChord=(ua,ub,va,vb)=>{
-    const A=point(ua,va),B=point(ub,va),C=point(ua,vb),D=point(ub,vb);
-    return Math.max(Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),Math.hypot(C[0]-A[0],C[1]-A[1],C[2]-A[2]),Math.hypot(D[0]-B[0],D[1]-B[1],D[2]-B[2]),Math.hypot(D[0]-C[0],D[1]-C[1],D[2]-C[2]));
-  };
-  const sideHits=(a,b)=>{
-    const hits=[];
-    const ax=a[0],ay=a[1],bx=b[0],by=b[1];
-    for(const [p,q] of segments){
-      const den=(ax-bx)*(p[1]-q[1])-(ay-by)*(p[0]-q[0]);
-      if(Math.abs(den)<1e-18)continue;
-      const t=((ax-p[0])*(p[1]-q[1])-(ay-p[1])*(p[0]-q[0]))/den;
-      const u=((ax-p[0])*(ay-by)-(ay-p[1])*(ax-bx))/den;
-      if(t<=1e-8||t>=1-1e-8||u<0||u>1)continue;
-      hits.push({t,u:ax+t*(bx-ax),v:ay+t*(by-ay)});
-    }
-    hits.sort((x,y)=>x.t-y.t);
-    return hits;
-  };
-  const emitClippedLeaf=(ua,ub,va,vb)=>{
-    // Walk the cell perimeter; keep inside corners and trim intersections so the
-    // display polygon follows the shared discretized loops without false holes.
-    const ring=[[ua,va],[ub,va],[ub,vb],[ua,vb]];
-    const poly=[];
-    for(let i=0;i<4;i++){
-      const a=ring[i],b=ring[(i+1)%4];
-      if(pointInTrim(a[0],a[1]))poly.push(a);
-      for(const h of sideHits(a,b))poly.push([h.u,h.v]);
-    }
-    const key=p=>`${Math.round(p[0]*1e8)},${Math.round(p[1]*1e8)}`;
-    const uniq=[]; const seen=new Set();
-    for(const p of poly){const k=key(p);if(seen.has(k))continue;seen.add(k);uniq.push(p);}
-    if(uniq.length<3)return;
-    const ids=uniq.map(([u,v])=>vertAt(u,v));
-    // Polygon is already perimeter-ordered; fan triangulate.
-    for(let i=1;i<ids.length-1;i++)triangle(ids[0],ids[i],ids[i+1]);
-  };
-  const emitRefined=(ua,ub,va,vb,depth)=>{
-    const corners=[[ua,va],[ub,va],[ua,vb],[ub,vb]];
-    const flags=corners.map(([u,v])=>pointInTrim(u,v));
-    const allIn=flags.every(Boolean), allOut=!flags.some(Boolean);
-    if(allOut)return;
-    if(allIn){
-      emitQuad(vertAt(ua,va),vertAt(ub,va),vertAt(ua,vb),vertAt(ub,vb));
-      return;
-    }
-    if(depth>=DISPLAY_BUDGET.trimBoundaryMaxDepth||cellChord(ua,ub,va,vb)<=DISPLAY_BUDGET.trimBoundaryChordMm){
-      emitClippedLeaf(ua,ub,va,vb);
-      return;
-    }
-    const midU=(ua+ub)/2,midV=(va+vb)/2;
-    emitRefined(ua,midU,va,midV,depth+1);
-    emitRefined(midU,ub,va,midV,depth+1);
-    emitRefined(ua,midU,midV,vb,depth+1);
-    emitRefined(midU,ub,midV,vb,depth+1);
-  };
+  const vertices=new Float64Array(us.length*vs.length*3),normals=new Float64Array(vertices.length),triangles=[];
+  for(let j=0;j<vs.length;j++)for(let i=0;i<us.length;i++)vertices.set(point(us[i],vs[j]),3*(j*us.length+i));
+  const triangle=(a,b,c)=>{if(face.orientation==='backward')[b,c]=[c,b];triangles.push(a,b,c);const p=a*3,q=b*3,r=c*3,x=vertices[q]-vertices[p],y=vertices[q+1]-vertices[p+1],z=vertices[q+2]-vertices[p+2],X=vertices[r]-vertices[p],Y=vertices[r+1]-vertices[p+1],Z=vertices[r+2]-vertices[p+2],n=[y*Z-z*Y,z*X-x*Z,x*Y-y*X];for(const k of [p,q,r])for(let d=0;d<3;d++)normals[k+d]+=n[d];};
   for(let j=0;j<vs.length-1;j++){
-   // Fast scanline for interior classification (same as before).
-   const vMid=(vs[j]+vs[j+1])/2;
-   const crossings=rectangle?[]:segments.flatMap(([p,q])=>(p[1]>vMid)!==(q[1]>vMid)?[p[0]+(vMid-p[1])*(q[0]-p[0])/(q[1]-p[1]||1e-18)]:[]).sort((a,b)=>a-b);
-   let cross=0;
+   const v=(vs[j]+vs[j+1])/2,crossings=rectangle?[]:segments.flatMap(([p,q])=>(p[1]>v)!==(q[1]>v)?[p[0]+(v-p[1])*(q[0]-p[0])/(q[1]-p[1])]:[]).sort((a,b)=>a-b);let cross=0;
    for(let i=0;i<us.length-1;i++){
-    if(rectangle){
-      const k00=gridIndex[j*us.length+i],k10=gridIndex[j*us.length+i+1],k01=gridIndex[(j+1)*us.length+i],k11=gridIndex[(j+1)*us.length+i+1];
-      emitQuad(k00,k10,k01,k11);
-      continue;
-    }
-    const uMid=(us[i]+us[i+1])/2;
-    while(cross<crossings.length&&crossings[cross]<uMid)cross++;
-    const centerInside=cross%2===1;
-    let onBoundary=boundaryCells[j*(us.length-1)+i];
-    if(!onBoundary && centerInside){
-      const ua=us[i],ub=us[i+1],va=vs[j],vb=vs[j+1];
-      if(!pointInTrim(ua,va)||!pointInTrim(ub,va)||!pointInTrim(ua,vb)||!pointInTrim(ub,vb))onBoundary=1;
-    }
-    if(!onBoundary){
-      if(!centerInside)continue;
-      const k00=gridIndex[j*us.length+i],k10=gridIndex[j*us.length+i+1],k01=gridIndex[(j+1)*us.length+i],k11=gridIndex[(j+1)*us.length+i+1];
-      emitQuad(k00,k10,k01,k11);
-      continue;
-    }
-    emitRefined(us[i],us[i+1],vs[j],vs[j+1],0);
+    if(!rectangle){const u=(us[i]+us[i+1])/2;while(cross<crossings.length&&crossings[cross]<u)cross++;if(cross%2===0)continue;}
+    const k=j*us.length+i;triangle(k,k+1,k+us.length+1);triangle(k,k+us.length+1,k+us.length);
    }
   }
-  for(let k=0;k<vertexCount*3;k+=3){const length=Math.hypot(normals[k],normals[k+1],normals[k+2])||1;for(let d=0;d<3;d++)normals[k+d]/=length;}
-  return {vertices:vertices.subarray(0,vertexCount*3),normals:normals.subarray(0,vertexCount*3),triangles};
+  for(let k=0;k<normals.length;k+=3){const length=Math.hypot(normals[k],normals[k+1],normals[k+2])||1;for(let d=0;d<3;d++)normals[k+d]/=length;}
+  return {vertices,normals,triangles};
  }finally{edges.forEach(dispose);dispose(s);dispose(a);}
 }
 
 
 function meshFaceSafely(face,settings,oc){
-  // Trimmed dense splines: prefer OCCT's trim-aware BRepMesh so display edges
-  // follow the same discretized wires as adjacent faces. The knot-grid path is
-  // kept for untrimmed rectangular patches and as a memory fallback.
-  const trimmed=(()=>{const wires=face.wires;try{return wires.length>1||(wires.length===1&&face.edges.length!==4);}finally{wires.forEach(dispose);}})();
-  if(trimmed){
+  // Use the exact trim wires for medium-density splines. Very large control
+  // nets retain the existing bounded grid to protect the WASM heap.
+  const poles=oc?splinePoles(face,oc):0;
+  if(poles>=DISPLAY_BUDGET.adaptivePoles&&poles<=DISPLAY_BUDGET.heavyShapePoles){
+    let wires=[],edges=[];
     try{
-      const tight={tolerance:Math.min(settings.tolerance,DISPLAY_BUDGET.trimBoundaryChordMm),angularTolerance:Math.min(settings.angularTolerance,0.15)};
-      const mesh=face.mesh(tight);
-      if(mesh?.triangles?.length)return mesh;
-    }catch(error){if(isWasmMemoryError(error)){/* fall through to knot-grid */}}
+      wires=face.wires;
+      edges=face.edges;
+      if(wires.length>1||edges.length!==4||edges.some(edge=>edge.geomType!=='LINE')){
+        const mesh=face.mesh({tolerance:Math.min(settings.tolerance,0.015),
+          angularTolerance:Math.min(settings.angularTolerance??0.15,0.15)});
+        if(mesh?.triangles?.length)return mesh;
+      }
+    }catch(error){
+      if(isWasmMemoryError(error))throw displayRefinementError(error);
+    }finally{
+      [...wires,...edges].forEach(dispose);
+    }
   }
   try{
     const dense=meshDenseRectangle(face,oc);

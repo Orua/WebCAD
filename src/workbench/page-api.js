@@ -5,6 +5,12 @@ import {assertWorkbenchMethodsRegistered} from './contracts.js';
 export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, requestContext, rawFiles}) {
   const runId = () => `run_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
   const runs = new Map();
+  const checkPreviewContext = (context) => {
+    const live = current().context;
+    if (['sessionId', 'documentId', 'documentInstanceId', 'revision'].some(key => context[key] !== live[key])) {
+      fail('REVISION_CONFLICT', '工作台预览对应的工程已变化，请重新预览。');
+    }
+  };
 
   const workbench = {
     list: guarded(async input => {
@@ -43,9 +49,11 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
       check(input, ['context', 'workbenchId', 'idempotencyKey'], true, true);
       const id = runId();
       const started = Date.now();
+      const context = {...current().context};
       runs.set(id, {status: 'running', workbenchId: input.workbenchId, started});
       try {
         const result = await host.previewWorkbench({workbenchId: input.workbenchId, runId: id});
+        checkPreviewContext(context);
         const receipt = {
           status: 'preview',
           runId: id,
@@ -62,8 +70,8 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
             provenance: o.provenance || null,
           })),
           fields: result.fields,
-          context: current().context,
-          requestContext: requestContext(current().context),
+          context,
+          requestContext: requestContext(context),
         };
         runs.set(id, {...receipt, status: 'succeeded', shapes: result.outputs});
         return receipt;
@@ -108,6 +116,10 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
       if (run.workbenchId !== input.workbenchId) fail('PARAM_SCHEMA_INVALID', 'runId belongs to another workbench');
       if (input.expectedSourceHash && input.expectedSourceHash !== run.sourceHash) fail('WORKBENCH_SOURCE_CONFLICT', 'source hash mismatch');
       if (input.expectedParameterHash && input.expectedParameterHash !== run.parameterHash) fail('WORKBENCH_PARAM_CONFLICT', 'parameter hash mismatch');
+      checkPreviewContext(run.context);
+      const draft = readWorkbench(host.document(), input.workbenchId);
+      if (draft.draftSourceHash !== run.sourceHash) fail('WORKBENCH_SOURCE_CONFLICT', '草稿脚本已修改，请重新预览。');
+      if (sourceHash(JSON.stringify(draft.parameters)) !== run.parameterHash) fail('WORKBENCH_PARAM_CONFLICT', '草稿参数已修改，请重新预览。');
       const receipt = await host.applyWorkbench({
         workbenchId: input.workbenchId,
         runId: input.runId,
