@@ -110,8 +110,10 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
       const run = runs.get(input.runId);
       if (run && run.status === 'running') {
         run.status = 'cancelled';
-        await host.cancelWorkbench?.({runId: input.runId});
       }
+      // Always drop the workbench canvas candidate, even after a finished preview.
+      await host.cancelWorkbench?.({runId: input.runId});
+      if (run && run.status === 'succeeded') run.status = 'cancelled';
       return {status: 'cancelled', runId: input.runId, context: current().context};
     }),
     apply: guarded(async input => {
