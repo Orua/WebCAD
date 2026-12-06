@@ -7,7 +7,7 @@ import {createStateObserver} from '../src/agent/state-observer.js';
 test('actual main revision key advances for checkpoint dirty and preview-active changes at the same geometry revision',()=>{
  const source=readFileSync(new URL('../src/main.js',import.meta.url),'utf8'),match=source.match(/revisionKey:\(\)=>JSON\.stringify\((\[[^\r\n]+\])\),/);
  assert.ok(match,'the test evaluates the actual page revisionKey expression');
- const state=createContext({documentInstanceId:'instance',revision:4,dirty:true,busy:false,kernelReady:true,previewNext:null,previewComputing:false,previewIdentity:null,selectedIds:[],selectedTopology:null,documentModel:{referenceSystem:{workFrame:null}}});
+ const state=createContext({documentInstanceId:'instance',revision:4,dirty:true,busy:false,kernelReady:true,previewNext:null,previewComputing:false,previewIdentity:null,selectedIds:[],selectedTopology:null,measurementSeq:0,documentModel:{referenceSystem:{workFrame:null}}});
  const key=new Script(`()=>JSON.stringify(${match[1]})`).runInContext(state),observer=createStateObserver({key,context:()=>({documentInstanceId:state.documentInstanceId,revision:state.revision})});
  let sequence=observer.version();assert.equal(observer.version(),sequence);
  state.dirty=false;assert.equal(observer.version(),++sequence,'confirmed checkpoint changes dirty without changing geometry');

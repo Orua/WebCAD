@@ -2212,7 +2212,7 @@
       "files": [
         {
           "path": "public/automation/remote-agent/host-adapter.js",
-          "sha256": "f4b98dc71dd72c8ff10524dfb51a93d0d0b23b5e480a3bf771469401cf7b3240"
+          "sha256": "c21f677ce21c47727b6403902cdd9579119105f4b99f8eb9e016caada7c8c146"
         },
         {
           "path": "public/automation/remote-agent/layout-planner.py.txt",
@@ -2232,7 +2232,7 @@
         },
         {
           "path": "public/automation/webcad-page-api/scripts/page-client.mjs",
-          "sha256": "bf37bdfe540a86c0a5e2039e9192ea872798f6571025a2fbc33b42a8c8494382"
+          "sha256": "37317941beba16ea2709a9b04837386a5dbe1813fe588d62ee09cb69ab898427"
         },
         {
           "path": "public/automation/webcad-page-api/scripts/static-archive.mjs",
@@ -2270,7 +2270,7 @@
         },
         {
           "path": "skills/webcad-page-api/scripts/page-client.mjs",
-          "normalizedSha256": "bf37bdfe540a86c0a5e2039e9192ea872798f6571025a2fbc33b42a8c8494382"
+          "normalizedSha256": "37317941beba16ea2709a9b04837386a5dbe1813fe588d62ee09cb69ab898427"
         },
         {
           "path": "skills/webcad-page-api/scripts/static-archive.mjs",
@@ -2278,7 +2278,7 @@
         },
         {
           "path": "src/error-recovery.js",
-          "normalizedSha256": "74503692c0fec088f60b7ed4bf2ec7853f4e3499352e9219cb199305cacfe2cd"
+          "normalizedSha256": "90dcdd6bdedcebc2b4b683f51ec576009d2feb69d4e1c5fbac9f93ef6a35a5d7"
         },
         {
           "path": "contracts/error-recovery-codes.json",

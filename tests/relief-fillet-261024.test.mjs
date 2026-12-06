@@ -159,7 +159,7 @@ test('v2 main.js restores IndexedDB recovery on same-tab refresh; runtime retrie
  assert.match(main,/loadLatestRecovery/);
  assert.match(main,/recovery:latest/);
  assert.match(main,/webcad\.recovery\.latest/);
- assert.match(main,/已从本机恢复刷新前的工程/);
+ assert.match(main,/已恢复未保存工程/);
  const rt=readFileSync(join(root,'src/relief-design-runtime.js'),'utf8');
  assert.match(rt,/writeRetainedHint/);
  assert.match(rt,/FIT_WORK_BUDGET/);

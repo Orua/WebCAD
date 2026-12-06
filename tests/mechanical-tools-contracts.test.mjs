@@ -94,10 +94,14 @@ test('constraint API validates nested variants, entity IDs and explicit units wi
 });
 
 test('batch API discovery returns all mechanical cards and honors complete card hashes', () => {
-  const first = getTools({ ids: mechanicalIds }); assert.equal(first.items.length, mechanicalIds.length);
-  assert.ok(first.items.every(item => item.status === 'read' && item.card.strictContract));
-  const knownHashes = Object.fromEntries(first.items.map(item => [item.id, item.docsHash]));
-  const second = getTools({ ids: mechanicalIds, knownHashes }); assert.ok(second.items.every(item => item.status === 'not_modified' && !Object.hasOwn(item, 'card')));
+  const chunks = [];
+  for (let i = 0; i < mechanicalIds.length; i += 20) chunks.push(mechanicalIds.slice(i, i + 20));
+  const firstItems = chunks.flatMap(ids => getTools({ ids }).items);
+  assert.equal(firstItems.length, mechanicalIds.length);
+  assert.ok(firstItems.every(item => item.status === 'read' && item.card.strictContract));
+  const knownHashes = Object.fromEntries(firstItems.map(item => [item.id, item.docsHash]));
+  const secondItems = chunks.flatMap(ids => getTools({ ids, knownHashes }).items);
+  assert.ok(secondItems.every(item => item.status === 'not_modified' && !Object.hasOwn(item, 'card')));
 });
 
 const originalGroups = {

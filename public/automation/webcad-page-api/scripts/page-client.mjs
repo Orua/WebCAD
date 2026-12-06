@@ -3,11 +3,11 @@
 // Prepared operations keep the public strict transaction while reducing caller arguments.
 const methods=new Set(['prepareToolCall','prepareOperation','applyPreparedOperation','getDebugReport','setDebugPanel','markLocation','getMaterials','measureMass','copySelection','pasteSelection','createRequestContext','getUILayout','setRenderQuality','invoke','submit','getJob','cancelJob','awaitJob','connect','info','getState','getAgentPanel','configureAgentPanel','setAgentPanel','searchTools','getTools','getTool','readDocs','queryGeometry','queryReferences','resolvePlacement','execute','measure','measureRelation','inspectPrintability','inspectProfile','prepareProfileEdit','projectProfile','inspectFit','inspectThickness','inspectDraft','fitProfile','traceTwinWindow','executeText','setDisplayPreferences','getLogoConverter','setLogoConverter','convertLogoPdf','setView','redraw','capture','run']);
 for(const name of ['planPatternMachining','inspectDesign','inspectConstraints','readRelief','reliefWizard','readVector','readLogo','reviewLogo','logoWizard','reliefDesignField','reliefDesignReference','reliefDesignFit','prepareReliefDesignRelief','connectVector','getHistory','planAlignment','selectRectangle','createDrawing','exportDrawing','getQuickModelUsage'])methods.add(name);
-const files=new Set(['capabilities','register','new','open','import','save','export','read','download','write','release']);
+const files=new Set(['capabilities','register','new','open','import','inspectInsert','save','export','read','download','write','release']);
 for(const name of ['getModelLibrary','updateModelLibrary','resolveModelLibrary'])methods.add(name);
 for(const name of ['getServices','setServices','getServicesCapabilities','clearServicesCredential','getServicesJob','getServicesRequest','getServicesRouting','decideServicesWait','prepareReliefTopologyUpgrade','recoverServicesJob','cancelServicesJob','sampleReliefHeight','prepareReliefSculpt','inspectRound'])methods.add(name);
 for(const name of ['confirmWritten','reattach'])files.add(name);
-for(const name of ['getBatchReceipt','recoverKernel','sampleMeshRelief','waitFor','probeBlendRadius'])methods.add(name);
+for(const name of ['getBatchReceipt','recoverKernel','recoverUnsaved','sampleMeshRelief','waitFor','probeBlendRadius','surfaceAnalysis','analyzeSlopeContinue'])methods.add(name);
 methods.add('getEvidenceImage');
 for(const name of ['getPerformanceState','configurePerformance','acknowledgePerformanceAdvisory'])methods.add(name);
 for(const name of ['getMetalMaterials','setMetalMaterials'])methods.add(name);

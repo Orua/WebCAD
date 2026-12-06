@@ -59,7 +59,7 @@ const rules=[
   rule('wait','SERVICES_WAIT_DECISION_REQUIRED SERVICES_WAIT_NOT_PENDING','后台计算需要明确等待决定，或原等待决定已经过期。','查询原任务并选择继续等待同一作业或受控停止；不自动重新提交。',['getServicesJob','decideServicesWait'],{hardStop:true,reconcile:true}),
   rule('kernel','KERNEL_CRASHED KERNEL_START_TIMEOUT KERNEL_TIMEOUT KERNEL_BUILD_FAILED KERNEL_RECOVERY_REQUESTED WORKER_MESSAGE_ERROR WORKER_SEND_FAILED WORKER_TERMINATED WORKER_TIMEOUT WORKER_FAILED WORKER_UNAVAILABLE NATIVE_WORKER_FAILED MESH_WORKER_FAILED','几何内核或受控工作进程未能完成当前计算。','先保存最后已提交工程并核对原任务；本地内核确实不可用时才 recoverKernel，不刷新页面、不重放未知命令。',['files.save','getState','getJob','getServicesJob','recoverKernel'],{hardStop:true}),
   rule('precision','TOLERANCE_UNACHIEVABLE MESH_BOOLEAN_PRECISION_LIMIT MESH_EXPORT_PRECISION RELIEF_RESOLUTION_INSUFFICIENT GUIDED_LOFT_GUIDE_DEVIATION GUIDED_LOFT_CIRCULAR_RADIUS_CHANGE','所需误差、精度或来源形状保持条件未达到。','保留来源与原精度；检查来源测量和工具支持范围，只有用户明确同意的新要求才可另定精度或尺寸。',['getTool','inspectProfile'],{hardStop:true}),
-  rule('material','NO_MATERIAL_ADDED NO_MATERIAL_REMOVED MATERIAL_CHECK_FAILED PARTIAL_RECESS LOFT_VOLUME_MISMATCH LOFT_ENVELOPE_EXCEEDED MESH_BOOLEAN_EMPTY TAP_MATERIAL_INSUFFICIENT RELIEF_THICKNESS RELIEF_THICKNESS_UNKNOWN','操作没有产生要求的材料变化，或厚度/材料余量未被证明。','检查目标、刀具、方向、截面、深度及实际厚度；只以原参数做受控预览，不能通过改变尺寸凑成功。',['measure','queryGeometry','inspectThickness','getTool'],{candidate:true}),
+  rule('material','NO_MATERIAL_ADDED NO_MATERIAL_REMOVED MATERIAL_CHECK_FAILED PARTIAL_RECESS LOFT_VOLUME_MISMATCH LOFT_ENVELOPE_EXCEEDED MESH_BOOLEAN_EMPTY BOOLEAN_DISCARD_LIMIT BOOLEAN_RESULT_POINT_INVALID BOOLEAN_RESULT_LIMIT UNION_NOT_FUSED UNION_ONE_SIDED_EDGES TAP_MATERIAL_INSUFFICIENT RELIEF_THICKNESS RELIEF_THICKNESS_UNKNOWN','操作没有产生要求的材料变化，或厚度/材料余量未被证明。','检查目标、刀具、方向、截面、深度及实际厚度；只以原参数做受控预览，不能通过改变尺寸凑成功。',['measure','queryGeometry','inspectThickness','getTool'],{candidate:true}),
   rule('contour','OPEN_CONTOUR INVALID_CONTOUR INVALID_HOLE LOGO_CONTOUR_INVALID LOGO_EMPTY LOGO_MIN_VERTICES NO_VECTOR_CONTENT REGIONS_TOUCH_OR_OVERLAP SELF_INTERSECTION RASTER_SMOOTHING_TOPOLOGY RASTER_TOPOLOGY_AMBIGUOUS RASTER_AUTO_DETAIL RASTER_AUTO_LIMIT RASTER_AUTO_TOPOLOGY','来源轮廓存在未闭合、孔归属、交叠、自交或描摹拓扑问题。','核对原图与可读中间轮廓；明确修正真实轮廓，保留孔与尺寸，不自动填洞、删细节或扩大容差。',['readVector','inspectProfile','reviewLogo'],{hardStop:true}),
   rule('constraints','PROFILE_CONSTRAINT_CONFLICT PROFILE_CONSTRAINT_UNSATISFIED PROFILE_CONSTRAINT_NUMERICAL PROFILE_CONSTRAINT_GEOMETRY_INVALID PROFILE_CONSTRAINT_INVALID RELIEF_CONSTRAINT_CONFLICT RELIEF_CONSTRAINT_INVALID RELIEF_BOUNDARY_CONFLICT RELIEF_PATCH_PROTECTION RELIEF_DESIGN_PROTECTED REFERENCE_LOCKED MATERIAL_IN_USE','约束、保护区域或锁定规则与这次修改冲突。','读取实际约束与保护区，明确修改哪一项条件；不能自动解除锁定、删除孔或覆盖保护区域。',['inspectConstraints','getState','getTool'],{hardStop:true}),
   rule('no-effect','SUBD_BRUSH_PROTECTED_ONLY','笔刷范围内的控制点全部被 protectVertexIds 固定，控制笼未移动。','检查保护序号是否过宽，或缩小保护列表后重放该笔；钉住控制点不会锁定拟合曲面。',['getTool','measure'],{hardStop:true}),
@@ -121,6 +121,20 @@ export function recoveryRule(code,message=''){
     if(/kernel|worker|内核/i.test(message))return exact.get('KERNEL_CRASHED');
     if(/geometry|boolean|fillet|chamfer|BRep|几何|布尔|圆角|倒角/i.test(message))return geometry;
   }
+  if(/^WORKBENCH_/.test(code)){
+    if(/NOT_FOUND|UNAVAILABLE|EXTENSION_NOT_FOUND|EXTENSION_NOT_CALLABLE/.test(code))return unavailable;
+    if(/TIMEOUT|CANCELLED/.test(code))return exact.get('KERNEL_BUSY')||exact.get('BUSY')||unavailable;
+    if(/PARAM|SCHEMA|INVALID|CONFLICT|VERSION|DRIFT|HASH|TYPE|SCRIPT|OUTPUT|DUPLICATE|RUN_REQUIRED|API_VERSION|DEFINITION|SOURCE_MAP|CATALOG|EXTENSION/.test(code))return input;
+    if(/ISOLATION/.test(code))return unavailable;
+    return geometry;
+  }
+  if(/^(?:SLOPE_|FREEFORM_|SURFACE_FILL_|FAIRING_|SCULPT_)/.test(code)){
+    if(/CAPACITY|LIMIT/.test(code))return exact.get('SIZE_LIMIT');
+    if(/NO_MATCH|REFERENCE|BOUNDARY|TOLERANCE|INVALID|MISMATCH|FAILED|FOLD|OUTSIDE|UNMET|CHANGED|FIELD|SOLVER|SUPPORT|THICKNESS|SOURCE|BRIDGE|CURVE|INSPECTION|NETWORK|PROJECTION|REPLACE/.test(code))return input;
+    return geometry;
+  }
+  if(/^BOOLEAN_/.test(code)||/^UNION_/.test(code))return exact.get('MESH_BOOLEAN_EMPTY')||geometry;
+  if(/^KERNEL_(?:QUEUE|RECOVERY)_TIMEOUT$/.test(code))return exact.get('KERNEL_CRASHED')||exact.get('SIZE_LIMIT')||unknown;
   return unknown;
 }
 
