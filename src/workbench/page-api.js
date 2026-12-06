@@ -14,16 +14,19 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
 
   const workbench = {
     list: guarded(async input => {
-      check(input, ['context']);
+      check(input, ['context'], true, true);
       return {status: 'read', items: listWorkbenches(host.document()), context: current().context};
     }),
     read: guarded(async input => {
-      check(input, ['context', 'workbenchId']);
+      // Draft read must work while a workbench canvas preview is active.
+      check(input, ['context', 'workbenchId'], true, true);
       return {status: 'read', ...readWorkbench(host.document(), input.workbenchId), context: current().context};
     }),
     putScript: guarded(async input => {
-      check(input, ['context', 'workbenchId', 'source', 'expectedSourceHash', 'title', 'idempotencyKey']);
+      // Allow hot script edits during preview; clear the candidate so the next preview replaces it.
+      check(input, ['context', 'workbenchId', 'source', 'expectedSourceHash', 'title', 'idempotencyKey'], true, true);
       if (typeof input.source !== 'string' || !input.source.trim()) fail('PARAM_SCHEMA_INVALID', 'source required', 'source');
+      try { await host.cancelWorkbench?.({}); } catch {}
       const receipt = await host.mutateWorkbench({
         action: 'putScript',
         workbenchId: input.workbenchId,
@@ -35,7 +38,9 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
       return {...receipt, context: current().context, requestContext: requestContext(current().context)};
     }),
     setParameters: guarded(async input => {
-      check(input, ['context', 'workbenchId', 'parameters', 'patch', 'idempotencyKey']);
+      // Parameter edits while a candidate is on canvas: drop the old preview, then write drafts.
+      check(input, ['context', 'workbenchId', 'parameters', 'patch', 'idempotencyKey'], true, true);
+      try { await host.cancelWorkbench?.({}); } catch {}
       const receipt = await host.mutateWorkbench({
         action: 'setParameters',
         workbenchId: input.workbenchId,
@@ -110,7 +115,8 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
       return {status: 'cancelled', runId: input.runId, context: current().context};
     }),
     apply: guarded(async input => {
-      check(input, ['context', 'workbenchId', 'runId', 'expectedSourceHash', 'expectedParameterHash', 'idempotencyKey']);
+      // Applying the active workbench candidate is the intended next step; host clears preview.
+      check(input, ['context', 'workbenchId', 'runId', 'expectedSourceHash', 'expectedParameterHash', 'idempotencyKey'], true, true);
       const run = runs.get(input.runId);
       if (!run || run.status !== 'succeeded') fail('WORKBENCH_RUN_REQUIRED', 'Apply needs a successful preview runId');
       if (run.workbenchId !== input.workbenchId) fail('PARAM_SCHEMA_INVALID', 'runId belongs to another workbench');
