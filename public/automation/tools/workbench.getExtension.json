@@ -62,6 +62,26 @@
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.getExtension 不能作为 api.run 的 method。请直接调用 api.workbench.getExtension。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "extensionId": {
+        "type": "string"
+      },
+      "scope": {}
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -81,6 +101,10 @@
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "读取单个扩展完整卡；不执行该扩展。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -157,5 +181,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:55381da076b02462e7ed2df7480d085369364a048b236044fb2dc24b87c623b2"
+  "docsHash": "sha256:b7230c7de62947381b025e29b3a03485cac071c10a3c92f44153bd3146e6368c"
 }

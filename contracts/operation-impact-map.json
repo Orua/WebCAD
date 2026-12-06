@@ -1369,6 +1369,22 @@
       ]
     },
     {
+      "operation": "slopeContinue",
+      "sourcePaths": [
+        "src/modeling/freeform/slope-continue.js",
+        "src/modeling/freeform/freeform-contracts.js"
+      ],
+      "localImpact": "Spatially match a half-slope seam and loft a continuation face toward descent/neighbor with reserved-hole soft keep-out.",
+      "servicesImpact": "Fixed local; no Services or Native worker change.",
+      "logoImpact": "None.",
+      "contractImpact": "World seam anchor, max match distance, descent direction, optional neighbor/holes; noMatch when seam is gone.",
+      "documentImpact": "Add a precise continuation face and keep the source body.",
+      "cacheImpact": "Seam edge and source topology participate in feature identity.",
+      "requiredTests": [
+        "tests/slope-continue.test.mjs"
+      ]
+    },
+    {
       "operation": "replaceSurfacePatch",
       "sourcePaths": [
         "src/modeling/freeform/replace-patch.js",

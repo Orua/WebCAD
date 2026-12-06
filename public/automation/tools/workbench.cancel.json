@@ -60,6 +60,26 @@
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.cancel 不能作为 api.run 的 method。请直接调用 api.workbench.cancel。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId",
+      "runId"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "runId": {
+        "type": "string"
+      },
+      "workbenchId": {
+        "type": "string"
+      }
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -79,6 +99,10 @@
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "取消进行中的预览；不是撤销已提交实体。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -151,5 +175,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fb0fa2703617c3f67b4425f0506915a28bb86dc6674764e909ff2f472e8ff166"
+  "docsHash": "sha256:89db60c5367633465d7c49b3c90055c9a8b0f9f221183d18d60a3d2e41317d79"
 }

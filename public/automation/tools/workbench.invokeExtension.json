@@ -69,6 +69,35 @@
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.invokeExtension 不能作为 api.run 的 method。请直接调用 api.workbench.invokeExtension。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "extensionId": {
+        "type": "string"
+      },
+      "args": {
+        "type": "object"
+      },
+      "idempotencyKey": {
+        "type": "string"
+      },
+      "expectedSourceHash": {
+        "type": "string"
+      }
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -88,6 +117,10 @@
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -164,5 +197,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b1f34b5deed01e348ab780b6dbff9303ce41b59a07ba6f85e7f407da7facf731"
+  "docsHash": "sha256:d532dad5e25040c3f2e4907194af32fcc3ba1a3a448db9ede585e85270d35816"
 }

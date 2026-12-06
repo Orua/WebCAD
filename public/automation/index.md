@@ -1,10 +1,10 @@
 # WebCAD 页面 API 索引
 
-API 1.75.27 · 操作目录 sha256:c366cd6ae59f637615c106a88ec6bdbf87309ecfafef1e077531b06acf07d0aa
+API 1.75.27 · 操作目录 sha256:63c27916159f4754b0f1454745e5e655e97d930adcad1b91221a020fd601435b
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
-长度 mm、角度 degrees、体积 mm³。严格契约：ellipsoid、guidedLoft、subdBody、bumpSet、badge、meshHeightfieldRelief、meshBoolean、logo、union、cut、intersect、transform、copy、reliefShoulder、meshReliefPlate、meshReliefEdit、box、cylinder、sphere、cone、torus、mirror、linearPattern、circularPattern、hole、holeWizard、draftFaces、multiHole、multiPocket、multiBoss、tap、faceHole、round、roundEnd、rounding、fillet、chamfer、shell、smoothTransition、autoRound、extractFaces、extractShell、sketchProfile、profileOffset、profileRepair、profileExtrude、profileRevolve、profileSweep、profileLoft、rodJunction、offsetSolid、offsetSurface、draftByPlane、helix、coil、thread、profileConstraints、faceGroove、innerTurn、outerTurn、refineShape、surfaceFairing、surfaceSculpt、surfaceFill、spatialSpline、networkSurface、projectCurveOnFace、surfaceBridge、replaceSurfacePatch、relief；其余操作为 advisory。
+长度 mm、角度 degrees、体积 mm³。严格契约：ellipsoid、guidedLoft、subdBody、bumpSet、badge、meshHeightfieldRelief、meshBoolean、logo、union、cut、intersect、transform、copy、reliefShoulder、meshReliefPlate、meshReliefEdit、box、cylinder、sphere、cone、torus、mirror、linearPattern、circularPattern、hole、holeWizard、draftFaces、multiHole、multiPocket、multiBoss、tap、faceHole、round、roundEnd、rounding、fillet、chamfer、shell、smoothTransition、autoRound、extractFaces、extractShell、sketchProfile、profileOffset、profileRepair、profileExtrude、profileRevolve、profileSweep、profileLoft、rodJunction、offsetSolid、offsetSurface、draftByPlane、helix、coil、thread、profileConstraints、faceGroove、innerTurn、outerTurn、refineShape、surfaceFairing、surfaceSculpt、surfaceFill、spatialSpline、networkSurface、projectCurveOnFace、surfaceBridge、slopeContinue、replaceSurfacePatch、relief；其余操作为 advisory。
 
 ## 页面方法
 
@@ -230,6 +230,7 @@ API 1.75.27 · 操作目录 sha256:c366cd6ae59f637615c106a88ec6bdbf87309ecfafef1
 - `sewFaces` · advisory · 选择一个或多个含面的对象。公差控制边缝合，不自动补洞。勾选实体时必须闭合且有效，否则报错；未勾选可得到开放壳。
 - `shell` · migrated · Hollow body removing selected faces
 - `sketchProfile` · migrated · Create an editable exact 2D wire or planar face from stable analytic entities
+- `slopeContinue` · migrated · 半坡续面 / Continue a half-slope seam toward descent or a neighbor petal
 - `slot` · advisory · Cut an exact capsule slot (two semicircles and two straight sides)
 - `smoothTransition` · migrated · 平滑过渡 / Smooth shared seams of adjacent faces together
 - `spatialSpline` · migrated · 空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance
@@ -378,7 +379,7 @@ API 1.75.27 · 操作目录 sha256:c366cd6ae59f637615c106a88ec6bdbf87309ecfafef1
 - `projectProfile` · page-method · projectProfile({context,bodyId,edgeIds:[当前边索引],frame?:{origin,quaternion}})；或用 pointWorld:[x,y,z] 投影明确坐标点。
 - `inspectFit` · page-method · inspectFit({context,bodyAId,bodyBId,toleranceMm?:0.00001,volumeThresholdMm3?:0.000001})；选择两个当前单一封闭实体。
 - `surfaceAnalysis` · page-method · surfaceAnalysis({context,mode,bodyId,edgeId?,faceIds?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,showInView?})；mode=clear 仅发 context 与 mode。
-- `analyzeSlopeContinue` · page-method · analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})
+- `analyzeSlopeContinue` · page-method · analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,maxAnchorDistanceMm?,neighborAnchorMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})
 - `inspectThickness` · page-method · inspectThickness({context,bodyId,mode:"ray",point:[x,y,z],direction:[dx,dy,dz]})；或 mode:"faces",faceAId,faceBId,point；两面须平行且射线穿过连续材料。
 - `inspectDraft` · page-method · inspectDraft({context,bodyId,pullDirection:[0,0,1],thresholdDeg:2})；用户决定阈值。
 - `inspectRound` · page-method · inspectRound({context,bodyId,params:{edgeIds:[0],mode:"edge",radiusMm:0.3}})；params 同 round 工具卡，亦可 faceIds 解析平面边界。

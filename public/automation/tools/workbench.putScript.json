@@ -70,6 +70,36 @@
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.putScript 不能作为 api.run 的 method。请直接调用 api.workbench.putScript。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "idempotencyKey",
+      "source",
+      "expectedSourceHash"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "expectedSourceHash": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "idempotencyKey": {
+        "type": "string"
+      }
+    }
+  },
   "minimalExample": {
     "context": {
       "sessionId": "<live sessionId>",
@@ -100,6 +130,10 @@
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -176,5 +210,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c1f18fd3f92ba1f32dc624f5bd3889abfa7f7892f451bbae7bb5833a3c16c023"
+  "docsHash": "sha256:134448de086e049b545f7d08e363e7d0651f5c0152c32740c267f490186ab86c"
 }

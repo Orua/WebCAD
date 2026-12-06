@@ -97,6 +97,10 @@
     "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。",
     "alternatives": [
       {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
+      {
         "id": "workbench.read",
         "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
       },
@@ -168,5 +172,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:06d633ed2b4c1037d1c39b5f4819ef316d08a9c8529e940bc2088aadb6a08ff7"
+  "docsHash": "sha256:f24174500a42f65c33911933c2d412ca6284f0cba29eb9f31f3fc0a6c90f2672"
 }

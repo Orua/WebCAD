@@ -239,7 +239,11 @@
       },
       {
         "id": "analyzeSlopeContinue",
-        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。"
       },
       {
         "id": "inspectDraft",
@@ -261,5 +265,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6f259e506bdf8536289e61b8d9a1c8fba32512af0a7c73e70af238f33f33d447"
+  "docsHash": "sha256:1efd0bd8a049b7acc347aa4bbe8c54aad04dffa3253d35b7b59937803716d022"
 }

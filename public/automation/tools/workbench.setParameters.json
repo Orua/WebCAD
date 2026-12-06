@@ -67,6 +67,32 @@
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.setParameters 不能作为 api.run 的 method。请直接调用 api.workbench.setParameters。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "parameters": {
+        "type": "object"
+      },
+      "patch": {
+        "type": "object"
+      },
+      "idempotencyKey": {
+        "type": "string"
+      }
+    }
+  },
   "minimalExample": {
     "context": {
       "sessionId": "<live sessionId>",
@@ -100,6 +126,10 @@
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "更新草稿参数；不改写源码，不提交实体。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -176,5 +206,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3b431100c4ab80b6afcd99ae846d81566177d65a632802f476b187e968c96112"
+  "docsHash": "sha256:ee83393b0083146336efa3f75d6411a5acf9d3db41650ae5c6ff005d8bbfb24c"
 }

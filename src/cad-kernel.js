@@ -73,7 +73,7 @@ import {buildNetworkSurface} from './modeling/freeform/network-surface.js';
 import {projectCurveOnFace} from './modeling/freeform/project-curve.js';
 import {buildSurfaceBridge} from './modeling/freeform/surface-bridge.js';
 import {replaceSurfacePatch} from './modeling/freeform/replace-patch.js';
-import {analyzeSlopeContinue as analyzeSlopeContinueExact} from './modeling/freeform/slope-continue.js';
+import {analyzeSlopeContinue as analyzeSlopeContinueExact, buildSlopeContinue} from './modeling/freeform/slope-continue.js';
 import {calculateSurfaceAnalysis} from './modeling/freeform/surface-analysis.js';
 import {freeformIds} from './modeling/freeform/freeform-contracts.js';
 import { queryShapeGeometry } from './geometry-query.js';
@@ -354,6 +354,7 @@ export class CadKernel {
       case 'networkSurface': return buildNetworkSurface(sources,p,cad);
       case 'projectCurveOnFace': return projectCurveOnFace(sources,p,cad);
       case 'surfaceBridge': return buildSurfaceBridge(sources,p,cad);
+      case 'slopeContinue': return buildSlopeContinue(sources,p,cad);
       case 'replaceSurfacePatch': return replaceSurfacePatch(sources,p,cad);
       case 'surfaceSculpt': {
         const input=source(),solids=input.solids,faces=input.faces;

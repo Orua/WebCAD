@@ -1,9 +1,9 @@
 {
   "version": "1.75.27",
-  "buildId": "95e34c716b0a4a0e651c629e2bf238ef7d7060f0-public-src-f5120ed96614a555-working",
+  "buildId": "7aad19ce7a77f6972ad1e6fc5ffd6d82e3bbbb65-src-6493258f948686cf-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:c366cd6ae59f637615c106a88ec6bdbf87309ecfafef1e077531b06acf07d0aa",
-  "docsHash": "sha256:120ab557c9540edee5ad2eab1eff8108656aceb7cf679b3c30feb5e9a55ee7c7",
+  "catalogHash": "sha256:63c27916159f4754b0f1454745e5e655e97d930adcad1b91221a020fd601435b",
+  "docsHash": "sha256:ffdfac52c41fa0a23f8fa732ad5c00e0b856e95af17e4c51fbfa4b84666005a0",
   "apiMethods": [
     "reliefWizard",
     "prepareToolCall",
@@ -440,7 +440,7 @@
       "label": "脚本工作台实体 / JS workbench solid",
       "category": "creation",
       "version": "legacy-1",
-      "docsHash": "sha256:690596eef0ac6417a05736f10e6112507133fe2b68c7f9326fb6cbd9e6f24747",
+      "docsHash": "sha256:16b40135eb8d534890bec88890a88f1902694c5364b707fe08bdae242054527b",
       "url": "tools/jsWorkbenchSolid.json"
     },
     {
@@ -811,6 +811,15 @@
       "version": "1.0.0",
       "docsHash": "sha256:5e12fcc38ff87bf5b9fcd83d526959b007413f09b5497cbbc58d8bed4626234e",
       "url": "tools/sketchProfile.json"
+    },
+    {
+      "id": "slopeContinue",
+      "title": "半坡续面 / Continue a half-slope seam toward descent or a neighbor petal",
+      "label": "半坡续面",
+      "category": "surface",
+      "version": "1.0.0",
+      "docsHash": "sha256:01af87e88100b1f9d5509077d531a4450867c50a078c016b05667ab5494e6e73",
+      "url": "tools/slopeContinue.json"
     },
     {
       "id": "slot",
@@ -1967,7 +1976,7 @@
       "title": "queryGeometry",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:b540076dc8112d5c4da3a0a85a68f0b613e45c85be4a8e04dbb345f240cddeec",
+      "docsHash": "sha256:3eaca82362d28fad92fbf05d269d3abb2f807e417394740bcdd443c123dc4f1b",
       "url": "tools/queryGeometry.json"
     },
     {
@@ -1975,7 +1984,7 @@
       "title": "queryReferences",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:d3af659e7cb533031a700a3240029f7f0988674d45615a257ed9777a1c949609",
+      "docsHash": "sha256:4ad267d09be2affe4d24b9f758b9ba12155fd0286d6a07d572c64f90869a19b8",
       "url": "tools/queryReferences.json"
     },
     {
@@ -1999,7 +2008,7 @@
       "title": "measure",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:c1a0009bbd56664617cb5b21c9c5514251aa838b2ab4850982ff8b6da7123cde",
+      "docsHash": "sha256:15fd2aeb3f630224ba1e47dd1f75a876591c692ca88344af19c2c9236f4bfa4d",
       "url": "tools/measure.json"
     },
     {
@@ -2007,7 +2016,7 @@
       "title": "measureRelation",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:7509fbca73f241678b143630f40745a8701d91e00164cb2dea19a71034214ff1",
+      "docsHash": "sha256:b253c425b403c667b0d5c103e3bbb44a4e16c594d21a0644ca5287f6143c0b79",
       "url": "tools/measureRelation.json"
     },
     {
@@ -2015,7 +2024,7 @@
       "title": "inspectDesign",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:03d186a2ba51c132050e96ffe0c1f62ea845a7c8ba13a8fde91ea5c56d12dae7",
+      "docsHash": "sha256:39ab1983ac383a49c40fcb7f2a49eb29ce5ffda74489f98ea38152808161f370",
       "url": "tools/inspectDesign.json"
     },
     {
@@ -2023,7 +2032,7 @@
       "title": "inspectPrintability",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:87e67a577df984601ec82141cfb698adeafe6c5a11ed23553a530e5c3f6cc4ef",
+      "docsHash": "sha256:0711f0cd2960be2d84865f107f3b1c0544a092e86c8bc998129f2f658a8ab3fa",
       "url": "tools/inspectPrintability.json"
     },
     {
@@ -2031,7 +2040,7 @@
       "title": "inspectProfile",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:211923987f5c05153075fb544f50f8cee2452a2506f3efdab1684aa0fd294646",
+      "docsHash": "sha256:54cbda4961edeeb9a71b99425852061d5eec6a9a22781e77ff08259be53f9281",
       "url": "tools/inspectProfile.json"
     },
     {
@@ -2047,7 +2056,7 @@
       "title": "inspectConstraints",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:d052cf148708123b469172f6aa048f753db6e777f2ee344dcad28f2a9ac64fb9",
+      "docsHash": "sha256:6a7d91c0a030927b8f77f7a8c468f17948a5c8a7ac91f921cc3f2905b8928a63",
       "url": "tools/inspectConstraints.json"
     },
     {
@@ -2063,7 +2072,7 @@
       "title": "inspectFit",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:2191d8f867b809d69a4761c0a9066d0ff44f9fee9b1b5203cf0e16a8722f5076",
+      "docsHash": "sha256:4edc469a48112c680e458f26e76f1b52cc0e15c5934d0ebebc2e0e0f65ebf1b5",
       "url": "tools/inspectFit.json"
     },
     {
@@ -2071,7 +2080,7 @@
       "title": "surfaceAnalysis",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:36cc9631969610bbeeaf2870568e3cb9a3a7fcecc48f3086b3b7755c3482a13d",
+      "docsHash": "sha256:9d142924344a90ed0b1aa2b84271977fc5419602be493b70857ad9d60adcc642",
       "url": "tools/surfaceAnalysis.json"
     },
     {
@@ -2079,7 +2088,7 @@
       "title": "analyzeSlopeContinue",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:9d09bdd7ec05ce3d39591f42a86a878016fda4b184b7480392eea13bea622588",
+      "docsHash": "sha256:e6334af6da740ace635eca4d05a16edc72c34524b4fc4319ee9d47ea11700d47",
       "url": "tools/analyzeSlopeContinue.json"
     },
     {
@@ -2087,7 +2096,7 @@
       "title": "inspectThickness",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:6f259e506bdf8536289e61b8d9a1c8fba32512af0a7c73e70af238f33f33d447",
+      "docsHash": "sha256:1efd0bd8a049b7acc347aa4bbe8c54aad04dffa3253d35b7b59937803716d022",
       "url": "tools/inspectThickness.json"
     },
     {
@@ -2095,7 +2104,7 @@
       "title": "inspectDraft",
       "category": "page-method",
       "version": "1.75.27",
-      "docsHash": "sha256:8697cbaaf7f22ff9717985477f369ea6dfeef4b144491104cc4d6a52c30f2e18",
+      "docsHash": "sha256:2014b4e0d4d15b77c65f34d023199f2bf0464147943a19a07d5834bb60e0230b",
       "url": "tools/inspectDraft.json"
     },
     {
@@ -2726,7 +2735,7 @@
       "label": "列出脚本工作台实例",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:06d633ed2b4c1037d1c39b5f4819ef316d08a9c8529e940bc2088aadb6a08ff7",
+      "docsHash": "sha256:f24174500a42f65c33911933c2d412ca6284f0cba29eb9f31f3fc0a6c90f2672",
       "url": "tools/workbench.list.json"
     },
     {
@@ -2735,7 +2744,7 @@
       "label": "读取脚本工作台",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:2ab5284f75dcf631de05d89d46a7b808461f839ef1af40fd8532aecc0f035aee",
+      "docsHash": "sha256:3b61f5d24521ee22799ae3c93ade1bbaf243f4deaa2b79a7f5c0ac96455f83f8",
       "url": "tools/workbench.read.json"
     },
     {
@@ -2744,7 +2753,7 @@
       "label": "写入或替换工作台脚本",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:c1f18fd3f92ba1f32dc624f5bd3889abfa7f7892f451bbae7bb5833a3c16c023",
+      "docsHash": "sha256:134448de086e049b545f7d08e363e7d0651f5c0152c32740c267f490186ab86c",
       "url": "tools/workbench.putScript.json"
     },
     {
@@ -2753,7 +2762,7 @@
       "label": "设置工作台参数",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:3b431100c4ab80b6afcd99ae846d81566177d65a632802f476b187e968c96112",
+      "docsHash": "sha256:ee83393b0083146336efa3f75d6411a5acf9d3db41650ae5c6ff005d8bbfb24c",
       "url": "tools/workbench.setParameters.json"
     },
     {
@@ -2762,7 +2771,7 @@
       "label": "预览工作台构建",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:8be72ae551e6ce517ae4342f1fd553b016cb39c0891c4153474028d5bc677e2e",
+      "docsHash": "sha256:60d3d281b933802aab14e8da231e8681b2317af58479465de21bcb7f16132a11",
       "url": "tools/workbench.preview.json"
     },
     {
@@ -2771,7 +2780,7 @@
       "label": "查询预览运行状态",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:372d5b53c74f1a48ccfde13d98a7bbc3807521ab2b5898171dc2c470b80bb28b",
+      "docsHash": "sha256:9f9b4d134622291dd997c03662567c3e11340a8bdb8d0e456cd1144e6f2c6081",
       "url": "tools/workbench.status.json"
     },
     {
@@ -2780,7 +2789,7 @@
       "label": "取消工作台预览",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:fb0fa2703617c3f67b4425f0506915a28bb86dc6674764e909ff2f472e8ff166",
+      "docsHash": "sha256:89db60c5367633465d7c49b3c90055c9a8b0f9f221183d18d60a3d2e41317d79",
       "url": "tools/workbench.cancel.json"
     },
     {
@@ -2789,7 +2798,7 @@
       "label": "应用成功预览",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:62b2afcf2ede819f1b75a8f7d5d371a2e0afbff332d507e9f475d013114e73e7",
+      "docsHash": "sha256:3550c3e018e1d05819b9b93612cbea15cb8412e3e58d229d7f9aabdce2088e97",
       "url": "tools/workbench.apply.json"
     },
     {
@@ -2798,7 +2807,7 @@
       "label": "解析选中实体到来源",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:9611232e9c55588d8facf537aa228b78881dc25c7e91cbaf9d9a6eaaa7d2760c",
+      "docsHash": "sha256:f67dc591700c749326b235d7ce87d19371dcd50f4edec9b5985de09e646ae21c",
       "url": "tools/workbench.resolveSelection.json"
     },
     {
@@ -2807,7 +2816,7 @@
       "label": "定位生成源码",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:ba3bc9a9f9a37ed742e99d39dcd6e80094577f2c708ff98db664b2cbf3d3a41b",
+      "docsHash": "sha256:f20a387635a2682ee052d385497d43f9ce14b9b0f4655473814ead98e27a53a7",
       "url": "tools/workbench.locateSource.json"
     },
     {
@@ -2816,7 +2825,7 @@
       "label": "定位参数记录",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:0374c4a6b866a326dc174d6361e154afaeb3daef2316bad1caa49e3c1cc79ffe",
+      "docsHash": "sha256:4a5b43b14fe587a039a53eb0a21e0bb3e93a7b2be58f03b1434e396532c84eb6",
       "url": "tools/workbench.locateParameters.json"
     },
     {
@@ -2825,7 +2834,7 @@
       "label": "导出工作台定义包",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:4125b13ea4e167ab7bd946b959b93d027f2808c73794a78335dab790eaab8f1a",
+      "docsHash": "sha256:e10549c08e2d1f334d488af1a75a2d31c8e1ecc26d86077733ce6c1a2b90848d",
       "url": "tools/workbench.exportDefinition.json"
     },
     {
@@ -2834,7 +2843,7 @@
       "label": "导入工作台定义包",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:e926bd39274760bf61884dfda0a30e2c0fbe926d3f06444f5c9c02865b867d0d",
+      "docsHash": "sha256:43be6fac2bfffce0094b0d4f2f72994d10a955c07c9f76f1f7da69f896d9c8ae",
       "url": "tools/workbench.importDefinition.json"
     },
     {
@@ -2843,7 +2852,7 @@
       "label": "预览定义升级差异",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:5a4889d72447eafc1d2112fdb1d7fc0b04792daee3649b8ea24a384033a39da9",
+      "docsHash": "sha256:7a5b8e82dd4143ba2688981adb971e162f61395a843cae5ab88bfeb4c1e18ea2",
       "url": "tools/workbench.previewUpgrade.json"
     },
     {
@@ -2852,7 +2861,7 @@
       "label": "应用或拒绝定义升级",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:c9e29c7d046b9e1a90c0496d485b114fa72c9a027ab313221209d6568cdbcea3",
+      "docsHash": "sha256:424a481d0ce88220ea1f54e46dc55694bc80f6e1f9a40fb5458441063b934a44",
       "url": "tools/workbench.applyUpgrade.json"
     },
     {
@@ -2861,7 +2870,7 @@
       "label": "列出工作台扩展函数",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:b4e4e29a02e4a9d05f2ad669e99dcccd6dd6c27f87a89cc72981d274386d881c",
+      "docsHash": "sha256:55e4ca0be420009bd2b8862c449d15dc3d9b52e3fb8235c4e33db6af7efc1db3",
       "url": "tools/workbench.listExtensions.json"
     },
     {
@@ -2870,7 +2879,7 @@
       "label": "读取扩展函数契约",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:55381da076b02462e7ed2df7480d085369364a048b236044fb2dc24b87c623b2",
+      "docsHash": "sha256:b7230c7de62947381b025e29b3a03485cac071c10a3c92f44153bd3146e6368c",
       "url": "tools/workbench.getExtension.json"
     },
     {
@@ -2879,7 +2888,7 @@
       "label": "调用脚本扩展函数",
       "category": "workbench",
       "version": "1.75.27",
-      "docsHash": "sha256:b1f34b5deed01e348ab780b6dbff9303ce41b59a07ba6f85e7f407da7facf731",
+      "docsHash": "sha256:d532dad5e25040c3f2e4907194af32fcc3ba1a3a448db9ede585e85270d35816",
       "url": "tools/workbench.invokeExtension.json"
     },
     {
@@ -2952,7 +2961,7 @@
     },
     {
       "id": "api.error-recovery",
-      "docsHash": "sha256:357deefbcece23f0137c39341960de0960d3526bf4607772e7c522a036cc4de4",
+      "docsHash": "sha256:f4425bed4ee2d8de87361160368f7188d368681c4a3f7b5c3e6f3e2ec8482a6c",
       "url": "docs/api.error-recovery.md"
     },
     {
@@ -2987,7 +2996,7 @@
     },
     {
       "id": "api.freeform-modeling",
-      "docsHash": "sha256:8c81488bfce0079e8eab16dd1e8c8017883172947f7c7164d812b5d6ae0bd8ed",
+      "docsHash": "sha256:a19fbbc1305c15d19b26610c0b0a3aade243256b7f51e8da4a6d3f539a657532",
       "url": "docs/api.freeform-modeling.md"
     },
     {
@@ -3472,12 +3481,12 @@
     },
     {
       "id": "api.tool-selection",
-      "docsHash": "sha256:4eb49c97b79d012613bc2ea23861fa8d093a402faca627b1b31c07d659aac84a",
+      "docsHash": "sha256:ef0b97181e6e5040bbb8f00a0fab764a9e508a7d703ea9cbff3c10d625a621b1",
       "url": "docs/api.tool-selection.md"
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:aa51df1d4a0ef24d19d6854fa1082be1f86943d6f7c858c1fa87d1ab341c9f82",
+      "docsHash": "sha256:5b8ce16abd2a4c45d7501171977d29004fffffeaa9bdce013c85130fa31e748b",
       "url": "docs/api.ui-coverage.md"
     },
     {

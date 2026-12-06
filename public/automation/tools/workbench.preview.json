@@ -69,6 +69,26 @@
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.preview 不能作为 api.run 的 method。请直接调用 api.workbench.preview。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "idempotencyKey": {
+        "type": "string"
+      }
+    }
+  },
   "minimalExample": {
     "context": {
       "sessionId": "<live sessionId>",
@@ -98,6 +118,10 @@
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -174,5 +198,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8be72ae551e6ce517ae4342f1fd553b016cb39c0891c4153474028d5bc677e2e"
+  "docsHash": "sha256:60d3d281b933802aab14e8da231e8681b2317af58479465de21bcb7f16132a11"
 }

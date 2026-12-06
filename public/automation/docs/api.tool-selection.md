@@ -149,9 +149,6 @@
 - shell：从实体移除指定面并抽壳；不是独立面的加厚。
 - surfaceTrim：用实体刀具修剪指定面，按内部/外部保留；不是任意曲线剪面。
 
-## 脚本工作台
-- jsWorkbenchSolid：用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。
-
 ## 布尔、分割与组合
 - union：融合实体并去除重叠内部；与只分组不同。
 - cut：从首个目标实体减去后续刀具；目标/刀具顺序有意义。
@@ -242,7 +239,8 @@
 - inspectFit：检查两体干涉/配合关系；不是单体壁厚。
 - inspectThickness：沿明确射线测局部厚度；不代表整件最小壁厚证明。
 - surfaceAnalysis：用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。
-- analyzeSlopeContinue：按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。
+- analyzeSlopeContinue：按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。
+- slopeContinue：从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。
 - inspectDraft：按指定脱模方向检查拔模；不是修改斜度。
 - inspectPrintability：按过程合同检查打印相关几何；不能替代一般产品验收。
 - inspectProfile：只读解析轮廓的闭合、交点等情况，不修复图元。
@@ -364,6 +362,7 @@
 - import.vector-server：当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。
 
 ## JS 参数化脚本工作台
+- jsWorkbenchSolid：用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。
 - workbench.list：列出当前工程脚本工作台实例；不返回完整源码或执行构建。
 - workbench.read：按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。
 - workbench.putScript：写入或整段替换草稿源码；与正式 apply 分离，不提交实体。

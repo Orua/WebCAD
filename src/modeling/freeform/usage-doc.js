@@ -22,7 +22,7 @@ surfaceAnalysis({context,mode,bodyId,...}) 使用当前修订号。zebra 在视�
 
 ## 半坡续面分析
 
-analyzeSlopeContinue({context,bodyId,seamAnchorMm,...}) 用世界锚点定位接缝边，回读两侧法向跳变与下降截面 peakCount/hasSecondPeak；applyHints 指向 surfaceBridge 或 replaceSurfacePatch。不改几何。应用仍走既有构面工具，固定 R 失败回退换面时分别回执。
+analyzeSlopeContinue({context,bodyId,seamAnchorMm,maxAnchorDistanceMm?,...}) 用世界锚点定位接缝；超过匹配上限时 matched:false（裁样边不得冒充）。应用用 slopeContinue 生成可预览/提交续面，或走 surfaceBridge/replaceSurfacePatch；固定 R 失败回退换面时分别回执。
 
 ## 提交、故障和示例
 

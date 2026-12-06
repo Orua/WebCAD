@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.75.27 · sha256:c366cd6ae59f637615c106a88ec6bdbf87309ecfafef1e077531b06acf07d0aa
+API 1.75.27 · sha256:63c27916159f4754b0f1454745e5e655e97d930adcad1b91221a020fd601435b
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -1677,7 +1677,7 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 
 保留当前工程与原始错误回执，先检查提交和任务状态；将明确的失败原因及需要的下一项信息告知用户。
 
-代码：`BOOLEAN_DISCARD_LIMIT`、`BOOLEAN_RESULT_LIMIT`、`BOOLEAN_RESULT_POINT_INVALID`、`FAIRING_FIELD_INVALID`、`FAIRING_FIT_FAILED`、`FAIRING_INVALID_SOLID`、`FAIRING_SOURCE_MISMATCH`、`FREEFORM_BRIDGE`、`FREEFORM_CURVE`、`FREEFORM_INSPECTION`、`FREEFORM_NETWORK`、`FREEFORM_PROJECTION`、`FREEFORM_REFERENCE`、`FREEFORM_REPLACE`、`FREEFORM_TOLERANCE`、`KERNEL_QUEUE_TIMEOUT`、`KERNEL_RECOVERY_TIMEOUT`、`SCULPT_BOUNDARY_CHANGED`、`SCULPT_CAPACITY`、`SCULPT_DISPLACEMENT_UNMET`、`SCULPT_FOLD`、`SCULPT_INVALID_REGION`、`SCULPT_OUTSIDE_FACE`、`SURFACE_FILL_BOUNDARY`、`SURFACE_FILL_REFERENCE`、`SURFACE_FILL_SOLVER`、`SURFACE_FILL_SUPPORT`、`SURFACE_FILL_THICKNESS`、`SURFACE_FILL_TOLERANCE`、`UNION_NOT_FUSED`、`UNION_ONE_SIDED_EDGES`、`WORKBENCH_API_VERSION`、`WORKBENCH_BUILD_FAILED`、`WORKBENCH_CANCELLED`、`WORKBENCH_CATALOG_DRIFT`、`WORKBENCH_DEFINITION_HASH`、`WORKBENCH_DEFINITION_INVALID`、`WORKBENCH_DEFINITION_NOT_FOUND`、`WORKBENCH_DEFINITION_SCHEMA`、`WORKBENCH_DEFINITION_TYPE_CONFLICT`、`WORKBENCH_DUPLICATE_OUTPUT`、`WORKBENCH_EXTENSION_INVALID`、`WORKBENCH_EXTENSION_NOT_CALLABLE`、`WORKBENCH_EXTENSION_NOT_FOUND`、`WORKBENCH_EXTENSION_STALE`、`WORKBENCH_INTERPRETER_FAILED`、`WORKBENCH_NOT_FOUND`、`WORKBENCH_OUTPUT`、`WORKBENCH_PARAM_CONFLICT`、`WORKBENCH_RUN_REQUIRED`、`WORKBENCH_SCRIPT_INVALID`、`WORKBENCH_SOURCE_CONFLICT`、`WORKBENCH_SOURCE_MAP`
+代码：`BOOLEAN_DISCARD_LIMIT`、`BOOLEAN_RESULT_LIMIT`、`BOOLEAN_RESULT_POINT_INVALID`、`FAIRING_FIELD_INVALID`、`FAIRING_FIT_FAILED`、`FAIRING_INVALID_SOLID`、`FAIRING_SOURCE_MISMATCH`、`FREEFORM_BRIDGE`、`FREEFORM_CURVE`、`FREEFORM_INSPECTION`、`FREEFORM_NETWORK`、`FREEFORM_PROJECTION`、`FREEFORM_REFERENCE`、`FREEFORM_REPLACE`、`FREEFORM_TOLERANCE`、`KERNEL_QUEUE_TIMEOUT`、`KERNEL_RECOVERY_TIMEOUT`、`SCULPT_BOUNDARY_CHANGED`、`SCULPT_CAPACITY`、`SCULPT_DISPLACEMENT_UNMET`、`SCULPT_FOLD`、`SCULPT_INVALID_REGION`、`SCULPT_OUTSIDE_FACE`、`SLOPE_CONTINUE_FAILED`、`SLOPE_SEAM_NO_MATCH`、`SURFACE_FILL_BOUNDARY`、`SURFACE_FILL_REFERENCE`、`SURFACE_FILL_SOLVER`、`SURFACE_FILL_SUPPORT`、`SURFACE_FILL_THICKNESS`、`SURFACE_FILL_TOLERANCE`、`UNION_NOT_FUSED`、`UNION_ONE_SIDED_EDGES`、`WORKBENCH_API_VERSION`、`WORKBENCH_BUILD_FAILED`、`WORKBENCH_CANCELLED`、`WORKBENCH_CATALOG_DRIFT`、`WORKBENCH_DEFINITION_HASH`、`WORKBENCH_DEFINITION_INVALID`、`WORKBENCH_DEFINITION_NOT_FOUND`、`WORKBENCH_DEFINITION_SCHEMA`、`WORKBENCH_DEFINITION_TYPE_CONFLICT`、`WORKBENCH_DUPLICATE_OUTPUT`、`WORKBENCH_EXTENSION_INVALID`、`WORKBENCH_EXTENSION_NOT_CALLABLE`、`WORKBENCH_EXTENSION_NOT_FOUND`、`WORKBENCH_EXTENSION_STALE`、`WORKBENCH_INTERPRETER_FAILED`、`WORKBENCH_ISOLATION`、`WORKBENCH_NOT_FOUND`、`WORKBENCH_OUTPUT`、`WORKBENCH_PARAM_CONFLICT`、`WORKBENCH_RUN_REQUIRED`、`WORKBENCH_SCRIPT_INVALID`、`WORKBENCH_SOURCE_CONFLICT`、`WORKBENCH_SOURCE_MAP`、`WORKBENCH_TIMEOUT`
 
 ### display
 
@@ -3171,7 +3171,7 @@ surfaceAnalysis({context,mode,bodyId,...}) 使用当前修订号。zebra 在视�
 
 ## 半坡续面分析
 
-analyzeSlopeContinue({context,bodyId,seamAnchorMm,...}) 用世界锚点定位接缝边，回读两侧法向跳变与下降截面 peakCount/hasSecondPeak；applyHints 指向 surfaceBridge 或 replaceSurfacePatch。不改几何。应用仍走既有构面工具，固定 R 失败回退换面时分别回执。
+analyzeSlopeContinue({context,bodyId,seamAnchorMm,maxAnchorDistanceMm?,...}) 用世界锚点定位接缝；超过匹配上限时 matched:false（裁样边不得冒充）。应用用 slopeContinue 生成可预览/提交续面，或走 surfaceBridge/replaceSurfacePatch；固定 R 失败回退换面时分别回执。
 
 ## 提交、故障和示例
 
@@ -11718,9 +11718,6 @@ workbench.invokeExtension: contextPolicy=revision
 - shell：从实体移除指定面并抽壳；不是独立面的加厚。
 - surfaceTrim：用实体刀具修剪指定面，按内部/外部保留；不是任意曲线剪面。
 
-## 脚本工作台
-- jsWorkbenchSolid：用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。
-
 ## 布尔、分割与组合
 - union：融合实体并去除重叠内部；与只分组不同。
 - cut：从首个目标实体减去后续刀具；目标/刀具顺序有意义。
@@ -11811,7 +11808,8 @@ workbench.invokeExtension: contextPolicy=revision
 - inspectFit：检查两体干涉/配合关系；不是单体壁厚。
 - inspectThickness：沿明确射线测局部厚度；不代表整件最小壁厚证明。
 - surfaceAnalysis：用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。
-- analyzeSlopeContinue：按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。
+- analyzeSlopeContinue：按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。
+- slopeContinue：从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。
 - inspectDraft：按指定脱模方向检查拔模；不是修改斜度。
 - inspectPrintability：按过程合同检查打印相关几何；不能替代一般产品验收。
 - inspectProfile：只读解析轮廓的闭合、交点等情况，不修复图元。
@@ -11933,6 +11931,7 @@ workbench.invokeExtension: contextPolicy=revision
 - import.vector-server：当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。
 
 ## JS 参数化脚本工作台
+- jsWorkbenchSolid：用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。
 - workbench.list：列出当前工程脚本工作台实例；不返回完整源码或执行构建。
 - workbench.read：按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。
 - workbench.putScript：写入或整段替换草稿源码；与正式 apply 分离，不提交实体。
@@ -12426,10 +12425,17 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "jsWorkbenchSolid": {
     "tools": [
-      "jsWorkbenchSolid"
+      "workbench.list",
+      "workbench.read",
+      "workbench.putScript",
+      "workbench.setParameters",
+      "workbench.preview",
+      "workbench.apply",
+      "workbench.cancel",
+      "getState"
     ],
-    "method": "execute",
-    "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+    "method": "workbench.preview",
+    "usage": "脚本工作台参数面板：共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
   },
   "linearPattern": {
     "tools": [
@@ -12753,6 +12759,16 @@ workbench.invokeExtension: contextPolicy=revision
     ],
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+  },
+  "slopeContinue": {
+    "tools": [
+      "slopeContinue",
+      "analyzeSlopeContinue",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "半坡续面构面：预览后 commit，或直接 feature.add slopeContinue。"
   },
   "slot": {
     "tools": [
@@ -13291,18 +13307,20 @@ workbench.invokeExtension: contextPolicy=revision
   "inspectSlopeContinue": {
     "tools": [
       "analyzeSlopeContinue",
+      "slopeContinue",
       "surfaceBridge",
       "replaceSurfacePatch"
     ],
     "method": "analyzeSlopeContinue",
-    "usage": "输入接缝世界锚点与下降方向，回读 seam.edgeId、法向跳变与截面第二峰；应用改走 surfaceBridge/replaceSurfacePatch。"
+    "usage": "输入接缝世界锚点与下降方向；旧缝消失回读 matched:false；预览/应用走 slopeContinue。"
   },
   "analyzeSlopeContinue": {
     "tools": [
-      "analyzeSlopeContinue"
+      "analyzeSlopeContinue",
+      "slopeContinue"
     ],
     "method": "analyzeSlopeContinue",
-    "usage": "只读半坡续面分析；不改几何。"
+    "usage": "半坡续面分析；matched:false 表示旧缝无匹配。"
   },
   "surfaceAnalysis": {
     "tools": [
@@ -13698,6 +13716,31 @@ workbench.invokeExtension: contextPolicy=revision
       "files.export"
     ],
     "method": "capture"
+  },
+  "workbenchPanel": {
+    "tools": [
+      "workbench.list",
+      "workbench.read",
+      "workbench.putScript",
+      "workbench.setParameters",
+      "workbench.preview",
+      "workbench.apply",
+      "workbench.cancel"
+    ],
+    "method": "workbench.read",
+    "usage": "打开可操作脚本工作台面板。"
+  },
+  "scriptWorkbench": {
+    "tools": [
+      "workbench.list",
+      "workbench.read",
+      "workbench.putScript",
+      "workbench.setParameters",
+      "workbench.preview",
+      "workbench.apply"
+    ],
+    "method": "workbench.read",
+    "usage": "脚本工作台入口别名。"
   },
   "jsWorkbench": {
     "tools": [
@@ -59884,14 +59927,87 @@ workbench.invokeExtension: contextPolicy=revision
     "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
   },
   "selectionGuide": {
-    "groupId": "workbench",
-    "groupTitle": "脚本工作台",
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。",
-    "alternatives": [],
+    "alternatives": [
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      }
+    ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:690596eef0ac6417a05736f10e6112507133fe2b68c7f9326fb6cbd9e6f24747"
+  "docsHash": "sha256:16b40135eb8d534890bec88890a88f1902694c5364b707fe08bdae242054527b"
 }
 ```
 
@@ -111464,6 +111580,970 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "readingGuide": "api.reading-map",
   "docsHash": "sha256:5e12fcc38ff87bf5b9fcd83d526959b007413f09b5497cbbc58d8bed4626234e"
+}
+```
+
+## 工具 slopeContinue · 半坡续面 / Continue a half-slope seam toward descent or a neighbor petal
+
+```json
+{
+  "id": "slopeContinue",
+  "version": "1.0.0",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "seamAnchorMm": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "descentOriginMm": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "descentDirectionMm": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "sectionLengthMm": {
+        "type": "number",
+        "minimum": 0.05,
+        "maximum": 50,
+        "default": 2
+      },
+      "maxAnchorDistanceMm": {
+        "type": "number",
+        "minimum": 0.01,
+        "maximum": 5,
+        "default": 0.35
+      },
+      "neighborAnchorMm": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "reservedHoleCentersMm": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "minItems": 0,
+        "maxItems": 8
+      },
+      "reservedHoleRadiusMm": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 50,
+        "default": 0
+      }
+    },
+    "required": [
+      "seamAnchorMm",
+      "descentDirectionMm"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "refsSchema": {
+    "type": "array",
+    "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 150
+    },
+    "uniqueItems": true,
+    "minItems": 1,
+    "maxItems": 2
+  },
+  "numericInputPolicy": {
+    "explicitValues": "exact",
+    "interactiveValues": "pointer-step",
+    "quantizationPolicy": "none",
+    "displayPreferencesAffectGeometry": false,
+    "kernelTolerance": "operation-specific; independent of display and pointer steps"
+  },
+  "defaults": {},
+  "selectionTokenSupport": {
+    "supported": false
+  },
+  "editRule": "Patch merges into prior params; complete merged params are validated; generic field deletion is unsupported.",
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3",
+    "scale": "dimensionless"
+  },
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 用世界锚点定位原半坡接缝；超过 maxAnchorDistanceMm 时回读无匹配，裁样边不得冒充原缝。沿下降方向或邻瓣锚点生成可预览/提交的真实续面，并软保留孔区。",
+  "title": "半坡续面 / Continue a half-slope seam toward descent or a neighbor petal",
+  "category": "surface",
+  "synonyms": [
+    "slopeContinue",
+    "半坡续面",
+    "Continue a half-slope seam toward descent or a neighbor petal",
+    "slope Continue operation"
+  ],
+  "description": "半坡续面 / Continue a half-slope seam toward descent or a neighbor petal",
+  "schemaHash": "sha256:ba54a22afe85133dc82b66c15698bc568a631a6f3818cb0d855dcfa992757547",
+  "apiCompatibility": [
+    "page-v2"
+  ],
+  "implementationStatus": "implemented",
+  "availability": "requires_browser",
+  "unavailableReason": null,
+  "strictContract": true,
+  "v2Executable": true,
+  "contractStatus": "migrated",
+  "outputSchema": {
+    "type": "object",
+    "description": "Operation runs through the shared command result envelope; see api.execute-v2. Shape geometry and history remain authoritative in the browser.",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "committed",
+          "no_change",
+          "failed",
+          "unknown"
+        ]
+      }
+    }
+  },
+  "preconditions": [
+    "Use current referenced bodies in the same document instance and revision."
+  ],
+  "postconditions": [
+    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
+  ],
+  "resultShapeTypes": [
+    "face"
+  ],
+  "consumesInputs": false,
+  "preservesInputs": true,
+  "createsResults": true,
+  "sideEffects": [
+    "Updates active document history and derived view on commit."
+  ],
+  "permissions": [
+    "Authorized local modeling session; no external upload."
+  ],
+  "undoBehavior": "One successful feature operation is one undo step. Legacy refresh is separately documented.",
+  "idempotency": "Current documentInstanceId in-memory receipts only; no cross-reload guarantee.",
+  "limits": [
+    {
+      "name": "maxFeatures",
+      "value": 2000,
+      "unit": "count",
+      "source": "src/limits.js#document.maxFeatures"
+    },
+    {
+      "name": "maxBytes",
+      "value": 20971520,
+      "unit": "count",
+      "source": "src/limits.js#document.maxBytes"
+    }
+  ],
+  "knownUnsupportedCases": [
+    "用世界锚点定位原半坡接缝；超过 maxAnchorDistanceMm 时回读无匹配，裁样边不得冒充原缝。沿下降方向或邻瓣锚点生成可预览/提交的真实续面，并软保留孔区。"
+  ],
+  "exampleNotes": {
+    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
+    "validation": "strict-parameter-schema"
+  },
+  "minimalExample": {
+    "op": "slopeContinue",
+    "params": {
+      "seamAnchorMm": [
+        0,
+        0,
+        2.65
+      ],
+      "descentDirectionMm": [
+        0,
+        1,
+        -0.35
+      ],
+      "sectionLengthMm": 2,
+      "maxAnchorDistanceMm": 0.35,
+      "reservedHoleCentersMm": [],
+      "reservedHoleRadiusMm": 0
+    },
+    "refs": [
+      "<current-bodyId-1>"
+    ]
+  },
+  "normalExample": {
+    "op": "slopeContinue",
+    "params": {
+      "seamAnchorMm": [
+        0,
+        0,
+        2.65
+      ],
+      "descentDirectionMm": [
+        0,
+        1,
+        -0.35
+      ],
+      "sectionLengthMm": 2,
+      "maxAnchorDistanceMm": 0.35,
+      "reservedHoleCentersMm": [],
+      "reservedHoleRadiusMm": 0
+    },
+    "refs": [
+      "<current-bodyId-1>"
+    ]
+  },
+  "invalidExamples": [
+    {
+      "params": {
+        "seamAnchorMm": [
+          0,
+          0,
+          2.65
+        ],
+        "descentDirectionMm": [
+          0,
+          1,
+          -0.35
+        ],
+        "sectionLengthMm": 2,
+        "maxAnchorDistanceMm": 0.35,
+        "reservedHoleCentersMm": [],
+        "reservedHoleRadiusMm": 0,
+        "__unknownField": true
+      },
+      "errorCode": "PARAM_SCHEMA_INVALID",
+      "explanation": "Rejected before kernel execution."
+    }
+  ],
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "PARAM_RANGE_INVALID",
+    "UNKNOWN_OPERATION",
+    "OPERATION_VERSION_UNSUPPORTED",
+    "SCHEMA_MISMATCH",
+    "CAPABILITY_UNAVAILABLE",
+    "GEOMETRY_INVALID",
+    "SIZE_LIMIT",
+    "FREEFORM_REFERENCE",
+    "SLOPE_SEAM_NO_MATCH",
+    "SLOPE_CONTINUE_FAILED"
+  ],
+  "recoveryActions": [
+    "CORRECT_PARAMETERS",
+    "READ_STATE_AND_REPLAN",
+    "READ_TOOL_CONTRACT",
+    "NONE"
+  ],
+  "relatedTools": [
+    "getState",
+    "getTools",
+    "queryGeometry",
+    "run",
+    "feature.edit"
+  ],
+  "recipes": [],
+  "testIds": [
+    "tests/operation-registry.test.mjs"
+  ],
+  "verification": {
+    "contract": "covered-by-contract-tests",
+    "kernel": "See test run report; card generation is not proof of kernel execution."
+  },
+  "contract": {
+    "purpose": "半坡续面 / Continue a half-slope seam toward descent or a neighbor petal",
+    "whenToUse": [
+      "用世界锚点定位原半坡接缝；超过 maxAnchorDistanceMm 时回读无匹配，裁样边不得冒充原缝。沿下降方向或邻瓣锚点生成可预览/提交的真实续面，并软保留孔区。"
+    ],
+    "whenNotToUse": [
+      {
+        "case": "输入是三角网格，需要网格加工",
+        "use": "meshBoolean"
+      }
+    ],
+    "params": {
+      "seamAnchorMm": {
+        "meaning": "seamAnchorMm: 半坡续面 / Continue a half-slope seam toward descent or a neighbor petal",
+        "unit": "mm",
+        "range": [
+          3,
+          3
+        ]
+      },
+      "descentOriginMm": {
+        "meaning": "descentOriginMm: 半坡续面 / Continue a half-slope seam toward descent or a neighbor petal",
+        "unit": "mm",
+        "range": [
+          3,
+          3
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "descentDirectionMm": {
+        "meaning": "descentDirectionMm: 半坡续面 / Continue a half-slope seam toward descent or a neighbor petal",
+        "unit": "mm",
+        "range": [
+          3,
+          3
+        ]
+      },
+      "sectionLengthMm": {
+        "meaning": "sectionLengthMm: 半坡续面 / Continue a half-slope seam toward descent or a neighbor petal",
+        "unit": "mm",
+        "range": [
+          0.05,
+          50
+        ],
+        "default": 2
+      },
+      "maxAnchorDistanceMm": {
+        "meaning": "maxAnchorDistanceMm: 半坡续面 / Continue a half-slope seam toward descent or a neighbor petal",
+        "unit": "mm",
+        "range": [
+          0.01,
+          5
+        ],
+        "default": 0.35
+      },
+      "neighborAnchorMm": {
+        "meaning": "neighborAnchorMm: 半坡续面 / Continue a half-slope seam toward descent or a neighbor petal",
+        "unit": "mm",
+        "range": [
+          3,
+          3
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "reservedHoleCentersMm": {
+        "meaning": "reservedHoleCentersMm: 半坡续面 / Continue a half-slope seam toward descent or a neighbor petal",
+        "unit": "mm",
+        "range": [
+          0,
+          8
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "reservedHoleRadiusMm": {
+        "meaning": "reservedHoleRadiusMm: 半坡续面 / Continue a half-slope seam toward descent or a neighbor petal",
+        "unit": "mm",
+        "range": [
+          0,
+          50
+        ],
+        "default": 0
+      }
+    },
+    "refs": {
+      "min": 1,
+      "max": 2,
+      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+    },
+    "limits": [
+      {
+        "name": "maxFeatures",
+        "value": 2000,
+        "unit": "count",
+        "source": "src/limits.js#document.maxFeatures"
+      },
+      {
+        "name": "maxBytes",
+        "value": 20971520,
+        "unit": "count",
+        "source": "src/limits.js#document.maxBytes"
+      }
+    ],
+    "outputs": {
+      "geometryType": "brep",
+      "exportFormats": [
+        "step",
+        "brep",
+        "stl"
+      ],
+      "consumesRefs": true,
+      "metrics": [
+        "bounds",
+        "area",
+        "volume (when available)"
+      ]
+    },
+    "errors": [
+      {
+        "code": "PARAM_SCHEMA_INVALID",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "PARAM_RANGE_INVALID",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "UNKNOWN_OPERATION",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "OPERATION_VERSION_UNSUPPORTED",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "SCHEMA_MISMATCH",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "CAPABILITY_UNAVAILABLE",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "GEOMETRY_INVALID",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "SIZE_LIMIT",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "FREEFORM_REFERENCE",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "SLOPE_SEAM_NO_MATCH",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "SLOPE_CONTINUE_FAILED",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      }
+    ],
+    "examples": {
+      "minimal": {
+        "op": "slopeContinue",
+        "params": {
+          "seamAnchorMm": [
+            0,
+            0,
+            2.65
+          ],
+          "descentDirectionMm": [
+            0,
+            1,
+            -0.35
+          ],
+          "sectionLengthMm": 2,
+          "maxAnchorDistanceMm": 0.35,
+          "reservedHoleCentersMm": [],
+          "reservedHoleRadiusMm": 0
+        },
+        "refs": [
+          "<current-bodyId-1>"
+        ]
+      },
+      "normal": {
+        "op": "slopeContinue",
+        "params": {
+          "seamAnchorMm": [
+            0,
+            0,
+            2.65
+          ],
+          "descentDirectionMm": [
+            0,
+            1,
+            -0.35
+          ],
+          "sectionLengthMm": 2,
+          "maxAnchorDistanceMm": 0.35,
+          "reservedHoleCentersMm": [],
+          "reservedHoleRadiusMm": 0
+        },
+        "refs": [
+          "<current-bodyId-1>"
+        ]
+      },
+      "invalid": [
+        {
+          "params": {
+            "seamAnchorMm": [
+              0,
+              0,
+              2.65
+            ],
+            "descentDirectionMm": [
+              0,
+              1,
+              -0.35
+            ],
+            "sectionLengthMm": 2,
+            "maxAnchorDistanceMm": 0.35,
+            "reservedHoleCentersMm": [],
+            "reservedHoleRadiusMm": 0,
+            "__unknownField": true
+          },
+          "errorCode": "PARAM_SCHEMA_INVALID",
+          "explanation": "Rejected before kernel execution."
+        }
+      ]
+    },
+    "routing": {
+      "class": "local-only",
+      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    },
+    "related": [
+      "sketchProfile",
+      "profileExtrude",
+      "queryGeometry",
+      "measure",
+      "files.export"
+    ],
+    "synonyms": [
+      "slopeContinue",
+      "半坡续面",
+      "Continue a half-slope seam toward descent or a neighbor petal",
+      "slope Continue operation"
+    ],
+    "status": "experimental",
+    "sourcePaths": []
+  },
+  "purpose": "半坡续面 / Continue a half-slope seam toward descent or a neighbor petal",
+  "whenToUse": [
+    "用世界锚点定位原半坡接缝；超过 maxAnchorDistanceMm 时回读无匹配，裁样边不得冒充原缝。沿下降方向或邻瓣锚点生成可预览/提交的真实续面，并软保留孔区。"
+  ],
+  "whenNotToUse": [
+    {
+      "case": "输入是三角网格，需要网格加工",
+      "use": "meshBoolean"
+    }
+  ],
+  "outputs": {
+    "geometryType": "brep",
+    "exportFormats": [
+      "step",
+      "brep",
+      "stl"
+    ],
+    "consumesRefs": true,
+    "metrics": [
+      "bounds",
+      "area",
+      "volume (when available)"
+    ]
+  },
+  "errors": [
+    {
+      "code": "PARAM_SCHEMA_INVALID",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "PARAM_RANGE_INVALID",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "UNKNOWN_OPERATION",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "OPERATION_VERSION_UNSUPPORTED",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "SCHEMA_MISMATCH",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "CAPABILITY_UNAVAILABLE",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "GEOMETRY_INVALID",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "SIZE_LIMIT",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "FREEFORM_REFERENCE",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "SLOPE_SEAM_NO_MATCH",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "SLOPE_CONTINUE_FAILED",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    }
+  ],
+  "routing": {
+    "class": "local-only",
+    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+  },
+  "status": "experimental",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "label": "半坡续面",
+  "validationMode": "strict-normalization",
+  "documentLimits": {
+    "maxFeatures": 2000,
+    "maxBytes": 209715200,
+    "preflightReserveBytes": 4096
+  },
+  "placementPolicy": {
+    "mode": "not-applicable",
+    "placementSupported": false,
+    "notApplicableReason": "Operation acts on existing topology without relocating it",
+    "originUsage": "target-topology-unchanged",
+    "orientationUsage": "none",
+    "omittedPlacement": "legacy-world",
+    "legacyCoordinates": "world",
+    "newCoordinates": "not-applicable",
+    "sourceAnchorRequired": false,
+    "defaultInsertionAnchor": null,
+    "automaticArrangement": false,
+    "historyBinding": "legacy",
+    "previewSupported": true
+  },
+  "placementSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "const": 1
+      },
+      "frame": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "world"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "origin": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "quaternion": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                },
+                "description": "Normalized quaternion [x,y,z,w]; runtime verifies unit length."
+              }
+            },
+            "required": [
+              "kind",
+              "origin",
+              "quaternion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "work"
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "expectedFrameVersion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "saved"
+              },
+              "frameId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "frameId",
+              "expectedFrameVersion"
+            ]
+          }
+        ]
+      },
+      "sourceAnchor": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "model-origin",
+                  "bottom-center",
+                  "bounds-center"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "point"
+              },
+              "point": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "point"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "named"
+              },
+              "anchorId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind",
+              "anchorId"
+            ]
+          }
+        ]
+      }
+    },
+    "required": [
+      "version",
+      "frame"
+    ]
+  },
+  "callSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "op": {
+        "const": "slopeContinue"
+      },
+      "params": {
+        "type": "object",
+        "description": "Use this card inputSchema"
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "placement": {
+        "type": "object",
+        "description": "Use this card placementSchema"
+      }
+    },
+    "required": [
+      "op",
+      "params"
+    ]
+  },
+  "schemaRefs": {
+    "params": "inputSchema",
+    "placement": "placementSchema"
+  },
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "run",
+    "step": {
+      "method": "add",
+      "args": "Use callSchema; opVersion/schemaHash filled by run"
+    }
+  },
+  "docs": "api.freeform-modeling",
+  "relatedDocs": [
+    "api.freeform-modeling"
+  ],
+  "runtimeAvailability": "requires_ready_page",
+  "additionalDocs": [
+    "api.modeling-pitfalls",
+    "api.placement"
+  ],
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "batchCapable": false,
+  "preparation": {
+    "method": "prepareOperation",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareOperation({context,op,params})",
+    "example": {
+      "op": "slopeContinue",
+      "params": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "inspection",
+    "groupTitle": "测量、拓扑与质量检查",
+    "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。",
+    "alternatives": [
+      {
+        "id": "measure",
+        "chooseWhen": "读取一个体/面/边的尺寸面积体积，用 kind:region 读取轴对齐盒内的只读交集体积，或明确点间距离。"
+      },
+      {
+        "id": "measureRelation",
+        "chooseWhen": "读取两个目标的最短距、中心距、平行度、轴关系等相互关系。"
+      },
+      {
+        "id": "queryGeometry",
+        "chooseWhen": "按面/边类型和几何条件查询当前拓扑，取得当前编号；不是仅按名称选面。"
+      },
+      {
+        "id": "queryReferences",
+        "chooseWhen": "查询点、轴、标架等几何参考；不直接修改工作锚点。"
+      },
+      {
+        "id": "inspectDesign",
+        "chooseWhen": "按显式验收要求检查尺寸、材料点或实体数等；不猜产品合格标准。"
+      },
+      {
+        "id": "inspectFit",
+        "chooseWhen": "检查两体干涉/配合关系；不是单体壁厚。"
+      },
+      {
+        "id": "inspectThickness",
+        "chooseWhen": "沿明确射线测局部厚度；不代表整件最小壁厚证明。"
+      },
+      {
+        "id": "surfaceAnalysis",
+        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+      },
+      {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "inspectDraft",
+        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+      },
+      {
+        "id": "inspectPrintability",
+        "chooseWhen": "按过程合同检查打印相关几何；不能替代一般产品验收。"
+      },
+      {
+        "id": "inspectProfile",
+        "chooseWhen": "只读解析轮廓的闭合、交点等情况，不修复图元。"
+      },
+      {
+        "id": "inspectConstraints",
+        "chooseWhen": "只读已有轮廓约束及自由度；求解修改用 profileConstraints。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:01af87e88100b1f9d5509077d531a4450867c50a078c016b05667ab5494e6e73"
 }
 ```
 
@@ -181393,7 +182473,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "analyzeSlopeContinue",
-        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。"
       },
       {
         "id": "inspectDraft",
@@ -181427,7 +182511,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b540076dc8112d5c4da3a0a85a68f0b613e45c85be4a8e04dbb345f240cddeec"
+  "docsHash": "sha256:3eaca82362d28fad92fbf05d269d3abb2f807e417394740bcdd443c123dc4f1b"
 }
 ```
 
@@ -181607,7 +182691,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "analyzeSlopeContinue",
-        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。"
       },
       {
         "id": "inspectDraft",
@@ -181629,7 +182717,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d3af659e7cb533031a700a3240029f7f0988674d45615a257ed9777a1c949609"
+  "docsHash": "sha256:4ad267d09be2affe4d24b9f758b9ba12155fd0286d6a07d572c64f90869a19b8"
 }
 ```
 
@@ -182473,7 +183561,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "analyzeSlopeContinue",
-        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。"
       },
       {
         "id": "inspectDraft",
@@ -182495,7 +183587,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c1a0009bbd56664617cb5b21c9c5514251aa838b2ab4850982ff8b6da7123cde"
+  "docsHash": "sha256:15fd2aeb3f630224ba1e47dd1f75a876591c692ca88344af19c2c9236f4bfa4d"
 }
 ```
 
@@ -182777,7 +183869,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "analyzeSlopeContinue",
-        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。"
       },
       {
         "id": "inspectDraft",
@@ -182799,7 +183895,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7509fbca73f241678b143630f40745a8701d91e00164cb2dea19a71034214ff1"
+  "docsHash": "sha256:b253c425b403c667b0d5c103e3bbb44a4e16c594d21a0644ca5287f6143c0b79"
 }
 ```
 
@@ -183176,7 +184272,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "analyzeSlopeContinue",
-        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。"
       },
       {
         "id": "inspectDraft",
@@ -183198,7 +184298,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:03d186a2ba51c132050e96ffe0c1f62ea845a7c8ba13a8fde91ea5c56d12dae7"
+  "docsHash": "sha256:39ab1983ac383a49c40fcb7f2a49eb29ce5ffda74489f98ea38152808161f370"
 }
 ```
 
@@ -183394,7 +184494,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "analyzeSlopeContinue",
-        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。"
       },
       {
         "id": "inspectDraft",
@@ -183412,7 +184516,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:87e67a577df984601ec82141cfb698adeafe6c5a11ed23553a530e5c3f6cc4ef"
+  "docsHash": "sha256:0711f0cd2960be2d84865f107f3b1c0544a092e86c8bc998129f2f658a8ab3fa"
 }
 ```
 
@@ -183598,7 +184702,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "analyzeSlopeContinue",
-        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。"
       },
       {
         "id": "inspectDraft",
@@ -183624,7 +184732,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:211923987f5c05153075fb544f50f8cee2452a2506f3efdab1684aa0fd294646"
+  "docsHash": "sha256:54cbda4961edeeb9a71b99425852061d5eec6a9a22781e77ff08259be53f9281"
 }
 ```
 
@@ -184076,7 +185184,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "analyzeSlopeContinue",
-        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。"
       },
       {
         "id": "inspectDraft",
@@ -184102,7 +185214,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d052cf148708123b469172f6aa048f753db6e777f2ee344dcad28f2a9ac64fb9"
+  "docsHash": "sha256:6a7d91c0a030927b8f77f7a8c468f17948a5c8a7ac91f921cc3f2905b8928a63"
 }
 ```
 
@@ -184559,7 +185671,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "analyzeSlopeContinue",
-        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。"
       },
       {
         "id": "inspectDraft",
@@ -184581,7 +185697,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2191d8f867b809d69a4761c0a9066d0ff44f9fee9b1b5203cf0e16a8722f5076"
+  "docsHash": "sha256:4edc469a48112c680e458f26e76f1b52cc0e15c5934d0ebebc2e0e0f65ebf1b5"
 }
 ```
 
@@ -184943,7 +186059,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "analyzeSlopeContinue",
-        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。"
       },
       {
         "id": "inspectDraft",
@@ -184965,7 +186085,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:36cc9631969610bbeeaf2870568e3cb9a3a7fcecc48f3086b3b7755c3482a13d"
+  "docsHash": "sha256:9d142924344a90ed0b1aa2b84271977fc5419602be493b70857ad9d60adcc642"
 }
 ```
 
@@ -184981,12 +186101,118 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-or-batch",
   "batchCapable": true,
   "batchNote": "此方法可以放进 api.run，也可以页面直调。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "bodyId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 150
+      },
+      "seamAnchorMm": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      },
+      "descentOriginMm": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      },
+      "descentDirectionMm": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      },
+      "sectionLengthMm": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 50
+      },
+      "maxAnchorDistanceMm": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 5
+      },
+      "neighborAnchorMm": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      },
+      "reservedHoleCentersMm": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "reservedHoleRadiusMm": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 50
+      }
+    },
+    "required": [
+      "context",
+      "bodyId",
+      "seamAnchorMm"
+    ]
+  },
   "mcpCall": {
     "tool": "webcad_view",
     "method": "analyzeSlopeContinue",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})",
+  "description": "analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,maxAnchorDistanceMm?,neighborAnchorMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})",
   "synonyms": [
     "analyzeSlopeContinue",
     "半坡续面接缝分析",
@@ -184997,8 +186223,8 @@ workbench.invokeExtension: contextPolicy=revision
     "slope continue",
     "seam"
   ],
-  "inputContract": "analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})",
-  "outputContract": "read：seam.edgeId/adjacentFaceIds、normalJumpDeg、section.hasSecondPeak、applyHints。只读；应用仍走 surfaceBridge/replaceSurfacePatch。",
+  "inputContract": "analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,maxAnchorDistanceMm?,neighborAnchorMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})",
+  "outputContract": "read：matched/seam、normalJumpDeg、section.hasSecondPeak；旧缝消失时 matched:false。应用走 slopeContinue（预览/提交）或 surfaceBridge/replaceSurfacePatch。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -185009,6 +186235,7 @@ workbench.invokeExtension: contextPolicy=revision
     "STALE_REFERENCE",
     "REVISION_CONFLICT",
     "FREEFORM_REFERENCE",
+    "SLOPE_SEAM_NO_MATCH",
     "CAPABILITY_UNAVAILABLE"
   ],
   "preparation": {
@@ -185028,7 +186255,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "inspection",
     "groupTitle": "测量、拓扑与质量检查",
-    "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。",
+    "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。",
     "alternatives": [
       {
         "id": "measure",
@@ -185063,6 +186290,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
+        "id": "slopeContinue",
+        "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。"
+      },
+      {
         "id": "inspectDraft",
         "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
       },
@@ -185082,7 +186313,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9d09bdd7ec05ce3d39591f42a86a878016fda4b184b7480392eea13bea622588"
+  "docsHash": "sha256:e6334af6da740ace635eca4d05a16edc72c34524b4fc4319ee9d47ea11700d47"
 }
 ```
 
@@ -185330,7 +186561,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "analyzeSlopeContinue",
-        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。"
       },
       {
         "id": "inspectDraft",
@@ -185352,7 +186587,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6f259e506bdf8536289e61b8d9a1c8fba32512af0a7c73e70af238f33f33d447"
+  "docsHash": "sha256:1efd0bd8a049b7acc347aa4bbe8c54aad04dffa3253d35b7b59937803716d022"
 }
 ```
 
@@ -185566,7 +186801,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "analyzeSlopeContinue",
-        "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。"
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。"
       },
       {
         "id": "inspectPrintability",
@@ -185592,7 +186831,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8697cbaaf7f22ff9717985477f369ea6dfeef4b144491104cc4d6a52c30f2e18"
+  "docsHash": "sha256:2014b4e0d4d15b77c65f34d023199f2bf0464147943a19a07d5834bb60e0230b"
 }
 ```
 
@@ -187208,7 +188447,7 @@ workbench.invokeExtension: contextPolicy=revision
   "outputContract": "status=applied,persisted；退出并释放后才能修改地址。失败AGENT_URL_INVALID/AGENT_PANEL_ACTIVE。仅浏览器保存，不进入工程。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
-  "runtimeAvailability": "unavailable",
+  "runtimeAvailability": "requires_page",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [],
   "preparationSchema": {
@@ -187248,8 +188487,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d521d3a5fb5e09da5677942d880c8ed6d095c21ae8c60716d314a4eb231be654",
-  "unavailableReason": "public-edition"
+  "docsHash": "sha256:d521d3a5fb5e09da5677942d880c8ed6d095c21ae8c60716d314a4eb231be654"
 }
 ```
 
@@ -187293,7 +188531,7 @@ workbench.invokeExtension: contextPolicy=revision
   "outputContract": "status=applied；getAgentPanel().layout返回version/mobile/axis/widthPx/heightPx/effectiveSizePx/collapsed/visible，floating返回visible/activity/position/elapsedSeconds/phase/text。collapsed:true仅折叠，保留任务和连接，腾出全部面板空间；任务期间显示透明机器人，头顶小号计时图标与秒数，下方单行小字轮换公开摘要及工具状态；等待响应显示..，成功结束显示绿色打钩并冻结计时，失败或取消显示相应状态；空闲用普通展开按钮恢复面板。单击或Enter/Space展开，拖动或方向键移位，松手不展开。动画遵循减少动态设置，保留无障碍名称。PC画布与助手左右并排、分隔线调宽，手机调高，至少保留画布280/160px、助手240/156px。不改revision/dirty/历史，不写工程。字段错误PARAM_SCHEMA_INVALID。网络失败releasePending=true；旧会话须核对释放，不重跑。仅匹配配置origin、实际iframe、一次性channel消息可用。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
-  "runtimeAvailability": "unavailable",
+  "runtimeAvailability": "requires_page",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [],
   "preparationSchema": {
@@ -187333,8 +188571,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5511b330b37e4f45596c3334516ebb7f5989ddff6868b217c28b55032917ce33",
-  "unavailableReason": "public-edition"
+  "docsHash": "sha256:5511b330b37e4f45596c3334516ebb7f5989ddff6868b217c28b55032917ce33"
 }
 ```
 
@@ -187402,7 +188639,7 @@ workbench.invokeExtension: contextPolicy=revision
   "outputContract": "返回marker（id/label/context/bodyId/faceId/point/units/coordinateSystem/source/precision/text/tooltip）和delivery。视口标注P1/P2；text仅为【位置P1】，输入框上方临时chips只显示编号、hover坐标、点击移除；发送时仅将文本中引用的编号展开为绑定当前修订的结构化位置，过期拒绝。坐标是世界mm、display-mesh近似，仅用于对话指位置；精确加工须按当前修订重查几何。不改几何/历史/dirty，不自动发送；必须连接原生Agent，未连接返回AGENT_COMPOSER_UNAVAILABLE。LOCATION_NO_HIT表示点到空白，UI_TASK_ACTIVE表示当前操作未完成。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
-  "runtimeAvailability": "unavailable",
+  "runtimeAvailability": "requires_page",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [
     "PARAM_SCHEMA_INVALID",
@@ -187509,8 +188746,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:334da645b4e747ac5f356fdcec5e16735fa8b3c4d62ae378c9fdf6850cb1beac",
-  "unavailableReason": "public-edition"
+  "docsHash": "sha256:334da645b4e747ac5f356fdcec5e16735fa8b3c4d62ae378c9fdf6850cb1beac"
 }
 ```
 
@@ -204494,6 +205730,10 @@ workbench.invokeExtension: contextPolicy=revision
     "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。",
     "alternatives": [
       {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
+      {
         "id": "workbench.read",
         "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
       },
@@ -204565,7 +205805,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:06d633ed2b4c1037d1c39b5f4819ef316d08a9c8529e940bc2088aadb6a08ff7"
+  "docsHash": "sha256:f24174500a42f65c33911933c2d412ca6284f0cba29eb9f31f3fc0a6c90f2672"
 }
 ```
 
@@ -204678,6 +205918,10 @@ workbench.invokeExtension: contextPolicy=revision
     "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。",
     "alternatives": [
       {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
+      {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
       },
@@ -204749,7 +205993,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2ab5284f75dcf631de05d89d46a7b808461f839ef1af40fd8532aecc0f035aee"
+  "docsHash": "sha256:3b61f5d24521ee22799ae3c93ade1bbaf243f4deaa2b79a7f5c0ac96455f83f8"
 }
 ```
 
@@ -204828,6 +206072,36 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.putScript 不能作为 api.run 的 method。请直接调用 api.workbench.putScript。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "idempotencyKey",
+      "source",
+      "expectedSourceHash"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "expectedSourceHash": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "idempotencyKey": {
+        "type": "string"
+      }
+    }
+  },
   "minimalExample": {
     "context": {
       "sessionId": "<live sessionId>",
@@ -204858,6 +206132,10 @@ workbench.invokeExtension: contextPolicy=revision
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -204934,7 +206212,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c1f18fd3f92ba1f32dc624f5bd3889abfa7f7892f451bbae7bb5833a3c16c023"
+  "docsHash": "sha256:134448de086e049b545f7d08e363e7d0651f5c0152c32740c267f490186ab86c"
 }
 ```
 
@@ -205010,6 +206288,32 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.setParameters 不能作为 api.run 的 method。请直接调用 api.workbench.setParameters。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "parameters": {
+        "type": "object"
+      },
+      "patch": {
+        "type": "object"
+      },
+      "idempotencyKey": {
+        "type": "string"
+      }
+    }
+  },
   "minimalExample": {
     "context": {
       "sessionId": "<live sessionId>",
@@ -205043,6 +206347,10 @@ workbench.invokeExtension: contextPolicy=revision
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "更新草稿参数；不改写源码，不提交实体。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -205119,7 +206427,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3b431100c4ab80b6afcd99ae846d81566177d65a632802f476b187e968c96112"
+  "docsHash": "sha256:ee83393b0083146336efa3f75d6411a5acf9d3db41650ae5c6ff005d8bbfb24c"
 }
 ```
 
@@ -205197,6 +206505,26 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.preview 不能作为 api.run 的 method。请直接调用 api.workbench.preview。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "idempotencyKey": {
+        "type": "string"
+      }
+    }
+  },
   "minimalExample": {
     "context": {
       "sessionId": "<live sessionId>",
@@ -205226,6 +206554,10 @@ workbench.invokeExtension: contextPolicy=revision
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -205302,7 +206634,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8be72ae551e6ce517ae4342f1fd553b016cb39c0891c4153474028d5bc677e2e"
+  "docsHash": "sha256:60d3d281b933802aab14e8da231e8681b2317af58479465de21bcb7f16132a11"
 }
 ```
 
@@ -205371,6 +206703,26 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.status 不能作为 api.run 的 method。请直接调用 api.workbench.status。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId",
+      "runId"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "runId": {
+        "type": "string"
+      },
+      "workbenchId": {
+        "type": "string"
+      }
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -205390,6 +206742,10 @@ workbench.invokeExtension: contextPolicy=revision
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "按 runId 只读预览状态；不启动新构建。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -205462,7 +206818,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:372d5b53c74f1a48ccfde13d98a7bbc3807521ab2b5898171dc2c470b80bb28b"
+  "docsHash": "sha256:9f9b4d134622291dd997c03662567c3e11340a8bdb8d0e456cd1144e6f2c6081"
 }
 ```
 
@@ -205531,6 +206887,26 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.cancel 不能作为 api.run 的 method。请直接调用 api.workbench.cancel。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId",
+      "runId"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "runId": {
+        "type": "string"
+      },
+      "workbenchId": {
+        "type": "string"
+      }
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -205550,6 +206926,10 @@ workbench.invokeExtension: contextPolicy=revision
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "取消进行中的预览；不是撤销已提交实体。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -205622,7 +207002,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fb0fa2703617c3f67b4425f0506915a28bb86dc6674764e909ff2f472e8ff166"
+  "docsHash": "sha256:89db60c5367633465d7c49b3c90055c9a8b0f9f221183d18d60a3d2e41317d79"
 }
 ```
 
@@ -205700,6 +207080,38 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.apply 不能作为 api.run 的 method。请直接调用 api.workbench.apply。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId",
+      "idempotencyKey",
+      "runId",
+      "expectedSourceHash",
+      "expectedParameterHash"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "runId": {
+        "type": "string"
+      },
+      "expectedSourceHash": {
+        "type": "string"
+      },
+      "expectedParameterHash": {
+        "type": "string"
+      },
+      "idempotencyKey": {
+        "type": "string"
+      }
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -205719,6 +207131,10 @@ workbench.invokeExtension: contextPolicy=revision
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -205795,7 +207211,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:62b2afcf2ede819f1b75a8f7d5d371a2e0afbff332d507e9f475d013114e73e7"
+  "docsHash": "sha256:3550c3e018e1d05819b9b93612cbea15cb8412e3e58d229d7f9aabdce2088e97"
 }
 ```
 
@@ -205866,6 +207282,31 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.resolveSelection 不能作为 api.run 的 method。请直接调用 api.workbench.resolveSelection。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "bodyId": {
+        "type": "string"
+      },
+      "featureId": {
+        "type": "string"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "outputKey": {
+        "type": "string"
+      }
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -205885,6 +207326,10 @@ workbench.invokeExtension: contextPolicy=revision
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -205961,7 +207406,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9611232e9c55588d8facf537aa228b78881dc25c7e91cbaf9d9a6eaaa7d2760c"
+  "docsHash": "sha256:f67dc591700c749326b235d7ce87d19371dcd50f4edec9b5985de09e646ae21c"
 }
 ```
 
@@ -206032,6 +207477,34 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.locateSource 不能作为 api.run 的 method。请直接调用 api.workbench.locateSource。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "bodyId": {
+        "type": "string"
+      },
+      "featureId": {
+        "type": "string"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "outputKey": {
+        "type": "string"
+      },
+      "recompute": {
+        "type": "boolean"
+      }
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -206051,6 +207524,10 @@ workbench.invokeExtension: contextPolicy=revision
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -206127,7 +207604,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ba3bc9a9f9a37ed742e99d39dcd6e80094577f2c708ff98db664b2cbf3d3a41b"
+  "docsHash": "sha256:f20a387635a2682ee052d385497d43f9ce14b9b0f4655473814ead98e27a53a7"
 }
 ```
 
@@ -206200,6 +207677,36 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.locateParameters 不能作为 api.run 的 method。请直接调用 api.workbench.locateParameters。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "bodyId": {
+        "type": "string"
+      },
+      "featureId": {
+        "type": "string"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "outputKey": {
+        "type": "string"
+      },
+      "selectBody": {},
+      "parameterPath": {},
+      "recompute": {
+        "type": "boolean"
+      }
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -206219,6 +207726,10 @@ workbench.invokeExtension: contextPolicy=revision
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "定位稳定条目参数记录并可选选中实体。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -206295,7 +207806,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0374c4a6b866a326dc174d6361e154afaeb3daef2316bad1caa49e3c1cc79ffe"
+  "docsHash": "sha256:4a5b43b14fe587a039a53eb0a21e0bb3e93a7b2be58f03b1434e396532c84eb6"
 }
 ```
 
@@ -206366,6 +207877,31 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.exportDefinition 不能作为 api.run 的 method。请直接调用 api.workbench.exportDefinition。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "version": {
+        "type": "string"
+      },
+      "definitionId": {
+        "type": "string"
+      },
+      "fieldUnits": {
+        "type": "object"
+      }
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -206385,6 +207921,10 @@ workbench.invokeExtension: contextPolicy=revision
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "导出可移植定义包；不创建新实例。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -206457,7 +207997,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4125b13ea4e167ab7bd946b959b93d027f2808c73794a78335dab790eaab8f1a"
+  "docsHash": "sha256:e10549c08e2d1f334d488af1a75a2d31c8e1ecc26d86077733ce6c1a2b90848d"
 }
 ```
 
@@ -206536,6 +208076,34 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.importDefinition 不能作为 api.run 的 method。请直接调用 api.workbench.importDefinition。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "pack": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "parameters": {
+        "type": "object"
+      },
+      "idempotencyKey": {
+        "type": "string"
+      }
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -206555,6 +208123,10 @@ workbench.invokeExtension: contextPolicy=revision
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "导入定义并创建/更新实例；参数可不同。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -206627,7 +208199,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e926bd39274760bf61884dfda0a30e2c0fbe926d3f06444f5c9c02865b867d0d"
+  "docsHash": "sha256:43be6fac2bfffce0094b0d4f2f72994d10a955c07c9f76f1f7da69f896d9c8ae"
 }
 ```
 
@@ -206700,6 +208272,28 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.previewUpgrade 不能作为 api.run 的 method。请直接调用 api.workbench.previewUpgrade。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "pack": {
+        "type": "object"
+      },
+      "renameMap": {},
+      "unitMapFrom": {},
+      "unitMapTo": {}
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -206719,6 +208313,10 @@ workbench.invokeExtension: contextPolicy=revision
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -206791,7 +208389,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5a4889d72447eafc1d2112fdb1d7fc0b04792daee3649b8ea24a384033a39da9"
+  "docsHash": "sha256:7a5b8e82dd4143ba2688981adb971e162f61395a843cae5ab88bfeb4c1e18ea2"
 }
 ```
 
@@ -206873,6 +208471,34 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.applyUpgrade 不能作为 api.run 的 method。请直接调用 api.workbench.applyUpgrade。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "pack": {
+        "type": "object"
+      },
+      "renameMap": {},
+      "unitMapFrom": {},
+      "unitMapTo": {},
+      "unitConverters": {},
+      "accept": {},
+      "idempotencyKey": {
+        "type": "string"
+      }
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -206892,6 +208518,10 @@ workbench.invokeExtension: contextPolicy=revision
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -206964,7 +208594,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c9e29c7d046b9e1a90c0496d485b114fa72c9a027ab313221209d6568cdbcea3"
+  "docsHash": "sha256:424a481d0ce88220ea1f54e46dc55694bc80f6e1f9a40fb5458441063b934a44"
 }
 ```
 
@@ -207032,6 +208662,22 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.listExtensions 不能作为 api.run 的 method。请直接调用 api.workbench.listExtensions。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      }
+    }
+  },
   "runtimeExtensions": [
     {
       "id": "cad.makeBSplineSolid",
@@ -207190,6 +208836,10 @@ workbench.invokeExtension: contextPolicy=revision
     "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。",
     "alternatives": [
       {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
+      {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
       },
@@ -207265,7 +208915,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b4e4e29a02e4a9d05f2ad669e99dcccd6dd6c27f87a89cc72981d274386d881c"
+  "docsHash": "sha256:55e4ca0be420009bd2b8862c449d15dc3d9b52e3fb8235c4e33db6af7efc1db3"
 }
 ```
 
@@ -207336,6 +208986,26 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.getExtension 不能作为 api.run 的 method。请直接调用 api.workbench.getExtension。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "extensionId": {
+        "type": "string"
+      },
+      "scope": {}
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -207355,6 +209025,10 @@ workbench.invokeExtension: contextPolicy=revision
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "读取单个扩展完整卡；不执行该扩展。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -207431,7 +209105,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:55381da076b02462e7ed2df7480d085369364a048b236044fb2dc24b87c623b2"
+  "docsHash": "sha256:b7230c7de62947381b025e29b3a03485cac071c10a3c92f44153bd3146e6368c"
 }
 ```
 
@@ -207509,6 +209183,35 @@ workbench.invokeExtension: contextPolicy=revision
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.invokeExtension 不能作为 api.run 的 method。请直接调用 api.workbench.invokeExtension。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "extensionId": {
+        "type": "string"
+      },
+      "args": {
+        "type": "object"
+      },
+      "idempotencyKey": {
+        "type": "string"
+      },
+      "expectedSourceHash": {
+        "type": "string"
+      }
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -207528,6 +209231,10 @@ workbench.invokeExtension: contextPolicy=revision
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -207604,7 +209311,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b1f34b5deed01e348ab780b6dbff9303ce41b59a07ba6f85e7f407da7facf731"
+  "docsHash": "sha256:d532dad5e25040c3f2e4907194af32fcc3ba1a3a448db9ede585e85270d35816"
 }
 ```
 

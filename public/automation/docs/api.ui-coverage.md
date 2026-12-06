@@ -323,10 +323,17 @@
   },
   "jsWorkbenchSolid": {
     "tools": [
-      "jsWorkbenchSolid"
+      "workbench.list",
+      "workbench.read",
+      "workbench.putScript",
+      "workbench.setParameters",
+      "workbench.preview",
+      "workbench.apply",
+      "workbench.cancel",
+      "getState"
     ],
-    "method": "execute",
-    "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+    "method": "workbench.preview",
+    "usage": "脚本工作台参数面板：共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
   },
   "linearPattern": {
     "tools": [
@@ -650,6 +657,16 @@
     ],
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+  },
+  "slopeContinue": {
+    "tools": [
+      "slopeContinue",
+      "analyzeSlopeContinue",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "半坡续面构面：预览后 commit，或直接 feature.add slopeContinue。"
   },
   "slot": {
     "tools": [
@@ -1188,18 +1205,20 @@
   "inspectSlopeContinue": {
     "tools": [
       "analyzeSlopeContinue",
+      "slopeContinue",
       "surfaceBridge",
       "replaceSurfacePatch"
     ],
     "method": "analyzeSlopeContinue",
-    "usage": "输入接缝世界锚点与下降方向，回读 seam.edgeId、法向跳变与截面第二峰；应用改走 surfaceBridge/replaceSurfacePatch。"
+    "usage": "输入接缝世界锚点与下降方向；旧缝消失回读 matched:false；预览/应用走 slopeContinue。"
   },
   "analyzeSlopeContinue": {
     "tools": [
-      "analyzeSlopeContinue"
+      "analyzeSlopeContinue",
+      "slopeContinue"
     ],
     "method": "analyzeSlopeContinue",
-    "usage": "只读半坡续面分析；不改几何。"
+    "usage": "半坡续面分析；matched:false 表示旧缝无匹配。"
   },
   "surfaceAnalysis": {
     "tools": [
@@ -1595,6 +1614,31 @@
       "files.export"
     ],
     "method": "capture"
+  },
+  "workbenchPanel": {
+    "tools": [
+      "workbench.list",
+      "workbench.read",
+      "workbench.putScript",
+      "workbench.setParameters",
+      "workbench.preview",
+      "workbench.apply",
+      "workbench.cancel"
+    ],
+    "method": "workbench.read",
+    "usage": "打开可操作脚本工作台面板。"
+  },
+  "scriptWorkbench": {
+    "tools": [
+      "workbench.list",
+      "workbench.read",
+      "workbench.putScript",
+      "workbench.setParameters",
+      "workbench.preview",
+      "workbench.apply"
+    ],
+    "method": "workbench.read",
+    "usage": "脚本工作台入口别名。"
   },
   "jsWorkbench": {
     "tools": [

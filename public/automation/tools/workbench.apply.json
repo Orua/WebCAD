@@ -69,6 +69,38 @@
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.apply 不能作为 api.run 的 method。请直接调用 api.workbench.apply。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId",
+      "idempotencyKey",
+      "runId",
+      "expectedSourceHash",
+      "expectedParameterHash"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "runId": {
+        "type": "string"
+      },
+      "expectedSourceHash": {
+        "type": "string"
+      },
+      "expectedParameterHash": {
+        "type": "string"
+      },
+      "idempotencyKey": {
+        "type": "string"
+      }
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -88,6 +120,10 @@
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -164,5 +200,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:62b2afcf2ede819f1b75a8f7d5d371a2e0afbff332d507e9f475d013114e73e7"
+  "docsHash": "sha256:3550c3e018e1d05819b9b93612cbea15cb8412e3e58d229d7f9aabdce2088e97"
 }

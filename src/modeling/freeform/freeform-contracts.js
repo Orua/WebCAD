@@ -37,6 +37,21 @@ export const freeformOperations={
       tension:{type:'number',minimum:0.25,maximum:1.5,default:0.6},toleranceMm:tolerance},['a','b','pairing']),
     notes:'在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。',
   },
+  slopeContinue:{
+    description:'半坡续面 / Continue a half-slope seam toward descent or a neighbor petal',
+    refs:{min:1,max:2},
+    paramsSchema:object({
+      seamAnchorMm:xyz,
+      descentOriginMm:xyz,
+      descentDirectionMm:xyz,
+      sectionLengthMm:{type:'number',minimum:0.05,maximum:50,default:2},
+      maxAnchorDistanceMm:{type:'number',minimum:0.01,maximum:5,default:0.35},
+      neighborAnchorMm:xyz,
+      reservedHoleCentersMm:list(xyz,0,8),
+      reservedHoleRadiusMm:{type:'number',minimum:0,maximum:50,default:0},
+    },['seamAnchorMm','descentDirectionMm']),
+    notes:'用世界锚点定位原半坡接缝；超过 maxAnchorDistanceMm 时回读无匹配，裁样边不得冒充原缝。沿下降方向或邻瓣锚点生成可预览/提交的真实续面，并软保留孔区。',
+  },
   replaceSurfacePatch:{
     description:'局部换面并缝回实体 / Replace selected solid faces with exact compatible patches',
     refs:{min:2,max:16},
@@ -47,18 +62,19 @@ export const freeformOperations={
 
 export const freeformNames={
   spatialSpline:'空间样条曲线',networkSurface:'双向曲线网格曲面',
-  projectCurveOnFace:'曲线投影与分面',surfaceBridge:'双边光顺过渡面',replaceSurfacePatch:'局部换面',
+  projectCurveOnFace:'曲线投影与分面',surfaceBridge:'双边光顺过渡面',slopeContinue:'半坡续面',replaceSurfacePatch:'局部换面',
 };
 export const freeformExamples={
   spatialSpline:{points:[[0,0,0],[7,2,3],[15,5,1]],closed:false,method:'interpolate'},
   networkSurface:{uEdges:[{refIndex:0,edgeId:0},{refIndex:0,edgeId:1}],vEdges:[{refIndex:0,edgeId:2},{refIndex:0,edgeId:3}]},
   projectCurveOnFace:{target:{refIndex:0,faceId:0},curves:[{refIndex:0,edgeId:0}],direction:[0,0,-1],reach:'both',output:'curves'},
   surfaceBridge:{a:{refIndex:0,edgeId:0,faceId:0,continuity:'G1'},b:{refIndex:0,edgeId:1,faceId:1,continuity:'G2'},pairing:'reverse'},
+  slopeContinue:{seamAnchorMm:[0,0,2.65],descentDirectionMm:[0,1,-0.35],sectionLengthMm:2,maxAnchorDistanceMm:0.35,reservedHoleCentersMm:[],reservedHoleRadiusMm:0},
   replaceSurfacePatch:{removeFaceIds:[0],patches:[{refIndex:1,faceId:0}]},
 };
 export const freeformResultTypes={
   spatialSpline:['edge'],networkSurface:['face'],projectCurveOnFace:['wire','face'],
-  surfaceBridge:['face'],replaceSurfacePatch:['solid'],
+  surfaceBridge:['face'],slopeContinue:['face'],replaceSurfacePatch:['solid'],
 };
 export const freeformIds=Object.freeze(Object.keys(freeformOperations));
 export const freeformErrors={
@@ -66,10 +82,11 @@ export const freeformErrors={
   networkSurface:['FREEFORM_REFERENCE','FREEFORM_NETWORK','FREEFORM_TOLERANCE'],
   projectCurveOnFace:['FREEFORM_REFERENCE','FREEFORM_PROJECTION'],
   surfaceBridge:['FREEFORM_REFERENCE','FREEFORM_BRIDGE','SURFACE_FILL_BOUNDARY','SURFACE_FILL_SOLVER','SURFACE_FILL_TOLERANCE'],
+  slopeContinue:['FREEFORM_REFERENCE','SLOPE_SEAM_NO_MATCH','SLOPE_CONTINUE_FAILED','PARAM_SCHEMA_INVALID'],
   replaceSurfacePatch:['FREEFORM_REFERENCE','FREEFORM_REPLACE','FREEFORM_TOLERANCE'],
 };
 
 export const analysisKeys=['context','mode','bodyId','edgeId','faceIds','direction','grid','thresholdMm',
   'samples','zebraDirection','stripes','showInView'];
 
-export const slopeContinueKeys=['context','bodyId','seamAnchorMm','descentOriginMm','descentDirectionMm','sectionLengthMm','reservedHoleCentersMm','reservedHoleRadiusMm'];
+export const slopeContinueKeys=['context','bodyId','seamAnchorMm','descentOriginMm','descentDirectionMm','sectionLengthMm','maxAnchorDistanceMm','neighborAnchorMm','reservedHoleCentersMm','reservedHoleRadiusMm'];

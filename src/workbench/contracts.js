@@ -224,6 +224,21 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
   },
 });
 
+
+for (const [name, spec] of Object.entries(WORKBENCH_METHOD_CONTRACTS)) {
+  if (!spec.inputSchema) {
+    const keys = spec.argumentKeys || [];
+    const required = keys.includes('context') ? ['context'] : [];
+    if (keys.includes('workbenchId') && !['putScript','list','importDefinition'].includes(name)) required.push('workbenchId');
+    if (keys.includes('idempotencyKey') && ['putScript','setParameters','preview','apply','importDefinition','applyUpgrade','invokeExtension'].includes(name)) required.push('idempotencyKey');
+    if (name === 'putScript') required.push('source', 'expectedSourceHash', 'idempotencyKey');
+    if (name === 'apply') required.push('runId', 'expectedSourceHash', 'expectedParameterHash', 'idempotencyKey');
+    if (name === 'preview') required.push('idempotencyKey');
+    if (name === 'status' || name === 'cancel') required.push('runId');
+    const properties = Object.fromEntries(keys.map((key) => [key, key === 'context' ? {type: 'object'} : key === 'idempotencyKey' || key === 'workbenchId' || key === 'runId' || key === 'source' || key === 'expectedSourceHash' || key === 'expectedParameterHash' || key === 'title' || key === 'bodyId' || key === 'featureId' || key === 'outputKey' || key === 'extensionId' || key === 'definitionId' || key === 'version' ? {type: 'string'} : key === 'recompute' || key === 'persist' ? {type: 'boolean'} : key === 'parameters' || key === 'patch' || key === 'pack' || key === 'args' || key === 'fieldUnits' ? {type: 'object'} : {}]));
+    spec.inputSchema = {type: 'object', additionalProperties: false, required: [...new Set(required.filter((k) => keys.includes(k)))], properties};
+  }
+}
 export const WORKBENCH_METHODS = Object.freeze(Object.keys(WORKBENCH_METHOD_CONTRACTS));
 
 export const WORKBENCH_ARGUMENT_KEYS = Object.freeze(Object.fromEntries(

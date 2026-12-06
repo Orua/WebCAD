@@ -7,12 +7,118 @@
   "invocation": "page-or-batch",
   "batchCapable": true,
   "batchNote": "此方法可以放进 api.run，也可以页面直调。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "bodyId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 150
+      },
+      "seamAnchorMm": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      },
+      "descentOriginMm": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      },
+      "descentDirectionMm": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      },
+      "sectionLengthMm": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 50
+      },
+      "maxAnchorDistanceMm": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 5
+      },
+      "neighborAnchorMm": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      },
+      "reservedHoleCentersMm": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "reservedHoleRadiusMm": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 50
+      }
+    },
+    "required": [
+      "context",
+      "bodyId",
+      "seamAnchorMm"
+    ]
+  },
   "mcpCall": {
     "tool": "webcad_view",
     "method": "analyzeSlopeContinue",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})",
+  "description": "analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,maxAnchorDistanceMm?,neighborAnchorMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})",
   "synonyms": [
     "analyzeSlopeContinue",
     "半坡续面接缝分析",
@@ -23,8 +129,8 @@
     "slope continue",
     "seam"
   ],
-  "inputContract": "analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})",
-  "outputContract": "read：seam.edgeId/adjacentFaceIds、normalJumpDeg、section.hasSecondPeak、applyHints。只读；应用仍走 surfaceBridge/replaceSurfacePatch。",
+  "inputContract": "analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,maxAnchorDistanceMm?,neighborAnchorMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})",
+  "outputContract": "read：matched/seam、normalJumpDeg、section.hasSecondPeak；旧缝消失时 matched:false。应用走 slopeContinue（预览/提交）或 surfaceBridge/replaceSurfacePatch。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -35,6 +141,7 @@
     "STALE_REFERENCE",
     "REVISION_CONFLICT",
     "FREEFORM_REFERENCE",
+    "SLOPE_SEAM_NO_MATCH",
     "CAPABILITY_UNAVAILABLE"
   ],
   "preparation": {
@@ -54,7 +161,7 @@
   "selectionGuide": {
     "groupId": "inspection",
     "groupTitle": "测量、拓扑与质量检查",
-    "chooseWhen": "按世界锚点定位接缝，量两侧法向跳变与下降截面是否出现第二峰，并给出 surfaceBridge/换面接入提示。",
+    "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。",
     "alternatives": [
       {
         "id": "measure",
@@ -89,6 +196,10 @@
         "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
+        "id": "slopeContinue",
+        "chooseWhen": "从匹配的半坡接缝沿下降/邻瓣生成可预览可提交的续面，并软保留孔区。"
+      },
+      {
         "id": "inspectDraft",
         "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
       },
@@ -108,5 +219,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9d09bdd7ec05ce3d39591f42a86a878016fda4b184b7480392eea13bea622588"
+  "docsHash": "sha256:e6334af6da740ace635eca4d05a16edc72c34524b4fc4319ee9d47ea11700d47"
 }

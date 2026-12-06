@@ -64,6 +64,28 @@
   "invocation": "page-method-only",
   "batchCapable": false,
   "batchNote": "workbench.previewUpgrade 不能作为 api.run 的 method。请直接调用 api.workbench.previewUpgrade。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "workbenchId"
+    ],
+    "properties": {
+      "context": {
+        "type": "object"
+      },
+      "workbenchId": {
+        "type": "string"
+      },
+      "pack": {
+        "type": "object"
+      },
+      "renameMap": {},
+      "unitMapFrom": {},
+      "unitMapTo": {}
+    }
+  },
   "preparation": {
     "method": "prepareToolCall",
     "readOnly": true,
@@ -83,6 +105,10 @@
     "groupTitle": "JS 参数化脚本工作台",
     "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。",
     "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -155,5 +181,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5a4889d72447eafc1d2112fdb1d7fc0b04792daee3649b8ea24a384033a39da9"
+  "docsHash": "sha256:7a5b8e82dd4143ba2688981adb971e162f61395a843cae5ab88bfeb4c1e18ea2"
 }

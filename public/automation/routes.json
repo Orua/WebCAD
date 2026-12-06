@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.75.27",
-  "buildId": "95e34c716b0a4a0e651c629e2bf238ef7d7060f0-public-src-f5120ed96614a555-working",
-  "catalogHash": "sha256:c366cd6ae59f637615c106a88ec6bdbf87309ecfafef1e077531b06acf07d0aa",
-  "docsHash": "sha256:120ab557c9540edee5ad2eab1eff8108656aceb7cf679b3c30feb5e9a55ee7c7",
+  "buildId": "7aad19ce7a77f6972ad1e6fc5ffd6d82e3bbbb65-src-6493258f948686cf-working",
+  "catalogHash": "sha256:63c27916159f4754b0f1454745e5e655e97d930adcad1b91221a020fd601435b",
+  "docsHash": "sha256:ffdfac52c41fa0a23f8fa732ad5c00e0b856e95af17e4c51fbfa4b84666005a0",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -73,10 +73,11 @@
     },
     "analyzeSlopeContinue": {
       "tools": [
-        "analyzeSlopeContinue"
+        "analyzeSlopeContinue",
+        "slopeContinue"
       ],
       "method": "analyzeSlopeContinue",
-      "usage": "只读半坡续面分析；不改几何。"
+      "usage": "半坡续面分析；matched:false 表示旧缝无匹配。"
     },
     "anchorDrag": {
       "tools": [
@@ -574,11 +575,12 @@
     "inspectSlopeContinue": {
       "tools": [
         "analyzeSlopeContinue",
+        "slopeContinue",
         "surfaceBridge",
         "replaceSurfacePatch"
       ],
       "method": "analyzeSlopeContinue",
-      "usage": "输入接缝世界锚点与下降方向，回读 seam.edgeId、法向跳变与截面第二峰；应用改走 surfaceBridge/replaceSurfacePatch。"
+      "usage": "输入接缝世界锚点与下降方向；旧缝消失回读 matched:false；预览/应用走 slopeContinue。"
     },
     "inspectSurfaceQuality": {
       "tools": [
@@ -635,10 +637,17 @@
     },
     "jsWorkbenchSolid": {
       "tools": [
-        "jsWorkbenchSolid"
+        "workbench.list",
+        "workbench.read",
+        "workbench.putScript",
+        "workbench.setParameters",
+        "workbench.preview",
+        "workbench.apply",
+        "workbench.cancel",
+        "getState"
       ],
-      "method": "execute",
-      "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+      "method": "workbench.preview",
+      "usage": "脚本工作台参数面板：共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
     },
     "language": {
       "tools": [
@@ -1394,6 +1403,18 @@
       ],
       "method": "capture"
     },
+    "scriptWorkbench": {
+      "tools": [
+        "workbench.list",
+        "workbench.read",
+        "workbench.putScript",
+        "workbench.setParameters",
+        "workbench.preview",
+        "workbench.apply"
+      ],
+      "method": "workbench.read",
+      "usage": "脚本工作台入口别名。"
+    },
     "section": {
       "tools": [
         "setView"
@@ -1490,6 +1511,16 @@
       ],
       "method": "execute",
       "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+    },
+    "slopeContinue": {
+      "tools": [
+        "slopeContinue",
+        "analyzeSlopeContinue",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "半坡续面构面：预览后 commit，或直接 feature.add slopeContinue。"
     },
     "slot": {
       "tools": [
@@ -1728,6 +1759,19 @@
       ],
       "method": "execute"
     },
+    "workbenchPanel": {
+      "tools": [
+        "workbench.list",
+        "workbench.read",
+        "workbench.putScript",
+        "workbench.setParameters",
+        "workbench.preview",
+        "workbench.apply",
+        "workbench.cancel"
+      ],
+      "method": "workbench.read",
+      "usage": "打开可操作脚本工作台面板。"
+    },
     "workspace": {
       "tools": [
         "setView",
@@ -1782,7 +1826,7 @@
     "import": "导入",
     "innerTurn": "内车",
     "intersect": "相交",
-    "jsWorkbenchSolid": "脚本工作台实体 / JS workbench solid",
+    "jsWorkbenchSolid": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览 / getState",
     "linearPattern": "直线阵列",
     "loft": "放样 / 轮廓放样",
     "logo": "LOGO / readLogo / reviewLogo / logoWizard / getServices / getServicesCapabilities / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",
@@ -1820,6 +1864,7 @@
     "sewFaces": "曲面缝合",
     "shell": "抽壳",
     "sketchProfile": "绘制轮廓 / 轮廓",
+    "slopeContinue": "半坡续面 / analyzeSlopeContinue / 预览模型、原特征编辑或文件插入 / 应用预览",
     "slot": "长圆槽",
     "smoothTransition": "平滑过渡",
     "spatialSpline": "空间样条曲线 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
@@ -1881,8 +1926,8 @@
     "reliefSculpt": "精确浮雕精修 / sampleReliefHeight / prepareReliefSculpt / 修改参数 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销",
     "inspectSurfaceQuality": "曲面光顺检查 / surfaceAnalysis",
     "inspectWallThicknessMap": "壁厚色图 / surfaceAnalysis",
-    "inspectSlopeContinue": "半坡续面分析 / analyzeSlopeContinue / 双边光顺过渡面 / 局部换面",
-    "analyzeSlopeContinue": "analyzeSlopeContinue",
+    "inspectSlopeContinue": "半坡续面分析 / analyzeSlopeContinue / 半坡续面 / 双边光顺过渡面 / 局部换面",
+    "analyzeSlopeContinue": "analyzeSlopeContinue / 半坡续面",
     "surfaceAnalysis": "surfaceAnalysis",
     "precisionSettings": "精度 / setDisplayPreferences",
     "themeSettings": "风格 / setDisplayPreferences",
@@ -1936,6 +1981,8 @@
     "textCommand": "executeText",
     "fitProfile": "fitProfile",
     "screenshot": "capture / 导出文件",
+    "workbenchPanel": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览",
+    "scriptWorkbench": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览",
     "jsWorkbench": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 列出工作台扩展函数 / 读取扩展函数契约 / 调用脚本扩展函数 / 解析选中实体到来源 / 定位生成源码 / 定位参数记录 / 导出工作台定义包 / 导入工作台定义包 / 预览定义升级差异 / 应用或拒绝定义升级 / getState / searchTools / getTools",
     "fit": "setView",
     "view": "setView",

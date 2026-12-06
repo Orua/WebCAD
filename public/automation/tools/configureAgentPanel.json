@@ -26,7 +26,7 @@
   "outputContract": "status=applied,persisted；退出并释放后才能修改地址。失败AGENT_URL_INVALID/AGENT_PANEL_ACTIVE。仅浏览器保存，不进入工程。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
-  "runtimeAvailability": "unavailable",
+  "runtimeAvailability": "requires_page",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [],
   "preparationSchema": {
@@ -66,6 +66,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d521d3a5fb5e09da5677942d880c8ed6d095c21ae8c60716d314a4eb231be654",
-  "unavailableReason": "public-edition"
+  "docsHash": "sha256:d521d3a5fb5e09da5677942d880c8ed6d095c21ae8c60716d314a4eb231be654"
 }

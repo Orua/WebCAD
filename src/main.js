@@ -1523,6 +1523,34 @@ const commandService=createCommandService({
   execute:executeAI,
   query:args=>request('queryGeometry',args),
 });
+async function showWorkbenchDocumentPreview(next, identity={}){
+  if(busy)throw new Error('Please wait for the current operation.');
+  const previousPreview=previewNext,previousIdentity=previewIdentity;
+  assertDocumentCapacity(next,{includeTimeline:false,reserveBytes:DOCUMENT_LIMITS.preflightReserveBytes});
+  const generation=++previewGeneration;previewComputing=true;previewComputingOwner=identity?.owner??'workbench';setBusy(true,'工作台预览 / Workbench preview…');
+  try{
+    const result=await request('rebuild',{document:next});
+    if(generation!==previewGeneration){await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;previewKernelCache=null;viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);return false;}
+    previewNext=next;
+    previewIdentity={owner:identity.owner||'workbench',previewId:identity.previewId||crypto.randomUUID(),generation,workbenchId:identity.workbenchId||null};
+    previewKernelCache={signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};
+    previewScopeReport=null;viewport.clearScopeOverlay();
+    viewport.setBodies(result.bodies,next.hidden);viewport.setSelection([]);
+    setStatus('工作台预览未保存 · 应用或取消 / Workbench preview: apply or cancel');
+    return true;
+  }catch(error){
+    previewKernelCache=null;
+    if(error.code==='PREVIEW_CANCELLED')return false;
+    if(previousPreview&&previousIdentity?.owner==='workbench'){const restored=await request('rebuild',{document:previousPreview});previewNext=previousPreview;previewIdentity=previousIdentity;viewport.setBodies(restored.bodies,previousPreview.hidden);}
+    else{previewNext=null;previewIdentity=null;await request('rebuild',{document:documentModel});viewport.setBodies(bodies,documentModel.hidden);}
+    throw error;
+  }finally{previewComputing=false;if(recoveryPromise)await recoveryPromise.catch(()=>{});setBusy(false);}
+}
+async function clearWorkbenchDocumentPreview({owner='workbench',keepViewport=false}={}){
+  if(previewIdentity&&previewIdentity.owner&&previewIdentity.owner!==owner&&previewNext)return;
+  if(keepViewport){previewGeneration++;previewNext=null;previewIdentity=null;previewKernelCache=null;previewScopeReport=null;return;}
+  await cancelPreview();
+}
 const workbenchHost=createWorkbenchHost({
   getDocument:()=>documentModel,
   setDocument:doc=>{documentModel=doc;},
@@ -1532,6 +1560,8 @@ const workbenchHost=createWorkbenchHost({
   bumpRevision:()=>{revision++;},
   request:(type,payload)=>request(type,payload),
   setStatus,
+  showDocumentPreview:showWorkbenchDocumentPreview,
+  clearDocumentPreview:clearWorkbenchDocumentPreview,
 });
 const pageAPI=createPageAPI({
   performance:()=>({...performanceRuntime.state(),kernelRebuild:kernelPerformance}),
