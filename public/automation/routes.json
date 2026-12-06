@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.75.27",
-  "buildId": "c252080e2a71a47020ee5fa9b84518ca40872cbd-src-184d878e173e5630",
+  "buildId": "bbd0720e470b71d66baa69fd777c84c73aa2749e-src-7cce0719773a2172",
   "catalogHash": "sha256:63c27916159f4754b0f1454745e5e655e97d930adcad1b91221a020fd601435b",
   "docsHash": "sha256:ffdfac52c41fa0a23f8fa732ad5c00e0b856e95af17e4c51fbfa4b84666005a0",
   "routes": {
@@ -1826,7 +1826,7 @@
     "import": "导入",
     "innerTurn": "内车",
     "intersect": "相交",
-    "jsWorkbenchSolid": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览 / getState",
+    "jsWorkbenchSolid": "脚本工作台 / 列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览 / getState",
     "linearPattern": "直线阵列",
     "loft": "放样 / 轮廓放样",
     "logo": "LOGO / readLogo / reviewLogo / logoWizard / getServices / getServicesCapabilities / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",
