@@ -180,7 +180,15 @@ export class CADViewport {
       let displayGroup=null,displayPatches=null;
       if(body.displayPatches){displayGroup=new THREE.Group();displayPatches=body.displayPatches.map(patch=>{
         const full=new THREE.BufferGeometry();full.setAttribute('position',geometry.getAttribute('position'));full.setAttribute('normal',geometry.getAttribute('normal'));full.setIndex(new THREE.BufferAttribute(patch.indices,1));full.boundingBox=new THREE.Box3(new THREE.Vector3(...patch.bounds.min),new THREE.Vector3(...patch.bounds.max));full.boundingSphere=full.boundingBox.getBoundingSphere(new THREE.Sphere());
-        const lods=patch.lods.map(level=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(level.positions,3));g.setIndex(new THREE.BufferAttribute(level.indices,1));g.computeVertexNormals();g.computeBoundingSphere();return {...level,geometry:g};});
+        const lods=patch.lods.map(level=>{
+          const g=new THREE.BufferGeometry();
+          g.setAttribute('position',new THREE.BufferAttribute(level.positions,3));
+          g.setIndex(new THREE.BufferAttribute(level.indices,1));
+          if(level.normals?.length)g.setAttribute('normal',new THREE.BufferAttribute(level.normals,3));
+          else g.computeVertexNormals();
+          g.computeBoundingSphere();
+          return {...level,geometry:g};
+        });
         const piece=new THREE.Mesh(full,material);piece.userData={type:'display-only',bodyId:body.id};displayGroup.add(piece);return {piece,full,lods};
       });root.add(displayGroup);}
       const edges=new THREE.Group(),edgeMaterial=new THREE.LineBasicMaterial({color:0x465b6e,transparent:true,opacity:.72}),selectedEdgeMaterial=edgeMaterial.clone();

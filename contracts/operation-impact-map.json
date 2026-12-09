@@ -3870,7 +3870,7 @@
       "localSupported": "raw binary STL/mesh import with explicit units, formal Float64 measurements, transforms, complete single STL export and offline v4 project",
       "remoteSupported": "MeshWorker built; Services mesh operations remain disabled without matching complete acceptance proof",
       "acceptanceStatus": "PARTIAL phase 2: local full snake source/offline preservation and user-directed display transition passed. Corrected isolated 120-frame public view loop 30.1515 iterations/sec exceeds 20 target, drawn proxy triangles 109926, release full 1885180; source hash unchanged. Earlier low numbers had four concurrent agent-owned CAD pages and are invalid as single-view acceptance. Full six-source capacity, service lifecycle/page install/package and Agent large transfer remain pending; native mesh service disabled.",
-      "localImpact": "typed source assets, rawMesh identity and independent exact-index display; unsupported BRep tools reject meshes; user-directed spatial display patches, pixel-error LOD while moving, full detail on release and cached idle frame",
+      "localImpact": "typed source assets and rawMesh identity; display-only STL crease and cylinder normals shared with CADViewer, including moving LOD; unsupported BRep tools reject meshes; full detail on release and cached idle frame",
       "servicesImpact": "same authorization/store/queue/supervisor entrance; selective protocol limits and optional mesh producer; lifecycle/page installation/package acceptance still pending",
       "logoImpact": "none: source-preservation work does not change LOGO contours or depth",
       "contractImpact": "explicit mesh units, binary byte budgets and mesh codec; ordinary files retain small limits; setView interactionPhase start/update/end and display.detail approximation/readback",
@@ -3901,7 +3901,8 @@
       "manualChecks": [
         "real snake offline source hash and rotation benchmark",
         "Services controlled lifecycle/page install/package capacity pending",
-        "real snake public preview/fine transition and unchanged export source hash"
+        "real snake public preview/fine transition and unchanged export source hash",
+        "same cylindrical STL in both viewers: compare display buffers and rotate at the same finish"
       ]
     },
     {

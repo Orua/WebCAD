@@ -6,6 +6,7 @@ import {binaryHash} from '../contracts/operation-schema.js';
 import {indexedDisplayMesh} from './display-mesh.js';
 import {createDisplayPatches} from './display-lod.js';
 import {closedMeshVolume} from './mesh-volume.js';
+import {buildStlDisplayMesh} from './stl-display-normals.js';
 const identity=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 const multiply=(a,b)=>Array.from({length:16},(_,i)=>{let v=0;const row=i%4,col=Math.floor(i/4);for(let j=0;j<4;j++)v+=a[j*4+row]*b[col*4+j];return v;});
 export class MeshShape{
@@ -38,7 +39,16 @@ export class MeshShape{
  describe(feature){const formal=this.transformed(),mesh=indexedDisplayMesh(formal),metrics=this.metrics(),previewOrigin=metrics.bounds.min.map((v,i)=>(v+metrics.bounds.max[i])/2),positions=new Float32Array(mesh.positions.length);let maxPreviewErrorMm=0;
   for(let i=0;i<positions.length;i++){const local=mesh.positions[i]-previewOrigin[i%3];positions[i]=local;maxPreviewErrorMm=Math.max(maxPreviewErrorMm,Math.abs(local-positions[i]));}
   if(!Number.isFinite(maxPreviewErrorMm)||maxPreviewErrorMm>.005)throw meshError('MESH_DISPLAY_CAPACITY','Source range exceeds the tested Float32 preview precision; original document retained.');
-  return {id:feature.id,name:feature.name||feature.id,...metrics,...(this.resizeReport?{resizeReport:this.resizeReport}:{}),positions,previewOrigin,indices:mesh.indices,displayPatches:createDisplayPatches(positions,mesh.indices),faceGroups:[],edges:[],meshReport:{...metrics.meshReport,previewOrigin,maxPreviewErrorMm,displayLOD:'full; exact-coordinate index reuse; no face reduction',displayVertexCount:mesh.positions.length/3,formalTriangleCount:formal.indices.length/3}};
+  const displayPatches=createDisplayPatches(positions,mesh.indices);
+  const stl=this.sourceFormat==='stl';
+  const display=stl?buildStlDisplayMesh(positions,mesh.indices,{displayPatches}):{positions,indices:mesh.indices,displayPatches};
+  return {
+   id:feature.id,name:feature.name||feature.id,...metrics,...(this.resizeReport?{resizeReport:this.resizeReport}:{}),
+   ...display,previewOrigin,displayPatches:display.displayPatches??null,faceGroups:[],edges:[],
+   meshReport:{...metrics.meshReport,previewOrigin,maxPreviewErrorMm,
+    displayLOD:stl?'full; crease-aware display index reuse; no face reduction':'full; exact-coordinate index reuse; no face reduction',
+    displayVertexCount:display.positions.length/3,formalTriangleCount:formal.indices.length/3},
+  };
  }
  originalSTL(){
   return this.sourceFormat==='stl'&&this.units==='mm'&&this.sourceBytes instanceof Uint8Array

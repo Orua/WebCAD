@@ -63,6 +63,7 @@ WebCAD 是面向框扣、圆环、挂钩、牌件、板件、柱脚、轴套等�
 - 静态前端可独立使用；可选受信 Services 同仓位于 services/WebCADServices，为转换和重型计算提供统一协议。2026-10-10 用户要求取代旧的纯本地排期，页面仍是唯一工程状态。前端构建通过 HTTPS 或 localhost 静态托管。
 - Replicad / OpenCascade WASM 在浏览器 Worker 内执行精确几何计算。
 - Three.js 负责显示，显示网格与精确 B-Rep 分离；STEP/BREP 导出来自精确内核。
+- 三维预览的视口、材质和 STL 显示法线由本仓库维护。CadViewer 从 WebCAD 选定源码构建运行包，并用相同的全精度和旋转简化显示。
 - 页面工程是唯一权威状态。界面、脚本、JSON 面板共享 CommandService、历史、撤销与 Worker。Services 仅计算快照；服务成功不等于页面已提交。唯一配置与联动维护见 docs/services/README.md、AGENTS.md 和 contracts/operation-impact-map.json。
 - Node/npm、Vite、测试脚本是开发工具。旧 MCP/本机服务/终端 CLI 保留作兼容开发工具，不能作为用户或 AI 的默认入口，也不能被列为解决侧栏问题的验收证据。
 - 网页公开函数不能自动替客户端增加脚本、磁盘或浏览器权限。实际可用通道必须现场检查。

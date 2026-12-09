@@ -16,7 +16,15 @@ test('raw STL preserves source identity, exact corner order and explicit units; 
  const preview=indexedDisplayMesh(mesh);assert.equal(preview.indices.length,mesh.indices.length);for(let i=0;i<preview.indices.length;i++)assert.deepEqual(preview.positions.subarray(preview.indices[i]*3,preview.indices[i]*3+3),mesh.positions.subarray(mesh.indices[i]*3,mesh.indices[i]*3+3));assert(preview.positions.length<mesh.positions.length);
  const shape=MeshShape.fromAsset({format:'stl',units:'mm',assetHash:hash},bytes);
  assert.deepEqual(shape.exportSTL().data,bytes,'unchanged export includes original normals/attribute bytes');
- const display=shape.describe({id:'raw'});display.positions[0]=999;assert.equal(shape.mesh.positions[0],1);
+ const display=shape.describe({id:'raw'});
+ assert.equal(display.indices.length,mesh.indices.length);
+ for(let i=0;i<display.indices.length;i++){
+  const at=display.indices[i]*3;
+  const expected=mesh.positions.subarray(mesh.indices[i]*3,mesh.indices[i]*3+3).map((coord,axis)=>coord-display.previewOrigin[axis]);
+  assert.deepEqual(Array.from(display.positions.subarray(at,at+3)),Array.from(expected));
+  assert.deepEqual(Array.from(display.normals.subarray(at,at+3)),i<3?[0,0,1]:[1,0,0]);
+ }
+ display.positions[0]=999;assert.equal(shape.mesh.positions[0],1);
  assert.equal(display.meshReport.solidEligibility,'not-checked');assert.equal(display.solidCount,0);assert.equal(display.volume,null);
  const moved=shape.clone().translate(3,4,5);assert.equal(moved.metrics().bounds.min[0],4);assert.equal(shape.metrics().bounds.min[0],1);moved.translate(1,0,0);assert.equal(moved.metrics().bounds.min[0],5);
  assert.equal(decodeBinarySTL(moved.exportSTL().data,'mm').positions[0],5);assert.deepEqual(bytes,copy);
@@ -43,6 +51,35 @@ test('STL reader distinguishes exact binary and complete multi-solid ASCII, and 
  assert.throws(()=>decodeBinarySTL(binary.slice(0,-1),'mm'),{code:'MESH_SOURCE_INVALID'});
  assert.throws(()=>decodeBinarySTL(ascii.slice(0,-16),'mm'),{code:'MESH_SOURCE_INVALID'});
  assert.throws(()=>decodeBinarySTL(new TextEncoder().encode(new TextDecoder().decode(ascii).replace('normal 0e0','normal NaN')),'mm'),{code:'MESH_NONFINITE'});
+});
+test('STL preview builds cylindrical normals from the current mesh coordinates',()=>{
+ const sides=48,positions=[],indices=[];
+ for(const z of [0,4])for(let i=0;i<sides;i++){
+  const theta=i*2*Math.PI/sides+(i%2?.022:0);
+  positions.push(5*Math.cos(theta),5*Math.sin(theta),z);
+ }
+ for(let i=0;i<sides;i++){
+  const next=(i+1)%sides;
+  indices.push(i,next,next+sides,i,next+sides,i+sides);
+ }
+ const authoritative={positions:Float64Array.from(positions),indices:Uint32Array.from(indices)};
+ const shape=new MeshShape(authoritative,{sourceFormat:'stl'});
+ const preview=shape.describe({id:'cylinder'});
+ for(let corner=0;corner<indices.length;corner++){
+  const original=indices[corner]*3,rendered=preview.indices[corner]*3;
+  assert.equal(preview.positions[rendered],Math.fround(positions[original]));
+  assert.equal(preview.positions[rendered+1],Math.fround(positions[original+1]));
+  assert.equal(preview.positions[rendered+2],positions[original+2]-2);
+  assert(Math.abs(preview.normals[rendered]-positions[original]/5)<2e-5);
+  assert(Math.abs(preview.normals[rendered+1]-positions[original+1]/5)<2e-5);
+  assert(Math.abs(preview.normals[rendered+2])<2e-5);
+ }
+ const ellipse=shape.clone().scaleXYZ([1.5,1,1]).describe({id:'ellipse'});
+ const diagonal=ellipse.indices[6*6]*3;
+ const cross=ellipse.positions[diagonal]*ellipse.normals[diagonal+1]-
+  ellipse.positions[diagonal+1]*ellipse.normals[diagonal];
+ assert(Math.abs(cross)>1,'an elliptical wall keeps its mesh normals');
+ assert.deepEqual(Array.from(shape.mesh.indices),indices);
 });
 test('Float64 mesh codec is length/version/unit/index bounded and never silently repairs geometry',()=>{
  const mesh=decodeBinarySTL(fixture(),'mm'),b=encodeMesh(mesh),r=decodeMesh(b);assert.deepEqual(r.positions,mesh.positions);assert.deepEqual(r.indices,mesh.indices);
