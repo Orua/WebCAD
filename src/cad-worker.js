@@ -2,6 +2,7 @@ import initOpenCascade from 'replicad-opencascadejs';
 import wasmURL from 'replicad-opencascadejs/wasm?url';
 import {encodeProjectV4,decodeProject,decodedProjectTransfers} from './project-container.js';
 import { CadKernel } from './cad-kernel.js';
+import {upgradeSphereSelections} from './modeling/io/step-history.js';
 import {rebuildWithPool} from './rebuild-dispatch.js';
 import initManifold from 'manifold-3d';
 import manifoldWasmURL from 'manifold-3d/manifold.wasm?url';
@@ -34,7 +35,7 @@ self.onmessage = ({ data }) => {
       else if(type==='bakeProject')result=engine.bakeProject(data.document,data.options);
       else if(type==='adoptHistorySignature')result=engine.adoptHistorySignature(data.document);
       else if(type==='probeBlendRadius')result=engine.probeBlendRadius(data.input);
-      else if(type==='decodeProject')result={document:await decodeProject(data.bytes)};
+      else if(type==='decodeProject')result={document:await upgradeSphereSelections(await decodeProject(data.bytes))};
       else if(type==='freezeProjectSource'){
         const source=new CadKernel(engine.oc);
         source.quality=engine.quality;source.onProgress=engine.onProgress;

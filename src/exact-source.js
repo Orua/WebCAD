@@ -9,7 +9,7 @@ export function attachExactSource(document,{key,name,format,data}){
   const assetHash=binaryHash(bytes).slice(7);
   document.version=4;
   document.binaryAssets={...document.binaryAssets,[assetHash]:bytes};
-  document.imports[key]={format,assetHash,name};
+  document.imports[key]={format,assetHash,name,...(format==='step'?{sphereLoopVersion:1}:{})};
 }
 
 export function exactSourceBytes(item,assets){

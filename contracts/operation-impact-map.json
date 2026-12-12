@@ -3506,6 +3506,20 @@
   },
   "changes": [
     {
+      "operation": "stepSphereExchange",
+      "semanticVersion": "step.sphere-loop-1",
+      "sourcePaths": ["src/modeling/io/step-export.js", "src/modeling/io/step-history.js", "src/exact-source.js"],
+      "localImpact": "Rotate double pole seam loops on STEP read and write in the local OCCT worker.",
+      "servicesImpact": "None",
+      "nativeImpact": "None",
+      "logoImpact": "None",
+      "contractImpact": "Existing file methods and UNSAFE_LEGACY_REFERENCE error.",
+      "documentImpact": "Retain original source bytes and mark the import revision. Match unique legacy linear blend edges before replay.",
+      "cacheImpact": "New import marker participates in the import fingerprint.",
+      "requiredTests": ["tests/step-export-colors.test.mjs", "tests/local-cad-exchange.test.mjs", "tests/project-container.test.mjs"],
+      "manualChecks": ["Reopen STEP twice, compare solid volume, trim extents and sphere peaks, and verify the saved fillet location."]
+    },
+    {
       "operation": "nativeDeformPrototype",
       "semanticVersion": "deform.nurbs-1.0",
       "sourcePaths": [

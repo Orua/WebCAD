@@ -23,7 +23,7 @@ import {createTechnicalDrawing} from './drawing/technical-drawing.js';
 import {inspectDesignRequirements} from './design-inspection.js';
 import {findExactDragSnap} from './modeling/interaction/drag-snap.js';
 import * as cad from 'replicad';
-import {exportColoredSTEP} from './modeling/io/step-export.js';
+import {exportColoredSTEP, stabilizeSphereLoops} from './modeling/io/step-export.js';
 import {exportFacetedSTEP} from './modeling/io/faceted-step-export.js';
 import {exportCombinedSTL} from './modeling/io/combined-stl-export.js';
 import {meshIntegrity,binaryStl} from './modeling/io/mesh-integrity.js';
@@ -877,7 +877,11 @@ export class CadKernel {
         shape=new AssemblyShape(members);
       }catch(error){for(const member of members)dispose(member.shape);throw error;}
     }else if(['stl','mesh'].includes(item.format))shape=MeshShape.fromAsset(item,this.binaryAssets?.[item.assetHash]);
-    else if(item.format==='step'){const bytes=exactSourceBytes(item,this.binaryAssets);shape=await cad.importSTEP(new Blob([bytes]));shape.sourceBytes=bytes.length;}
+    else if(item.format==='step'){
+      const bytes=exactSourceBytes(item,this.binaryAssets);
+      shape=await cad.importSTEP(new Blob([stabilizeSphereLoops(bytes)]));
+      shape.sourceBytes=bytes.length;
+    }
     else if(['brep','brep-instance'].includes(item.format)){
       const bytes=exactSourceBytes(item,this.binaryAssets),identity=item.assetHash||binaryHash(bytes).slice(7);
       let base=this.importBases?.get(identity);
