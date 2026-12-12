@@ -61,3 +61,6 @@ Read [references/connection.md](references/connection.md) for installation/updat
 
 ## 本地编程模型
 通过获授权的浏览器通道将本地 STEP/BRep 字节 files.register 后 files.import。首次插入按世界原点定位。更新前检查 files.capabilities().replaceExactSource 和当前工程实例，传 replaceFeatureId、当前 context、唯一 idempotencyKey，省略 placement。核对 inserted.replacedFeatureId 和渲染修订。有关联加工时停止替换，保留旧模型。getState().selection 读取当前选择。files.export 指定 ids 后 files.read 取回精确几何，使用后 files.release。
+
+## 点阵封平背
+需要单片卷边、折面或浮雕时，通过 workbench.getExtension 读取 cad.makeFlatBackSolid 的契约。脚本 build 内调用 cad.makeFlatBackSolid({points,baseZ:0})，points 是按均匀参数采样的 4–81 行、4–81 列空间点阵，投影不得自交或折回。用 cad.output 输出后预览，检查体积、包围范围、截面与壁面，再应用。需要真实主面拼接时分别建体，勿用点阵替代独立部位的接面。

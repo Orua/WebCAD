@@ -1172,3 +1172,14 @@ getState().kernelPerformance 含 workerTiming、phaseTimings、snapshotStats、r
 文件菜单中的「替换所选导入件」通过 files.import 的 replaceFeatureId 原位更新无下游引用的 STEP/BRep 导入件。需读当前 context，使用独立幂等键，保持导入件位置和视角。成功回读 inserted.replacedFeatureId。
 
 溯源与定义升级：`resolveSelection` / `locateSource` / `locateParameters` / `exportDefinition` / `importDefinition` / `previewUpgrade` / `applyUpgrade`。
+
+### 脚本工作台点阵实体
+
+用 workbench.getExtension 读取 cad.makeFlatBackSolid。脚本 build 内将均匀参数采样的空间点阵双三次插值，四条边各沿 Z 向下到同一平面，缝合为一个实体。点阵在 XY 投影中必须有序且不折回。点、插值控制网都要高于底面。每向 4–81 点，单位 mm。旧版阅读器无法重建 flat-back-v1 配方，可另附 STEP。preview 回读输出体积、范围和实体数后才可 apply。无效点阵或缝合失败不提交。示例片段放在 build(values,cad) 里。
+
+```js
+const points = Array.from({length: 9}, (_, i) =>
+  Array.from({length: 7}, (_, j) => [i, j, 2 + i * j / 20]));
+const shape = cad.makeFlatBackSolid({points, baseZ: 0});
+cad.output({key: 'sail', shape, name: '弧面'});
+```

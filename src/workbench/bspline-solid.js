@@ -1,4 +1,5 @@
 import {sewFaces} from '../surface-repair.js';
+import {flatBackSolid} from './flat-back.js';
 const dispose = v => { try { v?.delete?.(); } catch {} };
 
 export function uniqueKnots(flat) {
@@ -90,6 +91,10 @@ function mirrorYZTranslate(shape) {
 }
 
 export function buildBSplineSolid(cad, {top, wall, mirror = false}) {
+  if (wall?.kind==='flat-back-v1') {
+    const solid=flatBackSolid(cad,{points:top.points,baseZ:wall.baseZ},makeSurface,faceFromSurface);
+    return mirror ? mirrorYZTranslate(solid) : solid;
+  }
   const topSurf = makeSurface(cad, top);
   const wallSurf = makeSurface(cad, wall);
   try {

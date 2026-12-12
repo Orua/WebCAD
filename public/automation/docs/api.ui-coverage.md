@@ -323,6 +323,7 @@
   },
   "jsWorkbenchSolid": {
     "tools": [
+      "workbench.getExtension",
       "workbench.list",
       "workbench.read",
       "workbench.putScript",
@@ -333,7 +334,7 @@
       "getState"
     ],
     "method": "workbench.preview",
-    "usage": "脚本工作台参数面板：共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
+    "usage": "脚本工作台参数面板：build 内可用 cad.makeFlatBackSolid 生成点阵平背实体；共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
   },
   "linearPattern": {
     "tools": [

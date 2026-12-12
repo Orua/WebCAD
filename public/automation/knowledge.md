@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.75.28 · sha256:48a191643dc8e97899c1bdbc338249e2a1bba4806e9b177bc41960f2fedb7f7f
+API 1.75.28 · sha256:897d0f620a86c78106dc2ac2c786c7342bd683e7f33db322783be6313ac5a99e
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -12417,6 +12417,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "jsWorkbenchSolid": {
     "tools": [
+      "workbench.getExtension",
       "workbench.list",
       "workbench.read",
       "workbench.putScript",
@@ -12427,7 +12428,7 @@ workbench.invokeExtension: contextPolicy=revision
       "getState"
     ],
     "method": "workbench.preview",
-    "usage": "脚本工作台参数面板：共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
+    "usage": "脚本工作台参数面板：build 内可用 cad.makeFlatBackSolid 生成点阵平背实体；共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
   },
   "linearPattern": {
     "tools": [
@@ -14302,7 +14303,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.workbench
 
-脚本工作台页面 API（AI 主入口）。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；定义复用用 exportDefinition/importDefinition/previewUpgrade/applyUpgrade。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数随 .webcad 持久化。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
+脚本工作台页面 API（AI 主入口）。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；定义复用用 exportDefinition/importDefinition/previewUpgrade/applyUpgrade。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数随 .webcad 持久化。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 reliefWizard: contextPolicy=identity
@@ -209294,6 +209295,53 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "runtimeExtensions": [
     {
+      "id": "cad.makeFlatBackSolid",
+      "scope": "runtime",
+      "callable": false,
+      "callSite": "build",
+      "title": "有序曲面点阵封平背",
+      "description": "cad.makeFlatBackSolid({points,baseZ=0}) → shape。按均匀参数双三次插值，四边沿 Z 方向落到同一平面。仅在 build 内使用；不支持折回、倒扣、孔和多片拼接。先用 workbench.preview 确认体积和范围。无效点阵返回 PARAM_SCHEMA_INVALID，缝合失败不提交。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "points"
+        ],
+        "properties": {
+          "points": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 81,
+            "description": "4–81 行列的矩形点阵，XY 投影有序无重叠。点的 Z 必须高于 baseZ。",
+            "items": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 81,
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number",
+                  "unit": "mm",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                }
+              }
+            }
+          },
+          "baseZ": {
+            "type": "number",
+            "unit": "mm",
+            "default": 0,
+            "minimum": -1000000,
+            "maximum": 1000000
+          }
+        }
+      },
+      "apiVersion": 1
+    },
+    {
       "id": "cad.makeBSplineSolid",
       "scope": "runtime",
       "callable": false,
@@ -209529,7 +209577,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0eb0e92a88a31d3ee1ac5fc97d3c2236acc3574598d3c16371cdca1ea76d0eca"
+  "docsHash": "sha256:af4cb0c638f1fa1b02b7eecf7c93b162b5f7fae6debcbcc22db6239ceea2c2d7"
 }
 ```
 

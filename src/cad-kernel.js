@@ -1250,9 +1250,12 @@ export class CadKernel {
     const wire=mappedEdges?null:shape.meshEdges(edgeQuality);
       const faceMap = new Map(faces.map((v, i) => [v.hashCode, i])), edgeMap = new Map(edges.map((v, i) => [v.hashCode, i]));
       this.reportRebuildProgress('display-bounds','计算显示范围');
-      const display=adaptive?displayMetadata(shape,faces,edges,this.oc):null;
+      // These bounded, single-patch workbench solids expose their dimensions
+      // for parameter editing. A mesh deflection margin is not a size change.
+      const exactGrid=feature.op==='jsWorkbenchSolid' && feature.params.wall?.kind==='flat-back-v1';
+      const display=adaptive&&!exactGrid?displayMetadata(shape,faces,edges,this.oc):null;
       const geometry=this.geometryMetrics.get(shape);
-      const measured=adaptive?{...display,...this.displayMassProperties(shape,display.solidCount,deferMassProperties)}:
+      const measured=display?{...display,...this.displayMassProperties(shape,display.solidCount,deferMassProperties)}:
         geometry?{...geometry,...this.displayMassProperties(shape,geometry.solidCount,deferMassProperties)}:this.measureBodyGeometry(shape,faces,edges,deferMassProperties);
       const mappedFaces = mesh.faceGroups.map(g => ({ ...g, faceId: faceMap.get(g.faceId),...(adaptive?{exactPolygon:isPlanarPolygon(faces[faceMap.get(g.faceId)])}:{}) }));
       measured.displayReport=meshIntegrity(mesh.vertices,mesh.triangles,{faceCount:faces.length,faceGroups:mappedFaces,brepVolumeMm3:measured.volume});

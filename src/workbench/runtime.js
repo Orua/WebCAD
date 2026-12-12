@@ -1,13 +1,14 @@
 import {newQuickJSWASMModuleFromVariant, newVariant} from 'quickjs-emscripten-core';
 import wasmVariant from '@jitl/quickjs-wasmfile-release-sync';
 import {normalizeScriptExtensions} from './contracts.js';
+import {validateFlatBack} from './flat-back.js';
 
 const SCRIPT_FILE = 'workbench.user.js';
 const TIMEOUT_MS = 8000;
 let wasmModule;
 
 // This function is serialized into QuickJS. Its arguments and every helper live in the guest.
-function bootstrap(apiVersion, normalizeExtensions) {
+function bootstrap(apiVersion, normalizeExtensions, checkFlatBack) {
   const encode = JSON.stringify.bind(JSON);
   const decode = JSON.parse.bind(JSON);
   const copy = value => decode(encode(value));
@@ -72,6 +73,11 @@ function bootstrap(apiVersion, normalizeExtensions) {
       }});
     };
     const cad = Object.freeze({
+      makeFlatBackSolid(input) {
+        checkFlatBack(input);
+        const net={top:{points:copy(input.points)},wall:{kind:'flat-back-v1',baseZ:input.baseZ??0}};
+        return handle({net,placement:{rotationDeg:0,xMm:0,yMm:0,zMm:0}});
+      },
       makeBSplineSolid(net) {
         if (!net?.top || !net?.wall) fail('PARAM_SCHEMA_INVALID', 'Expected top and wall spline control nets', 'build');
         return handle({net: copy(net), placement: {rotationDeg: 0, xMm: 0, yMm: 0, zMm: 0}});
@@ -144,7 +150,7 @@ export async function runWorkbenchScript({source, type = 'evaluate', apiVersion 
       });
     };
     try {
-      const runner = unwrap(context.evalCode(`(${bootstrap})(${apiVersion}, (${normalizeScriptExtensions}))`, 'workbench.runtime.js'));
+      const runner = unwrap(context.evalCode(`(${bootstrap})(${apiVersion}, (${normalizeScriptExtensions}), (${validateFlatBack}))`, 'workbench.runtime.js'));
       try {
         unwrap(context.evalCode(`(function () { 'use strict';\n${source}\n})();`, SCRIPT_FILE)).dispose();
         const args = context.newString(JSON.stringify({type, ...inputs}));

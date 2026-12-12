@@ -274,6 +274,21 @@ export const WORKBENCH_IDENTITY_METHODS = Object.freeze(
 /** Versioned CAD helpers available inside build(values, cad). Documented for AI; not free-standing geometry commits. */
 export const WORKBENCH_RUNTIME_EXTENSIONS = Object.freeze([
   {
+    id: 'cad.makeFlatBackSolid', scope:'runtime', callable:false, callSite:'build',
+    title: '有序曲面点阵封平背',
+    description: 'cad.makeFlatBackSolid({points,baseZ=0}) → shape。按均匀参数双三次插值，四边沿 Z 方向落到同一平面。仅在 build 内使用；不支持折回、倒扣、孔和多片拼接。先用 workbench.preview 确认体积和范围。无效点阵返回 PARAM_SCHEMA_INVALID，缝合失败不提交。',
+    inputSchema: {
+      type:'object', additionalProperties:false, required:['points'],
+      properties:{
+        points:{type:'array',minItems:4,maxItems:81,description:'4–81 行列的矩形点阵，XY 投影有序无重叠。点的 Z 必须高于 baseZ。',
+          items:{type:'array',minItems:4,maxItems:81,
+            items:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}}}},
+        baseZ:{type:'number',unit:'mm',default:0,minimum:-1e6,maximum:1e6},
+      },
+    },
+    apiVersion:WORKBENCH_API_VERSION,
+  },
+  {
     id: 'cad.makeBSplineSolid',
     scope: 'runtime',
     callable: false,
