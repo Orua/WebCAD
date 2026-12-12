@@ -14,8 +14,8 @@
     "保存工程",
     "save"
   ],
-  "description": "save({context,name?}); complete current context. Save committed data even while busy, previewing or the kernel is unavailable. Normally final BRep/typed mesh with ids/appearance/visibility/material/anchors; if final checkpoints are unavailable, retain the original committed recipe and embedded assets in a recovery project. Codec failure uses direct encoding; no geometry recomputation. name may omit .webcad.",
-  "inputContract": "save({context,name?}); complete current context. Save committed data even while busy, previewing or the kernel is unavailable. Normally final BRep/typed mesh with ids/appearance/visibility/material/anchors; if final checkpoints are unavailable, retain the original committed recipe and embedded assets in a recovery project. Codec failure uses direct encoding; no geometry recomputation. name may omit .webcad.",
+  "description": "save({context,name?,mode?:\"final\"|\"editable\"}); complete current context. mode=editable preserves the committed recipes and assets for rebuild and reports saveMode=editable. Frozen workbench snapshots without an output recipe fail HISTORY_INVALID. Save committed data even while busy, previewing or the kernel is unavailable. Normally final BRep/typed mesh with ids/appearance/visibility/material/anchors; if final checkpoints are unavailable, retain the original committed recipe and embedded assets in a recovery project. Codec failure uses direct encoding; no geometry recomputation. name may omit .webcad.",
+  "inputContract": "save({context,name?,mode?:\"final\"|\"editable\"}); complete current context. mode=editable preserves the committed recipes and assets for rebuild and reports saveMode=editable. Frozen workbench snapshots without an output recipe fail HISTORY_INVALID. Save committed data even while busy, previewing or the kernel is unavailable. Normally final BRep/typed mesh with ids/appearance/visibility/material/anchors; if final checkpoints are unavailable, retain the original committed recipe and embedded assets in a recovery project. Codec failure uses direct encoding; no geometry recomputation. name may omit .webcad.",
   "outputContract": "status=generated native project resource with exact source snapshot; optional report.saveMode=recovery and report.reason. Not a disk save; use write/download and verify the receipt. name only names the generated artifact: it never changes the live project title (use execute document.rename) and generation never clears dirty (only files.confirmWritten / a verified host write receipt does). resourceId (art_*) lives in page memory for at most 1800 s and dies immediately with the tab or renderer; after a crash reopen the project in a new tab with ?document=<documentId> (local IndexedDB recovery) or from the written file, never from an old resourceId. Receipt fields documentNameChanged:false and dirtyCleared:false state this explicitly.",
   "units": {
     "length": "mm",
@@ -26,7 +26,8 @@
   "runtimeAvailability": "requires_ready_page",
   "argumentKeys": [
     "context",
-    "name"
+    "name",
+    "mode"
   ],
   "unknownFields": "rejected",
   "errorModel": "Direct page file scripts throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"files.save\",args}) catches failures into a structured failed result. Underlying document/kernel and browser I/O errors can propagate; inspect error.code and message.",
@@ -74,6 +75,7 @@
     "ASSET_INVALID",
     "NAME_INVALID",
     "RESOURCE_LIMIT",
+    "HISTORY_INVALID",
     "PROJECT_SNAPSHOT_UNAVAILABLE",
     "PROJECT_ENCODING_FAILED",
     "PROJECT_ENCODING_TIMEOUT",
@@ -116,7 +118,8 @@
           "documentInstanceId"
         ]
       },
-      "name": {}
+      "name": {},
+      "mode": {}
     },
     "required": [
       "context"
@@ -157,7 +160,8 @@
           "documentInstanceId"
         ]
       },
-      "name": {}
+      "name": {},
+      "mode": {}
     },
     "required": [
       "context"
@@ -222,5 +226,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:172af36fcb92c3021a1fbf67bb29a61cce73d92b8de73f56b1acdf61a0b01333"
+  "docsHash": "sha256:cfe9237b92619bdfa2e06162c347d80544089ec074a9d31f3a846424ea496e5b"
 }

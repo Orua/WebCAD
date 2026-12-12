@@ -61,3 +61,21 @@ test('timeline defaults are bounded to twenty and old larger limits are reduced'
  doc.timeline.maxSteps=100;const next={...doc,name:'last'};recordTimeline(doc,next);assert.equal(next.timeline.maxSteps,20);
  assert.throws(()=>finalStateProject(doc),{code:'PROJECT_SNAPSHOT_UNAVAILABLE'});
 });
+
+test('explicit editable save retains workbench outputs and downstream feature references',async()=>{
+  const {saveCommittedProject}=await import('../src/project-save.js');
+  const {features,workbenches}={
+    features:[
+      {id:'wb__part',op:'jsWorkbenchSolid',refs:[],params:{workbenchId:'wb',outputKey:'part'}},
+      {id:'finish',op:'transform',refs:['wb__part'],params:{x:3}},
+    ],
+    workbenches:{wb:{workbenchId:'wb',outputs:[{key:'part',featureId:'wb__part'}]}},
+  };
+  const doc={version:2,features,workbenches,imports:{},name:'example'};
+  const saved=await saveCommittedProject(doc,null,{mode:'editable'});
+  assert.equal(saved.report.saveMode,'editable');
+  const reopened=await decodeProject(saved.bytes);
+  assert.deepEqual(reopened.features,features);
+  const detached={...doc,features:[{id:'finish',op:'import',params:{key:'final:finish'},refs:[]}]};
+  await assert.rejects(saveCommittedProject(detached,null,{mode:'editable'}),{code:'HISTORY_INVALID'});
+});

@@ -76,6 +76,12 @@
           }
         }
       },
+      "targetFaceSignature": {
+        "type": "string",
+        "minLength": 12,
+        "maxLength": 100,
+        "description": "Stable geometric support signature from the original single-face projection. Rebuild requires a unique match."
+      },
       "faceId": {
         "type": "integer",
         "description": "Zero-based face index of the current body",
@@ -267,7 +273,7 @@
     "projected Groove operation"
   ],
   "description": "沿面法向的投影刻槽 / Surface-normal projected groove",
-  "schemaHash": "sha256:36fcb300f5d432b93b41ac0279de340870e0ae30aace2f3bcdbfd3511c778f9c",
+  "schemaHash": "sha256:b3026b03dfb67a94e62340fdc936eff86731f847ed3f8f0a338a5527c705d069",
   "apiCompatibility": [
     "page-advisory"
   ],
@@ -447,6 +453,17 @@
         "range": [
           null,
           null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "targetFaceSignature": {
+        "meaning": "Stable geometric support signature from the original single-face projection. Rebuild requires a unique match.",
+        "unit": "none",
+        "range": [
+          12,
+          100
         ],
         "default": {
           "behavior": "omitted; retain the operation source default"
@@ -1077,5 +1094,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d75e998c75ae66709bf0b4463ddd8296699c8e784c415ae22482803b3dcadf86"
+  "docsHash": "sha256:bb8f5a761918331f013616bd5e97dc5cbcea260c93d9fe9b18e3c862659a5e3d"
 }

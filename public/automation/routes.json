@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.75.28",
-  "buildId": "6db7fc780ad9f137f2cbea8706df7b0e3c4f71be-src-87a68f5910e71150-working",
-  "catalogHash": "sha256:2fbc6b5cb201b09eb5aae0c1449a9daf16d9595776f209e3fd7a5abfb6ce6abf",
-  "docsHash": "sha256:99b8444634dec16cd6349d646c17e8c6440d46f5c2d6e0ab096a8518b3a4924d",
+  "buildId": "df77649362e51addd31636075b979e755e10e87b-src-d3af77dd9ca84fef-working",
+  "catalogHash": "sha256:9efeb83fb849f70bab9be8e7a38896f870ee11a78a97ee8307d3eb7823f077f7",
+  "docsHash": "sha256:57d2e9d0ab5d2c7b86a24b4006de3b9f223ef3db1b07d88f95bdb1452c4c751d",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -1405,6 +1405,13 @@
       ],
       "method": "files.save"
     },
+    "saveEditable": {
+      "tools": [
+        "files.save"
+      ],
+      "method": "files.save",
+      "usage": "文件 → 保存可重算工程，用 mode=editable 保存脚本、来源、加工配方和引用。"
+    },
     "screenshot": {
       "tools": [
         "capture",
@@ -1990,6 +1997,7 @@
     "measureRelation": "关系测量 / measureRelation",
     "textCommand": "executeText",
     "fitProfile": "fitProfile",
+    "saveEditable": "保存工程",
     "screenshot": "capture / 导出文件",
     "workbenchPanel": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览",
     "scriptWorkbench": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览",

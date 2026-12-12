@@ -1617,6 +1617,13 @@
     "method": "fitProfile",
     "usage": "输入有序的二维截面点，返回圆或直线的数值拟合参数及残差；不修改工程。"
   },
+  "saveEditable": {
+    "tools": [
+      "files.save"
+    ],
+    "method": "files.save",
+    "usage": "文件 → 保存可重算工程，用 mode=editable 保存脚本、来源、加工配方和引用。"
+  },
   "screenshot": {
     "tools": [
       "capture",

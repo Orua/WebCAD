@@ -46,6 +46,7 @@ self.onmessage = ({ data }) => {
       else if(type==='projectSourceBounds')result={bounds:await engine.sourceProjectBounds(data.document)};
       else if(type==='rebuild'){
         result=await rebuildWithPool(engine,data.document,{displayCoarsen:data.displayCoarsen||1,deferMassProperties:data.deferMassProperties===true});
+        if(data.workbenchOutputIds)result.workbenchOutputs=engine.workbenchOutputMeasurements(data.workbenchOutputIds);
         const snapshotStart=performance.now(),before=engine.snapshotEncodeCount||0;
         engine.rebuildStarted=startedAt;engine.reportRebuildProgress('save-snapshot','准备保存快照');
         result.finalSourceDelta=snapshotDelta(engine.finalShapeSources(),data.knownSourceHashes,data.snapshotContext);

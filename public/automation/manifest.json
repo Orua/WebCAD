@@ -1,9 +1,9 @@
 {
   "version": "1.75.28",
-  "buildId": "6db7fc780ad9f137f2cbea8706df7b0e3c4f71be-src-87a68f5910e71150-working",
+  "buildId": "df77649362e51addd31636075b979e755e10e87b-src-d3af77dd9ca84fef-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:2fbc6b5cb201b09eb5aae0c1449a9daf16d9595776f209e3fd7a5abfb6ce6abf",
-  "docsHash": "sha256:99b8444634dec16cd6349d646c17e8c6440d46f5c2d6e0ab096a8518b3a4924d",
+  "catalogHash": "sha256:9efeb83fb849f70bab9be8e7a38896f870ee11a78a97ee8307d3eb7823f077f7",
+  "docsHash": "sha256:57d2e9d0ab5d2c7b86a24b4006de3b9f223ef3db1b07d88f95bdb1452c4c751d",
   "apiMethods": [
     "reliefWizard",
     "prepareToolCall",
@@ -665,7 +665,7 @@
       "label": "沿面法向的投影刻槽 / Surface-normal projected groove",
       "category": "modification",
       "version": "legacy-1",
-      "docsHash": "sha256:d75e998c75ae66709bf0b4463ddd8296699c8e784c415ae22482803b3dcadf86",
+      "docsHash": "sha256:bb8f5a761918331f013616bd5e97dc5cbcea260c93d9fe9b18e3c862659a5e3d",
       "url": "tools/projectedGroove.json"
     },
     {
@@ -2663,7 +2663,7 @@
       "label": "保存工程",
       "category": "file",
       "version": "1.75.28",
-      "docsHash": "sha256:172af36fcb92c3021a1fbf67bb29a61cce73d92b8de73f56b1acdf61a0b01333",
+      "docsHash": "sha256:cfe9237b92619bdfa2e06162c347d80544089ec074a9d31f3a846424ea496e5b",
       "url": "tools/files.save.json"
     },
     {
@@ -2771,7 +2771,7 @@
       "label": "预览工作台构建",
       "category": "workbench",
       "version": "1.75.28",
-      "docsHash": "sha256:4af921d7daa12c82ded5801d6a3cd29d4fbcd8a7bc7ea6f0eda2eedff52c19d9",
+      "docsHash": "sha256:e0710b305b3a21a00fe3afaa819cf195338519f2e9d4f94c39b2a1f21827d642",
       "url": "tools/workbench.preview.json"
     },
     {
@@ -2798,7 +2798,7 @@
       "label": "应用成功预览",
       "category": "workbench",
       "version": "1.75.28",
-      "docsHash": "sha256:f3fc9956715666835c743544e93da16e45da5d67898ecf295f688948add9b4b2",
+      "docsHash": "sha256:a65ad2549d83aa36d2565bf26bd8c26905fd13d8f88ad5b8dd544eabafa63155",
       "url": "tools/workbench.apply.json"
     },
     {
@@ -3486,7 +3486,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:296ac3c027b77d876495c8a250784ebed5e3d8438b77abd128bc8b5fc45668fd",
+      "docsHash": "sha256:aff9fafebfa25fe9cfdc21c906168809a7c1aaf58fcb3c73b377657ead3b5e73",
       "url": "docs/api.ui-coverage.md"
     },
     {
@@ -3501,7 +3501,7 @@
     },
     {
       "id": "api.workbench",
-      "docsHash": "sha256:d9a9afc7b883b6e150c5b5534fdb3e8024d5965271251b32c4856982bd926277",
+      "docsHash": "sha256:983c191cb43d498f492258dd85814d0c7ccafc2e95cdcd8a16ae02f82e21cae7",
       "url": "docs/api.workbench.md"
     },
     {

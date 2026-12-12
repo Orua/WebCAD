@@ -137,7 +137,7 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
     runId = null;
     try {
       const receipt = await write('apply', {workbenchId, runId: id, expectedSourceHash: draftHash, expectedParameterHash: parameterHash});
-      setStatus(`已应用 ${receipt.createdBodyIds.length} 个输出。`);
+      setStatus(`已应用 ${receipt.createdFeatureIds.length} 个输出，重建 ${receipt.rebuiltBodyIds.length} 个当前实体。`);
     } catch (error) { setStatus(`应用失败。${error.message}`); }
   }, 'primary');
 

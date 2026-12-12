@@ -1171,6 +1171,8 @@ getState().kernelPerformance 含 workerTiming、phaseTimings、snapshotStats、r
 
 文件菜单中的「替换所选导入件」通过 files.import 的 replaceFeatureId 原位更新无下游引用的 STEP/BRep 导入件。需读当前 context，使用独立幂等键，保持导入件位置和视角。成功回读 inserted.replacedFeatureId。
 
+文件 → 保存可重算工程对应 `files.save({context, mode:'editable'})`，保留脚本、已提交的加工顺序、资源和引用。预览核验源输出实体和受影响的当前实体，应用一次可撤销。缺少原输出配方的旧快照返回 HISTORY_INVALID，需使用相应源工程。
+
 溯源与定义升级：`resolveSelection` / `locateSource` / `locateParameters` / `exportDefinition` / `importDefinition` / `previewUpgrade` / `applyUpgrade`。
 
 ### 脚本工作台点阵实体

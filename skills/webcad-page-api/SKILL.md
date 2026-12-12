@@ -70,3 +70,5 @@ Read [references/connection.md](references/connection.md) for installation/updat
 按独立部位起形、干拼和定界后，同序端行接触且列数一致的平背主面可用 cad.makeBridgedSolid({grids,joins,baseZ:0})。每个 joins[i] 用 before、after 两个 U 参数比例退让，tension 指定切向长度系数。先对一处试接，检查交界外主面是否保持和交界处是否相切，再推广。不能表示固定 R 或任意导入面。
 
 沿环形主面周缘接合用 cad.makeRimSolid。用 part=0 和 1 起各索引独立出体，干拼后只选一个周缘弧段，trim=0 保留锐接，再局部试接、核对切向和保形后逐处推广。控制行不含共边，环向接合区不重叠。详见 workbench.getExtension。
+
+改稿应用保留既有输出 ID，并重新计算引用它的下游特征。需要重开后继续修改时使用 files.save({context,mode:'editable'})。见 workbench.preview 的 rebuiltBodyIds。缺少可重算输出的旧快照需回原可编辑工程；不要重复追加同一脚本输出。

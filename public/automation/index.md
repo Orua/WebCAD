@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.75.28 · 操作目录 sha256:2fbc6b5cb201b09eb5aae0c1449a9daf16d9595776f209e3fd7a5abfb6ce6abf
+API 1.75.28 · 操作目录 sha256:9efeb83fb849f70bab9be8e7a38896f870ee11a78a97ee8307d3eb7823f077f7
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -450,7 +450,7 @@ API 1.75.28 · 操作目录 sha256:2fbc6b5cb201b09eb5aae0c1449a9daf16d9595776f20
 - `files.open` · browser-file-adapter · open({context,resourceId,unsaved:"fail"|"discard",units?}); 打开=替换当前设计，从不合并。.webcad/.json 工程或单个 STEP/BREP/STL 模型（放入新文档；STL 需 units）。unsaved 必填：fail 在未保存时返回 UNSAVED_REPLACEMENT，discard 放弃修改。要加入当前设计请用 files.import。
 - `files.import` · browser-file-adapter · import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?,replaceFeatureId?})。replaceFeatureId 仅限无下游引用的 STEP/BRep 导入特征，必须传幂等键，不传 placement 或 units。保留特征 ID、名称、放置和视角，返回 inserted.replacedFeatureId。STALE_REFERENCE 或 UNSAFE_LEGACY_REFERENCE 时重新读取历史，禁止自动删除加工。STEP、BRep、STL、typed mesh 和 .webcad 先登记原件。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。
 - `files.inspectInsert` · browser-file-adapter · inspectInsert({context,resourceId})。读取已登记 .webcad 来源最终对象的世界包围范围、对象数和 SHA-256。兼容来源已有建模历史时在隔离内核中求最终形态。
-- `files.save` · browser-file-adapter · save({context,name?}); complete current context. Save committed data even while busy, previewing or the kernel is unavailable. Normally final BRep/typed mesh with ids/appearance/visibility/material/anchors; if final checkpoints are unavailable, retain the original committed recipe and embedded assets in a recovery project. Codec failure uses direct encoding; no geometry recomputation. name may omit .webcad.
+- `files.save` · browser-file-adapter · save({context,name?,mode?:"final"|"editable"}); complete current context. mode=editable preserves the committed recipes and assets for rebuild and reports saveMode=editable. Frozen workbench snapshots without an output recipe fail HISTORY_INVALID. Save committed data even while busy, previewing or the kernel is unavailable. Normally final BRep/typed mesh with ids/appearance/visibility/material/anchors; if final checkpoints are unavailable, retain the original committed recipe and embedded assets in a recovery project. Codec failure uses direct encoding; no geometry recomputation. name may omit .webcad.
 - `files.export` · browser-file-adapter · export({context,format,ids?,name?}); format step/stp/stl/brep/brp/png. Omitted ids export all current bodies, including hidden bodies; an explicit list exports only those current IDs. Empty or stale IDs fail. STEP preserves exact surfaces and writes eligible closed meshes as faceted solids in the same file. STL writes independent shells without fusing them. BREP requires exact geometry. name may omit its extension; matching .stp/.brp suffixes are retained.
 - `files.reattach` · browser-file-adapter · reattach({context,resourceId}); 使用尚未过期的已生成资源，重新附加到当前任务。
 - `files.read` · browser-file-adapter · read({resourceId,as}); as is required: "bytes", "text", or "blob". Omitting as is PARAM_SCHEMA_INVALID and does not return an empty object. text is UTF-8; bytes is a Uint8Array; blob is an in-page Blob that a JSON host would otherwise stringify as {}.
@@ -465,7 +465,7 @@ API 1.75.28 · 操作目录 sha256:2fbc6b5cb201b09eb5aae0c1449a9daf16d9595776f20
 - `workbench.preview` · page-workbench-adapter · 在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。
 - `workbench.status` · page-workbench-adapter · 按 runId 回读预览任务状态。
 - `workbench.cancel` · page-workbench-adapter · 取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。
-- `workbench.apply` · page-workbench-adapter · 核对源码/参数哈希后一次性写入特征与全部输出；一次撤销恢复整组。
+- `workbench.apply` · page-workbench-adapter · 核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。
 - `workbench.resolveSelection` · page-workbench-adapter · 把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。
 - `workbench.locateSource` · page-workbench-adapter · 返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。
 - `workbench.locateParameters` · page-workbench-adapter · 返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。

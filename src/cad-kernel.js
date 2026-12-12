@@ -1128,6 +1128,15 @@ export class CadKernel {
     }
     return bounds;
   }
+  workbenchOutputMeasurements(ids){
+    return ids.map(id=>{
+      const shape=this.shapes.get(id);
+      if(!shape||shape.geometryType==='mesh'||isAssembly(shape))return {id,solidCount:0};
+      const dimensions=this.bodyDimensions(shape);
+      const {volume}=this.exactMassProperties(shape,dimensions.solidCount);
+      return {id,volume,...dimensions};
+    });
+  }
   bodyDimensions(shape){
     const cached=this.bodyDimensionCache.get(shape);
     if(cached)return cached;

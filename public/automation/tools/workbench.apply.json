@@ -17,10 +17,10 @@
   "category": "workbench",
   "version": "1.75.28",
   "contextPolicy": "revision",
-  "description": "核对源码/参数哈希后一次性写入特征与全部输出；一次撤销恢复整组。",
-  "purpose": "核对源码/参数哈希后一次性写入特征与全部输出；一次撤销恢复整组。",
+  "description": "核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
+  "purpose": "核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
   "inputContract": "workbench.apply({context,workbenchId,runId,expectedSourceHash?,expectedParameterHash?,idempotencyKey})",
-  "outputContract": "status:committed, createdBodyIds, createdFeatureIds, outputs, sourceHash, parameterHash, context, requestContext",
+  "outputContract": "status:committed, createdBodyIds, createdFeatureIds, rebuiltBodyIds, outputs, sourceHash, parameterHash, context, requestContext",
   "argumentKeys": [
     "context",
     "workbenchId",
@@ -234,5 +234,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f3fc9956715666835c743544e93da16e45da5d67898ecf295f688948add9b4b2"
+  "docsHash": "sha256:a65ad2549d83aa36d2565bf26bd8c26905fd13d8f88ad5b8dd544eabafa63155"
 }

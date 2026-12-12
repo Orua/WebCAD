@@ -1,12 +1,15 @@
 // Saving committed bytes never waits for, initializes or restarts the geometry kernel.
 import {serializeBoundedDocument} from './document-limits.js';
 import {finalStateProject} from './project-final-state.js';
+import {assertWorkbenchRecipes} from './workbench/service.js';
 
 // A missing final BRep checkpoint must never prevent keeping the committed
 // recipe and its original embedded assets. Recovery files use the same reader.
 export async function saveCommittedProject(document,sources,options={}){
-  let snapshot,reason;
-  try{
+  let snapshot=document,reason;
+  const editable=options.mode==='editable';
+  if(editable)assertWorkbenchRecipes(document);
+  else try{
     if(document.features?.length&&!sources?.length)throw Object.assign(new Error('Final geometry unavailable'),{code:'PROJECT_SNAPSHOT_UNAVAILABLE'});
     snapshot=finalStateProject(document,sources);
   }catch(error){reason=error.code||'PROJECT_SNAPSHOT_UNAVAILABLE';snapshot=document;}
@@ -18,7 +21,7 @@ export async function saveCommittedProject(document,sources,options={}){
       return serializeBoundedDocument(value,{includeTimeline:false});
     }
   };
-  try{return {snapshot,bytes:await encode(snapshot),...(reason?{report:{saveMode:'recovery',reason}}:{})};}
+  try{return {snapshot,bytes:await encode(snapshot),...(editable?{report:{saveMode:'editable'}}:reason?{report:{saveMode:'recovery',reason}}:{})};}
   catch(error){
     if(snapshot===document)throw error;
     return {snapshot:document,bytes:await encode(document),report:{saveMode:'recovery',reason:error.code||'PROJECT_ENCODING_FAILED'}};

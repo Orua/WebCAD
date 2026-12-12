@@ -22,7 +22,14 @@ export function canRemapIndexedTopology(feature) {
   const signature = feature.params?.targetFaceSignature;
   return typeof signature === 'string' && signature.length > 0 && Number.isInteger(feature.params.faceId);
 }
-const geometry = feature => ({op: feature.op, params: feature.params, refs: feature.refs || [], placement: feature.placement});
+function geometry(feature) {
+  let params = feature.params;
+  if (feature.op === 'jsWorkbenchSolid') {
+    const {top, wall, mirror, placement} = params;
+    params = {top, wall, mirror, placement};
+  }
+  return {op:feature.op, params, refs:feature.refs||[], placement:feature.placement};
+}
 
 export function assertHistoryEditSafe(previous, next) {
   const prior = new Map(previous.features.map(feature => [feature.id, feature]));

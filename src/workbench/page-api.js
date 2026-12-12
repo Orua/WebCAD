@@ -83,6 +83,7 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
             solidCount: o.solidCount,
             provenance: o.provenance || null,
           })),
+          rebuiltBodyIds: result.rebuiltBodyIds,
           fields: result.fields,
           context,
           requestContext: requestContext(context),

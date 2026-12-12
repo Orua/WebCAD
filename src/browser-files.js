@@ -170,7 +170,7 @@ export function createBrowserFiles({ command, confirmSaved, capture } = {}) {
     generated:input=>add({...input,kind:"output"}),
     capabilities() { return Object.freeze({ limits:LIMITS, maxBytes: MAX_BYTES, maxResources: MAX_RESOURCES,
       maxTotalBytes: MAX_TOTAL_BYTES, ttlSeconds: TTL_MS / 1000,
-      imports: INSERT_EXTENSIONS, replaceExactSource:true, projectImportModes:['assembly','parts'],projectContainerLimits:PROJECT_V4_LIMITS,typedByteBudgets:FILE_TYPED_BYTE_BUDGETS, meshUnits:['mm','cm','m','in'],meshCodec:'webcad-mesh-f64-u32-v1', exports: ['step', 'stl', 'brep', 'png'],
+      imports: INSERT_EXTENSIONS, replaceExactSource:true, projectSaveModes:['final','editable'], projectImportModes:['assembly','parts'],projectContainerLimits:PROJECT_V4_LIMITS,typedByteBudgets:FILE_TYPED_BYTE_BUDGETS, meshUnits:['mm','cm','m','in'],meshCodec:'webcad-mesh-f64-u32-v1', exports: ['step', 'stl', 'brep', 'png'],
       native: 'webcad', iges: 'unavailable_in_static_browser', transport: 'in-page' }); },
     async register({ name, data, mime } = {}) {
       basename(name);
@@ -216,7 +216,10 @@ export function createBrowserFiles({ command, confirmSaved, capture } = {}) {
       if (unsaved !== undefined && !['fail', 'discard'].includes(unsaved)) throw failure('PARAM_SCHEMA_INVALID', 'files.new 的 unsaved 须为 "fail" 或 "discard"（省略时视为 fail）。新建会替换当前设计。');
       return run(context, 'new', { ...(name === undefined ? {} : { name }), ...(unsaved === undefined ? {} : { unsaved }) });
     },
-    save({ context, name } = {}) { return generated({ context, action: 'save', name }); },
+    save({ context, name, mode } = {}) {
+      if(mode!==undefined&&!['final','editable'].includes(mode))throw failure('PARAM_SCHEMA_INVALID','Save mode must be final or editable');
+      return generated({context,action:'save',name,args:mode===undefined?undefined:{mode}});
+    },
     export({ context, format, ids, name } = {}) {
       if(format==='stp')format='step';
       if(format==='brp')format='brep';

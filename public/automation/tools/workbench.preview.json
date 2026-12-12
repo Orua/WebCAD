@@ -21,7 +21,7 @@
   "description": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。",
   "purpose": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。",
   "inputContract": "workbench.preview({context,workbenchId,idempotencyKey})",
-  "outputContract": "status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance}], fields, error?",
+  "outputContract": "status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance}], rebuiltBodyIds, fields, error?",
   "argumentKeys": [
     "context",
     "workbenchId",
@@ -51,6 +51,8 @@
     "WORKBENCH_TIMEOUT",
     "WORKBENCH_INTERPRETER_UNAVAILABLE",
     "WORKBENCH_INTERPRETER_FAILED",
+    "HISTORY_INVALID",
+    "UNSAFE_LEGACY_REFERENCE",
     "WORKBENCH_BUILD_FAILED",
     "WORKBENCH_DUPLICATE_OUTPUT",
     "WORKBENCH_OUTPUT",
@@ -234,5 +236,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4af921d7daa12c82ded5801d6a3cd29d4fbcd8a7bc7ea6f0eda2eedff52c19d9"
+  "docsHash": "sha256:e0710b305b3a21a00fe3afaa819cf195338519f2e9d4f94c39b2a1f21827d642"
 }

@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.75.28 · sha256:2fbc6b5cb201b09eb5aae0c1449a9daf16d9595776f209e3fd7a5abfb6ce6abf
+API 1.75.28 · sha256:9efeb83fb849f70bab9be8e7a38896f870ee11a78a97ee8307d3eb7823f077f7
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -13711,6 +13711,13 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "fitProfile",
     "usage": "输入有序的二维截面点，返回圆或直线的数值拟合参数及残差；不修改工程。"
   },
+  "saveEditable": {
+    "tools": [
+      "files.save"
+    ],
+    "method": "files.save",
+    "usage": "文件 → 保存可重算工程，用 mode=editable 保存脚本、来源、加工配方和引用。"
+  },
   "screenshot": {
     "tools": [
       "capture",
@@ -14303,7 +14310,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.workbench
 
-脚本工作台页面 API（AI 主入口）。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。闭合环形轮廓用 cad.makeRadialSolid，控制圈同向由内向外，首圈与中心等高；按实面复核轮廓。沿 U 方向相接的同序端行主面用 cad.makeBridgedSolid，给出各侧退让比例。实测两侧接界和保形；固定半径加工另用圆角工具。周缘按弧段分接用 cad.makeRimSolid，part 可独立出件，trim=0 检查锐接，非零试接。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；定义复用用 exportDefinition/importDefinition/previewUpgrade/applyUpgrade。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数随 .webcad 持久化。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
+脚本工作台页面 API（AI 主入口）。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。闭合环形轮廓用 cad.makeRadialSolid，控制圈同向由内向外，首圈与中心等高；按实面复核轮廓。沿 U 方向相接的同序端行主面用 cad.makeBridgedSolid，给出各侧退让比例。实测两侧接界和保形；固定半径加工另用圆角工具。周缘按弧段分接用 cad.makeRimSolid，part 可独立出件，trim=0 检查锐接，非零试接。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；定义复用用 exportDefinition/importDefinition/previewUpgrade/applyUpgrade。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数草稿分别记历史。改稿时源码输出保留 ID 和顺序，重建有依赖的当前实体；需要重开后再改则 files.save({mode:"editable"}) 保留源与加工配方。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 reliefWizard: contextPolicy=identity
@@ -83899,6 +83906,12 @@ workbench.invokeExtension: contextPolicy=revision
           }
         }
       },
+      "targetFaceSignature": {
+        "type": "string",
+        "minLength": 12,
+        "maxLength": 100,
+        "description": "Stable geometric support signature from the original single-face projection. Rebuild requires a unique match."
+      },
       "faceId": {
         "type": "integer",
         "description": "Zero-based face index of the current body",
@@ -84090,7 +84103,7 @@ workbench.invokeExtension: contextPolicy=revision
     "projected Groove operation"
   ],
   "description": "沿面法向的投影刻槽 / Surface-normal projected groove",
-  "schemaHash": "sha256:36fcb300f5d432b93b41ac0279de340870e0ae30aace2f3bcdbfd3511c778f9c",
+  "schemaHash": "sha256:b3026b03dfb67a94e62340fdc936eff86731f847ed3f8f0a338a5527c705d069",
   "apiCompatibility": [
     "page-advisory"
   ],
@@ -84270,6 +84283,17 @@ workbench.invokeExtension: contextPolicy=revision
         "range": [
           null,
           null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "targetFaceSignature": {
+        "meaning": "Stable geometric support signature from the original single-face projection. Rebuild requires a unique match.",
+        "unit": "none",
+        "range": [
+          12,
+          100
         ],
         "default": {
           "behavior": "omitted; retain the operation source default"
@@ -84900,7 +84924,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d75e998c75ae66709bf0b4463ddd8296699c8e784c415ae22482803b3dcadf86"
+  "docsHash": "sha256:bb8f5a761918331f013616bd5e97dc5cbcea260c93d9fe9b18e3c862659a5e3d"
 }
 ```
 
@@ -204212,8 +204236,8 @@ workbench.invokeExtension: contextPolicy=revision
     "保存工程",
     "save"
   ],
-  "description": "save({context,name?}); complete current context. Save committed data even while busy, previewing or the kernel is unavailable. Normally final BRep/typed mesh with ids/appearance/visibility/material/anchors; if final checkpoints are unavailable, retain the original committed recipe and embedded assets in a recovery project. Codec failure uses direct encoding; no geometry recomputation. name may omit .webcad.",
-  "inputContract": "save({context,name?}); complete current context. Save committed data even while busy, previewing or the kernel is unavailable. Normally final BRep/typed mesh with ids/appearance/visibility/material/anchors; if final checkpoints are unavailable, retain the original committed recipe and embedded assets in a recovery project. Codec failure uses direct encoding; no geometry recomputation. name may omit .webcad.",
+  "description": "save({context,name?,mode?:\"final\"|\"editable\"}); complete current context. mode=editable preserves the committed recipes and assets for rebuild and reports saveMode=editable. Frozen workbench snapshots without an output recipe fail HISTORY_INVALID. Save committed data even while busy, previewing or the kernel is unavailable. Normally final BRep/typed mesh with ids/appearance/visibility/material/anchors; if final checkpoints are unavailable, retain the original committed recipe and embedded assets in a recovery project. Codec failure uses direct encoding; no geometry recomputation. name may omit .webcad.",
+  "inputContract": "save({context,name?,mode?:\"final\"|\"editable\"}); complete current context. mode=editable preserves the committed recipes and assets for rebuild and reports saveMode=editable. Frozen workbench snapshots without an output recipe fail HISTORY_INVALID. Save committed data even while busy, previewing or the kernel is unavailable. Normally final BRep/typed mesh with ids/appearance/visibility/material/anchors; if final checkpoints are unavailable, retain the original committed recipe and embedded assets in a recovery project. Codec failure uses direct encoding; no geometry recomputation. name may omit .webcad.",
   "outputContract": "status=generated native project resource with exact source snapshot; optional report.saveMode=recovery and report.reason. Not a disk save; use write/download and verify the receipt. name only names the generated artifact: it never changes the live project title (use execute document.rename) and generation never clears dirty (only files.confirmWritten / a verified host write receipt does). resourceId (art_*) lives in page memory for at most 1800 s and dies immediately with the tab or renderer; after a crash reopen the project in a new tab with ?document=<documentId> (local IndexedDB recovery) or from the written file, never from an old resourceId. Receipt fields documentNameChanged:false and dirtyCleared:false state this explicitly.",
   "units": {
     "length": "mm",
@@ -204224,7 +204248,8 @@ workbench.invokeExtension: contextPolicy=revision
   "runtimeAvailability": "requires_ready_page",
   "argumentKeys": [
     "context",
-    "name"
+    "name",
+    "mode"
   ],
   "unknownFields": "rejected",
   "errorModel": "Direct page file scripts throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"files.save\",args}) catches failures into a structured failed result. Underlying document/kernel and browser I/O errors can propagate; inspect error.code and message.",
@@ -204272,6 +204297,7 @@ workbench.invokeExtension: contextPolicy=revision
     "ASSET_INVALID",
     "NAME_INVALID",
     "RESOURCE_LIMIT",
+    "HISTORY_INVALID",
     "PROJECT_SNAPSHOT_UNAVAILABLE",
     "PROJECT_ENCODING_FAILED",
     "PROJECT_ENCODING_TIMEOUT",
@@ -204314,7 +204340,8 @@ workbench.invokeExtension: contextPolicy=revision
           "documentInstanceId"
         ]
       },
-      "name": {}
+      "name": {},
+      "mode": {}
     },
     "required": [
       "context"
@@ -204355,7 +204382,8 @@ workbench.invokeExtension: contextPolicy=revision
           "documentInstanceId"
         ]
       },
-      "name": {}
+      "name": {},
+      "mode": {}
     },
     "required": [
       "context"
@@ -204420,7 +204448,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:172af36fcb92c3021a1fbf67bb29a61cce73d92b8de73f56b1acdf61a0b01333"
+  "docsHash": "sha256:cfe9237b92619bdfa2e06162c347d80544089ec074a9d31f3a846424ea496e5b"
 }
 ```
 
@@ -206665,7 +206693,7 @@ workbench.invokeExtension: contextPolicy=revision
   "description": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。",
   "purpose": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。",
   "inputContract": "workbench.preview({context,workbenchId,idempotencyKey})",
-  "outputContract": "status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance}], fields, error?",
+  "outputContract": "status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance}], rebuiltBodyIds, fields, error?",
   "argumentKeys": [
     "context",
     "workbenchId",
@@ -206695,6 +206723,8 @@ workbench.invokeExtension: contextPolicy=revision
     "WORKBENCH_TIMEOUT",
     "WORKBENCH_INTERPRETER_UNAVAILABLE",
     "WORKBENCH_INTERPRETER_FAILED",
+    "HISTORY_INVALID",
+    "UNSAFE_LEGACY_REFERENCE",
     "WORKBENCH_BUILD_FAILED",
     "WORKBENCH_DUPLICATE_OUTPUT",
     "WORKBENCH_OUTPUT",
@@ -206878,7 +206908,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4af921d7daa12c82ded5801d6a3cd29d4fbcd8a7bc7ea6f0eda2eedff52c19d9"
+  "docsHash": "sha256:e0710b305b3a21a00fe3afaa819cf195338519f2e9d4f94c39b2a1f21827d642"
 }
 ```
 
@@ -207330,10 +207360,10 @@ workbench.invokeExtension: contextPolicy=revision
   "category": "workbench",
   "version": "1.75.28",
   "contextPolicy": "revision",
-  "description": "核对源码/参数哈希后一次性写入特征与全部输出；一次撤销恢复整组。",
-  "purpose": "核对源码/参数哈希后一次性写入特征与全部输出；一次撤销恢复整组。",
+  "description": "核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
+  "purpose": "核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
   "inputContract": "workbench.apply({context,workbenchId,runId,expectedSourceHash?,expectedParameterHash?,idempotencyKey})",
-  "outputContract": "status:committed, createdBodyIds, createdFeatureIds, outputs, sourceHash, parameterHash, context, requestContext",
+  "outputContract": "status:committed, createdBodyIds, createdFeatureIds, rebuiltBodyIds, outputs, sourceHash, parameterHash, context, requestContext",
   "argumentKeys": [
     "context",
     "workbenchId",
@@ -207547,7 +207577,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f3fc9956715666835c743544e93da16e45da5d67898ecf295f688948add9b4b2"
+  "docsHash": "sha256:a65ad2549d83aa36d2565bf26bd8c26905fd13d8f88ad5b8dd544eabafa63155"
 }
 ```
 

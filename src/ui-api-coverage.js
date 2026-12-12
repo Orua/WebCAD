@@ -123,6 +123,7 @@ export const UI_API_ROUTES = Object.freeze({
   measureRelation:{tools:['measureRelation'],method:'measureRelation',usage:'显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。'},
   textCommand:{tools:['executeText'],method:'executeText',usage:'仅解析白名单文本命令，编译为当前页面 run 事务；dryRun 可先读回实际步骤。'},
   fitProfile:{tools:['fitProfile'],method:'fitProfile',usage:'输入有序的二维截面点，返回圆或直线的数值拟合参数及残差；不修改工程。'},
+  saveEditable:{tools:['files.save'],method:'files.save',usage:'文件 → 保存可重算工程，用 mode=editable 保存脚本、来源、加工配方和引用。'},
   screenshot:{tools:['capture','files.export'],method:'capture'},
   jsWorkbenchSolid:{tools:['workbench.getExtension','workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.cancel','getState'],method:'workbench.preview',usage:'脚本工作台参数面板：build 内可用 cad.makeFlatBackSolid 或 cad.makeRadialSolid 生成平背实体，cad.makeBridgedSolid 在同序接界间补局部过渡，cad.makeRimSolid 分段接合环缘；共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。'},
   workbenchPanel:{tools:['workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.cancel'],method:'workbench.read',usage:'打开可操作脚本工作台面板。'},

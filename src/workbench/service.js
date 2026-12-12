@@ -14,6 +14,17 @@ export function ensureWorkbenches(document) {
   return document.workbenches;
 }
 
+export function assertWorkbenchRecipes(document, workbenches=Object.values(document.workbenches||{})) {
+  const byId = new Map((document.features||[]).map(f=>[f.id,f]));
+  for (const wb of workbenches) for (const output of wb.outputs||[]) {
+    const feature = byId.get(output.featureId);
+    if (feature?.op !== 'jsWorkbenchSolid' || feature.params?.workbenchId !== wb.workbenchId ||
+        String(feature.params?.outputKey) !== String(output.key)) {
+      throw Object.assign(new Error('工程快照缺少工作台输出的原始配方。请使用可重算的源工程。'), {code: 'HISTORY_INVALID',featureId:output.featureId});
+    }
+  }
+}
+
 export function listWorkbenches(document) {
   const items = ensureWorkbenches(document);
   return Object.values(items).map(wb => ({
