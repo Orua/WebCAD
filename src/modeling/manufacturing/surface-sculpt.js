@@ -172,12 +172,13 @@ function lockedBox(lo,hi,trim){
   return !trim.some(({a,b})=>lo.every((x,i)=>Math.max(a[i],b[i])>=x-EDGE_PADDING&&Math.min(a[i],b[i])<=hi[i]+EDGE_PADDING));
 }
 
-function selectPoles(surface,scope,source,chart,trim,influence){
+function selectPoles(surface,scope,source,chart,trim,influence,lockedPoints=[]){
   const picks=[],guardWidth=Math.max(.20,Math.min(influence*.32,.9));
   const us=axis(surface,'U').poles,vs=axis(surface,'V').poles;
   for(const u of us)for(const v of vs){
     const low=chart.local([u.min,v.min]),high=chart.local([u.max,v.max]),uv=[u.center,v.center],normalized=chart.local(uv);
     if(!inside(normalized,trim)||!lockedBox(low,high,trim))continue;
+    if(lockedPoints.some(p=>p.every((value,i)=>value>=low[i]-EDGE_PADDING&&value<=high[i]+EDGE_PADDING)))continue;
     const p=source.point(uv),d=scope.distance(normalized,p);
     if(d>=influence)continue;
     let clearance=guardWidth;
@@ -188,6 +189,41 @@ function selectPoles(surface,scope,source,chart,trim,influence){
     try{picks.push({u:u.id,v:v.id,point:xyz(pole),weight,low,high});}finally{pole.delete();}
   }
   return picks;
+}
+
+function fairControlPoles(surface,poles,direction,maxAdjustment,oc){
+  if(!(maxAdjustment>0))fail('PARAM_RANGE_INVALID','修顺限幅须为大于零的毫米值。');
+  const us=axis(surface,'U').poles,vs=axis(surface,'V').poles;
+  const height=us.map(({id:u})=>vs.map(({id:v})=>{
+    const p=surface.Pole(u,v);
+    try{return dot(xyz(p),direction);}finally{p.delete();}
+  }));
+  const original=height.map(row=>[...row]);
+  const linear=((a,b,left,right,center)=>
+    right-left>1e-12?a+(b-a)*(center-left)/(right-left):(a+b)/2);
+  const inner=poles.filter(p=>p.u>1&&p.v>1&&p.u<us.length&&p.v<vs.length);
+  for(let iteration=0;iteration<12;iteration++){
+    const target=inner.map(p=>{
+      const u=p.u-1,v=p.v-1, x=us[u].center,y=vs[v].center;
+      const horizontal=linear(height[u-1][v],height[u+1][v],us[u-1].center,us[u+1].center,x);
+      const vertical=linear(height[u][v-1],height[u][v+1],vs[v-1].center,vs[v+1].center,y);
+      const current=height[u][v];
+      const delta=(.5*(horizontal+vertical)-current)*.65*p.weight;
+      const limit=maxAdjustment*p.weight;
+      return Math.max(original[u][v]-limit,Math.min(original[u][v]+limit,current+delta));
+    });
+    inner.forEach((p,i)=>{height[p.u-1][p.v-1]=target[i];});
+  }
+  let maxApplied=0,changed=0;
+  for(const pole of inner){
+    const u=pole.u-1,v=pole.v-1,delta=height[u][v]-original[u][v];
+    if(Math.abs(delta)<=1e-8)continue;
+    const p=new oc.gp_Pnt(...add(pole.point,scale(direction,delta)));
+    try{surface.SetPole(pole.u,pole.v,p);}finally{p.delete();}
+    maxApplied=Math.max(maxApplied,Math.abs(delta));changed++;
+  }
+  if(!changed)fail('SCULPT_DISPLACEMENT_UNMET','所选范围没有可修顺的起伏，或被保护位锁住。');
+  return {maxControlShiftMm:maxApplied,changedControlPoints:changed};
 }
 
 function checkBoundaries(trim,source,result,chart){
@@ -255,8 +291,19 @@ export function buildSurfaceSculpt(isolated,params,oc){
       fail('SCULPT_CAPACITY','选面的控制网超过局部变形容量');
     for(const u of uKnots)surface.InsertUKnot(u,1,1e-10,false);
     for(const v of vKnots)surface.InsertVKnot(v,1,1e-10,false);
-    const poles=selectPoles(surface,scope,before,chart,segments,params.influenceMm);
+    const lockedPoints=params.lockPointsMm?project(params.lockPointsMm,original,chart,inverse,segments,oc):[];
+    const poles=selectPoles(surface,scope,before,chart,segments,params.influenceMm,lockedPoints);
     if(poles.length<1)fail('SCULPT_DISPLACEMENT_UNMET','定位太靠近锁定边界，或影响范围内没有可移动控制点');
+    if(params.strategy==='fair'){
+      const fairing=fairControlPoles(surface,poles,localDirection,params.amountMm,oc);
+      const boundary=checkBoundaries(segments,before,after,chart),minJacobian=checkFold(poles,segments,before,after,chart);
+      oc.BRepTools.Clean(isolated.wrapped);
+      const result=isolated.clone();
+      result.surfaceSculptReport={sourceFaceId:params.faceId,scope:params.scope.kind,strategy:'fair',direction:vector,
+        influenceMm:params.influenceMm,sourcePointMm:anchor,resultPointMm:after.point(uv),
+        lockedPointCount:lockedPoints.length,lockedBoundaryEdgeCount:edges,minSampledOrientationJacobian:minJacobian,...boundary,...fairing};
+      return result;
+    }
     const apply=amount=>{
       for(const pole of poles){
         const p=new oc.gp_Pnt(...add(pole.point,scale(localDirection,amount*pole.weight)));

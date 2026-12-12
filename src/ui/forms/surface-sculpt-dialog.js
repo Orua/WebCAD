@@ -8,12 +8,14 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
   const mode=select([['point','点选位置'],['region','圈选区域']]);
   const direction=select([['normal','沿面法线'],['angled','按角度'],['vector','三维方向']]);
   mode.name='sculptScope';direction.name='sculptDirection';
+  const strategy=select([['displace','推压'],['fair','修顺']]);strategy.name='strategy';
   const amount=number('amountMm',.8,-20,20),influence=number('influenceMm',4,.15,60);
   const tilt=number('tiltDeg',30,0,90),azimuth=number('azimuthDeg',0,-360,360);
   const vector=[number('directionX',0,-10000,10000),number('directionY',0,-10000,10000),number('directionZ',1,-10000,10000)];
   const angles=[label('倾角（相对法线）',tilt),label('方位角（从曲面 U 向起）',azimuth)];
   const components=vector.map((input,i)=>label('方向 '+['X','Y','Z'][i],input));
   const range=label('影响半径（mm）',influence);
+  const amountRow=label('位移（mm，负数反向）',amount);
   const controls=element('div',{class:'dialog-footer wide'});
   let source=null,points=[];
 
@@ -40,7 +42,14 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
     range.firstChild.textContent=mode.value==='point'?'影响半径（mm）':'圈外过渡宽度（mm）';changed();
   });
   direction.addEventListener('change',directionFields);directionFields();
-  form.append(target,label('选区方式',mode),label('方向',direction),label('位移（mm，负数反向）',amount),range,...angles,...components,controls);
+  strategy.addEventListener('change',()=>{
+    const fair=strategy.value==='fair';
+    amountRow.firstChild.textContent=fair?'修顺最大改变量（mm）':'位移（mm，负数反向）';
+    amount.min=fair?'0.001':'-20';
+    if(fair&&Number(amount.value)<=0)amount.value='.8';
+    changed();
+  });
+  form.append(target,label('操作',strategy),label('选区方式',mode),label('方向',direction),amountRow,range,...angles,...components,controls);
 
   d._surfaceSculptPick=hit=>{
     if(hit?.type!=='face'||!hit.point)return false;
@@ -62,7 +71,7 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
       kind==='vector'?{kind,vector:vector.map(input=>Number(input.value))}:{kind};
     const scope=mode.value==='point'?{kind:'point',pointMm:points[0]}:{kind:'region',pointsMm:points};
     setGuide(null);
-    return {faceId:source.faceId,scope,direction:motion,amountMm:Number(amount.value),influenceMm:Number(influence.value),_targetRefs:[source.bodyId]};
+    return {faceId:source.faceId,scope,direction:motion,strategy:strategy.value,amountMm:Number(amount.value),influenceMm:Number(influence.value),_targetRefs:[source.bodyId]};
   });
   d.append(form);refresh();
   const selected=getState().selectedTopology;

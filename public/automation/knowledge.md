@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.75.28 · sha256:9ba8bdcdb15c8e8e6cd2d2907b357c68fc3018a18172fa78ef1c9dcfce76efc3
+API 1.75.28 · sha256:4d1cfc038357bc8c282868eec73f08751d88b3b3c1d4b4b988433dd3e4803bee
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -122089,6 +122089,29 @@ workbench.invokeExtension: contextPolicy=revision
       "influenceMm"
     ],
     "properties": {
+      "strategy": {
+        "enum": [
+          "displace",
+          "fair"
+        ],
+        "description": "Default displace applies signed movement. Fair smooths local control heights and treats positive amountMm as the maximum control displacement."
+      },
+      "lockPointsMm": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "minItems": 1,
+        "maxItems": 16,
+        "description": "Keep selected points on this face exactly fixed by locking their supporting basis functions."
+      },
       "faceId": {
         "type": "integer",
         "minimum": 0,
@@ -122277,7 +122300,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。",
   "title": "局部曲面变形 / Local soft deformation of an existing STEP face",
   "category": "surface",
   "synonyms": [
@@ -122293,7 +122316,7 @@ workbench.invokeExtension: contextPolicy=revision
     "soft edit"
   ],
   "description": "局部曲面变形 / Local soft deformation of an existing STEP face",
-  "schemaHash": "sha256:faf87a29838e8152cd784836cfbada9b647e20eb50da82b0ead7b37868ab717b",
+  "schemaHash": "sha256:c67716a4b9dd3fffdac7ca6f901f575a0a72851d5beba01c54564aaa850161a5",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -122354,7 +122377,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+    "编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -122474,7 +122497,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "局部曲面变形 / Local soft deformation of an existing STEP face",
     "whenToUse": [
-      "编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+      "编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
     ],
     "whenNotToUse": [
       {
@@ -122483,6 +122506,28 @@ workbench.invokeExtension: contextPolicy=revision
       }
     ],
     "params": {
+      "strategy": {
+        "meaning": "Default displace applies signed movement. Fair smooths local control heights and treats positive amountMm as the maximum control displacement.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "lockPointsMm": {
+        "meaning": "Keep selected points on this face exactly fixed by locking their supporting basis functions.",
+        "unit": "mm",
+        "range": [
+          1,
+          16
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
       "faceId": {
         "meaning": "Zero-based ID of the current exact B-spline face",
         "unit": "1",
@@ -122731,7 +122776,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "局部曲面变形 / Local soft deformation of an existing STEP face",
   "whenToUse": [
-    "编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+    "编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
   ],
   "whenNotToUse": [
     {
@@ -123161,7 +123206,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ca7cf8cd2a3aed30eaaea383fb1d80386e14fc534c90d95d32a7d15232c0fa38"
+  "docsHash": "sha256:d11e505c4c2e3aac0f53bedf023ee0692f2b3b5c4ea653456f4c01f7269d455e"
 }
 ```
 

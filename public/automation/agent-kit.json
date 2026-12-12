@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "webcad-page-api",
   "version": "1.75.28",
-  "buildId": "933d7fda6a14f5bd6efdc197e6ba71c3648a19ed-src-6c5c6f46fd3d3c01-working",
-  "catalogHash": "sha256:9ba8bdcdb15c8e8e6cd2d2907b357c68fc3018a18172fa78ef1c9dcfce76efc3",
-  "docsHash": "sha256:1e1eeb6c4c8b76c0104cd7750aa0fbed380bfacc97e8c45641018ec4a64fdaa6",
+  "buildId": "0a605b903b31c7c2951110235b662a921a453755-src-540771daef0176fe-working",
+  "catalogHash": "sha256:4d1cfc038357bc8c282868eec73f08751d88b3b3c1d4b4b988433dd3e4803bee",
+  "docsHash": "sha256:54011529804ecba433d4e1e72e41ae8f42e3ff69a850bd3f9d1cb654f7b01645",
   "entrypoints": {
     "browser": "agent-start.html",
     "machine": "agent-start.json",
@@ -48,7 +48,7 @@
       "relativePath": "routes.json",
       "url": "routes.json",
       "sizeBytes": 85933,
-      "sha256": "sha256:e463b41b32c79054f19a9e32b48bf2a880dfc5f4bc3959969763282f167044b0"
+      "sha256": "sha256:6cdc0b64d2428a13b463bb0782c6e5d5b652738bcf903a68d9eb187e5f4ba6dc"
     }
   ],
   "installer": {
