@@ -2249,12 +2249,13 @@
       "sourcePaths": [
         "src/edge-blend.js",
         "src/modeling/rounding/rolling-fillet.js",
+        "src/modeling/rounding/wall-cap.js",
         "src/modeling/rounding/section-metrics.js",
         "src/cad-kernel.js",
         "src/operation-catalog.js",
         "src/operation-registry.js"
       ],
-      "localImpact": "Recover single spline junctions with measured circular sections and actual support contacts. Round sharp edges, shared face edges, face boundaries or the whole solid; current-rebuild OCCT face provenance supports semantic blend selection; bounded radius samples reuse one current independent BRep source; independent DAG branches may run on up to four Workers; per-feature timings and exact BRep checkpoints",
+      "localImpact": "Add segment-specific inner wall radii with trimmed end patches. Recover single spline junctions with measured circular sections and actual support contacts. Round sharp edges, shared face edges, face boundaries or the whole solid; current-rebuild OCCT face provenance supports semantic blend selection; bounded radius samples reuse one current independent BRep source; independent DAG branches may run on up to four Workers; per-feature timings and exact BRep checkpoints",
       "servicesImpact": "Shared Services routing and capability checks apply",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card; seamBetween, edgesNear and facesFromFeature selectors resolve against current geometry; numeric or bounded radius range and read-only probeBlendRadius with actual used radius; getState.kernelPerformance and optional local-rebuild persisted checkpoint, Native artifact gates unchanged",

@@ -1,3 +1,4 @@
+import {roundWallRoots} from './modeling/rounding/wall-cap.js';
 import {rollingFillet} from './modeling/rounding/rolling-fillet.js';
 import * as cad from 'replicad';
 import {topologyDetails} from './modeling/rounding/topology.js';
@@ -181,6 +182,24 @@ function buildOwnedFillet(shape,params,{suggestRadius=false,allowOversizedMill=t
     skippedTangentEdgeIds:skipped,skippedOneSidedEdgeIds:skippedOneSided,expandedEdgeIds:extra.expanded||[],maxFeasibleRadiusMm:extra.maxFeasibleRadiusMm??null,acceptance:{solid:acceptance.solid,selectedEdgesRounded:acceptance.selectedEdgesRounded,resultFaceCount:acceptance.resultFaceCount,deltaVolumeMm3:acceptance.deltaVolumeMm3,...(warning?{warning}:{}),...(acceptance.priorBlendKept||leftoverSmaller.length?{priorBlendKept:true}:{}),...(leftoverSmaller.length?{leftoverSmallerBlendCount:leftoverSmaller.length,leftoverSmallerRadiusMm:Math.min(...leftoverSmaller)}:{})},...(warning?{warning}:{}),...(upgrade?.report?{priorBlendUpgrade:upgrade.report,upgradedPriorBlends:true}:{}),...(leftoverSmaller.length?{leftoverSmallerBlendCount:leftoverSmaller.length,leftoverSmallerRadiusMm:Math.min(...leftoverSmaller)}:{}),...extra.more};
   };
   try{
+    if(params.wallRadiiMm){
+      if(scope!=='edges'||!params.edgeIds?.length||targetIds.length!==params.edgeIds.length||
+        params.edgeIds.length!==params.wallRadiiMm.length||amount!==params.wallRadiiMm[0]||
+        params.wallRadiiMm.some(r=>!Number.isFinite(r)||r<=0))fail('立壁补口需要逐条对应的有效锐边与正半径');
+      const requests=params.edgeIds.map((edgeId,i)=>({edgeId,radius:params.wallRadiiMm[i]}));
+      const result=roundWallRoots(work,requests);
+      try{
+        const acceptance=acceptFillet(work,result,oc,targetIds,scope);
+        if(acceptance.deltaVolumeMm3<=0)fail('立壁补口未增加有效材料');
+        result.blendReport=report(result,'local-wall-cap',acceptance,{more:{
+          wallSegments:result.wallSegments,
+          radiusPerEdge:requests.map(({edgeId,radius})=>({edgeId,radiusMm:radius}))
+        }});
+        result.blendReport.attemptCount=1;
+        result.blendReport.attempts.push({strategy:'local-wall-cap',ok:true});
+        return result;
+      }catch(error){dispose(result);throw error;}
+    }
     // Kinked chains: OCCT can report success with poor joins; prefer the mill
     // cutter when the global feasibility gate allows it (straight planar edges,
     // no real corner, opposite fillets fit).
