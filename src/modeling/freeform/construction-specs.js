@@ -1,0 +1,60 @@
+// One set of field definitions feeds both the public schemas and pick forms.
+const scalar={type:'number',minimum:-10000,maximum:10000};
+const vector={type:'array',items:scalar,minItems:3,maxItems:3};
+const list=(items,minItems,maxItems)=>({type:'array',items,minItems,maxItems});
+function pick(label,kind,index=0,min=1,max=1){
+  const id=kind+'Id',properties={refIndex:{type:'integer',minimum:0,maximum:15},[id]:{type:'integer',minimum:0}};
+  const schema={type:'object',additionalProperties:false,properties,required:['refIndex',id]};
+  const ref=i=>({refIndex:i,[id]:0});
+  return {label,kind,min,max,schema:max>1?list(schema,min,max):schema,
+    value:max>1?Array.from({length:min},(_,i)=>ref(i+index)):ref(index)};
+}
+const edge=(...args)=>pick(args[0],'edge',...args.slice(1));
+const face=(...args)=>pick(args[0],'face',...args.slice(1));
+function number(label,value,min=-10000,max=10000,integer=false){
+  return {kind:'number',label,value,schema:{type:integer?'integer':'number',minimum:min,maximum:max}};
+}
+function choice(label,options){
+  return {kind:'choice',label,options,value:Object.keys(options)[0],schema:{enum:Object.keys(options)}};
+}
+const end=(label,start=false)=>choice(label,start?{start:'起点',end:'终点'}:{end:'终点',start:'起点'});
+const order=label=>choice(label,{G2:'G2 曲率',G1:'G1 相切',G0:'G0 接点'});
+const tension=label=>number(label,1,.05,3);
+const values=(label,value,min=0,max=32)=>({label,kind:'values',value,schema:list(scalar,min,max)});
+const xyz=(label,value)=>({label,kind:'xyz',value,schema:vector});
+const points=(label,value,min=2,max=64)=>({label,kind:'points',value,schema:list(vector,min,max)});
+const tolerance=()=>number('允许偏差（mm）',.01,.0001,.1);
+export const specs={
+  blendCurve:{
+    name:'空间曲线接顺',result:'edge',aliases:['曲线过渡','blend curve','曲线相接'],
+    notes:'选择两条开放边及各自接点，按底层参数区分起终点。两侧可独立指定 G0/G1/G2 与张力。生成独立过渡线，核对两侧切向角与曲率差。',
+    fields:{a:edge('选第一条边'),b:edge('选第二条边',1),endA:end('第一接点'),endB:end('第二接点',true),
+      orderA:order('第一侧接续'),orderB:order('第二侧接续'),scaleA:tension('第一侧张力'),scaleB:tension('第二侧张力')}
+  },
+  joinCurves:{
+    name:'拼接空间曲线',result:'edge',aliases:['合并曲线','join curves'],
+    notes:'依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。',
+    fields:{curves:edge('按顺序选边',0,2,16)}
+  },
+  extendCurve:{
+    name:'延伸空间曲线',result:'edge',aliases:['空间延长','extend curve'],
+    notes:'选一条开放边，按参数首端或末端沿切线或密切圆延伸。G2 模式零曲率处沿直线。可保留整条或仅取新增段。',
+    fields:{source:edge('选来源边'),end:end('延伸端'),mode:choice('延伸方式',{G2:'G2 保持端点曲率',line:'沿切线'}),
+      lengthMm:number('弧长（mm）',2,.0001),output:choice('结果',{joined:'整条曲线',extension:'仅新增段'})}
+  },
+  splitCurve:{
+    name:'分割空间曲线',result:'wire',aliases:['按长度分段','曲线打断','split curve'],
+    notes:'沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。',
+    fields:{source:edge('选被分割边'),cutters:edge('可选相交边',1,0,8),unit:choice('位置单位',{fraction:'弧长比例（0–1）',mm:'距起点（mm）'}),positions:values('分割位置，逗号分隔',[.5])}
+  },
+};
+export const entries=Object.entries(specs);
+export const mapTools=fn=>Object.fromEntries(entries.map(([id,spec])=>[id,fn(spec,id)]));
+export const constructionContracts=mapTools(s=>{
+  const fields=Object.entries(s.fields);
+  const properties=Object.fromEntries(fields.map(([name,field])=>[name,{...field.schema,description:field.label}]));
+  return {description:s.name+' / '+s.aliases.at(-1),refs:{min:s.minRefs??1,max:16},notes:s.notes,
+    paramsSchema:{type:'object',additionalProperties:false,properties,required:fields.filter(([,f])=>f.min!==0).map(([key])=>key)}};
+});
+export const examples=mapTools(s=>Object.fromEntries(Object.entries(s.fields).map(([k,f])=>[k,f.value])));
+export const constructionRoutes=mapTools((s,id)=>({tools:[id,'queryGeometry','preview.start','preview.commit'],method:'execute',usage:s.notes}));

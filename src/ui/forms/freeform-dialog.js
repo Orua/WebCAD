@@ -1,3 +1,5 @@
+import {specs} from '../../modeling/freeform/construction-specs.js';
+import {constructionFields,constructionSummary} from './construction-fields.js';
 import {freeformNames} from '../../modeling/freeform/freeform-contracts.js';
 
 const descriptions={
@@ -26,6 +28,7 @@ function xyz(text) {
 }
 
 export function freeformPreviewSummary(report) {
+  if(specs[report.kind])return constructionSummary(report);
   if(report.kind==='mixedCurve'){
     const positions=report.branches.map(b=>b.branch+' 号中点 ('+b.midMm.map(v=>v.toFixed(2)).join(', ')+')').join('；');
     return '生成 '+report.edgeCount+' 条交线，最大投影偏差 '+Math.max(...report.projectionDeviationMm).toFixed(6)+' mm。'+positions;
@@ -45,7 +48,7 @@ export function freeformPreviewSummary(report) {
 }
 
 export function showFreeformDialog(action,{getState,openDialog,element,button,emit,bindParameterForm,setVertexPicking,mountHandles,editing,onEdit,closeDialog,showError}) {
-  const d=openDialog(freeformNames[action],descriptions[action],{returnToSelect:true});
+  const d=openDialog(freeformNames[action],specs[action]?.notes??descriptions[action],{returnToSelect:true});
   d.dataset.commandId=action;
   const form=element('form',{class:'parameter-form','data-skip-calculator':'true'});
   const target=element('p',{class:'task-target wide','aria-live':'polite'});
@@ -89,6 +92,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
   }
   const packed=key=>groups.get(key).items.map(pack);
   const tolerance=()=>field('位置公差（mm）',input('toleranceMm','number','.01',{min:.001,max:.05,step:'any',required:''}));
+  if(specs[action])read=constructionFields(specs[action],{picks,controls,field,element,input,select,packed,numbers,xyz,rows});
   let handles=null,place=false;
   if(action==='spatialSpline'){
     typed=field('XYZ（mm），每行一点',element('textarea',{name:'points',rows:4,placeholder:'0, 0, 0'}),true);
@@ -245,7 +249,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
       const typedCount=rows(typed.value).length+groups.get('vertices').items.length;
       ready&&=typedCount>=(closed.value==='closed'?3:2)&&typedCount<=64;
     }
-    const counts=all.filter(group=>group.min>0||group.type==='vertex').map(group=>`${group.label} ${group.items.length}`);
+    const counts=all.filter(group=>group.min>0||group.type==='vertex'||group.items.length).map(group=>`${group.label} ${group.items.length}`);
     target.textContent=message??(!isCurrent?'工程已变化，请清除并重新选取。':
       [...counts,...(active?[`正在${active.label}`]:[])].join(' · '));
     target.dataset.ready=String(ready);

@@ -76,6 +76,8 @@ import { sewFaces, surfaceTrim, diagnoseSurface } from './surface-repair.js';
 import {buildSurfaceFairing} from './modeling/manufacturing/surface-fairing.js';
 import {buildSurfaceSculpt} from './modeling/manufacturing/surface-sculpt.js';
 import {buildSurfaceFill} from './modeling/manufacturing/surface-fill.js';
+import {construct} from './modeling/freeform/construction.js';
+import {curveOps} from './modeling/freeform/curve-ops.js';
 import {buildMixedCurve} from './modeling/freeform/mixed-curve.js';
 import {extractIsoCurve,wrapCurveOnFace} from './modeling/freeform/face-curves.js';
 import {buildSpatialSpline} from './modeling/freeform/spatial-spline.js';
@@ -363,6 +365,10 @@ export class CadKernel {
       case 'rodJunction': return buildRodJunction(source(),p,this.oc,cad);
       case 'refineShape': return buildRefineShape(source());
       case 'surfaceFill': return buildSurfaceFill(sources,p,cad);
+      case 'blendCurve':
+      case 'joinCurves':
+      case 'extendCurve':
+      case 'splitCurve': return construct(feature.op,curveOps[feature.op],sources,p,cad);
       case 'mixedCurve': return buildMixedCurve(sources,p,cad);
       case 'isoCurve': return extractIsoCurve(sources,p,cad);
       case 'wrapCurveOnFace': return wrapCurveOnFace(sources,p,cad);

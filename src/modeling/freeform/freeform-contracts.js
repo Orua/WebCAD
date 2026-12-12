@@ -1,3 +1,4 @@
+import {constructionContracts,mapTools,examples} from './construction-specs.js';
 export const xyz={type:'array',items:{type:'number',minimum:-10000,maximum:10000},minItems:3,maxItems:3};
 export const index={type:'integer',minimum:0};
 const refIndex={...index,maximum:15};
@@ -11,6 +12,7 @@ const seam=object({...edge.properties,faceId:index,continuity:{enum:['G0','G1','
 const refLimits={min:1,max:16};
 
 export const freeformOperations={
+  ...constructionContracts,
   mixedCurve:{
     description:'双视图空间曲线 / Intersect two directional projections of exact edges',
     refs:refLimits,
@@ -86,11 +88,13 @@ export const freeformOperations={
 };
 
 export const freeformNames={
+  ...mapTools(s=>s.name),
   mixedCurve:'双视图空间曲线',isoCurve:'曲面等参线',wrapCurveOnFace:'曲面包覆线',
   spatialSpline:'空间样条曲线',networkSurface:'双向曲线网格曲面',
   projectCurveOnFace:'曲线投影与分面',surfaceBridge:'双边光顺过渡面',slopeContinue:'半坡续面',replaceSurfacePatch:'局部换面',
 };
 export const freeformExamples={
+  ...examples,
   mixedCurve:{a:{refIndex:0,edgeId:0},b:{refIndex:1,edgeId:0},directionA:[0,0,1],directionB:[0,1,0],branch:0},
   isoCurve:{target:{refIndex:0,faceId:0},axis:'U',positions:[.25,.5,.75]},
   wrapCurveOnFace:{target:{refIndex:0,faceId:0},curves:[{refIndex:1,edgeId:0}],plane:'XY',uvBox:[.1,.1,.9,.9]},
@@ -102,12 +106,14 @@ export const freeformExamples={
   replaceSurfacePatch:{removeFaceIds:[0],patches:[{refIndex:1,faceId:0}]},
 };
 export const freeformResultTypes={
+  ...mapTools(s=>[s.result]),
   mixedCurve:['edge','wire'],isoCurve:['edge','wire'],wrapCurveOnFace:['edge','wire'],
   spatialSpline:['edge'],networkSurface:['face'],projectCurveOnFace:['wire','face'],
   surfaceBridge:['face','solid'],slopeContinue:['solid','face'],replaceSurfacePatch:['solid'],
 };
 export const freeformIds=Object.freeze(Object.keys(freeformOperations));
 export const freeformErrors={
+  ...mapTools(()=>['FREEFORM_REFERENCE','FREEFORM_CURVE','FREEFORM_TOLERANCE','FREEFORM_NETWORK','FREEFORM_PROJECTION','FREEFORM_BRIDGE']),
   mixedCurve:['FREEFORM_REFERENCE','FREEFORM_PROJECTION','FREEFORM_TOLERANCE'],
   isoCurve:['FREEFORM_REFERENCE','FREEFORM_PROJECTION','FREEFORM_TOLERANCE'],
   wrapCurveOnFace:['FREEFORM_REFERENCE','FREEFORM_PROJECTION','FREEFORM_TOLERANCE'],

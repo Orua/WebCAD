@@ -1494,6 +1494,78 @@
       ]
     },
     {
+      "operation": "blendCurve",
+      "sourcePaths": [
+        "src/modeling/freeform/curve-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js"
+      ],
+      "localImpact": "Quintic contact curve with two independently verified end jets.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/space-curves.test.mjs"
+      ]
+    },
+    {
+      "operation": "joinCurves",
+      "sourcePaths": [
+        "src/modeling/freeform/curve-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js"
+      ],
+      "localImpact": "Concatenate rational splines at common endpoints.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/space-curves.test.mjs"
+      ]
+    },
+    {
+      "operation": "extendCurve",
+      "sourcePaths": [
+        "src/modeling/freeform/curve-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js"
+      ],
+      "localImpact": "Extend along a tangent or osculating circle.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/space-curves.test.mjs"
+      ]
+    },
+    {
+      "operation": "splitCurve",
+      "sourcePaths": [
+        "src/modeling/freeform/curve-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js"
+      ],
+      "localImpact": "Split by arc length or intersection.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/space-curves.test.mjs"
+      ]
+    },
+    {
       "operation": "mixedCurve",
       "sourcePaths": [
         "src/modeling/freeform/mixed-curve.js",

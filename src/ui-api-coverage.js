@@ -1,3 +1,4 @@
+import {constructionRoutes} from './modeling/freeform/construction-specs.js';
 import { listOperations } from './operation-registry.js';
 
 // This is the UI-to-public-API inventory, also used by the UI and build gate.
@@ -67,6 +68,7 @@ export const UI_API_ROUTES = Object.freeze({
   surfaceFairing:{tools:['surfaceFairing','getState','preview.start','preview.commit','preview.cancel','history.undo','files.export'],method:'execute',usage:'选择按原坐标直接导入的 STEP 闭合实体，载入源件 SHA-256 绑定的 Z 位移场 JSON。feature.add op=surfaceFairing，refs:[bodyId]，params 为修顺配方。可用 preview.start 预览并提交，getState.bodies[].surfaceFairingReport 读取拟合、圆柱孔柱与轮廓回执。'},
   surfaceSculpt:{tools:['surfaceSculpt','getState','queryGeometry','preview.start','preview.commit','preview.cancel','history.undo','files.export'],method:'execute',usage:'在当前 STEP 精确曲面上点选或依次圈区，feature.add op=surfaceSculpt，refs:[bodyId]，params 包含当前 faceId、scope 世界坐标、方向及带符号的位移和影响范围。预览后应用，getState.bodies[].surfaceSculptReport 读取实际位移和锁边核对。'},
   surfaceFill:{tools:['surfaceFill','getState','queryGeometry','preview.start','preview.commit','preview.cancel','history.undo','files.export'],method:'execute',usage:'曲面 → 约束填充曲面。feature.add 的参数使用一个明确的坐标/顶点或模型边闭环、可选内点和导向边、G1/G2 支持面以及输出厚度。refs 按约束的 refIndex 对应当前对象。预览和 getState.bodies[].surfaceFillReport 都可回读实际误差。'},
+  ...constructionRoutes,
   mixedCurve:{tools:['mixedCurve','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。'},
   isoCurve:{tools:['isoCurve','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。'},
   wrapCurveOnFace:{tools:['wrapCurveOnFace','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。'},

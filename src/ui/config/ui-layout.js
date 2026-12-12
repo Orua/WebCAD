@@ -3,7 +3,7 @@
 import {ACTION_ICONS} from './action-icons.js';
 const tabs = [
   {id:'edit',label:'编辑',unfolded:true,groups:[['选择',['selectTool']],['复制粘贴',['copySelection','pasteSelection']],['变换',['moveTool','rotateTool','alignTool','resizeBody','copy','mirror']],['阵列',['linearPattern','circularPattern']],['组合与拆分',['group','explode','extractSolid']],['管理',['remove']]]},
-  {id:'path',label:'路径',unfolded:true,groups:[['导入与绘制',['vectorImport','sketchProfile','spatialSpline','mixedCurve','vectorProfile','helix']],['编辑曲线',['pathEdit','pathFillet','pathTrim','pathExtend','pathTrimCircle']],['闭合与尺寸',['profileRepair','profileConstraints','profileOffset']],['提取路径',['faceBoundary','planeSection','isoCurve']]]},
+  {id:'path',label:'路径',unfolded:true,groups:[['空间线编辑',['blendCurve','joinCurves','extendCurve','splitCurve']],['导入与绘制',['vectorImport','sketchProfile','spatialSpline','mixedCurve','vectorProfile','helix']],['编辑曲线',['pathEdit','pathFillet','pathTrim','pathExtend','pathTrimCircle']],['闭合与尺寸',['profileRepair','profileConstraints','profileOffset']],['提取路径',['faceBoundary','planeSection','isoCurve']]]},
   {id:'create',label:'创建',groups:[['路径成型',['profileExtrude','sweep','revolve','loft'],{unfolded:true}],['直接成型',['badge','sketch','arcProfile','extrude','coil']],['高级成型',['referenceExtrude','curveSweep','referenceLoft','advancedLoft']],['脚本工作台',['jsWorkbenchSolid']]]},
   {id:'model',label:'实体',unfolded:true,groups:[['基本实体',['box','cylinder','cone','sphere','ellipsoid','torus']],['快捷模型',['quickModel']],['导入模型',['importAtFrame']]]},
   {id:'machine',label:'面加工',unfolded:true,groups:[['开槽与车削',['faceGroove','innerTurn','outerTurn']],['孔与凸台',['faceHole','faceExtrude']],['浮雕设计',['reliefDesign']],['精确浮雕（STEP 可导出）',['relief','reliefSculpt','reliefShoulder','logo']],['网格浮雕（STL）',['meshHeightfieldRelief','heightfieldSculpt','meshReliefPlate','meshReliefEdit']],['网格重建',['meshReconstruct']]]},
@@ -43,6 +43,10 @@ export const UI_LAYOUT=freeze({version:9,workspaces:[{id:'modeling',label:'建�
     reliefShoulder:['M3 20h18M5 17l2-8 3-4h4l3 4 2 8M7 9h10'],
     surfaceFairing:['M3 18c4 0 5-10 9-10s5 10 9 10M3 12c4 0 5-7 9-7s5 7 9 7'],
     surfaceSculpt:['M3 19c5-1 6-8 10-8s5 6 8 6M13 10V3m-3 3 3-3 3 3'],
+    blendCurve:['M2 18h4C15 18 9 6 18 6h4','M6 16v4M18 4v4'],
+    joinCurves:['M2 17l6-6q3-3 6 0t8-4','M7 8l3 5M14 8v6'],
+    extendCurve:['M2 18q5-9 12-9','M16 9h2m2 0h2M19 6l3 3-3 3'],
+    splitCurve:['M2 18q4-8 8-8M14 10q5 0 8-5','M12 4v14'],
     mixedCurve:['M3 7h16M7 3v16M3 18c5 0 6-14 12-9s2 9 6 10','M12 7v4M7 14h2'],
     isoCurve:['M3 7q8-6 18 0v11q-9-6-18 0Z','M3 12q8-6 18 0M12 4v11'],
     wrapCurveOnFace:['M3 7q9-6 18 0v12q-9-6-18 0Z','M7 12q3-7 5-2t5 1'],
