@@ -1,3 +1,5 @@
+import {panelBridge} from './panel-bridge.js';
+import {smoothBridge,verifyBridge} from './smooth-bridge.js';
 import {signedVolume} from '../precise-volume.js';
 const number = (minimum, maximum) => ({ type: 'number', minimum, maximum });
 const integer = (minimum, maximum) => ({ type: 'integer', minimum, maximum });
@@ -27,6 +29,22 @@ const bridgeSchema = object({
   reverseSecond: { type: 'boolean' },
   minGapMm: number(0.005, 10), maxGapMm: number(0.01, 20),
 });
+const bridgeOptions={
+  pairing:{type:'string',enum:['adaptive'],description:'Match two rails monotonically and solve panels independently. Requires G1 or G2.'},
+  matches:{type:'array',minItems:1,maxItems:7,items:{type:'array',minItems:2,maxItems:2,items:number(0,1)},
+    description:'Optional interior anchor pairs [first, second] on oriented rails for adaptive matching.'},
+  continuity:{type:'string',enum:['G0','G1','G2'],description:'G1 matches tangent planes. G2 also matches normal curvature. Default G0 retains the original ruled bridge.'},
+  divisions:{type:'array',minItems:1,maxItems:7,items:number(.01,.99),description:'Interior stations along the matched boundary parameters. Omit for automatic segmentation.'}
+};
+Object.assign(bridgeSchema.properties,bridgeOptions);
+bridgeSchema.not={
+  anyOf:[
+    {required:['divisions'],properties:{continuity:{const:'G0'}}},
+    {required:['pairing'],properties:{continuity:{const:'G0'}}},
+    {required:['matches'],not:{required:['pairing']}},
+  ],
+  description:'分界和自适应配对要求 G1 或 G2，指定对应点需要自适应配对。'
+};
 export const schema = {
   type: 'object', additionalProperties: false,
   properties: { ...rimSchema.properties, ...bridgeSchema.properties, mode: { enum: ['rim', 'bridge'] } },
@@ -53,10 +71,11 @@ function validate(value, rules, path = 'p') {
     case 'object':
       if (!value || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) bad();
       if (Object.keys(value).some(key => !Object.hasOwn(rules.properties, key))) bad();
-      for (const key of rules.required) {
-        if (!Object.hasOwn(value, key)) bad();
-        validate(value[key], rules.properties[key], path + '.' + key);
-      }
+      if(rules.required.some(key=>!Object.hasOwn(value,key)))bad();
+      for(const key of Object.keys(value))validate(value[key],rules.properties[key],path+'.'+key);
+      break;
+    case 'string':
+      if(typeof value!=='string'||(rules.enum&&!rules.enum.includes(value)))bad();
       break;
     case 'number':
     case 'integer':
@@ -346,7 +365,11 @@ function projectedSourceArea(face, baseZ, cad, oc, own, g) {
 
 function bridge(sources, p, cad, oc, own, g) {
   need(p.maxGapMm > p.minGapMm, 'E_PARAMS', 'maxGapMm must exceed minGapMm');
-  const roofFaces = [], curves = [];
+  const roofFaces = [], curves = [],selected=[];
+  const order=p.continuity??'G0';
+  need(!p.matches||p.pairing==='adaptive','E_PARAMS','指定对应点需要自适应配对。');
+  need(!p.pairing||order!=='G0','E_PARAMS','独立补片要求 G1 或 G2。');
+  need(!p.divisions||order!=='G0','E_PARAMS','分界参数用于 G1 或 G2 补口。');
   let expectedOutsideEdges = 0;
   let projectedAreaMm2 = 0;
   for (const [i, source] of sources.entries()) {
@@ -365,6 +388,7 @@ function bridge(sources, p, cad, oc, own, g) {
       'E_SOURCE', 'Bridge source face support must be B-spline or plane');
     projectionCheck(sourceSurface.adaptor, sourceSurface.bounds, 48, p.baseZ, oc, own);
     projectedAreaMm2 += projectedSourceArea(source, p.baseZ, cad, oc, own, g);
+    selected.push(edges[p.edges[i]]);
     curves.push(g.fromEdge(edges[p.edges[i]].wrapped));
     const copy = own(new oc.BRepBuilderAPI_Transform(source.wrapped, own(new oc.gp_Trsf()), true, false));
     need(copy.IsDone(), 'E_SOURCE', 'Unable to make an independent source face copy');
@@ -375,32 +399,62 @@ function bridge(sources, p, cad, oc, own, g) {
   const isLoop = curves.map(curve => norm(g.pointAt(curve, 0), g.pointAt(curve, 1)) <= TOL);
   need(isLoop[0] === isLoop[1], 'E_ENDS', 'Both selected boundaries must be open or both must be closed');
   expectedOutsideEdges += isLoop[0] ? 0 : 2;
-  let minGapMm = Infinity, maxGapMm = 0;
-  for (let i = 0; i <= 192; i++) {
-    const points = curves.map(curve => g.pointAt(curve, i / 192));
-    const gap = norm(points[0].slice(0, 2), points[1].slice(0, 2));
-    minGapMm = Math.min(minGapMm, gap);
-    maxGapMm = Math.max(maxGapMm, gap);
-  }
-  need(minGapMm >= p.minGapMm && maxGapMm <= p.maxGapMm,
-    'E_GAP', 'Matched boundary projection crosses the allowed gap limits');
   const patch = g.ruled(...curves);
-  const quality = projectionCheck(patch, [0, 1, 0, 1], 192, p.baseZ, oc, own);
-  const flatPatch = own(new oc.Geom_BSplineSurface(patch));
-  const point = own(new oc.gp_Pnt());
-  for (let i = 1; i <= 2; i++) for (let j = 1; j <= flatPatch.NbVPoles(); j++) {
-    const [x, y] = readPoint(flatPatch.Pole(i, j));
-    point.SetCoord(x, y, p.baseZ);
-    flatPatch.SetPole(i, j, point);
+  let plan,roofSewing;
+  let minGapMm=Infinity,maxGapMm=0;
+  if(p.pairing==='adaptive'){
+    plan=panelBridge(patch,sources,selected,p,isLoop[0],oc,own,g);
+    ({minGapMm,maxGapMm}=plan);
+  }else{
+    for(let i=0;i<=192;i++){
+      const points=curves.map(curve=>g.pointAt(curve,i/192));
+      const gap=norm(points[0].slice(0,2),points[1].slice(0,2));
+      minGapMm=Math.min(minGapMm,gap);maxGapMm=Math.max(maxGapMm,gap);
+    }
+    need(minGapMm>=p.minGapMm&&maxGapMm<=p.maxGapMm,'E_GAP','Matched boundary projection crosses the allowed gap limits');
+    if(order!=='G0')plan=smoothBridge(patch,sources,selected,p,isLoop[0],oc,own);
   }
-  const flatFace = g.face(flatPatch);
-  const projectedBridge = own(cad.cast(own(flatFace.Oriented(oc.TopAbs_Orientation.TopAbs_FORWARD))));
-  const bridgeProjectedAreaMm2 = cad.measureArea(projectedBridge);
-  need(Number.isFinite(bridgeProjectedAreaMm2) && bridgeProjectedAreaMm2 > 1e-6,
-    'E_FOLD', 'Bridge projection has zero area');
-  projectedAreaMm2 += bridgeProjectedAreaMm2;
-  roofFaces.push(g.face(patch));
-  const roofSewing = g.sew(roofFaces);
+  const quality={minProjectionCosine:Infinity,minSampledHeightMm:Infinity};
+  let bridgeProjectedAreaMm2=0;
+  for(const panel of plan?.panels??[patch]){
+    const check=projectionCheck(panel,[0,1,0,1],192,p.baseZ,oc,own);
+    for(const key of Object.keys(quality))quality[key]=Math.min(quality[key],check[key]);
+    const flat=own(new oc.Geom_BSplineSurface(panel)),point=own(new oc.gp_Pnt());
+    for(let i=1;i<=flat.NbUPoles();i++)for(let j=1;j<=flat.NbVPoles();j++){
+      const [x,y]=readPoint(flat.Pole(i,j));
+      point.SetCoord(x,y,p.baseZ);flat.SetPole(i,j,point);
+    }
+    const raw=g.face(flat);
+    const projected=own(cad.cast(own(raw.Oriented(oc.TopAbs_Orientation.TopAbs_FORWARD))));
+    const area=cad.measureArea(projected);
+    need(Number.isFinite(area)&&area>1e-6,'E_FOLD','补片投影面积无效。');
+    bridgeProjectedAreaMm2+=area;
+  }
+  projectedAreaMm2+=bridgeProjectedAreaMm2;
+  if(!plan)roofFaces.push(g.face(patch));
+  else{
+    const passes=[];
+    for(let i=1;i<plan.bounds.length;i++){
+      const section=plan.panels?.[i-1]??own(new oc.Geom_BSplineSurface(patch));
+      if(!plan.panels)section.Segment(0,1,plan.bounds[i-1],plan.bounds[i],1e-12,1e-12);
+      roofFaces.push(g.face(section));
+      // Carry forward the actual trimmed faces from the previous pass. In
+      // particular the two unjoined rail tails must still be present until
+      // the last panel has been attached.
+      roofSewing=g.sew(roofFaces);
+      const openEdges=roofSewing.NbFreeEdges();
+      const last=i===plan.bounds.length-1;
+      const expected=expectedOutsideEdges+(last?0:isLoop[0]?4:2);
+      need(!roofSewing.NbDeletedFaces()&&openEdges===expected,'E_SEW',
+        '第 '+i+' 段拼接后边界数异常，预计 '+expected+'，实际 '+openEdges+'。');
+      for(const [j,f] of roofFaces.entries()){
+        if(roofSewing.IsModified(f))roofFaces[j]=own(roofSewing.Modified(f));
+      }
+      passes.push({from:plan.bounds[i-1],to:plan.bounds[i],openEdges});
+    }
+    plan.passes=passes;
+  }
+  roofSewing??=g.sew(roofFaces);
   const free = roofSewing.NbFreeEdges();
   need(free === expectedOutsideEdges && free > 0, 'E_SEW', 'Bridge did not join exactly the two selected seams');
   const sewnRoof = own(roofSewing.SewedShape());
@@ -409,7 +463,10 @@ function bridge(sources, p, cad, oc, own, g) {
   const boundary = Array.from({ length: free }, (_, i) => g.fromEdge(own(roofSewing.FreeEdge(i + 1))));
   return { faces: roofFaces, boundary,
     report: { boundaryMode: isLoop[0] ? 'closed' : 'open', minGapMm, maxGapMm, projectedAreaMm2,
-      bridgeProjectedAreaMm2, retainedSourceFaces: 2, bridgeFaces: 1, ...quality } };
+      bridgeProjectedAreaMm2, retainedSourceFaces: 2, bridgeFaces: roofFaces.length-2, continuity:order,
+      ...(plan?{divisions:plan.sections,passes:plan.passes}:{}),
+      ...(plan?.panels?{pairing:'adaptive',spans:plan.spans,fitErrorMm:plan.fitErrorMm,
+        correspondence:plan.correspondence}:{}),...quality } };
 }
 
 function closeToBase(data, p, cad, oc, own, g) {
@@ -472,6 +529,7 @@ function closeToBase(data, p, cad, oc, own, g) {
     need(Number.isFinite(drift) && drift <= preserveTol, 'E_PROTECT', 'Protected witness is not on the resulting boundary');
     maxWitnessDriftMm = Math.max(maxWitnessDriftMm, drift);
   }
+  if(data.report.divisions) data.report.continuityCheck=verifyBridge(result,data.faces,sewing,oc,own,p.continuity,data.report.boundaryMode==='closed');
   result.detailReport = {
     mode: p.mode, ...data.report, volumeMm3, maxWitnessDriftMm, freeEdges: 0,
     multipleEdges: 0, solidCount: 1, closed: true, valid: true, wallCount: data.boundary.length,
@@ -492,7 +550,12 @@ export function build(sources, p, cad, oc) {
   try {
     const geometry = makeTools(cad, oc, own);
     const data = p.mode === 'rim' ? rim(sources, p, cad, oc, own, geometry)
-      : bridge(sources, p, cad, oc, own, geometry);
+      : bridge(sources.map(source => {
+          // STEP readers may wrap a single independent face in a shell.
+          if (!(source instanceof cad.Shell) || source.wrapped.NbChildren() !== 1) return source;
+          const faces = source.faces.map(own);
+          return faces.length === 1 ? faces[0] : source;
+        }), p, cad, oc, own, geometry);
     result = closeToBase(data, p, cad, oc, own, geometry);
     return result;
   } catch (error) {

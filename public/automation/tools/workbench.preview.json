@@ -16,7 +16,7 @@
     "脚本预览"
   ],
   "category": "workbench",
-  "version": "1.77.0",
+  "version": "1.79.0",
   "contextPolicy": "revision",
   "description": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。",
   "purpose": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。",
@@ -244,5 +244,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0594548cb8b7e7e69c35da9ccb9ef68856bae4c4447b251cfd7549887c58919a"
+  "docsHash": "sha256:b2999afaf5a25807b128572ff4cba4ece12ce62dc51a9df003a25d96daeeb346"
 }

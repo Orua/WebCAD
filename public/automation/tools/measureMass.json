@@ -2,7 +2,7 @@
   "id": "measureMass",
   "title": "measureMass",
   "category": "page-method",
-  "version": "1.77.0",
+  "version": "1.79.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -93,5 +93,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d32eec1594a4c1b1690f27329b38c70866ca9f0700cb650ce372e51bd5d605b3"
+  "docsHash": "sha256:6b64dadebe37befe654503335898bfaa8d55c41219857a34ce604011b464864c"
 }

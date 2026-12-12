@@ -15,7 +15,7 @@
     "resolveSelection"
   ],
   "category": "workbench",
-  "version": "1.77.0",
+  "version": "1.79.0",
   "contextPolicy": "identity",
   "description": "把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。",
   "purpose": "把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。",
@@ -227,5 +227,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bc1d9dfb267972af828fdb1047799ceaeb36708b42a56d84024871bd7b7ee851"
+  "docsHash": "sha256:b0bd48684e7843e023809db90d36a0c6c7faa23a962c00bef7363d2e5d9fc8b0"
 }

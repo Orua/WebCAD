@@ -8,7 +8,7 @@
   "title": "显示 隐藏实体",
   "description": "显隐指定当前实体，不删除几何。",
   "category": "command",
-  "version": "1.77.0",
+  "version": "1.79.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -278,5 +278,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:120a748e670b71c465901cc9d9e6daeccd9555160fc611b2cbf51135184f2487"
+  "docsHash": "sha256:ffd94e28a0da08b887f320e8611c5bd0f972ca7ac20da2fdffd4439db20983c2"
 }

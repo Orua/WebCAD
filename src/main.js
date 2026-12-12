@@ -816,7 +816,16 @@ async function previewFeature(op,params,explicitRefs,name,placement,identity=nul
       previewScopeReport=previewBody.blendReport;
     }
     viewport.setBodies(result.bodies,next.hidden);viewport.setSelection([]);
-    if(op==='boundedFillet'&&previewScopeReport)viewport.setScopeOverlay(bodies.find(b=>b.id===refs[0])?.edges,resolved.edgeIds,resolved.edgeIds);
+    if(op==='boundedFillet'&&previewScopeReport){
+      const ids=previewScopeReport.segments?.flatMap(s=>s.resultEdgeIds);
+      if(ids)viewport.setScopeOverlay(previewBody.edges,ids,ids);
+      else viewport.setScopeOverlay(bodies.find(b=>b.id===refs[0])?.edges,resolved.edgeIds,resolved.edgeIds);
+    }
+    if(op==='patchOpening'&&previewScopeReport?.continuityCheck){
+      const joins=previewScopeReport.continuityCheck.joins;
+      viewport.setScopeOverlay(previewBody.edges,joins.filter(j=>j.type==='source').map(j=>j.edgeId),
+        joins.filter(j=>j.type==='division').map(j=>j.edgeId));
+    }
     if(op==='fillet'&&previewScopeReport?.wallSegments)viewport.setScopeOverlay(bodies.find(b=>b.id===refs[0])?.edges,resolved.edgeIds,resolved.edgeIds);
     if(previewScopeReport&&op==='rounding'){const sourceBody=bodies.find(body=>body.id===refs[0]);viewport.setScopeOverlay(sourceBody?.edges,previewScopeReport.requestedSelection,previewScopeReport.expandedSelection);}
     if(op==='round'&&previewScopeReport){previewScopeReport={...previewScopeReport,previewBodyId:previewBody.id,sourceBodyId:refs[0]};viewport.setRoundGuide(previewScopeReport);if(previewScopeReport.mode==='edge')viewport.setScopeOverlay(bodies.find(b=>b.id===refs[0])?.edges,params.edgeIds||[],params.edgeIds||[]);}

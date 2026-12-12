@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
-  "pageApiVersion": "1.77.0",
-  "buildId": "fd3d97ab02632887a3d199beb2746b1b024b36ed-src-829f3a27da9e00ce",
-  "catalogHash": "sha256:d10dd2d66110e3ab4b7b8c334894dba623652a9e463cffcf19d77721ed60f7b9",
-  "docsHash": "sha256:ed7ae18b2566a71e2bcbfc8242634a06ea2edf061c25365ed6f7b93941b79f94",
+  "pageApiVersion": "1.79.0",
+  "buildId": "53e747638d04e43633a9d84331acfa9b7868eed9-src-eb0df57f1eb2b9ee-working",
+  "catalogHash": "sha256:22ba530348b1c0ba3da2611310864037d869b46aca7055ac786e7344131e5d76",
+  "docsHash": "sha256:4502ff2c1dae32f9255666e874273cdff6cd181c5a34f0055b7fa1b9857d3d89",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -137,7 +137,7 @@
         "getState"
       ],
       "method": "execute",
-      "usage": "修饰 → 限界圆角，选择明确的直边与半径。预览核对扩链、受影响面和保护面。"
+      "usage": "修饰 → 限界圆角，整条直边、手动分段或按净空自动选段。单个内部区间可设置渐消或光顺收尾及单端占比。预览核对加工段、止口、扩链和保护面。"
     },
     "box": {
       "tools": [
@@ -1040,7 +1040,7 @@
         "getState"
       ],
       "method": "execute",
-      "usage": "曲面 → 跨面补口。rim 用闭合平背件，bridge 用两张独立来源面。"
+      "usage": "曲面 → 跨面补口。rim 用闭合平背件，bridge 用两张独立来源面。默认直纹，G1 或 G2 可自动或手动分界、独立配对和指定对应点，预览检查实测接缝。"
     },
     "pathEdit": {
       "tools": [

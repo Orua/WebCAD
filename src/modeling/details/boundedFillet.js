@@ -1,3 +1,6 @@
+import { softFillet } from './soft-ends.js';
+import { autoFillet, segmentedFillet } from './segmented-fillet.js';
+
 const MIN_RADIUS = 0.01;
 const MAX_RADIUS = 100;
 const MAX_SELECTION = 16;
@@ -14,8 +17,29 @@ export const schema = {
   type: 'object',
   additionalProperties: false,
   required: ['edgeIds', 'radius'],
+  not: {
+    anyOf: [
+      {required:['segments'],properties:{edgeIds:{minItems:2}}},
+      {required:['autoRange'],properties:{edgeIds:{minItems:2}}},
+      {required:['autoRange','segments']},
+      {required:['endMode'],not:{required:['segments','transitionFraction']}},
+      {required:['endMode'],properties:{segments:{minItems:2}}},
+      {required:['transitionFraction'],not:{required:['endMode']}},
+    ],
+    description: '分段只选一条边，自动和手动区间互斥。渐消或光顺收尾须指定一段和单端过渡比例。',
+  },
   properties: {
     edgeIds: edgeIdList,
+    endMode:{type:'string',enum:['taper','smooth'],description:'Explicit variable-radius ends on one interior span. Omit for planar stops.'},
+    transitionFraction:{type:'number',exclusiveMinimum:0,exclusiveMaximum:.5,description:'Share of span length at each end. The middle retains radius.'},
+    autoRange: {type:'boolean',const:true,description:'Find interior ranges on one edge, reserve the ends, and verify the entire candidate at the requested radius. Omit segments.'},
+    segments: {
+      type: 'array', minItems: 1, maxItems: 4,
+      description: 'One sharp edge only. Strictly disjoint, ordered intervals in its original normalized curve parameter, 0 < from < to < 1. Ends default to planar stops. Omit for whole straight edges.',
+      items: { type: 'object', additionalProperties: false, required: ['from','to'], properties: {
+        from: {type:'number',exclusiveMinimum:0,exclusiveMaximum:1}, to: {type:'number',exclusiveMinimum:0,exclusiveMaximum:1},
+      } },
+    },
     protectedFaceIds: {type:'array',minItems:1,maxItems:64,uniqueItems:true,items:{type:'integer',minimum:0,maximum:MAX_FACES-1}},
     radius: { type: 'number', minimum: MIN_RADIUS, maximum: MAX_RADIUS },
   },
@@ -383,7 +407,7 @@ function verifyRadius(result, specs, oc) {
 export function build(sources, p, cad, oc) {
   if (!Array.isArray(sources) || sources.length !== 1) fail('SOURCE_COUNT', 'Provide exactly one source solid');
   if (!p || Object.getPrototypeOf(p) !== Object.prototype ||
-      Object.keys(p).some(k=>!['edgeIds','radius','protectedFaceIds'].includes(k)) || !Object.hasOwn(p, 'edgeIds') || !Object.hasOwn(p, 'radius') ||
+      Object.keys(p).some(k=>!['edgeIds','radius','protectedFaceIds','segments','autoRange','endMode','transitionFraction'].includes(k)) || !Object.hasOwn(p, 'edgeIds') || !Object.hasOwn(p, 'radius') ||
       !Number.isFinite(p.radius) || p.radius < MIN_RADIUS || p.radius > MAX_RADIUS ||
       !Array.isArray(p.edgeIds) || !p.edgeIds.length || p.edgeIds.length > MAX_SELECTION ||
       !Array.from(p.edgeIds).every(id => Number.isInteger(id) && id >= 0 && id < MAX_EDGES) ||
@@ -408,6 +432,15 @@ export function build(sources, p, cad, oc) {
     if(!Array.isArray(locked)||locked.length>64||new Set(locked).size!==locked.length||
       !locked.every(i=>Number.isInteger(i)&&i>=0&&i<faces.length))
       fail('STALE_REFERENCE','保护面编号与当前实体不匹配。');
+    if (Object.hasOwn(p,'endMode')||Object.hasOwn(p,'transitionFraction')) {
+      if(Object.hasOwn(p,'autoRange'))fail('PARAM_SCHEMA_INVALID','收尾需要一段明确指定的区间。');
+      return softFillet(source,p,cad,oc);
+    }
+    if (Object.hasOwn(p,'autoRange')) {
+      if(p.autoRange!==true)fail('PARAM_SCHEMA_INVALID','启用自动选段请传 true，手动时省略。');
+      return autoFillet(source,p,cad,oc);
+    }
+    if (Object.hasOwn(p, 'segments')) return segmentedFillet(source, p, cad, oc);
     const sourceVolume = validSolid(source, cad, oc, 'Source');
     const specs = p.edgeIds.map(id => specification(edges[id], id, faces, p.radius));
     for (const [index, spec] of specs.entries()) {

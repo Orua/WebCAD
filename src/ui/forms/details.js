@@ -3,7 +3,7 @@ import {TOOL_LABELS} from '../../tool-labels.js';
 const hints={
   raisedSpan:'按顺序选择根部和避让参照。截面中心及保护区使用世界坐标，预览通过后保留参照。悬起处可能倒扣。',
   groupedCut:'先选主体，再依次选刀具。每把刀须实际减料。所有组通过后一次提交。',
-  boundedFillet:'选择一个实体上的直边。按两侧真实支撑面限界，不自动扩链或降低半径。',
+  boundedFillet:'整条直边可多选。分段只选一条锐边。渐消和光顺模式只在指定段内改变两端半径。',
   patchOpening:'选择一件闭合样条平背件修补外缘，或依次选择两张独立裁剪面，沿对应边跨接封底。'
 };
 const number=x=>Number(x.toFixed(5));
@@ -31,6 +31,11 @@ export function detailDialog({op,state,openDialog,closeDialog,element,button,api
     control.value=String(value);row.append(element('span',{},title),control);area.append(row);
     return control;
   }
+  function choice(title,options,area=fields){
+    const row=element('label',{class:'form-field wide'}),select=element('select',{'aria-label':title});
+    for(const [value,caption] of options)select.append(element('option',{value},caption));
+    row.append(element('span',{},title),select);area.append(row);return select;
+  }
   function table(input,n,optional=false){
     if(optional&&!input.value.trim())return [];
     return input.value.trim().split(/\r?\n/).map((line,i)=>{
@@ -48,13 +53,30 @@ export function detailDialog({op,state,openDialog,closeDialog,element,button,api
   let collect;
   if(op==='boundedFillet'){
     const selected=state.selectedTopology;
-    const edges=field('直边编号 · 空格分隔',selected?.type==='edge'?selected.ids.join(' '):'','text');
+    const edges=field('边编号 · 空格分隔',selected?.type==='edge'?selected.ids.join(' '):'','text');
     const radius=field('固定半径 mm');
+    const selection=choice('加工范围',[['manual','整条直边或手动指定区间'],['auto','自动选段 · 按净空保留两端'],['taper','单段渐消 · 两端变径'],['smooth','单段光顺收尾 · 两端变径']]);
+    const spans=field('局部分段 · 每行起点 终点','','rows');
+    spans.placeholder='整条直边留空，分段示例 0.2 0.75';
+    const transition=field('单端过渡比例 · 0 到 0.5 之间',.2);
+    const soft=()=>['taper','smooth'].includes(selection.value);
+    const note=element('p',{class:'property-footnote'});fields.append(note);
+    selection.onchange=()=>{
+      const auto=selection.value==='auto';spans.parentElement.hidden=auto;
+      transition.parentElement.hidden=!soft();
+      note.textContent=soft()?'只填一个区间。每端按指定比例渐变至锐边，剩余中段保持输入半径。':auto?'单选一条锐边，按转弯与净空预选区间。先看预览中的范围及保留段，再应用。':
+        '原曲线参数从 0 到 1。最多 4 段，避开两端并留间隔。默认保留平面止口。';
+    };
+    selection.onchange();
     const locked=field('可选保护面编号 · 空格分隔','','text');
     collect=()=>{
       if(!edges.value.trim())throw Error('请明确选边。');
-      const keep=locked.value.trim();
-      return {radius:val(radius),...(keep?{protectedFaceIds:keep.split(/[,，\s]+/).map(Number)}:{}),edgeIds:edges.value.trim().split(/[,，\s]+/).map(Number)};
+      const keep=locked.value.trim(),auto=selection.value==='auto',segments=auto?[]:table(spans,2,true).map(([from,to])=>({from,to}));
+      if(segments.length&&(segments.length>4||edges.value.trim().split(/[,，\s]+/).length!==1||
+        segments.some(({from,to},i)=>!(from>(i?segments[i-1].to:0)&&from<to&&to<1))))
+        throw Error('请选择一条边，填入 1–4 个递增且分离的区间，起点大于 0，终点小于 1。');
+      if(soft()&&segments.length!==1)throw Error('收尾模式需要明确的一段起点和终点。');
+      return {radius:val(radius),...(soft()?{endMode:selection.value,transitionFraction:val(transition)}:{}),...(auto?{autoRange:true}:{}),...(segments.length?{segments}:{}),...(keep?{protectedFaceIds:keep.split(/[,，\s]+/).map(Number)}:{}),edgeIds:edges.value.trim().split(/[,，\s]+/).map(Number)};
     };
   }else if(op==='groupedCut'){
     const span=field('每片扫掠面包含的参数段数 · 4–16',10);
@@ -87,12 +109,32 @@ export function detailDialog({op,state,openDialog,closeDialog,element,button,api
     const patches=field('每行 V 起点 V 终点 外补量 抬高量','','rows',rim);
     const edges=field('两张面各自的边编号','','text',bridge),reverse=field('反转第二条边','','checkbox',bridge);
     const gap=field('允许间距 · 最小 最大 mm','','text',bridge);
+    const grade=element('select',{'aria-label':'补面连续性'});
+    for(const [value,title] of [['G0','G0 位置连续 · 直纹'],['G1','G1 相切 · 分段'],['G2','G2 曲率连续 · 分段']])
+      grade.append(element('option',{value},title));
+    bridge.append(grade);
+    const split=field('分界参数 · 留空自动计算','','text',bridge);
+    split.placeholder='例如 0.25 0.7，最多 7 处';
+    const pairing=choice('边界配对',[['same','同参数配对'],['adaptive','自适应配对 · 逐片求解']],bridge);
+    const matches=field('对应点 · 每行两侧的参数','','rows',bridge);
+    matches.placeholder='留空自动匹配，例如 0.45 0.6';
+    grade.onchange=pairing.onchange=()=>{
+      split.parentElement.hidden=pairing.parentElement.hidden=grade.value==='G0';
+      matches.parentElement.hidden=pairing.parentElement.hidden||pairing.value!=='adaptive';
+    };
+    grade.onchange();
     const z=field('底面 Z',0),protect=field('保护点 · 每行 X Y Z','','rows');
     collect=()=>{
       const base={mode:mode.value,baseZ:val(z),preserveMm:table(protect,3,true)};
       if(mode.value==='bridge'){
         const [minGapMm,maxGapMm]=table(gap,2)[0];
-        return {...base,edges:table(edges,2)[0],reverseSecond:reverse.checked,minGapMm,maxGapMm};
+        const smooth=grade.value!=='G0';
+        const divisions=smooth&&split.value.trim()?split.value.trim().split(/[,，\s]+/).map(Number):[];
+        if(divisions.length>7||[...divisions,1].some((t,i)=>!Number.isFinite(t)||t-(i?divisions[i-1]:0)<.01-1e-12))
+          throw Error('请按递增顺序填写 1–7 个内部分界参数，与两端或相邻分界至少相差 0.01。');
+        const adaptive=smooth&&pairing.value==='adaptive',anchors=adaptive?table(matches,2,true):[];
+        return {...base,...(adaptive?{pairing:'adaptive'}:{}),...(anchors.length?{matches:anchors}:{}),edges:table(edges,2)[0],reverseSecond:reverse.checked,minGapMm,maxGapMm,
+          ...(smooth?{continuity:grade.value}:{}),...(divisions.length?{divisions}:{})};
       }
       const [topFace,wallFace]=table(faces,2)[0];
       return {...base,topFace,wallFace,centerXY:table(center,2)[0],startU:val(u),
@@ -140,6 +182,24 @@ export function detailDialog({op,state,openDialog,closeDialog,element,button,api
         op==='raisedSpan'?q.coverage.length+' 处遮挡已复核。存在倒扣风险，请检查分型。':
         op==='boundedFillet'?'R'+q.radiusMm+' · 扩链 '+q.expandedEdgeIds.length+' 条 · 影响 '+q.affectedFaces.length+' 面 · 保护 '+q.protectedFaces.length+' 面':
         '单体闭合 · 保护点最大漂移 '+number(q.maxWitnessDriftMm)+' mm';
+      if(q.endMode){
+        info.textContent+=' · '+(q.endMode==='taper'?'渐消':'光顺收尾')+' · 每端 '+number(q.transitionFraction*100)+'% · 中段半径最大偏差 '+q.maxSectionRadiusErrorMm.toPrecision(3)+' mm';
+      }else if(q.segments&&op==='boundedFillet'){
+        info.textContent+=' · '+q.segments.length+' 段，平面止口 · 截面半径最大偏差 '+q.maxSectionRadiusErrorMm.toPrecision(3)+
+          ' mm · 主曲率半径偏差供参考 '+q.maxPrincipalRadiusDeviationMm.toPrecision(3)+' mm';
+      }
+      if(q.rangePlan){
+        const windows=q.rangePlan.windows.filter(w=>w.state==='verified');
+        info.textContent+=' · 自动区间 '+windows.map(w=>number(w.from)+'–'+number(w.to)).join('、')+
+          ' · 加工约 '+number(windows.reduce((a,w)=>a+w.lengthMm,0))+' / '+number(q.rangePlan.lengthMm)+' mm';
+      }
+      if(q.continuityCheck){
+        const check=q.continuityCheck;
+        info.textContent=(q.pairing==='adaptive'?'独立求解 · ':'')+q.continuity+' · '+q.bridgeFaces+' 片 · '+check.joins.length+' 条接缝 · '+
+          '最大法向差 '+check.maxNormalAngleDeg.toPrecision(3)+'°'+
+          (q.continuity==='G2'?' · 最大曲率差 '+check.maxCurvatureDifferencePerMm.toPrecision(3)+' /mm':'')+
+          ' · 分界 '+q.divisions.slice(1,-1).map(x=>number(x.parameter)).join('、')+' · '+info.textContent;
+      }
       text.textContent=JSON.stringify(q,null,2);output.hidden=false;
     }catch(e){info.textContent=e.message;}
     finally{pending=false;update();}

@@ -66,6 +66,83 @@ test('local fillet stays on a single edge and refuses an excessive radius',()=>o
   assert.ok(Math.abs(next.detailReport.removedVolumeMm3-8*.36*(1-Math.PI/4))<1e-6);
   assert.throws(()=>trim([base],{edgeIds:[id],radius:10},cad,oc));
 }));
+test('one edge can receive disjoint planar stops atomically with traceable supports',()=>owned(hold=>{
+  const source=hold(cad.makeBox([0,0,0],[12,8,8])),before=source.serialize();
+  const p={edgeIds:[0],radius:.35,segments:[{from:.15,to:.37},{from:.58,to:.82}],protectedFaceIds:[1,5]};
+  assert.throws(()=>normalizeOperationParams('boundedFillet',{...p,edgeIds:[0,1]}));
+  assert.throws(()=>normalizeOperationParams('boundedFillet',{...p,segments:[{from:.3,to:1}]}));
+  const result=hold(trim([source],normalizeOperationParams('boundedFillet',p),cad,oc));
+  const q=result.detailReport,faces=result.faces.map(hold),edges=result.edges.map(hold);
+  assert.equal(q.passes.length,2);
+  assert.equal(q.radiusBasis,'circular-section');
+  assert.ok(q.maxSectionRadiusErrorMm<1e-5);
+  assert.ok(q.maxPrincipalRadiusDeviationMm<1e-5);
+  assert.equal(faces.length,12);
+  assert.deepEqual(q.expandedEdgeIds,[]);
+  assert.deepEqual(q.protectedFaces.map(f=>f.faceId),p.protectedFaceIds);
+  assert.ok(q.protectedFaces.every(f=>f.boundaryErrorMm<1e-6));
+  assert.ok(Math.abs(q.removedVolumeMm3-8*.46*.35**2*(1-Math.PI/4))<1e-7);
+  for(const [i,s] of q.segments.entries()){
+    assert.deepEqual([s.from,s.to],[p.segments[i].from,p.segments[i].to]);
+    assert.equal(s.endpoints.length,2);
+    assert.equal(s.sectionMetrics.sections.length,5);
+    assert.ok(s.sectionMetrics.maxRadiusErrorMm<1e-5);
+    assert.ok(s.retainedSharpEdge.maxDistanceMm<2e-5);
+    assert.ok(s.maxNormalSeamErrorDeg<.1);
+    const boundary=faces[s.blendFaceId].edges.map(hold);
+    assert.equal(s.resultEdgeIds.length,4);
+    assert.ok(s.resultEdgeIds.every(i=>boundary.some(e=>e.isSame(edges[i]))));
+    assert.ok(s.endpoints.every(e=>faces[e.capFaceId].geomType==='PLANE'));
+  }
+  for(const segments of [[],[{from:0,to:.5}],[{from:.2,to:1}],[{from:.2,to:.5},{from:.5,to:.7}],
+    [{from:.2,to:.5},{from:.4,to:.9}],[{from:.2,to:.3,extra:true}]])
+    assert.throws(()=>trim([source],{...p,segments},cad,oc),{code:'PARAM_SCHEMA_INVALID'});
+  assert.throws(()=>trim([source],{...p,protectedFaceIds:[0]},cad,oc),{code:'PROTECTED_SUPPORT'});
+  assert.throws(()=>trim([source],{...p,segments:[p.segments[0],{from:.8,to:.80000001}]},cad,oc),
+    e=>e.code==='SEGMENT_TOO_SHORT'&&e.details.segmentIndex===1);
+  assert.equal(before,source.serialize());
+}));
+test('automatic spans reserve ends, respect hole clearance and keep the requested radius',()=>owned(hold=>{
+  const p={autoRange:true,radius:.5,edgeIds:[0]},normal=params=>normalizeOperationParams('boundedFillet',params);
+  assert.throws(()=>normal({...p,segments:[{from:.2,to:.6}]}));
+  assert.throws(()=>normal({...p,edgeIds:[0,1]}));
+  const box=hold(cad.makeBox([0,0,0],[12,8,8])),before=box.serialize();
+  const q=hold(trim([box],normal(p),cad,oc)).detailReport;
+  assert.equal(q.radiusMm,.5);
+  assert.deepEqual(q.rangePlan.windows.map(w=>w.state),['reserved','verified','reserved']);
+  assert.ok(q.segments[0].from>0&&q.segments[0].to<1);
+  assert.ok(q.maxSectionRadiusErrorMm<1e-5);
+  assert.throws(()=>trim([box],{...p,radius:8},cad,oc),e=>e.code==='SEGMENT_NOT_ISOLATED'&&e.details.plan.windows.every(x=>x.state==='reserved'));
+  assert.equal(box.serialize(),before);
+  const hole=hold(cad.makeCylinder(1,14,[-1,1.2,4],[1,0,0]));
+  const part=hold(box.cut(hole));
+  const plan=hold(trim([part],normal(p),cad,oc)).detailReport;
+  assert.equal(plan.segments.length,2);
+  assert.ok(plan.rangePlan.windows.some(w=>w.reason==='trim-clearance'&&w.from<.5&&w.to>.5));
+  assert.ok(plan.segments[0].to<.4&&plan.segments[1].from>.6);
+  assert.equal(plan.verifiedUnchangedFaces.length,5);
+}));
+test('variable ends require explicit consent and measure both ramps on the final solid',()=>owned(hold=>{
+  const source=hold(cad.makeBox([0,0,0],[12,8,8]));
+  const p={edgeIds:[0],radius:.35,segments:[{from:.2,to:.75}],endMode:'taper',transitionFraction:.2};
+  const normal=x=>normalizeOperationParams('boundedFillet',x);
+  assert.throws(()=>normal({...p,transitionFraction:.5}));
+  assert.throws(()=>normal({...p,segments:[{from:.1,to:.2},{from:.4,to:.8}]}));
+  assert.throws(()=>normal({...p,autoRange:true}));
+  const result=hold(trim([source],normal(p),cad,oc)),q=result.detailReport;
+  assert.equal(result.faces.map(hold).length,7);
+  assert.ok(q.segments[0].endpoints.every(x=>x.extentMm<2e-5));
+  assert.ok(q.maxSectionRadiusErrorMm<1e-5&&q.segments[0].sectionMetrics.maxRampRadiusErrorMm<2e-5);
+}));
+test('bounded fillet accepts an isolated circular span without changing whole-edge semantics',()=>owned(hold=>{
+  const source=hold(cad.makeCylinder(6,5)),edges=source.edges.map(hold);
+  const edgeIds=[edges.findIndex(e=>e.geomType==='CIRCLE')],radius=.35;
+  assert.throws(()=>trim([source],{edgeIds,radius},cad,oc),{code:'UNSUPPORTED_EDGE'});
+  const result=hold(trim([source],{edgeIds,radius,segments:[{from:.15,to:.37}]},cad,oc));
+  assert.ok(result.detailReport.segments[0].sectionMetrics.maxRadiusErrorMm<1e-5);
+  assert.ok(result.detailReport.maxPrincipalRadiusDeviationMm<1e-5);
+  assert.equal(result.detailReport.verifiedUnchangedFaces.length,1);
+}));
 test('grouped cut accounts for each tool and refuses an empty or cancelled step',()=>owned(hold=>{
   const block=hold(cad.makeBox([0,0,0],[20,10,4])),a=hold(cad.makeCylinder(1,6,[3,3,-1])),b=hold(cad.makeCylinder(1,6,[15,4,-1]));
   const before=block.serialize();
@@ -85,7 +162,62 @@ test('two independent loops can be bridged and sealed without moving the protect
   assert.equal(result.detailReport.volumeMm3,signedVolume(result,oc));
   assert.equal(result.detailReport.freeEdges,0);
   assert.ok(result.detailReport.maxWitnessDriftMm<1e-5);
+  const loop=hold(patch([top,inner],{...p,continuity:'G2'},cad,oc)).detailReport;
+  assert.equal(loop.freeEdges,0);
+  assert.equal(loop.continuityCheck.joins.length,3*loop.bridgeFaces);
+  assert.equal(loop.continuityCheck.joins.filter(j=>j.type==='division').length,loop.bridgeFaces);
   assert.throws(()=>patch([top,inner],{...p,preserveMm:[[20,20,20]]},cad,oc));
+}));
+test('smooth bridge checks the sewn mixed-degree rails and every intermediate joint',()=>owned(hold=>{
+  function surface(rows){
+    const u=rows.length,v=rows[0].length,point=hold(new oc.gp_Pnt());
+    const poles=hold(new oc.NCollection_Array2_gp_Pnt(1,u,1,v));
+    const knots=hold(new oc.NCollection_Array1_double(1,2));
+    knots.SetValue(1,0);knots.SetValue(2,1);
+    const mult=n=>{
+      const a=hold(new oc.NCollection_Array1_int(1,2));
+      a.SetValue(1,n);a.SetValue(2,n);return a;
+    };
+    rows.forEach((row,i)=>row.forEach((p,j)=>{point.SetCoord(...p);poles.SetValue(i+1,j+1,point);}));
+    const s=hold(new oc.Geom_BSplineSurface(poles,knots,knots,mult(u),mult(v),u-1,v-1,false,false));
+    return hold(new cad.Face(hold(new oc.BRepBuilderAPI_MakeFace(s,1e-7)).Face()));
+  }
+  const left=surface([[[-7,-4,4.3],[-7,0,4.8],[-7,4,4.2]],[[-.45,-4,3.9],[-.1,0,4.7],[-.55,4,4]]]);
+  const right=surface([[[.25,-4,2.4],[.4,-1.2,3],[.15,1.7,2.45],[.32,4,2.65]],
+    [[5.5,-4,2.8],[5.6,-1.2,3],[5.8,1.7,3.25],[5.9,4,3.1]]]);
+  const p={mode:'bridge',baseZ:0,edges:[2,0],reverseSecond:false,minGapMm:.5,maxGapMm:1,
+    preserveMm:[[-7,0,4.525],[5.7,.1875,3.08125]]};
+  const before=[left.serialize(),right.serialize()];
+  const run=options=>hold(patch([left,right],normalizeOperationParams('patchOpening',{...p,...options}),cad,oc)).detailReport;
+  for(const extra of [{divisions:[.5]},{continuity:'G0',divisions:[.5]}])
+    assert.throws(()=>normalizeOperationParams('patchOpening',{...p,...extra}));
+  const base=run({});
+  assert.equal(base.continuity,'G0');assert.equal(base.bridgeFaces,1);
+  const g1=run({continuity:'G1',divisions:[.22,.7]}),g2=run({continuity:'G2'});
+  const adaptive=run({continuity:'G2',pairing:'adaptive',matches:[[.36,.35]],divisions:[.67]});
+  assert.equal(adaptive.bridgeFaces,3);
+  assert.equal(adaptive.divisions[1].parameter,.36);
+  assert.ok(Math.abs(adaptive.divisions[1].secondParameter-.35)<1e-10);
+  assert.equal(adaptive.continuityCheck.joins.length,8);
+  assert.equal(adaptive.freeEdges,0);
+  assert.throws(()=>run({pairing:'adaptive',continuity:'G2',matches:[[.3,.8],[.8,.3]]}));
+  assert.throws(()=>run({matches:[[.35,.4]],continuity:'G2'}));
+  assert.deepEqual(g1.divisions.map(s=>s.parameter),[0,.22,.7,1]);
+  assert.ok(g1.continuityCheck.maxCurvatureDifferencePerMm>.1);
+  assert.ok(g2.continuityCheck.maxCurvatureDifferencePerMm<.001);
+  for(const q of [g1,g2]){
+    assert.equal(q.freeEdges,0);assert.equal(q.solidCount,1);
+    assert.ok(q.maxWitnessDriftMm<1e-5);
+    assert.ok(q.bridgeFaces>=2);assert.equal(q.passes.length,q.bridgeFaces);
+    const c=q.continuityCheck;
+    assert.equal(c.joins.filter(j=>j.type==='division').length,q.bridgeFaces-1);
+    assert.equal(c.joins.filter(j=>j.type==='source').length,2*q.bridgeFaces);
+    assert.ok(c.joins.every(j=>j.gapMm<=1e-5&&j.angleDeg<=.05&&j.samples===33));
+  }
+  for(const options of [{continuity:'G3'},{divisions:[.4]},{continuity:'G2',divisions:[.33,.335]},
+    {continuity:'G2',divisions:[.75,.5]},{continuity:'G2',reverseSecond:true},{continuity:'G1',preserveMm:[[2,3,40]]}])
+    assert.throws(()=>run(options));
+  assert.deepEqual([left.serialize(),right.serialize()],before);
 }));
 test('review rejects substituted artifacts and cannot approve screenshots or an incomplete chain',()=>{
   const files={},hash=bytes=>binaryHash(bytes).slice(7),artifacts={};

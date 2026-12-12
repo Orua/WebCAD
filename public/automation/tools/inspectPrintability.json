@@ -2,7 +2,7 @@
   "id": "inspectPrintability",
   "title": "inspectPrintability",
   "category": "page-method",
-  "version": "1.77.0",
+  "version": "1.79.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -209,5 +209,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:66987414757f7d134fef7466bbc9194e4383947534bde28d12a5d2c97c0d045b"
+  "docsHash": "sha256:cf917320050f33f3ca752ac1f3d45da142d6ae1ab28ad8abdc1b6497a0d77e76"
 }

@@ -115,6 +115,49 @@
         "type": "number",
         "minimum": 0.01,
         "maximum": 20
+      },
+      "pairing": {
+        "type": "string",
+        "enum": [
+          "adaptive"
+        ],
+        "description": "Match two rails monotonically and solve panels independently. Requires G1 or G2."
+      },
+      "matches": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 7,
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "description": "Optional interior anchor pairs [first, second] on oriented rails for adaptive matching."
+      },
+      "continuity": {
+        "type": "string",
+        "enum": [
+          "G0",
+          "G1",
+          "G2"
+        ],
+        "description": "G1 matches tangent planes. G2 also matches normal curvature. Default G0 retains the original ruled bridge."
+      },
+      "divisions": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 7,
+        "items": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 0.99
+        },
+        "description": "Interior stations along the matched boundary parameters. Omit for automatic segmentation."
       }
     },
     "oneOf": [
@@ -268,6 +311,49 @@
             "type": "number",
             "minimum": 0.01,
             "maximum": 20
+          },
+          "pairing": {
+            "type": "string",
+            "enum": [
+              "adaptive"
+            ],
+            "description": "Match two rails monotonically and solve panels independently. Requires G1 or G2."
+          },
+          "matches": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 7,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "description": "Optional interior anchor pairs [first, second] on oriented rails for adaptive matching."
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "G0",
+              "G1",
+              "G2"
+            ],
+            "description": "G1 matches tangent planes. G2 also matches normal curvature. Default G0 retains the original ruled bridge."
+          },
+          "divisions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 7,
+            "items": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 0.99
+            },
+            "description": "Interior stations along the matched boundary parameters. Omit for automatic segmentation."
           }
         },
         "required": [
@@ -278,7 +364,42 @@
           "reverseSecond",
           "minGapMm",
           "maxGapMm"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "divisions"
+              ],
+              "properties": {
+                "continuity": {
+                  "const": "G0"
+                }
+              }
+            },
+            {
+              "required": [
+                "pairing"
+              ],
+              "properties": {
+                "continuity": {
+                  "const": "G0"
+                }
+              }
+            },
+            {
+              "required": [
+                "matches"
+              ],
+              "not": {
+                "required": [
+                  "pairing"
+                ]
+              }
+            }
+          ],
+          "description": "分界和自适应配对要求 G1 或 G2，指定对应点需要自适应配对。"
+        }
       }
     ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
@@ -312,7 +433,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. rim 使用一个闭合平背样条件，bridge 使用两张独立样条面。依次提供来源并指定保护点，核查实际端部与封底。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，查 continuityCheck、保护点和封底。",
   "title": "跨面补口 / Patch opening",
   "category": "modification",
   "synonyms": [
@@ -322,7 +443,7 @@
     "patch Opening operation"
   ],
   "description": "跨面补口 / Patch opening",
-  "schemaHash": "sha256:0e3bf2f1bbb6a0ff6a27d31737284a091e196b884184a061b188d67d9fb2d6f4",
+  "schemaHash": "sha256:1a10302957dac686a449784d931d743f883c533308d884d2c2decc61095276ff",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -383,7 +504,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "rim 使用一个闭合平背样条件，bridge 使用两张独立样条面。依次提供来源并指定保护点，核查实际端部与封底。"
+    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，查 continuityCheck、保护点和封底。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -495,8 +616,24 @@
     "CAPABILITY_UNAVAILABLE",
     "GEOMETRY_INVALID",
     "SIZE_LIMIT",
+    "E_BASE",
+    "E_CAPACITY",
+    "E_CURVE",
+    "E_EDGE",
+    "E_ENDS",
+    "E_FACE",
+    "E_FOLD",
+    "E_GAP",
+    "E_INTERVAL",
+    "E_INVALID",
     "E_OCCT",
-    "E_PARAMS"
+    "E_PARAMS",
+    "E_PROTECT",
+    "E_RUNTIME",
+    "E_SEW",
+    "E_SHELL",
+    "E_SOURCE",
+    "E_WALL"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -521,7 +658,7 @@
   "contract": {
     "purpose": "跨面补口 / Patch opening",
     "whenToUse": [
-      "rim 使用一个闭合平背样条件，bridge 使用两张独立样条面。依次提供来源并指定保护点，核查实际端部与封底。"
+      "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，查 continuityCheck、保护点和封底。"
     ],
     "whenNotToUse": [
       {
@@ -661,6 +798,50 @@
         "default": {
           "behavior": "omitted; retain the operation source default"
         }
+      },
+      "pairing": {
+        "meaning": "Match two rails monotonically and solve panels independently. Requires G1 or G2.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "matches": {
+        "meaning": "Optional interior anchor pairs [first, second] on oriented rails for adaptive matching.",
+        "unit": "none",
+        "range": [
+          1,
+          7
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "continuity": {
+        "meaning": "G1 matches tangent planes. G2 also matches normal curvature. Default G0 retains the original ruled bridge.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "divisions": {
+        "meaning": "Interior stations along the matched boundary parameters. Omit for automatic segmentation.",
+        "unit": "none",
+        "range": [
+          1,
+          7
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       }
     },
     "refs": {
@@ -738,12 +919,92 @@
         "recovery": "读取当前工具卡并修正参数或来源"
       },
       {
+        "code": "E_BASE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "E_CAPACITY",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "E_CURVE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "E_EDGE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "E_ENDS",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "E_FACE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "E_FOLD",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "E_GAP",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "E_INTERVAL",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "E_INVALID",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
         "code": "E_OCCT",
         "when": "输入违反该操作源码的校验或几何约束",
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "E_PARAMS",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "E_PROTECT",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "E_RUNTIME",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "E_SEW",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "E_SHELL",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "E_SOURCE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "E_WALL",
         "when": "输入违反该操作源码的校验或几何约束",
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
@@ -866,12 +1127,14 @@
     ],
     "status": "experimental",
     "sourcePaths": [
-      "src/modeling/details/patchOpening.js"
+      "src/modeling/details/patchOpening.js",
+      "src/modeling/details/smooth-bridge.js",
+      "src/modeling/details/panel-bridge.js"
     ]
   },
   "purpose": "跨面补口 / Patch opening",
   "whenToUse": [
-    "rim 使用一个闭合平背样条件，bridge 使用两张独立样条面。依次提供来源并指定保护点，核查实际端部与封底。"
+    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，查 continuityCheck、保护点和封底。"
   ],
   "whenNotToUse": [
     {
@@ -935,12 +1198,92 @@
       "recovery": "读取当前工具卡并修正参数或来源"
     },
     {
+      "code": "E_BASE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "E_CAPACITY",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "E_CURVE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "E_EDGE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "E_ENDS",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "E_FACE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "E_FOLD",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "E_GAP",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "E_INTERVAL",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "E_INVALID",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
       "code": "E_OCCT",
       "when": "输入违反该操作源码的校验或几何约束",
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "E_PARAMS",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "E_PROTECT",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "E_RUNTIME",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "E_SEW",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "E_SHELL",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "E_SOURCE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "E_WALL",
       "when": "输入违反该操作源码的校验或几何约束",
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
@@ -1203,7 +1546,7 @@
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "平背闭合样条外沿局部补口，或两张独立裁剪面之间搭桥封底。",
+    "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -1215,7 +1558,7 @@
       },
       {
         "id": "boundedFillet",
-        "chooseWhen": "只对指定的直边区间做精确固定半径圆角，限制两端，不扩到邻边。"
+        "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消与光顺收尾。"
       },
       {
         "id": "meshReconstruct",
@@ -1301,5 +1644,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a593d93fd37b737a0c9dc687b7f4f760870dac544373f6fb3f3f42a68682ed4c"
+  "docsHash": "sha256:d8bcb78ef872c580159e686886ddc95a7bcd703a5237bba4dd3ca1be15a1a05a"
 }

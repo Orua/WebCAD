@@ -8,6 +8,68 @@
       "edgeIds",
       "radius"
     ],
+    "not": {
+      "anyOf": [
+        {
+          "required": [
+            "segments"
+          ],
+          "properties": {
+            "edgeIds": {
+              "minItems": 2
+            }
+          }
+        },
+        {
+          "required": [
+            "autoRange"
+          ],
+          "properties": {
+            "edgeIds": {
+              "minItems": 2
+            }
+          }
+        },
+        {
+          "required": [
+            "autoRange",
+            "segments"
+          ]
+        },
+        {
+          "required": [
+            "endMode"
+          ],
+          "not": {
+            "required": [
+              "segments",
+              "transitionFraction"
+            ]
+          }
+        },
+        {
+          "required": [
+            "endMode"
+          ],
+          "properties": {
+            "segments": {
+              "minItems": 2
+            }
+          }
+        },
+        {
+          "required": [
+            "transitionFraction"
+          ],
+          "not": {
+            "required": [
+              "endMode"
+            ]
+          }
+        }
+      ],
+      "description": "分段只选一条边，自动和手动区间互斥。渐消或光顺收尾须指定一段和单端过渡比例。"
+    },
     "properties": {
       "edgeIds": {
         "type": "array",
@@ -24,6 +86,57 @@
         },
         "unit": "1",
         "quantityKind": "index",
+        "quantizationPolicy": "none"
+      },
+      "endMode": {
+        "type": "string",
+        "enum": [
+          "taper",
+          "smooth"
+        ],
+        "description": "Explicit variable-radius ends on one interior span. Omit for planar stops."
+      },
+      "transitionFraction": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "exclusiveMaximum": 0.5,
+        "description": "Share of span length at each end. The middle retains radius."
+      },
+      "autoRange": {
+        "type": "boolean",
+        "const": true,
+        "description": "Find interior ranges on one edge, reserve the ends, and verify the entire candidate at the requested radius. Omit segments."
+      },
+      "segments": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 4,
+        "description": "One sharp edge only. Strictly disjoint, ordered intervals in its original normalized curve parameter, 0 < from < to < 1. Ends default to planar stops. Omit for whole straight edges.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1
+            },
+            "to": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1
+            }
+          },
+          "unit": "1",
+          "quantityKind": "scalar",
+          "quantizationPolicy": "none"
+        },
+        "unit": "1",
+        "quantityKind": "scalar",
         "quantizationPolicy": "none"
       },
       "protectedFaceIds": {
@@ -77,7 +190,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 仅沿选定直边的实际区间按给定半径修圆，按承托面限制范围。查看 detailReport.affectedFaces 与 protectedFaces。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。核对 rangePlan、segments 和保护面。",
   "title": "限界圆角 / Bounded fillet",
   "category": "modification",
   "synonyms": [
@@ -87,7 +200,7 @@
     "bounded Fillet operation"
   ],
   "description": "限界圆角 / Bounded fillet",
-  "schemaHash": "sha256:7a18460ef4f9ec6ecc2d3d03b1bdab4d85d7e521ac5d0c4de6d6fc0302223fba",
+  "schemaHash": "sha256:e4206959bf91197668dce9445ecd27adbb9c8dc79fd60331dbb829f8a8e62246",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -148,7 +261,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "仅沿选定直边的实际区间按给定半径修圆，按承托面限制范围。查看 detailReport.affectedFaces 与 protectedFaces。"
+    "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。核对 rangePlan、segments 和保护面。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -201,23 +314,63 @@
     "GEOMETRY_INVALID",
     "SIZE_LIMIT",
     "ADJACENT_TARGETS",
+    "BLEND_FACE_NOT_ISOLATED",
+    "BLEND_HISTORY_LOST",
     "BOOLEAN_FAILED",
+    "BOUNDARY_NOT_VERIFIED",
+    "CHAIN_EXPANSION",
     "CLEARANCE_UNKNOWN",
+    "DEGENERATE_EDGE",
+    "DEGENERATE_GEOMETRY",
     "EDGE_NOT_FOUND",
+    "EDGE_RANGE_UNDEFINED",
     "EMPTY_CUT",
+    "EMPTY_SHAPE",
+    "END_CAP_NOT_VERIFIED",
+    "END_RANGE_NOT_VERIFIED",
+    "EXTRA_REJOIN_FACES",
+    "FILLET_NOT_SINGLE_SOLID",
     "INSUFFICIENT_SUPPORT",
+    "INVALID_FILLET_BLOCK",
+    "INVALID_RESULT",
     "INVALID_SOLID",
+    "INVALID_SOURCE",
+    "INVALID_SPLIT_BLOCK",
+    "KERNEL_EXCEPTION",
+    "KERNEL_FAILED",
+    "MATERIAL_BALANCE_FAILED",
     "MATERIAL_MISMATCH",
+    "NATIVE_FILLET_FAILED",
     "NEAR_HOLE",
     "NOT_SINGLE_SOLID",
+    "NO_MATERIAL_REMOVED",
+    "NO_SHARP_CONTOUR",
     "OPEN_SHELL",
+    "OUTSIDE_EDGE_NOT_RETAINED",
     "PROTECTED_FACE_CHANGED",
+    "PROTECTED_SUPPORT",
     "RADIUS_NOT_VERIFIED",
+    "REJOIN_FAILED",
+    "RESULT_NOT_SINGLE_SOLID",
+    "SEAM_NOT_TANGENT",
+    "SECTION_AXIS_UNVERIFIED",
+    "SECTION_DEGENERATE",
+    "SECTION_NOT_VERIFIED",
+    "SECTION_OUTSIDE_TRIM",
+    "SEGMENT_NOT_ISOLATED",
+    "SEGMENT_TOO_SHORT",
+    "SHARP_END_NOT_VERIFIED",
     "SHORT_EDGE",
     "SOLID_REQUIRED",
     "SOURCE_CAPACITY",
     "SOURCE_COUNT",
+    "SOURCE_FACE_CHANGED",
+    "SPLIT_FAILED",
     "STALE_REFERENCE",
+    "SUPPORT_NOT_MANIFOLD",
+    "SUPPORT_NOT_TRIMMED",
+    "SUPPORT_SEAM_NOT_VERIFIED",
+    "SURFACE_SPAN_NOT_VERIFIED",
     "TARGET_EDGE_RETAINED",
     "UNSUPPORTED_ANGLE",
     "UNSUPPORTED_EDGE",
@@ -247,7 +400,7 @@
   "contract": {
     "purpose": "限界圆角 / Bounded fillet",
     "whenToUse": [
-      "仅沿选定直边的实际区间按给定半径修圆，按承托面限制范围。查看 detailReport.affectedFaces 与 protectedFaces。"
+      "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。核对 rangePlan、segments 和保护面。"
     ],
     "whenNotToUse": [
       {
@@ -263,6 +416,50 @@
           1,
           16
         ]
+      },
+      "endMode": {
+        "meaning": "Explicit variable-radius ends on one interior span. Omit for planar stops.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "transitionFraction": {
+        "meaning": "Share of span length at each end. The middle retains radius.",
+        "unit": "dimensionless",
+        "range": [
+          0,
+          0.5
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "autoRange": {
+        "meaning": "Find interior ranges on one edge, reserve the ends, and verify the entire candidate at the requested radius. Omit segments.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "segments": {
+        "meaning": "One sharp edge only. Strictly disjoint, ordered intervals in its original normalized curve parameter, 0 < from < to < 1. Ends default to planar stops. Omit for whole straight edges.",
+        "unit": "1",
+        "range": [
+          1,
+          4
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       },
       "protectedFaceIds": {
         "meaning": "protectedFaceIds: 限界圆角 / Bounded fillet",
@@ -364,7 +561,27 @@
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
+        "code": "BLEND_FACE_NOT_ISOLATED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "BLEND_HISTORY_LOST",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
         "code": "BOOLEAN_FAILED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "BOUNDARY_NOT_VERIFIED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "CHAIN_EXPANSION",
         "when": "输入违反该操作源码的校验或几何约束",
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
@@ -374,7 +591,22 @@
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
+        "code": "DEGENERATE_EDGE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "DEGENERATE_GEOMETRY",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
         "code": "EDGE_NOT_FOUND",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "EDGE_RANGE_UNDEFINED",
         "when": "输入违反该操作源码的校验或几何约束",
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
@@ -384,7 +616,42 @@
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
+        "code": "EMPTY_SHAPE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "END_CAP_NOT_VERIFIED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "END_RANGE_NOT_VERIFIED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "EXTRA_REJOIN_FACES",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FILLET_NOT_SINGLE_SOLID",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
         "code": "INSUFFICIENT_SUPPORT",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "INVALID_FILLET_BLOCK",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "INVALID_RESULT",
         "when": "输入违反该操作源码的校验或几何约束",
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
@@ -394,7 +661,37 @@
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
+        "code": "INVALID_SOURCE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "INVALID_SPLIT_BLOCK",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "KERNEL_EXCEPTION",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "KERNEL_FAILED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "MATERIAL_BALANCE_FAILED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
         "code": "MATERIAL_MISMATCH",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "NATIVE_FILLET_FAILED",
         "when": "输入违反该操作源码的校验或几何约束",
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
@@ -409,7 +706,22 @@
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
+        "code": "NO_MATERIAL_REMOVED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "NO_SHARP_CONTOUR",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
         "code": "OPEN_SHELL",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "OUTSIDE_EDGE_NOT_RETAINED",
         "when": "输入违反该操作源码的校验或几何约束",
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
@@ -419,7 +731,62 @@
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
+        "code": "PROTECTED_SUPPORT",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
         "code": "RADIUS_NOT_VERIFIED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "REJOIN_FAILED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "RESULT_NOT_SINGLE_SOLID",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SEAM_NOT_TANGENT",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SECTION_AXIS_UNVERIFIED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SECTION_DEGENERATE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SECTION_NOT_VERIFIED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SECTION_OUTSIDE_TRIM",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SEGMENT_NOT_ISOLATED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SEGMENT_TOO_SHORT",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SHARP_END_NOT_VERIFIED",
         "when": "输入违反该操作源码的校验或几何约束",
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
@@ -444,7 +811,37 @@
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
+        "code": "SOURCE_FACE_CHANGED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SPLIT_FAILED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
         "code": "STALE_REFERENCE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SUPPORT_NOT_MANIFOLD",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SUPPORT_NOT_TRIMMED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SUPPORT_SEAM_NOT_VERIFIED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SURFACE_SPAN_NOT_VERIFIED",
         "when": "输入违反该操作源码的校验或几何约束",
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
@@ -532,12 +929,14 @@
     ],
     "status": "experimental",
     "sourcePaths": [
-      "src/modeling/details/boundedFillet.js"
+      "src/modeling/details/boundedFillet.js",
+      "src/modeling/details/segmented-fillet.js",
+      "src/modeling/details/soft-ends.js"
     ]
   },
   "purpose": "限界圆角 / Bounded fillet",
   "whenToUse": [
-    "仅沿选定直边的实际区间按给定半径修圆，按承托面限制范围。查看 detailReport.affectedFaces 与 protectedFaces。"
+    "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。核对 rangePlan、segments 和保护面。"
   ],
   "whenNotToUse": [
     {
@@ -606,7 +1005,27 @@
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
+      "code": "BLEND_FACE_NOT_ISOLATED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "BLEND_HISTORY_LOST",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
       "code": "BOOLEAN_FAILED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "BOUNDARY_NOT_VERIFIED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "CHAIN_EXPANSION",
       "when": "输入违反该操作源码的校验或几何约束",
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
@@ -616,7 +1035,22 @@
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
+      "code": "DEGENERATE_EDGE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "DEGENERATE_GEOMETRY",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
       "code": "EDGE_NOT_FOUND",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "EDGE_RANGE_UNDEFINED",
       "when": "输入违反该操作源码的校验或几何约束",
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
@@ -626,7 +1060,42 @@
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
+      "code": "EMPTY_SHAPE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "END_CAP_NOT_VERIFIED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "END_RANGE_NOT_VERIFIED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "EXTRA_REJOIN_FACES",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FILLET_NOT_SINGLE_SOLID",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
       "code": "INSUFFICIENT_SUPPORT",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "INVALID_FILLET_BLOCK",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "INVALID_RESULT",
       "when": "输入违反该操作源码的校验或几何约束",
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
@@ -636,7 +1105,37 @@
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
+      "code": "INVALID_SOURCE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "INVALID_SPLIT_BLOCK",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "KERNEL_EXCEPTION",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "KERNEL_FAILED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "MATERIAL_BALANCE_FAILED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
       "code": "MATERIAL_MISMATCH",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "NATIVE_FILLET_FAILED",
       "when": "输入违反该操作源码的校验或几何约束",
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
@@ -651,7 +1150,22 @@
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
+      "code": "NO_MATERIAL_REMOVED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "NO_SHARP_CONTOUR",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
       "code": "OPEN_SHELL",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "OUTSIDE_EDGE_NOT_RETAINED",
       "when": "输入违反该操作源码的校验或几何约束",
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
@@ -661,7 +1175,62 @@
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
+      "code": "PROTECTED_SUPPORT",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
       "code": "RADIUS_NOT_VERIFIED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "REJOIN_FAILED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "RESULT_NOT_SINGLE_SOLID",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SEAM_NOT_TANGENT",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SECTION_AXIS_UNVERIFIED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SECTION_DEGENERATE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SECTION_NOT_VERIFIED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SECTION_OUTSIDE_TRIM",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SEGMENT_NOT_ISOLATED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SEGMENT_TOO_SHORT",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SHARP_END_NOT_VERIFIED",
       "when": "输入违反该操作源码的校验或几何约束",
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
@@ -686,7 +1255,37 @@
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
+      "code": "SOURCE_FACE_CHANGED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SPLIT_FAILED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
       "code": "STALE_REFERENCE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SUPPORT_NOT_MANIFOLD",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SUPPORT_NOT_TRIMMED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SUPPORT_SEAM_NOT_VERIFIED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SURFACE_SPAN_NOT_VERIFIED",
       "when": "输入违反该操作源码的校验或几何约束",
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
@@ -974,7 +1573,7 @@
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "只对指定的直边区间做精确固定半径圆角，限制两端，不扩到邻边。",
+    "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消与光顺收尾。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -986,7 +1585,7 @@
       },
       {
         "id": "patchOpening",
-        "chooseWhen": "平背闭合样条外沿局部补口，或两张独立裁剪面之间搭桥封底。"
+        "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。"
       },
       {
         "id": "meshReconstruct",
@@ -1072,5 +1671,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:01892a0e37d42a219bea4486a516daad9cbb40a0b245d6c066134a9c51d1b788"
+  "docsHash": "sha256:080ceeae83e67f755b1656aab5373621ca2370c3ff3ecefa5285c339fd6f2790"
 }

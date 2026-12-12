@@ -41,8 +41,8 @@ export const operationCatalog={
  operations:{
  raisedSpan:{description:'悬起搭接 / Raised span',refs:{min:1,max:8},paramsSchema:raisedSpan,notes:'沿有序空间截面形成独立圆头实体，保留参照体。按 root.zone、coverage 和 protectedXY 验证肩根、前后顺序和保护区。'},
  groupedCut:{description:'分组减料 / Grouped cut',refs:{min:2,max:33},paramsSchema:groupedCut,notes:'第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。检查 detailReport.groups 和 tools。'},
- boundedFillet:{description:'限界圆角 / Bounded fillet',refs:1,paramsSchema:boundedFillet,notes:'仅沿选定直边的实际区间按给定半径修圆，按承托面限制范围。查看 detailReport.affectedFaces 与 protectedFaces。'},
- patchOpening:{description:'跨面补口 / Patch opening',refs:{min:1,max:2},paramsSchema:patchOpening,notes:'rim 使用一个闭合平背样条件，bridge 使用两张独立样条面。依次提供来源并指定保护点，核查实际端部与封底。'},
+ boundedFillet:{description:'限界圆角 / Bounded fillet',refs:1,paramsSchema:boundedFillet,notes:'凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。核对 rangePlan、segments 和保护面。'},
+ patchOpening:{description:'跨面补口 / Patch opening',refs:{min:1,max:2},paramsSchema:patchOpening,notes:'rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，查 continuityCheck、保护点和封底。'},
  meshReconstruct:op('网格曲面重建 / Mesh surface reconstruction',1,{
    geometryHash:{type:'string',minLength:12,maxLength:128},
    components:{type:'array',minItems:1,maxItems:128,uniqueItems:true,items:{type:'integer',minimum:0,maximum:60000}},

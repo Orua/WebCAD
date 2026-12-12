@@ -688,11 +688,11 @@
       },
       {
         "id": "boundedFillet",
-        "chooseWhen": "只对指定的直边区间做精确固定半径圆角，限制两端，不扩到邻边。"
+        "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消与光顺收尾。"
       },
       {
         "id": "patchOpening",
-        "chooseWhen": "平背闭合样条外沿局部补口，或两张独立裁剪面之间搭桥封底。"
+        "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。"
       },
       {
         "id": "meshReconstruct",
@@ -774,5 +774,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5675271766a113b60a5639d44444709f0bdaf087b40a53ec243b66693dee664e"
+  "docsHash": "sha256:bd175b02bf9a23cd45da11dee5fec5a02953b6f9294670785524d95b4468a042"
 }
