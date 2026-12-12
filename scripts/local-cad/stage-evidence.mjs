@@ -86,11 +86,20 @@ async function readPage(page,{revision,instance}){
         return {base64,sha256:result.sha256.replace(/^sha256:/,'')};
       }finally{await api.files.release({resourceId:result.resourceId});}
     };
+    const measured=[];
+    for(const b of before.bodies){
+      if(b.solidCount!==1)throw Error('STAGE_BODY_NOT_SOLID');
+      if(b.metricsDeferred||b.boundsSource!=='exact-brep'){
+        const result=await api.measure({context:ctx,bodyId:b.id});
+        if(result.status!=='read'||!result.bounds||!Number.isFinite(result.volume))throw Error('STAGE_MEASUREMENT_PENDING');
+        measured.push({...b,bounds:result.bounds,volume:result.volume});
+      }else measured.push(b);
+    }
     const step=await detach('export',{format:'step'}),project=await detach('save',{mode:'editable'});
     const image=await api.capture({context:ctx,format:'png',maxWidth:1080});
     if(image.status!=='read'||!image.dataUrl?.startsWith('data:image/png;base64,'))throw Error('STAGE_CAPTURE_PENDING');
     if(identity(before)!==identity(api.getState()))throw Error('STAGE_REVISION_MISMATCH');
-    return {snapshot:{bodies:before.bodies.map(b=>({
+    return {snapshot:{bodies:measured.map(b=>({
       id:b.id,name:b.name,solidCount:b.solidCount,faceCount:b.faceCount,bounds:b.bounds,volume:b.volume
     })),operations:before.features.map(f=>({id:f.id,op:f.op}))},
       artifacts:{step,project,image:{base64:image.dataUrl.split(',')[1]}}};

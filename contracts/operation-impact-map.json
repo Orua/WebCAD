@@ -1328,6 +1328,94 @@
   },
   "operations": [
     {
+      "operation": "raisedSpan",
+      "semanticVersion": "1.0.0",
+      "sourcePaths": [
+        "src/modeling/details/raisedSpan.js",
+        "src/ui/forms/details.js"
+      ],
+      "localImpact": "Keep the sources and add a verified elevated loft with local root and projection checks.",
+      "servicesImpact": "Local browser Worker only",
+      "nativeImpact": "Existing bindings",
+      "logoImpact": "None",
+      "contractImpact": "Typed feature, preview and detailReport plus local routing",
+      "documentImpact": "Keep editable parameters and report on replay",
+      "cacheImpact": "Refresh public documentation and tool cards",
+      "requiredTests": [
+        "tests/precise-details.test.mjs",
+        "tests/page-api.test.mjs"
+      ],
+      "manualChecks": [
+        "Review the actual preview, cancel, apply, undo and reopen the exported solid."
+      ]
+    },
+    {
+      "operation": "groupedCut",
+      "semanticVersion": "1.0.0",
+      "sourcePaths": [
+        "src/modeling/details/groupedCut.js",
+        "src/ui/forms/details.js"
+      ],
+      "localImpact": "Partition tool groups, report material per tool, and commit all groups in one history step.",
+      "servicesImpact": "Local browser Worker only",
+      "nativeImpact": "Existing bindings",
+      "logoImpact": "None",
+      "contractImpact": "Typed feature, preview and detailReport plus local routing",
+      "documentImpact": "Keep editable parameters and report on replay",
+      "cacheImpact": "Refresh public documentation and tool cards",
+      "requiredTests": [
+        "tests/precise-details.test.mjs",
+        "tests/page-api.test.mjs"
+      ],
+      "manualChecks": [
+        "Review the actual preview, cancel, apply, undo and reopen the exported solid."
+      ]
+    },
+    {
+      "operation": "boundedFillet",
+      "semanticVersion": "1.0.0",
+      "sourcePaths": [
+        "src/modeling/details/boundedFillet.js",
+        "src/ui/forms/details.js"
+      ],
+      "localImpact": "Cut fixed-radius stock only across supported straight edge intervals.",
+      "servicesImpact": "Local browser Worker only",
+      "nativeImpact": "Existing bindings",
+      "logoImpact": "None",
+      "contractImpact": "Typed feature, preview and detailReport plus local routing",
+      "documentImpact": "Keep editable parameters and report on replay",
+      "cacheImpact": "Refresh public documentation and tool cards",
+      "requiredTests": [
+        "tests/precise-details.test.mjs",
+        "tests/page-api.test.mjs"
+      ],
+      "manualChecks": [
+        "Review the actual preview, cancel, apply, undo and reopen the exported solid."
+      ]
+    },
+    {
+      "operation": "patchOpening",
+      "semanticVersion": "1.0.0",
+      "sourcePaths": [
+        "src/modeling/details/patchOpening.js",
+        "src/ui/forms/details.js"
+      ],
+      "localImpact": "Rebuild a local rim or connect two independent trimmed faces with a sealed vertical skirt.",
+      "servicesImpact": "Local browser Worker only",
+      "nativeImpact": "Existing bindings",
+      "logoImpact": "None",
+      "contractImpact": "Typed feature, preview and detailReport plus local routing",
+      "documentImpact": "Keep editable parameters and report on replay",
+      "cacheImpact": "Refresh public documentation and tool cards",
+      "requiredTests": [
+        "tests/precise-details.test.mjs",
+        "tests/page-api.test.mjs"
+      ],
+      "manualChecks": [
+        "Review the actual preview, cancel, apply, undo and reopen the exported solid."
+      ]
+    },
+    {
       "operation": "scultaPart",
       "semanticVersion": "1.0.0",
       "localImpact": "Restricted Sculta literal parser and local exact modeling",
@@ -3505,6 +3593,26 @@
     "deployment": "local development/isolated acceptance only; no formal endpoint updated"
   },
   "changes": [
+    {
+      "operation": "stageReviewAndLayout",
+      "sourcePaths": [
+        "src/stage-review.js",
+        "src/modeling/fit-expectation.js",
+        "src/ui/inspection/layout-check.js",
+        "src/ui/inspection/stage-review.js"
+      ],
+      "localImpact": "Review a bounded ZIP and measure the current pair on private BRep copies.",
+      "servicesImpact": "None",
+      "logoImpact": "None",
+      "nativeImpact": "None",
+      "contractImpact": "inspectStages, inspectFit relation expectations and exact dimension sources",
+      "documentImpact": "Read only",
+      "cacheImpact": "Refresh both routes and knowledge package",
+      "requiredTests": [
+        "tests/fit-inspection.test.mjs",
+        "tests/precise-details.test.mjs"
+      ]
+    },
     {
       "operation": "agentStageEvidence",
       "semanticVersion": "agent.stage-evidence-1",

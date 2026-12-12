@@ -1,3 +1,7 @@
+import {schema as raisedSpan} from './modeling/details/raisedSpan.js';
+import {schema as groupedCut} from './modeling/details/groupedCut.js';
+import {schema as boundedFillet} from './modeling/details/boundedFillet.js';
+import {schema as patchOpening} from './modeling/details/patchOpening.js';
 import {operationDefaults,operationExamples} from './operation-examples.js';
 import {sourceOperationContract} from './operation-contracts.js';
 import {BLEND_SELECTOR_SCHEMA} from './modeling/blend-selector-contract.js';
@@ -35,6 +39,10 @@ export const operationCatalog={
  refs:'Creation uses refs:[]; single-body operations require exactly one current body ID; boolean operations require >=2 ordered IDs. Modifying operations consume refs and create a replacement body; copy preserves original; mirror/extractSolid preserve by default. Arrays/split create a compound, not separate feature rows.',
  refresh:'webcad_refresh rebuilds the existing document and updates the view. It does not append a feature or undo-history entry; it DOES increment revision, so use the returned revision for the next operation.',
  operations:{
+ raisedSpan:{description:'悬起搭接 / Raised span',refs:{min:1,max:8},paramsSchema:raisedSpan,notes:'沿有序空间截面形成独立圆头实体，保留参照体。按 root.zone、coverage 和 protectedXY 验证肩根、前后顺序和保护区。'},
+ groupedCut:{description:'分组减料 / Grouped cut',refs:{min:2,max:33},paramsSchema:groupedCut,notes:'第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。检查 detailReport.groups 和 tools。'},
+ boundedFillet:{description:'限界圆角 / Bounded fillet',refs:1,paramsSchema:boundedFillet,notes:'仅沿选定直边的实际区间按给定半径修圆，按承托面限制范围。查看 detailReport.affectedFaces 与 protectedFaces。'},
+ patchOpening:{description:'跨面补口 / Patch opening',refs:{min:1,max:2},paramsSchema:patchOpening,notes:'rim 使用一个闭合平背样条件，bridge 使用两张独立样条面。依次提供来源并指定保护点，核查实际端部与封底。'},
  meshReconstruct:op('网格曲面重建 / Mesh surface reconstruction',1,{
    geometryHash:{type:'string',minLength:12,maxLength:128},
    components:{type:'array',minItems:1,maxItems:128,uniqueItems:true,items:{type:'integer',minimum:0,maximum:60000}},

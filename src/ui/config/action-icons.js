@@ -4,6 +4,12 @@ const profile=['M3 19V5h7l3 6h8v8Z'];
 const move=['M12 3v18 M3 12h18 M9 6l3-3 3 3 M9 18l3 3 3-3 M6 9l-3 3 3 3 M18 9l3 3-3 3'];
 const rotate=['M4 10a8 8 0 1 1 1 8 M4 4v6h6'];
 export const ACTION_ICONS={
+ raisedSpan:['M3 18v-5a8 8 0 0 1 8-8h3a7 7 0 0 1 7 7v2h-4v-2a3 3 0 0 0-3-3h-3a4 4 0 0 0-4 4v5z M10 19h12'],
+ groupedCut:['M3 11h4v4a2 2 0 0 0 4 0v-4h3v2a2 2 0 0 0 4 0v-2h3v10H3z M9 3v6m-2-2 2 2 2-2 M16 3v6m-2-2 2 2 2-2'],
+ boundedFillet:['M4 20V11a7 7 0 0 1 7-7h9 M2 12h5 M12 2v5 M11 11l8 8 M11 15v-4h4'],
+ patchOpening:['M2 5l6 2v12l-6-2z M16 7l6-2v12l-6 2z M8 7q4 4 8 0 M8 19q4 4 8 0 M8 13q4 4 8 0'],
+ inspectStages:['M3 4h18v13H3z M10 8l5 3-5 3z M4 21h16 M8 19v4'],
+ layoutCheck:['M2 4h8v11H2z M14 9h8v11h-8z M7 19h3m0-2v4 M14 3v4m0-2h3'],
  resizeBody:['M6 6h12v12H6Z M2 8V2h6 M2 2l6 6 M16 22h6v-6 M22 22l-6-6'],
  markLocation:['M12 22s8-8 8-14a8 8 0 1 0-16 0c0 6 8 14 8 14Z M15 8a3 3 0 1 0-6 0 3 3 0 0 0 6 0'],
  rodJunction:['M3 3v18h4V13a4 4 0 0 1 4-4h10V5H7V3Z'],

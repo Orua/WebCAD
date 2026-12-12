@@ -5,7 +5,7 @@ import { referenceNames } from './reference-tool-fields.js';
 import { referenceProfileNames } from './reference-profile-tools.js';
 import { mechanicalNames } from './mechanical-tool-contracts.js';
 
-export const TOOL_LABELS = Object.freeze({badge:"牌仔工具",quickDrawing:'快速出图',alignTool:'快速对齐',round:'圆润',
+export const TOOL_LABELS = Object.freeze({raisedSpan:'悬起搭接',boundedFillet:'限界圆角',groupedCut:'分组减料',patchOpening:'跨面补口',inspectStages:'工序回放',layoutCheck:'干拼预检',badge:"牌仔工具",quickDrawing:'快速出图',alignTool:'快速对齐',round:'圆润',
   reliefShoulder:'浮雕层肩部',meshHeightfieldRelief:'高度图浮雕（网格）',heightfieldSculpt:'高度图浮雕精修',meshBoolean:'网格布尔（STL）',quickModelFavorites:'快捷模型',reliefSculpt:'精确浮雕精修',meshReliefEdit:'网格局部修高',meshReconstruct:'网格曲面重建',meshReliefPlate:'网格底板（起伏点）',
   box:'长方体',cylinder:'圆柱',sphere:'球体',cone:'圆锥',torus:'圆环',extrude:'拉伸',revolve:'旋转成型',
   transform:'移动 / 旋转',copy:'复制',mirror:'镜像',union:'合并',cut:'相减',intersect:'相交',

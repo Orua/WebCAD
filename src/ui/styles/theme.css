@@ -130,3 +130,20 @@
 .webcad-app .library-group-heading{grid-column:1/-1;font-size:15px;margin:14px 0 0;padding:8px 0;border-bottom:1px solid var(--line);color:inherit}
 .webcad-app .form-field[hidden]{display:none}
 
+
+.layout-pairs{display:grid;gap:10px;max-height:44vh;overflow:auto}
+.layout-pairs section{padding:9px;border:1px solid var(--line,#ccd6e0);border-radius:7px}
+.layout-pairs section>div{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 0}
+.layout-pairs input{width:100px}
+.layout-pairs output{display:block;line-height:1.5;overflow-wrap:anywhere}
+.layout-pairs [hidden]{display:none}
+.stage-nav{display:flex;gap:4px;flex-wrap:wrap}
+.stage-nav button[aria-pressed=true]{background:#265fc2;color:white}
+.stage-view{max-height:40vh;overflow:auto;overflow-wrap:anywhere;margin-block:8px}
+.stage-view img{display:block;width:100%;object-fit:contain;max-height:34vh}
+.stage-view+textarea{width:100%;box-sizing:border-box}
+.stage-view~[hidden]{display:none}
+.detail-form fieldset{border:0;padding:0;min-width:0}
+.detail-form textarea,.detail-form fieldset>select{width:100%;box-sizing:border-box}
+.detail-form .info-content{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+.detail-form [hidden]{display:none}

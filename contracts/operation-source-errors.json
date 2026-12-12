@@ -1,4 +1,74 @@
 {
+  "raisedSpan": {
+    "sourcePaths": [
+      "src/modeling/details/raisedSpan.js"
+    ],
+    "codes": [
+      "COVERAGE_FAILED",
+      "GEOMETRY_CHECK_FAILED",
+      "INVALID_PARAMS",
+      "INVALID_SOURCES",
+      "INVALID_STATIONS",
+      "KERNEL_FAILED",
+      "LOFT_FAILED",
+      "PROTECTED_REGION",
+      "ROOT_DISCONNECTED",
+      "ROOT_OUTSIDE_ZONE",
+      "SOURCE_COLLISION"
+    ]
+  },
+  "groupedCut": {
+    "sourcePaths": [
+      "src/modeling/details/groupedCut.js"
+    ],
+    "codes": [
+      "GEOMETRY_CAPACITY",
+      "GEOMETRY_INVALID",
+      "MATERIAL_MISMATCH",
+      "NO_MATERIAL_REMOVED",
+      "PARAM_SCHEMA_INVALID"
+    ]
+  },
+  "boundedFillet": {
+    "sourcePaths": [
+      "src/modeling/details/boundedFillet.js"
+    ],
+    "codes": [
+      "ADJACENT_TARGETS",
+      "BOOLEAN_FAILED",
+      "CLEARANCE_UNKNOWN",
+      "EDGE_NOT_FOUND",
+      "EMPTY_CUT",
+      "INSUFFICIENT_SUPPORT",
+      "INVALID_SOLID",
+      "MATERIAL_MISMATCH",
+      "NEAR_HOLE",
+      "NOT_SINGLE_SOLID",
+      "OPEN_SHELL",
+      "PARAM_SCHEMA_INVALID",
+      "PROTECTED_FACE_CHANGED",
+      "RADIUS_NOT_VERIFIED",
+      "SHORT_EDGE",
+      "SOLID_REQUIRED",
+      "SOURCE_CAPACITY",
+      "SOURCE_COUNT",
+      "STALE_REFERENCE",
+      "TARGET_EDGE_RETAINED",
+      "UNSUPPORTED_ANGLE",
+      "UNSUPPORTED_EDGE",
+      "UNSUPPORTED_SUPPORTS",
+      "VOLUME_NOT_VERIFIED"
+    ]
+  },
+  "patchOpening": {
+    "sourcePaths": [
+      "src/modeling/details/patchOpening.js"
+    ],
+    "codes": [
+      "E_OCCT",
+      "E_PARAMS"
+    ]
+  },
   "scultaPart": {
     "sourcePaths": [
       "src/mesh/reconstruction/sculta-source.js",

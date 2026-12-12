@@ -2,7 +2,7 @@ import {binaryHash} from './contracts/operation-schema.js';
 import {localCheckpointFingerprint,LOCAL_KERNEL_BUILD_ID,LOCAL_REBUILD_SEMANTICS,GEOMETRY_CODEC} from './services/geometry-exchange.js';
 
 const LIMIT=20*1024*1024;
-const SERIAL_OPS=new Set(['import','importStep','importBrep','importMesh','meshRelief','meshReliefPlate','meshHeightfieldRelief','meshReliefEdit','meshSculpt','relief','reliefSculpt','reliefLayer','reliefImage','meshBoolean','meshCut','meshUnion','remove']);
+const SERIAL_OPS=new Set(['raisedSpan','groupedCut','boundedFillet','patchOpening','import','importStep','importBrep','importMesh','meshRelief','meshReliefPlate','meshHeightfieldRelief','meshReliefEdit','meshSculpt','relief','reliefSculpt','reliefLayer','reliefImage','meshBoolean','meshCut','meshUnion','remove']);
 const supported=feature=>!SERIAL_OPS.has(feature.op);
 const clone=value=>typeof structuredClone==='function'?structuredClone(value):JSON.parse(JSON.stringify(value));
 const hash=bytes=>binaryHash(bytes).slice(7);

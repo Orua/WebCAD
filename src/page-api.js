@@ -1,3 +1,4 @@
+import {reviewStages} from './stage-review.js';
 import {EDITION_CAPABILITIES,PUBLIC_EDITION,requireIntegratedCapability} from './edition.js';
 import {getMetalMaterials,DEFAULT_METAL_CONFIG,validateMetalMaterials} from './metal-presets.js';
 import {meshReliefSampleSchema} from './mesh/relief-sample.js';
@@ -253,7 +254,10 @@ export function createPageAPI(host){
       for(const k of ['knownCatalogHash','knownDocsHash'])if(input[k]!==undefined&&(typeof input[k]!=='string'||!/^sha256:[a-f0-9]{64}$/.test(input[k])))fail('PARAM_SCHEMA_INVALID',`${k} must be a sha256 hash`);
       const s=current(),metadata=discoveryMetadata(),{revision,...identity}=s.context;
       const results=queries.map(query=>({query,...searchTools({query,limit,sessionId:s.context.sessionId},{browserReady:s.summary.kernelReady})}));
-      const ids=[...new Set([...toolIds,...results.flatMap(result=>result.items.map(item=>item.id))])];
+      // Give each query its best match before spending the automatic card
+      // budget on secondary hits. Explicitly named contracts always come first.
+      const ranked=Array.from({length:limit},(_,rank)=>results.map(result=>result.items[rank]?.id).filter(Boolean));
+      const ids=[...new Set([...toolIds,...ranked.flat()])];
       const blockers=[...(!s.summary.kernelReady?['KERNEL_LOADING']:[]),...(s.summary.busy?['BUSY']:[]),...(s.preview?.active||s.preview?.computing?['PREVIEW_ACTIVE']:[])];
       const response={product:'WebCAD',buildId:host.buildId,transport:'in-page',...metadata,edition:EDITION_CAPABILITIES,
         context:{...s.context},requestContext:{...identity,expectedRevision:revision},
@@ -345,6 +349,14 @@ export function createPageAPI(host){
     getPerformanceState:guarded(input=>{if(Object.keys(input).length)fail('PARAM_SCHEMA_INVALID','getPerformanceState takes no arguments');return {status:'read',context:current().context,...host.performance()};}),
     configurePerformance:guarded(input=>{check(input,['context','settings'],'identity',true);validateSchema(PERFORMANCE_SETTINGS_SCHEMA,input.settings);return {status:'applied',context:current().context,performance:host.configurePerformance(input.settings)};}),
     acknowledgePerformanceAdvisory:guarded(input=>{check(input,['context','advisoryId','status'],'identity',true);if(typeof input.advisoryId!=='string'||!['deferred','no-safe-candidates','declined','stale'].includes(input.status))fail('PARAM_SCHEMA_INVALID','Provide advisoryId and a supported response status');return {status:'applied',context:current().context,advisory:host.acknowledgePerformance(input)};}),
+    inspectStages:guarded(async input=>{
+      const keys=['context','resourceId','expectedChainHash','decision','note'];
+      check(input,keys);validatePageInput('inspectStages',input);
+      const data=await rawFiles.read({resourceId:input.resourceId,as:'bytes'});
+      check(input,keys);
+      const result=reviewStages(data,input);
+      return {status:'read',context:current().context,...result};
+    }),
     inspectMeshReconstruction:guarded(async input=>{
       const keys=['context','bodyId','geometryHash','targetBodyId','componentIndex','solidIndex','toleranceMm','rmsToleranceMm','section','showInView'];
       const s=check(input,keys),{context,showInView,...args}=input;
@@ -461,12 +473,18 @@ export function createPageAPI(host){
       return report;
     }),
     inspectFit:guarded(async input=>{
-      check(input,['context','bodyAId','bodyBId','toleranceMm','volumeThresholdMm3']);
+      const keys=['context','bodyAId','bodyBId','toleranceMm','volumeThresholdMm3','expectation','minGapMm','probeXY'];
+      check(input,keys);
+      const {expectation,minGapMm,probeXY}=input;
+      if(expectation!==undefined&&!['clearance','contact','allowOverlap','inFront'].includes(expectation) ||
+        minGapMm!==undefined&&(!['clearance','inFront'].includes(expectation)||!Number.isFinite(minGapMm)||minGapMm<0) ||
+        (expectation==='inFront'?(!Array.isArray(probeXY)||probeXY.length!==2||!probeXY.every(x=>Number.isFinite(x)&&Math.abs(x)<=1e6)):probeXY!==undefined))
+        fail('PARAM_SCHEMA_INVALID','请核对关系、最小间隙和遮挡测点 XY。');
       if(typeof input.bodyAId!=='string'||typeof input.bodyBId!=='string'||input.bodyAId===input.bodyBId||![input.bodyAId,input.bodyBId].every(id=>current().bodies.some(body=>body.id===id&&body.solidCount===1)))fail('STALE_REFERENCE','Select two distinct current single solid bodies. Extract the intended solid from a compound and explicitly select mirrored candidates.');
       const toleranceMm=input.toleranceMm??1e-5,volumeThresholdMm3=input.volumeThresholdMm3??1e-6;
       if(!Number.isFinite(toleranceMm)||toleranceMm<0||toleranceMm>1||!Number.isFinite(volumeThresholdMm3)||volumeThresholdMm3<=0)fail('PARAM_RANGE_INVALID','Inspection tolerances must be finite positive values in mm and mm^3');
-      const result=await host.inspectFit(input.bodyAId,input.bodyBId,toleranceMm,volumeThresholdMm3);
-      check(input,['context','bodyAId','bodyBId','toleranceMm','volumeThresholdMm3']);
+      const result=await host.inspectFit(input.bodyAId,input.bodyBId,toleranceMm,volumeThresholdMm3,...(expectation?[{expectation,minGapMm,probeXY}]:[]));
+      check(input,keys);
       return {status:'read',source:'exact-brep',units:{length:'mm',volume:'mm^3'},context:current().context,bodyAId:input.bodyAId,bodyBId:input.bodyBId,...result};
     }),
     surfaceAnalysis:guarded(async input=>{

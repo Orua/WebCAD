@@ -27,6 +27,7 @@ methods.add('prepareReliefSculpt');
 contextual.add('prepareReliefSculpt');
 methods.add('sampleReliefHeight');
 methods.add('sampleMeshRelief');
+methods.add('inspectStages');contextual.add('inspectStages');
 methods.add('inspectMeshReconstruction');
 contextual.add('inspectMeshReconstruction');
 contextual.add('sampleMeshRelief');

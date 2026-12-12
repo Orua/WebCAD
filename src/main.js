@@ -96,7 +96,7 @@ const pageSessionId=crypto.randomUUID();
 const startupRequestedDocumentId=requestedDocumentId(location.search);let requestedDocumentHold=startupRequestedDocumentId?{documentId:startupRequestedDocumentId,blankDocumentId:null}:null;
 let documentInstanceId=crypto.randomUUID(),lastWarnings=[],persistenceCheckpoint='pending';
 const clone = cloneAssetDocument;
-const labels = {scultaPart:'Sculta 参数重建',meshReconstruct:'网格曲面重建',meshReliefPlate:'浮雕网格底板',meshHeightfieldRelief:'高度图浮雕',meshBoolean:'网格布尔合并',meshReliefEdit:'网格局部修高',round:'圆润',roundEnd:'端头圆润',rounding:'自动打磨',autoRound:'整件圆边',smoothTransition:'平滑过渡',box:'长方体',cylinder:'圆柱',sphere:'球体',cone:'圆锥',torus:'圆环',extrude:'拉伸',revolve:'旋转成型',transform:'变换',copy:'复制',mirror:'镜像',union:'合并',cut:'切除',intersect:'求交',fillet:'圆角',chamfer:'倒角',shell:'抽壳',hole:'打孔',linearPattern:'直线阵列',circularPattern:'环形阵列',import:'导入',remove:'删除'};
+const labels = {raisedSpan:'悬起搭接',groupedCut:'分组减料',boundedFillet:'限界圆角',patchOpening:'跨面补口',scultaPart:'Sculta 参数重建',meshReconstruct:'网格曲面重建',meshReliefPlate:'浮雕网格底板',meshHeightfieldRelief:'高度图浮雕',meshBoolean:'网格布尔合并',meshReliefEdit:'网格局部修高',round:'圆润',roundEnd:'端头圆润',rounding:'自动打磨',autoRound:'整件圆边',smoothTransition:'平滑过渡',box:'长方体',cylinder:'圆柱',sphere:'球体',cone:'圆锥',torus:'圆环',extrude:'拉伸',revolve:'旋转成型',transform:'变换',copy:'复制',mirror:'镜像',union:'合并',cut:'切除',intersect:'求交',fillet:'圆角',chamfer:'倒角',shell:'抽壳',hole:'打孔',linearPattern:'直线阵列',circularPattern:'环形阵列',import:'导入',remove:'删除'};
 let documentModel=emptyDocument(),bodies=[],selectedIds=[],selectedTopology=null,busy=false,kernelReady=false,dirty=false;
 const agentStateListeners=new Set();
 function notifyAgentState(){for(const listener of agentStateListeners)try{listener();}catch{}}
@@ -593,7 +593,8 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
   finally{try{setBusy(false);}catch(error){busy=false;lastWarnings.push({code:'DISPLAY_FAILED',message:error.message});}}
 }
 function featureDocument(op,params={},explicitRefs=[],name,placement){
-  const mechanicalRange=mechanicalIds.includes(op)?mechanicalRefRange(op,params):null;
+  const detailRanges={raisedSpan:{min:1,max:8},groupedCut:{min:2,max:33},boundedFillet:{min:1,max:1},patchOpening:params.mode==='rim'?{min:1,max:1}:{min:2,max:2}};
+  const mechanicalRange=mechanicalIds.includes(op)?mechanicalRefRange(op,params):Object.hasOwn(detailRanges,op)?detailRanges[op]:null;
   const refs=[];const selection=explicitRefs;const single=['meshReconstruct','bumpSet','badge','meshReliefEdit','reliefShoulder','round','roundEnd','rounding','autoRound','smoothTransition','transform','copy','mirror','fillet','chamfer','shell','hole','holeWizard','draftFaces','multiHole','multiPocket','multiBoss','slot','projectedGroove','linearPattern','circularPattern','split','extractSolid','extractShell','tap','faceHole','faceExtrude','logo','curvedLogo','thickenFace','extractFaces'];
   if(mechanicalRange){if(selection.length<mechanicalRange.min||selection.length>mechanicalRange.max)throw new Error(`此操作须明确提供 ${mechanicalRange.min===mechanicalRange.max?mechanicalRange.min:`${mechanicalRange.min}–${mechanicalRange.max}`} 个当前来源／目标对象。`);refs.push(...selection);}
   if([...single,'planeSection','faceBoundary','referenceExtrude','profileOffset','profileRepair'].includes(op)){
@@ -798,6 +799,7 @@ async function previewFeature(op,params,explicitRefs,name,placement,identity=nul
   try{const routed=await routeChangedFeature(next,{expectedRevision:revision});next=routed.next;const result=await request('rebuild',{document:next});
     if(generation!==previewGeneration){await request('rebuild',{document:documentModel});previewNext=null;viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);return false;}
     previewNext=next;previewIdentity=identity;previewKernelCache={signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};const previewBody=result.bodies.find(body=>body.id===(editId??next.features.at(-1)?.id));previewScopeReport=op==='meshReliefEdit'?previewBody?.meshReport?.edit||null:['relief','reliefShoulder'].includes(op)?previewBody?.reliefReport||null:op==='refineShape'?previewBody?.refineReport||null:op==='round'?previewBody?.roundReport||null:op==='rounding'?previewBody?.roundingReport||null:op==='roundEnd'?previewBody?.endRoundingReport||null:null;
+    if(previewBody?.detailReport)previewScopeReport=previewBody.detailReport;
     if(op==='meshReconstruct'){
       previewScopeReport=previewBody?.reconstructionReport||null;
       const points=previewScopeReport?.parts.flatMap(({deviation})=>deviation
@@ -814,10 +816,12 @@ async function previewFeature(op,params,explicitRefs,name,placement,identity=nul
       previewScopeReport=previewBody.blendReport;
     }
     viewport.setBodies(result.bodies,next.hidden);viewport.setSelection([]);
+    if(op==='boundedFillet'&&previewScopeReport)viewport.setScopeOverlay(bodies.find(b=>b.id===refs[0])?.edges,resolved.edgeIds,resolved.edgeIds);
     if(op==='fillet'&&previewScopeReport?.wallSegments)viewport.setScopeOverlay(bodies.find(b=>b.id===refs[0])?.edges,resolved.edgeIds,resolved.edgeIds);
     if(previewScopeReport&&op==='rounding'){const sourceBody=bodies.find(body=>body.id===refs[0]);viewport.setScopeOverlay(sourceBody?.edges,previewScopeReport.requestedSelection,previewScopeReport.expandedSelection);}
     if(op==='round'&&previewScopeReport){previewScopeReport={...previewScopeReport,previewBodyId:previewBody.id,sourceBodyId:refs[0]};viewport.setRoundGuide(previewScopeReport);if(previewScopeReport.mode==='edge')viewport.setScopeOverlay(bodies.find(b=>b.id===refs[0])?.edges,params.edgeIds||[],params.edgeIds||[]);}
     if(!bodies.length)viewport.fit();setStatus('预览未保存 · 应用或取消 / Preview: apply or cancel');
+    if(previewBody?.detailReport)return {detailReport:clone(previewBody.detailReport)};
     if(op==='fillet'&&previewScopeReport?.wallSegments)return {blendReport:clone(previewScopeReport)};
     return previewScopeReport?{[['relief','reliefShoulder'].includes(op)?'reliefReport':op==='refineShape'?'refineReport':op==='surfaceSculpt'?'surfaceSculptReport':op==='surfaceFill'?'surfaceFillReport':previewBody?.freeformReport?'freeformReport':op==='round'?'roundReport':op==='roundEnd'?'endRoundingReport':'roundingReport']:clone(previewScopeReport)}:true;}
   catch(error){previewKernelCache=null;if(error.code==='PREVIEW_CANCELLED')return false;previewScopeReport=null;if(previousPreview&&previousIdentity?.previewId===identity?.previewId){const restored=await request('rebuild',{document:previousPreview});previewNext=previousPreview;previewIdentity=previousIdentity;previewScopeReport=previousScopeReport;viewport.setBodies(restored.bodies,previousPreview.hidden);}else{previewNext=null;previewIdentity=null;await request('rebuild',{document:documentModel});viewport.setBodies(bodies,documentModel.hidden);}throw error;}
@@ -1193,7 +1197,7 @@ async function performAction(action,params={}){
   if(action==='inspectThickness'){const {revision:r,...identity}=pageAPI.getState().context;const result=await pageAPI.inspectThickness({context:{...identity,expectedRevision:r},...params});if(result.status==='failed')throw Object.assign(new Error(result.error.message),result.error);return result;}
   if(action==='inspectDraft'){const {revision:r,...identity}=pageAPI.getState().context;const result=await pageAPI.inspectDraft({context:{...identity,expectedRevision:r},...params});if(result.status==='failed')throw Object.assign(new Error(result.error.message),result.error);return result;}
   if(action==='measureRelation'){const {revision:r,...identity}=pageAPI.getState().context;const result=await pageAPI.measureRelation({context:{...identity,expectedRevision:r},...params});if(result.status==='failed')throw Object.assign(new Error(result.error.message),result.error);return result;}
-  if(action==='meshReconstructionAction')return commandService.execute(params,{fromUI:true});
+  if(action==='detailAction'||action==='meshReconstructionAction')return commandService.execute(params,{fromUI:true});
   if(action==='surfaceAnalysis'){
     const result=await pageAPI.surfaceAnalysis({context:pageAPI.createRequestContext(),...params});
     if(result.status==='failed')throw Object.assign(new Error(result.error.message),result.error);
@@ -1727,7 +1731,7 @@ const pageAPI=createPageAPI({
   },
   projectProfile:async input=>{const atRevision=revision,atInstance=documentInstanceId,frame=input.frame||{origin:[...documentModel.referenceSystem.workFrame.origin],quaternion:[...documentModel.referenceSystem.workFrame.quaternion]};if(input.pointWorld)return {frameSnapshot:frame,point:projectPointToProfile(input.pointWorld,frame)};const exact=await request('queryGeometry',{bodyId:input.bodyId,kind:'edge',filter:{}});if(revision!==atRevision||documentInstanceId!==atInstance)throw Object.assign(new Error('来源几何在投影期间已变化'),{code:'STALE_REFERENCE'});const entities=input.edgeIds.map(id=>{const edge=exact.items.find(item=>item.edgeId===id);if(!edge)throw Object.assign(new Error(`来源边 ${id} 已失效`),{code:'STALE_REFERENCE'});return {id:crypto.randomUUID(),...projectEdgeToProfile(edge,frame,{bodyId:input.bodyId,geometryFingerprint:exact.geometryFingerprint})};});return {frameSnapshot:frame,entities,sourceBodyId:input.bodyId,sourceGeometryFingerprint:exact.geometryFingerprint,association:'snapshot-only'};},
   inspectDesign:input=>request('inspectDesign',{input}),
-  inspectFit:(bodyAId,bodyBId,toleranceMm,volumeThresholdMm3)=>request('inspectFit',{bodyAId,bodyBId,toleranceMm,volumeThresholdMm3}),
+  inspectFit:(bodyAId,bodyBId,toleranceMm,volumeThresholdMm3,options)=>request('inspectFit',{bodyAId,bodyBId,toleranceMm,volumeThresholdMm3,options}),
   inspectThickness:input=>request('inspectThickness',{input}),
   inspectMeshReconstruction:input=>request('inspectMeshReconstruction',{input}),
   markMeshReconstructionIssues:points=>viewport.setErrorPoints(points),

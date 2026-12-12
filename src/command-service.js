@@ -304,6 +304,12 @@ export function createCommandService(adapter) {
           (result.createdFeatureIds.includes(feature.id)||JSON.stringify(s.features.find(previous=>previous.id===feature.id)?.reconstruction)!==JSON.stringify(feature.reconstruction)))
           .map(({id,reconstruction})=>({bodyId:id,...reconstruction.assessment,candidateAccepted:reconstruction.candidateAccepted}));
         if(reviews.length)result.reconstruction=reviews;
+        const details=after.bodies.filter(b=>result.createdBodyIds.includes(b.id)&&b.detailReport).map(b=>({
+          bodyId:b.id,revision:after.revision,operation:b.detailReport.operation,
+          ...(b.detailReport.groups?{groups:b.detailReport.groups.map(({group,toolNumbers,booleanMs,validationMs,removedVolumeMm3})=>
+            ({group,toolNumbers,booleanMs,validationMs,removedVolumeMm3})),elapsedMs:b.detailReport.elapsedMs}:{}),
+        }));
+        if(details.length)result.detailOperations=details;
         result.facts=commitFacts(s,after,result);
       }
       result=compactWriteReceipt(result);

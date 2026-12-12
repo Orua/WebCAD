@@ -7,7 +7,7 @@ const bytes=value=>new TextEncoder().encode(JSON.stringify(value)).length;
 const round=value=>Math.round(value*1000)/1000;
 function boundsFor(state,affected){
   return (state.bodies||[]).filter(body=>affected.includes(body.id)&&['min','max'].every(key=>Array.isArray(body.bounds?.[key])&&body.bounds[key].length===3&&body.bounds[key].every(Number.isFinite)))
-    .map(body=>({id:body.id,min:body.bounds.min.map(round),max:body.bounds.max.map(round)}));
+    .map(body=>({id:body.id,...(body.boundsSource?{boundsSource:body.boundsSource}:{}),min:body.bounds.min.map(round),max:body.bounds.max.map(round)}));
 }
 function bounded(facts){
   const lists=['createdBodyIds','deletedBodyIds','affectedBodyIds','replacements','activeCreatedBodyIds','removedSinceStartBodyIds'];

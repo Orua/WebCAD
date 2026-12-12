@@ -70,7 +70,7 @@ self.onmessage = ({ data }) => {
       else if(type==='dragSnap')result=engine.dragSnap(data.input);
       else if(type==='nearestGeometry')result=await engine.nearestGeometry(data.bodyId,data.kind,data.point,data.options);
       else if(type==='inspectDesign')result=engine.inspectDesign(data.input);
-      else if(type==='inspectFit')result=engine.inspectFit(data.bodyAId,data.bodyBId,data.toleranceMm,data.volumeThresholdMm3);
+      else if(type==='inspectFit')result=engine.inspectFit(data.bodyAId,data.bodyBId,data.toleranceMm,data.volumeThresholdMm3,data.options);
       else if(type==='inspectThickness')result=engine.inspectThickness(data.input);
       else if(type==='surfaceAnalysis')result=engine.surfaceAnalysis(data.input);
       else if(type==='analyzeSlopeContinue')result=engine.analyzeSlopeContinue(data.input);

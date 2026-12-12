@@ -46,8 +46,11 @@ export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
   'reference.setBodyAnchor':['对象锚点','实体锚点'],
 });
 export const KNOWLEDGE_ROUTES = [
-  {id:'modeling.stage-evidence',title:'分体造型与分阶段验收',keywords:['分体造型','分阶段','六阶段','阶段回执','阶段验收','阶段复核','独立体干拼','锐接对照','局部试接','续作检查','sealStage','readStageChain','stage evidence'],
-    docs:['api.stage-evidence','api.freeform-modeling','recipe.file-workflow'],tools:['getState','getJob','files.export','files.save','files.read','files.release','files.open','capture','surfaceAnalysis','inspectFit'],
+  {id:'modeling.precise-details',title:'干拼、立体叠压、分组加工和局部补口',keywords:['干拼预检','前后遮挡','应留缝','悬起搭接','悬起','遮挡顺序','分组减料','限界圆角','局部补口','跨面补口','空行程','raisedSpan','boundedFillet','groupedCut','patchOpening'],
+    docs:['api.precise-details','api.freeform-modeling','api.stage-evidence'],tools:['inspectFit','measure','raisedSpan','groupedCut','boundedFillet','patchOpening','queryGeometry','preview.start','preview.commit','preview.cancel','getJob','inspectStages'],
+    note:'按具体关系检查真实材料。使用独立候选，确认范围、保护区和误差再提交。'},
+  {id:'modeling.stage-evidence',title:'分体造型与分阶段验收',keywords:['分体造型','分阶段','六阶段','阶段回执','阶段审稿','工序回放','造型审稿','阶段验收','阶段复核','独立体干拼','锐接对照','局部试接','续作检查','sealStage','readStageChain','stage evidence'],
+    docs:['api.stage-evidence','api.freeform-modeling','recipe.file-workflow'],tools:['inspectStages','getState','getJob','files.export','files.save','files.read','files.release','files.open','capture','surfaceAnalysis','inspectFit'],
     note:'先读分阶段条件。宿主负责独立重开、测量和回执，页面提供当前修订及文件资源。'},
   {id:'modeling.mesh-reconstruction',title:'网格曲面重建和 Sculta 参数导入',keywords:['网格重建','网格曲面重建','重建曲面','STL重建','STL曲面','STL 重建','STL 转 STEP','网格转实体','网格转曲面','光顺重建','重建偏差','Sculta','mesh reconstruction','meshReconstruct','inspectMeshReconstruction'],
     docs:['api.mesh-reconstruction','api.mesh-assets','api.freeform-modeling'],tools:['files.import','files.inspectInsert','inspectMeshReconstruction','meshReconstruct','scultaPart','surfaceAnalysis','files.export'],

@@ -182,6 +182,10 @@
     "surfaceTrim"
   ],
   "localOnlyOperations": [
+    "raisedSpan",
+    "groupedCut",
+    "boundedFillet",
+    "patchOpening",
     "scultaPart",
     "ellipsoid",
     "guidedLoft",

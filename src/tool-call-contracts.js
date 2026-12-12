@@ -46,7 +46,7 @@ export const METHOD_PREPARATION_SCHEMAS={
  inspectPrintability:body({angleLimitDeg:{type:'number',exclusiveMinimum:0,exclusiveMaximum:90}}),inspectProfile:body(),inspectConstraints:body(),
  prepareProfileEdit:body({mode:{enum:['intersections','trim','extend','trimCircle','fillet']},...fields(['entityId','targetId','edgeIds','endpoint','candidateId','startCandidateId','endCandidateId','keepSide','radiusMm','arcId','output'])},['mode']),
  projectProfile:context({bodyId:str,edgeIds:{type:'array',minItems:1,maxItems:100,uniqueItems:true,items:integer},pointWorld:vector,frame:obj},[]),
- inspectFit:context({bodyAId:{...str,description:'当前第一个封闭实体 id。不是 bodyIds 或 ids。'},bodyBId:{...str,description:'当前第二个封闭实体 id。'},toleranceMm:{...num,description:'绝对毫米，0 到 1。'},volumeThresholdMm3:num},['bodyAId','bodyBId']),
+ inspectFit:context({bodyAId:{...str,description:'当前第一个封闭实体 id。不是 bodyIds 或 ids。'},bodyBId:{...str,description:'当前第二个封闭实体 id。'},toleranceMm:{...num,description:'绝对毫米，0 到 1。'},volumeThresholdMm3:num,expectation:{enum:["clearance","contact","allowOverlap","inFront"]},minGapMm:{type:"number",minimum:0},probeXY:point2},['bodyAId','bodyBId']),
  inspectThickness:body({mode:{enum:['ray','faces']},point:vector,direction:vector,faceAId:integer,faceBId:integer,toleranceMm:num},['point']),
  inspectDraft:body({pullDirection:vector,thresholdDeg:{type:'number',minimum:0,exclusiveMaximum:90}},['pullDirection','thresholdDeg']),inspectRound:body({params:obj},['params']),
  readVector:scoped('resourceId name text scaleMm targetWidthMm entityIds bounds layers offset limit','name'),

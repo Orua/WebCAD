@@ -7,7 +7,7 @@ const files=new Set(['capabilities','register','new','open','import','inspectIns
 for(const name of ['getModelLibrary','updateModelLibrary','resolveModelLibrary'])methods.add(name);
 for(const name of ['getServices','setServices','getServicesCapabilities','clearServicesCredential','getServicesJob','getServicesRequest','getServicesRouting','decideServicesWait','prepareReliefTopologyUpgrade','recoverServicesJob','cancelServicesJob','sampleReliefHeight','prepareReliefSculpt','inspectRound'])methods.add(name);
 for(const name of ['confirmWritten','reattach'])files.add(name);
-for(const name of ['getBatchReceipt','recoverKernel','recoverUnsaved','inspectMeshReconstruction','sampleMeshRelief','waitFor','probeBlendRadius','surfaceAnalysis','analyzeSlopeContinue'])methods.add(name);
+for(const name of ['getBatchReceipt','recoverKernel','recoverUnsaved','inspectStages','inspectMeshReconstruction','sampleMeshRelief','waitFor','probeBlendRadius','surfaceAnalysis','analyzeSlopeContinue'])methods.add(name);
 methods.add('getEvidenceImage');
 for(const name of ['getPerformanceState','configurePerformance','acknowledgePerformanceAdvisory'])methods.add(name);
 for(const name of ['getMetalMaterials','setMetalMaterials'])methods.add(name);

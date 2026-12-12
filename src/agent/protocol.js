@@ -12,6 +12,7 @@ export const READ_METHODS = new Set(['getBatchReceipt','connect','info','getStat
   'planPatternMachining','prepareProfileEdit','projectProfile','inspectMeshReconstruction','sampleMeshRelief','sampleReliefHeight','prepareReliefSculpt','reliefWizard','readRelief','readVector','connectVector',
   'fitProfile','traceTwinWindow','planAlignment','getUILayout','getQuickModelUsage','inspectRound','getModelLibrary','resolveModelLibrary']);
 export const VIEW_METHODS = new Set(['setMetalMaterials','setView','setRenderQuality','setDisplayPreferences','selectRectangle','redraw','capture','getEvidenceImage','updateModelLibrary','markLocation']);
+READ_METHODS.add('inspectStages');
 READ_METHODS.add('getDebugReport');
 READ_METHODS.add('getPerformanceState');
 VIEW_METHODS.add('configurePerformance');

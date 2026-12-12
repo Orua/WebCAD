@@ -11,10 +11,18 @@ function appendResizeForm(area,{body,params,element,button,onApply,onCancel,onDr
  form.addEventListener('input',()=>onDraftChange(true));form.addEventListener('change',()=>onDraftChange(true));
  form.addEventListener('submit',async event=>{event.preventDefault();try{const sizeMm=inputs.map(input=>Number(input.value));if(sizeMm.some(v=>!Number.isFinite(v)||v<=0))throw Error('请填写三个正毫米尺寸。');submit.disabled=true;await onApply({sizeMm,resizeAnchor:anchor.value});onDraftChange(false);error.textContent='';}catch(exception){error.textContent=exception.message;}finally{submit.disabled=busy;}});area.append(form);return form;
 }
-export function showBodyResizeDialog({state,openDialog,closeDialog,element,button,emit}){
+export async function showBodyResizeDialog({state,openDialog,closeDialog,element,button,emit}){
  const body=state.bodies.find(b=>b.id===state.selectedIds[0]);if(state.selectedIds.length!==1||!body)throw Error('请选择一个当前实体。');
  const d=openDialog('实体尺寸','修改已有实体的整体长宽高，作为可编辑的变形步骤。');
- return appendResizeForm(d,{body,element,button,busy:state.busy,onCancel:()=>closeDialog(false),onApply:async params=>{const result=await emit('resizeBody',{bodyId:body.id,params});if(result!==false)closeDialog(false);}});
+ const revision=state.revision,api=window.webcad.api,context=api.createRequestContext();
+ const message=element('p',{class:'property-footnote'},'正在测量当前实体…');d.append(message);
+ const measured=await api.measure({bodyId:body.id,context});
+ if(!d.isConnected)return;
+ if(measured.status!=='read'||state.revision!==revision){message.textContent=measured.error?.message||'修订已变化，请重新选择。';return;}
+ message.textContent='已核对当前几何的世界轴范围 · mm';
+ return appendResizeForm(d,{body:{...body,bounds:measured.bounds},element,button,busy:state.busy,onCancel:()=>closeDialog(false),onApply:async params=>{
+ if(state.revision!==revision||api.getState().context.documentInstanceId!==context.documentInstanceId)throw Error('工程已变化，请重新选择。');
+ const result=await emit('resizeBody',{bodyId:body.id,params});if(result!==false)closeDialog(false);}});
 }
 export function renderBodyResizeProperties(area,{feature,body,state,element,button,onEdit,onDraftChange}){
  area.append(element('h3',{class:'section-label'},'实体尺寸 · 世界轴'));

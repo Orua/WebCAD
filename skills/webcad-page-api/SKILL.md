@@ -94,6 +94,14 @@ Read [references/connection.md](references/connection.md) for installation/updat
 - 指定固定 R 时用 fillet，显式给 edgeIds、radius 和 radiusFallback="none"。滚动圆角要在接触线中段及两端取真实法截面。平背无孔件分段凹立壁补口可按选边顺序传 wallRadiiMm，长度与 edgeIds 相同，首项等于 radius，回读 blendReport.wallSegments。余量不足时保留原件，不能自动减 R。
 - 旧工程因球面修正出现 UNSAFE_LEGACY_REFERENCE 时，保留原文件，从源 STEP 重新识别几何位置。只自动恢复能唯一匹配的直接直边圆角或倒角。已损坏的复导件须追溯初始原件。重开时检查局部外缘和保护点，闭合单体仍可能丢失局部形状。
 
+## 干拼、搭接和局部加工
+
+先读 `api.precise-details`。用同一修订的 measure 取实面 bounds，避免把显示估算值写进尺寸。对每一对实体指定 inspectFit 的 expectation，分别检查留缝、接触、允许搭接或前后遮挡。inFront 必须传 probeXY，按世界 +Z 观察，未命中不得判通过。不能用投影重叠替代三维相交。
+
+悬起部位用 raisedSpan，先明确根区和允许交叠体积，再给出有序截面、保护区及覆盖测点。按肩根和前端实际接合关系复核倒扣。限界圆角 boundedFillet 只接受明确的直边段，比较影响面与保护面。patchOpening 的双面模式仅做位置连续的跨接封底，另验法向。分组减料 groupedCut 按主体、刀具顺序给 refs，检查每组减料和验证耗时。trimAirFraction 默认 0，仅在已确认两端空行程时按明确比例使用。所有操作先读 preview.scope，提交后取 detailReport，失败保留原件。
+
+“检查 → 工序回放”读取单案例 ZIP。脚本用 files.register 登记后按 inspectStages 的 chainHash 核对版本，逐工序审阅形体、净空、薄壁和动作。动作不成立时显式 reject 并附 note。旧链只用于对照。回执齐全不能替代视觉审稿，禁止推断加工放行。
+
 ## 分体造型与阶段回执
 
 多个独立部位最终接成一件时，起形前读 `connect().onboarding.knowledge.stageEvidenceDocId` 指向的 `api.stage-evidence`。按 parts 独立体、fit 干拼、sharp 锐接、trial 局部试接、plain 整件素面、detail 细节依次记录。干拼先看穿插与遮挡，试接先比同位置截面。保留主轮廓、孔和保护点，勿从成品倒拆阶段。

@@ -24,6 +24,11 @@ import {inspectDesignRequirements} from './design-inspection.js';
 import {findExactDragSnap} from './modeling/interaction/drag-snap.js';
 import * as cad from 'replicad';
 import {exportColoredSTEP, stabilizeSphereLoops} from './modeling/io/step-export.js';
+import {build as raisedSpan} from './modeling/details/raisedSpan.js';
+import {build as groupedCut} from './modeling/details/groupedCut.js';
+import {build as boundedFillet} from './modeling/details/boundedFillet.js';
+import {build as patchOpening} from './modeling/details/patchOpening.js';
+import {assessFit} from './modeling/fit-expectation.js';
 import {exportFacetedSTEP} from './modeling/io/faceted-step-export.js';
 import {exportCombinedSTL} from './modeling/io/combined-stl-export.js';
 import {meshIntegrity,binaryStl} from './modeling/io/mesh-integrity.js';
@@ -307,6 +312,19 @@ export class CadKernel {
         const tol=p.toleranceMm??.05,meshes=sources.map(s=>{if(s.geometryType==='mesh')return s.transformed();const m=s.mesh({tolerance:tol,angularTolerance:.2});return {positions:Float64Array.from(m.vertices),indices:Uint32Array.from(m.triangles)};});
         const result=await meshBoolean(meshes,p.operation);
         return new MeshShape(result.mesh,{units:'mm',sourceFormat:'generated-mesh',report:{authoritativeEditableKind:'mesh-f64',boolean:result.report}});
+      }
+      case 'raisedSpan': case 'groupedCut': case 'boundedFillet': case 'patchOpening': {
+        const run={raisedSpan,groupedCut,boundedFillet,patchOpening}[feature.op];
+        try{
+          const built=run(sources,p,cad,this.oc,(phase,detail)=>this.reportRebuildProgress('feature',
+            '分组减料 · '+phase,{featureId:feature.id,cutStage:phase,...detail}));
+          built.detailReport={...built.detailReport,operation:feature.op,sourceIds:[...refs]};
+          return built;
+        }catch(error){
+          if(isWasmMemoryError(error))throw error;
+          const code=/^[A-Z][A-Z_0-9]+$/.test(error?.code)?error.code:'GEOMETRY_INVALID';
+          throw Object.assign(new Error(error.message||'精确造型未通过验证'),{code,report:{operation:feature.op,reason:error.code,...(error.detailReport||error.details)}});
+        }
       }
       case 'meshReconstruct': return reconstructMesh(source(),p,cad);
       case 'meshReliefEdit': {
@@ -1289,6 +1307,7 @@ export class CadKernel {
       if(shape.variationReport)measured.variationReport=shape.variationReport;
       if(shape.booleanReport)measured.booleanReport=shape.booleanReport;
       if(shape.loftReport)measured.loftReport=shape.loftReport;
+      if(shape.detailReport)measured.detailReport=shape.detailReport;
       if(shape.reconstructionReport)measured.reconstructionReport=shape.reconstructionReport;
       if(shape.alignmentReport)measured.alignmentReport=shape.alignmentReport;
       if(shape.resizeReport)measured.resizeReport=shape.resizeReport;
@@ -1429,7 +1448,7 @@ export class CadKernel {
             else{initializeFaceOrigins(shape,feature);if(instance&&!instance.source.faceOrigins)instance.source.faceOrigins=shape.faceOrigins;}
           }
         }
-       const keepOriginal = ['meshReconstruct','guidedLoft','badge','copy','planeSection','faceBoundary','extractFaces','extractShell','surfaceTrim','referenceExtrude','referenceLoft','profileOffset','profileRepair',...mechanicalPreservedIds].includes(feature.op) || (['mirror','extractSolid'].includes(feature.op) && feature.params?.keepOriginal !== false);
+       const keepOriginal = ['raisedSpan','meshReconstruct','guidedLoft','badge','copy','planeSection','faceBoundary','extractFaces','extractShell','surfaceTrim','referenceExtrude','referenceLoft','profileOffset','profileRepair',...mechanicalPreservedIds].includes(feature.op) || (['mirror','extractSolid'].includes(feature.op) && feature.params?.keepOriginal !== false);
         if (feature.op==='profileExtrude') { if(feature.refs?.[1])active.delete(feature.refs[1]); }
         else if(profileSolidIds.includes(feature.op)){if((feature.params?.operation??'newBody')!=='newBody')active.delete(feature.refs.at(-1));}
         else if(feature.op==='slopeContinue'&&feature.params?.output!=='surface'){active.delete(feature.refs[0]);}
@@ -1634,7 +1653,7 @@ export class CadKernel {
     } finally {all.forEach(dispose);}
   }
   inspectDesign(input){return inspectDesignRequirements(input.requirements,this,cad,this.oc);}
-  inspectFit(bodyAId,bodyBId,toleranceMm=1e-5,volumeThresholdMm3=1e-6){
+  inspectFit(bodyAId,bodyBId,toleranceMm=1e-5,volumeThresholdMm3=1e-6,options){
     if(bodyAId===bodyBId)throw new Error('配合检查需要两个不同实体');
     if(!Number.isFinite(toleranceMm)||toleranceMm<0||toleranceMm>1||!Number.isFinite(volumeThresholdMm3)||volumeThresholdMm3<=0)throw new Error('间隙容差或体积阈值无效');
     let a,b,common,extrema,p1,p2,overlapBox,solidsA=[],solidsB=[];
@@ -1651,9 +1670,9 @@ export class CadKernel {
       if(!Number.isFinite(commonVolumeMm3))throw new Error('公共体积计算不确定');
       if(commonVolumeMm3>0){
         overlapBox=common.boundingBox;const [min,max]=overlapBox.bounds;
-        return {classification:commonVolumeMm3>volumeThresholdMm3?'overlap':'overlapBelowThreshold',
+        return assessFit(solidsA[0],solidsB[0],common,{classification:commonVolumeMm3>volumeThresholdMm3?'overlap':'overlapBelowThreshold',
           commonVolumeMm3,distanceMm:0,overlapBoundsMm:{min,max},locationMm:min.map((n,i)=>(n+max[i])/2),
-          toleranceMm,volumeThresholdMm3,method:'exact-brep-intersection'};
+          toleranceMm,volumeThresholdMm3,method:'exact-brep-intersection'},options);
       }
       extrema=new this.oc.BRepExtrema_DistShapeShape();extrema.LoadS1(solidsA[0].wrapped);extrema.LoadS2(solidsB[0].wrapped);extrema.Perform();
       if(!extrema.IsDone()||extrema.NbSolution()<1)throw new Error('精确最短距离未能收敛');
@@ -1661,7 +1680,7 @@ export class CadKernel {
       if(!Number.isFinite(distanceMm)||distanceMm<0)throw new Error('精确最短距离无效');
       p1=extrema.PointOnShape1(1);p2=extrema.PointOnShape2(1);
       const witnessPoints=[[p1.X(),p1.Y(),p1.Z()],[p2.X(),p2.Y(),p2.Z()]];
-      return {classification:distanceMm<=toleranceMm?'contactWithinTolerance':'separated',commonVolumeMm3,distanceMm,witnessPoints,locationMm:witnessPoints[0].map((n,i)=>(n+witnessPoints[1][i])/2),toleranceMm,volumeThresholdMm3,method:'exact-brep-distance-and-intersection'};
+      return assessFit(solidsA[0],solidsB[0],common,{classification:distanceMm<=toleranceMm?'contactWithinTolerance':'separated',commonVolumeMm3,distanceMm,witnessPoints,locationMm:witnessPoints[0].map((n,i)=>(n+witnessPoints[1][i])/2),toleranceMm,volumeThresholdMm3,method:'exact-brep-distance-and-intersection'},options);
     }finally{[...solidsA,...solidsB,common,extrema,p1,p2,overlapBox,a,b].forEach(dispose);}
   }
   dragSnap(input){return findExactDragSnap(input,id=>this.activeShape(id),this.oc,cad);}

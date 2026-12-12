@@ -28,6 +28,8 @@ const surfaceAnalysisMode=(mode,fields,required=[])=>object({
 const topologyIndices=maxItems=>({type:'array',items:{type:'integer',minimum:0},minItems:1,maxItems,uniqueItems:true});
 const seamScope={faceIds:topologyIndices(32),intentionalEdgeIds:topologyIndices(12),faceRoles:{type:'array',maxItems:32,items:object({faceId:{type:'integer',minimum:0},role:{enum:['front','side','back','detail']}},['faceId','role'])},samples:{type:'integer',minimum:8,maximum:121}};
 export const PAGE_METHOD_SCHEMAS={
+ inspectStages:object({context:IDENTITY_CONTEXT_SCHEMA,resourceId:{...str,maxLength:100},expectedChainHash:{type:'string',pattern:'^[0-9a-f]{64}$'},
+   decision:{enum:['pending','accept','reject']},note:{type:'string',maxLength:1600}},['context','resourceId']),
  inspectMeshReconstruction:{oneOf:[
    object({context:IDENTITY_CONTEXT_SCHEMA,bodyId:{...str,maxLength:150},geometryHash:{type:'string',pattern:'^sha256:[a-f0-9]{64}$'},showInView:boolean},['context','bodyId']),
    object({context:IDENTITY_CONTEXT_SCHEMA,bodyId:{...str,maxLength:150},targetBodyId:{...str,maxLength:150},
