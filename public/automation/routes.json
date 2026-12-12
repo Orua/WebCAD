@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
-  "pageApiVersion": "1.75.28",
-  "buildId": "de01af416bd9a8e0a593a5691a074fc10f493097-src-f156b3a5c5ef57bc-working",
-  "catalogHash": "sha256:c5a5b81d614138564f07992e501137f2ec37a030076b3f1f985f2ced378787eb",
-  "docsHash": "sha256:8b3608c920e31904e6622cc92f8239feb9296277a55383b6ebb6db7623521ad6",
+  "pageApiVersion": "1.76.0",
+  "buildId": "243afb07dab7933960ccb0eb64a197163bcf18de-src-3cb38feda89f6f8b-working",
+  "catalogHash": "sha256:ac95c1897f6ad2244c0cb31447adb895ed9b5d11dfa1e1602f8a6988e9e4308b",
+  "docsHash": "sha256:9f62225b4ff643d19515fae6ecfc2013f359e5b743f9938e168deb942c9a10b9",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -524,10 +524,13 @@
       "tools": [
         "files.register",
         "files.inspectInsert",
-        "files.import"
+        "files.import",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel"
       ],
       "method": "files.import",
-      "usage": "登记 WebCAD、STEP/BRep、STL 或 typed mesh 原件并插入当前工程。STL 明确指定单位。.webcad 支持 assembly/parts、统一比例与坐标架。files.inspectInsert 只读来源尺寸。保留源坐标使用 world 与 model-origin。"
+      "usage": "登记 WebCAD、STEP/BRep、STL 或 typed mesh 原件并插入当前工程。STL 明确指定单位。.webcad 支持 assembly/parts、统一比例与坐标架。files.inspectInsert 只读来源尺寸。保留源坐标使用 world 与 model-origin。Sculta 读取单位和零件列表，files.import partIds 可选件，也可在同一工程修订预览、应用或取消。"
     },
     "innerTurn": {
       "tools": [
@@ -1416,6 +1419,13 @@
       "method": "workbench.read",
       "usage": "脚本工作台入口别名。"
     },
+    "scultaPart": {
+      "tools": [
+        "scultaPart"
+      ],
+      "method": "execute",
+      "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+    },
     "section": {
       "tools": [
         "setView"
@@ -1862,6 +1872,7 @@
     "remove": "删除 / 删除实体",
     "replaceSurfacePatch": "局部换面 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
     "revolve": "旋转成型 / 轮廓旋转",
+    "scultaPart": "Reconstruct a single Sculta part in source coordinates",
     "sewFaces": "曲面缝合",
     "shell": "抽壳",
     "sketchProfile": "绘制轮廓 / 轮廓",
@@ -1947,7 +1958,7 @@
     "rotateTool": "setView / 移动 / 旋转",
     "copySelection": "copySelection",
     "pasteSelection": "pasteSelection",
-    "importAtFrame": "登记文件资源 / inspectInsert / 导入",
+    "importAtFrame": "登记文件资源 / inspectInsert / 导入 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",
     "restoreRecovery": "recoverUnsaved",
     "new": "新建工程",
     "open": "打开工程 / 导入",

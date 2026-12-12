@@ -674,6 +674,10 @@
     "chooseWhen": "一张来源面沿法向加厚成新实体。",
     "alternatives": [
       {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
         "id": "fittedSurface",
         "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
       },
@@ -753,5 +757,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5f3aff0f0b2dcd0793067b50853e064e43ea1d9dc490b8a8e3de778227862fb0"
+  "docsHash": "sha256:81705a1caef57935c0b01d7c8bc65c0af3f0e55557330fe3cd99fd17a4856f3b"
 }

@@ -1,4 +1,5 @@
 export function askModelInsertion({name,extension,inspectSource}, {openDialog,closeDialog,element,button}){
+  if(extension==='sculta')return askScultaParts(name,inspectSource,{openDialog,closeDialog,element,button});
   return new Promise(resolve=>{
     const dialog=openDialog('插入到当前设计',name);
     const form=element('form',{class:'property-form'});
@@ -44,6 +45,46 @@ export function askModelInsertion({name,extension,inspectSource}, {openDialog,cl
       const options={frame:frame.value,units:units?.value??(extension==='mesh'?'mm':undefined),
         ...(projectMode?{projectMode:projectMode.value,scale:scale.valueAsNumber,angleDeg:angleDeg.valueAsNumber}:{angleDeg:0})};
       dialog._onClose=null;closeDialog(false);resolve(options);
+    });
+  });
+}
+
+function askScultaParts(name, inspectSource, {openDialog, closeDialog, element, button}) {
+  return new Promise(resolve => {
+    const dialog = openDialog('从 Sculta 参数重建', name);
+    const form = element('form', {class: 'property-form'});
+    const info = element('p', {class: 'property-callout wide', 'aria-live': 'polite'}, '正在读取源参数…');
+    const list = element('div', {class: 'wide'});
+    list.style.cssText = 'max-height: min(40vh, 20rem); overflow: auto';
+    const footer = element('div', {class: 'dialog-footer wide'});
+    const apply = element('button', {type: 'submit', class: 'primary', disabled: ''}, '预览重建');
+    const inputs = [];
+    footer.append(button('取消', () => closeDialog(false), 'secondary'), apply);
+    form.append(info, list, footer);
+    dialog.append(form);
+    dialog._onClose = () => resolve(null);
+    const update = () => { apply.disabled = !inputs.some(input => input.checked); };
+    inspectSource().then(source => {
+      if (!dialog.isConnected) return;
+      info.textContent = source.objectCount + ' 个来源零件 · ' + source.units;
+      for (const {id, primitive} of source.parts) {
+        const label = element('label', {class: 'form-field wide'});
+        const input = element('input', {type: 'checkbox', value: id});
+        input.checked = true;
+        inputs.push(input);
+        label.append(input, element('span', {}, id + ' · ' + primitive));
+        list.append(label);
+      }
+      update();
+    }).catch(error => { info.textContent = error.message; });
+    list.addEventListener('change', update);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const partIds = inputs.filter(input => input.checked).map(input => input.value);
+      if (!partIds.length) return;
+      dialog._onClose = null;
+      closeDialog(false);
+      resolve({partIds});
     });
   });
 }

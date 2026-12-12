@@ -181,6 +181,7 @@
     "surfaceTrim"
   ],
   "localOnlyOperations": [
+    "scultaPart",
     "ellipsoid",
     "guidedLoft",
     "bumpSet",

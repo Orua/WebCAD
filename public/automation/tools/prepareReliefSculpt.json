@@ -2,7 +2,7 @@
   "id": "prepareReliefSculpt",
   "title": "prepareReliefSculpt",
   "category": "page-method",
-  "version": "1.75.28",
+  "version": "1.76.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -244,5 +244,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:d81fb0ddff31cd35a1f4732961f42387d268ac1b7efb1ba2d5ec408a3f89968e"
+  "docsHash": "sha256:fcc0e76dd295b3ebab4e76f0e1f16064b490319ad230c9afeed6bf4fbf4e0635"
 }

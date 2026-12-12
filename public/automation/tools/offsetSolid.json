@@ -681,6 +681,10 @@
     "chooseWhen": "整体偏移一个实体的所有边界面；不是只移单面或抽空。",
     "alternatives": [
       {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
         "id": "fittedSurface",
         "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
       },
@@ -752,5 +756,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2fa3dadfcfd0dfd7d0daeb7490a321b477e024dc5bb3a9523cef0fa2eaec4d7f"
+  "docsHash": "sha256:5effc15cfde04d097f8b1f09eeb2e8cac7ac1adee96ffb60e372d285979b44d2"
 }

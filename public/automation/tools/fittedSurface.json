@@ -911,6 +911,10 @@
     "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。",
     "alternatives": [
       {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
         "id": "surfaceFairing",
         "chooseWhen": "用和源 STEP 绑定的高度位移场修顺现有样条面与共边，保留俯视轮廓并回读闭合实体。"
       },
@@ -982,5 +986,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3f2e73a715004c8b788b1104b85ed5ed2fccba1353ef0a482f8301ceca3ae1ec"
+  "docsHash": "sha256:17907e2afe1ed8680bcb2fe5bb93da01c7b4f3227abc8f172144208f2353385c"
 }

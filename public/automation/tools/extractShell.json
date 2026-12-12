@@ -654,6 +654,10 @@
     "chooseWhen": "按当前 shellIndex 复制一个壳；闭壳也不自动填为实体。",
     "alternatives": [
       {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
         "id": "fittedSurface",
         "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
       },
@@ -725,5 +729,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4d90abd40d2aa72206032435dda2fec8c76ccb54f90b3ce9fb4b56cc9b8e7c5a"
+  "docsHash": "sha256:d71c64c5df3b637f04fd0615896add6ff20457e03357633fc03ab71b2c1a742e"
 }

@@ -1375,6 +1375,10 @@
     "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。",
     "alternatives": [
       {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
         "id": "fittedSurface",
         "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
       },
@@ -1446,5 +1450,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4896e314debafd2e9e0edc0c5841144614ba0fd085ab4ed36c0ade553310beb9"
+  "docsHash": "sha256:47e3bf99a96acc4c7b341dd38486efce20776519db94d6ea722ae6a36bb33065"
 }

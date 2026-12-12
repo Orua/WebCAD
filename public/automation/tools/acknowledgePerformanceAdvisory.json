@@ -2,7 +2,7 @@
   "id": "acknowledgePerformanceAdvisory",
   "title": "acknowledgePerformanceAdvisory",
   "category": "page-method",
-  "version": "1.75.28",
+  "version": "1.76.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -183,5 +183,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5abb59ed13468c72e7cacb6cb8ee246c71d4f1e0cd09079012cc0f76c0b385c3"
+  "docsHash": "sha256:2ea5a5f2f8e3f31631fd58a4419ac32e3d7070369ddeb57376fa3d0b29aa3d8f"
 }

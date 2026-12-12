@@ -8,15 +8,15 @@
   "id": "files.open",
   "title": "files.open",
   "category": "file",
-  "version": "1.75.28",
+  "version": "1.76.0",
   "contextPolicy": "revision",
   "label": "打开工程",
   "synonyms": [
     "打开工程",
     "open"
   ],
-  "description": "open({context,resourceId,unsaved:\"fail\"|\"discard\",units?}); 打开=替换当前设计，从不合并。.webcad/.json 工程或单个 STEP/BREP/STL 模型（放入新文档；STL 需 units）。unsaved 必填：fail 在未保存时返回 UNSAVED_REPLACEMENT，discard 放弃修改。要加入当前设计请用 files.import。",
-  "inputContract": "open({context,resourceId,unsaved:\"fail\"|\"discard\",units?}); 打开=替换当前设计，从不合并。.webcad/.json 工程或单个 STEP/BREP/STL 模型（放入新文档；STL 需 units）。unsaved 必填：fail 在未保存时返回 UNSAVED_REPLACEMENT，discard 放弃修改。要加入当前设计请用 files.import。",
+  "description": "open({context,resourceId,unsaved:\"fail\"|\"discard\",units?}); 打开=替换当前设计，从不合并。.webcad/.json 工程或单个 STEP/BREP/STL 模型或 .sculta 参数文件（放入新文档；STL 需 units，Sculta 读取声明单位）。unsaved 必填：fail 在未保存时返回 UNSAVED_REPLACEMENT，discard 放弃修改。要加入当前设计请用 files.import。",
+  "inputContract": "open({context,resourceId,unsaved:\"fail\"|\"discard\",units?}); 打开=替换当前设计，从不合并。.webcad/.json 工程或单个 STEP/BREP/STL 模型或 .sculta 参数文件（放入新文档；STL 需 units，Sculta 读取声明单位）。unsaved 必填：fail 在未保存时返回 UNSAVED_REPLACEMENT，discard 放弃修改。要加入当前设计请用 files.import。",
   "outputContract": "成功返回新 documentInstanceId、opened{name,sourceSha256,bodyCount,deferredDisplayCount,cacheHit,unpackMs,rebuildMs}。cacheHit=null 表示没有命中整份重建缓存。getState 的 kernelPerformance/rendered 另行确认首帧。打开失败保留原工程；内核失败只恢复原工程一次。",
   "units": {
     "length": "mm",
@@ -46,7 +46,8 @@
     "brp": 268435456,
     "stl": 268435456,
     "mesh": 805306368,
-    "webcad": 1073741824
+    "webcad": 1073741824,
+    "sculta": 262144
   },
   "projectContainerLimits": {
     "maxBytes": 1073741824,
@@ -77,7 +78,9 @@
     "RESOURCE_EXPIRED",
     "ASSET_INVALID",
     "FORMAT_UNSUPPORTED",
-    "MESH_UNITS_REQUIRED"
+    "MESH_UNITS_REQUIRED",
+    "SCULTA_SOURCE_INVALID",
+    "RECONSTRUCTION_GEOMETRY_FAILED"
   ],
   "batchCapable": false,
   "invocation": "page-method-only",
@@ -250,5 +253,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:8bef3076bb77c2b560fc8c6c132a8d65bf0a53267def779c973cf8e8f55089e3"
+  "docsHash": "sha256:07307e69fa3aeccb5e0a0abbbcea22f5bb41d7331c97c2a2f1575cbf8251f311"
 }

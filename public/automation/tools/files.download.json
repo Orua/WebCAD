@@ -8,7 +8,7 @@
   "id": "files.download",
   "title": "files.download",
   "category": "file",
-  "version": "1.75.28",
+  "version": "1.76.0",
   "contextPolicy": "none",
   "label": "下载文件",
   "synonyms": [
@@ -43,7 +43,8 @@
     "brp": 268435456,
     "stl": 268435456,
     "mesh": 805306368,
-    "webcad": 1073741824
+    "webcad": 1073741824,
+    "sculta": 262144
   },
   "projectContainerLimits": {
     "maxBytes": 1073741824,
@@ -151,5 +152,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:f2de4e7e1df7c257a5111e5237084841630eba313dc2c05d56ce407e4420980f"
+  "docsHash": "sha256:0efc4a3a1d4a4b02b274600ec6c0887f9be2dd902cec6278d7cf65af3e97a6a8"
 }

@@ -86,6 +86,7 @@ import {createLoadingTracker,LOADING_TEXT} from './loading-progress.js';
 import {packWorkerDocument} from './worker-assets.js';
 import {installSnapshotDelta,snapshotLeafSources} from './geometry-snapshot.js';
 import {appendProject,isFinalProject} from './project-insertion.js';
+import {appendScultaParts,inspectSculta} from './mesh/reconstruction/sculta-transaction.js';
 import {createWorkbenchHost} from './workbench/host.js';
 
 
@@ -780,12 +781,14 @@ async function previewFeature(op,params,explicitRefs,name,placement,identity=nul
 async function previewFile(fileImport,identity,update=false){
   if(busy)throw new Error('Please wait for the current operation.');
   const previousPreview=previewNext,previousIdentity=previewIdentity,next=update?clone(previewNext):clone(documentModel);
-  if(update){if(!next||!previousIdentity||previousIdentity.previewId!==identity.previewId||previousIdentity.generation+1!==identity.generation)throw Object.assign(new Error('Preview generation changed'),{code:'STALE_REFERENCE'});next.features.at(-1).placement=fileImport.placement;}
-  else{const {name,data,placement}=fileImport,extension=name.split('.').pop().toLowerCase(),format=['step','stp'].includes(extension)?'step':['brep','brp'].includes(extension)?'brep':null;if(!format)throw Object.assign(new Error('Unsupported file preview format'),{code:'FORMAT_UNSUPPORTED'});const key=crypto.randomUUID(),id=crypto.randomUUID();attachExactSource(next,{key,name,format,data});next.features.push(markTopologySemantics({id,op:'import',name,params:{key},refs:[],placement,semanticsVersion:2}));}
+  if(update){if(!next||!previousIdentity||previousIdentity.previewId!==identity.previewId||previousIdentity.generation+1!==identity.generation)throw Object.assign(new Error('Preview generation changed'),{code:'STALE_REFERENCE'});if(next.features.at(-1).op==='scultaPart')throw Object.assign(new Error('Sculta 预览固定使用源坐标。'),{code:'FRAME_INVALID'});next.features.at(-1).placement=fileImport.placement;}
+  else if(extensionOf(fileImport.name)==='sculta'){
+    appendScultaParts(next,fileImport.data,fileImport.name,fileImport.partIds);
+  }else{const {name,data,placement}=fileImport,extension=name.split('.').pop().toLowerCase(),format=['step','stp'].includes(extension)?'step':['brep','brp'].includes(extension)?'brep':null;if(!format)throw Object.assign(new Error('Unsupported file preview format'),{code:'FORMAT_UNSUPPORTED'});const key=crypto.randomUUID(),id=crypto.randomUUID();attachExactSource(next,{key,name,format,data});next.features.push(markTopologySemantics({id,op:'import',name,params:{key},refs:[],placement,semanticsVersion:2}));}
   assertDocumentCapacity(next,{includeTimeline:false,reserveBytes:DOCUMENT_LIMITS.preflightReserveBytes});
   if(!identity||identity.owner==='ui')assertHumanEditing();
   const generation=++previewGeneration;previewComputing=true;previewComputingOwner=identity?.owner??'ui';setBusy(true,'文件插入预览 / File preview…');
-  try{const result=await request('rebuild',{document:next});if(generation!==previewGeneration){await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;previewKernelCache=null;previewScopeReport=null;viewport.clearScopeOverlay();viewport.setBodies(bodies,documentModel.hidden);return false;}previewNext=next;previewIdentity=identity;previewKernelCache={signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};previewScopeReport=null;viewport.clearScopeOverlay();viewport.setBodies(result.bodies,next.hidden);viewport.setSelection([]);setStatus('文件插入预览未保存 · 应用或取消');return true;}
+  try{const result=await request('rebuild',{document:next});if(generation!==previewGeneration){await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;previewKernelCache=null;previewScopeReport=null;viewport.clearScopeOverlay();viewport.setBodies(bodies,documentModel.hidden);return false;}previewNext=next;previewIdentity=identity;previewKernelCache={signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};previewScopeReport=null;viewport.clearScopeOverlay();viewport.setBodies(result.bodies,next.hidden);viewport.setSelection([]);if(!bodies.length)viewport.fit();setStatus('文件插入预览未保存 · 应用或取消');return true;}
   catch(error){previewKernelCache=null;if(error.code==='PREVIEW_CANCELLED')return false;if(previousPreview&&previousIdentity?.previewId===identity?.previewId){const restored=await request('rebuild',{document:previousPreview});previewNext=previousPreview;previewIdentity=previousIdentity;viewport.setBodies(restored.bodies,previousPreview.hidden);}else{await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;viewport.setBodies(bodies,documentModel.hidden);}throw error;}
   finally{previewComputing=false;if(recoveryPromise)await recoveryPromise.catch(()=>{});setBusy(false);}
 }
@@ -830,10 +833,11 @@ async function saveProject(){
   }
   setStatus(projectFileHandle?'已保存':'已开始下载');refresh();
 }
-async function chooseFile(accept='.webcad,.json,.step,.stp,.brep,.brp,.iges,.igs,.stl,.mesh',multiple=true){
+const modelFileAccept='.webcad,.json,.step,.stp,.brep,.brp,.iges,.igs,.stl,.mesh,.sculta';
+async function chooseFile(accept=modelFileAccept,multiple=true){
   debugJournal.record('file-picker','request',{accept,multiple,nativePickerAvailable:typeof window.showOpenFilePicker==='function'});
-  if(accept==='.webcad,.json,.step,.stp,.brep,.brp,.iges,.igs,.stl,.mesh'&&window.showOpenFilePicker){
-    try{const handles=await window.showOpenFilePicker({multiple,types:[{description:'WebCAD、CAD 与网格文件',accept:{'application/json':['.webcad','.json'],'application/octet-stream':['.step','.stp','.brep','.brp','.iges','.igs','.stl','.mesh']}}]});debugJournal.record('file-picker','selected',{source:'native',count:handles.length});return Promise.all(handles.map(handle=>handle.getFile()));}
+  if(accept===modelFileAccept&&window.showOpenFilePicker){
+    try{const handles=await window.showOpenFilePicker({multiple,types:[{description:'WebCAD、CAD 与网格文件',accept:{'application/json':['.webcad','.json'],'application/octet-stream':['.step','.stp','.brep','.brp','.iges','.igs','.stl','.mesh','.sculta']}}]});debugJournal.record('file-picker','selected',{source:'native',count:handles.length});return Promise.all(handles.map(handle=>handle.getFile()));}
     catch(error){debugJournal.record('file-picker',error.name==='AbortError'?'cancelled':'native-error',{name:error.name,message:error.message});if(error.name==='AbortError')return [];if(error.name!=='NotAllowedError')throw error;}
   }
   return new Promise((resolve,reject)=>{const input=document.createElement('input');input.type='file';input.accept=accept;input.multiple=multiple;input.hidden=true;const finish=files=>{input.remove();resolve(files);};input.addEventListener('change',()=>{debugJournal.record('file-picker','selected',{source:'html-input',count:input.files.length});finish([...input.files]);},{once:true});input.addEventListener('cancel',()=>{debugJournal.record('file-picker','cancelled',{source:'html-input'});finish([]);},{once:true});document.body.append(input);debugJournal.record('file-picker','html-input-requested',{accept,multiple});try{input.click();}catch(error){input.remove();reject(error);}});
@@ -864,8 +868,12 @@ function assertOpenReady(mcp){
   return true;
 }
 // Adds one STEP/BREP/STL/MESH import feature to `next`. Returns null when the user cancels.
-async function appendModel(next,file,{mcp=false,placement,units}={}){
+async function appendModel(next,file,{mcp=false,placement,units,partIds}={}){
   const ext=extensionOf(file.name);
+  if(ext==='sculta'){
+    if(placement!==undefined||units!==undefined)throw Object.assign(new Error('Sculta 使用源坐标和单位。'),{code:'PARAM_SCHEMA_INVALID'});
+    return appendScultaParts(next,new Uint8Array(await file.arrayBuffer()),file.name,partIds);
+  }
   if(['stl','mesh'].includes(ext)){
     const declared=units??(mcp?undefined:prompt('网格源单位（STL没有单位）：填写 mm、cm、m 或 in；取消保留原工程。',''));if(declared===null)return null;meshScale(declared);if(ext==='mesh'&&declared!=='mm')throw Object.assign(new Error('Float64网格已使用mm。'),{code:'MESH_UNITS_REQUIRED'});
     const bytes=new Uint8Array(await file.arrayBuffer()),hash=binaryHash(bytes).slice(7),key=crypto.randomUUID(),id=crypto.randomUUID();next.version=4;next.binaryAssets={...next.binaryAssets,[hash]:bytes};next.imports[key]={format:ext,units:declared,assetHash:hash,name:file.name};next.features.push(markTopologySemantics({id,op:'import',name:file.name,params:{key},refs:[],...(placement?{placement,semanticsVersion:2}:{})}));
@@ -909,12 +917,12 @@ async function prepareAndOpenDocument(file,{signal,expectedRevision,mcp,units}){
   show('file-read','读取来源');
   const bytes=new Uint8Array(await file.arrayBuffer());
   openingDocument.sourceSha256=binaryHash(bytes).slice(7);
-  let next,select,large=false;
+  let next,select,sourceParts,large=false;
   const unpackStarted=performance.now(),project=classifyFile(file.name)==='project';
   if(project){show('project-unpack','解包工程');next=validateDocument((await request('decodeProject',{bytes})).document);}
   else{
     next=emptyDocument();const added=await appendModel(next,file,{mcp,units});if(!added)return {status:'cancelled'};
-    select=added.id;large=added.large;next.name=file.name.replace(/\.[^.]+$/,'');
+    select=added.id;large=added.large;sourceParts=added.parts;next.name=file.name.replace(/\.[^.]+$/,'');
   }
   const options={fit:true,newInstance:true,record:false,signal,expectedRevision,deferMassProperties:project,...(select?{select}:{})};
   const unpackMs=project?performance.now()-unpackStarted:null,rebuildStarted=performance.now();
@@ -923,25 +931,26 @@ async function prepareAndOpenDocument(file,{signal,expectedRevision,mcp,units}){
   undoStack=[];redoStack=[];dirty=false;refresh();
   const opened={name:documentModel.name,sourceSha256:openingDocument.sourceSha256,bodyCount:bodies.length,
     deferredDisplayCount:bodies.filter(body=>body.displayDeferred).length,cacheHit:result.cacheHit??null,
-    unpackMs,rebuildMs:performance.now()-rebuildStarted};
+    unpackMs,rebuildMs:performance.now()-rebuildStarted,...(sourceParts?{parts:sourceParts}:{})};
   debugJournal.record('runtime','project-opened',opened);
   setStatus(`已打开 ${opened.name} · ${opened.sourceSha256.slice(0,12)} · ${formatBodyCount(bodies)}`);
   return {status:'opened',opened};
 }
-async function insertModel(file,{signal,expectedRevision,placement,units}={}){
+async function insertModel(file,{signal,expectedRevision,placement,units,partIds}={}){
   assertOpenReady(true);
   checkInputFile(file,signal,expectedRevision);assertInsertable(file.name);
   return withLoading(async()=>{
     const began=performance.now(),bodyCountBefore=bodies.length;
-    const next=clone(documentModel),added=await appendModel(next,file,{mcp:true,placement,units});
+    const next=clone(documentModel),added=await appendModel(next,file,{mcp:true,placement,units,partIds});
     if(!documentModel.features.length)next.name=file.name.replace(/\.[^.]+$/,'');
     const prepareMs=performance.now()-began;
     const options={fit:true,signal,expectedRevision};
     await (added.large?rebuildLargeImport(next,options):rebuild(next,options));
-    const body=bodies.find(row=>row.id===added.id);
+    const ids=new Set(added.ids||[added.id]);
+    const objects=bodies.filter(body=>ids.has(body.id)).map(body=>({id:body.id,geometryType:body.geometryType||'brep',
+      bounds:body.bounds,boundsSource:body.boundsSource,solidCount:body.solidCount,triangleCount:body.meshReport?.formalTriangleCount}));
     return {name:file.name,sourceSha256:added.sourceSha256,sourceBytes:file.size,bodyCountBefore,bodyCountAfter:bodies.length,
-      prepareMs,rebuildMs:performance.now()-began-prepareMs,
-      objects:body?[{id:body.id,geometryType:body.geometryType||'brep',bounds:body.bounds,boundsSource:body.boundsSource,solidCount:body.solidCount,triangleCount:body.meshReport?.formalTriangleCount}]:[]};
+      prepareMs,rebuildMs:performance.now()-began-prepareMs,objects,...(added.parts?{parts:added.parts}:{})};
   });
 }
 let cachedProjectSource;
@@ -1007,6 +1016,17 @@ async function insertLocalFile(file){
   try{
     const options=await ui.askModelInsertion({name:file.name,extension:extensionOf(file.name),inspectSource});
     if(!options)return;
+    if(options.partIds){
+      const resource=await registered(),fileImport={resourceId:resource.resourceId,partIds:options.partIds};
+      const preview=await pageAPI.execute({context,idempotencyKey:crypto.randomUUID(),action:'preview.start',args:{fileImport}});
+      if(preview.status!=='previewing')throw Object.assign(new Error(preview.error?.message||'Sculta 预览失败'),preview.error);
+      const choice=await chooseAction({title:'Sculta 重建预览',message:'已生成 '+options.partIds.length+' 个预览实体。',choices:[{id:'apply',label:'应用'},{id:'cancel',label:'取消'}],defaultId:'cancel'});
+      const action=choice==='apply'?'preview.commit':'preview.cancel';
+      const result=await pageAPI.execute({context,idempotencyKey:crypto.randomUUID(),action,
+        args:{previewId:preview.previewId,expectedGeneration:preview.generation}});
+      if(result.status==='failed'||result.status==='unknown')throw Object.assign(new Error(result.error.message),result.error);
+      return result;
+    }
     const {frame,projectMode,scale,angleDeg,units}=options,world=frame==='world';
     const pose=world?{origin:[0,0,0],quaternion:[0,0,0,1]}:documentModel.referenceSystem.workFrame;
     const rotation=angleDeg*Math.PI/360;
@@ -1448,19 +1468,20 @@ async function executeAI(command,args={},options={}){
     return {dirty,name:documentModel.name};
   }else if(command==='file_open'||command==='file_import'||command==='file_inspectInsert'){
     const ext=args.name?.split('.').pop().toLowerCase();
-    const allowed=command==='file_open'?['webcad','json','step','stp','brep','brp','stl','mesh']:
-      command==='file_inspectInsert'?['webcad']:[...INSERT_EXTENSIONS,'igs','iges'];
+    const allowed=command==='file_open'?['webcad','json','step','stp','brep','brp','stl','mesh','sculta']:
+      command==='file_inspectInsert'?['webcad','sculta']:[...INSERT_EXTENSIONS,'igs','iges'];
     if(!allowed.includes(ext))throw Object.assign(new Error('Unsupported file type for this action.'),{code:'FORMAT_UNSUPPORTED'});
     // Legacy callers that omit unsaved keep the old safe refusal (fail on dirty).
     if(command==='file_open')assertOpenAllowed({unsaved:args.unsaved??'fail',dirty});
     if(typeof args.name!=='string'||!(args.data instanceof Uint8Array)&&typeof args.data!=='string')throw new Error('ASSET_INVALID: typed bytes or legacy base64 required.');
     let bytes;if(args.data instanceof Uint8Array)bytes=args.data;else{if(args.data.length>28*1024*1024)throw new Error('ASSET_INVALID: oversized base64 payload');const raw=atob(args.data);bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);}if(bytes.length>fileByteBudget(args.name))throw Object.assign(new Error('文件超出类型容量'),{code:'SIZE_LIMIT'});
+    if(ext==='sculta'&&command==='file_inspectInsert')return {source:inspectSculta(bytes,args.name)};
     if(ext==='webcad'&&command==='file_inspectInsert'){
       const source=await prepareProjectSource(bytes,options,true);
       return {source:{name:source.document.name,sourceSha256:source.sourceSha256,sourceBytes:source.sourceBytes,bounds:source.bounds,
         objectCount:source.document.features.length,replayed:source.replayed,prepareMs:source.prepareMs}};
     }
-    const placement=command==='file_import'?resolvePlacement(args.placement,documentModel.referenceSystem,'import',{}):undefined;
+    const placement=command==='file_import'&&ext!=='sculta'?resolvePlacement(args.placement,documentModel.referenceSystem,'import',{}):undefined;
     if(ext==='webcad'&&command==='file_import'){
       const inserted=await insertProject(bytes,{name:args.name,projectMode:args.projectMode??'assembly',scale:args.scale??1,placement},options);
       return {dirty,inserted};
@@ -1470,7 +1491,7 @@ async function executeAI(command,args={},options={}){
       const {opened,status}=await openDocument(file,{...options,mcp:true,unsaved:args.unsaved??'fail',units:args.units});
       return opened?{dirty,opened}:{dirty,status};
     }
-    const inserted=await insertModel(file,{...options,placement,units:args.units});
+    const inserted=await insertModel(file,{...options,placement,units:args.units,partIds:args.partIds});
     return {dirty,inserted};
   }else if(command==='file_export'){
     let result;

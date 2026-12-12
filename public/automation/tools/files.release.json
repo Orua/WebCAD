@@ -8,7 +8,7 @@
   "id": "files.release",
   "title": "files.release",
   "category": "file",
-  "version": "1.75.28",
+  "version": "1.76.0",
   "contextPolicy": "none",
   "label": "释放文件资源",
   "synonyms": [
@@ -43,7 +43,8 @@
     "brp": 268435456,
     "stl": 268435456,
     "mesh": 805306368,
-    "webcad": 1073741824
+    "webcad": 1073741824,
+    "sculta": 262144
   },
   "projectContainerLimits": {
     "maxBytes": 1073741824,
@@ -147,5 +148,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:f967a47145e242c82dbeed788db8d1abb8205d07841d651bd28f6aa726094069"
+  "docsHash": "sha256:a76a290a2160c1fec30c7f17297c0c036936b75bc936d971d1a5b44d6a15e372"
 }

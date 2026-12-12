@@ -911,6 +911,10 @@
     "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。",
     "alternatives": [
       {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
         "id": "fittedSurface",
         "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
       },
@@ -982,5 +986,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:88343821ed361750726d8d8ead953dd5ba51d36dba18864f0df26e3bade01e42"
+  "docsHash": "sha256:befcf5e740990431c3a7487ecb78034d3268b42804a2022f008589533fd4e35e"
 }

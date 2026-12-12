@@ -7,15 +7,15 @@
   "id": "files.inspectInsert",
   "title": "files.inspectInsert",
   "category": "file",
-  "version": "1.75.28",
+  "version": "1.76.0",
   "contextPolicy": "none",
   "label": "inspectInsert",
   "synonyms": [
     "inspectInsert",
     "inspectInsert"
   ],
-  "description": "inspectInsert({context,resourceId})。读取已登记 .webcad 来源最终对象的世界包围范围、对象数和 SHA-256。兼容来源已有建模历史时在隔离内核中求最终形态。",
-  "inputContract": "inspectInsert({context,resourceId})。读取已登记 .webcad 来源最终对象的世界包围范围、对象数和 SHA-256。兼容来源已有建模历史时在隔离内核中求最终形态。",
+  "description": "inspectInsert({context,resourceId})。读取已登记 .webcad 来源最终对象的世界包围范围、对象数和 SHA-256。兼容来源已有建模历史时在隔离内核中求最终形态。Sculta 返回单位和零件列表 parts[{id,line,primitive}]。用 preview.start 的 fileImport:{resourceId,partIds?} 预览，在同一修订下提交或取消。",
+  "inputContract": "inspectInsert({context,resourceId})。读取已登记 .webcad 来源最终对象的世界包围范围、对象数和 SHA-256。兼容来源已有建模历史时在隔离内核中求最终形态。Sculta 返回单位和零件列表 parts[{id,line,primitive}]。用 preview.start 的 fileImport:{resourceId,partIds?} 预览，在同一修订下提交或取消。",
   "outputContract": "status=read，返回 source.bounds、source.objectCount、source.sourceSha256 和 replayed。当前工程与修订保持原样。",
   "units": {
     "length": "mm",
@@ -43,7 +43,8 @@
     "brp": 268435456,
     "stl": 268435456,
     "mesh": 805306368,
-    "webcad": 1073741824
+    "webcad": 1073741824,
+    "sculta": 262144
   },
   "projectContainerLimits": {
     "maxBytes": 1073741824,
@@ -74,7 +75,8 @@
     "RESOURCE_EXPIRED",
     "ASSET_INVALID",
     "FORMAT_UNSUPPORTED",
-    "ARTIFACT_CORRUPT"
+    "ARTIFACT_CORRUPT",
+    "SCULTA_SOURCE_INVALID"
   ],
   "batchCapable": true,
   "inputSchema": {
@@ -222,5 +224,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:a072bf381dc8175f9ed322bbb60a5cf9adf229e2d1f2b96a6f4ebd8c785636db"
+  "docsHash": "sha256:a83c7c83a89dc7c6d7a50e3a7383ae57d89667be407117635095ad1951333f5b"
 }

@@ -8,7 +8,7 @@
   "id": "files.confirmWritten",
   "title": "files.confirmWritten",
   "category": "file",
-  "version": "1.75.28",
+  "version": "1.76.0",
   "contextPolicy": "none",
   "label": "confirmWritten",
   "synonyms": [
@@ -45,7 +45,8 @@
     "brp": 268435456,
     "stl": 268435456,
     "mesh": 805306368,
-    "webcad": 1073741824
+    "webcad": 1073741824,
+    "sculta": 262144
   },
   "projectContainerLimits": {
     "maxBytes": 1073741824,
@@ -164,5 +165,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:0105180301e6375134439e3302e0a231ebc63d271751ca8d8a9c6a10a76e2acf"
+  "docsHash": "sha256:0284c4857addd0a5040168f6e9f4bd4837b96caabd33a6605415241ae8770894"
 }

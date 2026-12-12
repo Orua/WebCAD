@@ -884,6 +884,10 @@
     "chooseWhen": "用给定方向将空间边投影到指定面，得到实际面上线或拆分后的精确面。",
     "alternatives": [
       {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
         "id": "fittedSurface",
         "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
       },
@@ -955,5 +959,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8a983dd33a7d293fa5d9bc5cdc967ed7a4fd12393413cb4b3acf709bc0cb61ef"
+  "docsHash": "sha256:80bbd3a37bfe062bd2a54c73c7c0881b4cf91e341de12b42d621d97f17662c68"
 }

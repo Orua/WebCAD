@@ -2,7 +2,7 @@
   "id": "decideServicesWait",
   "title": "decideServicesWait",
   "category": "page-method",
-  "version": "1.75.28",
+  "version": "1.76.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -137,5 +137,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:29c1455c82440bf42e2d2f951632f1e180c6511830a9b72e842994c92a1bbdd1"
+  "docsHash": "sha256:48d266781854c1e44da8fcd426ec3276f05cc1fe0c462f7ae8c6bdcf9b1f0d75"
 }

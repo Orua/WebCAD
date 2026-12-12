@@ -637,6 +637,13 @@
     "method": "execute",
     "usage": "已画轮廓使用 profileRevolve，refs为截面及可选加工目标；旧尺寸模式使用 revolve。显式世界轴与角度，读取当前卡。"
   },
+  "scultaPart": {
+    "tools": [
+      "scultaPart"
+    ],
+    "method": "execute",
+    "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+  },
   "sewFaces": {
     "tools": [
       "sewFaces"
@@ -1375,10 +1382,13 @@
     "tools": [
       "files.register",
       "files.inspectInsert",
-      "files.import"
+      "files.import",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "method": "files.import",
-    "usage": "登记 WebCAD、STEP/BRep、STL 或 typed mesh 原件并插入当前工程。STL 明确指定单位。.webcad 支持 assembly/parts、统一比例与坐标架。files.inspectInsert 只读来源尺寸。保留源坐标使用 world 与 model-origin。"
+    "usage": "登记 WebCAD、STEP/BRep、STL 或 typed mesh 原件并插入当前工程。STL 明确指定单位。.webcad 支持 assembly/parts、统一比例与坐标架。files.inspectInsert 只读来源尺寸。保留源坐标使用 world 与 model-origin。Sculta 读取单位和零件列表，files.import partIds 可选件，也可在同一工程修订预览、应用或取消。"
   },
   "restoreRecovery": {
     "tools": [

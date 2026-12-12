@@ -880,6 +880,10 @@
     "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。",
     "alternatives": [
       {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
         "id": "fittedSurface",
         "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
       },
@@ -951,5 +955,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2df81a9653d788432adcaedd8a9a5767213e50fe388af6808edd29fc3583e91a"
+  "docsHash": "sha256:bb6501643fff826b2dc753a40c05df8b766e8a34c24b234738840fae7f7d6259"
 }

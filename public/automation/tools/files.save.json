@@ -7,7 +7,7 @@
   "id": "files.save",
   "title": "files.save",
   "category": "file",
-  "version": "1.75.28",
+  "version": "1.76.0",
   "contextPolicy": "revision",
   "label": "保存工程",
   "synonyms": [
@@ -43,7 +43,8 @@
     "brp": 268435456,
     "stl": 268435456,
     "mesh": 805306368,
-    "webcad": 1073741824
+    "webcad": 1073741824,
+    "sculta": 262144
   },
   "projectContainerLimits": {
     "maxBytes": 1073741824,
@@ -222,5 +223,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:172af36fcb92c3021a1fbf67bb29a61cce73d92b8de73f56b1acdf61a0b01333"
+  "docsHash": "sha256:80f74cd9e82436859b9d98711dfc50fa2b4b338f2dbf44c17bfe9c3d6354df46"
 }

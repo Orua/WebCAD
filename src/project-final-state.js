@@ -33,7 +33,11 @@ export function finalStateProject(document,sources){
   for(const source of sources){
     const {id}=source,key=`final:${id}`,name=document.features.find(f=>f.id===id)?.name||id;
     store(source,key,name);
-    features.push({id,name,op:'import',params:{key},refs:[]});
+    const original=document.features.find(feature=>feature.id===id);
+    const reconstruction=original?.op==='scultaPart'
+      ? {mode:'sculta',...(original.reconstruction?.recipe===original.params.source?original.reconstruction:{}),recipe:original.params.source}
+      : original?.reconstruction;
+    features.push({id,name,op:'import',params:{key},refs:[],...(reconstruction?{reconstruction}:{})});
   }
   const visibleIds=new Set(features.map(f=>f.id));
   for(const [id,surface]of Object.entries(document.surface||{}))if(visibleIds.has(id))includeTexture(surface);

@@ -671,6 +671,10 @@
     "chooseWhen": "按公差缝合已有面；makeSolid 要求闭合有效，不补缺面。",
     "alternatives": [
       {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
         "id": "fittedSurface",
         "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
       },
@@ -742,5 +746,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:260e153a6d00bd0de40f3001e2ead17140352af0aa34da61bce58406fb7ea918"
+  "docsHash": "sha256:683500b536c9ee1d0dd1a76cbd23faa5462c7d68e6ba1cf04dcb8fd7fc07908c"
 }

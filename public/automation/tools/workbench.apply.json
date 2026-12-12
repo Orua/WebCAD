@@ -15,7 +15,7 @@
     "提交脚本实体"
   ],
   "category": "workbench",
-  "version": "1.75.28",
+  "version": "1.76.0",
   "contextPolicy": "revision",
   "description": "核对源码/参数哈希后一次性写入特征与全部输出；一次撤销恢复整组。",
   "purpose": "核对源码/参数哈希后一次性写入特征与全部输出；一次撤销恢复整组。",
@@ -234,5 +234,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f3fc9956715666835c743544e93da16e45da5d67898ecf295f688948add9b4b2"
+  "docsHash": "sha256:2132d3816c83a9213e4ad1236c1741bd88de64d00b42749ea2ec1186d728c72e"
 }

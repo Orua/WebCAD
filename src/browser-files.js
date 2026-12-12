@@ -1,3 +1,4 @@
+import {checkScultaPartIds} from './mesh/reconstruction/sculta-transaction.js';
 import {LIMITS} from './limits.js';
 // Browser-only transfer boundary for the existing document file commands.
 // File handles are selected by the UI before calling write; this module never opens a picker.
@@ -181,29 +182,33 @@ export function createBrowserFiles({ command, confirmSaved, capture } = {}) {
     // unsaved is required so an agent never silently discards or merges work.
     async open({ context, resourceId, unsaved, units } = {}) {
       if (!['fail', 'discard'].includes(unsaved)) throw failure('PARAM_SCHEMA_INVALID', 'files.open 需要显式 unsaved:"fail"|"discard"；打开会替换当前设计，从不合并。要加入当前设计请用 files.import。');
-      const source = inputFor(resourceId, ['webcad', 'json', 'step', 'stp', 'brep', 'brp', 'stl', 'mesh']);
+      const source = inputFor(resourceId, ['webcad', 'json', 'step', 'stp', 'brep', 'brp', 'stl', 'mesh', 'sculta']);
       const mesh = /\.(stl|mesh)$/i.test(source.name);
       if (mesh && !['mm', 'cm', 'm', 'in'].includes(units)) throw failure('MESH_UNITS_REQUIRED', 'Declare STL units; mesh codec units must be mm.');
       const bytes = new Uint8Array(await source.blob.arrayBuffer());
       return run(context, 'open', { name: source.name, mime: source.mime, data: bytes, unsaved, ...(mesh ? { units } : {}) });
     },
-    async import({ context, resourceId, placement, idempotencyKey, units, projectMode, scale } = {}) {
+    async import({ context, resourceId, placement, idempotencyKey, units, projectMode, scale, partIds } = {}) {
       const source = inputFor(resourceId, INSERT_EXTENSIONS),project=extensionOf(source.name)==='webcad';
+      const sculta = extensionOf(source.name) === 'sculta';
+      checkScultaPartIds(partIds);
+      if (sculta && (placement !== undefined || units !== undefined) || !sculta && partIds !== undefined)
+        throw failure('PARAM_SCHEMA_INVALID', 'Sculta 使用源坐标和单位，partIds 只用于 Sculta。');
       const mesh=/\.(stl|mesh)$/i.test(source.name);
       if(mesh&&!['mm','cm','m','in'].includes(units))throw failure('MESH_UNITS_REQUIRED','Declare STL units; mesh codec units must be mm.');
       if(mesh&&source.name.toLowerCase().endsWith('.mesh')&&units!=='mm')throw failure('MESH_UNITS_REQUIRED','Typed mesh codec is already in mm.');
-      if((placement!==undefined||mesh||project)&&(typeof idempotencyKey!=='string'||!idempotencyKey||idempotencyKey.length>128))throw failure('PARAM_SCHEMA_INVALID','Placed, mesh and project imports require an idempotencyKey');
+      if((placement!==undefined||mesh||project||sculta)&&(typeof idempotencyKey!=='string'||!idempotencyKey||idempotencyKey.length>128))throw failure('PARAM_SCHEMA_INVALID','Placed, mesh and project imports require an idempotencyKey');
       if((projectMode!==undefined&&(!project||!['assembly','parts'].includes(projectMode)))||
          (scale!==undefined&&(!project||!Number.isFinite(scale)||scale<=0)))throw failure('PARAM_SCHEMA_INVALID','Only .webcad accepts assembly/parts and a positive uniform scale');
       const bytes = new Uint8Array(await source.blob.arrayBuffer());
-      return run(context, 'import', { name: source.name, mime: source.mime, data:bytes,...(idempotencyKey===undefined?{}:{idempotencyKey}),...(mesh?{units}:{}),...(placement===undefined?{}:{placement}),...(project?{projectMode:projectMode??'assembly',scale:scale??1}:{}) });
+      return run(context, 'import', { name: source.name, mime: source.mime, data:bytes,...(idempotencyKey===undefined?{}:{idempotencyKey}),...(mesh?{units}:{}),...(placement===undefined?{}:{placement}),...(project?{projectMode:projectMode??'assembly',scale:scale??1}:{}),...(partIds?{partIds}:{}) });
     },
     async inspectInsert({context,resourceId}={}){
-      const source=inputFor(resourceId,['webcad']);
+      const source=inputFor(resourceId,['webcad','sculta']);
       return run(context,'inspectInsert',{name:source.name,data:new Uint8Array(await source.blob.arrayBuffer())});
     },
     async previewInput({resourceId}={}){
-      const source=inputFor(resourceId,['step','stp','brep','brp']);
+      const source=inputFor(resourceId,['step','stp','brep','brp','sculta']);
       return {name:source.name,mime:source.mime,data:new Uint8Array(await source.blob.arrayBuffer())};
     },
     async referenceInput({resourceId}={}){

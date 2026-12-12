@@ -681,6 +681,10 @@
     "chooseWhen": "复制一张面并做法向偏移，结果仍是面，保留源对象。",
     "alternatives": [
       {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
         "id": "fittedSurface",
         "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
       },
@@ -752,5 +756,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8f21dc764c29a7e29e346b664f051a5665193089e59faeaf21182fb70c08329f"
+  "docsHash": "sha256:cc3e75958d1035848b5f9d549e8dd5b0734cbb3031c5fa760e5ddf4a13961caf"
 }

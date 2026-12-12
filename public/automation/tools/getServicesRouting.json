@@ -2,7 +2,7 @@
   "id": "getServicesRouting",
   "title": "getServicesRouting",
   "category": "page-method",
-  "version": "1.75.28",
+  "version": "1.76.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -140,5 +140,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:176dffecec1bc6d3a17769012fed64d409db3e5048d0ec6ea073420cf753a8ef"
+  "docsHash": "sha256:d186ce924e7880e1a71b425dca76a7102e73ab293b72c0e46f3863fb72c0fe8b"
 }

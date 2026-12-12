@@ -897,6 +897,10 @@
     "chooseWhen": "从按序给出的世界坐标或精确边端点构造独立三维样条。",
     "alternatives": [
       {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
         "id": "fittedSurface",
         "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
       },
@@ -968,5 +972,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:71bfab2e9657c446fe5abe7f9ec20e46c94dfb4746f295d3cd208079249c7254"
+  "docsHash": "sha256:7615382a730a0f15eecd5b71de6950573a99f4097367e45659becbe3718f00b8"
 }

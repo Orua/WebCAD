@@ -1,3 +1,4 @@
+import {buildScultaFeature} from './mesh/reconstruction/sculta-transaction.js';
 import {buildBSplineSolid} from './workbench/bspline-solid.js';
 import {releaseNativeBoolean} from './modeling/io/native-boolean-lifetime.js';
 import {applyBodyResize} from './body-resize.js';
@@ -379,6 +380,7 @@ export class CadKernel {
       case 'thread': return buildThread(source(),p,this.oc,cad);
       case 'faceGroove': case 'innerTurn': case 'outerTurn': return buildFaceMachining(source(),p,feature.op,this.oc,cad);
       case 'curvedLogo': return buildCurvedLogo(source(),p,cad);
+      case 'scultaPart': return buildScultaFeature(p,cad,feature.reconstruction);
       case 'fittedSurface': return buildFittedSurface(p,cad);
       case 'reliefShoulder': throw Object.assign(new Error('中央肩部需要已配置的 Services；离线仅能打开已保存结果'),{code:'SERVICES_CONFIG_REQUIRED'});
       case 'relief': {
@@ -1261,6 +1263,7 @@ export class CadKernel {
       if(shape.variationReport)measured.variationReport=shape.variationReport;
       if(shape.booleanReport)measured.booleanReport=shape.booleanReport;
       if(shape.loftReport)measured.loftReport=shape.loftReport;
+      if(shape.reconstructionReport)measured.reconstructionReport=shape.reconstructionReport;
       if(shape.alignmentReport)measured.alignmentReport=shape.alignmentReport;
       if(shape.resizeReport)measured.resizeReport=shape.resizeReport;
       if(shape.guidedLoftReport)measured.guidedLoftReport=shape.guidedLoftReport;

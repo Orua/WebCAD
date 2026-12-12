@@ -675,6 +675,10 @@
     "chooseWhen": "复制明确选定面，保留孔及来源；不自动缝合或补洞。",
     "alternatives": [
       {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
         "id": "fittedSurface",
         "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
       },
@@ -746,5 +750,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:41e5f5981b10972d5b0b3364b5471701efc36febfd120f8d09034d64f5c6616d"
+  "docsHash": "sha256:7dba39cb3b3d64c7000f1e84c549c70b4c95dbb5c94dc1f041fe98cd3b4f45db"
 }

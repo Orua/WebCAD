@@ -8,7 +8,7 @@
   "title": "激活具名基准",
   "description": "args:{frameId,expectedFrameVersion}；复制快照到当前工作基准。",
   "category": "command",
-  "version": "1.75.28",
+  "version": "1.76.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -246,5 +246,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d3fb4649752283135e14f5df698f3ce49f9109f197dba78d2dbc5b84ab97f4d6"
+  "docsHash": "sha256:34bf8dad7aed9bb9d097b8ce50888d0417321b614b7e41e72c72b71d7dd1d83d"
 }

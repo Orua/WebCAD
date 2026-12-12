@@ -800,6 +800,10 @@
     "chooseWhen": "核对待替换面的边和孔圈，用新面缝回有效的单一实体。",
     "alternatives": [
       {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
         "id": "fittedSurface",
         "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
       },
@@ -871,5 +875,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9228281e450beccc9e41c4cc1e3028d45e3af0bb57c793b454b95087f3da0556"
+  "docsHash": "sha256:02a88814578f8d9d4d19d49ffa98c7c0b00a9f9b6895a41be1de67a2d46388a5"
 }

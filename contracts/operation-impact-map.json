@@ -1,4 +1,17 @@
 {
+  "scultaReconstruction": {
+    "localImpact": "Bounded literal Sculta input and local OCCT construction of independent solids.",
+    "servicesImpact": "Browser Worker only.",
+    "nativeImpact": "Existing OCCT bindings.",
+    "logoImpact": "None.",
+    "contractImpact": "Files open, import, inspectInsert and preview support Sculta. scultaPart is a local versioned operation.",
+    "documentImpact": "Source coordinates and original document geometry retained on insertion, single undo step, exact BRep and source provenance saved.",
+    "cacheImpact": "Refresh routing and the public tool knowledge bundle.",
+    "requiredTests": [
+      "Literal source rejection and selected part preview/cancel",
+      "Exact STEP round trip and retained source metadata"
+    ]
+  },
   "planarTranslationGizmo": {
     "localImpact": "The browser translation gizmo can restrict handle visibility, preview motion and committed translation to world XY.",
     "servicesImpact": "None. The existing local transform operation commits the gesture.",
