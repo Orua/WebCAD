@@ -102,6 +102,10 @@ Read [references/connection.md](references/connection.md) for installation/updat
 
 “检查 → 工序回放”读取单案例 ZIP。脚本用 files.register 登记后按 inspectStages 的 chainHash 核对版本，逐工序审阅形体、净空、薄壁和动作。动作不成立时显式 reject 并附 note。旧链只用于对照。回执齐全不能替代视觉审稿，禁止推断加工放行。
 
+## 网格曲面重建
+
+只用 STL 时读 `api.mesh-reconstruction`。用 `inspectMeshReconstruction` 核对来源指纹、可选数量和 `componentsTruncated`。单批最多 256 个组件，单个网格最多分析 120000 个三角面。按实测闭壳数和未建部位报告结果，保留源网格。多分支已经合成单壳时优先找分件网格或按部位取截线。
+
 ## 分体造型与阶段回执
 
 多个独立部位最终接成一件时，起形前读 `connect().onboarding.knowledge.stageEvidenceDocId` 指向的 `api.stage-evidence`。按 parts 独立体、fit 干拼、sharp 锐接、trial 局部试接、plain 整件素面、detail 细节依次记录。干拼先看穿插与遮挡，试接先比同位置截面。保留主轮廓、孔和保护点，勿从成品倒拆阶段。

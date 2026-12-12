@@ -1,10 +1,9 @@
 import {add, cross, dot, sub, unit} from '../../modeling/freeform/exact-input.js';
-import {analyseTopology, orderedLoops} from './topology.js';
+import {analyseTopology, edgeKey as keyFor, orderedLoops} from './topology.js';
 
 // A non-manifold contact is separated only with triangles already present in
 // the source. Every recovered boundary use must have an opposite source use.
 const planeTolerance = 0.00005;
-const keyFor = (a, b) => a < b ? a + '/' + b : b + '/' + a;
 function capCoordinates(loop, graph, faces) {
   const points = loop.map(id => graph.points[id]), origin = points[0];
   const area = points.reduce((sum, point, i) =>

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:12e634b82ee026147223100666654ec6bfc9311d586c47c773f216775263f9b4",
-  "docsHash": "sha256:28be1628c8a0f5c57358050e57e42a9bf7f0e02cc446f635a3ad69f147221867",
+  "catalogHash": "sha256:c5739de4cf514443d3c380f9e772843d2fc2c982b37492c91c10638be1fddf37",
+  "docsHash": "sha256:e8396c298959bf754196d58f90a904155375ff8e5d5c084e051d6b005427b36c",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -228,7 +228,7 @@
         "surfaceAnalysis",
         "files.export"
       ],
-      "note": "先区分源参数与三角网格。按目标选择光顺或尺寸对照，导出时显式选择已核对的重建实体。",
+      "note": "先区分源参数、独立闭壳和合并网格。检查组件列表是否截断。按目标选择光顺或尺寸对照，导出时显式选择已核对的重建实体。",
       "readFirst": "api.mesh-reconstruction",
       "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
     },

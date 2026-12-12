@@ -173,6 +173,8 @@ test('rotated, translated and shuffled quadrics fit their axes and reject angula
   } finally { result.shape.delete(); }
   const coarse = analyseTopology(quadricMesh([2,2,2], 8, 5));
   assert.equal(recognizeEllipsoid(coarse, coarse.components[0], 0.02), null);
+  const diagonal = analyseTopology(quadricMesh([2,1,.5], 12, 12));
+  assert.ok(recognizeEllipsoid(diagonal, diagonal.components[0], .02).maxFacetEdgeDeg > 30);
   const flat = analyseTopology(annulus());
   assert.equal(recognizeEllipsoid(flat, flat.components[0], 0.02), null);
   const dense = quadricMesh([2,2,2], 20, 12);
@@ -180,6 +182,99 @@ test('rotated, translated and shuffled quadrics fit their axes and reject angula
   assert.equal(recognizeEllipsoid(open, open.components[0], 0.02), null);
   const sphere = analyseTopology(dense);
   assert.equal(recognizeEllipsoid(sphere, sphere.components[0], 0.02).method, 'sphere');
+});
+
+test('topology admits 120k triangles, rejects overflow before allocation and lists the first 256 parts', () => {
+  const degenerate = n => ({positions:new Float64Array(3), indices:new Uint32Array(3*n)});
+  assert.equal(analyseTopology(degenerate(120000)).degenerateFaces.length,120000);
+  assert.throws(() => analyseTopology(degenerate(120001)), {code:'RECONSTRUCTION_CAPACITY'});
+  const positions = [], indices = [];
+  for (let i=0; i<257; i++) {
+    positions.push(2*i,0,0, 2*i+1,0,0, 2*i,1,0, 2*i,0,1);
+    indices.push(...[0,2,1, 0,1,3, 1,2,3, 0,3,2].map(k => 4*i+k));
+  }
+  const mesh = new MeshShape({positions:Float64Array.from(positions),indices:Uint32Array.from(indices)}, {units:'mm'});
+  const report = inspectMeshSource(mesh);
+  assert.equal(report.candidateCount,257);
+  assert.equal(report.components.length,256);
+  assert.equal(report.componentsTruncated,true);
+  assert.throws(() => reconstructMesh(mesh,{geometryHash:report.geometryHash,fitToleranceMm:.02},cad),
+    {code:'RECONSTRUCTION_CAPACITY'});
+});
+
+function ringFixture(rows, sides, point, mode) {
+  const points = [], faces = [];
+  for (let j=0; j<rows; j++) for (let i=0; i<sides; i++) {
+    points.push(point(j,i*2*Math.PI/sides));
+    if (j+1 === rows && mode !== 'loop') continue;
+    const a=j*sides+i, b=j*sides+(i+1)%sides, c=(b+sides)%(rows*sides), d=(a+sides)%(rows*sides);
+    faces.push([a,b,c],[a,c,d]);
+  }
+  if (mode !== 'loop') for (const j of [0,rows-1]) {
+    const center=points.length;
+    points.push([0,0,j && mode==='pole' ? rows : point(j,0)[2]]);
+    for(let i=0; i<sides; i++) {
+      const tri=[center,j*sides+i,j*sides+(i+1)%sides];
+      faces.push(j ? tri : tri.reverse());
+    }
+  }
+  return new MeshShape({positions:Float64Array.from(points.flat()),
+    indices:Uint32Array.from(faces.reverse().flat())},{units:'mm'}).rotate(33,[0,0,0],[1,2,3]).translate([3,-4,8]);
+}
+
+test('rotated small end caps, a sampled pole and a doubly periodic tube recover exact closed solids',async () => {
+  cad.setOC(await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))}));
+  const tube = ringFixture(24,16,(j,u) => {
+    const v=j*Math.PI/12, r=8+Math.cos(u);
+    return [r*Math.cos(v),r*Math.sin(v),.85*Math.sin(u)];
+  },'loop');
+  const cap = ringFixture(6,24,(j,u) => {
+    const r=Math.sqrt(36-j*j);
+    return [r*Math.cos(u),r*Math.sin(u),j];
+  },'pole');
+  // A translated, shallow dome with a small last height increment previously
+  // had a valid closed shell but overshot its profile before reaching the pole.
+  const shallow = ringFixture(7,28,(j,u) => {
+    const r=[3.1,3.6,3.7,3.3,2.7,1.7,.85][j];
+    return [r*Math.cos(u),r*Math.sin(u),7-[3.25,2.94,2.56,1.75,.95,.31,.07][j]];
+  },'pole');
+  const thin = ringFixture(16,12,(j,u) => [.08*Math.cos(u),.08*Math.sin(u),j],'caps');
+  for (const [mesh, method] of [[thin,'circular-sections'],[cap,'polar-revolution'],[shallow,'polar-revolution'],[tube,'periodic-section-skin']]) {
+    const {geometryHash}=inspectMeshSource(mesh);
+    const result=reconstructMesh(mesh,{geometryHash,fitToleranceMm:.02,surfaceGoal:'fair'},cad);
+    try {
+      const {quality,construction}=result.reconstructionReport.parts[0];
+      assert.equal(construction.method,method);
+      assert.ok(quality.validBrep);
+      assert.equal(quality.closedShellCount,1);
+      if(mesh===shallow) {
+        const g=analyseTopology(mesh.transformed());
+        const d=sampleDeviation(g,g.components[0],result,{toleranceMm:.02},cad);
+        assert.ok(d.brepToSource.maxMm<.14, String(d.brepToSource.maxMm));
+      }
+      if(mesh===tube) {
+        assert.ok(construction.maxStationMoveMm<1e-6);
+        assert.equal(quality.faceTypes.BSPLINE_SURFACE,4);
+        assert.ok(quality.sampledSharedEdges.every(e=>e.g1MaxDeg<.001));
+      }
+    } finally {result.delete();}
+  }
+});
+
+test('single tapered smooth section family retains fullness near both small end caps',async () => {
+  cad.setOC(await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))}));
+  const mesh=ringFixture(9,32,(j,t)=>{
+    const r=[.22,1.85,2.9,3.35,3.5,3.35,2.9,1.85,.22][j];
+    return [r*Math.cos(t),.85*r*Math.sin(t),j];
+  },'caps');
+  const {geometryHash}=inspectMeshSource(mesh);
+  const solid=reconstructMesh(mesh,{geometryHash,fitToleranceMm:.02,surfaceGoal:'fair'},cad);
+  try {
+    const {construction,quality}=solid.reconstructionReport.parts[0];
+    assert.equal(construction.method,'fair-section-skin');
+    assert.ok(construction.maxStationMoveMm<.06, String(construction.maxStationMoveMm));
+    assert.equal(quality.closedShellCount,1);
+  } finally {solid.delete();}
 });
 
 test('candidate face coverage counts actual samples and discloses every skipped face in range', () => {

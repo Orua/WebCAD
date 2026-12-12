@@ -64,14 +64,19 @@ function eigenFrame(matrix) {
 // A dense outward shell must cover the fitted surface once. Long spherical
 // edges reject coarse polyhedra whose few vertices happen to be cospherical.
 function checkCoverage(topology, component, directions) {
-  const minimumCosine = Math.cos(Math.PI / 6);
+  const minimumCosine = Math.cos(Math.PI / 6) - 1e-5;
+  // A diagonal on a densely sampled quad can exceed 30 degrees even
+  // when both legs meet the limit. Still reject coarse polyhedra.
+  const diagonalCosine = Math.cos(Math.PI / 5);
   let solidAngle = 0, smallestCosine = 1;
   for (const index of component.faces) {
     const [a,b,c] = topology.triangles[index].ids.map(id => directions.get(id));
     const ends = [dot(a,b), dot(b,c), dot(c,a)];
     smallestCosine = Math.min(smallestCosine, ...ends);
     const determinant = dot(a, cross(b,c));
-    if (!(determinant > 1e-10) || smallestCosine < minimumCosine) return null;
+    if (!(determinant > 1e-10) || smallestCosine < diagonalCosine) return null;
+    if (ends.some(x => x < minimumCosine) &&
+        (directions.size < 100 || ends.filter(x => x < minimumCosine).length > 1)) return null;
     solidAngle += 2 * Math.atan2(determinant, 1 + ends[0] + ends[1] + ends[2]);
   }
   if (Math.abs(solidAngle - 4 * Math.PI) > 1e-5) return null;

@@ -1,4 +1,5 @@
 import {LIMITS} from './limits.js';
+import {RECONSTRUCTION_COMPONENT_LIMIT, RECONSTRUCTION_TRIANGLE_LIMIT} from './mesh/reconstruction/limits.js';
 import {PERFORMANCE_SETTINGS_SCHEMA,PERFORMANCE_RESPONSE_STATUSES} from './performance/contracts.js';
 import {PLACEMENT_SCHEMA,vectorSchema} from './placement-schema.js';
 import {validateSchema,contractError} from './contracts/operation-schema.js';
@@ -33,12 +34,12 @@ export const PAGE_METHOD_SCHEMAS={
  inspectMeshReconstruction:{oneOf:[
    object({context:IDENTITY_CONTEXT_SCHEMA,bodyId:{...str,maxLength:150},geometryHash:{type:'string',pattern:'^sha256:[a-f0-9]{64}$'},showInView:boolean},['context','bodyId']),
    object({context:IDENTITY_CONTEXT_SCHEMA,bodyId:{...str,maxLength:150},targetBodyId:{...str,maxLength:150},
-     geometryHash:{type:'string',pattern:'^sha256:[a-f0-9]{64}$'},componentIndex:{type:'integer',minimum:0,maximum:60000},
-     solidIndex:{type:'integer',minimum:0,maximum:127},toleranceMm:{type:'number',minimum:.001,maximum:1},
+     geometryHash:{type:'string',pattern:'^sha256:[a-f0-9]{64}$'},componentIndex:{type:'integer',minimum:0,maximum:RECONSTRUCTION_TRIANGLE_LIMIT-1},
+     solidIndex:{type:'integer',minimum:0,maximum:RECONSTRUCTION_COMPONENT_LIMIT-1},toleranceMm:{type:'number',minimum:.001,maximum:1},
      rmsToleranceMm:{type:'number',minimum:.001,maximum:1},showInView:boolean},
      ['context','bodyId','targetBodyId','geometryHash','componentIndex','toleranceMm']),
    object({context:IDENTITY_CONTEXT_SCHEMA,bodyId:{...str,maxLength:150},
-     geometryHash:{type:'string',pattern:'^sha256:[a-f0-9]{64}$'},componentIndex:{type:'integer',minimum:0,maximum:60000},
+     geometryHash:{type:'string',pattern:'^sha256:[a-f0-9]{64}$'},componentIndex:{type:'integer',minimum:0,maximum:RECONSTRUCTION_TRIANGLE_LIMIT-1},
      section:object({axis:{enum:['X','Y','Z']},positionMm:{type:'number',minimum:-10000,maximum:10000}},['axis','positionMm']),showInView:boolean},
      ['context','bodyId','geometryHash','componentIndex','section']),
  ]},

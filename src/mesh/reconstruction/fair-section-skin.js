@@ -76,6 +76,25 @@ export function planFairSections(entries, allowance = .02) {
   return chains;
 }
 
+// The Greville polygon alone flattens tapering sections, particularly near
+// short axial intervals. Evaluate the three nonzero cubic basis functions
+// at each interior knot. Feed the transverse residual back into its middle
+// pole, while keeping both cap tangents and the axial parameter unchanged.
+function preserveStations(poles, samples, z) {
+  for (let pass=0; pass<3; pass++) {
+    const previous = poles.slice();
+    for (let i=1; i<z.length-1; i++) {
+      const width = z[i+1]-z[i-1];
+      const left = (z[i+1]-z[i])**2 / (width*(z[i+1]-z[Math.max(0,i-2)]));
+      const right = (z[i]-z[i-1])**2 / (width*(z[Math.min(z.length-1,i+2)]-z[i-1]));
+      const mid = previous[i+1];
+      const value = add(mid,add(scale(sub(previous[i],mid),left),scale(sub(previous[i+2],mid),right)));
+      poles[i+1] = add(mid,sub(samples[i],value));
+    }
+  }
+  return poles;
+}
+
 function surfacePanels(chain, cad, hold) {
   const {sections,axis} = chain, count = sections[0].length;
   const z = sections.map(row => dot(average(row),axis));
@@ -89,8 +108,9 @@ function surfacePanels(chain, cad, hold) {
   // long skins smooth. Partial curvature correction keeps their fullness.
   const cornerSets = sections.map(row => new Set(loopCorners(row,30)));
   const creases = new Set([...cornerSets[0]].filter(i => cornerSets.every(s => s.has(i))));
+  const preserve = creases.size <= 2 && chain.ranges.length === 1 && sections.length >= 5;
   const controls = sections.map(row => row.map((p,i) => creases.has(i) ? p :
-    add(p,scale(sub(p,lerp(row.at(i-1),row[(i+1)%count],.5)),1/6))));
+    add(p,scale(sub(p,lerp(row.at(i-1),row[(i+1)%count],.5)),preserve ? 1/3 : 1/6))));
   const bounds = creases.size ? [...creases] : [0];
   if (bounds.length === 1) bounds.push((bounds[0] + Math.floor(count/2))%count);
   bounds.sort((a,b)=>a-b);
@@ -104,8 +124,9 @@ function surfacePanels(chain, cad, hold) {
     const uKnots = clampKnots(breaks);
     const poles = greville(uKnots).map(u => {
       const k=Math.floor(u), a=wrap(k,count), b=wrap(k+1,count), fraction=u-k;
-      return vControls.map(({j,t}) => lerp(lerp(controls[j][a],controls[j][b],fraction),
-        lerp(controls[j+1][a],controls[j+1][b],fraction),t));
+      const samples = controls.map(row => lerp(row[a],row[b],fraction));
+      const column = vControls.map(({j,t}) => lerp(samples[j],samples[j+1],t));
+      return preserve ? preserveStations(column,samples,z) : column;
     });
     const surface = hold(makeSurface(cad,{poles,uDegree:3,vDegree:3,uKnots,vKnots}));
     return {surface,start,stop,crease:creases.has(start)};

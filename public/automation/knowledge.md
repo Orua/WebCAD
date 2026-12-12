@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.81.0 · sha256:12e634b82ee026147223100666654ec6bfc9311d586c47c773f216775263f9b4
+API 1.81.0 · sha256:c5739de4cf514443d3c380f9e772843d2fc2c982b37492c91c10638be1fddf37
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -5563,7 +5563,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.mesh-reconstruction
 
-先用 files.import 明确源单位并保留原网格。inspectMeshReconstruction 读取当前指纹及闭壳、接触壳、开放边和复用的三角面。用 meshReconstruct 的 components 选区、fitToleranceMm 指定识别阈值。页面默认光顺优先，按需展开尺寸对照。AI 使用 surfaceGoal:"fair"，对匹配截面的相邻件在同一张三次 C2 侧面上分段，允许移动截面点，并回读 maxStationMoveMm。construction.joins 记录在分别裁剪的实体侧面上测得的 G0 间隙、法向差、横跨接缝的法曲率差和采样数。导入 Sculta 时，完整截面匹配且变换一致的相邻放样可共用母面，选件保留上下文。孔、圆截面与锐利的结构特征按识别的特征保留。该模式的尺寸偏差列入 dimensionalFindings，只有主动设置 strictDeviation 时触发尺寸阻断。surfaceGoal:"mesh" 侧重三角面贴合。接触件先验证各自原面片的闭壳，再用已有源片校验必要端盖。密集闭壳可在足够秩、三角边角度、整壳覆盖与真实顶点残差均通过时识别球或椭球。有序截面的站间曲面可按每格实测对角线拟合受限二次 B 样条；输出封闭精确实体，未知区域保留在源网格中。仅导出已检查的重建件，传 files.export 的 ids。deviationToleranceMm 开启双向偏差和共享边检查，rmsToleranceMm 指定两个方向各自的 RMS 上限，省略时仅检查最大值。strictDeviation:true 拒绝有超差点、任一方向 RMS 超过显式上限或存在未采样候选面的结果。sampling.unmeasuredFaceCount 记录遗漏面总数，unmeasuredFaceIds 最多列出 128 个。面全覆盖仍只是离散采样。construction.circleResolution 提供已识别圆截面的实测角步长、顶点残差及对应名义弦差，单位为度和 mm。refine:{componentIndex,firstStation,lastStation,maxDisplacementMm} 在圆截面中心线上局部平均，首尾、半径和未选站点保持，更新后重算误差。重新打开或导入 STEP 后用 inspectMeshReconstruction 指定目标、对应组件、toleranceMm 及可选 rmsToleranceMm 复核。assessment.reasons 中缺件、光顺失败、未测量或贴合网格模式的超差，须明确传 acceptCandidate:true 才能保留候选。回执区分整件与所选子集，.webcad 保留候选状态和未重建位置。G1 用真实法向夹角，G2 给出适用缝的跨边法曲率差，锐边须由使用者确认意图。壁厚、配合和指定方向拔模分别用 surfaceAnalysis/inspectThickness、inspectFit 和 inspectDraft；不把 BRep 有效性当作任意空间自交证书。
+先用 files.import 明确源单位并保留原网格。每份网格最多分析 120000 个三角面，单批最多 256 个组件。检查 candidateCount、componentLimit 和 componentsTruncated，截断时只列出前一批。保留分件的闭壳优先，布尔合并后多孔分支共壳可能需提取截线。支持从短边环恢复双向周期管面，从同轴圆截面和唯一轴顶点恢复旋转面。inspectMeshReconstruction 读取当前指纹及闭壳、接触壳、开放边和复用的三角面。用 meshReconstruct 的 components 选区、fitToleranceMm 指定识别阈值。页面默认光顺优先，按需展开尺寸对照。AI 使用 surfaceGoal:"fair"，对匹配截面的相邻件在同一张三次 C2 侧面上分段，允许移动截面点，并回读 maxStationMoveMm。construction.joins 记录在分别裁剪的实体侧面上测得的 G0 间隙、法向差、横跨接缝的法曲率差和采样数。导入 Sculta 时，完整截面匹配且变换一致的相邻放样可共用母面，选件保留上下文。孔、圆截面与锐利的结构特征按识别的特征保留。该模式的尺寸偏差列入 dimensionalFindings，只有主动设置 strictDeviation 时触发尺寸阻断。surfaceGoal:"mesh" 侧重三角面贴合。接触件先验证各自原面片的闭壳，再用已有源片校验必要端盖。密集闭壳可在足够秩、三角边角度、整壳覆盖与真实顶点残差均通过时识别球或椭球。有序截面的站间曲面可按每格实测对角线拟合受限二次 B 样条；输出封闭精确实体，未知区域保留在源网格中。仅导出已检查的重建件，传 files.export 的 ids。deviationToleranceMm 开启双向偏差和共享边检查，rmsToleranceMm 指定两个方向各自的 RMS 上限，省略时仅检查最大值。strictDeviation:true 拒绝有超差点、任一方向 RMS 超过显式上限或存在未采样候选面的结果。sampling.unmeasuredFaceCount 记录遗漏面总数，unmeasuredFaceIds 最多列出 128 个。面全覆盖仍只是离散采样。construction.circleResolution 提供已识别圆截面的实测角步长、顶点残差及对应名义弦差，单位为度和 mm。refine:{componentIndex,firstStation,lastStation,maxDisplacementMm} 在圆截面中心线上局部平均，首尾、半径和未选站点保持，更新后重算误差。重新打开或导入 STEP 后用 inspectMeshReconstruction 指定目标、对应组件、toleranceMm 及可选 rmsToleranceMm 复核。assessment.reasons 中缺件、光顺失败、未测量或贴合网格模式的超差，须明确传 acceptCandidate:true 才能保留候选。回执区分整件与所选子集，.webcad 保留候选状态和未重建位置。G1 用真实法向夹角，G2 给出适用缝的跨边法曲率差，锐边须由使用者确认意图。壁厚、配合和指定方向拔模分别用 surfaceAnalysis/inspectThickness、inspectFit 和 inspectDraft；不把 BRep 有效性当作任意空间自交证书。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -13378,7 +13378,7 @@ workbench.invokeExtension: contextPolicy=revision
       "history.redo"
     ],
     "method": "execute",
-    "usage": "面加工→网格曲面重建。读取源网格指纹、接触边与组件范围，选一个或多个组件，拟合、预览与提交精确实体。未建部位及原网格保留。可输入偏差门槛、按双向采样阻断超差候选，超差点标在画布。"
+    "usage": "面加工→网格曲面重建。最多分析 120000 个三角面，每批最多 256 个组件。读取源网格指纹、接触边与组件范围，选一个或多个组件，拟合、预览与提交精确实体。未建部位及原网格保留。可输入偏差门槛、按双向采样阻断超差候选，超差点标在画布。"
   },
   "meshReliefEdit": {
     "tools": [
@@ -69353,12 +69353,12 @@ workbench.invokeExtension: contextPolicy=revision
       "components": {
         "type": "array",
         "minItems": 1,
-        "maxItems": 128,
+        "maxItems": 256,
         "uniqueItems": true,
         "items": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 60000
+          "maximum": 119999
         }
       },
       "surfaceGoal": {
@@ -69408,7 +69408,7 @@ workbench.invokeExtension: contextPolicy=revision
           "componentIndex": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 60000
+            "maximum": 119999
           },
           "firstStation": {
             "type": "integer",
@@ -69464,7 +69464,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Local only. Use inspectMeshReconstruction for source topology and component IDs. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Local only. Up to 120000 triangles and 256 selected components. Check inspectMeshReconstruction for component IDs, candidateCount and componentsTruncated. Use separate closed shells where available. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries.",
   "title": "网格曲面重建 / Mesh surface reconstruction",
   "category": "modification",
   "synonyms": [
@@ -69477,7 +69477,7 @@ workbench.invokeExtension: contextPolicy=revision
     "mesh reconstruction"
   ],
   "description": "网格曲面重建 / Mesh surface reconstruction",
-  "schemaHash": "sha256:244e411e849bc2f728a103a4697a8fdb076b6de9273bca13573749ed57afae2e",
+  "schemaHash": "sha256:84cea7d0b9519f349328c69c8ecf52e79e6c8c2e9cc4c52e6f42e3a007bd87cc",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -69538,7 +69538,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "Local only. Use inspectMeshReconstruction for source topology and component IDs. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries."
+    "Local only. Up to 120000 triangles and 256 selected components. Check inspectMeshReconstruction for component IDs, candidateCount and componentsTruncated. Use separate closed shells where available. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -69614,7 +69614,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "网格曲面重建 / Mesh surface reconstruction",
     "whenToUse": [
-      "Local only. Use inspectMeshReconstruction for source topology and component IDs. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries."
+      "Local only. Up to 120000 triangles and 256 selected components. Check inspectMeshReconstruction for component IDs, candidateCount and componentsTruncated. Use separate closed shells where available. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries."
     ],
     "whenNotToUse": [
       {
@@ -69636,7 +69636,7 @@ workbench.invokeExtension: contextPolicy=revision
         "unit": "none",
         "range": [
           1,
-          128
+          256
         ],
         "default": {
           "behavior": "omitted; retain the operation source default"
@@ -69880,7 +69880,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "网格曲面重建 / Mesh surface reconstruction",
   "whenToUse": [
-    "Local only. Use inspectMeshReconstruction for source topology and component IDs. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries."
+    "Local only. Up to 120000 triangles and 256 selected components. Check inspectMeshReconstruction for component IDs, candidateCount and componentsTruncated. Use separate closed shells where available. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries."
   ],
   "whenNotToUse": [
     {
@@ -70326,7 +70326,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:93a4aad9a99d26a7fd4e97a836a2994316bd1fb5229246b960b1d2e5561436f8"
+  "docsHash": "sha256:7711db2948feabe174486ef2c72b644c9577a2928981b0ae0481ca20a81dfdd0"
 }
 ```
 
@@ -181215,12 +181215,12 @@ workbench.invokeExtension: contextPolicy=revision
           "componentIndex": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 60000
+            "maximum": 119999
           },
           "solidIndex": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 127
+            "maximum": 255
           },
           "toleranceMm": {
             "type": "number",
@@ -181292,7 +181292,7 @@ workbench.invokeExtension: contextPolicy=revision
           "componentIndex": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 60000
+            "maximum": 119999
           },
           "section": {
             "type": "object",
@@ -181479,7 +181479,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e131b832078fe568e5f40535257f009f1217c9edc114b9941d0af9b9bd7dbd90"
+  "docsHash": "sha256:2f7942bca88e548a469957f3cf476e12800a3b0b9028e93958868dcfb1acc285"
 }
 ```
 

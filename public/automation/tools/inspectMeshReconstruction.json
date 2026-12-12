@@ -114,12 +114,12 @@
           "componentIndex": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 60000
+            "maximum": 119999
           },
           "solidIndex": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 127
+            "maximum": 255
           },
           "toleranceMm": {
             "type": "number",
@@ -191,7 +191,7 @@
           "componentIndex": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 60000
+            "maximum": 119999
           },
           "section": {
             "type": "object",
@@ -378,5 +378,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e131b832078fe568e5f40535257f009f1217c9edc114b9941d0af9b9bd7dbd90"
+  "docsHash": "sha256:2f7942bca88e548a469957f3cf476e12800a3b0b9028e93958868dcfb1acc285"
 }
