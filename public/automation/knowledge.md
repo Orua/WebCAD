@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.75.28 · sha256:4d1cfc038357bc8c282868eec73f08751d88b3b3c1d4b4b988433dd3e4803bee
+API 1.75.28 · sha256:37a60413ab08d12a5fe726063af221ee85be910e538077483d49e7d439fbf076
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -3150,7 +3150,7 @@ workbench.invokeExtension: contextPolicy=revision
 | 画瓣脊、截面与空间边界 | spatialSpline | points 按曲线行进顺序输入 XYZ 或 {refIndex,edgeId,nearMm}。顶点吸附到一条精确边的端点。开放曲线可选择 interpolate 或 fit，闭合曲线使用 interpolate，首点只输入一次。回读精确边及过点偏差。 |
 | 按纵横多条线建面 | networkSurface | 各组 2–6 条开放精确边，uEdges 按横向位置排列，vEdges 亦按另一方向位置排列。跨组各有一个交点，首尾交点到达所选边端点。计算双向插值和交点修正，回读 uDeviationMm、vDeviationMm。 |
 | 按外圈和导向建面 | surfaceFill | 单闭环由空间坐标、顶点或精确边确定。points 控制内点，guideEdges 可直接选 spatialSpline 结果。G1/G2 边绑定所属邻面。输出独立曲面或带符号厚度的实体。 |
-| 局部调整已生成的面 | surfaceSculpt | 选当前非周期 B 样条面，指定一个点或闭合区域、方向、位移和影响范围。锁定完整剪裁边界及孔圈。读取位移回执并检查合用的后续面。 |
+| 局部调整已生成的面 | surfaceSculpt | 选当前 B 样条面，指定一个点或闭合区域、方向、位移和影响范围。锁定完整剪裁边界及孔圈。读取位移回执并检查合用的后续面。 |
 | 在面上敷线和分区 | projectCurveOnFace | target 指定当前精确面，curves 指定 1–8 条精确边。direction 给世界方向，reach=forward 或 both，output=curves 或 faces。分面结果覆盖原目标面，源保留；可用 extractFaces 提取所需面片。 |
 | 接顺两张面 | surfaceBridge | a/b 指定开放边及其同对象邻面，给定 G0、G1 或 G2。pairing=direct 连接同参数端点，reverse 连接相反端点。tension 控制侧边接入尺度。回读最终接缝的法向和曲率采样误差。 |
 | 单独修回旧件 | replaceSurfacePatch | refs[0] 是要换面的单一实体，其余 refs 是已做好的新面来源。removeFaceIds 与 patches 分别指定旧面和新面，核对外缘和全部自由边界后缝合为一个闭合 BRep。结果单独生成，原实体可用于比较。 |
@@ -122300,7 +122300,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。",
   "title": "局部曲面变形 / Local soft deformation of an existing STEP face",
   "category": "surface",
   "synonyms": [
@@ -122316,7 +122316,7 @@ workbench.invokeExtension: contextPolicy=revision
     "soft edit"
   ],
   "description": "局部曲面变形 / Local soft deformation of an existing STEP face",
-  "schemaHash": "sha256:c67716a4b9dd3fffdac7ca6f901f575a0a72851d5beba01c54564aaa850161a5",
+  "schemaHash": "sha256:91b91007708ef35396f3bdea4cca9d8b17245edca1ff2717e8ec2827378d42bd",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -122377,7 +122377,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+    "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -122497,7 +122497,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "局部曲面变形 / Local soft deformation of an existing STEP face",
     "whenToUse": [
-      "编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+      "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
     ],
     "whenNotToUse": [
       {
@@ -122776,7 +122776,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "局部曲面变形 / Local soft deformation of an existing STEP face",
   "whenToUse": [
-    "编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+    "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
   ],
   "whenNotToUse": [
     {
@@ -123206,7 +123206,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d11e505c4c2e3aac0f53bedf023ee0692f2b3b5c4ea653456f4c01f7269d455e"
+  "docsHash": "sha256:95f12f206672b83930b2179b3d2d8b87a6f8265dbb75223eaf597049322f77c2"
 }
 ```
 

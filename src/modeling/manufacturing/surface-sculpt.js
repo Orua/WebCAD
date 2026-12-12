@@ -262,8 +262,8 @@ export function buildSurfaceSculpt(isolated,params,oc){
     if(!face||face.geomType!=='BSPLINE_SURFACE')fail('SCULPT_UNSUPPORTED_FACE','请选择已有 STEP 的 B 样条曲面');
     const location=hold(new oc.TopLoc_Location());
     const surface=hold(oc.BRep_Tool.Surface(face.wrapped,location));
-    if(typeof surface.InsertUKnot!=='function'||surface.IsUPeriodic()||surface.IsVPeriodic()||surface.UDegree()<3||surface.VDegree()<3)
-      fail('SCULPT_UNSUPPORTED_FACE','该工具需要非周期、至少三次的 B 样条曲面');
+    if(typeof surface.InsertUKnot!=='function'||surface.UDegree()<3||surface.VDegree()<3)
+      fail('SCULPT_UNSUPPORTED_FACE','该工具需要至少三次的 B 样条曲面');
     const otherLocation=hold(new oc.TopLoc_Location());
     for(const other of faces){
       if(other===face)continue;
@@ -275,6 +275,17 @@ export function buildSurfaceSculpt(isolated,params,oc){
     const original=hold(new oc.Geom_BSplineSurface(surface)),before=evaluator(original,transform,oc),after=evaluator(surface,transform,oc);
     const chart=trimCoordinates(oc.BRepTools.UVBounds(face.wrapped));
     const {segments,edges}=trimSegments(face,before,chart,oc);
+    const periodic=surface.IsUPeriodic()||surface.IsVPeriodic();
+    if(surface.IsUPeriodic())surface.SetUNotPeriodic();
+    if(surface.IsVPeriodic())surface.SetVNotPeriodic();
+    if(periodic){
+      for(const u of [.08,.25,.5,.75,.92])for(const v of [.08,.25,.5,.75,.92]){
+        const uv=chart.real([u,v]);
+        if(norm(sub(before.point(uv),after.point(uv)))>1e-6)
+          fail('SCULPT_UNSUPPORTED_FACE','周期面展开改变了原始坐标或位置。');
+      }
+      checkBoundaries(segments,before,after,chart);
+    }
     const inputs=params.scope.kind==='point'?[params.scope.pointMm]:params.scope.pointsMm;
     const points=project(inputs,original,chart,inverse,segments,oc);
     const pointOrigin=params.scope.kind==='point'?before.point(chart.real(points[0])):null;

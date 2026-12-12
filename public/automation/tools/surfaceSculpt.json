@@ -223,7 +223,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。",
   "title": "局部曲面变形 / Local soft deformation of an existing STEP face",
   "category": "surface",
   "synonyms": [
@@ -239,7 +239,7 @@
     "soft edit"
   ],
   "description": "局部曲面变形 / Local soft deformation of an existing STEP face",
-  "schemaHash": "sha256:c67716a4b9dd3fffdac7ca6f901f575a0a72851d5beba01c54564aaa850161a5",
+  "schemaHash": "sha256:91b91007708ef35396f3bdea4cca9d8b17245edca1ff2717e8ec2827378d42bd",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -300,7 +300,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+    "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -420,7 +420,7 @@
   "contract": {
     "purpose": "局部曲面变形 / Local soft deformation of an existing STEP face",
     "whenToUse": [
-      "编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+      "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
     ],
     "whenNotToUse": [
       {
@@ -699,7 +699,7 @@
   },
   "purpose": "局部曲面变形 / Local soft deformation of an existing STEP face",
   "whenToUse": [
-    "编辑一个有效实体或一张独立面上的非周期 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+    "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
   ],
   "whenNotToUse": [
     {
@@ -1129,5 +1129,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d11e505c4c2e3aac0f53bedf023ee0692f2b3b5c4ea653456f4c01f7269d455e"
+  "docsHash": "sha256:95f12f206672b83930b2179b3d2d8b87a6f8265dbb75223eaf597049322f77c2"
 }
