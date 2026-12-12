@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.75.28 · 操作目录 sha256:157a5b8703aba897202ee9fed96b533dd7309d335a13b461cf8c839ea2de084d
+API 1.75.28 · 操作目录 sha256:9ba8bdcdb15c8e8e6cd2d2907b357c68fc3018a18172fa78ef1c9dcfce76efc3
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -378,7 +378,7 @@ API 1.75.28 · 操作目录 sha256:157a5b8703aba897202ee9fed96b533dd7309d335a13b
 - `inspectConstraints` · page-method · inspectConstraints({context,bodyId})；当前保存的 sketchProfile 或 profileConstraints 派生轮廓。只读诊断已有关系；矩形转换为明确四条解析边并保留形状关系。
 - `projectProfile` · page-method · projectProfile({context,bodyId,edgeIds:[当前边索引],frame?:{origin,quaternion}})；或用 pointWorld:[x,y,z] 投影明确坐标点。
 - `inspectFit` · page-method · inspectFit({context,bodyAId,bodyBId,toleranceMm?:0.00001,volumeThresholdMm3?:0.000001})；选择两个当前单一封闭实体。
-- `surfaceAnalysis` · page-method · surfaceAnalysis({context,mode,bodyId,edgeId?,faceIds?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,showInView?})；mode=clear 仅发 context 与 mode。
+- `surfaceAnalysis` · page-method · surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,showInView?})；mode=clear 仅发 context 与 mode。
 - `analyzeSlopeContinue` · page-method · analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,maxAnchorDistanceMm?,neighborAnchorMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})
 - `inspectThickness` · page-method · inspectThickness({context,bodyId,mode:"ray",point:[x,y,z],direction:[dx,dy,dz]})；或 mode:"faces",faceAId,faceBId,point；两面须平行且射线穿过连续材料。
 - `inspectDraft` · page-method · inspectDraft({context,bodyId,pullDirection:[0,0,1],thresholdDeg:2})；用户决定阈值。

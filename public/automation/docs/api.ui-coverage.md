@@ -1194,7 +1194,7 @@
       "surfaceAnalysis"
     ],
     "method": "surfaceAnalysis",
-    "usage": "通过 mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。mode=clear 清除视图分析。"
+    "usage": "通过 mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。pathNormals 检查选面上的实际法向测线，seams 检查实面接界。mode=clear 清除视图分析。"
   },
   "inspectWallThicknessMap": {
     "tools": [

@@ -12,11 +12,11 @@
     ]
   },
   "freeformInspection": {
-    "localImpact": "Read exact edge curvature and sampled wall thickness; view-only stripe and sample overlays.",
+    "localImpact": "Read exact edge curvature, wall thickness, sampled actual surface normals and join pcurve gaps; view-only overlays.",
     "servicesImpact": "Local browser Worker and viewport; no Services capability is required.",
     "nativeImpact": "No Native service change.",
     "logoImpact": "None.",
-    "contractImpact": "Revision-bound surfaceAnalysis with four modes and measured results, plus the two corresponding UI entries.",
+    "contractImpact": "Revision-bound surfaceAnalysis adds pathNormals and seams, including selected front surfaces, intentional edges, unresolved states and actual sample metrics.",
     "documentImpact": "Temporary analysis follows the current geometry and adds no feature or saved data.",
     "cacheImpact": "Regenerate tool cards, routing and the complete knowledge bundle.",
     "requiredTests": [

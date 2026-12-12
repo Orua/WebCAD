@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.75.28",
-  "buildId": "004d7fa059b59d8abe61655d9607c69865b954f9-src-e46eae4a0671d554-working",
-  "catalogHash": "sha256:157a5b8703aba897202ee9fed96b533dd7309d335a13b461cf8c839ea2de084d",
-  "docsHash": "sha256:bb68cc3141b79e138b7337f315d20336ce21165751538587d8e635784fd842c3",
+  "buildId": "933d7fda6a14f5bd6efdc197e6ba71c3648a19ed-src-6c5c6f46fd3d3c01-working",
+  "catalogHash": "sha256:9ba8bdcdb15c8e8e6cd2d2907b357c68fc3018a18172fa78ef1c9dcfce76efc3",
+  "docsHash": "sha256:1e1eeb6c4c8b76c0104cd7750aa0fbed380bfacc97e8c45641018ec4a64fdaa6",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -588,7 +588,7 @@
         "surfaceAnalysis"
       ],
       "method": "surfaceAnalysis",
-      "usage": "通过 mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。mode=clear 清除视图分析。"
+      "usage": "通过 mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。pathNormals 检查选面上的实际法向测线，seams 检查实面接界。mode=clear 清除视图分析。"
     },
     "inspectThickness": {
       "tools": [

@@ -89,6 +89,6 @@ export const freeformErrors={
 };
 
 export const analysisKeys=['context','mode','bodyId','edgeId','faceIds','direction','grid','thresholdMm',
-  'samples','zebraDirection','stripes','showInView'];
+  'samples','zebraDirection','stripes','showInView','pathMm','edgeIds','intentionalEdgeIds','faceRoles'];
 
 export const slopeContinueKeys=['context','bodyId','seamAnchorMm','descentOriginMm','descentDirectionMm','sectionLengthMm','maxAnchorDistanceMm','neighborAnchorMm','reservedHoleCentersMm','reservedHoleRadiusMm'];

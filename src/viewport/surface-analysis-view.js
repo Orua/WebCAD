@@ -72,6 +72,23 @@ function buildThickness(report,span,clip) {
   return heat;
 }
 
+function diagnosticPoints(report,clip) {
+  const rows=report.samples.filter(sample=>sample.pointMm&&(report.mode!=='pathNormals'||sample.normal));
+  const points=rows.map(sample=>sample.pointMm);
+  const colors=[],hot=new THREE.Color(0xd5361e),cold=new THREE.Color(0x007190),neutral=new THREE.Color(0x8091a4);
+  for(const sample of rows) {
+    const inFocus=['selectedFrontJoin','unspecifiedJoin'].includes(sample.classification);
+    const worstPoint=report.mode==='pathNormals'&&sample.pointMm===report.worst?.pointMm;
+    const color=report.mode==='seams'&&!inFocus?neutral:
+      worstPoint||sample.status==='unresolved'||sample.angleDeg>report.angularScreenDeg?hot:cold;
+    colors.push(color.r,color.g,color.b);
+  }
+  const geometry=new THREE.BufferGeometry().setFromPoints(points.map(p=>new THREE.Vector3(...p)));
+  geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  return new THREE.Points(geometry,new THREE.PointsMaterial({size:5,sizeAttenuation:false,
+    vertexColors:true,depthTest:false,depthWrite:false,clippingPlanes:clip}));
+}
+
 export function installSurfaceAnalysis(viewport,report) {
   if (!report) return null;
   const entry=[...viewport.drawEntries()].find(item=>item.body.id===report.bodyId);
@@ -81,7 +98,8 @@ export function installSurfaceAnalysis(viewport,report) {
     return {state,dispose:zebra(entry,report,viewport.clipPlanes)};
   }
   const model=report.mode==='comb'?buildComb(report,viewport.span||1,viewport.clipPlanes):
-    report.mode==='thickness'?buildThickness(report,viewport.span||1,viewport.clipPlanes):null;
+    report.mode==='thickness'?buildThickness(report,viewport.span||1,viewport.clipPlanes):
+    ['pathNormals','seams'].includes(report.mode)?diagnosticPoints(report,viewport.clipPlanes):null;
   if (!model) return null;
   viewport.modelRoot.add(model);
   return {state,dispose(){viewport.modelRoot.remove(model);model.geometry.dispose();model.material.dispose();}};

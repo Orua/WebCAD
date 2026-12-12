@@ -25,11 +25,17 @@ const boolean={type:'boolean'},vector=vectorSchema;
 const surfaceAnalysisMode=(mode,fields,required=[])=>object({
   context:IDENTITY_CONTEXT_SCHEMA,mode:{const:mode},bodyId:{...str,maxLength:150},showInView:boolean,...fields,
 },['context','mode','bodyId',...required]);
+const topologyIndices=maxItems=>({type:'array',items:{type:'integer',minimum:0},minItems:1,maxItems,uniqueItems:true});
+const seamScope={faceIds:topologyIndices(32),intentionalEdgeIds:topologyIndices(12),faceRoles:{type:'array',maxItems:32,items:object({faceId:{type:'integer',minimum:0},role:{enum:['front','side','back','detail']}},['faceId','role'])},samples:{type:'integer',minimum:8,maximum:121}};
 export const PAGE_METHOD_SCHEMAS={
  surfaceAnalysis:{oneOf:[
    object({context:IDENTITY_CONTEXT_SCHEMA,mode:{const:'clear'}},['context','mode']),
    surfaceAnalysisMode('zebra',{zebraDirection:{enum:['vertical','horizontal']},stripes:{type:'integer',minimum:6,maximum:36}}),
    surfaceAnalysisMode('comb',{edgeId:{type:'integer',minimum:0},samples:{type:'integer',minimum:8,maximum:64}},['edgeId']),
+   surfaceAnalysisMode('pathNormals',{faceIds:topologyIndices(4),pathMm:{type:'array',items:vector,minItems:2,maxItems:64},direction:vector,
+     samples:{type:'integer',minimum:8,maximum:241}},['faceIds','pathMm']),
+   surfaceAnalysisMode('seams',{...seamScope,edgeId:{type:'integer',minimum:0}},['edgeId']),
+   surfaceAnalysisMode('seams',{...seamScope,edgeIds:topologyIndices(12)},['edgeIds']),
    surfaceAnalysisMode('thickness',{faceIds:{type:'array',items:{type:'integer',minimum:0},minItems:1,maxItems:4,uniqueItems:true},
      direction:vector,grid:{type:'integer',minimum:2,maximum:10},thresholdMm:{type:'number',exclusiveMinimum:0,maximum:500}},['faceIds']),
  ]},

@@ -70,7 +70,7 @@ export const UI_API_ROUTES = Object.freeze({
   projectCurveOnFace:{tools:['projectCurveOnFace','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'给定当前目标面、来源边、投影方向及结果为曲线或分面。'},
   surfaceBridge:{tools:['surfaceBridge','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'分别给定两条边与所属邻面、端点配对和 G0/G1/G2。回读实际接缝误差。'},
   replaceSurfacePatch:{tools:['replaceSurfacePatch','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'refs[0] 是原实体，选择待换面及独立替换面。校验外圈、孔圈及缝合后的有效封闭实体。'},
-  inspectSurfaceQuality:{tools:['surfaceAnalysis'],method:'surfaceAnalysis',usage:'通过 mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。mode=clear 清除视图分析。'},
+  inspectSurfaceQuality:{tools:['surfaceAnalysis'],method:'surfaceAnalysis',usage:'通过 mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。pathNormals 检查选面上的实际法向测线，seams 检查实面接界。mode=clear 清除视图分析。'},
   inspectWallThicknessMap:{tools:['surfaceAnalysis'],method:'surfaceAnalysis',usage:'通过 mode=thickness 在指定实体的面上采样，读取各测点与最薄测点，可设置薄壁阈值。'},
   inspectSlopeContinue:{tools:['analyzeSlopeContinue','slopeContinue','preview.start','preview.commit','preview.cancel'],method:'analyzeSlopeContinue',usage:'输入接缝世界锚点与下降方向；旧缝消失回读 matched:false；预览/应用走 slopeContinue。'},
   analyzeSlopeContinue:{tools:['analyzeSlopeContinue'],method:'analyzeSlopeContinue',usage:'只读半坡续面分析；不改几何。'},
