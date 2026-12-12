@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.75.28",
-  "buildId": "ab4731464ecd31341ea3c433b39187b648d3bd70-src-737627deff5f5b90-working",
-  "catalogHash": "sha256:cc9b956a93f70b4ac9a551d7f11fcf6507678e0bd7bafb47b6b7c6ef8a03cbec",
-  "docsHash": "sha256:11619a3290cc9bf9247ca755d5e3b70ec29ccb18be5964a1727b61e3e1f9d0a6",
+  "buildId": "6db7fc780ad9f137f2cbea8706df7b0e3c4f71be-src-87a68f5910e71150-working",
+  "catalogHash": "sha256:2fbc6b5cb201b09eb5aae0c1449a9daf16d9595776f209e3fd7a5abfb6ce6abf",
+  "docsHash": "sha256:99b8444634dec16cd6349d646c17e8c6440d46f5c2d6e0ab096a8518b3a4924d",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -649,7 +649,7 @@
         "getState"
       ],
       "method": "workbench.preview",
-      "usage": "脚本工作台参数面板：build 内可用 cad.makeFlatBackSolid 或 cad.makeRadialSolid 生成平背实体，cad.makeBridgedSolid 在同序接界间补局部过渡；共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
+      "usage": "脚本工作台参数面板：build 内可用 cad.makeFlatBackSolid 或 cad.makeRadialSolid 生成平背实体，cad.makeBridgedSolid 在同序接界间补局部过渡，cad.makeRimSolid 分段接合环缘；共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
     },
     "language": {
       "tools": [

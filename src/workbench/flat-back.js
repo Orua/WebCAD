@@ -2,6 +2,7 @@ import {uniformSurfaceGrid} from '../uniform-surface-grid.js';
 import {sewFaces} from '../surface-repair.js';
 import {radialGrid,validateRadial} from './radial-grid.js';
 import {bridgeGrids,validateBridge} from './grid-bridge.js';
+import {rimPieces,validateRim} from './rim-bridge.js';
 // The same validation must run for scripts and for recipes read from disk.
 // This function is serialized into the isolated interpreter, so keep it pure.
 export function validateFlatBack(input,maxRows=81) {
@@ -84,11 +85,15 @@ export function flatBackSolid(cad, input, makeSurface, faceFromSurface) {
   const {points,grids,center,rings,baseZ=0}=input;
   const isRadial=Object.hasOwn(input,'rings');
   const isBridged=Object.hasOwn(input,'grids');
-  if(isRadial)validateRadial(input);
+  const isRim=Object.hasOwn(input,'attachments');
+  if(isRim)validateRim(input,validateRadial,validateFlatBack);
+  else if(isRadial)validateRadial(input);
   else if(isBridged)validateBridge(input,validateFlatBack);
   else validateFlatBack(input);
-  const pieces=isBridged?bridgeGrids(input,validateFlatBack):[isRadial?radialGrid(input):uniformSurfaceGrid(points)];
-  const pathPrefix=isRadial?'rings':isBridged?'grids':'points';
+  const radial=isRadial?radialGrid(input):null;
+  const rim=isRim?rimPieces(input,radial,validateFlatBack):null;
+  const pieces=rim?.pieces??(isBridged?bridgeGrids(input,validateFlatBack):[radial??uniformSurfaceGrid(points)]);
+  const pathPrefix=isRim?'attachments':isRadial?'rings':isBridged?'grids':'points';
   for(const {poles} of pieces)for(let row=0;row<poles.length;row++)for(let col=0;col<poles[row].length;col++){
     if(poles[row][col][2]<=baseZ+1e-6)
       throw Object.assign(new Error('插值控制网触及底面，请加厚或放缓高度变化'),{
@@ -105,16 +110,17 @@ export function flatBackSolid(cad, input, makeSurface, faceFromSurface) {
     const basis=isRadial?[center,rings[0][0],rings[0][1]]:[baseGrid[0][0],baseGrid[1][0],baseGrid[0][1]];
     const faces=pieces.map(grid=>{
       const top=keep(makeSurface(cad,net(grid.poles,grid.u,grid.v)));
-      verifyProjection(oc,top,grid,basis,pathPrefix,isRadial);
+      const pole=isRadial&&grid.poles[0].every(p=>p===grid.poles[0][0]);
+      verifyProjection(oc,top,grid,basis,pathPrefix,pole);
       return keep(faceFromSurface(cad,top));
     }),edges=[];
     const first=pieces[0],last=pieces.at(-1);
-    const boundaries=isRadial?[[last.poles.at(-1),last.v]]:[
+    const boundaries=rim?.boundaries??(isRadial&&!isRim?[[last.poles.at(-1),last.v]]:[
       [first.poles[0],first.v],
       ...pieces.map(({poles,u})=>[poles.map(row=>row.at(-1)),u]),
       [last.poles.at(-1),last.v],
       ...[...pieces].reverse().map(({poles,u})=>[poles.map(row=>row[0]),u])
-    ];
+    ]);
     for (const [rim,axis] of boundaries) {
       const foot=rim.map(([x,y])=>[x,y,baseZ]);
       const wall=keep(makeSurface(cad,net([foot,rim],linear,axis)));

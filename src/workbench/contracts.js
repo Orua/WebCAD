@@ -274,6 +274,25 @@ export const WORKBENCH_IDENTITY_METHODS = Object.freeze(
 /** Versioned CAD helpers available inside build(values, cad). Documented for AI; not free-standing geometry commits. */
 export const WORKBENCH_RUNTIME_EXTENSIONS = Object.freeze([
   {
+    id:'cad.makeRimSolid',scope:'runtime',callable:false,callSite:'build',
+    title:'沿环形主面分段接合',
+    description:'cad.makeRimSolid({center,rings,attachments,part?,baseZ:0}) → shape。环形核心同 makeRadialSolid。各接件从第 start 列开始，区间跨度为控制行点数减一，按环向递增排列，不可重叠或跨闭合缝，至少隔一跨。rows 自根向外，首行不含共边，所有接件合计不超过 10000 点。part=0 单出主体，1 起单出接件，省略生成整件。trim=0 留锐接，否则按原参数退让。handle 调节主体侧切向长度。限有序单平背。无效接界返回 PARAM_SCHEMA_INVALID，须先验局部过渡和各片轮廓，自交检查另做。',
+    inputSchema:{type:'object',additionalProperties:false,required:['center','rings','attachments'],
+      properties:{
+        center:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}},
+        rings:{type:'array',minItems:3,maxItems:48,items:{type:'array',minItems:8,maxItems:160,
+          items:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}}}},
+        attachments:{type:'array',minItems:1,maxItems:8,items:{type:'object',additionalProperties:false,required:['start','rows'],
+          properties:{start:{type:'integer',minimum:0,maximum:157},trim:{oneOf:[{const:0},{type:'number',minimum:.01,maximum:.45}],default:.2},handle:{type:'number',minimum:.01,maximum:1,default:.35},
+            rows:{type:'array',minItems:4,maxItems:80,items:{type:'array',minItems:4,maxItems:79,
+              items:{type:'array',minItems:3,maxItems:3,items:{type:'number',minimum:-1e6,maximum:1e6,unit:'mm'}}}}}}},
+        part:{type:'integer',minimum:0,maximum:8},
+        baseZ:{type:'number',unit:'mm',default:0,minimum:-1e6,maximum:1e6},
+      },
+    },
+    apiVersion:WORKBENCH_API_VERSION,
+  },
+  {
     id:'cad.makeBridgedSolid',scope:'runtime',callable:false,callSite:'build',
     title:'平背主面局部相切拼接',
     description:'cad.makeBridgedSolid({grids,joins,baseZ:0}) → shape。2–6 片同列数的有序主面点阵沿行方向串接，总计不超过 10000 点，相邻端行同序重合。每个接界的 before 和 after 是两侧原 U 参数的退让比例，tension 是切向长度系数，不是固定半径。保留主面，另建 G1 过渡。无效接界返回 PARAM_SCHEMA_INVALID，预览核对实体数及接界再应用。',

@@ -68,3 +68,5 @@ Read [references/connection.md](references/connection.md) for installation/updat
 环向轮廓使用 cad.makeRadialSolid({center,rings,baseZ:0})。控制圈从内向外排序，第一圈与中心等高，第一列选在计划径向接线。每圈不重复首点。环向为光滑闭合的三次控制曲线，尺寸以实面为准，不按控制点极值验收。
 
 按独立部位起形、干拼和定界后，同序端行接触且列数一致的平背主面可用 cad.makeBridgedSolid({grids,joins,baseZ:0})。每个 joins[i] 用 before、after 两个 U 参数比例退让，tension 指定切向长度系数。先对一处试接，检查交界外主面是否保持和交界处是否相切，再推广。不能表示固定 R 或任意导入面。
+
+沿环形主面周缘接合用 cad.makeRimSolid。用 part=0 和 1 起各索引独立出体，干拼后只选一个周缘弧段，trim=0 保留锐接，再局部试接、核对切向和保形后逐处推广。控制行不含共边，环向接合区不重叠。详见 workbench.getExtension。

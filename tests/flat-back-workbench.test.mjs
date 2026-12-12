@@ -99,3 +99,20 @@ test('bridges trim only the facing ends and match both tangent planes',async()=>
   grids[1][0][2][2]+=.5;
   assert.throws(()=>validateBridge(input,validateFlatBack),{code:'PARAM_SCHEMA_INVALID'});
 });
+
+test('radial attachments are separate for dry fit, and leave one bottom on assembly',async()=>{
+ const ring=r=>Array.from({length:36},(_,i)=>[r*Math.cos(Math.PI*i/18),r*Math.sin(Math.PI*i/18),r<=2?4:3]);
+ const input={center:[0,0,4],rings:[1,2,3,4].map(ring),attachments:[3,20].map(start=>({
+   start,rows:[5,6,7,8,9,10].map(r=>ring(r).slice(start,start+7)),
+ }))};
+ const source=data=>"defineWorkbench({apiVersion:1,fields(){return []},build(v,cad){cad.output({key:'leaf',shape:cad.makeRimSolid("+JSON.stringify(data)+")})}})";
+ for(const part of [0,1,2,undefined]){
+   const {outputs:[{net}]}=await runWorkbenchScript({type:'build',source:source({...input,part})});
+   const body=buildBSplineSolid(cad,net);
+   const faces=body.faces;
+   try{assert.ok(body instanceof cad.Solid);assert.equal(faces.filter(f=>f.geomType==='PLANE').length,1);}
+   finally{faces.forEach(f=>f.delete());body.delete();}
+ }
+ input.attachments[1].start=4;
+ await assert.rejects(runWorkbenchScript({type:'build',source:source(input)}),{code:'PARAM_SCHEMA_INVALID'});
+});

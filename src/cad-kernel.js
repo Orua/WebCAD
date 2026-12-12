@@ -1252,7 +1252,7 @@ export class CadKernel {
       this.reportRebuildProgress('display-bounds','计算显示范围');
       // These bounded, single-patch workbench solids expose their dimensions
       // for parameter editing. A mesh deflection margin is not a size change.
-      const exactGrid=feature.op==='jsWorkbenchSolid' && ['flat-back-v1','radial-v1','bridge-v1'].includes(feature.params.wall?.kind);
+      const exactGrid=feature.op==='jsWorkbenchSolid' && ['flat-back-v1','radial-v1','bridge-v1','rim-v1'].includes(feature.params.wall?.kind);
       const display=adaptive&&!exactGrid?displayMetadata(shape,faces,edges,this.oc):null;
       const geometry=this.geometryMetrics.get(shape);
       const measured=display?{...display,...this.displayMassProperties(shape,display.solidCount,deferMassProperties)}:

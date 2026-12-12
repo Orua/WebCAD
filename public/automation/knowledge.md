@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.75.28 · sha256:cc9b956a93f70b4ac9a551d7f11fcf6507678e0bd7bafb47b6b7c6ef8a03cbec
+API 1.75.28 · sha256:2fbc6b5cb201b09eb5aae0c1449a9daf16d9595776f209e3fd7a5abfb6ce6abf
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -12428,7 +12428,7 @@ workbench.invokeExtension: contextPolicy=revision
       "getState"
     ],
     "method": "workbench.preview",
-    "usage": "脚本工作台参数面板：build 内可用 cad.makeFlatBackSolid 或 cad.makeRadialSolid 生成平背实体，cad.makeBridgedSolid 在同序接界间补局部过渡；共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
+    "usage": "脚本工作台参数面板：build 内可用 cad.makeFlatBackSolid 或 cad.makeRadialSolid 生成平背实体，cad.makeBridgedSolid 在同序接界间补局部过渡，cad.makeRimSolid 分段接合环缘；共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
   },
   "linearPattern": {
     "tools": [
@@ -14303,7 +14303,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.workbench
 
-脚本工作台页面 API（AI 主入口）。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。闭合环形轮廓用 cad.makeRadialSolid，控制圈同向由内向外，首圈与中心等高；按实面复核轮廓。沿 U 方向相接的同序端行主面用 cad.makeBridgedSolid，给出各侧退让比例。实测两侧接界和保形；固定半径加工另用圆角工具。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；定义复用用 exportDefinition/importDefinition/previewUpgrade/applyUpgrade。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数随 .webcad 持久化。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
+脚本工作台页面 API（AI 主入口）。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。闭合环形轮廓用 cad.makeRadialSolid，控制圈同向由内向外，首圈与中心等高；按实面复核轮廓。沿 U 方向相接的同序端行主面用 cad.makeBridgedSolid，给出各侧退让比例。实测两侧接界和保形；固定半径加工另用圆角工具。周缘按弧段分接用 cad.makeRimSolid，part 可独立出件，trim=0 检查锐接，非零试接。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；定义复用用 exportDefinition/importDefinition/previewUpgrade/applyUpgrade。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数随 .webcad 持久化。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 reliefWizard: contextPolicy=identity
@@ -209295,6 +209295,130 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "runtimeExtensions": [
     {
+      "id": "cad.makeRimSolid",
+      "scope": "runtime",
+      "callable": false,
+      "callSite": "build",
+      "title": "沿环形主面分段接合",
+      "description": "cad.makeRimSolid({center,rings,attachments,part?,baseZ:0}) → shape。环形核心同 makeRadialSolid。各接件从第 start 列开始，区间跨度为控制行点数减一，按环向递增排列，不可重叠或跨闭合缝，至少隔一跨。rows 自根向外，首行不含共边，所有接件合计不超过 10000 点。part=0 单出主体，1 起单出接件，省略生成整件。trim=0 留锐接，否则按原参数退让。handle 调节主体侧切向长度。限有序单平背。无效接界返回 PARAM_SCHEMA_INVALID，须先验局部过渡和各片轮廓，自交检查另做。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "center",
+          "rings",
+          "attachments"
+        ],
+        "properties": {
+          "center": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number",
+              "unit": "mm",
+              "minimum": -1000000,
+              "maximum": 1000000
+            }
+          },
+          "rings": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 48,
+            "items": {
+              "type": "array",
+              "minItems": 8,
+              "maxItems": 160,
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number",
+                  "unit": "mm",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                }
+              }
+            }
+          },
+          "attachments": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "start",
+                "rows"
+              ],
+              "properties": {
+                "start": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 157
+                },
+                "trim": {
+                  "oneOf": [
+                    {
+                      "const": 0
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 0.45
+                    }
+                  ],
+                  "default": 0.2
+                },
+                "handle": {
+                  "type": "number",
+                  "minimum": 0.01,
+                  "maximum": 1,
+                  "default": 0.35
+                },
+                "rows": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 80,
+                  "items": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 79,
+                    "items": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000,
+                        "unit": "mm"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "part": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "baseZ": {
+            "type": "number",
+            "unit": "mm",
+            "default": 0,
+            "minimum": -1000000,
+            "maximum": 1000000
+          }
+        }
+      },
+      "apiVersion": 1
+    },
+    {
       "id": "cad.makeBridgedSolid",
       "scope": "runtime",
       "callable": false,
@@ -209718,7 +209842,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f873f2c3c453f31ce1c019cf104672212cdf69a8b3b2d295354197242e8375c0"
+  "docsHash": "sha256:a72318f5d4f84125e794acb894e206bbf2e6b32f0f8af55c4474347ef41f111c"
 }
 ```
 

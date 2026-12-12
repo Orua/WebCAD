@@ -91,8 +91,9 @@ function mirrorYZTranslate(shape) {
 }
 
 export function buildBSplineSolid(cad, {top, wall, mirror = false}) {
-  if (['flat-back-v1','radial-v1','bridge-v1'].includes(wall?.kind)) {
-    const input=wall.kind==='radial-v1'?{center:top.center,rings:top.rings}:
+  if (['flat-back-v1','radial-v1','bridge-v1','rim-v1'].includes(wall?.kind)) {
+    const input=wall.kind==='rim-v1'?{center:top.center,rings:top.rings,attachments:top.attachments,part:top.part}:
+      wall.kind==='radial-v1'?{center:top.center,rings:top.rings}:
       wall.kind==='bridge-v1'?{grids:top.grids,joins:top.joins}:{points:top.points};
     const solid=flatBackSolid(cad,{...input,baseZ:wall.baseZ},makeSurface,faceFromSurface);
     return mirror ? mirrorYZTranslate(solid) : solid;

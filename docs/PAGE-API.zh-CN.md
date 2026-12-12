@@ -1187,3 +1187,5 @@ cad.output({key: 'sail', shape, name: '弧面'});
 环向轮廓使用 cad.makeRadialSolid({center,rings,baseZ:0})。center 和各圈控制点均为毫米三元组，由内向外 3–48 圈，每圈 8–160 点，同向绕一周、不重复起点，第一圈与中心等高。首列沿所需的径向接线布置。环向闭合三次样条使用控制点，不保证穿过控制点，需用实面测量范围。旧版无法重建 radial-v1 配方。两种新配方在工作台建模时回读精确尺寸，外部文件重开后若显示 boundsSource 为 conservative-display-box 则仍应按需查询实面。脚本和参数草稿都可撤销，提交几何单独计一步。
 
 已试摆的有序点阵可用 cad.makeBridgedSolid({grids:[left,right],joins:[{before:.15,after:.08,tension:.72}],baseZ:0})。2–6 片主面按行方向排列，总共最多 10000 点，列数一致，相邻最后一行和下一片首行逐点同序重合。before 和 after 是原始参数域的退让比例，在 0.001 到 0.45 之间。tension 是正切向系数，范围 0.1 到 1。通过插结保留裁线外的原面，并在两条截线上以相同列基函数配对，生成独立三次相切过渡面。工程保存 bridge-v1 配方。限相接的有序平背主面，非固定半径，不能替代自由选边圆角。应检查倒扣、自交和截面保形，invalid grid 或无效接界禁止提交。
+
+环形主面分段接合用 cad.makeRimSolid({center,rings,attachments,part,baseZ:0})。中心和控制圈同 makeRadialSolid。attachments 数组内每项给出从零起的起始列 start，控制行 rows，局部退让比例 trim 和主体侧切向系数 handle。控制行由内向外，不含从母面取出的界线。每个弧段占列数减一跨，按顺序排列，间隔至少一跨，避开闭合缝。先以 part=0 单出核心，以 part=1 起单出接件；不传 part 生成组合体。trim=0 保留锐接基准，非零新建相切接面。此功能不自动检测远隔位置的自交，逐处检查截面和接界。工程配方为 rim-v1。
