@@ -138,6 +138,89 @@
           "componentIndex",
           "toleranceMm"
         ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "context": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sessionId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentInstanceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expectedRevision": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "sessionId",
+              "documentId",
+              "documentInstanceId"
+            ]
+          },
+          "bodyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "geometryHash": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "componentIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "section": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "axis": {
+                "enum": [
+                  "X",
+                  "Y",
+                  "Z"
+                ]
+              },
+              "positionMm": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              }
+            },
+            "required": [
+              "axis",
+              "positionMm"
+            ]
+          },
+          "showInView": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "context",
+          "bodyId",
+          "geometryHash",
+          "componentIndex",
+          "section"
+        ]
       }
     ]
   },
@@ -159,7 +242,7 @@
     "G2"
   ],
   "inputContract": "inspectMeshReconstruction({context,bodyId,geometryHash?,showInView?}) 检查源网格。提供 targetBodyId、geometryHash、componentIndex、toleranceMm 后，对比一个精确实体；复合体再传 solidIndex。",
-  "outputContract": "返回组件、边界问题，或双向采样偏差、实际 BRep 类型和共享边连续性。红点可定位超差或开放/非流形边，抽样不是全域误差界。",
+  "outputContract": "提供 componentIndex、geometryHash、section:{axis,positionMm} 可追踪实际 STL 截线，用于独立曲线或放样；显示可用点及开闭性质，共面或分叉不猜测闭合。返回组件、边界问题或双向采样偏差和共享边连续性。红点可定位超差或开放/非流形边，抽样不是全域误差界。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -282,5 +365,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7c1dc5921584c4d9d1b0a8f0ffee9b1fe52b455a6aa40ccda554ab8519efc596"
+  "docsHash": "sha256:0fe156c0a6b2184b83e5ea339bb21e7490f1e1ec65235234e05d149f72eabf24"
 }

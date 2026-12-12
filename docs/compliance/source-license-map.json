@@ -2296,7 +2296,7 @@
         },
         {
           "path": "public/automation/remote-agent/runtime-contract.json",
-          "sha256": "5f80a902c850ffe77725549057acd140d476ab8c7f44a512c4a8ffa887276cb6"
+          "sha256": "f7ba52ea3ce38830491c670fb83ec34755cf158fc204725980261e69ba6d4827"
         },
         {
           "path": "public/automation/webcad-page-api/scripts/knowledge-cache.mjs",
@@ -2326,7 +2326,7 @@
         },
         {
           "path": "src/page-input-contracts.js",
-          "normalizedSha256": "9fc1680fa58c6b2bf4cbf2d864a76c75ab6d706f273864ddfb254ab9b134d991"
+          "normalizedSha256": "d0245632b348e83ea4a3e7e2714c9822150c8bb5c6cae360cf90fcbd5e0b15d3"
         },
         {
           "path": "src/agent/layout-planner.py",
@@ -2350,11 +2350,11 @@
         },
         {
           "path": "src/error-recovery.js",
-          "normalizedSha256": "90dcdd6bdedcebc2b4b683f51ec576009d2feb69d4e1c5fbac9f93ef6a35a5d7"
+          "normalizedSha256": "b54352bbd9a2ace19300e76c32141099a8cb8061a634388b070f77bdd20efb59"
         },
         {
           "path": "contracts/error-recovery-codes.json",
-          "normalizedSha256": "22f050669759c932f4365c279a7358d40dbf6d93fb18fd2054036552bac2a687"
+          "normalizedSha256": "865db6b25241d1765e450fcf942151d03fc8d4368e75185d0cdcc7839a2d3b6a"
         }
       ]
     },

@@ -41,6 +41,7 @@ export const operationCatalog={
    fitToleranceMm:{type:'number',minimum:0.001,maximum:0.05,description:'Recognition tolerance in mm; sampled final deviation is independent.'},
    deviationToleranceMm:{type:'number',minimum:0.001,maximum:1,description:'Explicit reference mesh surface tolerance for optional two-way sampled inspection.'},
    strictDeviation:{type:'boolean',description:'Require all evaluated source/candidate samples within deviationToleranceMm.'},
+   acceptCandidate:{type:'boolean',description:'Explicitly keep partial, over-tolerance or unmeasured geometry as a review candidate; factory acceptance remains unevaluated.'},
    refine:{type:'object',additionalProperties:false,required:['componentIndex','firstStation','lastStation','maxDisplacementMm'],properties:{
      componentIndex:{type:'integer',minimum:0,maximum:60000},firstStation:{type:'integer',minimum:1,maximum:510},
      lastStation:{type:'integer',minimum:1,maximum:510},maxDisplacementMm:{type:'number',exclusiveMinimum:0,maximum:.05}}},

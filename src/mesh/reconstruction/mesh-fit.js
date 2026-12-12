@@ -3,6 +3,7 @@ import {fitCircularLoop, loopCorners} from './curves.js';
 import {circularSectionsSolid, extrudeLoops, loftSections, sweepProfile} from './parametric-solid.js';
 import {findPlanarPatches, orderedLoops} from './topology.js';
 
+import {alignThinSections, buildBoundedSectionSkin} from './bounded-section-skin.js';
 import {turnDegrees} from '../../modeling/sweep-continuity.js';
 
 const topologyTolerance = 0.0002;
@@ -195,6 +196,12 @@ function fitLoft(rings, isParallel, tolerance, cad) {
     const aligned = matchMovingCorners(sections, sharp);
     if (aligned) {
       const alignedSections = aligned.map(row => row.points), cornerIndices = aligned.map(row => row.corners);
+      const thin = alignThinSections(alignedSections, cornerIndices);
+      if (thin) {
+        const sections = thin.map(row => row.points), corners = thin.map(row => row.corners);
+        return {shape: buildBoundedSectionSkin(sections, corners, cad),
+          construction: {method: 'parallel-loft-bounded-sheet', sections, corners}};
+      }
       return {shape: loftSections(alignedSections, cornerIndices, Math.min(tolerance, 0.001), cad),
         construction: {method: 'parallel-loft-moving-creases', sections: alignedSections, corners: cornerIndices}};
     }

@@ -1,9 +1,9 @@
 {
   "version": "1.76.0",
-  "buildId": "ddc9fbfa4ae0b99834bdc0998de18bda54721919-src-e9ee1dc6a4771295-working",
+  "buildId": "04a50e291060dee17ceccfdb1b5d8b0c8a824adc-src-26e3ac4d6b72e656-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:49520dcc45555845a7caf423b3c2116260c538fc3e0c59e17ad9d40e27742a45",
-  "docsHash": "sha256:49382b4af42a2dc1f61beef9635b6b0c400f947b28dc49c079f7acbf69584c5e",
+  "catalogHash": "sha256:b19405d6b77abef8b177636a1bf2418355cf674d224a345197d4e5a9e7e2b6cd",
+  "docsHash": "sha256:c7877c7165f92fd4920fe3cf8f74f23282a66993acfb4a8e008f74d796fdfd2f",
   "apiMethods": [
     "inspectMeshReconstruction",
     "reliefWizard",
@@ -495,7 +495,7 @@
       "label": "网格曲面重建",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:3e1b12bc8797c360fb7ddc76453b5b116a39f9a2971dbaad3a19e60825d19c7f",
+      "docsHash": "sha256:3a4d49c64011a8c322c846b246b83dc2d28a47b5025bcca148d1c73679f898fa",
       "url": "tools/meshReconstruct.json"
     },
     {
@@ -1547,7 +1547,7 @@
       "title": "inspectMeshReconstruction",
       "category": "page-method",
       "version": "1.76.0",
-      "docsHash": "sha256:7c1dc5921584c4d9d1b0a8f0ffee9b1fe52b455a6aa40ccda554ab8519efc596",
+      "docsHash": "sha256:0fe156c0a6b2184b83e5ea339bb21e7490f1e1ec65235234e05d149f72eabf24",
       "url": "tools/inspectMeshReconstruction.json"
     },
     {
@@ -2988,7 +2988,7 @@
     },
     {
       "id": "api.error-recovery",
-      "docsHash": "sha256:ced951402fe17fb5769fa897925950e447e2887b819c23d363b2c35d4db411cd",
+      "docsHash": "sha256:198c3afd11bdb29450d441319f43b568655f4623e4ff39e86b2ae721d56a0e41",
       "url": "docs/api.error-recovery.md"
     },
     {
@@ -3098,7 +3098,7 @@
     },
     {
       "id": "api.mesh-reconstruction",
-      "docsHash": "sha256:beaf96112559a9fb79be5e6ef161c4a8d45620c0b5c4b90b481130b441ce8efa",
+      "docsHash": "sha256:d7b5cfcc4a4e95f5b136dbb34571bf21ef8b485731876beb360bfabf7d4e7de9",
       "url": "docs/api.mesh-reconstruction.md"
     },
     {
@@ -3518,7 +3518,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:ae94718d5c354f300b600aea37a1f7c08fdf2277044149e02ba5dbde83998d56",
+      "docsHash": "sha256:362e68d655a512f8b8f7c0880d6f059743f486bae1f89a825a7445b9b9d39e41",
       "url": "docs/api.ui-coverage.md"
     },
     {

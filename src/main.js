@@ -501,6 +501,25 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     else {const sentAt=performance.now();result=await request('rebuild',{document:next,deferMassProperties},{hardTimeoutMs:hardTimeoutMs??rebuildHardTimeoutMs(getServicesConfig().localTimeoutMs)});kernelRoundTripMs=performance.now()-sentAt;}
     const kernelResponseAt=performance.now();
     previewKernelCache=null;
+    if(record&&!restoring&&!newInstance&&next.features.some(feature=>feature.op==='meshReconstruct')){
+      const previousFeatures=new Map(documentModel.features.map(feature=>[feature.id,feature]));
+      const reconstructed=new Map(result.bodies.filter(body=>body.reconstructionReport?.assessment).map(body=>[body.id,body.reconstructionReport]));
+      for(const feature of next.features.filter(item=>item.op==='meshReconstruct')){
+        const report=reconstructed.get(feature.id);
+        if(!report)continue;
+        const previous=previousFeatures.get(feature.id);
+        const sameRecipe=previous&&JSON.stringify(previous.params)===JSON.stringify(feature.params);
+        if(sameRecipe&&previous.reconstruction)continue;
+        if(report.assessment.reasons.length&&!feature.params.acceptCandidate){
+          await request('rebuild',{document:documentModel});
+          throw Object.assign(new Error('有超差、缺件或未测量结果。须明确选择保留待验候选。'),{
+            code:'RECONSTRUCTION_REVIEW_REQUIRED',report:{assessment:report.assessment,unresolved:report.unresolved}});
+        }
+        feature.reconstruction={mode:'stl',assessment:report.assessment,sourceBodyId:feature.refs[0],
+          sourceGeometryHash:report.geometryHash,requested:report.requested,rebuilt:report.rebuilt,
+          candidateAccepted:report.assessment.reasons.length>0,unresolved:report.unresolved};
+      }
+    }
     // Let the finalizing indicator paint before installing a large display. Recheck the transaction below.
     if(result.bodies.reduce((n,b)=>n+(b.positions?.byteLength||0)+(b.indices?.byteLength||0),0)>8*1024*1024)await new Promise(resolve=>setTimeout(resolve,0));
     if(result.stats.checkpointCandidates?.length){
@@ -1511,7 +1530,11 @@ async function executeAI(command,args={},options={}){
       result={extension:'png',mime:'image/png',data:Uint8Array.from(atob(cap.dataUrl.split(',')[1]),c=>c.charCodeAt(0))};
     }else result=await exportData(args.format,args.ids);
     checkTransaction(options.signal,options.expectedRevision);
-    return {revision,extension:result.extension,mime:result.mime,encoding:'bytes',data:typeof result.data==='string'?new TextEncoder().encode(result.data):result.data,...(result.meshReport?{meshReport:result.meshReport}:{}),...(result.report?{report:result.report}:{})};
+    const targetIds=new Set(args.ids??bodies.map(body=>body.id));
+    const reconstructions=documentModel.features.filter(feature=>targetIds.has(feature.id)&&feature.reconstruction?.mode==='stl')
+      .map(({id,reconstruction})=>({bodyId:id,...reconstruction.assessment,candidateAccepted:reconstruction.candidateAccepted}));
+    const report=reconstructions.length?{...result.report,reconstructions}:result.report;
+    return {revision,extension:result.extension,mime:result.mime,encoding:'bytes',data:typeof result.data==='string'?new TextEncoder().encode(result.data):result.data,...(result.meshReport?{meshReport:result.meshReport}:{}),...(report?{report}:{})};
   }
   if(command==='inspect_geometry'){
     const startRevision=revision;const result=await measureCurrentGeometry(args);

@@ -6,7 +6,7 @@ import {debugJournal} from './debug-journal.js';
 const rule=(id,codes,reason,next,tools=[],options={})=>({id,codes:new Set(codes.split(' ').filter(Boolean)),reason,next,tools,...options});
 const rules=[
   rule('sculta-source','SCULTA_SOURCE_INVALID','Sculta 源参数不符合当前语法。','按回执行列核对声明单位、零件及字面参数。',['files.inspectInsert','getTool'],{hardStop:true}),
-  rule('mesh-reconstruction','RECONSTRUCTION_NO_SUPPORTED_COMPONENT RECONSTRUCTION_GEOMETRY_FAILED RECONSTRUCTION_REFINEMENT_INVALID','选定范围未形成可靠的闭合重建结果。','检查当前来源指纹、几何范围和截面诊断，按明确选区重新评估。',['inspectMeshReconstruction','getState'],{hardStop:true}),
+  rule('mesh-reconstruction','RECONSTRUCTION_NO_SUPPORTED_COMPONENT RECONSTRUCTION_GEOMETRY_FAILED RECONSTRUCTION_REFINEMENT_INVALID RECONSTRUCTION_REVIEW_REQUIRED','选定范围未形成可靠的闭合重建结果。','检查当前来源指纹、几何范围和截面诊断，按明确选区重新评估。',['inspectMeshReconstruction','getState'],{hardStop:true}),
   rule('mesh-reconstruction-capacity','RECONSTRUCTION_CAPACITY','网格超过当前重建范围。','选择已知闭合的较小部件，保留未处理源网格。',['inspectMeshReconstruction','getTool'],{hardStop:true}),
   rule('mesh-reconstruction-deviation','RECONSTRUCTION_DEVIATION','有采样点超出明确的偏差公差。','根据双向偏差和标出的位置检查拟合与源分辨率。',['inspectMeshReconstruction','getState'],{hardStop:true}),
   rule('section-loft','LOFT_BUILD_FAILED LOFT_SHAPE_EMPTY','多截面放样未完成或返回空形状。','读取原回执的report.diagnostics.phase、nativeStatus、correspondence及profileEdgeCounts，核对截面顺序与对应关系；保留原参数和工程，不能仅凭失败状态自动改尺寸或重算。',['getState','getJob','getTool'],{hardStop:true}),

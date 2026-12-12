@@ -2,6 +2,7 @@ import {analyseTopology, topologySummary} from './topology.js';
 import {separateContactShells} from './contact-shells.js';
 import {fitMeshComponent} from './mesh-fit.js';
 import {circularSectionsSolid} from './parametric-solid.js';
+import {sectionMeshComponent} from './mesh-section.js';
 import {sampleDeviation} from './deviation.js';
 import {inspectBRepQuality} from './seams.js';
 import {add, distance, lerp, scale, sub} from '../../modeling/freeform/exact-input.js';
@@ -35,6 +36,11 @@ function componentFor(prepared, index) {
     throw Object.assign(new Error('指定组件不存在或已归入另一接触壳。'), {code: 'STALE_REFERENCE'});
   const match = recovered.get(index);
   return {graph: match?.graph || topology, component: match?.component || topology.components[index]};
+}
+
+export function traceMeshReconstructionSection(source, input) {
+  const {graph, component} = componentFor(prepare(source, input.geometryHash), input.componentIndex);
+  return {componentIndex: input.componentIndex, section: sectionMeshComponent(graph, component, input.section)};
 }
 
 export function auditMeshReconstruction(source, target, input, cad) {
@@ -127,6 +133,20 @@ export function reconstructMesh(source, params, cad) {
     }
     if (!parts.length) throw Object.assign(new Error('指定范围未识别出可封闭的重建候选。原网格保留。'),
       {code: 'RECONSTRUCTION_NO_SUPPORTED_COMPONENT', report: summary});
+    const overToleranceParts = parts.filter(part => part.deviation &&
+      [part.deviation.sourceToBrep, part.deviation.brepToSource].some(row => row.overToleranceCount)).map(part => part.index);
+    const reasons = [
+      ...(unresolved.length ? ['unresolved-components'] : []),
+      ...(overToleranceParts.length ? ['sampled-deviation-exceeded'] : []),
+      ...(params.deviationToleranceMm === undefined ? ['deviation-not-measured'] : []),
+    ];
+    summary.assessment = {
+      status: reasons.length ? 'candidate-review-required' : 'sampled-within-tolerance',
+      scope: summary.unselected ? 'selected-subset' : 'whole-source',
+      factoryAcceptance: 'not-evaluated', reasons, overToleranceParts,
+      unresolvedCount: unresolved.length, unselectedCount: summary.unselected,
+      ...(params.deviationToleranceMm !== undefined ? {deviationToleranceMm: params.deviationToleranceMm} : {}),
+    };
     const shape = parts.length === 1 ? parts[0].shape.clone() : cad.compoundShapes(parts.map(part => part.shape.clone()));
     shape.reconstructionReport = summary;
     return shape;

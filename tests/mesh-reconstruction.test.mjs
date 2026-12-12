@@ -4,7 +4,7 @@ import test from 'node:test';
 import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import {MeshShape} from '../src/mesh/mesh-shape.js';
-import {inspectMeshSource, reconstructMesh} from '../src/mesh/reconstruction/reconstruct-mesh.js';
+import {inspectMeshSource, reconstructMesh, traceMeshReconstructionSection} from '../src/mesh/reconstruction/reconstruct-mesh.js';
 
 function annulus() {
   const sides = 24, vertices = [];
@@ -47,6 +47,17 @@ test('rotated and shuffled mesh yields a closed exact annulus with its hole and 
     assert.equal(faces.filter(face => face.geomType === 'CYLINDRE').length, 2);
     assert.ok(Math.abs(cad.measureVolume(result) - Math.PI * (3.4 ** 2 - 1.8 ** 2) * 8) < 1e-5);
     assert.equal(inspectMeshSource(source).geometryHash, topology.geometryHash);
+    assert.equal(row.quality.solidCount, 1);
+    assert.equal(result.reconstructionReport.assessment.status, 'candidate-review-required');
+    assert.deepEqual(result.reconstructionReport.assessment.reasons, ['sampled-deviation-exceeded']);
+
+    const plain = new MeshShape(annulus(), {units: 'mm'});
+    const shape = traceMeshReconstructionSection(plain, {geometryHash: inspectMeshSource(plain).geometryHash,
+      componentIndex: 0, section: {axis: 'Z', positionMm: 4}}).section;
+    assert.equal(shape.status, 'traced');
+    assert.equal(shape.contours.length, 2);
+    assert.ok(shape.contours.every(loop => loop.reusable && loop.closed && loop.pointsMm.every(point => point[2] === 4)));
+
   } finally {
     faces.forEach(face => face.delete());
     result.delete();

@@ -36,6 +36,10 @@
         "type": "boolean",
         "description": "Require all evaluated source/candidate samples within deviationToleranceMm."
       },
+      "acceptCandidate": {
+        "type": "boolean",
+        "description": "Explicitly keep partial, over-tolerance or unmeasured geometry as a review candidate; factory acceptance remains unevaluated."
+      },
       "refine": {
         "type": "object",
         "additionalProperties": false,
@@ -115,7 +119,7 @@
     "mesh Reconstruct operation"
   ],
   "description": "网格曲面重建 / Mesh surface reconstruction",
-  "schemaHash": "sha256:6cdf3577abb459cba0f30edc0a1d030615ea9a0ef6735c96defaa1f257f4624b",
+  "schemaHash": "sha256:04a16498654974f92ae0ea3a66f9c79829c4ae7c8768d2734512861eaf231b99",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -301,6 +305,17 @@
       },
       "strictDeviation": {
         "meaning": "Require all evaluated source/candidate samples within deviationToleranceMm.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "acceptCandidate": {
+        "meaning": "Explicitly keep partial, over-tolerance or unmeasured geometry as a review candidate; factory acceptance remains unevaluated.",
         "unit": "none",
         "range": [
           null,
@@ -914,5 +929,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3e1b12bc8797c360fb7ddc76453b5b116a39f9a2971dbaad3a19e60825d19c7f"
+  "docsHash": "sha256:3a4d49c64011a8c322c846b246b83dc2d28a47b5025bcca148d1c73679f898fa"
 }

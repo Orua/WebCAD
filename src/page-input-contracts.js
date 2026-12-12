@@ -32,6 +32,10 @@ export const PAGE_METHOD_SCHEMAS={
      geometryHash:{type:'string',pattern:'^sha256:[a-f0-9]{64}$'},componentIndex:{type:'integer',minimum:0,maximum:60000},
      solidIndex:{type:'integer',minimum:0,maximum:127},toleranceMm:{type:'number',minimum:.001,maximum:1},showInView:boolean},
      ['context','bodyId','targetBodyId','geometryHash','componentIndex','toleranceMm']),
+   object({context:IDENTITY_CONTEXT_SCHEMA,bodyId:{...str,maxLength:150},
+     geometryHash:{type:'string',pattern:'^sha256:[a-f0-9]{64}$'},componentIndex:{type:'integer',minimum:0,maximum:60000},
+     section:object({axis:{enum:['X','Y','Z']},positionMm:{type:'number',minimum:-10000,maximum:10000}},['axis','positionMm']),showInView:boolean},
+     ['context','bodyId','geometryHash','componentIndex','section']),
  ]},
  surfaceAnalysis:{oneOf:[
    object({context:IDENTITY_CONTEXT_SCHEMA,mode:{const:'clear'}},['context','mode']),

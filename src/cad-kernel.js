@@ -1,4 +1,4 @@
-import {reconstructMesh,inspectMeshSource,auditMeshReconstruction} from './mesh/reconstruction/reconstruct-mesh.js';
+import {reconstructMesh,inspectMeshSource,auditMeshReconstruction,traceMeshReconstructionSection} from './mesh/reconstruction/reconstruct-mesh.js';
 import {buildScultaFeature} from './mesh/reconstruction/sculta-transaction.js';
 import {buildBSplineSolid} from './workbench/bspline-solid.js';
 import {releaseNativeBoolean} from './modeling/io/native-boolean-lifetime.js';
@@ -980,6 +980,7 @@ export class CadKernel {
   }
   inspectMeshReconstruction(input){
     const source=this.activeShape(input.bodyId);
+    if(input.section)return traceMeshReconstructionSection(source,input);
     return input.targetBodyId
       ? auditMeshReconstruction(source,this.activeShape(input.targetBodyId),input,cad)
       : inspectMeshSource(source,input.geometryHash);

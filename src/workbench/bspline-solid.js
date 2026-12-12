@@ -16,22 +16,31 @@ export function makeSurface(cad, net) {
   const u = net.uKnotUnique ? {knots: net.uKnotUnique, multiplicities: net.uMult} : uniqueKnots(net.uKnots);
   const v = net.vKnotUnique ? {knots: net.vKnotUnique, multiplicities: net.vMult} : uniqueKnots(net.vKnots);
   const arr = new oc.NCollection_Array2_gp_Pnt(1, nu, 1, nv);
-  const handles = [];
-  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
-    const [x, y, z] = poles[i][j];
-    const p = new oc.gp_Pnt(x, y, z); handles.push(p); arr.SetValue(i + 1, j + 1, p);
+  const handles = [arr];
+  try {
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const [x, y, z] = poles[i][j];
+      const point = new oc.gp_Pnt(x, y, z);
+      handles.push(point);
+      arr.SetValue(i + 1, j + 1, point);
+    }
+    const mk = (Type, values) => {
+      const vector = new Type(1, values.length);
+      handles.push(vector);
+      values.forEach((value, i) => vector.SetValue(i + 1, value));
+      return vector;
+    };
+    return new oc.Geom_BSplineSurface(
+      arr,
+      mk(oc.NCollection_Array1_double, u.knots),
+      mk(oc.NCollection_Array1_double, v.knots),
+      mk(oc.NCollection_Array1_int, u.multiplicities),
+      mk(oc.NCollection_Array1_int, v.multiplicities),
+      net.uDegree, net.vDegree, false, false
+    );
+  } finally {
+    handles.reverse().forEach(dispose);
   }
-  const mk = (Type, values) => { const a = new Type(1, values.length); handles.push(a); values.forEach((val, i) => a.SetValue(i + 1, val)); return a; };
-  const surf = new oc.Geom_BSplineSurface(
-    arr,
-    mk(oc.NCollection_Array1_double, u.knots),
-    mk(oc.NCollection_Array1_double, v.knots),
-    mk(oc.NCollection_Array1_int, u.multiplicities),
-    mk(oc.NCollection_Array1_int, v.multiplicities),
-    net.uDegree, net.vDegree, false, false
-  );
-  handles.forEach(dispose);
-  return surf;
 }
 
 function faceFromSurface(cad, surf, tol = 1e-7) {

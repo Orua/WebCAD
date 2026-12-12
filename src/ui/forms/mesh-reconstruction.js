@@ -23,11 +23,26 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
   const strictLabel = element('label', {class: 'form-field wide'});
   const strict = element('input', {type: 'checkbox', name: 'strictDeviation'});
   strictLabel.append(strict, element('span', {}, '阻断超差候选'));
+  const reviewLabel = element('label', {class: 'form-field wide'});
+  const accept = element('input', {type: 'checkbox', name: 'acceptCandidate'});
+  reviewLabel.append(accept, element('span', {}, '确认保留超差或缺件的待验候选'));
   const quality = element('details', {class: 'wide'});
   quality.hidden = true;
   const qualityRows = element('div', {class: 'wide'});
   qualityRows.style.cssText = 'max-height: min(20vh, 12rem); overflow: auto';
   quality.append(element('summary', {}, '偏差明细'), qualityRows);
+  const manual = element('details', {class: 'wide'});
+  const part = number('sectionComponent', '组件编号', '0', '0', '60000', '1');
+  const sectionOffset = number('sectionOffset', '截面位置 (mm)', '0', '-10000', '10000');
+  const sectionAxis = element('select', {name: 'sectionAxis', 'aria-label': '截面法向'});
+  for (const axis of ['X', 'Y', 'Z']) sectionAxis.append(element('option', {value: axis}, axis + ' 法向'));
+  const contourList = element('select', {name: 'sectionContour', 'aria-label': '源截线'});
+  const sectionStatus = element('p', {'aria-live': 'polite'});
+  const trace = button('提取截线', traceSection, 'secondary');
+  const create = button('创建截面曲线', createSection, 'secondary');
+  create.disabled = true;
+  manual.append(element('summary', {}, '辅助截面'), part.label, sectionAxis, sectionOffset.label,
+    trace, sectionStatus, contourList, create);
   const refinement = element('details', {class: 'wide'});
   const refinementEnabled = element('input', {type: 'checkbox', name: 'refine'});
   const refineLabel = element('label', {class: 'form-field wide'});
@@ -46,30 +61,84 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
   apply.hidden = true;
   adjust.hidden = true;
   footer.append(cancel, adjust, preview, apply);
-  form.append(info, list, tolerance.label, deviation.label, strictLabel, refinement, quality, footer);
+  form.append(info, list, tolerance.label, deviation.label, strictLabel, reviewLabel, manual, refinement, quality, footer);
   dialog.append(form);
-  let report, pending, identity;
+  let report, pending, identity, traceResult;
   const inputs = [];
   const showError = error => { info.textContent = error?.message || '未完成，请查看当前工程状态。'; };
   const update = () => {
     preview.disabled = Boolean(pending || identity || !inputs.some(input => input.checked));
-    apply.disabled = Boolean(pending || !identity);
+    apply.disabled = Boolean(pending || !identity || identity.reviewRequired && !accept.checked);
     adjust.disabled = Boolean(pending || !identity);
     cancel.disabled = Boolean(pending);
     list.querySelectorAll('input').forEach(input => { input.disabled = Boolean(pending || identity) || input.dataset.open === 'true'; });
-    for (const input of [tolerance.input, deviation.input, strict, refinementEnabled])
+    for (const input of [tolerance.input, deviation.input, strict, accept, refinementEnabled, trace])
       input.disabled = Boolean(pending || identity);
+    create.disabled = Boolean(pending || identity || !traceResult?.contours[Number(contourList.value)]?.reusable);
     for (const {input} of refineFields)
       input.disabled = Boolean(pending || identity || !refinementEnabled.checked);
   };
   const command = (action, args) => execute({context, idempotencyKey: crypto.randomUUID(), action, args});
+  function invalidateSection() {
+    traceResult = null;
+    contourList.replaceChildren();
+    update();
+  }
+  [part.input, sectionAxis, sectionOffset.input].forEach(input => input.addEventListener('change', invalidateSection));
+  contourList.addEventListener('change', update);
+  async function traceSection() {
+    if (!report || pending || identity || !part.input.reportValidity() || !sectionOffset.input.reportValidity()) return;
+    invalidateSection();
+    pending = true;
+    update();
+    try {
+      const result = await api.inspectMeshReconstruction({context, bodyId: body.id, geometryHash: report.geometryHash,
+        componentIndex: part.input.valueAsNumber,
+        section: {axis: sectionAxis.value, positionMm: sectionOffset.input.valueAsNumber}, showInView: true});
+      if (result.error) throw result.error;
+      traceResult = result.section;
+      for (const [index, contour] of traceResult.contours.entries())
+        contourList.append(element('option', {value: String(index)},
+          (contour.closed ? '闭合' : '开放') + '截线 ' + (index + 1) + ' · ' + contour.pointCount + ' 点'));
+      sectionStatus.textContent = traceResult.status === 'ambiguous' ? '截面遇到共面或分支，请调整平面。'
+        : traceResult.status === 'empty' ? '该组件在此位置无截线。'
+          : '已定位 ' + traceResult.contours.length + ' 条截线。最多用 64 个原采样点创建曲线。';
+    } catch (error) {
+      sectionStatus.textContent = error.message;
+    } finally {
+      pending = false;
+      update();
+    }
+  }
+  async function createSection() {
+    const contour = traceResult?.contours[Number(contourList.value)];
+    if (!contour?.reusable || pending || identity) return;
+    pending = true;
+    update();
+    try {
+      const op = api.getTool({id: 'spatialSpline'});
+      const result = await command('feature.add', {op: op.id, opVersion: op.version, schemaHash: op.schemaHash, refs: [],
+        name: body.name + ' 的 ' + traceResult.axis + ' 截线',
+        params: {points: contour.pointsMm, closed: contour.closed, method: 'interpolate'}});
+      if (result.error) throw result.error;
+      if (result.status !== 'committed') throw new Error('未提交截面曲线。');
+      dialog._onClose = null;
+      closeDialog(false);
+    } catch (error) {
+      sectionStatus.textContent = error.message;
+    } finally {
+      pending = false;
+      update();
+    }
+  }
+
   async function finish(commit, keepOpen = false) {
     if (pending) return;
     try {
       pending = true;
       update();
       if (identity) {
-        const out = await command(commit ? 'preview.commit' : 'preview.cancel', identity);
+        const out = await command(commit ? 'preview.commit' : 'preview.cancel', {previewId: identity.previewId, expectedGeneration: identity.expectedGeneration});
         if (out.error) throw out.error;
         identity = null;
       }
@@ -90,7 +159,7 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
     }
   }
   dialog._onClose = () => {
-    if (identity && !pending) void command('preview.cancel', identity);
+    if (identity && !pending) void command('preview.cancel', {previewId: identity.previewId, expectedGeneration: identity.expectedGeneration});
   };
   api.inspectMeshReconstruction({context, bodyId: body.id, showInView: true}).then(result => {
     if (!dialog.isConnected) return;
@@ -124,7 +193,7 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
     try {
       const card = api.getTool({id: 'meshReconstruct'});
       const params = {geometryHash: report.geometryHash, components, fitToleranceMm: tolerance.input.valueAsNumber,
-        deviationToleranceMm: deviation.input.valueAsNumber, strictDeviation: strict.checked};
+        deviationToleranceMm: deviation.input.valueAsNumber, strictDeviation: strict.checked, acceptCandidate: accept.checked};
       if (refinementEnabled.checked)
         params.refine = Object.fromEntries(refineFields.map(({input}) => [input.name, input.valueAsNumber]));
       const result = await command('preview.start', {
@@ -138,11 +207,14 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
         return;
       }
       const scope = result.preview.scope;
+      identity.reviewRequired = scope.assessment.reasons.length > 0;
       const rows = scope.parts.flatMap(({deviation}) => [deviation.sourceToBrep, deviation.brepToSource]);
       const worst = Math.max(...rows.map(row => row.maxMm));
       const over = rows.reduce((sum, row) => sum + row.overToleranceCount, 0);
       info.textContent = '已重建 ' + scope.rebuilt + ' / ' + scope.requested + ' 个所选组件。最大采样偏差 ' +
-        worst.toFixed(4) + ' mm · ' + over + ' 个超差点。原网格保留。';
+        worst.toFixed(4) + ' mm · ' + over + ' 个超差点 · ' +
+        scope.assessment.unresolvedCount + ' 个未重建组件 · ' + scope.assessment.unselectedCount + ' 个未选组件。' +
+        (identity.reviewRequired ? '待验候选。需调整参数或明确确认保留。' : '当前选区已完成采样检查。');
       qualityRows.replaceChildren();
       for (const part of scope.parts) {
         const cells = [part.deviation.sourceToBrep, part.deviation.brepToSource].map(row =>

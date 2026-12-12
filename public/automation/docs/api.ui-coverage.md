@@ -393,6 +393,8 @@
     "tools": [
       "inspectMeshReconstruction",
       "meshReconstruct",
+      "spatialSpline",
+      "feature.add",
       "getState",
       "preview.start",
       "preview.commit",
@@ -871,7 +873,9 @@
     "tools": [
       "preview.start",
       "preview.commit",
-      "preview.cancel"
+      "preview.cancel",
+      "feature.add",
+      "spatialSpline"
     ],
     "method": "execute"
   },

@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.76.0 · sha256:49520dcc45555845a7caf423b3c2116260c538fc3e0c59e17ad9d40e27742a45
+API 1.76.0 · sha256:b19405d6b77abef8b177636a1bf2418355cf674d224a345197d4e5a9e7e2b6cd
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -2007,7 +2007,7 @@ PDF页面渲染或渲染底图校验未通过。
 
 检查当前来源指纹、几何范围和截面诊断，按明确选区重新评估。
 
-代码：`RECONSTRUCTION_GEOMETRY_FAILED`、`RECONSTRUCTION_NO_SUPPORTED_COMPONENT`、`RECONSTRUCTION_REFINEMENT_INVALID`
+代码：`RECONSTRUCTION_GEOMETRY_FAILED`、`RECONSTRUCTION_NO_SUPPORTED_COMPONENT`、`RECONSTRUCTION_REFINEMENT_INVALID`、`RECONSTRUCTION_REVIEW_REQUIRED`
 
 ### recovery-denied
 
@@ -5423,7 +5423,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.mesh-reconstruction
 
-先用 files.import 明确源单位并保留原网格。inspectMeshReconstruction 读取当前指纹及闭壳、接触壳、开放边和复用的三角面。用 meshReconstruct 的 components 选区、fitToleranceMm 指定识别阈值，预览后确认。输出封闭精确实体；未知区域保留在源网格中。仅导出已检查的重建件，传 files.export 的 ids。deviationToleranceMm 开启双向偏差和共享边检查，strictDeviation:true 拒绝有超差采样点的候选。refine:{componentIndex,firstStation,lastStation,maxDisplacementMm} 在圆截面中心线上局部平均，首尾、半径和未选站点保持，更新后重算误差。重新打开或导入 STEP 后用 inspectMeshReconstruction 指定目标和对应组件复核。G1 用真实法向夹角，G2 给出适用缝的跨边法曲率差，锐边须由使用者确认意图。壁厚、配合和指定方向拔模分别用 surfaceAnalysis/inspectThickness、inspectFit 和 inspectDraft；不把 BRep 有效性当作任意空间自交证书。
+先用 files.import 明确源单位并保留原网格。inspectMeshReconstruction 读取当前指纹及闭壳、接触壳、开放边和复用的三角面。用 meshReconstruct 的 components 选区、fitToleranceMm 指定识别阈值，预览后确认。输出封闭精确实体；未知区域保留在源网格中。仅导出已检查的重建件，传 files.export 的 ids。deviationToleranceMm 开启双向偏差和共享边检查，strictDeviation:true 拒绝有超差采样点的候选。refine:{componentIndex,firstStation,lastStation,maxDisplacementMm} 在圆截面中心线上局部平均，首尾、半径和未选站点保持，更新后重算误差。重新打开或导入 STEP 后用 inspectMeshReconstruction 指定目标和对应组件复核。超差、缺件或未测量的候选在预览中显示，提交必须明确传 acceptCandidate:true。回执区分整件与所选子集，.webcad 保留候选状态和未重建位置。G1 用真实法向夹角，G2 给出适用缝的跨边法曲率差，锐边须由使用者确认意图。壁厚、配合和指定方向拔模分别用 surfaceAnalysis/inspectThickness、inspectFit 和 inspectDraft；不把 BRep 有效性当作任意空间自交证书。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectMeshReconstruction: contextPolicy=identity
@@ -12733,6 +12733,8 @@ workbench.invokeExtension: contextPolicy=revision
     "tools": [
       "inspectMeshReconstruction",
       "meshReconstruct",
+      "spatialSpline",
+      "feature.add",
       "getState",
       "preview.start",
       "preview.commit",
@@ -13211,7 +13213,9 @@ workbench.invokeExtension: contextPolicy=revision
     "tools": [
       "preview.start",
       "preview.commit",
-      "preview.cancel"
+      "preview.cancel",
+      "feature.add",
+      "spatialSpline"
     ],
     "method": "execute"
   },
@@ -65708,6 +65712,10 @@ workbench.invokeExtension: contextPolicy=revision
         "type": "boolean",
         "description": "Require all evaluated source/candidate samples within deviationToleranceMm."
       },
+      "acceptCandidate": {
+        "type": "boolean",
+        "description": "Explicitly keep partial, over-tolerance or unmeasured geometry as a review candidate; factory acceptance remains unevaluated."
+      },
       "refine": {
         "type": "object",
         "additionalProperties": false,
@@ -65787,7 +65795,7 @@ workbench.invokeExtension: contextPolicy=revision
     "mesh Reconstruct operation"
   ],
   "description": "网格曲面重建 / Mesh surface reconstruction",
-  "schemaHash": "sha256:6cdf3577abb459cba0f30edc0a1d030615ea9a0ef6735c96defaa1f257f4624b",
+  "schemaHash": "sha256:04a16498654974f92ae0ea3a66f9c79829c4ae7c8768d2734512861eaf231b99",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -65973,6 +65981,17 @@ workbench.invokeExtension: contextPolicy=revision
       },
       "strictDeviation": {
         "meaning": "Require all evaluated source/candidate samples within deviationToleranceMm.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "acceptCandidate": {
+        "meaning": "Explicitly keep partial, over-tolerance or unmeasured geometry as a review candidate; factory acceptance remains unevaluated.",
         "unit": "none",
         "range": [
           null,
@@ -66586,7 +66605,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3e1b12bc8797c360fb7ddc76453b5b116a39f9a2971dbaad3a19e60825d19c7f"
+  "docsHash": "sha256:3a4d49c64011a8c322c846b246b83dc2d28a47b5025bcca148d1c73679f898fa"
 }
 ```
 
@@ -173365,6 +173384,89 @@ workbench.invokeExtension: contextPolicy=revision
           "componentIndex",
           "toleranceMm"
         ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "context": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sessionId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentInstanceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expectedRevision": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "sessionId",
+              "documentId",
+              "documentInstanceId"
+            ]
+          },
+          "bodyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "geometryHash": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "componentIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "section": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "axis": {
+                "enum": [
+                  "X",
+                  "Y",
+                  "Z"
+                ]
+              },
+              "positionMm": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              }
+            },
+            "required": [
+              "axis",
+              "positionMm"
+            ]
+          },
+          "showInView": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "context",
+          "bodyId",
+          "geometryHash",
+          "componentIndex",
+          "section"
+        ]
       }
     ]
   },
@@ -173386,7 +173488,7 @@ workbench.invokeExtension: contextPolicy=revision
     "G2"
   ],
   "inputContract": "inspectMeshReconstruction({context,bodyId,geometryHash?,showInView?}) 检查源网格。提供 targetBodyId、geometryHash、componentIndex、toleranceMm 后，对比一个精确实体；复合体再传 solidIndex。",
-  "outputContract": "返回组件、边界问题，或双向采样偏差、实际 BRep 类型和共享边连续性。红点可定位超差或开放/非流形边，抽样不是全域误差界。",
+  "outputContract": "提供 componentIndex、geometryHash、section:{axis,positionMm} 可追踪实际 STL 截线，用于独立曲线或放样；显示可用点及开闭性质，共面或分叉不猜测闭合。返回组件、边界问题或双向采样偏差和共享边连续性。红点可定位超差或开放/非流形边，抽样不是全域误差界。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -173509,7 +173611,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7c1dc5921584c4d9d1b0a8f0ffee9b1fe52b455a6aa40ccda554ab8519efc596"
+  "docsHash": "sha256:0fe156c0a6b2184b83e5ea339bb21e7490f1e1ec65235234e05d149f72eabf24"
 }
 ```
 
