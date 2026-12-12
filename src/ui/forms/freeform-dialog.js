@@ -4,7 +4,7 @@ const descriptions={
   spatialSpline:'按顺序输入 XYZ 或点选顶点，生成可供其他工具引用的样条。',
   networkSurface:'分别按横向位置选择两组相交的边，每组至少两条。',
   projectCurveOnFace:'选目标面和来源边，按指定方向投影，或沿交线分面。',
-  surfaceBridge:'分别选两条开放边及各自的邻面，设置端点对应和接续方式。',
+  surfaceBridge:'选两条开放边，或在同一精确平背件上选一条共边及两侧邻面。',
   replaceSurfacePatch:'选原实体上的待换面，再选独立的新曲面。确认原剪裁边界后缝回实体。',
 };
 
@@ -17,6 +17,7 @@ function xyz(text) {
 }
 
 export function freeformPreviewSummary(report) {
+  if(report.kind==='shared-edge-bridge')return `已闭合实体，接界法向差最大 ${report.maxAngleDeg.toFixed(3)}°，间隙最大 ${report.maxGapMm.toFixed(5)} mm。`;
   if('uDeviationMm' in report)return `曲面已生成，纵边偏差 ${report.uDeviationMm.toFixed(4)} mm，横边偏差 ${report.vDeviationMm.toFixed(4)} mm。`;
   if('maxNormalAngleDeg' in report)return `过渡面已生成，接缝法向夹角最大 ${report.maxNormalAngleDeg.toFixed(3)}°。`;
   if('removedFaceCount' in report)return `已缝回实体，保留 ${report.retainedFaceCount} 张原有面，边界偏差 ${report.boundaryDeviationMm.toFixed(4)} mm。`;
@@ -98,22 +99,36 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
   }
   const continuity=(name,label)=>field(label,select(name,[['G1','G1 相切'],['G2','G2 曲率'],['G0','G0 贴边']]));
   if(action==='surfaceBridge'){
-    controls(picks('edgeA','选第一条边','edge',1,1),picks('faceA','选第一侧邻面','face',1,1));
+    const shared=field('接合类型',select('bridgeMode',[['separate','分离边过渡面'],['shared','共边退让并闭合平背']]));
+    const edgeA=picks('edgeA','选第一条边','edge',1,1),edgeB=picks('edgeB','选第二条边','edge',1,1);
+    controls(edgeA,picks('faceA','选第一侧邻面','face',1,1));
     const continuityA=continuity('continuityA','第一侧接续');
-    controls(picks('edgeB','选第二条边','edge',1,1),picks('faceB','选第二侧邻面','face',1,1));
+    controls(edgeB,picks('faceB','选第二侧邻面','face',1,1));
     const continuityB=continuity('continuityB','第二侧接续');
     const pairing=field('端点对应',select('pairing',[['direct','同向'],['reverse','反向']]));
     const tension=field('接入张力',input('tension','number','.6',{min:.25,max:1.5,step:'any',required:''}));
     const tol=tolerance();
-    const shared=field('接合类型',select('bridgeMode',[['separate','分离边过渡面'],['shared','共边退让并闭合平背']]));
     const setbackA=field('第一侧退让（mm）',input('beforeMm','number','.65',{min:.05,max:15,step:'any'}));
     const setbackB=field('第二侧退让（mm）',input('afterMm','number','.9',{min:.05,max:15,step:'any'}));
     function sharedFields(){
-      for(const control of [setbackA,setbackB]){control.parentElement.hidden=shared.value!=='shared';control.disabled=shared.value!=='shared';}
+      const sharedEdge=shared.value==='shared';
+      const nextLabel=sharedEdge?'选取共边':'选第一条边';
+      edgeA.textContent=nextLabel;groups.get('edgeA').label=nextLabel;
+      edgeB.hidden=sharedEdge;groups.get('edgeB').min=sharedEdge?0:1;
+      if(sharedEdge&&active===groups.get('edgeB'))stop();
+      for(const control of [setbackA,setbackB]){
+        control.parentElement.hidden=!sharedEdge;
+        control.disabled=!sharedEdge;
+      }
+      for(const control of [continuityA,continuityB]){
+        control.disabled=sharedEdge;
+        if(sharedEdge)control.value='G1';
+      }
+      changed();
     }
     shared.addEventListener('change',sharedFields);sharedFields();
     function seam(side,condition){
-      const edgeItem=groups.get('edge'+side).items[0], faceItem=groups.get('face'+side).items[0];
+      const edgeItem=groups.get(shared.value==='shared'?'edgeA':'edge'+side).items[0], faceItem=groups.get('face'+side).items[0];
       if(edgeItem.id!==faceItem.id)throw new Error('一侧的边和邻面须选自同一对象。');
       return {...pack(edgeItem),faceId:faceItem.faceId,continuity:condition.value};
     }
@@ -144,7 +159,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
       const typedCount=rows(typed.value).length+groups.get('vertices').items.length;
       ready&&=typedCount>=(closed.value==='closed'?3:2)&&typedCount<=64;
     }
-    const counts=all.map(group=>`${group.label} ${group.items.length}`);
+    const counts=all.filter(group=>group.min>0||group.type==='vertex').map(group=>`${group.label} ${group.items.length}`);
     target.textContent=message??(!isCurrent?'工程已变化，请清除并重新选取。':
       [...counts,...(active?[`正在${active.label}`]:[])].join(' · '));
     target.dataset.ready=String(ready);
