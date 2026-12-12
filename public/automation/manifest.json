@@ -1,9 +1,9 @@
 {
   "version": "1.75.28",
-  "buildId": "df77649362e51addd31636075b979e755e10e87b-src-d3af77dd9ca84fef-working",
+  "buildId": "004d7fa059b59d8abe61655d9607c69865b954f9-src-e46eae4a0671d554-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:9efeb83fb849f70bab9be8e7a38896f870ee11a78a97ee8307d3eb7823f077f7",
-  "docsHash": "sha256:57d2e9d0ab5d2c7b86a24b4006de3b9f223ef3db1b07d88f95bdb1452c4c751d",
+  "catalogHash": "sha256:157a5b8703aba897202ee9fed96b533dd7309d335a13b461cf8c839ea2de084d",
+  "docsHash": "sha256:bb68cc3141b79e138b7337f315d20336ce21165751538587d8e635784fd842c3",
   "apiMethods": [
     "reliefWizard",
     "prepareToolCall",
@@ -665,7 +665,7 @@
       "label": "沿面法向的投影刻槽 / Surface-normal projected groove",
       "category": "modification",
       "version": "legacy-1",
-      "docsHash": "sha256:bb8f5a761918331f013616bd5e97dc5cbcea260c93d9fe9b18e3c862659a5e3d",
+      "docsHash": "sha256:27f46019d8bfa6d58f2b3c6da2af10b724ddaf0a1a7c46fb98df4dd93ba379f8",
       "url": "tools/projectedGroove.json"
     },
     {

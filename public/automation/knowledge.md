@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.75.28 · sha256:9efeb83fb849f70bab9be8e7a38896f870ee11a78a97ee8307d3eb7823f077f7
+API 1.75.28 · sha256:157a5b8703aba897202ee9fed96b533dd7309d335a13b461cf8c839ea2de084d
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -83910,7 +83910,74 @@ workbench.invokeExtension: contextPolicy=revision
         "type": "string",
         "minLength": 12,
         "maxLength": 100,
-        "description": "Stable geometric support signature from the original single-face projection. Rebuild requires a unique match."
+        "description": "Stable geometric support signature from the original single-face projection."
+      },
+      "targetSupport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "surfaceType",
+          "samples"
+        ],
+        "description": "Captured single-face witness points and outward directions. With changed geometry, a unique same-type face must satisfy the original 0.1 mm snapping limit and witness normals.",
+        "properties": {
+          "surfaceType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "samples": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "point",
+                "normal"
+              ],
+              "properties": {
+                "point": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "unit": "mm",
+                    "quantityKind": "length",
+                    "quantizationPolicy": "none"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "World coordinate [x,y,z] in mm",
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                },
+                "normal": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "unit": "1",
+                    "quantityKind": "direction",
+                    "quantizationPolicy": "none"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "World coordinate [x,y,z] in mm",
+                  "unit": "1",
+                  "quantityKind": "direction",
+                  "quantizationPolicy": "none"
+                }
+              },
+              "unit": "1",
+              "quantityKind": "scalar",
+              "quantizationPolicy": "none"
+            },
+            "unit": "1",
+            "quantityKind": "scalar",
+            "quantizationPolicy": "none"
+          }
+        }
       },
       "faceId": {
         "type": "integer",
@@ -84103,7 +84170,7 @@ workbench.invokeExtension: contextPolicy=revision
     "projected Groove operation"
   ],
   "description": "沿面法向的投影刻槽 / Surface-normal projected groove",
-  "schemaHash": "sha256:b3026b03dfb67a94e62340fdc936eff86731f847ed3f8f0a338a5527c705d069",
+  "schemaHash": "sha256:77f5b1813a09599294c5e75df86185d775e4035f024e7bb0667394a5dcf566ef",
   "apiCompatibility": [
     "page-advisory"
   ],
@@ -84289,11 +84356,22 @@ workbench.invokeExtension: contextPolicy=revision
         }
       },
       "targetFaceSignature": {
-        "meaning": "Stable geometric support signature from the original single-face projection. Rebuild requires a unique match.",
+        "meaning": "Stable geometric support signature from the original single-face projection.",
         "unit": "none",
         "range": [
           12,
           100
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "targetSupport": {
+        "meaning": "Captured single-face witness points and outward directions. With changed geometry, a unique same-type face must satisfy the original 0.1 mm snapping limit and witness normals.",
+        "unit": "none",
+        "range": [
+          null,
+          null
         ],
         "default": {
           "behavior": "omitted; retain the operation source default"
@@ -84924,7 +85002,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bb8f5a761918331f013616bd5e97dc5cbcea260c93d9fe9b18e3c862659a5e3d"
+  "docsHash": "sha256:27f46019d8bfa6d58f2b3c6da2af10b724ddaf0a1a7c46fb98df4dd93ba379f8"
 }
 ```
 

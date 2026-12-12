@@ -63,6 +63,7 @@ self.onmessage = ({ data }) => {
       else if(type==='technicalDrawing')result={drawing:engine.technicalDrawing(data.input)};
       else if(type==='faceInfo')result=engine.faceInfo(data.bodyId,data.faceId);
       else if(type==='logoTarget')result=await engine.logoTarget(data.bodyId,data.faceId);
+      else if(type==='grooveSupport')result=engine.grooveSupport(data.bodyId,data.faceId,data.points);
       else if(type==='queryGeometry')result=await engine.queryGeometry(data.bodyId,data.kind,data.filter);
       else if(type==='resolveProfileEdges')result=engine.resolveProfileEdges(data.bodyId,data.edgeIds,data.features);
       else if(type==='dragSnap')result=engine.dragSnap(data.input);

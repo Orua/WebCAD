@@ -60,7 +60,7 @@ import { buildShell } from './modeling/shell-solid.js';
 import { buildArcProfile } from './arc-profile.js';
 import { buildCurvedLogo } from './curved-logo.js';
 import { buildProjectedLogo } from './projected-logo.js';
-import { buildProjectedGroove } from './projected-groove.js';
+import { buildProjectedGroove, recordGrooveSupport } from './projected-groove.js';
 import { buildFittedSurface } from './fitted-surface.js';
 import { buildFaceThickness } from './surface-thickness.js';
 import { extractPlaneSection, extractFaceBoundary } from './reference-curves.js';
@@ -1496,6 +1496,7 @@ export class CadKernel {
   faceInfo(bodyId,faceId) {
     const {face,...info}=this.planarFace(this.activeShape(bodyId),faceId);dispose(face);return info;
   }
+  grooveSupport(bodyId,faceId,points){return recordGrooveSupport(this.activeShape(bodyId),faceId,points,cad);}
   async logoTarget(bodyId,faceId){
     const shape=this.activeShape(bodyId),faces=shape.faces;
     try{

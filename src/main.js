@@ -652,11 +652,13 @@ async function stampMachiningFace(op,params,refs,options={}){
   if(op==='projectedGroove'&&params.faceIds===undefined&&Number.isInteger(params.faceId)&&refs.length===1){
     const atRevision=revision;
     const face=await request('logoTarget',{bodyId:refs[0],faceId:params.faceId});
+    const support=await request('grooveSupport',{bodyId:refs[0],faceId:params.faceId,points:params.pointsMm});
     checkTransaction(options.signal,options.expectedRevision);
     if(atRevision!==revision)throw Object.assign(new Error('投影刻槽对应的工程已变化，请重新选面。'),{code:'REVISION_CONFLICT'});
     if(params.targetFaceSignature!==undefined&&params.targetFaceSignature!==face.stableFaceSignature)
       throw Object.assign(new Error('投影刻槽目标面已变化，请重新选面。'),{code:'STALE_REFERENCE'});
-    return {...params,targetFaceSignature:face.stableFaceSignature};
+    const {targetSupport,...rest}=params;
+    return {...rest,targetFaceSignature:face.stableFaceSignature,...(support?{targetSupport:support}:{})};
   }
   if(!['faceGroove','innerTurn','outerTurn'].includes(op)&&!(op==='logo'&&params.placementVersion===2))return params;
   if(typeof params.targetFaceSignature==='string'&&params.targetFaceSignature)return params;
