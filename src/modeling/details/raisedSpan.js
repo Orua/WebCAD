@@ -1,3 +1,4 @@
+import {signedVolume} from '../precise-volume.js';
 const number = (minimum, maximum) => ({type: 'number', minimum, maximum});
 const integer = (minimum, maximum) => ({type: 'integer', minimum, maximum});
 const array = (items, minItems, maxItems) => ({type: 'array', items, minItems, maxItems});
@@ -206,7 +207,7 @@ function checkSingleSolid(shape, cad, oc, sourceIndex) {
     }
     const analyzer = hold(new oc.BRepCheck_Analyzer(shape.wrapped, true, false, false));
     if (!analyzer.IsValid()) bad();
-    const volumeMm3 = cad.measureVolume(shape);
+    const volumeMm3 = signedVolume(shape,oc);
     if (!(Number.isFinite(volumeMm3) && volumeMm3 > 1e-8)) bad();
     return {volumeMm3, faceCount};
   });
@@ -232,7 +233,7 @@ function common(a, b, cad, oc) {
     for (const raw of topology(result, oc.TopAbs_ShapeEnum.TopAbs_SOLID, oc)) {
       const solid = hold(cad.cast(raw));
       const analyzer = hold(new oc.BRepCheck_Analyzer(solid.wrapped, true, false, false));
-      const volume = cad.measureVolume(solid);
+      const volume = signedVolume(solid,oc);
       if (!analyzer.IsValid() || !Number.isFinite(volume) || volume <= 0) {
         fail('GEOMETRY_CHECK_FAILED', '求交实体无法可靠测量');
       }

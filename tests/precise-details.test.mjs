@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import {zipSync} from 'three/addons/libs/fflate.module.js';
+import {signedVolume} from '../src/modeling/precise-volume.js';
 import {CadKernel} from '../src/cad-kernel.js';
 import {binaryHash} from '../src/contracts/operation-schema.js';
 import {getOperation,normalizeOperationParams} from '../src/operation-registry.js';
@@ -50,6 +51,7 @@ test('suspended loft verifies shoulder area, cover and protected projection',()=
     root:{sourceIndex:0,zone:{minMm:[-6.4,-1.3,1.4],maxMm:[-3.7,1.7,3.55]},minOverlapMm3:.15,maxOverlapMm3:6},
     coverage:[{sourceIndex:1,xyMm:[-1.55,.65],minGapMm:.1,maxGapMm:2.2}]};
   const result=hold(span([root,target],p,cad,oc));
+  assert.equal(result.detailReport.volumeMm3,signedVolume(result,oc));
   assert.ok(result.detailReport.coverage[0].gapMm>.1);
   p.protectedXY=[{minMm:[-2,0],maxMm:[0,1]}];
   assert.throws(()=>span([root,target],p,cad,oc));
@@ -80,6 +82,7 @@ test('two independent loops can be bridged and sealed without moving the protect
   const inner=hold(cad.makeFace(ring(2,[1.5,.3,2.4])));
   const p={mode:'bridge',baseZ:0,edges:[1,0],reverseSecond:false,minGapMm:.5,maxGapMm:3,preserveMm:[[-5,0,4],[1.5,.3,2.4]]};
   const result=hold(patch([top,inner],p,cad,oc));
+  assert.equal(result.detailReport.volumeMm3,signedVolume(result,oc));
   assert.equal(result.detailReport.freeEdges,0);
   assert.ok(result.detailReport.maxWitnessDriftMm<1e-5);
   assert.throws(()=>patch([top,inner],{...p,preserveMm:[[20,20,20]]},cad,oc));

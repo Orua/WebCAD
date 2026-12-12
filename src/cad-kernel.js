@@ -1,3 +1,4 @@
+import {preciseVolume} from './modeling/precise-volume.js';
 import {reconstructMesh,inspectMeshSource,auditMeshReconstruction,traceMeshReconstructionSection} from './mesh/reconstruction/reconstruct-mesh.js';
 import {buildScultaFeature} from './mesh/reconstruction/sculta-transaction.js';
 import {buildBSplineSolid} from './workbench/bspline-solid.js';
@@ -130,18 +131,6 @@ function placeCreation(shape,placement){
   if(shape.threadReport){const r=shape.threadReport;translated.threadReport={...r,axisOrigin:worldPoint(frame,r.axisOrigin.map((v,i)=>v-sourcePoint[i])),axisDirection:rotateVector(frame.quaternion,r.axisDirection),coordinateSystem:'world'};}
   return translated;
 }
-// Replicad's non-adaptive BRepGProp.VolumeProperties can misread swept
-// B-spline solids by more than 0.1%. Use OCCT's adaptive Gauss-Kronrod
-// integration for the body metadata and explicit measurements alike.
-const preciseVolume = (shape, oc) => {
-  const properties = new oc.GProp_GProps();
-  try {
-    const error = oc.BRepGProp.VolumePropertiesGK(shape.wrapped, properties, 1e-9, true, true, false, false, false);
-    const volume = Math.abs(properties.Mass());
-    if (!Number.isFinite(error) || error < 0 || !Number.isFinite(volume)) throw new Error('实体体积自适应积分失败');
-    return volume;
-  } finally { dispose(properties); }
-};
 const surfaceArea = (shape, oc) => {
   const properties=new oc.GProp_GProps();
   try{
@@ -1666,7 +1655,11 @@ export class CadKernel {
       solidsA=a.solids;solidsB=b.solids;
       if(solidsA.length!==1||solidsB.length!==1)throw new Error('配合检查须选择两个单一封闭实体');
       common=solidsA[0].intersect(solidsB[0]);
-      const commonVolumeMm3=Math.abs(cad.measureVolume(common));
+      // A contact face or an empty compound has no closed volume to integrate.
+      const cells=common.solids;
+      let commonVolumeMm3=0;
+      try{for(const cell of cells)commonVolumeMm3+=preciseVolume(cell,this.oc);}
+      finally{cells.forEach(dispose);}
       if(!Number.isFinite(commonVolumeMm3))throw new Error('公共体积计算不确定');
       if(commonVolumeMm3>0){
         overlapBox=common.boundingBox;const [min,max]=overlapBox.bounds;

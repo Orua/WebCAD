@@ -1,3 +1,4 @@
+import {signedVolume} from '../precise-volume.js';
 const number = (minimum, maximum) => ({ type: 'number', minimum, maximum });
 const integer = (minimum, maximum) => ({ type: 'integer', minimum, maximum });
 const vector = (length) => ({
@@ -306,7 +307,7 @@ function rim(sources, p, cad, oc, own, g) {
   const originalRoof = g.face(roof.geometry, [u0, startU, v0, v1]);
   const outerRoof = g.face(modified, [startU, u1, v0, v1]);
   return { faces: [originalRoof, outerRoof], boundary: [rimCurve],
-    report: { patches: stats, protectedDriftMm, ...quality, sourceVolumeMm3: cad.measureVolume(source) } };
+    report: { patches: stats, protectedDriftMm, ...quality, sourceVolumeMm3: signedVolume(source,oc) } };
 }
 
 function planarBoundary(curve, z, oc, own, g) {
@@ -458,7 +459,7 @@ function closeToBase(data, p, cad, oc, own, g) {
   need(oc.BRepLib.OrientClosedSolid(result.wrapped), 'E_SHELL', 'Cannot orient the closed solid');
   const analyzer = own(new oc.BRepCheck_Analyzer(result.wrapped, true, false, false));
   need(analyzer.IsValid(), 'E_INVALID', 'OCCT BRepCheck rejected the final solid');
-  const volumeMm3 = cad.measureVolume(result);
+  const volumeMm3 = signedVolume(result,oc);
   need(Number.isFinite(volumeMm3) && volumeMm3 > 1e-8, 'E_INVALID', 'Solid volume is not finite and positive');
   if (p.mode === 'rim') {
     need(volumeMm3 > data.report.sourceVolumeMm3 + 1e-5, 'E_INVALID', 'Outward fill did not add material');
