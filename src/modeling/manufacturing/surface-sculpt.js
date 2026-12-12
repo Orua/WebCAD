@@ -153,18 +153,27 @@ function axis(surface,label){
   return {knots,poles};
 }
 
-function refinement(surface,label,source,chart,spacing){
+function refinement(surface,label,source,chart,spacing,scope,influence){
   const f=(x,y)=>chart.real(label==='U'?[x,y]:[y,x]);
   const lengths=[.15,.5,.85].map(y=>{
     const p=Array.from({length:17},(_,i)=>source.point(f(i/16,y)));
     return p.slice(1).reduce((sum,x,i)=>sum+norm(sub(x,p[i])),0);
   });
   const segments=Math.max(10,Math.ceil(Math.max(...lengths)/spacing));
-  if(segments>240)fail('SCULPT_CAPACITY','影响范围相对于选中面太小');
+  if(segments>2400)fail('SCULPT_CAPACITY','影响范围相对于选中面太小');
   const start=f(0,.5)[label==='U'?0:1],finish=f(1,.5)[label==='U'?0:1],width=(finish-start)/segments;
   const knots=axis(surface,label).knots;
-  return Array.from({length:segments-1},(_,i)=>start+(i+1)*width).filter(x=>
-    x>knots[0]+1e-10&&x<knots.at(-1)-1e-10&&knots.every(k=>Math.abs(k-x)>width*0.42));
+  const local=segments>240;
+  const crossValues=[scope.center[label==='U'?1:0],.06,.18,.3,.42,.54,.66,.78,.9,.98];
+  const withinBrush=x=>!local||crossValues.some(y=>{
+    const uv=label==='U'?[x,y]:[y,x];
+    return scope.distance(uv,source.point(chart.real(uv)))<influence+spacing*2;
+  });
+  const additions=Array.from({length:segments-1},(_,i)=>start+(i+1)*width).filter(x=>
+    x>knots[0]+1e-10&&x<knots.at(-1)-1e-10&&withinBrush((x-start)/(finish-start))&&
+    knots.every(k=>Math.abs(k-x)>width*0.42));
+  if(additions.length>240)fail('SCULPT_CAPACITY','局部修形需要的新增控制网超过容量。');
+  return additions;
 }
 
 function lockedBox(lo,hi,trim){
@@ -297,7 +306,7 @@ export function buildSurfaceSculpt(isolated,params,oc){
     const vector=directionFor(params.direction,frame,orientation);
     const local=hold(new oc.gp_Vec(...vector));local.Transform(inverse);
     const localDirection=xyz(local),spacing=clamp(params.influenceMm/9,.07,.6);
-    const uKnots=refinement(surface,'U',before,chart,spacing),vKnots=refinement(surface,'V',before,chart,spacing);
+    const uKnots=refinement(surface,'U',before,chart,spacing,scope,params.influenceMm),vKnots=refinement(surface,'V',before,chart,spacing,scope,params.influenceMm);
     if((surface.NbUPoles()+uKnots.length)*(surface.NbVPoles()+vKnots.length)>MAX_POLES)
       fail('SCULPT_CAPACITY','选面的控制网超过局部变形容量');
     for(const u of uKnots)surface.InsertUKnot(u,1,1e-10,false);
