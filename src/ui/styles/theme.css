@@ -51,6 +51,10 @@
 /* Hidden sidebars leave translucent restore buttons beside selection controls. */
 .webcad-app.left-panel-hidden .workspace .left-panel,
 .webcad-app.right-panel-hidden .workspace .right-panel{display:none!important}
+.webcad-app.right-panel-hidden .workspace .right-panel:has(> .cad-dialog[open][data-mesh-reconstruction]){
+  display:flex!important;position:absolute!important;inset:0 0 0 auto;width:min(330px,100cqw)!important;z-index:12;
+}
+.webcad-app .workspace .right-panel > .cad-dialog[open][data-mesh-reconstruction]{display:flex!important}
 .viewport-topbar .panel-toggle[data-expanded="false"]{pointer-events:auto;flex:0 0 30px;width:30px;height:30px;min-height:30px;padding:0;writing-mode:horizontal-tb;font-size:20px;line-height:28px;color:#475569;background:#ffffff80;border:1px solid #dbe3ef99;border-radius:7px;backdrop-filter:blur(5px);box-shadow:0 2px 8px #0f172a0d}
 .viewport-topbar .panel-toggle[data-expanded="false"]:hover{background:#ffffffd9;color:var(--accent-ink)}
 .workspace .viewport-topbar{align-items:center}

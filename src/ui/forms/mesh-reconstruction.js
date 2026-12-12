@@ -6,6 +6,7 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
     dialog.append(button('关闭', () => closeDialog(false), 'secondary'));
     return;
   }
+  dialog.dataset.meshReconstruction = "true";
   const body = selected[0], context = api.createRequestContext();
   const form = element('form', {class: 'property-form'});
   const info = element('p', {class: 'property-callout wide', 'aria-live': 'polite'}, '正在分析网格拓扑…');

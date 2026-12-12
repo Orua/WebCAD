@@ -2296,7 +2296,7 @@
         },
         {
           "path": "public/automation/remote-agent/runtime-contract.json",
-          "sha256": "40454304c75626a3fddb74e5d15ca521f96854a766f198aaf5e893fb3774e40b"
+          "sha256": "5f80a902c850ffe77725549057acd140d476ab8c7f44a512c4a8ffa887276cb6"
         },
         {
           "path": "public/automation/webcad-page-api/scripts/knowledge-cache.mjs",
@@ -2304,7 +2304,7 @@
         },
         {
           "path": "public/automation/webcad-page-api/scripts/page-client.mjs",
-          "sha256": "37317941beba16ea2709a9b04837386a5dbe1813fe588d62ee09cb69ab898427"
+          "sha256": "79d0324a595af2e4926f7d3db104be1c1c68eac0318c1e8ca5b03a03daf9b3b4"
         },
         {
           "path": "public/automation/webcad-page-api/scripts/static-archive.mjs",
@@ -2342,7 +2342,7 @@
         },
         {
           "path": "skills/webcad-page-api/scripts/page-client.mjs",
-          "normalizedSha256": "37317941beba16ea2709a9b04837386a5dbe1813fe588d62ee09cb69ab898427"
+          "normalizedSha256": "79d0324a595af2e4926f7d3db104be1c1c68eac0318c1e8ca5b03a03daf9b3b4"
         },
         {
           "path": "skills/webcad-page-api/scripts/static-archive.mjs",

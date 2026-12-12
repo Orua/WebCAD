@@ -13,9 +13,9 @@ test('batch step cap is 40 and published in the agent contract',()=>{
   assert.equal(AGENT_CONTRACT.limits.batch.maxSteps,40);
   assert.equal(AGENT_CONTRACT.limits.transport.waitMaxMs,25000);
 });
-test('published per-format capacities stay above the untyped transport default',()=>{
+test('published per-format capacities follow explicit format budgets',()=>{
   const M=1024*1024;
-  assert.deepEqual({...FILE_TYPED_BYTE_BUDGETS},{step:256*M,stp:256*M,brep:256*M,brp:256*M,stl:256*M,mesh:768*M,webcad:1024*M});
+  assert.deepEqual({...FILE_TYPED_BYTE_BUDGETS},{step:256*M,stp:256*M,brep:256*M,brp:256*M,stl:256*M,mesh:768*M,webcad:1024*M,sculta:256*1024});
   assert.equal(LIMITS.mesh.maxSourceBytes,256*M);assert.equal(LIMITS.mesh.maxAssetBytes,768*M);assert.equal(LIMITS.mesh.maxProjectBytes,1024*M);
   assert.equal(FILE_LIMITS.maxBytes,LIMITS.transport.maxInputBytes);assert.equal(FILE_LIMITS.maxBytes,200*M);assert.equal(FILE_LIMITS.maxTotalBytes,1024*M);
   assert.equal(fileByteBudget('a.step'),256*M);assert.equal(fileByteBudget('a.webcad'),1024*M);assert.equal(fileByteBudget('a.dxf'),FILE_LIMITS.maxBytes);

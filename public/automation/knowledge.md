@@ -1985,13 +1985,29 @@ PDF页面渲染或渲染底图校验未通过。
 
 代码：`QUEUE_LIMIT`、`RATE_LIMIT`、`STORAGE_LIMIT`
 
-### unclassified
+### mesh-reconstruction-capacity
 
-操作未能完成，目前没有足够证据确定安全恢复方式。
+网格超过当前重建范围。
 
-保留当前工程与原始错误回执，先检查提交和任务状态；将明确的失败原因及需要的下一项信息告知用户。
+选择已知闭合的较小部件，保留未处理源网格。
 
-代码：`RECONSTRUCTION_CAPACITY`、`RECONSTRUCTION_DEVIATION`、`RECONSTRUCTION_GEOMETRY_FAILED`、`RECONSTRUCTION_NO_SUPPORTED_COMPONENT`、`RECONSTRUCTION_REFINEMENT_INVALID`、`SCULTA_SOURCE_INVALID`
+代码：`RECONSTRUCTION_CAPACITY`
+
+### mesh-reconstruction-deviation
+
+有采样点超出明确的偏差公差。
+
+根据双向偏差和标出的位置检查拟合与源分辨率。
+
+代码：`RECONSTRUCTION_DEVIATION`
+
+### mesh-reconstruction
+
+选定范围未形成可靠的闭合重建结果。
+
+检查当前来源指纹、几何范围和截面诊断，按明确选区重新评估。
+
+代码：`RECONSTRUCTION_GEOMETRY_FAILED`、`RECONSTRUCTION_NO_SUPPORTED_COMPONENT`、`RECONSTRUCTION_REFINEMENT_INVALID`
 
 ### recovery-denied
 
@@ -2064,6 +2080,14 @@ PDF页面渲染或渲染底图校验未通过。
 读取当前设计草稿与已登记原图资源；核对真实图片格式、SHA256、大小和解码结果。原图仅供参考，不能按照片明暗自动生成高度。
 
 代码：`RELIEF_REFERENCE_INVALID`、`RELIEF_REFERENCE_MISSING`
+
+### sculta-source
+
+Sculta 源参数不符合当前语法。
+
+按回执行列核对声明单位、零件及字面参数。
+
+代码：`SCULTA_SOURCE_INVALID`
 
 ### relief-services-response
 
