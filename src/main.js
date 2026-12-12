@@ -810,10 +810,16 @@ async function previewFeature(op,params,explicitRefs,name,placement,identity=nul
     if(op==='surfaceSculpt')previewScopeReport=previewBody?.surfaceSculptReport||null;
     if(op==='surfaceFill')previewScopeReport=previewBody?.surfaceFillReport||null;
     if(previewBody?.freeformReport)previewScopeReport=previewBody.freeformReport;
+    if(op==='fillet'&&previewBody?.blendReport?.wallSegments){
+      previewScopeReport=previewBody.blendReport;
+    }
     viewport.setBodies(result.bodies,next.hidden);viewport.setSelection([]);
+    if(op==='fillet'&&previewScopeReport?.wallSegments)viewport.setScopeOverlay(bodies.find(b=>b.id===refs[0])?.edges,resolved.edgeIds,resolved.edgeIds);
     if(previewScopeReport&&op==='rounding'){const sourceBody=bodies.find(body=>body.id===refs[0]);viewport.setScopeOverlay(sourceBody?.edges,previewScopeReport.requestedSelection,previewScopeReport.expandedSelection);}
     if(op==='round'&&previewScopeReport){previewScopeReport={...previewScopeReport,previewBodyId:previewBody.id,sourceBodyId:refs[0]};viewport.setRoundGuide(previewScopeReport);if(previewScopeReport.mode==='edge')viewport.setScopeOverlay(bodies.find(b=>b.id===refs[0])?.edges,params.edgeIds||[],params.edgeIds||[]);}
-    if(!bodies.length)viewport.fit();setStatus('预览未保存 · 应用或取消 / Preview: apply or cancel');return previewScopeReport?{[['relief','reliefShoulder'].includes(op)?'reliefReport':op==='refineShape'?'refineReport':op==='surfaceSculpt'?'surfaceSculptReport':op==='surfaceFill'?'surfaceFillReport':previewBody?.freeformReport?'freeformReport':op==='round'?'roundReport':op==='roundEnd'?'endRoundingReport':'roundingReport']:clone(previewScopeReport)}:true;}
+    if(!bodies.length)viewport.fit();setStatus('预览未保存 · 应用或取消 / Preview: apply or cancel');
+    if(op==='fillet'&&previewScopeReport?.wallSegments)return {blendReport:clone(previewScopeReport)};
+    return previewScopeReport?{[['relief','reliefShoulder'].includes(op)?'reliefReport':op==='refineShape'?'refineReport':op==='surfaceSculpt'?'surfaceSculptReport':op==='surfaceFill'?'surfaceFillReport':previewBody?.freeformReport?'freeformReport':op==='round'?'roundReport':op==='roundEnd'?'endRoundingReport':'roundingReport']:clone(previewScopeReport)}:true;}
   catch(error){previewKernelCache=null;if(error.code==='PREVIEW_CANCELLED')return false;previewScopeReport=null;if(previousPreview&&previousIdentity?.previewId===identity?.previewId){const restored=await request('rebuild',{document:previousPreview});previewNext=previousPreview;previewIdentity=previousIdentity;previewScopeReport=previousScopeReport;viewport.setBodies(restored.bodies,previousPreview.hidden);}else{previewNext=null;previewIdentity=null;await request('rebuild',{document:documentModel});viewport.setBodies(bodies,documentModel.hidden);}throw error;}
   finally{previewComputing=false;if(recoveryPromise)await recoveryPromise.catch(()=>{});setBusy(false);}
 }

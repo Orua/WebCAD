@@ -265,6 +265,13 @@ export function normalizeOperationParams(op, params, { selectionToken, phase = '
   }
   if (op === 'fillet' || op === 'chamfer') {
     const scopes = Number(Object.hasOwn(params, 'edgeIds')) + Number(Object.hasOwn(params, 'faceIds')) + Number(params.allEdges === true);
+    if(op==='fillet'&&params.wallRadiiMm!==undefined){
+      if(!Array.isArray(params.wallRadiiMm)||!Array.isArray(params.edgeIds)||
+        params.wallRadiiMm.length!==params.edgeIds.length||params.wallRadiiMm[0]!==params.radius||
+        params.faceIds||params.allEdges||params.selector||params.blendLaw||params.cornerClosure||
+        params.radiusFallback==='maxFeasible'||new Set(params.edgeIds).size!==params.edgeIds.length)
+        contractError('SELECTION_CONFLICT','params.wallRadiiMm','立壁补口需要明确选边且每条边对应一个半径，首项等于圆角半径。');
+    }
     // R9: fillet accepts edgeIds+faceIds as a union (mixed selection); allEdges stays exclusive; chamfer keeps one scope.
     const mixedFillet = op === 'fillet' && params.allEdges !== true && scopes === 2;
     if (scopes > 1 && !mixedFillet) contractError('SELECTION_CONFLICT', 'params', op === 'fillet' ? 'allEdges=true cannot be combined with edgeIds or faceIds; edgeIds+faceIds is a union.' : 'Choose exactly one of edgeIds, faceIds, or allEdges=true.');
@@ -333,6 +340,11 @@ export function normalizeOperationPatch(op, previousParams, patch) {
   assertJsonValue(patch);
   if (!patch || typeof patch !== 'object' || Array.isArray(patch)) contractError('PARAM_SCHEMA_INVALID', 'params', 'Expected a parameter patch object.');
   const merged = { ...previousParams, ...patch };
+  if(op==='fillet'&&previousParams.wallRadiiMm&&!Object.hasOwn(patch,'wallRadiiMm')){
+    if(patch.edgeIds&&JSON.stringify(patch.edgeIds)!==JSON.stringify(previousParams.edgeIds))
+      contractError('SELECTION_CONFLICT','params.wallRadiiMm','更换补口边时请重新指定对应半径。');
+    if(Object.hasOwn(patch,'radius'))merged.wallRadiiMm=[patch.radius,...previousParams.wallRadiiMm.slice(1)];
+  }
   if(op==='round'){
     if(Object.hasOwn(patch,'edgeIds')&&Object.hasOwn(patch,'faceIds'))contractError('SELECTION_CONFLICT','params','Choose edges or face boundaries, not both.');
     if(Object.hasOwn(patch,'edgeIds'))delete merged.faceIds;

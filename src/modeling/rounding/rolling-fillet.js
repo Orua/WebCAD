@@ -10,7 +10,7 @@ function check(condition, message) {
 }
 
 const samples=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n,i));
-function bezierInterpolation(degree) {
+export function bezierInterpolation(degree) {
   const binomial=[1];
   for(let i=1;i<=degree;i++) binomial.push(binomial[i-1]*(degree+1-i)/i);
   const matrix=samples(degree,(t,i)=>[
@@ -141,9 +141,7 @@ function envelope(solve,radius) {
   };
 }
 
-function retainedFace(side,rail,isLeft,oc,hold) {
-  const {surface,U1,U2,V1,V2}=side;
-  const world=([u,v])=>[U1+(U2-U1)*u,V1+(V2-V1)*v];
+export function trimEdgeBuilder(surface,world,oc,hold){
   const array=(Type,values)=>{
     const data=hold(new Type(1,values.length));
     values.forEach((v,i)=>data.SetValue(i+1,v));
@@ -159,6 +157,13 @@ function retainedFace(side,rail,isLeft,oc,hold) {
     check(oc.BRepLib.BuildCurve3d(e,1e-8,oc.GeomAbs_Shape.GeomAbs_C1,14,1024),'裁界三维曲线失败');
     return hold(cad.cast(e));
   }
+  return edge;
+}
+
+function retainedFace(side,rail,isLeft,oc,hold) {
+  const {surface,U1,U2,V1,V2}=side;
+  const world=([u,v])=>[U1+(U2-U1)*u,V1+(V2-V1)*v];
+  const edge=trimEdgeBuilder(surface,world,oc,hold);
   const start=rail.points[0],end=rail.points.at(-1);
   check(start[1]>=-1e-7&&end[1]<=1+1e-7,'接触轨迹超出实际端部');
   const border=isLeft?0:1;

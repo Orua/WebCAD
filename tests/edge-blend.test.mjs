@@ -90,3 +90,14 @@ test('a feasible single-edge fillet stays valid inside the original bounds',()=>
     assert.equal(cad.measureVolume(s),before);
   }finally{s.delete();}
 });
+
+test('vertical root radii stay paired with explicit edges during edits',()=>{
+  const params={radius:.35,edgeIds:[7,2],wallRadiiMm:[.35,.18]};
+  const saved=normalizeOperationParams('fillet',params);
+  const changed=normalizeOperationPatch('fillet',saved,{radius:.27});
+  assert.deepEqual(changed.wallRadiiMm,[.27,.18]);
+  assert.deepEqual(saved.wallRadiiMm,[.35,.18]);
+  for(const patch of [{edgeIds:[2,7]},{allEdges:true},{wallRadiiMm:[.35]},{radiusFallback:'maxFeasible'}]){
+    assert.throws(()=>normalizeOperationPatch('fillet',saved,patch),{code:'SELECTION_CONFLICT'});
+  }
+});
