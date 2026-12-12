@@ -12,12 +12,12 @@
       "components": {
         "type": "array",
         "minItems": 1,
-        "maxItems": 128,
+        "maxItems": 256,
         "uniqueItems": true,
         "items": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 60000
+          "maximum": 119999
         }
       },
       "surfaceGoal": {
@@ -67,7 +67,7 @@
           "componentIndex": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 60000
+            "maximum": 119999
           },
           "firstStation": {
             "type": "integer",
@@ -123,7 +123,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Local only. Use inspectMeshReconstruction for source topology and component IDs. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Local only. Up to 120000 triangles and 256 selected components. Check inspectMeshReconstruction for component IDs, candidateCount and componentsTruncated. Use separate closed shells where available. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries.",
   "title": "网格曲面重建 / Mesh surface reconstruction",
   "category": "modification",
   "synonyms": [
@@ -136,7 +136,7 @@
     "mesh reconstruction"
   ],
   "description": "网格曲面重建 / Mesh surface reconstruction",
-  "schemaHash": "sha256:244e411e849bc2f728a103a4697a8fdb076b6de9273bca13573749ed57afae2e",
+  "schemaHash": "sha256:84cea7d0b9519f349328c69c8ecf52e79e6c8c2e9cc4c52e6f42e3a007bd87cc",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -197,7 +197,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "Local only. Use inspectMeshReconstruction for source topology and component IDs. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries."
+    "Local only. Up to 120000 triangles and 256 selected components. Check inspectMeshReconstruction for component IDs, candidateCount and componentsTruncated. Use separate closed shells where available. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -273,7 +273,7 @@
   "contract": {
     "purpose": "网格曲面重建 / Mesh surface reconstruction",
     "whenToUse": [
-      "Local only. Use inspectMeshReconstruction for source topology and component IDs. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries."
+      "Local only. Up to 120000 triangles and 256 selected components. Check inspectMeshReconstruction for component IDs, candidateCount and componentsTruncated. Use separate closed shells where available. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries."
     ],
     "whenNotToUse": [
       {
@@ -295,7 +295,7 @@
         "unit": "none",
         "range": [
           1,
-          128
+          256
         ],
         "default": {
           "behavior": "omitted; retain the operation source default"
@@ -539,7 +539,7 @@
   },
   "purpose": "网格曲面重建 / Mesh surface reconstruction",
   "whenToUse": [
-    "Local only. Use inspectMeshReconstruction for source topology and component IDs. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries."
+    "Local only. Up to 120000 triangles and 256 selected components. Check inspectMeshReconstruction for component IDs, candidateCount and componentsTruncated. Use separate closed shells where available. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries."
   ],
   "whenNotToUse": [
     {
@@ -1053,5 +1053,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f264cb54b31caa6f6a17d11952fd9abcc2ded797cd440207ac70a2343d1234e6"
+  "docsHash": "sha256:1a6b395352c2c6ec98a7304eb34f279f080510a3690d536f1df4ebdee144cb17"
 }

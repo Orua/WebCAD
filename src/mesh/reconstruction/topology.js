@@ -1,23 +1,26 @@
 import {cross, dot, norm, sub, unit} from '../../modeling/freeform/exact-input.js';
-
-export const RECONSTRUCTION_TRIANGLE_LIMIT = 60000;
+import {RECONSTRUCTION_TRIANGLE_LIMIT} from './limits.js';
+export {RECONSTRUCTION_TRIANGLE_LIMIT};
 const compare = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
-const edgeKey = (a, b) => a < b ? a + '/' + b : b + '/' + a;
+// Welded point IDs are dense and cannot exceed the number of input corners.
+// Integer pairing keeps all keys exact and avoids three strings per triangle.
+const vertexStride = 3 * RECONSTRUCTION_TRIANGLE_LIMIT;
+export const edgeKey = (a, b) => Math.min(a, b) * vertexStride + Math.max(a, b);
 
 export function analyseTopology(mesh) {
   if (mesh.indices.length / 3 > RECONSTRUCTION_TRIANGLE_LIMIT)
-    throw Object.assign(new Error('网格重建最多分析 60000 个三角面。'), {code: 'RECONSTRUCTION_CAPACITY'});
+    throw Object.assign(new Error(`网格重建最多分析 ${RECONSTRUCTION_TRIANGLE_LIMIT} 个三角面，当前 ${mesh.indices.length / 3} 个。`), {code: 'RECONSTRUCTION_CAPACITY'});
   const points = [], welded = new Map(), vertexIds = new Int32Array(mesh.positions.length / 3).fill(-1);
   function vertexId(id) {
     if (vertexIds[id] >= 0) return vertexIds[id];
-    const p = Array.from(mesh.positions.subarray(id * 3, id * 3 + 3)), key = p.join(',');
+    const i = id * 3, p = [mesh.positions[i], mesh.positions[i + 1], mesh.positions[i + 2]], key = p.join(',');
     if (!welded.has(key)) {
       welded.set(key, points.length);
       points.push(p);
     }
     return vertexIds[id] = welded.get(key);
   }
-  const triangles = [], edges = new Map(), duplicates = new Map(), degenerateFaces = [];
+  const triangles = [], edges = new Map(), firstFace = new Map(), coincidentGroups = [], degenerateFaces = [];
   for (let i = 0; i < mesh.indices.length; i += 3) {
     const sourceFace = i / 3;
     const ids = [vertexId(mesh.indices[i]), vertexId(mesh.indices[i + 1]), vertexId(mesh.indices[i + 2])];
@@ -30,8 +33,14 @@ export function analyseTopology(mesh) {
     const triangle = triangles.length, keys = ids.map((id, j) => edgeKey(id, ids[(j + 1) % 3]));
     triangles.push({ids, normal, area: norm(product) / 2, sourceFace, edges: keys});
     const faceKey = ids.toSorted((a, b) => a - b).join('/');
-    if (!duplicates.has(faceKey)) duplicates.set(faceKey, []);
-    duplicates.get(faceKey).push(triangle);
+    const previous = firstFace.get(faceKey);
+    if (previous === undefined) firstFace.set(faceKey, triangle);
+    else if (Array.isArray(previous)) previous.push(triangle);
+    else {
+      const group = [previous, triangle];
+      firstFace.set(faceKey, group);
+      coincidentGroups.push(group);
+    }
     for (const [j, key] of keys.entries()) {
       const a = ids[j], b = ids[(j + 1) % 3];
       if (!edges.has(key)) edges.set(key, {ids: [Math.min(a, b), Math.max(a, b)], uses: []});
@@ -67,8 +76,7 @@ export function analyseTopology(mesh) {
   }
   components.sort((a, b) => compare(a.bounds.min, b.bounds.min) ||
     compare(a.bounds.max, b.bounds.max) || b.faces.length - a.faces.length);
-  return {points, triangles, edges, adjacent, components, degenerateFaces,
-    coincidentGroups: [...duplicates.values()].filter(group => group.length > 1)};
+  return {points, triangles, edges, adjacent, components, degenerateFaces, coincidentGroups};
 }
 
 export function topologySummary(topology) {
@@ -116,8 +124,9 @@ export function orderedLoops(pairs, points) {
 export function findPlanarPatches(graph, component, tolerance) {
   const {triangles, adjacent, points, edges} = graph;
   const remaining = new Set(component.faces), patches = [];
-  while (remaining.size) {
-    const [first] = remaining, seed = triangles[first];
+  for (const first of component.faces) {
+    if (!remaining.has(first)) continue;
+    const seed = triangles[first];
     const origin = points[seed.ids[0]], patch = [first];
     remaining.delete(first);
     let area = 0;
@@ -132,6 +141,12 @@ export function findPlanarPatches(graph, component, tolerance) {
         remaining.delete(other);
         patch.push(other);
       }
+    }
+    // Single triangles cannot supply an ordered section. Only the largest
+    // 48 patches are considered as extrusion caps or planar frame faces.
+    if (patch.length === 1) {
+      patches.push({faces:new Set(patch), loops:[seed.ids], normal:seed.normal, area, origin});
+      continue;
     }
     const faces = new Set(patch);
     const perimeter = patch.flatMap(i => triangles[i].edges.filter(key => edges.get(key).uses.filter(use => faces.has(use.triangle)).length === 1));

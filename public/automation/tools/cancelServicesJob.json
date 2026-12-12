@@ -2,7 +2,7 @@
   "id": "cancelServicesJob",
   "title": "cancelServicesJob",
   "category": "page-method",
-  "version": "1.84.1",
+  "version": "1.85.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -148,5 +148,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fe43c357b34e465685eb62652f042b9f60905b29aa9dc973eee5800e8acb5a63"
+  "docsHash": "sha256:856e34c65286a95f1f0a262f73137714d1963c9af587f2a08e6a6fd2c0df08aa"
 }

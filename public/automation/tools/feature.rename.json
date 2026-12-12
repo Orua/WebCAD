@@ -8,7 +8,7 @@
   "title": "特征改名 实体名称",
   "description": "修改历史步骤及同 ID 实体名称，导入件也可使用。",
   "category": "command",
-  "version": "1.84.1",
+  "version": "1.85.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -304,5 +304,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:79bf04e2e4cac89f508bb9c6710b8da840c46bb4213f46bcd35c0b17c8d4651a"
+  "docsHash": "sha256:6e490444d5314bb60d37248fea007145dbe1593f1f7a90557a96068284617581"
 }

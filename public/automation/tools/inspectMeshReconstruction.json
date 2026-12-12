@@ -2,7 +2,7 @@
   "id": "inspectMeshReconstruction",
   "title": "inspectMeshReconstruction",
   "category": "page-method",
-  "version": "1.84.1",
+  "version": "1.85.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -114,12 +114,12 @@
           "componentIndex": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 60000
+            "maximum": 119999
           },
           "solidIndex": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 127
+            "maximum": 255
           },
           "toleranceMm": {
             "type": "number",
@@ -191,7 +191,7 @@
           "componentIndex": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 60000
+            "maximum": 119999
           },
           "section": {
             "type": "object",
@@ -378,5 +378,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a3c536593a5f8d3b337aebdfdbb0cafd69bea963fe6d372df18e2824d0da5ff2"
+  "docsHash": "sha256:6205fc684ab9847537ed30fd42507a783c9a29c030d06ecf58d338dac2baa1fb"
 }

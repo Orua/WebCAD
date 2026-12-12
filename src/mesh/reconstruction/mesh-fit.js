@@ -3,6 +3,7 @@ import {fitEllipsoid} from './ellipsoid-fit.js';
 import {fitCircularLoop, loopCorners} from './curves.js';
 import {circularSectionsSolid, extrudeLoops, loftSections, sweepProfile} from './parametric-solid.js';
 import {findPlanarPatches, orderedLoops} from './topology.js';
+import {fitPolarCap, fitPeriodicTube} from './closed-sections.js';
 
 import {buildStripSkin} from './strip-skin.js';
 import {buildThinMeshLoft} from './bounded-section-skin.js';
@@ -81,8 +82,13 @@ function correspondingRing(previous, current, neighbours, points) {
 }
 
 function traceRings(topology, component, base, end) {
+  const first = base.loops[0], last = end.loops[0];
+  // Reject impossible pairs before allocating the two adjacency maps. Each
+  // closed band has exactly two triangles per pair of section samples.
+  const bandCount = (component.faces.length - base.faces.size - end.faces.size) / (2 * first.length);
+  if (!Number.isInteger(bandCount) || bandCount < 1 || bandCount >= 512) return null;
   const {points} = topology, {neighbours, edges} = sideGraph(topology, component, base, end);
-  const first = base.loops[0], last = end.loops[0], levels = new Map(first.map(id => [id, 0]));
+  const levels = new Map(first.map(id => [id, 0]));
   const queue = first.slice();
   for (let cursor = 0; cursor < queue.length; cursor++) {
     const id = queue[cursor];
@@ -93,7 +99,7 @@ function traceRings(topology, component, base, end) {
   }
   if (queue.length !== neighbours.size || last.length !== first.length || first.length < 8 || first.length > 160) return null;
   const finalLevel = levels.get(last[0]);
-  if (!(finalLevel >= 1 && finalLevel < 512) ||
+  if (finalLevel !== bandCount ||
       !last.every(id => levels.get(id) === finalLevel) || queue.length !== (finalLevel + 1) * first.length) return null;
   const withinLevel = Array.from({length: finalLevel + 1}, () => []);
   for (const pair of edges.values()) {
@@ -215,13 +221,26 @@ function fitLoft(topology, component, rings, isParallel, tolerance, cad, surface
         construction: {method: 'parallel-loft-moving-creases', sections: alignedSections, corners: cornerIndices}};
     }
   }
-  if (corners.length < 2 && sharp.some(indices => indices.length > 0)) return null;
+  if (corners.length < 2 && sharp.some(indices => indices.length > 0)) {
+    // A pair of rails can fade into a small round end. Only accept this
+    // when the same two rails persist on every interior station.
+    if (surfaceGoal !== 'fair' || !isParallel || sections.length < 4) return null;
+    const rails = sharp[1];
+    if (rails.length !== 2 || sharp.some((indices, i) =>
+      !(indices.length === 0 && (i === 0 || i === sharp.length - 1)) &&
+      (indices.length !== 2 || indices.some((id,k) => id !== rails[k])))) return null;
+  }
   return {shape: loftSections(sections, corners, Math.min(tolerance, 0.001), cad),
     construction: {method: isParallel ? 'parallel-loft' : 'oriented-loft', sections, corners}};
 }
 
 function tryOrderedSections(topology, component, patches, tolerance, cad, surfaceGoal) {
-  const caps = patches.filter(patch => patch.loops.length === 1 && patch.loops[0].length >= 8);
+  // Two disks connected by an annular strip must have Euler characteristic 2.
+  if (component.faces.length !== 2 * component.vertices.size - 4) return null;
+  // A small end cap can rank below hundreds of individual side triangles.
+  // Apply the search budget to plausible profiles, not to raw patch area.
+  const caps = patches.filter(patch => patch.loops.length === 1 && patch.loops[0].length >= 8 &&
+    patch.loops[0].length <= 160).slice(0, 48);
   for (const [i, start] of caps.entries()) {
     for (const end of [oppositeEnd(topology, component, start), ...caps.slice(i + 1)]) {
       if (!end || start.loops[0].length !== end.loops[0].length) continue;
@@ -298,14 +317,20 @@ function tryPlanarFrame(topology, component, patches, tolerance, cad) {
 
 export function fitMeshComponent(topology, component, tolerance, cad, surfaceGoal) {
   if (component.boundary.length) return {issue: 'OPEN_OR_CONTACT_BOUNDARY'};
-  const patches = findPlanarPatches(topology, component, topologyTolerance).slice(0, 48);
+  const genus = 1 - (component.vertices.size - component.faces.length / 2) / 2;
+  const planes = findPlanarPatches(topology, component, topologyTolerance);
+  const patches = planes.slice(0, 48);
   try {
     return tryExtrusion(topology, component, patches, tolerance, cad)
-      || tryOrderedSections(topology, component, patches, tolerance, cad, surfaceGoal)
+      || tryOrderedSections(topology, component, planes, tolerance, cad, surfaceGoal)
       || tryPlanarFrame(topology, component, patches, tolerance, cad)
       || fitEllipsoid(topology, component, tolerance, cad)
-      || {issue: 'SECTION_FAMILY_UNRESOLVED'};
+      || fitPolarCap(topology, component, patches, tolerance, cad)
+      || fitPeriodicTube(topology, component, correspondingRing, cad)
+      || (genus > 1 ? {issue:'MULTI_HANDLE_SHELL', detail:'多孔或分支共用一个闭壳，无法直接恢复各自截面。请使用保留分件的网格，或先按部位提取截线。'} :
+        {issue: 'SECTION_FAMILY_UNRESOLVED'});
   } catch (error) {
+    if (error instanceof WebAssembly.RuntimeError) throw error;
     return {issue: 'RECONSTRUCTION_GEOMETRY_FAILED', detail: error.message || String(error)};
   }
 }

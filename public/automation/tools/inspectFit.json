@@ -2,7 +2,7 @@
   "id": "inspectFit",
   "title": "inspectFit",
   "category": "page-method",
-  "version": "1.84.1",
+  "version": "1.85.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -267,5 +267,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c21dd53ddcd744dc19daa26894ac53e91a5b5b8f3b658471135ffeb8633ca2fc"
+  "docsHash": "sha256:a7c935f3c888e3007d5a6547fdaaf697d9f6656324f3b31dc2c0b0f2696c4642"
 }

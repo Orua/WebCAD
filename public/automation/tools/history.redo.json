@@ -8,7 +8,7 @@
   "title": "重做",
   "description": "args:{}；重做一个步骤。",
   "category": "command",
-  "version": "1.84.1",
+  "version": "1.85.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -230,5 +230,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b77c57a1b6c1ab2d1e44f4eb6898ea85a8441af06d7d3901506f35fd191b93d3"
+  "docsHash": "sha256:0b540fe6c3477cf05aeae62c334def242cbb71104f552240ef28f6b982a3fa77"
 }

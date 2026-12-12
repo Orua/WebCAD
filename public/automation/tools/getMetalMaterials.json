@@ -2,7 +2,7 @@
   "id": "getMetalMaterials",
   "title": "getMetalMaterials",
   "category": "page-method",
-  "version": "1.84.1",
+  "version": "1.85.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -135,5 +135,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:01eb32bce9b5cb021dad0289e50b6384e9d27346e439acd0030f5b2720149366"
+  "docsHash": "sha256:1b8a67d97222f36d4f59ae13c5b43a2c8947ec4b5bd90b3924ff0d8095453af6"
 }

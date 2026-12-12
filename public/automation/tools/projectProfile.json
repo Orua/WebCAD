@@ -2,7 +2,7 @@
   "id": "projectProfile",
   "title": "projectProfile",
   "category": "page-method",
-  "version": "1.84.1",
+  "version": "1.85.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -238,5 +238,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:41950cb969839ea5a6f9c7087b6ecb5f911e0a521a95b8a0959f712c414096c5"
+  "docsHash": "sha256:ec48db91c56ae51aa51ca4314ac059e258ffb89da9bbd3034c8ef14b14231c08"
 }

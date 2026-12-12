@@ -1,4 +1,5 @@
 import {analyseTopology, topologySummary} from './topology.js';
+import {RECONSTRUCTION_COMPONENT_LIMIT} from './limits.js';
 import {separateContactShells} from './contact-shells.js';
 import {fitMeshComponent} from './mesh-fit.js';
 import {circularSectionsSolid} from './parametric-solid.js';
@@ -22,9 +23,10 @@ function prepare(source, geometryHash) {
     !topology.components[row.index].faces.every(face => claimed.has(face)));
   return {topology, recovered, candidates, report: {...summary, geometryHash: fingerprint,
     sourceUnits: source.units, separatedContactShells: recovered.size, separateSourceTriangles: claimed.size,
-    components: candidates.slice(0, 128).map(row => ({...row, ...(recovered.has(row.index) ?
+    candidateCount: candidates.length, componentLimit: RECONSTRUCTION_COMPONENT_LIMIT,
+    components: candidates.slice(0, RECONSTRUCTION_COMPONENT_LIMIT).map(row => ({...row, ...(recovered.has(row.index) ?
       {closed: true, recoveredContact: true, capTriangleCount: recovered.get(row.index).capTriangleCount} : {})})),
-    componentsTruncated: candidates.length > 128}};
+    componentsTruncated: candidates.length > RECONSTRUCTION_COMPONENT_LIMIT}};
 }
 
 export function inspectMeshSource(source, geometryHash) {
@@ -89,8 +91,8 @@ export function reconstructMesh(source, params, cad) {
   const chosen = params.components ? candidates.filter(row => params.components.includes(row.index)) : candidates;
   if (params.components && chosen.length !== params.components.length)
     throw Object.assign(new Error('指定组件不存在或已归入另一接触壳。'), {code: 'STALE_REFERENCE'});
-  if (chosen.length > 128)
-    throw Object.assign(new Error('请分批选择最多 128 个网格组件。'), {code: 'RECONSTRUCTION_CAPACITY'});
+  if (chosen.length > RECONSTRUCTION_COMPONENT_LIMIT)
+    throw Object.assign(new Error(`请分批选择最多 ${RECONSTRUCTION_COMPONENT_LIMIT} 个网格组件。`), {code: 'RECONSTRUCTION_CAPACITY'});
   if (params.refine && !chosen.some(row => row.index === params.refine.componentIndex))
     throw Object.assign(new Error('修顺组件必须在本次选择中。'), {code: 'RECONSTRUCTION_REFINEMENT_INVALID'});
   const parts = [], unresolved = [];
@@ -159,7 +161,8 @@ export function reconstructMesh(source, params, cad) {
         {code: 'RECONSTRUCTION_DEVIATION', details: {pointsMm}, report: {units: 'mm', deviationToleranceMm: params.deviationToleranceMm,
           rmsToleranceMm: params.rmsToleranceMm, overToleranceParts, rmsExceededParts, incompleteDeviationParts, parts: summary.parts.map(({index, deviation}) => ({index, deviation}))}});
     }
-    if (!parts.length) throw Object.assign(new Error('指定范围未识别出可封闭的重建候选。原网格保留。'),
+    if (!parts.length) throw Object.assign(new Error(unresolved.length === 1 && unresolved[0].issue === 'MULTI_HANDLE_SHELL'
+      ? unresolved[0].detail : '指定范围未识别出可封闭的重建候选。原网格保留。'),
       {code: 'RECONSTRUCTION_NO_SUPPORTED_COMPONENT', report: summary});
     const dimensionalFindings = [
       ...(overToleranceParts.length ? ['sampled-deviation-exceeded'] : []),

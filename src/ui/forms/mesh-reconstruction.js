@@ -1,3 +1,5 @@
+import {RECONSTRUCTION_TRIANGLE_LIMIT} from '../../mesh/reconstruction/limits.js';
+
 export function showMeshReconstruction({state, openDialog, closeDialog, element, button, api, execute}) {
   const selected = state.bodies.filter(body => state.selectedIds.includes(body.id) && body.geometryType === 'rawMesh');
   const dialog = openDialog('网格曲面重建', selected.length === 1 ? selected[0].name : '请先选择一个 STL 或原生网格。',
@@ -42,7 +44,7 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
   qualityRows.style.cssText = 'max-height: min(20vh, 12rem); overflow: auto';
   quality.append(element('summary', {}, '曲面与采样明细'), qualityRows);
   const manual = element('details', {class: 'wide'});
-  const part = number('sectionComponent', '组件编号', '0', '0', '60000', '1');
+  const part = number('sectionComponent', '组件编号', '0', '0', String(RECONSTRUCTION_TRIANGLE_LIMIT-1), '1');
   const sectionOffset = number('sectionOffset', '截面位置 (mm)', '0', '-10000', '10000');
   const sectionAxis = element('select', {name: 'sectionAxis', 'aria-label': '截面法向'});
   for (const axis of ['X', 'Y', 'Z']) sectionAxis.append(element('option', {value: axis}, axis + ' 法向'));
@@ -57,7 +59,7 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
   const refinementEnabled = element('input', {type: 'checkbox', name: 'refine'});
   const refineLabel = element('label', {class: 'form-field wide'});
   refineLabel.append(refinementEnabled, element('span', {}, '修改圆截面中心线'));
-  const componentField = number('componentIndex', '组件编号', '0', '0', '60000', '1');
+  const componentField = number('componentIndex', '组件编号', '0', '0', String(RECONSTRUCTION_TRIANGLE_LIMIT-1), '1');
   const startField = number('firstStation', '起始站点', '1', '1', '510', '1');
   const endField = number('lastStation', '结束站点', '3', '1', '510', '1');
   const displacement = number('maxDisplacementMm', '最大控制点位移 (mm)', '.005', '.0001', '.05');
@@ -177,8 +179,9 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
     if (!dialog.isConnected) return;
     if (result.error) throw result.error;
     report = result;
-    info.textContent = '边界 ' + result.boundaryEdges + ' · 非流形边 ' + result.nonManifoldEdges +
-      ' · 已找到可分离的接触壳 ' + result.separatedContactShells;
+    info.textContent = '共 ' + result.candidateCount + ' 个组件 · 边界 ' + result.boundaryEdges +
+      ' · 非流形边 ' + result.nonManifoldEdges + ' · 已分离接触壳 ' + result.separatedContactShells +
+      (result.componentsTruncated ? '。当前仅列出前 ' + result.componentLimit + ' 个组件。' : '');
     for (const row of result.components) {
       const item = element('label', {class: 'form-field wide'});
       const input = element('input', {type: 'checkbox', value: String(row.index)});
@@ -239,7 +242,9 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
           details.push('三次光顺曲面', '站点最大调整 ' + c.maxStationMoveMm.toFixed(3) + ' mm');
           for (const seam of c.joins || []) if (seam.from === part.index)
             details.push('接组件 ' + seam.to + '，法向差 ' + seam.g1MaxDeg.toFixed(4) + '°');
-        } else if (part.quality) details.push(part.quality.closedShellCount + ' 个闭壳');
+        } else if (c.method === 'periodic-section-skin') details.push('双向周期曲面', c.sourceStationCount + ' 道截面');
+        else if (c.method === 'polar-revolution') details.push('带顶点的旋转曲面');
+        if (part.quality) details.push(part.quality.closedShellCount + ' 个闭壳');
         if (d) {
           for (const [label,row] of [['原网格→曲面',d.sourceToBrep],['曲面→原网格',d.brepToSource]]) {
             details.push(label + ' ' + [row.maxMm,row.rmsMm,row.p95Mm].map(x=>x.toFixed(4)).join(' / '));

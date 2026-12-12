@@ -2,7 +2,7 @@
   "id": "prepareReliefDesignRelief",
   "title": "prepareReliefDesignRelief",
   "category": "page-method",
-  "version": "1.84.1",
+  "version": "1.85.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -425,5 +425,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:acf770ec262d144456b1783a2f8ff2f9d6c2894cb1b0efca581e4204a53241f0"
+  "docsHash": "sha256:1709b30709033a7f6b564a82498f13efc285176fcd39b98dce1de142d5c931a3"
 }

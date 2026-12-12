@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
-  "pageApiVersion": "1.84.1",
-  "buildId": "c19bbbe5ea3fb783506e2ae87b56cca3cbff976b-src-4d87e879c8200d27-working",
-  "catalogHash": "sha256:933341a3e20ba69826f651b01ab37648cf1e9f3527fe7c509b146a1f54793247",
-  "docsHash": "sha256:d37a2b691e01650b991a85b5d7ee272b0f8df7b042c20fe5a490a2f6d3655a1d",
+  "pageApiVersion": "1.85.0",
+  "buildId": "3b27a65d8f5d5e89363ba0015faf75d888893c00-src-337d21ef1d920bd4-working",
+  "catalogHash": "sha256:83a3fd60fc8ad5bfd3698d969a36026f8ab214e0e7976eacccb59c75e0626690",
+  "docsHash": "sha256:92faf1466c832315404f8fa13e6575bbcb6ef8407fb2f068914d78ea5531496d",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -938,7 +938,7 @@
         "history.redo"
       ],
       "method": "execute",
-      "usage": "面加工→网格曲面重建。读取源网格指纹、接触边与组件范围，选一个或多个组件，拟合、预览与提交精确实体。未建部位及原网格保留。可输入偏差门槛、按双向采样阻断超差候选，超差点标在画布。"
+      "usage": "面加工→网格曲面重建。最多分析 120000 个三角面，每批最多 256 个组件。读取源网格指纹、接触边与组件范围，选一个或多个组件，拟合、预览与提交精确实体。未建部位及原网格保留。可输入偏差门槛、按双向采样阻断超差候选，超差点标在画布。"
     },
     "meshReconstructionAction": {
       "tools": [

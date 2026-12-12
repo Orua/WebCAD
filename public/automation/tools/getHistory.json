@@ -2,7 +2,7 @@
   "id": "getHistory",
   "title": "getHistory",
   "category": "page-method",
-  "version": "1.84.1",
+  "version": "1.85.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -103,5 +103,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dddfe146e174515355f5f398705a91d3a6c0f263fe8ff0b67212d1026060d474"
+  "docsHash": "sha256:565432d3511a5d0e7eb1c2c312c164e0aaa7d896865fe654b7833a039c8d665e"
 }

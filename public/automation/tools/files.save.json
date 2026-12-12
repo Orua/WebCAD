@@ -7,7 +7,7 @@
   "id": "files.save",
   "title": "files.save",
   "category": "file",
-  "version": "1.84.1",
+  "version": "1.85.0",
   "contextPolicy": "revision",
   "label": "保存工程",
   "synonyms": [
@@ -227,5 +227,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:f3f6fbdb6b0cc3de52be4354739f870a146b8bd9deb5dfc50ff6e05937270c9d"
+  "docsHash": "sha256:84665e08c0b5597f49047e3e50a89a95f12e80d5ec4515eaee23700d18fb780d"
 }

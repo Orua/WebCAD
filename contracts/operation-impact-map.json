@@ -1448,10 +1448,10 @@
     {
       "operation": "meshReconstruct",
       "semanticVersion": "1.0.0",
-      "localImpact": "Bounds local topology analysis, contact separation, verified sphere or ellipsoid fitting, taper station guidance, and geometric inspection",
+      "localImpact": "Browser topology budget of 120000 triangles, small cap search, tapered profiles, polar revolutions and doubly periodic tubes",
       "servicesImpact": "Bounded browser Worker only",
       "logoImpact": "None",
-      "contractImpact": "Strict source fingerprint, components, tolerances and optional circular section refinement",
+      "contractImpact": "Up to 256 selected components, explicit candidate count and truncation, retained fingerprint and deviation checks",
       "documentImpact": "Adds BRep without consuming source mesh; one transaction with preview and cancel",
       "cacheImpact": "Regenerate routing and tool cards",
       "requiredTests": [
