@@ -144,13 +144,15 @@ function orderedWire(edges,cad,hold){
 }
 
 function closePlanarBack(front,baseZ,cad,oc,hold){
-  const sewing=hold(new oc.BRepBuilderAPI_Sewing(closedTol,true,false,false,false));
+  // Exact partial edge matches occur when the seam touches a third top face.
+  const sewing=hold(new oc.BRepBuilderAPI_Sewing(closedTol,true,false,true,false));
   front.forEach(face=>sewing.Add(face.wrapped));sewing.Perform();
   requireGeometry(sewing.NbMultipleEdges()===0&&sewing.NbFreeEdges()>2,'主面重接后包含非流形连接或没有有效外廓。');
   const walls=Array.from({length:sewing.NbFreeEdges()},(_,i)=>planarWall(hold(cad.cast(sewing.FreeEdge(i+1))),baseZ,cad,oc,hold));
   const wire=hold(orderedWire(walls.map(item=>item.edge),cad,hold));
   const bottom=hold(cad.makeFace(wire));
-  return sewFaces({faces:[...front,...walls.map(item=>item.face),bottom],makeSolid:true,tolerance:closedTol},cad);
+  const joined=hold(cad.cast(sewing.SewedShape()));
+  return sewFaces({faces:[...joined.faces.map(hold),...walls.map(item=>item.face),bottom],makeSolid:true,tolerance:closedTol},cad);
 }
 
 export function buildSharedEdgeBridge(sources,params,cad) {

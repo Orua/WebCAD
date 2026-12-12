@@ -1356,13 +1356,14 @@
       "operation": "surfaceBridge",
       "sourcePaths": [
         "src/modeling/freeform/surface-bridge.js",
+        "src/modeling/freeform/shared-edge-bridge.js",
         "src/modeling/freeform/freeform-contracts.js"
       ],
-      "localImpact": "Construct derivative-aware end connections and fit a bridge with measured seam continuity.",
+      "localImpact": "Construct and measure a bridge between separate edges or trim and reconnect two exact supports across a shared edge.",
       "servicesImpact": "Fixed local; no Services or Native worker change.",
       "logoImpact": "None.",
-      "contractImpact": "Two explicit supports, separate continuity and selected endpoint correspondence.",
-      "documentImpact": "Add a precise face and keep both sources.",
+      "contractImpact": "Two explicit supports, endpoint correspondence, optional sharedTrim in mm and actual G1 report.",
+      "documentImpact": "Add a precise face or a separate closed BRep and preserve the source bodies.",
       "cacheImpact": "Source edge and support topology participate in feature identity.",
       "requiredTests": [
         "tests/freeform-tools.test.mjs"
