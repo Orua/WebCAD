@@ -1,4 +1,5 @@
 import {cross,curveReader,dot,fail,scale,scope,sub,tuple,unit} from './exact-input.js';
+import {projectPointToFace,normalAtFace} from '../../surface-projection.js';
 import {inspectPathNormals,inspectSeams} from './exact-surface-diagnostics.js';
 
 function curvatureComb(shape,input,cad,oc,hold) {
@@ -61,6 +62,25 @@ function thicknessMap(shape,input,cad,oc,hold,measure) {
       samples.filter(sample=>sample.thicknessMm<input.thresholdMm).length,sampleBasis:'first-contiguous-material'};
 }
 
+function angleMap(shape,input,cad,oc,hold){
+  const direction=unit(input.direction),faces=shape.faces.map(hold);
+  if(!direction||!faces.length)fail('FREEFORM_INSPECTION','请选择带面的对象，指定非零世界方向。');
+  const thresholdDeg=input.thresholdDeg??1,stripes=input.stripes??16;
+  const details={direction,thresholdDeg,stripes,displayBasis:'display-normals',probe:null};
+  if(input.probe){
+    const {faceId,pointMm}=input.probe,face=faces[faceId];
+    if(!face)fail('FREEFORM_REFERENCE','角度测点的面号无效。');
+    const q=projectPointToFace(face,cad,pointMm,hold);
+    if(q.residualMm>.1||!q.uv)fail('FREEFORM_INSPECTION','请点在面内，并避开边界及接缝。');
+    const normal=normalAtFace(face,q.point,hold,q.uv,cad);
+    const angleDeg=Math.acos(Math.max(-1,Math.min(1,dot(direction,normal))))*180/Math.PI;
+    const draftDeg=90-angleDeg;
+    details.probe={faceId,pointMm:q.point,residualMm:q.residualMm,normal,angleDeg,draftDeg,
+      zone:Math.abs(draftDeg)<=thresholdDeg?'critical':draftDeg>0?'positive':'negative'};
+  }
+  return details;
+}
+
 export function calculateSurfaceAnalysis(shape,input,cad,measure) {
   const {hold,close}=scope(), oc=cad.getOC();
   try {
@@ -70,6 +90,7 @@ export function calculateSurfaceAnalysis(shape,input,cad,measure) {
       if(!shape.faces.map(hold).length)fail('FREEFORM_INSPECTION','斑马纹需要带曲面或平面的对象。');
       details={direction:input.zebraDirection??'vertical',density:input.stripes??18};
     }
+    if(['draft','rainbow','isophote'].includes(mode))details=angleMap(shape,input,cad,oc,hold);
     if(mode==='comb')details=curvatureComb(shape,input,cad,oc,hold);
     if(mode==='thickness')details=thicknessMap(shape,input,cad,oc,hold,measure);
     if(mode==='pathNormals')details=inspectPathNormals(shape,input,cad,oc,hold);

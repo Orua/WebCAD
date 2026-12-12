@@ -1,3 +1,4 @@
+import {mapTools,specs} from './modeling/freeform/construction-specs.js';
 import {MODELING_ROUTES} from './modeling-guidance.js';
 // Static task routes complement the generated exact UI-action routes.
 // No current document, selection or topology belongs in this library.
@@ -27,6 +28,10 @@ export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
   surfaceFairing:['曲面保形修顺','原STEP修面','沿Z修顺','共边重拟合','去短波','height field fairing'],
   surfaceSculpt:['局部曲面变形','软编辑','定向推拉','STEP 曲面局部抬高','锁边雕刻','point deform','soft edit'],
   surfaceFill:['约束填充曲面','闭边补面','空间点拟合','导向曲线','邻面相切','曲率连续','surface patch','boundary fill'],
+  ...mapTools(s=>[s.name,...s.aliases]),
+  mixedCurve:['双视图','正视俯视合成','两向投影求交','mixed curve'],
+  isoCurve:['等参线','等参数线','提取UV曲线','isocurve'],
+  wrapCurveOnFace:['曲面包覆','贴面图案','参数映射','wrap curve','map on face'],
   spatialSpline:['三维曲线','空间样条','穿点曲线','拟合导向线','interpolate curve'],
   networkSurface:['纵横曲线','双向曲线网格','曲线网曲面','curve network','Gordon surface'],
   projectCurveOnFace:['贴面投影','曲线分割曲面','叶脉投影','project curve','split face'],
@@ -61,7 +66,7 @@ export const KNOWLEDGE_ROUTES = [
     note:'connect后用searchTools/getTools读取workbench.*完整卡。闭环putScript→setParameters→preview→apply；动态函数经listExtensions发现并用invokeExtension调用（Worker）。'},
   {id:'freeform-modeling',title:'异形件曲线、曲面与验收',keywords:['异形件','花瓣','曲面','接顺','换面','曲线网','斑马纹','壁厚色图','共边退让','共边桥接','实面测线','接缝诊断','局部保形修顺','锁边修顺','sharedTrim','pathNormals'],
     docs:['api.freeform-modeling','api.surface-fill','api.surface-sculpt','api.surface-fairing'],
-    tools:['spatialSpline','networkSurface','surfaceFill','surfaceSculpt','surfaceBridge','projectCurveOnFace','replaceSurfacePatch','surfaceAnalysis','analyzeSlopeContinue','surfaceFairing','thickenFace','sewFaces'],
+    tools:[...Object.keys(specs),'spatialSpline','mixedCurve','isoCurve','wrapCurveOnFace','networkSurface','surfaceFill','surfaceSculpt','surfaceBridge','projectCurveOnFace','replaceSurfacePatch','surfaceAnalysis','analyzeSlopeContinue','surfaceFairing','thickenFace','sewFaces'],
     note:'按当前精确来源选择建线、建面、接面或修面分支。先读取当前编号与公差，预览并查误差，再提交与验收。只读检查不改变几何。'},
   {id:'adaptive-performance',title:'交互性能与显示策略',keywords:['性能','卡顿','帧率','自动显示','锁档','组合建议','performance','LOD'],docs:['api.performance','api.workspace'],tools:['getPerformanceState','configurePerformance','acknowledgePerformanceAdvisory','setRenderQuality','group'],note:'Read qualified foreground interaction samples. Object count is advisory only. Display changes preserve precise geometry/export quality. No model call or compound/union/fuse runs automatically; any authorized grouping needs fresh context and semantic checks.'},
   {id:'agent-contracts',title:'页面 API 与 Agent 调用契约',keywords:['接口','契约','API','Agent','预检','批次','幂等','schema','contract'],docs:['api.agent-contracts','api.prepare-tools','api.run'],tools:['prepareToolCall','prepareOperation','getTool','readDocs','getBatchReceipt'],note:'Follow mcpCall; command argsSchema and callSchema describe different nesting. Prepared inputs do not prove geometry or file delivery.'},

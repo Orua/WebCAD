@@ -1,10 +1,10 @@
 # WebCAD 页面 API 索引
 
-API 1.84.1 · 操作目录 sha256:49f5b20285ce01d86570de5ace1724b51129efef489fbb1fe8ce11d5b4def724
+API 1.84.1 · 操作目录 sha256:933341a3e20ba69826f651b01ab37648cf1e9f3527fe7c509b146a1f54793247
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
-长度 mm、角度 degrees、体积 mm³。严格契约：raisedSpan、groupedCut、boundedFillet、patchOpening、meshReconstruct、scultaPart、ellipsoid、guidedLoft、subdBody、bumpSet、badge、meshHeightfieldRelief、meshBoolean、logo、union、cut、intersect、transform、copy、reliefShoulder、meshReliefPlate、meshReliefEdit、box、cylinder、sphere、cone、torus、mirror、linearPattern、circularPattern、hole、holeWizard、draftFaces、multiHole、multiPocket、multiBoss、tap、faceHole、round、roundEnd、rounding、fillet、chamfer、shell、smoothTransition、autoRound、extractFaces、extractShell、sketchProfile、profileOffset、profileRepair、profileExtrude、profileRevolve、profileSweep、profileLoft、rodJunction、offsetSolid、offsetSurface、draftByPlane、helix、coil、thread、profileConstraints、faceGroove、innerTurn、outerTurn、refineShape、surfaceFairing、surfaceSculpt、surfaceFill、spatialSpline、networkSurface、projectCurveOnFace、surfaceBridge、slopeContinue、replaceSurfacePatch、relief；其余操作为 advisory。
+长度 mm、角度 degrees、体积 mm³。严格契约：raisedSpan、groupedCut、boundedFillet、patchOpening、meshReconstruct、scultaPart、ellipsoid、guidedLoft、subdBody、bumpSet、badge、meshHeightfieldRelief、meshBoolean、logo、union、cut、intersect、transform、copy、reliefShoulder、meshReliefPlate、meshReliefEdit、box、cylinder、sphere、cone、torus、mirror、linearPattern、circularPattern、hole、holeWizard、draftFaces、multiHole、multiPocket、multiBoss、tap、faceHole、round、roundEnd、rounding、fillet、chamfer、shell、smoothTransition、autoRound、extractFaces、extractShell、sketchProfile、profileOffset、profileRepair、profileExtrude、profileRevolve、profileSweep、profileLoft、rodJunction、offsetSolid、offsetSurface、draftByPlane、helix、coil、thread、profileConstraints、faceGroove、innerTurn、outerTurn、refineShape、surfaceFairing、surfaceSculpt、surfaceFill、blendSolid、variableBridge、reflectLines、gordonSurface、rotationSweep、splitSurface、joinSurfaces、curveOnSurface、waterlines、flattenFace、blendCurve、joinCurves、extendCurve、splitCurve、mixedCurve、isoCurve、wrapCurveOnFace、spatialSpline、networkSurface、projectCurveOnFace、surfaceBridge、slopeContinue、replaceSurfacePatch、relief；其余操作为 advisory。
 
 ## 页面方法
 
@@ -160,6 +160,8 @@ API 1.84.1 · 操作目录 sha256:49f5b20285ce01d86570de5ace1724b51129efef489fbb
 - `arcProfile` · advisory · Extrude exact closed XY LINE/ARC boundaries with optional holes
 - `autoRound` · migrated · 整件圆边 / Round every sharp edge of one solid
 - `badge` · migrated · 牌仔工具 / Thicken a planar face into an edge-rounded badge
+- `blendCurve` · migrated · 空间曲线接顺 / 曲线相接
+- `blendSolid` · migrated · 实体光顺连接 / blend solid
 - `boundedFillet` · migrated · 限界圆角 / Bounded fillet
 - `box` · migrated · Box from local [0,0,0] to [width,depth,height] before placement
 - `bumpSet` · migrated · 批量凸点 / Fuse spherical or exact rational ellipsoid bumps and blend their seams once
@@ -168,6 +170,7 @@ API 1.84.1 · 操作目录 sha256:49f5b20285ce01d86570de5ace1724b51129efef489fbb
 - `coil` · migrated · Sweep a circular wire section along an exact helix to create a single spring solid
 - `cone` · migrated · Cone/frustum along +Z
 - `copy` · migrated · Copy with scale, rotation and translation
+- `curveOnSurface` · migrated · 面上参数曲线 / curve on surface
 - `curveSweep` · advisory · Sweep a constant section along a curve, loft up to 64 ordered custom sections, or generate sections on a rotation-minimizing spine
 - `curvedLogo` · advisory · Legacy curved LOGO operation retained for historical project compatibility; use unified logo placementVersion 2 for new work
 - `cut` · migrated · Subtract other bodies from first
@@ -175,6 +178,7 @@ API 1.84.1 · 操作目录 sha256:49f5b20285ce01d86570de5ace1724b51129efef489fbb
 - `draftByPlane` · migrated · Draft explicitly selected analytic faces about an explicit neutral plane
 - `draftFaces` · migrated · Exact restricted four-side planar prism draft around one fixed bottom plane
 - `ellipsoid` · migrated · 椭球 / Exact rational quadratic ellipsoid
+- `extendCurve` · migrated · 延伸空间曲线 / extend curve
 - `extractFaces` · migrated · 先在一个实体上选择一个或多个面。faceIds 是该实体当前拓扑快照中的零起始面编号，必须非空、整数、互不重复且在范围内。单面返回保留孔环的面副本；多面返回由面副本组成的复合体。保留原对象，不缝合、不补洞、不生成实体。
 - `extractShell` · migrated · 先选中包含多个壳的对象。shellIndex 是当前对象壳拓扑顺序中的零起始索引，必须是范围内整数。提取选中壳的副本并保留原对象，不自动填成实体；闭壳可单独交给曲面缝合并要求生成实体。
 - `extractSolid` · advisory · Extract one solid from a compound
@@ -185,6 +189,8 @@ API 1.84.1 · 操作目录 sha256:49f5b20285ce01d86570de5ace1724b51129efef489fbb
 - `faceHole` · migrated · Drill inward from a planar face
 - `fillet` · migrated · Round sharp edges, shared face edges, face boundaries or the whole solid
 - `fittedSurface` · advisory · Fit a single B-spline face to a structured point grid
+- `flattenFace` · migrated · 柱锥面展开 / flatten face
+- `gordonSurface` · migrated · Gordon 控制网曲面 / Gordon surface
 - `group` · advisory · Group bodies as a compound without fusing
 - `groupedCut` · migrated · 分组减料 / Grouped cut
 - `guidedLoft` · migrated · 导向放样 / Framed sections, boundary guides and actual G1/G2 source jets
@@ -194,6 +200,9 @@ API 1.84.1 · 操作目录 sha256:49f5b20285ce01d86570de5ace1724b51129efef489fbb
 - `import` · advisory · Open STEP/BREP through browser file picker; MCP has no arbitrary filesystem access
 - `innerTurn` · migrated · Bore inside a selected planar section
 - `intersect` · migrated · Common volume of bodies
+- `isoCurve` · migrated · 曲面等参线 / Extract U or V isocurves inside a trimmed face
+- `joinCurves` · migrated · 拼接空间曲线 / join curves
+- `joinSurfaces` · migrated · 合并样条面 / join surfaces
 - `jsWorkbenchSolid` · advisory · 脚本工作台实体 / JS workbench solid
 - `linearPattern` · migrated · Linear copies as a compound or explicitly fused solid
 - `loft` · advisory · Ruled loft between parallel XY profiles
@@ -204,6 +213,7 @@ API 1.84.1 · 操作目录 sha256:49f5b20285ce01d86570de5ace1724b51129efef489fbb
 - `meshReliefEdit` · migrated · 网格局部修高 / Local mesh relief height
 - `meshReliefPlate` · migrated · 浮雕网格底板 / Relief mesh plate
 - `mirror` · migrated · Mirror across a coordinate plane at an explicit offset
+- `mixedCurve` · migrated · 双视图空间曲线 / Intersect two directional projections of exact edges
 - `multiBoss` · migrated · Fuse multiple exact solid cylindrical bosses onto one body
 - `multiHole` · migrated · Cut cylindrical holes sequentially at multiple global start points
 - `multiPocket` · migrated · Cut multiple exact rectangular or rounded rectangular pockets
@@ -227,12 +237,14 @@ API 1.84.1 · 操作目录 sha256:49f5b20285ce01d86570de5ace1724b51129efef489fbb
 - `referenceExtrude` · advisory · 选择一个闭合平面线框或单张平面面。直接复用精确圆弧/样条边，不离散成多边形。带孔请提供单张平面面；散边的多个闭环不会自动猜测内外关系。方向为世界 XYZ 向量，距离可正可负。保留来源；导出时选择新实体。不是自动修补或从零反求原件。
 - `referenceLoft` · advisory · 按顺序选择 2–12 个平面闭合截面对象，每个对象仅一个外环，无内孔。复用精确曲线，支持不同位置/尺寸截面；由内核匹配边对应关系，结果须核对截面与外形。可选直纹。保留来源；失败不修改原工程。不保证任意原件完整重建。
 - `refineShape` · migrated · Refine same-domain faces and remove redundant splitter edges
+- `reflectLines` · migrated · 提取视向轮廓 / reflect lines
 - `relief` · migrated · 浮雕：分层矢量、开放刻线与平滑高度曲面 / Layered surface relief
 - `reliefShoulder` · migrated · 浮雕中央肩部 / Central relief shoulder
 - `remove` · advisory · Use dedicated webcad_remove tool with ids, not add_feature
 - `replaceSurfacePatch` · migrated · 局部换面并缝回实体 / Replace selected solid faces with exact compatible patches
 - `revolve` · advisory · Revolve a closed profile
 - `rodJunction` · migrated · Apply an independent rolling-ball radius to one selected equal-wire perpendicular T junction
+- `rotationSweep` · migrated · 绕心旋转扫掠 / rotation sweep
 - `round` · migrated · 圆润 / Round
 - `roundEnd` · migrated · 端头圆润 / Round free end
 - `rounding` · migrated · 自动打磨 / Smooth selected sharp edges
@@ -246,6 +258,8 @@ API 1.84.1 · 操作目录 sha256:49f5b20285ce01d86570de5ace1724b51129efef489fbb
 - `spatialSpline` · migrated · 空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance
 - `sphere` · migrated · Sphere centered at the local origin before placement
 - `split` · advisory · Split body by an offset global plane
+- `splitCurve` · migrated · 分割空间曲线 / split curve
+- `splitSurface` · migrated · 等参分面 / split surface
 - `subdBody` · migrated · 细分曲面体 / Catmull–Clark cage to sewn B-spline solid
 - `surfaceBridge` · migrated · 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints
 - `surfaceFairing` · migrated · 曲面保形修顺 / Fair a source-bound Z displacement field and refit STEP faces and seams
@@ -259,7 +273,10 @@ API 1.84.1 · 操作目录 sha256:49f5b20285ce01d86570de5ace1724b51129efef489fbb
 - `torus` · migrated · Torus around Z axis
 - `transform` · migrated · Scale, rotate X/Y/Z about origin, then translate
 - `union` · migrated · Fuse bodies
+- `variableBridge` · migrated · 变张力过渡面 / variable tension bridge
 - `vectorProfile` · advisory · Create independent planar faces or solids from closed vector regions
+- `waterlines` · migrated · 等高线组 / waterlines
+- `wrapCurveOnFace` · migrated · 曲面包覆线 / Map planar edges to a trimmed face in normalized UV
 - `heightfieldSculpt` · undefined · 发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。
 - `reliefSculpt` · undefined · 发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。
 - `template.washer` · advisory · 平面环片，外径 = 内径 + 2 × 径向宽度；无额外倒角。
@@ -390,7 +407,7 @@ API 1.84.1 · 操作目录 sha256:49f5b20285ce01d86570de5ace1724b51129efef489fbb
 - `inspectConstraints` · page-method · inspectConstraints({context,bodyId})；当前保存的 sketchProfile 或 profileConstraints 派生轮廓。只读诊断已有关系；矩形转换为明确四条解析边并保留形状关系。
 - `projectProfile` · page-method · projectProfile({context,bodyId,edgeIds:[当前边索引],frame?:{origin,quaternion}})；或用 pointWorld:[x,y,z] 投影明确坐标点。
 - `inspectFit` · page-method · inspectFit({context,bodyAId,bodyBId,toleranceMm?:0.00001,volumeThresholdMm3?:0.000001,expectation?,minGapMm?,probeXY?})。指定两个当前单一封闭实体。干拼可逐对给 clearance 留缝、contact 接触、allowOverlap 允许搭接、inFront 前方遮挡。仅留缝和遮挡可指定 minGapMm。遮挡必填 probeXY:[x,y]，从 +Z 看 A 是否在 B 前。
-- `surfaceAnalysis` · page-method · surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,showInView?})；mode=clear 仅发 context 与 mode。
+- `surfaceAnalysis` · page-method · surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。mode=clear 仅发 context 与 mode。
 - `analyzeSlopeContinue` · page-method · analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,maxAnchorDistanceMm?,neighborAnchorMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})
 - `inspectThickness` · page-method · inspectThickness({context,bodyId,mode:"ray",point:[x,y,z],direction:[dx,dy,dz]})；或 mode:"faces",faceAId,faceBId,point；两面须平行且射线穿过连续材料。
 - `inspectDraft` · page-method · inspectDraft({context,bodyId,pullDirection:[0,0,1],thresholdDeg:2})；用户决定阈值。

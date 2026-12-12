@@ -72,7 +72,7 @@ function normalizeV(surface,oc,hold){
   for(let i=1;i<=last;i++)knots.SetValue(i,(surface.VKnot(i)-firstV)/scale);
   surface.SetVKnots(knots);
 }
-function mergeBasis(left,right,oc,hold){
+export function mergeBasis(left,right,oc,hold){
   normalizeV(left,oc,hold);normalizeV(right,oc,hold);
   const degree=Math.max(left.VDegree(),right.VDegree());
   for(const surface of [left,right])surface.IncreaseDegree(surface.UDegree(),degree);

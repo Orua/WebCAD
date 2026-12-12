@@ -104,6 +104,26 @@
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
   },
+  "blendCurve": {
+    "tools": [
+      "blendCurve",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "选择两条开放边及各自接点，按底层参数区分起终点。两侧可独立指定 G0/G1/G2 与张力。生成独立过渡线，核对两侧切向角与曲率差。"
+  },
+  "blendSolid": {
+    "tools": [
+      "blendSolid",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+  },
   "boundedFillet": {
     "tools": [
       "boundedFillet",
@@ -165,6 +185,16 @@
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
   },
+  "curveOnSurface": {
+    "tools": [
+      "curveOnSurface",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "按顺序给出目标面参数范围内的比例坐标 U,V。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。"
+  },
   "curveSweep": {
     "tools": [
       "curveSweep"
@@ -213,6 +243,16 @@
     ],
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+  },
+  "extendCurve": {
+    "tools": [
+      "extendCurve",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "选一条开放边，按参数首端或末端沿切线或密切圆延伸。G2 模式零曲率处沿直线。可保留整条或仅取新增段。"
   },
   "extractFaces": {
     "tools": [
@@ -276,6 +316,26 @@
     ],
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+  },
+  "flattenFace": {
+    "tools": [
+      "flattenFace",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "完整无孔的圆柱或圆锥参数面展开到 XY 平面，核对母线长、边弧长与面积，保留来源面。"
+  },
+  "gordonSurface": {
+    "tools": [
+      "gordonSurface",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
   },
   "group": {
     "tools": [
@@ -344,6 +404,36 @@
     ],
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+  },
+  "isoCurve": {
+    "tools": [
+      "isoCurve",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+  },
+  "joinCurves": {
+    "tools": [
+      "joinCurves",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+  },
+  "joinSurfaces": {
+    "tools": [
+      "joinSurfaces",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "按相邻顺序选完整矩形平面或非周期非有理样条面。要求完整等参共边与匹配的参数。统一节点并保留真实折痕，不填孔。"
   },
   "jsWorkbenchSolid": {
     "tools": [
@@ -464,6 +554,16 @@
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
   },
+  "mixedCurve": {
+    "tools": [
+      "mixedCurve",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+  },
   "multiBoss": {
     "tools": [
       "multiBoss"
@@ -493,7 +593,7 @@
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "分别提供按序选中的两组精确边，以 refs/refIndex 绑定来源。预览回读纵横偏差。"
+    "usage": "提供两组精确边，strategy=adaptive 自动排序并复核偏差。ordered 保留原顺序。"
   },
   "offsetSolid": {
     "tools": [
@@ -652,6 +752,16 @@
     "method": "execute",
     "usage": "选择一个封闭实体，feature.add op=refineShape，refs:[bodyId]，params:{}。无需公差参数，可先 preview.start 再 commit；getState.bodies[].refineReport 读前后面边数和材料差。NO_CHANGE 不提交。拓扑编号改变后重新 queryGeometry。"
   },
+  "reflectLines": {
+    "tools": [
+      "reflectLines",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "选一张面，按世界视向提取所选面或所在对象的可见光滑轮廓线，保留三维坐标。仅返回视向相切轮廓，不包含全部锐边或镜面光带。"
+  },
   "relief": {
     "tools": [
       "reliefWizard",
@@ -700,6 +810,16 @@
     ],
     "method": "execute",
     "usage": "已画轮廓使用 profileRevolve，refs为截面及可选加工目标；旧尺寸模式使用 revolve。显式世界轴与角度，读取当前卡。"
+  },
+  "rotationSweep": {
+    "tools": [
+      "rotationSweep",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "路径沿底层参数方向，第一截面端点须在路径起点，可加第二截面在终点。由中心、参考轴与当前路径点建立局部标架。保持径向长度或随半径缩放。路径不能触轴。输出独立面。"
   },
   "scultaPart": {
     "tools": [
@@ -756,12 +876,13 @@
   "spatialSpline": {
     "tools": [
       "spatialSpline",
+      "feature.edit",
       "queryGeometry",
       "preview.start",
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "用当前精确端点或世界 XYZ 明确过点曲线，显式指定开放/闭合、插值或公差拟合。"
+    "usage": "拖动或增删的点用世界 XYZ 提交，精确顶点保留绑定。开放插值支持 endpointTangents。分段控制用 pointTangents、weights 和 linearSegments，边上用 parameter、面上用 uv。多点对齐传调整后的坐标，正式曲率梳用 surfaceAnalysis。已有样条用 feature.edit 修改。"
   },
   "sphere": {
     "tools": [
@@ -776,6 +897,26 @@
     ],
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+  },
+  "splitCurve": {
+    "tools": [
+      "splitCurve",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+  },
+  "splitSurface": {
+    "tools": [
+      "splitSurface",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "选一张面，在参数范围内固定 U 或 V 沿等参线切分。位置须介于 0 和 1。保留内孔，回读面数与总面积。"
   },
   "subdBody": {
     "tools": [
@@ -899,12 +1040,42 @@
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
   },
+  "variableBridge": {
+    "tools": [
+      "variableBridge",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+  },
   "vectorProfile": {
     "tools": [
       "vectorProfile"
     ],
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+  },
+  "waterlines": {
+    "tools": [
+      "waterlines",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "按世界坐标原点、截面法向与各层有符号距离（mm）求交。读取各层段数，未命中层为 0。"
+  },
+  "wrapCurveOnFace": {
+    "tools": [
+      "wrapCurveOnFace",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
   },
   "heightfieldSculpt": {
     "tools": [
@@ -1274,7 +1445,7 @@
       "surfaceAnalysis"
     ],
     "method": "surfaceAnalysis",
-    "usage": "通过 mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。pathNormals 检查选面上的实际法向测线，seams 检查实面接界。mode=clear 清除视图分析。"
+    "usage": "通过 mode=draft/rainbow/isophote、direction 和 probe 检查拔模及倾角。mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。pathNormals 检查选面上的实际法向测线，seams 检查实面接界。mode=clear 清除视图分析。"
   },
   "inspectWallThicknessMap": {
     "tools": [

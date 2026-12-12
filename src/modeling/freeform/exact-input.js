@@ -57,12 +57,15 @@ export function maxDistance(points, shape, cad) {
   } finally {query.delete();}
 }
 
-export function splineEdge(points,{closed,fitTolerance},cad,own) {
+export function splineEdge(points,{closed,fitTolerance,endpointTangents},cad,own) {
   const oc=cad.getOC(), data=own(new oc.NCollection_Array1_gp_Pnt(1,points.length));
   points.forEach((point,i)=>data.SetValue(i+1,own(new oc.gp_Pnt(...point))));
   const builder=fitTolerance?
     own(new oc.GeomAPI_PointsToBSpline(data,1,3,oc.GeomAbs_Shape.GeomAbs_C2,fitTolerance)):
     own(new oc.GeomAPI_Interpolate(own(new oc.NCollection_HArray1_gp_Pnt(data)),closed,joinMm/10));
+  if (endpointTangents?.length) {
+    builder.Load(own(new oc.gp_Vec(...endpointTangents[0])),own(new oc.gp_Vec(...endpointTangents[1])),true);
+  }
   if (!fitTolerance) builder.Perform();
   if (!builder.IsDone()) fail('FREEFORM_CURVE','这些点无法构造样条，请检查是否重复或距离过近。');
   const curve=own(builder.Curve()), maker=own(new oc.BRepBuilderAPI_MakeEdge(curve));

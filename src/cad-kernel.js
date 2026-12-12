@@ -76,6 +76,13 @@ import { sewFaces, surfaceTrim, diagnoseSurface } from './surface-repair.js';
 import {buildSurfaceFairing} from './modeling/manufacturing/surface-fairing.js';
 import {buildSurfaceSculpt} from './modeling/manufacturing/surface-sculpt.js';
 import {buildSurfaceFill} from './modeling/manufacturing/surface-fill.js';
+import {construct} from './modeling/freeform/construction.js';
+import {curveOps} from './modeling/freeform/curve-ops.js';
+import {surfaceOps} from './modeling/freeform/surface-ops.js';
+import {advancedOps} from './modeling/freeform/rotation-sweep.js';
+import {transitionOps} from './modeling/freeform/solid-transition.js';
+import {buildMixedCurve} from './modeling/freeform/mixed-curve.js';
+import {extractIsoCurve,wrapCurveOnFace} from './modeling/freeform/face-curves.js';
 import {buildSpatialSpline} from './modeling/freeform/spatial-spline.js';
 import {buildNetworkSurface} from './modeling/freeform/network-surface.js';
 import {projectCurveOnFace} from './modeling/freeform/project-curve.js';
@@ -361,6 +368,23 @@ export class CadKernel {
       case 'rodJunction': return buildRodJunction(source(),p,this.oc,cad);
       case 'refineShape': return buildRefineShape(source());
       case 'surfaceFill': return buildSurfaceFill(sources,p,cad);
+      case 'blendCurve':
+      case 'joinCurves':
+      case 'extendCurve':
+      case 'splitCurve': return construct(feature.op,curveOps[feature.op],sources,p,cad);
+      case 'splitSurface':
+      case 'joinSurfaces':
+      case 'curveOnSurface':
+      case 'waterlines':
+      case 'flattenFace': return construct(feature.op,surfaceOps[feature.op],sources,p,cad);
+      case 'gordonSurface':
+      case 'rotationSweep': return construct(feature.op,advancedOps[feature.op],sources,p,cad);
+      case 'blendSolid':
+      case 'variableBridge':
+      case 'reflectLines': return construct(feature.op,transitionOps[feature.op],sources,p,cad);
+      case 'mixedCurve': return buildMixedCurve(sources,p,cad);
+      case 'isoCurve': return extractIsoCurve(sources,p,cad);
+      case 'wrapCurveOnFace': return wrapCurveOnFace(sources,p,cad);
       case 'spatialSpline': return buildSpatialSpline(sources,p,cad);
       case 'networkSurface': return buildNetworkSurface(sources,p,cad);
       case 'projectCurveOnFace': return projectCurveOnFace(sources,p,cad);

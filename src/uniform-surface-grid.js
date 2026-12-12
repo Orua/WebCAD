@@ -23,6 +23,11 @@ function solve(matrix,values){
  }
  return a.map(row=>row.slice(n));
 }
+// Synchronous interpolation of an arbitrary number of scalar channels.
+export function interpolateStations(rows){
+ const basis=axis(rows.length);
+ return {...basis,values:solve(basis.matrix,rows)};
+}
 export function uniformSurfaceGrid(points){
  const rows=points.length,cols=points[0].length,u=axis(rows),v=axis(cols);
  const first=Array.from({length:rows},()=>Array(cols));

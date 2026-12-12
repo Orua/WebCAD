@@ -1,3 +1,4 @@
+import {mapTools} from './modeling/freeform/construction-specs.js';
 // Tool-family distinctions belong to the shared CAD catalog, not a host prompt
 // or a product-specific decision branch. These are discovery hints, never gates.
 const groups = [
@@ -139,6 +140,10 @@ const groups = [
     surfaceFairing:'用和源 STEP 绑定的高度位移场修顺现有样条面与共边，保留俯视轮廓并回读闭合实体。',
     surfaceSculpt:'点选或圈定现有 STEP 样条面的局部区域，沿设定方向软推拉，并锁定面边界。',
     surfaceFill:'用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。',
+    ...mapTools(s=>s.notes),
+    mixedCurve:'将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。',
+    isoCurve:'在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。',
+    wrapCurveOnFace:'将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。',
     networkSurface:'用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。',
     spatialSpline:'从按序给出的世界坐标或精确边端点构造独立三维样条。',
     surfaceBridge:'在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。',

@@ -35,15 +35,16 @@
     ]
   },
   "freeformInspection": {
-    "localImpact": "Read exact edge curvature, wall thickness, sampled actual surface normals and join pcurve gaps; view-only overlays.",
+    "localImpact": "Use viewport shading and exact angle probes on trimmed faces. Read exact edge curvature, wall thickness, sampled actual surface normals and join pcurve gaps; view-only overlays.",
     "servicesImpact": "Local browser Worker and viewport; no Services capability is required.",
     "nativeImpact": "No Native service change.",
     "logoImpact": "None.",
-    "contractImpact": "Revision-bound surfaceAnalysis adds pathNormals and seams, including selected front surfaces, intentional edges, unresolved states and actual sample metrics.",
+    "contractImpact": "Revision-bound surfaceAnalysis adds draft, rainbow, isophote, exact probes, pathNormals and seams, including selected front surfaces, intentional edges, unresolved states and actual sample metrics.",
     "documentImpact": "Temporary analysis follows the current geometry and adds no feature or saved data.",
     "cacheImpact": "Regenerate tool cards, routing and the complete knowledge bundle.",
     "requiredTests": [
-      "tests/freeform-tools.test.mjs"
+      "tests/freeform-tools.test.mjs",
+      "tests/transition-analysis.test.mjs"
     ]
   },
   "buttonQuickModels": {
@@ -1465,32 +1466,366 @@
       "operation": "spatialSpline",
       "sourcePaths": [
         "src/modeling/freeform/spatial-spline.js",
-        "src/modeling/freeform/freeform-contracts.js"
+        "src/modeling/freeform/controlled-spline.js",
+        "src/modeling/freeform/freeform-contracts.js",
+        "src/modeling/freeform/exact-input.js",
+        "src/ui/forms/spline-handles.js",
+        "src/ui/forms/freeform-dialog.js"
       ],
       "localImpact": "Construct an exact 3D B-spline edge from ordered points or current CAD vertices.",
       "servicesImpact": "Fixed local; no Services or Native worker change.",
       "logoImpact": "None.",
-      "contractImpact": "Strict point/vertex and open/closed modes with a fitted position report.",
+      "contractImpact": "Strict point/vertex and open/closed modes with a fitted position report. Optional start and end tangents, rational spans with weights and linear locks, edge and face anchors.",
       "documentImpact": "Preserve referenced geometry and add one reusable exact edge.",
       "cacheImpact": "Coordinates and current indexed references are part of rebuild identity.",
       "requiredTests": [
-        "tests/freeform-tools.test.mjs"
+        "tests/freeform-tools.test.mjs",
+        "tests/curve-construction.test.mjs",
+        "tests/advanced-curves.test.mjs"
       ]
     },
     {
       "operation": "networkSurface",
       "sourcePaths": [
         "src/modeling/freeform/network-surface.js",
-        "src/modeling/freeform/freeform-contracts.js"
+        "src/modeling/freeform/freeform-contracts.js",
+        "src/ui/forms/freeform-dialog.js"
       ],
       "localImpact": "Bounded two-family interpolation checked against all selected network curves.",
       "servicesImpact": "Fixed local; no Services or Native worker change.",
       "logoImpact": "None.",
-      "contractImpact": "Two ordered lists of current edges, explicit tolerance and separate error readback.",
+      "contractImpact": "Two ordered lists of current edges, explicit tolerance and separate error readback. Opt-in automatic ordering and adaptive interpolation with source indices.",
       "documentImpact": "Add a separate exact face and retain input curves.",
       "cacheImpact": "Both edge families and source geometry participate in rebuild identity.",
       "requiredTests": [
-        "tests/freeform-tools.test.mjs"
+        "tests/freeform-tools.test.mjs",
+        "tests/curve-construction.test.mjs"
+      ]
+    },
+    {
+      "operation": "blendCurve",
+      "sourcePaths": [
+        "src/modeling/freeform/curve-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js"
+      ],
+      "localImpact": "Quintic contact curve with two independently verified end jets.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/space-curves.test.mjs"
+      ]
+    },
+    {
+      "operation": "joinCurves",
+      "sourcePaths": [
+        "src/modeling/freeform/curve-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js"
+      ],
+      "localImpact": "Concatenate rational splines at common endpoints.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/space-curves.test.mjs"
+      ]
+    },
+    {
+      "operation": "extendCurve",
+      "sourcePaths": [
+        "src/modeling/freeform/curve-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js"
+      ],
+      "localImpact": "Extend along a tangent or osculating circle.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/space-curves.test.mjs"
+      ]
+    },
+    {
+      "operation": "splitCurve",
+      "sourcePaths": [
+        "src/modeling/freeform/curve-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js"
+      ],
+      "localImpact": "Split by arc length or intersection.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/space-curves.test.mjs"
+      ]
+    },
+    {
+      "operation": "splitSurface",
+      "sourcePaths": [
+        "src/modeling/freeform/surface-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/face-curves.js",
+        "src/modeling/freeform/shared-edge-bridge.js"
+      ],
+      "localImpact": "Split the trimmed face by isocurves with area checks.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/surface-construction.test.mjs"
+      ]
+    },
+    {
+      "operation": "joinSurfaces",
+      "sourcePaths": [
+        "src/modeling/freeform/surface-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/face-curves.js",
+        "src/modeling/freeform/shared-edge-bridge.js"
+      ],
+      "localImpact": "Merge full rectangular surfaces sharing compatible boundaries.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/surface-construction.test.mjs"
+      ]
+    },
+    {
+      "operation": "curveOnSurface",
+      "sourcePaths": [
+        "src/modeling/freeform/surface-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/face-curves.js",
+        "src/modeling/freeform/shared-edge-bridge.js"
+      ],
+      "localImpact": "Interpolate UV samples on one support surface.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/surface-construction.test.mjs"
+      ]
+    },
+    {
+      "operation": "waterlines",
+      "sourcePaths": [
+        "src/modeling/freeform/surface-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/face-curves.js",
+        "src/modeling/freeform/shared-edge-bridge.js"
+      ],
+      "localImpact": "Measure intersections of a face with offset planes.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/surface-construction.test.mjs"
+      ]
+    },
+    {
+      "operation": "flattenFace",
+      "sourcePaths": [
+        "src/modeling/freeform/surface-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/face-curves.js",
+        "src/modeling/freeform/shared-edge-bridge.js"
+      ],
+      "localImpact": "Develop a complete cylindrical or conical patch.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/surface-construction.test.mjs"
+      ]
+    },
+    {
+      "operation": "gordonSurface",
+      "sourcePaths": [
+        "src/modeling/freeform/rotation-sweep.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/gordon.js",
+        "src/modeling/freeform/network-surface.js"
+      ],
+      "localImpact": "Synchronize directional spline bases and compute a Gordon control net.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/advanced-curves.test.mjs"
+      ]
+    },
+    {
+      "operation": "rotationSweep",
+      "sourcePaths": [
+        "src/modeling/freeform/rotation-sweep.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/gordon.js",
+        "src/modeling/freeform/network-surface.js"
+      ],
+      "localImpact": "Transport one or two profiles in a pivoted frame along an edge.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/advanced-curves.test.mjs"
+      ]
+    },
+    {
+      "operation": "blendSolid",
+      "sourcePaths": [
+        "src/modeling/freeform/solid-transition.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/variable-bridge.js",
+        "src/modeling/freeform/surface-bridge.js",
+        "src/uniform-surface-grid.js"
+      ],
+      "localImpact": "Build a single solid between two opposed caps and verify resulting joins.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/transition-analysis.test.mjs"
+      ]
+    },
+    {
+      "operation": "variableBridge",
+      "sourcePaths": [
+        "src/modeling/freeform/solid-transition.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/variable-bridge.js",
+        "src/modeling/freeform/surface-bridge.js",
+        "src/uniform-surface-grid.js"
+      ],
+      "localImpact": "Interpolate quintic jets with independent tension laws and sampled contact verification.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/transition-analysis.test.mjs"
+      ]
+    },
+    {
+      "operation": "reflectLines",
+      "sourcePaths": [
+        "src/modeling/freeform/solid-transition.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/variable-bridge.js",
+        "src/modeling/freeform/surface-bridge.js",
+        "src/uniform-surface-grid.js"
+      ],
+      "localImpact": "Extract visible HLR outlines in model coordinates.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/transition-analysis.test.mjs"
+      ]
+    },
+    {
+      "operation": "mixedCurve",
+      "sourcePaths": [
+        "src/modeling/freeform/mixed-curve.js",
+        "src/modeling/freeform/freeform-contracts.js",
+        "src/ui/forms/freeform-dialog.js"
+      ],
+      "localImpact": "Intersect two extrusion surfaces with branch selection.",
+      "servicesImpact": "Fixed local; no Services or Native worker change.",
+      "logoImpact": "None.",
+      "contractImpact": "Two projection directions, branch and projected deviations.",
+      "documentImpact": "Preserve sources and add exact edge geometry.",
+      "cacheImpact": "All parameters and indexed source dependencies affect the result.",
+      "requiredTests": [
+        "tests/curve-construction.test.mjs"
+      ]
+    },
+    {
+      "operation": "isoCurve",
+      "sourcePaths": [
+        "src/modeling/freeform/face-curves.js",
+        "src/modeling/freeform/freeform-contracts.js",
+        "src/ui/forms/freeform-dialog.js"
+      ],
+      "localImpact": "Trim parameter curves by the face and its holes.",
+      "servicesImpact": "Fixed local; no Services or Native worker change.",
+      "logoImpact": "None.",
+      "contractImpact": "Axis, normalized positions, segment counts and length.",
+      "documentImpact": "Preserve sources and add exact edge geometry.",
+      "cacheImpact": "All parameters and indexed source dependencies affect the result.",
+      "requiredTests": [
+        "tests/curve-construction.test.mjs"
+      ]
+    },
+    {
+      "operation": "wrapCurveOnFace",
+      "sourcePaths": [
+        "src/modeling/freeform/face-curves.js",
+        "src/modeling/freeform/freeform-contracts.js",
+        "src/ui/forms/freeform-dialog.js"
+      ],
+      "localImpact": "Map planar B-spline poles and verify the resulting edge on the source face.",
+      "servicesImpact": "Fixed local; no Services or Native worker change.",
+      "logoImpact": "None.",
+      "contractImpact": "Source plane, ordered UV range, flips and length ratios.",
+      "documentImpact": "Preserve sources and add exact edge geometry.",
+      "cacheImpact": "All parameters and indexed source dependencies affect the result.",
+      "requiredTests": [
+        "tests/curve-construction.test.mjs"
       ]
     },
     {

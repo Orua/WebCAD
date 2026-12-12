@@ -2,7 +2,10 @@ import * as THREE from 'three';
 
 function zebra(entry,report,clipPlanes) {
   const material = new THREE.ShaderMaterial({
-    uniforms:{frequency:{value:report.density},horizontal:{value:report.direction==='horizontal'?1:0}},
+    uniforms:{frequency:{value:report.density??report.stripes??16},
+      analysisKind:{value:['zebra','draft','rainbow','isophote'].indexOf(report.mode)},
+      worldDirection:{value:new THREE.Vector3(...(Array.isArray(report.direction)?report.direction:[0,0,1]))},
+      thresholdDeg:{value:report.thresholdDeg??1},horizontal:{value:report.direction==='horizontal'?1:0}},
     side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
     clipping:true,clippingPlanes:clipPlanes,
     vertexShader:`
@@ -17,6 +20,9 @@ function zebra(entry,report,clipPlanes) {
         #include <clipping_planes_vertex>
       }`,
     fragmentShader:`
+      uniform int analysisKind;
+      uniform vec3 worldDirection;
+      uniform float thresholdDeg;
       uniform float frequency;
       uniform float horizontal;
       varying vec3 surfaceNormal;
@@ -27,7 +33,23 @@ function zebra(entry,report,clipPlanes) {
         vec3 reflection = reflect(normalize(eyeRay),normalize(surfaceNormal));
         float wave = sin(mix(reflection.x,reflection.y,horizontal) * frequency * 3.14159265);
         float smoothing = max(fwidth(wave),.03);
-        gl_FragColor = vec4(mix(vec3(.035,.045,.057),vec3(.90,.94,.98),smoothstep(-smoothing,smoothing,wave)),1.);
+        vec3 color=mix(vec3(.035,.045,.057),vec3(.90,.94,.98),smoothstep(-smoothing,smoothing,wave));
+        if(analysisKind>0){
+          vec3 direction=normalize(mat3(viewMatrix)*worldDirection);
+          float cosine=clamp(dot(normalize(surfaceNormal),direction),-1.,1.);
+          float angle=degrees(acos(cosine));
+          float draft=90.0-angle;
+          if(analysisKind==1){
+            color=abs(draft)<=thresholdDeg?vec3(1.,.63,.06):(draft>0.?vec3(.015,.50,.23):vec3(.86,.045,.07));
+          }else if(analysisKind==2){
+            color=clamp(1.5-abs(vec3(3.,2.,1.)-4.*(1.-angle/180.)),0.,1.);
+          }else{
+            float band=sin(radians(angle)*frequency);
+            float edge=max(fwidth(band),.05);
+            color=mix(vec3(.04,.1,.14),vec3(.90,.94,.97),smoothstep(-edge,edge,band));
+          }
+        }
+        gl_FragColor=vec4(color,1.0);
         #include <colorspace_fragment>
       }`,
   });
@@ -94,7 +116,7 @@ export function installSurfaceAnalysis(viewport,report) {
   const entry=[...viewport.drawEntries()].find(item=>item.body.id===report.bodyId);
   if (!entry?.root.visible) return null;
   const state={bodyId:report.bodyId,mode:report.mode,sampleCount:report.samples?.length??0};
-  if (report.mode==='zebra'&&entry.mesh.geometry.index?.count) {
+  if (['zebra','draft','rainbow','isophote'].includes(report.mode)&&entry.mesh.geometry.index?.count) {
     return {state,dispose:zebra(entry,report,viewport.clipPlanes)};
   }
   const model=report.mode==='comb'?buildComb(report,viewport.span||1,viewport.clipPlanes):
