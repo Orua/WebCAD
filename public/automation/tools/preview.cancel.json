@@ -8,7 +8,7 @@
   "title": "取消预览",
   "description": "新版 args:{previewId,expectedGeneration}。generation 是 expectedGeneration 的别名。仅旧版 UI 预览允许 args:{}。取消不增加 revision。",
   "category": "command",
-  "version": "1.79.0",
+  "version": "1.80.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -234,5 +234,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d7ab1a379cb851731af0aaa4fc0c8caf182a4588cba0523ff29c892fb83dfbe0"
+  "docsHash": "sha256:14b1ea94f34dc8834126e9fdafb564e48d13310d20e12c3497bd9b4f12c4d4bc"
 }

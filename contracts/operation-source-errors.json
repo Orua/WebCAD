@@ -33,7 +33,8 @@
     "sourcePaths": [
       "src/modeling/details/boundedFillet.js",
       "src/modeling/details/segmented-fillet.js",
-      "src/modeling/details/soft-ends.js"
+      "src/modeling/details/soft-ends.js",
+      "src/modeling/details/spatial-rolling.js"
     ],
     "codes": [
       "ADJACENT_TARGETS",
@@ -106,7 +107,8 @@
     "sourcePaths": [
       "src/modeling/details/patchOpening.js",
       "src/modeling/details/smooth-bridge.js",
-      "src/modeling/details/panel-bridge.js"
+      "src/modeling/details/panel-bridge.js",
+      "src/modeling/details/spatial-bridge.js"
     ],
     "codes": [
       "E_BASE",

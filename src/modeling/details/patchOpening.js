@@ -1,3 +1,4 @@
+import {spatialBridge} from './spatial-bridge.js';
 import {panelBridge} from './panel-bridge.js';
 import {smoothBridge,verifyBridge} from './smooth-bridge.js';
 import {signedVolume} from '../precise-volume.js';
@@ -45,10 +46,21 @@ bridgeSchema.not={
   ],
   description:'分界和自适应配对要求 G1 或 G2，指定对应点需要自适应配对。'
 };
+const spatialSchema=object({
+  mode:{const:'spatial'},edges:bridgeSchema.properties.edges,reverseSecond:{type:'boolean'},
+  minGapMm:number(.00001,10000),maxGapMm:number(.00001,10000),
+  continuity:{type:'string',enum:['G1','G2']},output:{type:'string',enum:['shell','patch']},
+  preserveMm:common.preserveMm,
+});
+spatialSchema.properties.divisions={...bridgeOptions.divisions,minItems:0,
+  description:'Interior stations. Omit for automatic. An empty list requests one open panel.'};
 export const schema = {
   type: 'object', additionalProperties: false,
-  properties: { ...rimSchema.properties, ...bridgeSchema.properties, mode: { enum: ['rim', 'bridge'] } },
-  oneOf: [rimSchema, bridgeSchema],
+  properties: { ...rimSchema.properties, ...bridgeSchema.properties,
+    mode: { enum: ['rim','bridge','spatial'] }, output:spatialSchema.properties.output,
+    minGapMm:spatialSchema.properties.minGapMm,maxGapMm:spatialSchema.properties.maxGapMm,
+    divisions:spatialSchema.properties.divisions },
+  oneOf: [rimSchema,bridgeSchema,spatialSchema],
 };
 
 const TOL = 1e-6;
@@ -539,11 +551,13 @@ function closeToBase(data, p, cad, oc, own, g) {
 }
 
 export function build(sources, p, cad, oc) {
-  need(p?.mode === 'rim' || p?.mode === 'bridge', 'E_PARAMS', 'Expected mode rim or bridge');
-  validate(p, p.mode === 'rim' ? rimSchema : bridgeSchema);
+  const rules={rim:rimSchema,bridge:bridgeSchema,spatial:spatialSchema};
+  need(typeof p?.mode==='string'&&Object.hasOwn(rules,p.mode),'E_PARAMS','请选择可用的补口方式。');
+  validate(p,rules[p.mode]);
   need(Array.isArray(sources) && sources.length === (p.mode === 'rim' ? 1 : 2) &&
     [...sources].every(value => value?.wrapped), 'E_SOURCE', 'Wrong number or type of source shapes');
   need(oc && cad?.getOC() === oc, 'E_RUNTIME', 'Expected the initialized replicad OpenCascade runtime');
+  if(p.mode==='spatial')return spatialBridge(sources,p,cad,oc);
   const owned = [];
   const own = (value) => { owned.push(value); return value; };
   let result;

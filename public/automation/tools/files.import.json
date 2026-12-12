@@ -7,7 +7,7 @@
   "id": "files.import",
   "title": "files.import",
   "category": "file",
-  "version": "1.79.0",
+  "version": "1.80.0",
   "contextPolicy": "revision",
   "label": "导入",
   "synonyms": [
@@ -275,5 +275,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:a629b588d4e0a37656fb196de5799664bba52bd759b26cb8251d1c7d80d00104"
+  "docsHash": "sha256:53fe9bcd9473fc62f06b6cd499847a14b515f04957ba599726e64631cc8dd96a"
 }

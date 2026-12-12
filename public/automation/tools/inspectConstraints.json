@@ -2,7 +2,7 @@
   "id": "inspectConstraints",
   "title": "inspectConstraints",
   "category": "page-method",
-  "version": "1.79.0",
+  "version": "1.80.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -217,5 +217,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a47d98b5104dd4350741cb21a7d3bea0b341d88c2c71837ca4f5e0de458838b3"
+  "docsHash": "sha256:27121c44864ef78ca0edea8d247332da71ef76e1bd6aa28cd4d6b31cec3d3768"
 }

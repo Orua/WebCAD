@@ -8,7 +8,7 @@
   "title": "锁定参考锚点（工作基准）",
   "description": "args:{locked:boolean}；可撤销的元数据操作。",
   "category": "command",
-  "version": "1.79.0",
+  "version": "1.80.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -238,5 +238,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3d83da519b530e7db631077fc598b29b5a3e755673a33f046fe4a7b3f604e657"
+  "docsHash": "sha256:8462ed6872d325ecefe9bc7dc4037adf3a5f9e057017e620b2ca23f622e971a5"
 }

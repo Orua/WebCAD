@@ -8,7 +8,7 @@
   "title": "重命名具名基准",
   "description": "args:{frameId,expectedFrameVersion,name}。",
   "category": "command",
-  "version": "1.79.0",
+  "version": "1.80.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -254,5 +254,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d317d6d95203f53d1a446251e87e1e9ed6601f980b9e77ece2cd113473e0db7e"
+  "docsHash": "sha256:f9d1fa45de64f62ec0f348db87b2a627cf1db36d54907bd4611d149ee2a004ac"
 }

@@ -893,11 +893,11 @@
       },
       {
         "id": "boundedFillet",
-        "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消与光顺收尾。"
+        "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消与光顺收尾，滚动球按轨迹法面验半径。"
       },
       {
         "id": "patchOpening",
-        "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。"
+        "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。空间双面补口可生成不封底的面壳。"
       },
       {
         "id": "meshReconstruct",
@@ -979,5 +979,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:af71ed8ce60b3b92df2809362589b405efa333c370a25c351c203e3f38309e83"
+  "docsHash": "sha256:81ff933f80a690d592077993e284ee049cef7430af3e8dc8a9cada89acb32b76"
 }

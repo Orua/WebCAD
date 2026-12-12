@@ -2,7 +2,7 @@
   "id": "inspectThickness",
   "title": "inspectThickness",
   "category": "page-method",
-  "version": "1.79.0",
+  "version": "1.80.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -265,5 +265,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6f83f3fdfb55826a74e982190cdd062cb75d174dd4ea4905f08d1cf888a9cab3"
+  "docsHash": "sha256:08d4e99702336e6344e91616784d4c7e0f070712a3d39bf0370d5d554ccd0b2b"
 }

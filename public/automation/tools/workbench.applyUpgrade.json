@@ -15,7 +15,7 @@
     "applyUpgrade"
   ],
   "category": "workbench",
-  "version": "1.79.0",
+  "version": "1.80.0",
   "contextPolicy": "revision",
   "description": "只升级所选实例；accept:false 拒绝；成功后可用 history.undo 撤销。",
   "purpose": "只升级所选实例；accept:false 拒绝；成功后可用 history.undo 撤销。",
@@ -249,5 +249,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0c5a0e6e2ccfd0c342fde1c8cf04cfe54dc4b8867fcb6f1cab6700e2ce397a25"
+  "docsHash": "sha256:691c56e06d0e2b4b67e5f90db03d64bd2da15d7ef7da492368190294cd31e220"
 }

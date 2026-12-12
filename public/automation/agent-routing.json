@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:22ba530348b1c0ba3da2611310864037d869b46aca7055ac786e7344131e5d76",
-  "docsHash": "sha256:4502ff2c1dae32f9255666e874273cdff6cd181c5a34f0055b7fa1b9857d3d89",
+  "catalogHash": "sha256:1d1b39d74c633202ffcca05e63984bc67f92de9c0dd1d263c9b4b7b7703a690d",
+  "docsHash": "sha256:815b88d05be439b72e08d9b795344d83a1af4cbed60018fffd5e05673122bdc1",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -107,6 +107,9 @@
         "渐消圆角",
         "光顺收尾",
         "自适应配对",
+        "空间补口",
+        "滚动球",
+        "主曲率半径",
         "分区补面",
         "分段圆角",
         "局部补口",
@@ -140,7 +143,7 @@
         "getJob",
         "inspectStages"
       ],
-      "note": "自动选段核对已验证区间。渐消与光顺收尾需要明确的变径要求。光顺桥面核对两侧接缝与分界的实测法向差、曲率差。确认保护区后提交。",
+      "note": "自动选段核对已验证区间。渐消与光顺收尾需要明确的变径要求。滚动球验主曲率偏差，空间补口按壳验收。光顺桥面核对两侧接缝与分界的实测法向差、曲率差。确认保护区后提交。",
       "readFirst": "api.precise-details",
       "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
     },

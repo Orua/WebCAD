@@ -1,3 +1,4 @@
+import { rollingSegment } from './spatial-rolling.js';
 import { softFillet } from './soft-ends.js';
 import { autoFillet, segmentedFillet } from './segmented-fillet.js';
 
@@ -22,6 +23,8 @@ export const schema = {
       {required:['segments'],properties:{edgeIds:{minItems:2}}},
       {required:['autoRange'],properties:{edgeIds:{minItems:2}}},
       {required:['autoRange','segments']},
+      {required:['radiusMode'],not:{required:['segments']}},
+      {required:['radiusMode','endMode']},
       {required:['endMode'],not:{required:['segments','transitionFraction']}},
       {required:['endMode'],properties:{segments:{minItems:2}}},
       {required:['transitionFraction'],not:{required:['endMode']}},
@@ -32,6 +35,7 @@ export const schema = {
     edgeIds: edgeIdList,
     endMode:{type:'string',enum:['taper','smooth'],description:'Explicit variable-radius ends on one interior span. Omit for planar stops.'},
     transitionFraction:{type:'number',exclusiveMinimum:0,exclusiveMaximum:.5,description:'Share of span length at each end. The middle retains radius.'},
+    radiusMode:{type:'string',enum:['rolling'],description:'Require the rolling sphere envelope and verify principal curvature on each specified span. Incompatible with variable ends.'},
     autoRange: {type:'boolean',const:true,description:'Find interior ranges on one edge, reserve the ends, and verify the entire candidate at the requested radius. Omit segments.'},
     segments: {
       type: 'array', minItems: 1, maxItems: 4,
@@ -407,7 +411,7 @@ function verifyRadius(result, specs, oc) {
 export function build(sources, p, cad, oc) {
   if (!Array.isArray(sources) || sources.length !== 1) fail('SOURCE_COUNT', 'Provide exactly one source solid');
   if (!p || Object.getPrototypeOf(p) !== Object.prototype ||
-      Object.keys(p).some(k=>!['edgeIds','radius','protectedFaceIds','segments','autoRange','endMode','transitionFraction'].includes(k)) || !Object.hasOwn(p, 'edgeIds') || !Object.hasOwn(p, 'radius') ||
+      Object.keys(p).some(k=>!['edgeIds','radius','protectedFaceIds','segments','autoRange','endMode','transitionFraction','radiusMode'].includes(k)) || !Object.hasOwn(p, 'edgeIds') || !Object.hasOwn(p, 'radius') ||
       !Number.isFinite(p.radius) || p.radius < MIN_RADIUS || p.radius > MAX_RADIUS ||
       !Array.isArray(p.edgeIds) || !p.edgeIds.length || p.edgeIds.length > MAX_SELECTION ||
       !Array.from(p.edgeIds).every(id => Number.isInteger(id) && id >= 0 && id < MAX_EDGES) ||
@@ -432,6 +436,11 @@ export function build(sources, p, cad, oc) {
     if(!Array.isArray(locked)||locked.length>64||new Set(locked).size!==locked.length||
       !locked.every(i=>Number.isInteger(i)&&i>=0&&i<faces.length))
       fail('STALE_REFERENCE','保护面编号与当前实体不匹配。');
+    if(Object.hasOwn(p,'radiusMode')){
+      if(p.radiusMode!=='rolling'||['autoRange','endMode','transitionFraction'].some(k=>Object.hasOwn(p,k)))
+        fail('PARAM_SCHEMA_INVALID','滚动球需要手动区间和固定半径。');
+      return rollingSegment(source,p,cad,oc);
+    }
     if (Object.hasOwn(p,'endMode')||Object.hasOwn(p,'transitionFraction')) {
       if(Object.hasOwn(p,'autoRange'))fail('PARAM_SCHEMA_INVALID','收尾需要一段明确指定的区间。');
       return softFillet(source,p,cad,oc);

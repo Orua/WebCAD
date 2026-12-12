@@ -3,7 +3,7 @@
   "title": "精确浮雕精修",
   "label": "精确浮雕精修",
   "category": "command",
-  "version": "1.79.0",
+  "version": "1.80.0",
   "description": "发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。",
   "implementationStatus": "implemented",
   "runtimeAvailability": "requires_ready_page",
@@ -128,5 +128,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:583c93b06be42658fbe8be34372ff435f94d1a3e6f0a2cdb8bd0be09e4cd00b4"
+  "docsHash": "sha256:1232c3a8e96780cb622f5b1339da5e70ef56375cb82ca8f967ff8f81eb8e7944"
 }

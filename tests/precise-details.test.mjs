@@ -134,6 +134,17 @@ test('variable ends require explicit consent and measure both ramps on the final
   assert.ok(q.segments[0].endpoints.every(x=>x.extentMm<2e-5));
   assert.ok(q.maxSectionRadiusErrorMm<1e-5&&q.segments[0].sectionMetrics.maxRampRadiusErrorMm<2e-5);
 }));
+test('rolling mode checks the principal radius and keeps both sharp tails on a rotated body',()=>owned(hold=>{
+  const box=hold(cad.makeBox([0,0,0],[12,8,5]).rotate(31,[0,0,0],[1,1,0]));
+  const p={radiusMode:'rolling',edgeIds:[0],radius:.35,segments:[{from:.12,to:.38},{from:.56,to:.82}]};
+  assert.throws(()=>normalizeOperationParams('boundedFillet',{...p,endMode:'smooth',transitionFraction:.2}));
+  assert.throws(()=>normalizeOperationParams('boundedFillet',{radiusMode:'rolling',radius:.35,edgeIds:[0]}));
+  const q=hold(trim([box],normalizeOperationParams('boundedFillet',p),cad,oc)).detailReport;
+  assert.equal(q.segments.length,2);
+  assert.ok(q.maxPrincipalRadiusDeviationMm<1e-5&&q.maxSectionRadiusErrorMm<1e-5);
+  assert.ok(q.maxNormalSeamErrorDeg<.1&&q.removedVolumeMm3>0);
+  assert.throws(()=>trim([box],{...p,protectedFaceIds:[q.affectedFaces[0].faceId]},cad,oc),{code:'PROTECTED_SUPPORT'});
+}));
 test('bounded fillet accepts an isolated circular span without changing whole-edge semantics',()=>owned(hold=>{
   const source=hold(cad.makeCylinder(6,5)),edges=source.edges.map(hold);
   const edgeIds=[edges.findIndex(e=>e.geomType==='CIRCLE')],radius=.35;
@@ -218,6 +229,16 @@ test('smooth bridge checks the sewn mixed-degree rails and every intermediate jo
     {continuity:'G2',divisions:[.75,.5]},{continuity:'G2',reverseSecond:true},{continuity:'G1',preserveMm:[[2,3,40]]}])
     assert.throws(()=>run(options));
   assert.deepEqual([left.serialize(),right.serialize()],before);
+  const vertical=[left,right].map(face=>hold(hold(face.clone()).rotate(90,[0,0,0],[1,0,0])));
+  const space={mode:'spatial',edges:p.edges,continuity:'G2',reverseSecond:false,output:'shell',
+    minGapMm:1.35,maxGapMm:1.9,preserveMm:p.preserveMm.map(([x,y,z])=>[x,-z,y])};
+  const connect=over=>hold(patch(vertical,normalizeOperationParams('patchOpening',{...space,...over}),cad,oc));
+  const shell=connect({divisions:[.22,.7]});
+  assert.ok(shell instanceof cad.Shell);assert.equal(shell.detailReport.solidCount,0);
+  assert.equal(shell.detailReport.continuityCheck.joins.length,8);
+  assert.ok(shell.detailReport.maxSourceSurfaceDriftMm<1e-6);
+  assert.ok(connect({output:'patch',divisions:[]}) instanceof cad.Face);
+  assert.throws(()=>connect({baseZ:0}));assert.throws(()=>connect({maxGapMm:1.45}),{code:'E_GAP'});
 }));
 test('review rejects substituted artifacts and cannot approve screenshots or an incomplete chain',()=>{
   const files={},hash=bytes=>binaryHash(bytes).slice(7),artifacts={};

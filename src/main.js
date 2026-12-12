@@ -821,7 +821,7 @@ async function previewFeature(op,params,explicitRefs,name,placement,identity=nul
       if(ids)viewport.setScopeOverlay(previewBody.edges,ids,ids);
       else viewport.setScopeOverlay(bodies.find(b=>b.id===refs[0])?.edges,resolved.edgeIds,resolved.edgeIds);
     }
-    if(op==='patchOpening'&&previewScopeReport?.continuityCheck){
+    if(op==='patchOpening'&&previewScopeReport?.continuityCheck&&previewScopeReport.output!=='patch'){
       const joins=previewScopeReport.continuityCheck.joins;
       viewport.setScopeOverlay(previewBody.edges,joins.filter(j=>j.type==='source').map(j=>j.edgeId),
         joins.filter(j=>j.type==='division').map(j=>j.edgeId));

@@ -8,7 +8,8 @@
       "mode": {
         "enum": [
           "rim",
-          "bridge"
+          "bridge",
+          "spatial"
         ]
       },
       "baseZ": {
@@ -108,13 +109,13 @@
       },
       "minGapMm": {
         "type": "number",
-        "minimum": 0.005,
-        "maximum": 10
+        "minimum": 0.00001,
+        "maximum": 10000
       },
       "maxGapMm": {
         "type": "number",
-        "minimum": 0.01,
-        "maximum": 20
+        "minimum": 0.00001,
+        "maximum": 10000
       },
       "pairing": {
         "type": "string",
@@ -150,14 +151,21 @@
       },
       "divisions": {
         "type": "array",
-        "minItems": 1,
+        "minItems": 0,
         "maxItems": 7,
         "items": {
           "type": "number",
           "minimum": 0.01,
           "maximum": 0.99
         },
-        "description": "Interior stations along the matched boundary parameters. Omit for automatic segmentation."
+        "description": "Interior stations. Omit for automatic. An empty list requests one open panel."
+      },
+      "output": {
+        "type": "string",
+        "enum": [
+          "shell",
+          "patch"
+        ]
       }
     },
     "oneOf": [
@@ -400,6 +408,88 @@
           ],
           "description": "分界和自适应配对要求 G1 或 G2，指定对应点需要自适应配对。"
         }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "const": "spatial"
+          },
+          "edges": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 23
+            }
+          },
+          "reverseSecond": {
+            "type": "boolean"
+          },
+          "minGapMm": {
+            "type": "number",
+            "minimum": 0.00001,
+            "maximum": 10000
+          },
+          "maxGapMm": {
+            "type": "number",
+            "minimum": 0.00001,
+            "maximum": 10000
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "G1",
+              "G2"
+            ]
+          },
+          "output": {
+            "type": "string",
+            "enum": [
+              "shell",
+              "patch"
+            ]
+          },
+          "preserveMm": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 24,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              }
+            }
+          },
+          "divisions": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 7,
+            "items": {
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 0.99
+            },
+            "description": "Interior stations. Omit for automatic. An empty list requests one open panel."
+          }
+        },
+        "required": [
+          "mode",
+          "edges",
+          "reverseSecond",
+          "minGapMm",
+          "maxGapMm",
+          "continuity",
+          "output",
+          "preserveMm"
+        ]
       }
     ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
@@ -433,7 +523,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，查 continuityCheck、保护点和封底。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。查 continuityCheck、保护点和输出类型。",
   "title": "跨面补口 / Patch opening",
   "category": "modification",
   "synonyms": [
@@ -443,7 +533,7 @@
     "patch Opening operation"
   ],
   "description": "跨面补口 / Patch opening",
-  "schemaHash": "sha256:1a10302957dac686a449784d931d743f883c533308d884d2c2decc61095276ff",
+  "schemaHash": "sha256:7f68f2409a9bcf9edc16742484391d762ae3b364413ad8b1da800f249fbe8a4e",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -504,7 +594,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，查 continuityCheck、保护点和封底。"
+    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。查 continuityCheck、保护点和输出类型。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -658,7 +748,7 @@
   "contract": {
     "purpose": "跨面补口 / Patch opening",
     "whenToUse": [
-      "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，查 continuityCheck、保护点和封底。"
+      "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。查 continuityCheck、保护点和输出类型。"
     ],
     "whenNotToUse": [
       {
@@ -781,8 +871,8 @@
         "meaning": "minGapMm: 跨面补口 / Patch opening",
         "unit": "mm",
         "range": [
-          0.005,
-          10
+          0.00001,
+          10000
         ],
         "default": {
           "behavior": "omitted; retain the operation source default"
@@ -792,8 +882,8 @@
         "meaning": "maxGapMm: 跨面补口 / Patch opening",
         "unit": "mm",
         "range": [
-          0.01,
-          20
+          0.00001,
+          10000
         ],
         "default": {
           "behavior": "omitted; retain the operation source default"
@@ -833,11 +923,22 @@
         }
       },
       "divisions": {
-        "meaning": "Interior stations along the matched boundary parameters. Omit for automatic segmentation.",
+        "meaning": "Interior stations. Omit for automatic. An empty list requests one open panel.",
         "unit": "none",
         "range": [
-          1,
+          0,
           7
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "output": {
+        "meaning": "output: 跨面补口 / Patch opening",
+        "unit": "none",
+        "range": [
+          null,
+          null
         ],
         "default": {
           "behavior": "omitted; retain the operation source default"
@@ -1129,12 +1230,13 @@
     "sourcePaths": [
       "src/modeling/details/patchOpening.js",
       "src/modeling/details/smooth-bridge.js",
-      "src/modeling/details/panel-bridge.js"
+      "src/modeling/details/panel-bridge.js",
+      "src/modeling/details/spatial-bridge.js"
     ]
   },
   "purpose": "跨面补口 / Patch opening",
   "whenToUse": [
-    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，查 continuityCheck、保护点和封底。"
+    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。查 continuityCheck、保护点和输出类型。"
   ],
   "whenNotToUse": [
     {
@@ -1546,7 +1648,7 @@
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。",
+    "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。空间双面补口可生成不封底的面壳。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -1558,7 +1660,7 @@
       },
       {
         "id": "boundedFillet",
-        "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消与光顺收尾。"
+        "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消与光顺收尾，滚动球按轨迹法面验半径。"
       },
       {
         "id": "meshReconstruct",
@@ -1644,5 +1746,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d8bcb78ef872c580159e686886ddc95a7bcd703a5237bba4dd3ca1be15a1a05a"
+  "docsHash": "sha256:fcfa59822a38b7d0a500c90bb90142cf042f22dd24a15c9a8f3ad1fe7ed7a11d"
 }
