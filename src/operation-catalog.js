@@ -39,6 +39,11 @@ export const operationCatalog={
    geometryHash:{type:'string',minLength:12,maxLength:128},
    components:{type:'array',minItems:1,maxItems:128,uniqueItems:true,items:{type:'integer',minimum:0,maximum:60000}},
    fitToleranceMm:{type:'number',minimum:0.001,maximum:0.05,description:'Recognition tolerance in mm; sampled final deviation is independent.'},
+   deviationToleranceMm:{type:'number',minimum:0.001,maximum:1,description:'Explicit reference mesh surface tolerance for optional two-way sampled inspection.'},
+   strictDeviation:{type:'boolean',description:'Require all evaluated source/candidate samples within deviationToleranceMm.'},
+   refine:{type:'object',additionalProperties:false,required:['componentIndex','firstStation','lastStation','maxDisplacementMm'],properties:{
+     componentIndex:{type:'integer',minimum:0,maximum:60000},firstStation:{type:'integer',minimum:1,maximum:510},
+     lastStation:{type:'integer',minimum:1,maximum:510},maxDisplacementMm:{type:'number',exclusiveMinimum:0,maximum:.05}}},
  },['geometryHash','fitToleranceMm'],'Local only. Use inspectMeshReconstruction for source topology and component IDs. Preserves the raw mesh and creates independently closed BRep solids. If only some components can be reconstructed, the preview reports unresolved source regions; all unresolved rejects. No automatic filling of open boundaries.'),
  scultaPart:op('Reconstruct a single Sculta part in source coordinates',0,{source:{type:'string',minLength:12,maxLength:262144}},['source'],'Local OCCT. Restricted literal source with an explicit units header and one part. Supported primitives: cyl, sphere, extrude2d, loft, sweep. To open a complete file, use files.inspectInsert followed by files.import or preview.start with fileImport.partIds.'),
  meshReliefEdit:reliefEditOperation,meshReliefPlate:reliefPlateOperation,meshHeightfieldRelief:heightfieldReliefOperation,meshBoolean:meshBooleanOperation,

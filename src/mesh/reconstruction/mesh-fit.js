@@ -1,7 +1,9 @@
 import {add, cross, distance, dot, scale, sub, unit} from '../../modeling/freeform/exact-input.js';
 import {fitCircularLoop, loopCorners} from './curves.js';
-import {circularSectionsSolid, extrudeLoops, loftSections} from './parametric-solid.js';
+import {circularSectionsSolid, extrudeLoops, loftSections, sweepProfile} from './parametric-solid.js';
 import {findPlanarPatches, orderedLoops} from './topology.js';
+
+import {turnDegrees} from '../../modeling/sweep-continuity.js';
 
 const topologyTolerance = 0.0002;
 const centroid = points => scale(points.reduce((sum, p) => add(sum, p), [0, 0, 0]), 1 / points.length);
@@ -162,13 +164,42 @@ function planarRing(ring) {
   return ring.map(p => flatten(p, middle, normal));
 }
 
+// Follow creases by geometry when equal-arclength sampling moves a corner
+// to another vertex index as a closed profile tapers.
+function matchMovingCorners(sections, sharp) {
+  const expected = sharp[0].length;
+  if (expected < 3 || expected > 8 || sharp.some(indices => indices.length < expected || indices.length > expected + 1)) return null;
+  let previous;
+  return sections.map((points, i) => {
+    const strongest = sharp[i].toSorted((a, b) => {
+      const bend = index => turnDegrees(sub(points[index], points.at(index - 1)), sub(points[(index + 1) % points.length], points[index]));
+      return bend(b) - bend(a);
+    }).slice(0, expected).sort((a, b) => a - b);
+    const score = indices => previous.reduce((sum, point, j) => sum + distance(point, points[indices[j]]) ** 2, 0);
+    const candidates = previous ? strongest.map((_, shift) => [...strongest.slice(shift), ...strongest.slice(0, shift)]) : [strongest];
+    const ordered = previous ? candidates.reduce((best, candidate) => score(candidate) < score(best) ? candidate : best) : strongest;
+    previous = ordered.map(index => points[index]);
+    const first = ordered[0];
+    return {points: [...points.slice(first), ...points.slice(0, first)], corners: ordered.map(index => (index - first + points.length) % points.length)};
+  });
+}
+
 function fitLoft(rings, isParallel, tolerance, cad) {
   if (!rings || rings.length > 48) return null;
   const sections = rings.map(planarRing);
   if (sections.some(ring => !ring)) return null;
   const sharp = sections.map(ring => loopCorners(ring, 30));
   const corners = sections[0].map((_, index) => index).filter(index => sharp.every(indices => indices.includes(index)));
-  if (corners.length > 12 || (corners.length < 2 && sharp.some(indices => indices.length > 0))) return null;
+  if (corners.length > 12) return null;
+  if (isParallel && sharp.some(indices => indices.length !== corners.length)) {
+    const aligned = matchMovingCorners(sections, sharp);
+    if (aligned) {
+      const alignedSections = aligned.map(row => row.points), cornerIndices = aligned.map(row => row.corners);
+      return {shape: loftSections(alignedSections, cornerIndices, Math.min(tolerance, 0.001), cad),
+        construction: {method: 'parallel-loft-moving-creases', sections: alignedSections, corners: cornerIndices}};
+    }
+  }
+  if (corners.length < 2 && sharp.some(indices => indices.length > 0)) return null;
   return {shape: loftSections(sections, corners, Math.min(tolerance, 0.001), cad),
     construction: {method: isParallel ? 'parallel-loft' : 'oriented-loft', sections, corners}};
 }
@@ -200,12 +231,62 @@ function tryOrderedSections(topology, component, patches, tolerance, cad) {
   return null;
 }
 
+function tryPlanarFrame(topology, component, patches, tolerance, cad) {
+  const {points, triangles, edges} = topology;
+  const rails = patches.filter(patch => patch.loops.length === 2 && patch.loops[0].length === patch.loops[1].length && patch.loops[0].length >= 12);
+  for (const [i, top] of rails.entries()) for (const bottom of rails.slice(i + 1)) {
+    if (dot(top.normal, bottom.normal) > -0.99999 || top.loops[0].length !== bottom.loops[0].length) continue;
+    const height = dot(sub(top.origin, bottom.origin), top.normal);
+    if (height < topologyTolerance) continue;
+    const [outer, inner] = top.loops.toSorted((a, b) => loopArea(b, points, top.normal) - loopArea(a, points, top.normal));
+    const neighbours = new Map(outer.map(id => [id, new Set()]));
+    const innerIds = new Set(inner);
+    for (const face of top.faces) for (const key of triangles[face].edges) {
+      const [a, b] = edges.get(key).ids;
+      if (neighbours.has(a) && innerIds.has(b)) neighbours.get(a).add(b);
+      if (neighbours.has(b) && innerIds.has(a)) neighbours.get(b).add(a);
+    }
+    const ordered = correspondingRing(outer, inner, neighbours, points);
+    if (!ordered) continue;
+    const frames = outer.map((id, j) => {
+      const middle = scale(add(points[id], points[ordered[j]]), .5);
+      const center = sub(middle, scale(top.normal, height * .5));
+      const x = unit(sub(points[id], points[ordered[j]]));
+      return {center, x, tangent: x && unit(cross(top.normal, x)), profile: []};
+    });
+    if (frames.some(frame => !frame.tangent)) continue;
+    for (const id of component.vertices) {
+      const point = points[id];
+      let best, minimum = Infinity;
+      for (const frame of frames) {
+        const offset = sub(point, frame.center);
+        if (Math.abs(dot(offset, frame.tangent)) > topologyTolerance) continue;
+        const radial = dot(offset, frame.x), ax = Math.abs(radial);
+        if (ax < minimum) {
+          best = {frame, local: [radial, dot(offset, top.normal)]};
+          minimum = ax;
+        }
+      }
+      if (best) best.frame.profile.push(best.local);
+    }
+    const profiles = frames.map(frame => frame.profile.sort((a, b) => Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0])));
+    const count = profiles[0].length;
+    if (count < 12 || count > 96 || profiles.some(profile => profile.length !== count)) continue;
+    if (profiles.some(profile => profile.some((point, j) => Math.hypot(point[0] - profiles[0][j][0], point[1] - profiles[0][j][1]) > tolerance))) continue;
+    const profile = profiles[0], centerline = frames.map(frame => frame.center);
+    return {shape: sweepProfile(profile, centerline, {closed: true, tolerance: Math.min(tolerance, .001), normalHint: top.normal}, cad),
+      construction: {method: 'closed-planar-frame', centerline, profile, up: top.normal}};
+  }
+  return null;
+}
+
 export function fitMeshComponent(topology, component, tolerance, cad) {
   if (component.boundary.length) return {issue: 'OPEN_OR_CONTACT_BOUNDARY'};
   const patches = findPlanarPatches(topology, component, topologyTolerance).slice(0, 48);
   try {
     return tryExtrusion(topology, component, patches, tolerance, cad)
       || tryOrderedSections(topology, component, patches, tolerance, cad)
+      || tryPlanarFrame(topology, component, patches, tolerance, cad)
       || {issue: 'SECTION_FAMILY_UNRESOLVED'};
   } catch (error) {
     return {issue: 'RECONSTRUCTION_GEOMETRY_FAILED', detail: error.message || String(error)};

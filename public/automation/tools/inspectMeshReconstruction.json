@@ -8,53 +8,137 @@
   "batchCapable": true,
   "batchNote": "此方法可以放进 api.run，也可以页面直调。",
   "inputSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "context": {
+    "oneOf": [
+      {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "sessionId": {
+          "context": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sessionId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentInstanceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expectedRevision": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "sessionId",
+              "documentId",
+              "documentInstanceId"
+            ]
+          },
+          "bodyId": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 150
           },
-          "documentId": {
+          "geometryHash": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^sha256:[a-f0-9]{64}$"
           },
-          "documentInstanceId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "revision": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "expectedRevision": {
-            "type": "integer",
-            "minimum": 0
+          "showInView": {
+            "type": "boolean"
           }
         },
         "required": [
-          "sessionId",
-          "documentId",
-          "documentInstanceId"
+          "context",
+          "bodyId"
         ]
       },
-      "bodyId": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 150
-      },
-      "geometryHash": {
-        "type": "string",
-        "pattern": "^sha256:[a-f0-9]{64}$"
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "context": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sessionId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentInstanceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expectedRevision": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "sessionId",
+              "documentId",
+              "documentInstanceId"
+            ]
+          },
+          "bodyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "targetBodyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "geometryHash": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "componentIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "solidIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127
+          },
+          "toleranceMm": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 1
+          },
+          "showInView": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "context",
+          "bodyId",
+          "targetBodyId",
+          "geometryHash",
+          "componentIndex",
+          "toleranceMm"
+        ]
       }
-    },
-    "required": [
-      "context",
-      "bodyId"
     ]
   },
   "mcpCall": {
@@ -62,16 +146,20 @@
     "method": "inspectMeshReconstruction",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "inspectMeshReconstruction({context,bodyId,geometryHash?}); 读取正式毫米网格，列出可选组件、边界问题、非流形接触与候选盖片分离。",
+  "description": "inspectMeshReconstruction({context,bodyId,geometryHash?,showInView?}) 检查源网格。提供 targetBodyId、geometryHash、componentIndex、toleranceMm 后，对比一个精确实体；复合体再传 solidIndex。",
   "synonyms": [
     "inspectMeshReconstruction",
     "网格",
     "拟合",
     "重建",
-    "拓扑"
+    "拓扑",
+    "偏差",
+    "G0",
+    "G1",
+    "G2"
   ],
-  "inputContract": "inspectMeshReconstruction({context,bodyId,geometryHash?}); 读取正式毫米网格，列出可选组件、边界问题、非流形接触与候选盖片分离。",
-  "outputContract": "status=read，geometryHash、components[{index,bounds,triangleCount,closed,recoveredContact?}]、issueSegments。组件编号受来源指纹绑定。",
+  "inputContract": "inspectMeshReconstruction({context,bodyId,geometryHash?,showInView?}) 检查源网格。提供 targetBodyId、geometryHash、componentIndex、toleranceMm 后，对比一个精确实体；复合体再传 solidIndex。",
+  "outputContract": "返回组件、边界问题，或双向采样偏差、实际 BRep 类型和共享边连续性。红点可定位超差或开放/非流形边，抽样不是全域误差界。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -194,5 +282,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f97e0f91472151fbdb2c1bc825a0f0d9900d0dc4f2fae8072ba390df7dc7dd8d"
+  "docsHash": "sha256:7c1dc5921584c4d9d1b0a8f0ffee9b1fe52b455a6aa40ccda554ab8519efc596"
 }

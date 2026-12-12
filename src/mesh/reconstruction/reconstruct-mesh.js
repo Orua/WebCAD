@@ -1,6 +1,10 @@
 import {analyseTopology, topologySummary} from './topology.js';
 import {separateContactShells} from './contact-shells.js';
 import {fitMeshComponent} from './mesh-fit.js';
+import {circularSectionsSolid} from './parametric-solid.js';
+import {sampleDeviation} from './deviation.js';
+import {inspectBRepQuality} from './seams.js';
+import {add, distance, lerp, scale, sub} from '../../modeling/freeform/exact-input.js';
 
 function prepare(source, geometryHash) {
   if (source?.geometryType !== 'mesh')
@@ -25,28 +29,102 @@ export function inspectMeshSource(source, geometryHash) {
   return prepare(source, geometryHash).report;
 }
 
+function componentFor(prepared, index) {
+  const {topology, recovered, candidates} = prepared;
+  if (!candidates.some(row => row.index === index))
+    throw Object.assign(new Error('指定组件不存在或已归入另一接触壳。'), {code: 'STALE_REFERENCE'});
+  const match = recovered.get(index);
+  return {graph: match?.graph || topology, component: match?.component || topology.components[index]};
+}
+
+export function auditMeshReconstruction(source, target, input, cad) {
+  if (!target?.wrapped || target.geometryType === 'mesh')
+    throw Object.assign(new Error('请选择当前精确 BRep 作为对比对象。'), {code: 'MESH_TOOL_UNAVAILABLE'});
+  const {graph, component} = componentFor(prepare(source, input.geometryHash), input.componentIndex);
+  const bodies = target.solids;
+  try {
+    const solid = bodies[input.solidIndex ?? 0];
+    if (!solid || (input.solidIndex === undefined && bodies.length !== 1))
+      throw Object.assign(new Error('复合体对比需明确 solidIndex。'), {code: 'PARAM_SCHEMA_INVALID'});
+    return {componentIndex: input.componentIndex, solidIndex: input.solidIndex ?? 0,
+      deviation: sampleDeviation(graph, component, solid, {toleranceMm: input.toleranceMm}, cad),
+      quality: inspectBRepQuality(solid, cad)};
+  } finally { bodies.forEach(body => body.delete()); }
+}
+
+function refitCircularStations(fit, refine, cad) {
+  const stations = fit.construction.stations;
+  if (!stations || refine.firstStation < 1 || refine.lastStation >= stations.length - 1 ||
+      refine.firstStation > refine.lastStation)
+    throw Object.assign(new Error('局部修顺需要圆截面内部站点范围，首尾站点固定。'), {code: 'RECONSTRUCTION_REFINEMENT_INVALID'});
+  let maxControlDisplacementMm = 0;
+  const refined = stations.map((station, i) => {
+    if (i < refine.firstStation || i > refine.lastStation) return station;
+    const midpoint = lerp(stations[i - 1].center, stations[i + 1].center, 0.5);
+    const delta = sub(midpoint, station.center), length = distance(midpoint, station.center);
+    const factor = length ? Math.min(0.5, refine.maxDisplacementMm / length) : 0;
+    maxControlDisplacementMm = Math.max(maxControlDisplacementMm, factor * length);
+    return {...station, center: add(station.center, scale(delta, factor))};
+  });
+  const stride = Math.ceil(stations.length / 192);
+  const solid = circularSectionsSolid(refined.filter((_, i) =>
+    i % stride === 0 || i === stations.length - 1 || i >= refine.firstStation && i <= refine.lastStation), cad);
+  fit.shape.delete();
+  return {...fit, shape: solid, construction: {...fit.construction, stations: refined,
+    refinement: {...refine, maxControlDisplacementMm, radiiPreserved: true, endCentersPreserved: true}}};
+}
+
 export function reconstructMesh(source, params, cad) {
-  const {topology, recovered, candidates, report} = prepare(source, params.geometryHash);
+  if ((params.strictDeviation || params.refine) && params.deviationToleranceMm === undefined)
+    throw Object.assign(new Error('偏差门槛和局部修顺需要 deviationToleranceMm。'), {code: 'PARAM_SCHEMA_INVALID'});
+  const prepared = prepare(source, params.geometryHash);
+  const {candidates, report} = prepared;
   const chosen = params.components ? candidates.filter(row => params.components.includes(row.index)) : candidates;
   if (params.components && chosen.length !== params.components.length)
     throw Object.assign(new Error('指定组件不存在或已归入另一接触壳。'), {code: 'STALE_REFERENCE'});
   if (chosen.length > 128)
     throw Object.assign(new Error('请分批选择最多 128 个网格组件。'), {code: 'RECONSTRUCTION_CAPACITY'});
+  if (params.refine && !chosen.some(row => row.index === params.refine.componentIndex))
+    throw Object.assign(new Error('修顺组件必须在本次选择中。'), {code: 'RECONSTRUCTION_REFINEMENT_INVALID'});
   const parts = [], unresolved = [];
   try {
     for (const {index, bounds} of chosen) {
-      const match = recovered.get(index), graph = match?.graph || topology;
-      const component = match?.component || topology.components[index];
-      const fit = fitMeshComponent(graph, component, params.fitToleranceMm, cad);
-      if (fit.shape) parts.push({index, bounds, ...fit});
-      else unresolved.push({index, bounds, issue: fit.issue, ...(fit.detail ? {detail: fit.detail} : {})});
+      const {graph, component} = componentFor(prepared, index);
+      let fit = fitMeshComponent(graph, component, params.fitToleranceMm, cad);
+      if (!fit.shape) {
+        unresolved.push({index, bounds, issue: fit.issue, ...(fit.detail ? {detail: fit.detail} : {})});
+        continue;
+      }
+      try {
+        const refine = params.refine?.componentIndex === index ? params.refine : null;
+        if (refine) fit = refitCircularStations(fit, refine, cad);
+        let deviation, quality;
+        if (params.deviationToleranceMm !== undefined) {
+          deviation = sampleDeviation(graph, component, fit.shape, {toleranceMm: params.deviationToleranceMm}, cad);
+          quality = inspectBRepQuality(fit.shape, cad);
+        }
+        parts.push({index, bounds, ...fit, ...(deviation ? {deviation, quality} : {})});
+      } catch (error) {
+        fit.shape.delete();
+        throw error;
+      }
     }
     const summary = {units: 'mm', geometryHash: report.geometryHash, method: 'mesh',
       requested: chosen.length, rebuilt: parts.length, unselected: candidates.length - chosen.length, unresolved,
       separatedContactShells: report.separatedContactShells,
       sourceTopology: {nonManifoldEdges: report.nonManifoldEdges, coincidentFaceGroups: report.coincidentFaceGroups,
         boundaryEdges: report.boundaryEdges, degenerateFaces: report.degenerateFaces, windingConflicts: report.windingConflicts},
-      parts: parts.map(p => ({index: p.index, bounds: p.bounds, construction: p.construction}))};
+      parts: parts.map(({index, bounds, construction, deviation, quality}, solidIndex) =>
+        ({index, solidIndex, bounds, construction, ...(deviation ? {deviation, quality} : {})}))};
+    if (params.refine && !parts.some(part => part.index === params.refine.componentIndex))
+      throw Object.assign(new Error('指定修顺组件没有可用的圆截面。'), {code: 'RECONSTRUCTION_REFINEMENT_INVALID'});
+    const worst = parts.flatMap(part => part.deviation ? [part.deviation.sourceToBrep, part.deviation.brepToSource] : []);
+    if (params.strictDeviation && worst.some(row => row.overToleranceCount)) {
+      const pointsMm = worst.flatMap(row => row.worst.slice(0, 2).map(witness => witness.pointMm)).slice(0, 64);
+      throw Object.assign(new Error('候选有采样点超出显式偏差公差，原工程保留。'),
+        {code: 'RECONSTRUCTION_DEVIATION', details: {pointsMm}, report: {units: 'mm', deviationToleranceMm: params.deviationToleranceMm,
+          parts: summary.parts.map(({index, deviation}) => ({index, deviation}))}});
+    }
     if (!parts.length) throw Object.assign(new Error('指定范围未识别出可封闭的重建候选。原网格保留。'),
       {code: 'RECONSTRUCTION_NO_SUPPORTED_COMPONENT', report: summary});
     const shape = parts.length === 1 ? parts[0].shape.clone() : cad.compoundShapes(parts.map(part => part.shape.clone()));

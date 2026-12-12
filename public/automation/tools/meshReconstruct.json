@@ -25,6 +25,48 @@
         "minimum": 0.001,
         "maximum": 0.05,
         "description": "Recognition tolerance in mm; sampled final deviation is independent."
+      },
+      "deviationToleranceMm": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 1,
+        "description": "Explicit reference mesh surface tolerance for optional two-way sampled inspection."
+      },
+      "strictDeviation": {
+        "type": "boolean",
+        "description": "Require all evaluated source/candidate samples within deviationToleranceMm."
+      },
+      "refine": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "componentIndex",
+          "firstStation",
+          "lastStation",
+          "maxDisplacementMm"
+        ],
+        "properties": {
+          "componentIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "firstStation": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 510
+          },
+          "lastStation": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 510
+          },
+          "maxDisplacementMm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 0.05
+          }
+        }
       }
     },
     "required": [
@@ -73,7 +115,7 @@
     "mesh Reconstruct operation"
   ],
   "description": "网格曲面重建 / Mesh surface reconstruction",
-  "schemaHash": "sha256:e6f984173b84eb0af2fb4ec34ad59a9ad3ffcb421872e889052bbe43c150193f",
+  "schemaHash": "sha256:6cdf3577abb459cba0f30edc0a1d030615ea9a0ef6735c96defaa1f257f4624b",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -179,7 +221,13 @@
     "SCHEMA_MISMATCH",
     "CAPABILITY_UNAVAILABLE",
     "GEOMETRY_INVALID",
-    "SIZE_LIMIT"
+    "SIZE_LIMIT",
+    "MESH_TOOL_UNAVAILABLE",
+    "RECONSTRUCTION_CAPACITY",
+    "RECONSTRUCTION_DEVIATION",
+    "RECONSTRUCTION_NO_SUPPORTED_COMPONENT",
+    "RECONSTRUCTION_REFINEMENT_INVALID",
+    "STALE_REFERENCE"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -239,6 +287,39 @@
           0.001,
           0.05
         ]
+      },
+      "deviationToleranceMm": {
+        "meaning": "Explicit reference mesh surface tolerance for optional two-way sampled inspection.",
+        "unit": "mm",
+        "range": [
+          0.001,
+          1
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "strictDeviation": {
+        "meaning": "Require all evaluated source/candidate samples within deviationToleranceMm.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "refine": {
+        "meaning": "refine: 网格曲面重建 / Mesh surface reconstruction",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       }
     },
     "refs": {
@@ -314,6 +395,36 @@
         "code": "SIZE_LIMIT",
         "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
         "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "MESH_TOOL_UNAVAILABLE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "RECONSTRUCTION_CAPACITY",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "RECONSTRUCTION_DEVIATION",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "RECONSTRUCTION_NO_SUPPORTED_COMPONENT",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "RECONSTRUCTION_REFINEMENT_INVALID",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "STALE_REFERENCE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -367,7 +478,10 @@
       "mesh Reconstruct operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/mesh/reconstruction/reconstruct-mesh.js",
+      "src/mesh/reconstruction/topology.js"
+    ]
   },
   "purpose": "网格曲面重建 / Mesh surface reconstruction",
   "whenToUse": [
@@ -433,6 +547,36 @@
       "code": "SIZE_LIMIT",
       "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
       "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "MESH_TOOL_UNAVAILABLE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "RECONSTRUCTION_CAPACITY",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "RECONSTRUCTION_DEVIATION",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "RECONSTRUCTION_NO_SUPPORTED_COMPONENT",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "RECONSTRUCTION_REFINEMENT_INVALID",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "STALE_REFERENCE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -770,5 +914,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:27cfc5896687c9e8c6ccb3e5b1bcee50cfcc161e9b4a16b3a75b71250b2a0243"
+  "docsHash": "sha256:3e1b12bc8797c360fb7ddc76453b5b116a39f9a2971dbaad3a19e60825d19c7f"
 }

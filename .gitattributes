@@ -9,3 +9,4 @@ examples/workbench/*.js text eol=lf
 public/examples/workbench/*.js text eol=lf
 skills/webcad-page-api/scripts/*.mjs text eol=lf
 public/automation/webcad-page-api/scripts/*.mjs text eol=lf
+public/quick-model-previews/*.svg text eol=lf

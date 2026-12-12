@@ -1,4 +1,4 @@
-import {reconstructMesh,inspectMeshSource} from './mesh/reconstruction/reconstruct-mesh.js';
+import {reconstructMesh,inspectMeshSource,auditMeshReconstruction} from './mesh/reconstruction/reconstruct-mesh.js';
 import {buildScultaFeature} from './mesh/reconstruction/sculta-transaction.js';
 import {buildBSplineSolid} from './workbench/bspline-solid.js';
 import {releaseNativeBoolean} from './modeling/io/native-boolean-lifetime.js';
@@ -978,7 +978,12 @@ export class CadKernel {
     const {min,max}=this.exactBodyBounds(source);
     return min.map((v,i)=>kind==='bottom-center'&&i===2?v:(v+max[i])/2);
   }
-  inspectMeshReconstruction({bodyId,geometryHash}){return inspectMeshSource(this.activeShape(bodyId),geometryHash);}
+  inspectMeshReconstruction(input){
+    const source=this.activeShape(input.bodyId);
+    return input.targetBodyId
+      ? auditMeshReconstruction(source,this.activeShape(input.targetBodyId),input,cad)
+      : inspectMeshSource(source,input.geometryHash);
+  }
   finalShapeSources(){
     return [...this.active.keys()].map(id=>{
       const shape=this.shapes.get(id);

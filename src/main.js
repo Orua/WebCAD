@@ -768,7 +768,15 @@ async function previewFeature(op,params,explicitRefs,name,placement,identity=nul
   try{const routed=await routeChangedFeature(next,{expectedRevision:revision});next=routed.next;const result=await request('rebuild',{document:next});
     if(generation!==previewGeneration){await request('rebuild',{document:documentModel});previewNext=null;viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);return false;}
     previewNext=next;previewIdentity=identity;previewKernelCache={signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};const previewBody=result.bodies.find(body=>body.id===(editId??next.features.at(-1)?.id));previewScopeReport=op==='meshReliefEdit'?previewBody?.meshReport?.edit||null:['relief','reliefShoulder'].includes(op)?previewBody?.reliefReport||null:op==='refineShape'?previewBody?.refineReport||null:op==='round'?previewBody?.roundReport||null:op==='rounding'?previewBody?.roundingReport||null:op==='roundEnd'?previewBody?.endRoundingReport||null:null;
-    if(op==='meshReconstruct')previewScopeReport=previewBody?.reconstructionReport||null;
+    if(op==='meshReconstruct'){
+      previewScopeReport=previewBody?.reconstructionReport||null;
+      const points=previewScopeReport?.parts.flatMap(({deviation})=>deviation
+        ? [deviation.sourceToBrep,deviation.brepToSource]
+          .flatMap(row=>row.worst.filter(w=>w.distanceMm>deviation.toleranceMm).map(w=>w.pointMm))
+        : [])||[];
+      viewport.setErrorPoints(points.length?points:previewScopeReport?.unresolved.map(({bounds})=>
+        bounds.min.map((v,i)=>(v+bounds.max[i])/2))||[]);
+    }
     if(op==='surfaceSculpt')previewScopeReport=previewBody?.surfaceSculptReport||null;
     if(op==='surfaceFill')previewScopeReport=previewBody?.surfaceFillReport||null;
     if(previewBody?.freeformReport)previewScopeReport=previewBody.freeformReport;
@@ -793,7 +801,7 @@ async function previewFile(fileImport,identity,update=false){
   catch(error){previewKernelCache=null;if(error.code==='PREVIEW_CANCELLED')return false;if(previousPreview&&previousIdentity?.previewId===identity?.previewId){const restored=await request('rebuild',{document:previousPreview});previewNext=previousPreview;previewIdentity=previousIdentity;viewport.setBodies(restored.bodies,previousPreview.hidden);}else{await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;viewport.setBodies(bodies,documentModel.hidden);}throw error;}
   finally{previewComputing=false;if(recoveryPromise)await recoveryPromise.catch(()=>{});setBusy(false);}
 }
-async function cancelPreview(){viewport.clearRoundGuide();previewGeneration++;previewScopeReport=null;previewKernelCache=null;viewport.clearScopeOverlay();if(previewComputing){previewNext=null;previewIdentity=null;setBusy(true,'取消并恢复内核 / Cancel and recover kernel…');try{await restartWorker(Object.assign(new Error('Preview cancelled'),{code:'PREVIEW_CANCELLED'}));}finally{setBusy(false);}return;}if(!previewNext)return;setBusy(true,'取消预览 / Cancel preview…');try{await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);}finally{setBusy(false);}}
+async function cancelPreview(){viewport.clearRoundGuide();viewport.setErrorPoints([]);previewGeneration++;previewScopeReport=null;previewKernelCache=null;viewport.clearScopeOverlay();if(previewComputing){previewNext=null;previewIdentity=null;setBusy(true,'取消并恢复内核 / Cancel and recover kernel…');try{await restartWorker(Object.assign(new Error('Preview cancelled'),{code:'PREVIEW_CANCELLED'}));}finally{setBusy(false);}return;}if(!previewNext)return;setBusy(true,'取消预览 / Cancel preview…');try{await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);}finally{setBusy(false);}}
 
 function safeName(name){return (name||'WebCAD').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').replace(/\.{2,}/g,'_').replace(/[. ]+$/g,'').slice(0,120)||'WebCAD';}
 function download(data,name,mime='application/octet-stream'){
@@ -1661,6 +1669,7 @@ const pageAPI=createPageAPI({
   inspectFit:(bodyAId,bodyBId,toleranceMm,volumeThresholdMm3)=>request('inspectFit',{bodyAId,bodyBId,toleranceMm,volumeThresholdMm3}),
   inspectThickness:input=>request('inspectThickness',{input}),
   inspectMeshReconstruction:input=>request('inspectMeshReconstruction',{input}),
+  markMeshReconstructionIssues:points=>viewport.setErrorPoints(points),
   surfaceAnalysis:input=>request('surfaceAnalysis',{input}),
   analyzeSlopeContinue:input=>request('analyzeSlopeContinue',{input}),
   setSurfaceAnalysis:async report=>{

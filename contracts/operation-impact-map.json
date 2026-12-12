@@ -1328,6 +1328,40 @@
   },
   "operations": [
     {
+      "operation": "scultaPart",
+      "semanticVersion": "1.0.0",
+      "localImpact": "Restricted Sculta literal parser and local exact modeling",
+      "servicesImpact": "Local-only",
+      "logoImpact": "None",
+      "contractImpact": "Strict source for a single part; file preview can select parts",
+      "documentImpact": "Source-coordinate placement and persisted construction source in exact snapshots",
+      "cacheImpact": "Generated public and Agent cards",
+      "requiredTests": [
+        "tests/sculta-reconstruction.test.mjs",
+        "tests/browser-files.test.mjs"
+      ],
+      "manualChecks": [
+        "Sculta preview and commit; reopen exact project"
+      ]
+    },
+    {
+      "operation": "meshReconstruct",
+      "semanticVersion": "1.0.0",
+      "localImpact": "Bounds local topology analysis, contact separation, precise solid fitting and geometric inspection",
+      "servicesImpact": "Bounded browser Worker only",
+      "logoImpact": "None",
+      "contractImpact": "Strict source fingerprint, components, tolerances and optional circular section refinement",
+      "documentImpact": "Adds BRep without consuming source mesh; one transaction with preview and cancel",
+      "cacheImpact": "Regenerate routing and tool cards",
+      "requiredTests": [
+        "tests/mesh-reconstruction.test.mjs",
+        "tests/page-api.test.mjs"
+      ],
+      "manualChecks": [
+        "Compare blind whole sample to its selected candidate and reopen STEP"
+      ]
+    },
+    {
       "operation": "spatialSpline",
       "sourcePaths": [
         "src/modeling/freeform/spatial-spline.js",

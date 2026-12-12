@@ -28,7 +28,7 @@ function loftWires(wires, cad, hold) {
 export function loftSections(sections, corners, tolerance, cad) {
   const {hold, close} = scope();
   try {
-    return loftWires(sections.map(points => sectionWire(points, corners, tolerance, cad, hold)), cad, hold);
+    return loftWires(sections.map((points, i) => sectionWire(points, Array.isArray(corners[i]) ? corners[i] : corners, tolerance, cad, hold)), cad, hold);
   } finally {
     close();
   }

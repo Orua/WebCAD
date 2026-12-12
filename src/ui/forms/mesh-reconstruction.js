@@ -1,6 +1,7 @@
 export function showMeshReconstruction({state, openDialog, closeDialog, element, button, api, execute}) {
   const selected = state.bodies.filter(body => state.selectedIds.includes(body.id) && body.geometryType === 'rawMesh');
-  const dialog = openDialog('网格曲面重建', selected.length === 1 ? selected[0].name : '请先选择一个 STL 或原生网格。');
+  const dialog = openDialog('网格曲面重建', selected.length === 1 ? selected[0].name : '请先选择一个 STL 或原生网格。',
+    {returnToSelect: true});
   if (selected.length !== 1) {
     dialog.append(button('关闭', () => closeDialog(false), 'secondary'));
     return;
@@ -10,16 +11,41 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
   const info = element('p', {class: 'property-callout wide', 'aria-live': 'polite'}, '正在分析网格拓扑…');
   const list = element('div', {class: 'wide'});
   list.style.cssText = 'max-height: min(36vh, 18rem); overflow: auto';
-  const label = element('label', {class: 'form-field wide'});
-  const tolerance = element('input', {type: 'number', name: 'fitToleranceMm', value: '.02', min: '.001', max: '.05', step: 'any', required: ''});
-  label.append(element('span', {}, '识别公差 (mm)'), tolerance);
+  const number = (name, caption, value, min, max, step = 'any') => {
+    const label = element('label', {class: 'form-field wide'});
+    const input = element('input', {type: 'number', name, value, min, max, step, required: ''});
+    label.append(element('span', {}, caption), input);
+    return {label, input};
+  };
+  const tolerance = number('fitToleranceMm', '截面识别公差 (mm)', '.02', '.001', '.05');
+  const deviation = number('deviationToleranceMm', '与原三角面的采样公差 (mm)', '.02', '.001', '1');
+  const strictLabel = element('label', {class: 'form-field wide'});
+  const strict = element('input', {type: 'checkbox', name: 'strictDeviation'});
+  strictLabel.append(strict, element('span', {}, '阻断超差候选'));
+  const quality = element('details', {class: 'wide'});
+  quality.hidden = true;
+  const qualityRows = element('div', {class: 'wide'});
+  qualityRows.style.cssText = 'max-height: min(20vh, 12rem); overflow: auto';
+  quality.append(element('summary', {}, '偏差明细'), qualityRows);
+  const refinement = element('details', {class: 'wide'});
+  const refinementEnabled = element('input', {type: 'checkbox', name: 'refine'});
+  const refineLabel = element('label', {class: 'form-field wide'});
+  refineLabel.append(refinementEnabled, element('span', {}, '修改圆截面中心线'));
+  const componentField = number('componentIndex', '组件编号', '0', '0', '60000', '1');
+  const startField = number('firstStation', '起始站点', '1', '1', '510', '1');
+  const endField = number('lastStation', '结束站点', '3', '1', '510', '1');
+  const displacement = number('maxDisplacementMm', '最大控制点位移 (mm)', '.005', '.0001', '.05');
+  const refineFields = [componentField, startField, endField, displacement];
+  refinement.append(element('summary', {}, '局部修顺'), refineLabel, ...refineFields.map(field => field.label));
   const footer = element('div', {class: 'dialog-footer wide'});
   const preview = element('button', {type: 'submit', class: 'primary', disabled: ''}, '预览');
   const apply = button('应用', () => finish(true), 'primary');
   const cancel = button('取消', () => finish(false), 'secondary');
+  const adjust = button('调整', () => finish(false, true), 'secondary');
   apply.hidden = true;
-  footer.append(cancel, preview, apply);
-  form.append(info, list, label, footer);
+  adjust.hidden = true;
+  footer.append(cancel, adjust, preview, apply);
+  form.append(info, list, tolerance.label, deviation.label, strictLabel, refinement, quality, footer);
   dialog.append(form);
   let report, pending, identity;
   const inputs = [];
@@ -27,12 +53,16 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
   const update = () => {
     preview.disabled = Boolean(pending || identity || !inputs.some(input => input.checked));
     apply.disabled = Boolean(pending || !identity);
+    adjust.disabled = Boolean(pending || !identity);
     cancel.disabled = Boolean(pending);
     list.querySelectorAll('input').forEach(input => { input.disabled = Boolean(pending || identity) || input.dataset.open === 'true'; });
-    tolerance.disabled = Boolean(pending || identity);
+    for (const input of [tolerance.input, deviation.input, strict, refinementEnabled])
+      input.disabled = Boolean(pending || identity);
+    for (const {input} of refineFields)
+      input.disabled = Boolean(pending || identity || !refinementEnabled.checked);
   };
   const command = (action, args) => execute({context, idempotencyKey: crypto.randomUUID(), action, args});
-  async function finish(commit) {
+  async function finish(commit, keepOpen = false) {
     if (pending) return;
     try {
       pending = true;
@@ -41,6 +71,13 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
         const out = await command(commit ? 'preview.commit' : 'preview.cancel', identity);
         if (out.error) throw out.error;
         identity = null;
+      }
+      if (keepOpen) {
+        preview.hidden = false;
+        adjust.hidden = true;
+        quality.hidden = true;
+        apply.hidden = true;
+        return;
       }
       dialog._onClose = null;
       closeDialog(false);
@@ -54,7 +91,7 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
   dialog._onClose = () => {
     if (identity && !pending) void command('preview.cancel', identity);
   };
-  api.inspectMeshReconstruction({context, bodyId: body.id}).then(result => {
+  api.inspectMeshReconstruction({context, bodyId: body.id, showInView: true}).then(result => {
     if (!dialog.isConnected) return;
     if (result.error) throw result.error;
     report = result;
@@ -74,6 +111,8 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
     update();
   }).catch(showError);
   list.addEventListener('change', update);
+  refinementEnabled.addEventListener('change', update);
+  update();
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (pending || identity || !report) return;
@@ -83,8 +122,12 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
     update();
     try {
       const card = api.getTool({id: 'meshReconstruct'});
-      const result = await command('preview.start', {op: card.id, opVersion: card.version, schemaHash: card.schemaHash,
-        refs: [body.id], params: {geometryHash: report.geometryHash, components, fitToleranceMm: tolerance.valueAsNumber}});
+      const params = {geometryHash: report.geometryHash, components, fitToleranceMm: tolerance.input.valueAsNumber,
+        deviationToleranceMm: deviation.input.valueAsNumber, strictDeviation: strict.checked};
+      if (refinementEnabled.checked)
+        params.refine = Object.fromEntries(refineFields.map(({input}) => [input.name, input.valueAsNumber]));
+      const result = await command('preview.start', {
+        op: card.id, opVersion: card.version, schemaHash: card.schemaHash, refs: [body.id], params});
       if (result.error) throw result.error;
       if (!result.previewId) throw new Error('未返回可应用的预览。');
       identity = {previewId: result.previewId, expectedGeneration: result.generation};
@@ -94,8 +137,22 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
         return;
       }
       const scope = result.preview.scope;
-      info.textContent = '已重建 ' + scope.rebuilt + ' / ' + scope.requested + ' 个所选组件。原网格保留。';
+      const rows = scope.parts.flatMap(({deviation}) => [deviation.sourceToBrep, deviation.brepToSource]);
+      const worst = Math.max(...rows.map(row => row.maxMm));
+      const over = rows.reduce((sum, row) => sum + row.overToleranceCount, 0);
+      info.textContent = '已重建 ' + scope.rebuilt + ' / ' + scope.requested + ' 个所选组件。最大采样偏差 ' +
+        worst.toFixed(4) + ' mm · ' + over + ' 个超差点。原网格保留。';
+      qualityRows.replaceChildren();
+      for (const part of scope.parts) {
+        const cells = [part.deviation.sourceToBrep, part.deviation.brepToSource].map(row =>
+          [row.maxMm, row.rmsMm, row.p95Mm].map(value => value.toFixed(4)).join(' / '));
+        qualityRows.append(element('p', {}, '组件 ' + part.index + ' · 原网格→曲面 ' + cells[0] +
+          ' · 曲面→原网格 ' + cells[1]));
+      }
+      qualityRows.prepend(element('p', {}, '最大值 / 均方根 / P95，单位 mm'));
+      quality.hidden = false;
       apply.hidden = false;
+      adjust.hidden = false;
       preview.hidden = true;
     } catch (error) {
       showError(error);

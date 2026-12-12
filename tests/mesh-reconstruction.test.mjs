@@ -33,9 +33,17 @@ test('rotated and shuffled mesh yields a closed exact annulus with its hole and 
   assert.equal(topology.components[0].closed, true);
   assert.throws(() => reconstructMesh(source, {geometryHash: 'expired-fingerprint', fitToleranceMm: 0.02}, cad),
     error => error.code === 'STALE_REFERENCE');
-  const result = reconstructMesh(source, {geometryHash: topology.geometryHash, components: [0], fitToleranceMm: 0.02}, cad);
+  const params = {geometryHash: topology.geometryHash, components: [0], fitToleranceMm: 0.02, deviationToleranceMm: 0.02};
+  assert.throws(() => reconstructMesh(source, {...params, strictDeviation: true}, cad),
+    error => error.code === 'RECONSTRUCTION_DEVIATION' && error.report.parts[0].deviation.brepToSource.maxMm > 0.02);
+  const result = reconstructMesh(source, params, cad);
   const faces = result.faces;
   try {
+    const row = result.reconstructionReport.parts[0];
+    assert.equal(row.quality.closedShellCount, 1);
+    assert.ok(row.quality.sampledSharedEdges.every(seam => seam.g0MaxMm < 1e-5 && seam.g2CrossSeamDeltaPerMm === null));
+    assert.equal(row.deviation.isGlobalBound, false);
+    assert.ok(row.deviation.brepToSource.maxMm < 0.032);
     assert.equal(faces.filter(face => face.geomType === 'CYLINDRE').length, 2);
     assert.ok(Math.abs(cad.measureVolume(result) - Math.PI * (3.4 ** 2 - 1.8 ** 2) * 8) < 1e-5);
     assert.equal(inspectMeshSource(source).geometryHash, topology.geometryHash);

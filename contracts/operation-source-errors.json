@@ -1,4 +1,31 @@
 {
+  "scultaPart": {
+    "sourcePaths": [
+      "src/mesh/reconstruction/sculta-source.js",
+      "src/mesh/reconstruction/sculta-transaction.js",
+      "src/mesh/reconstruction/parametric-solid.js"
+    ],
+    "codes": [
+      "PARAM_SCHEMA_INVALID",
+      "RECONSTRUCTION_GEOMETRY_FAILED",
+      "SCULTA_SOURCE_INVALID"
+    ]
+  },
+  "meshReconstruct": {
+    "sourcePaths": [
+      "src/mesh/reconstruction/reconstruct-mesh.js",
+      "src/mesh/reconstruction/topology.js"
+    ],
+    "codes": [
+      "MESH_TOOL_UNAVAILABLE",
+      "PARAM_SCHEMA_INVALID",
+      "RECONSTRUCTION_CAPACITY",
+      "RECONSTRUCTION_DEVIATION",
+      "RECONSTRUCTION_NO_SUPPORTED_COMPONENT",
+      "RECONSTRUCTION_REFINEMENT_INVALID",
+      "STALE_REFERENCE"
+    ]
+  },
   "curveSweep": {
     "sourcePaths": [
       "src/section-curve-loft.js"

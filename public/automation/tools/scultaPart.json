@@ -153,7 +153,9 @@
     "SCHEMA_MISMATCH",
     "CAPABILITY_UNAVAILABLE",
     "GEOMETRY_INVALID",
-    "SIZE_LIMIT"
+    "SIZE_LIMIT",
+    "RECONSTRUCTION_GEOMETRY_FAILED",
+    "SCULTA_SOURCE_INVALID"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -269,6 +271,16 @@
         "code": "SIZE_LIMIT",
         "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
         "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "RECONSTRUCTION_GEOMETRY_FAILED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SCULTA_SOURCE_INVALID",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -315,7 +327,11 @@
       "sculta Part operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/mesh/reconstruction/sculta-source.js",
+      "src/mesh/reconstruction/sculta-transaction.js",
+      "src/mesh/reconstruction/parametric-solid.js"
+    ]
   },
   "purpose": "Reconstruct a single Sculta part in source coordinates",
   "whenToUse": [
@@ -381,6 +397,16 @@
       "code": "SIZE_LIMIT",
       "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
       "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "RECONSTRUCTION_GEOMETRY_FAILED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SCULTA_SOURCE_INVALID",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -718,5 +744,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d508744bbb411f3b406d6ee8f21a7181479a8015a83e8b24e307c94ea31ae70a"
+  "docsHash": "sha256:44c7b2d4c82a5bb7a25cfe46b9b6efce87d59a07aef62906cbc764e74ab541df"
 }

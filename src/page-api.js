@@ -346,11 +346,19 @@ export function createPageAPI(host){
     configurePerformance:guarded(input=>{check(input,['context','settings'],'identity',true);validateSchema(PERFORMANCE_SETTINGS_SCHEMA,input.settings);return {status:'applied',context:current().context,performance:host.configurePerformance(input.settings)};}),
     acknowledgePerformanceAdvisory:guarded(input=>{check(input,['context','advisoryId','status'],'identity',true);if(typeof input.advisoryId!=='string'||!['deferred','no-safe-candidates','declined','stale'].includes(input.status))fail('PARAM_SCHEMA_INVALID','Provide advisoryId and a supported response status');return {status:'applied',context:current().context,advisory:host.acknowledgePerformance(input)};}),
     inspectMeshReconstruction:guarded(async input=>{
-      const keys=['context','bodyId','geometryHash'],s=check(input,keys);
+      const keys=['context','bodyId','geometryHash','targetBodyId','componentIndex','solidIndex','toleranceMm','showInView'];
+      const s=check(input,keys),{context,showInView,...args}=input;
       validatePageInput('inspectMeshReconstruction',input);
-      if(!s.bodies.some(body=>body.id===input.bodyId))fail('STALE_REFERENCE','Unknown current mesh body');
-      const result=await host.inspectMeshReconstruction({bodyId:input.bodyId,geometryHash:input.geometryHash});
+      if(!s.bodies.some(body=>body.id===args.bodyId)||args.targetBodyId&&!s.bodies.some(body=>body.id===args.targetBodyId))
+        fail('STALE_REFERENCE','Unknown current reconstruction body');
+      const result=await host.inspectMeshReconstruction(args);
       check(input,keys);
+      if(showInView){
+        const points=result.deviation?[result.deviation.sourceToBrep,result.deviation.brepToSource]
+          .flatMap(row=>row.worst.filter(w=>w.distanceMm>args.toleranceMm).map(w=>w.pointMm))
+          :Object.values(result.issueSegments).flatMap(segments=>segments.map(([a,b])=>a.map((value,i)=>(value+b[i])/2)));
+        host.markMeshReconstructionIssues(points);
+      }
       return {status:'read',context:current().context,bodyId:input.bodyId,...result};
     }),
     sampleMeshRelief:guarded(async input=>{

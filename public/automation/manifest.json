@@ -1,9 +1,9 @@
 {
   "version": "1.76.0",
-  "buildId": "24c2a34b6416796dab11ab77fb5d2ee5e20065e0-src-48febd58dfa44161-working",
+  "buildId": "5625b63dcf0dde61efad2284cd051bd5619b0eb9-src-f729ae8ac3ab7341-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:a73c92f1a5ace26cc4a311b866c8d6c66bef11ae15a941773f850761295b604f",
-  "docsHash": "sha256:72a5795d51466c14a9ad55bf91050c1cfe3c63c7621ddd59786a4fff6359e429",
+  "catalogHash": "sha256:49520dcc45555845a7caf423b3c2116260c538fc3e0c59e17ad9d40e27742a45",
+  "docsHash": "sha256:64cfd95916ba66a63c1081b533fbaedb4614e05b1ef5aae696ebb1692b719903",
   "apiMethods": [
     "inspectMeshReconstruction",
     "reliefWizard",
@@ -495,7 +495,7 @@
       "label": "网格曲面重建",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:27cfc5896687c9e8c6ccb3e5b1bcee50cfcc161e9b4a16b3a75b71250b2a0243",
+      "docsHash": "sha256:3e1b12bc8797c360fb7ddc76453b5b116a39f9a2971dbaad3a19e60825d19c7f",
       "url": "tools/meshReconstruct.json"
     },
     {
@@ -801,7 +801,7 @@
       "label": "Reconstruct a single Sculta part in source coordinates",
       "category": "creation",
       "version": "1.0.0",
-      "docsHash": "sha256:d508744bbb411f3b406d6ee8f21a7181479a8015a83e8b24e307c94ea31ae70a",
+      "docsHash": "sha256:44c7b2d4c82a5bb7a25cfe46b9b6efce87d59a07aef62906cbc764e74ab541df",
       "url": "tools/scultaPart.json"
     },
     {
@@ -1547,7 +1547,7 @@
       "title": "inspectMeshReconstruction",
       "category": "page-method",
       "version": "1.76.0",
-      "docsHash": "sha256:f97e0f91472151fbdb2c1bc825a0f0d9900d0dc4f2fae8072ba390df7dc7dd8d",
+      "docsHash": "sha256:7c1dc5921584c4d9d1b0a8f0ffee9b1fe52b455a6aa40ccda554ab8519efc596",
       "url": "tools/inspectMeshReconstruction.json"
     },
     {
@@ -2988,7 +2988,7 @@
     },
     {
       "id": "api.error-recovery",
-      "docsHash": "sha256:43bcc2c48231dfd3cc9a503b3b1a9d36d91dd753e8b3201044983db4238930ca",
+      "docsHash": "sha256:c23294cd7ac3fbc80e71e3985c09233efeed49310eb0475683af5324512747fd",
       "url": "docs/api.error-recovery.md"
     },
     {
@@ -3098,7 +3098,7 @@
     },
     {
       "id": "api.mesh-reconstruction",
-      "docsHash": "sha256:8c0ca6e6e45481ffffb71b30701515b42a64cb8496cae0b1cf0411066adf6653",
+      "docsHash": "sha256:beaf96112559a9fb79be5e6ef161c4a8d45620c0b5c4b90b481130b441ce8efa",
       "url": "docs/api.mesh-reconstruction.md"
     },
     {
@@ -3518,7 +3518,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:465aa0937fb9daa842da65893349e105ccd9f28fec856a5e70700ea11303caa9",
+      "docsHash": "sha256:ae94718d5c354f300b600aea37a1f7c08fdf2277044149e02ba5dbde83998d56",
       "url": "docs/api.ui-coverage.md"
     },
     {

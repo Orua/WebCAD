@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.76.0 · 操作目录 sha256:a73c92f1a5ace26cc4a311b866c8d6c66bef11ae15a941773f850761295b604f
+API 1.76.0 · 操作目录 sha256:49520dcc45555845a7caf423b3c2116260c538fc3e0c59e17ad9d40e27742a45
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -312,7 +312,7 @@ API 1.76.0 · 操作目录 sha256:a73c92f1a5ace26cc4a311b866c8d6c66bef11ae15a941
 - `template.uEndHolePlate` · advisory · 半圆冠与两条等宽直腿连成一块平板，直腿末端各有一个贯穿孔；内外冠同心，孔沿厚度方向贯穿。适合源图确认的单片 U 件，不含另一装配件、螺纹或截面圆杆。
 - `template.arcBandPlate` · advisory · 同心圆弧带板，角度、厚度、两端孔距与沉孔独立输入；用于分体环段，螺纹和装配件须另建。
 - `template.gableOpenFrame` · advisory · 两只直腿与屋顶形斜肩组成开口框，端部按指定 R 做两段圆角与短平底。内外宽、内外肩高、内外峰高、板厚分别输入。
-- `inspectMeshReconstruction` · page-method · inspectMeshReconstruction({context,bodyId,geometryHash?}); 读取正式毫米网格，列出可选组件、边界问题、非流形接触与候选盖片分离。
+- `inspectMeshReconstruction` · page-method · inspectMeshReconstruction({context,bodyId,geometryHash?,showInView?}) 检查源网格。提供 targetBodyId、geometryHash、componentIndex、toleranceMm 后，对比一个精确实体；复合体再传 solidIndex。
 - `reliefWizard` · page-method · reliefWizard({context,action:get|source|handoff|createDesign|parameters|position|align,expectedRevision?,parameters?:{widthMm,heightMm,depthMm,mode,offsetX,offsetY,angleDeg},placement?:{offsetX,offsetY,leftMm,topMm,scale,angleDeg,depthMm},alignment?:horizontal|vertical|center})。createDesign支持无UI调用：{reliefId或resourceId,name?,idempotencyKey,widthMm,heightMm,depthMm,precisionMm?:0.05,invert?:false,sourceInterpretation:authoredHeightMap}，从原始高度图走Services高度转换并保存设计草稿；返回designId/draftRevision/conversion，geometryReady:false，再按nextAction走reliefDesignField/reliefDesignFit/prepareReliefDesignRelief。它不使用普通轮廓桥接，不把照片当高度，不静默改变方向、尺寸或高度。get读取当前浮雕编辑器；source将实际UI原件绑定为reliefId，返回bodyId和params；handoff在绑定后受控关闭编辑器，释放任务占用供Agent提交；parameters修改同一表单；position/align操作同一平面画布定位草稿，不计算几何。需先由用户打开浮雕工具。
 - `prepareToolCall` · page-method · prepareToolCall({context,toolId,args?})；续接{context,callPreparationId,answers:{问题answerPath:答案}}。全部工具卡都有preparation入口。建模操作会路由prepareOperation；页面方法、编辑命令和文件工具预检后返回原工具nextCall。
 - `prepareOperation` · page-method · prepareOperation({context,op?,bodyId?,refs?,face?:top|bottom|front|back|left|right|当前面号,point?:[x,y,z],params?,intent?,name?,placement?})。op为当前目录可新增的建模操作（严格或advisory）；导入/删除走其独立入口；LOGO只给face、mode、depthMm、widthMm。圆角/倒角face自动解析边界，孔向导face解析有效入口及朝材料内的主轴方向；多个实体/图案不猜选。续接用{context,preparationId,answers:{问题answerPath:答案}}。

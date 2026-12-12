@@ -38,7 +38,7 @@ export const UI_LAYOUT=freeze({version:9,workspaces:[{id:'modeling',label:'å»ºæ¨
     meshHeightfieldRelief:['M3 19h18V12l3-3 3 4 4-6 3 4 5-2v8 M3 19v3h18v-3 M7 5h.1'],
     heightfieldSculpt:['M3 19h18V13l4-3 4 3 4-5 3 3 3-1v7 M14 3l6 6-3 3-6-6Z'],
     meshBoolean:['M9 4a6 6 0 1 0 0 12 6 6 0 1 0 0-12 M15 8a6 6 0 1 0 0 12 6 6 0 1 0 0-12'],
-    meshReconstruct:['M4 24V10L18 4l14 6v14l-14 7z M4 10l14 6 14-6 M18 16v15 M4 17l14 7 14-7'],
+    meshReconstruct:['M3 17V7l9-4 9 4v10l-9 4z M3 7l9 4 9-4 M12 11v10 M3 12l9 4 9-4'],
     meshReliefEdit:['M3 19h18M4 17l5-5 4 2 7-7 M18 3v8M14 7h8'],
     reliefShoulder:['M3 20h18M5 17l2-8 3-4h4l3 4 2 8M7 9h10'],
     surfaceFairing:['M3 18c4 0 5-10 9-10s5 10 9 10M3 12c4 0 5-7 9-7s5 7 9 7'],

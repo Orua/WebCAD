@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.76.0 · sha256:a73c92f1a5ace26cc4a311b866c8d6c66bef11ae15a941773f850761295b604f
+API 1.76.0 · sha256:49520dcc45555845a7caf423b3c2116260c538fc3e0c59e17ad9d40e27742a45
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -1991,7 +1991,7 @@ PDF页面渲染或渲染底图校验未通过。
 
 保留当前工程与原始错误回执，先检查提交和任务状态；将明确的失败原因及需要的下一项信息告知用户。
 
-代码：`RECONSTRUCTION_CAPACITY`、`RECONSTRUCTION_GEOMETRY_FAILED`、`RECONSTRUCTION_NO_SUPPORTED_COMPONENT`、`SCULTA_SOURCE_INVALID`
+代码：`RECONSTRUCTION_CAPACITY`、`RECONSTRUCTION_DEVIATION`、`RECONSTRUCTION_GEOMETRY_FAILED`、`RECONSTRUCTION_NO_SUPPORTED_COMPONENT`、`RECONSTRUCTION_REFINEMENT_INVALID`、`SCULTA_SOURCE_INVALID`
 
 ### recovery-denied
 
@@ -5399,7 +5399,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.mesh-reconstruction
 
-先用 files.import 明确源单位并保留原网格。inspectMeshReconstruction 读取当前指纹及闭壳、接触壳、开放边和复用的三角面。用 meshReconstruct 的 components 选区、fitToleranceMm 指定识别阈值，预览后确认。输出封闭精确实体；未知区域保留在源网格中。仅导出已检查的重建件，传 files.export 的 ids。
+先用 files.import 明确源单位并保留原网格。inspectMeshReconstruction 读取当前指纹及闭壳、接触壳、开放边和复用的三角面。用 meshReconstruct 的 components 选区、fitToleranceMm 指定识别阈值，预览后确认。输出封闭精确实体；未知区域保留在源网格中。仅导出已检查的重建件，传 files.export 的 ids。deviationToleranceMm 开启双向偏差和共享边检查，strictDeviation:true 拒绝有超差采样点的候选。refine:{componentIndex,firstStation,lastStation,maxDisplacementMm} 在圆截面中心线上局部平均，首尾、半径和未选站点保持，更新后重算误差。重新打开或导入 STEP 后用 inspectMeshReconstruction 指定目标和对应组件复核。G1 用真实法向夹角，G2 给出适用缝的跨边法曲率差，锐边须由使用者确认意图。壁厚、配合和指定方向拔模分别用 surfaceAnalysis/inspectThickness、inspectFit 和 inspectDraft；不把 BRep 有效性当作任意空间自交证书。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectMeshReconstruction: contextPolicy=identity
@@ -12717,7 +12717,7 @@ workbench.invokeExtension: contextPolicy=revision
       "history.redo"
     ],
     "method": "execute",
-    "usage": "面加工→网格曲面重建。读取源网格指纹、接触边与组件范围，选一个或多个组件，拟合、预览与提交精确实体。未建部位及原网格保留。"
+    "usage": "面加工→网格曲面重建。读取源网格指纹、接触边与组件范围，选一个或多个组件，拟合、预览与提交精确实体。未建部位及原网格保留。可输入偏差门槛、按双向采样阻断超差候选，超差点标在画布。"
   },
   "meshReliefEdit": {
     "tools": [
@@ -65673,6 +65673,48 @@ workbench.invokeExtension: contextPolicy=revision
         "minimum": 0.001,
         "maximum": 0.05,
         "description": "Recognition tolerance in mm; sampled final deviation is independent."
+      },
+      "deviationToleranceMm": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 1,
+        "description": "Explicit reference mesh surface tolerance for optional two-way sampled inspection."
+      },
+      "strictDeviation": {
+        "type": "boolean",
+        "description": "Require all evaluated source/candidate samples within deviationToleranceMm."
+      },
+      "refine": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "componentIndex",
+          "firstStation",
+          "lastStation",
+          "maxDisplacementMm"
+        ],
+        "properties": {
+          "componentIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "firstStation": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 510
+          },
+          "lastStation": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 510
+          },
+          "maxDisplacementMm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 0.05
+          }
+        }
       }
     },
     "required": [
@@ -65721,7 +65763,7 @@ workbench.invokeExtension: contextPolicy=revision
     "mesh Reconstruct operation"
   ],
   "description": "网格曲面重建 / Mesh surface reconstruction",
-  "schemaHash": "sha256:e6f984173b84eb0af2fb4ec34ad59a9ad3ffcb421872e889052bbe43c150193f",
+  "schemaHash": "sha256:6cdf3577abb459cba0f30edc0a1d030615ea9a0ef6735c96defaa1f257f4624b",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -65827,7 +65869,13 @@ workbench.invokeExtension: contextPolicy=revision
     "SCHEMA_MISMATCH",
     "CAPABILITY_UNAVAILABLE",
     "GEOMETRY_INVALID",
-    "SIZE_LIMIT"
+    "SIZE_LIMIT",
+    "MESH_TOOL_UNAVAILABLE",
+    "RECONSTRUCTION_CAPACITY",
+    "RECONSTRUCTION_DEVIATION",
+    "RECONSTRUCTION_NO_SUPPORTED_COMPONENT",
+    "RECONSTRUCTION_REFINEMENT_INVALID",
+    "STALE_REFERENCE"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -65887,6 +65935,39 @@ workbench.invokeExtension: contextPolicy=revision
           0.001,
           0.05
         ]
+      },
+      "deviationToleranceMm": {
+        "meaning": "Explicit reference mesh surface tolerance for optional two-way sampled inspection.",
+        "unit": "mm",
+        "range": [
+          0.001,
+          1
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "strictDeviation": {
+        "meaning": "Require all evaluated source/candidate samples within deviationToleranceMm.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "refine": {
+        "meaning": "refine: 网格曲面重建 / Mesh surface reconstruction",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       }
     },
     "refs": {
@@ -65962,6 +66043,36 @@ workbench.invokeExtension: contextPolicy=revision
         "code": "SIZE_LIMIT",
         "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
         "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "MESH_TOOL_UNAVAILABLE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "RECONSTRUCTION_CAPACITY",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "RECONSTRUCTION_DEVIATION",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "RECONSTRUCTION_NO_SUPPORTED_COMPONENT",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "RECONSTRUCTION_REFINEMENT_INVALID",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "STALE_REFERENCE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -66015,7 +66126,10 @@ workbench.invokeExtension: contextPolicy=revision
       "mesh Reconstruct operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/mesh/reconstruction/reconstruct-mesh.js",
+      "src/mesh/reconstruction/topology.js"
+    ]
   },
   "purpose": "网格曲面重建 / Mesh surface reconstruction",
   "whenToUse": [
@@ -66081,6 +66195,36 @@ workbench.invokeExtension: contextPolicy=revision
       "code": "SIZE_LIMIT",
       "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
       "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "MESH_TOOL_UNAVAILABLE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "RECONSTRUCTION_CAPACITY",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "RECONSTRUCTION_DEVIATION",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "RECONSTRUCTION_NO_SUPPORTED_COMPONENT",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "RECONSTRUCTION_REFINEMENT_INVALID",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "STALE_REFERENCE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -66418,7 +66562,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:27cfc5896687c9e8c6ccb3e5b1bcee50cfcc161e9b4a16b3a75b71250b2a0243"
+  "docsHash": "sha256:3e1b12bc8797c360fb7ddc76453b5b116a39f9a2971dbaad3a19e60825d19c7f"
 }
 ```
 
@@ -110133,7 +110277,9 @@ workbench.invokeExtension: contextPolicy=revision
     "SCHEMA_MISMATCH",
     "CAPABILITY_UNAVAILABLE",
     "GEOMETRY_INVALID",
-    "SIZE_LIMIT"
+    "SIZE_LIMIT",
+    "RECONSTRUCTION_GEOMETRY_FAILED",
+    "SCULTA_SOURCE_INVALID"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -110249,6 +110395,16 @@ workbench.invokeExtension: contextPolicy=revision
         "code": "SIZE_LIMIT",
         "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
         "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "RECONSTRUCTION_GEOMETRY_FAILED",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SCULTA_SOURCE_INVALID",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -110295,7 +110451,11 @@ workbench.invokeExtension: contextPolicy=revision
       "sculta Part operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/mesh/reconstruction/sculta-source.js",
+      "src/mesh/reconstruction/sculta-transaction.js",
+      "src/mesh/reconstruction/parametric-solid.js"
+    ]
   },
   "purpose": "Reconstruct a single Sculta part in source coordinates",
   "whenToUse": [
@@ -110361,6 +110521,16 @@ workbench.invokeExtension: contextPolicy=revision
       "code": "SIZE_LIMIT",
       "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
       "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "RECONSTRUCTION_GEOMETRY_FAILED",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SCULTA_SOURCE_INVALID",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -110698,7 +110868,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d508744bbb411f3b406d6ee8f21a7181479a8015a83e8b24e307c94ea31ae70a"
+  "docsHash": "sha256:44c7b2d4c82a5bb7a25cfe46b9b6efce87d59a07aef62906cbc764e74ab541df"
 }
 ```
 
@@ -173041,53 +173211,137 @@ workbench.invokeExtension: contextPolicy=revision
   "batchCapable": true,
   "batchNote": "此方法可以放进 api.run，也可以页面直调。",
   "inputSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "context": {
+    "oneOf": [
+      {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "sessionId": {
+          "context": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sessionId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentInstanceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expectedRevision": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "sessionId",
+              "documentId",
+              "documentInstanceId"
+            ]
+          },
+          "bodyId": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 150
           },
-          "documentId": {
+          "geometryHash": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^sha256:[a-f0-9]{64}$"
           },
-          "documentInstanceId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "revision": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "expectedRevision": {
-            "type": "integer",
-            "minimum": 0
+          "showInView": {
+            "type": "boolean"
           }
         },
         "required": [
-          "sessionId",
-          "documentId",
-          "documentInstanceId"
+          "context",
+          "bodyId"
         ]
       },
-      "bodyId": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 150
-      },
-      "geometryHash": {
-        "type": "string",
-        "pattern": "^sha256:[a-f0-9]{64}$"
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "context": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sessionId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentInstanceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expectedRevision": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "sessionId",
+              "documentId",
+              "documentInstanceId"
+            ]
+          },
+          "bodyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "targetBodyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "geometryHash": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "componentIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60000
+          },
+          "solidIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127
+          },
+          "toleranceMm": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 1
+          },
+          "showInView": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "context",
+          "bodyId",
+          "targetBodyId",
+          "geometryHash",
+          "componentIndex",
+          "toleranceMm"
+        ]
       }
-    },
-    "required": [
-      "context",
-      "bodyId"
     ]
   },
   "mcpCall": {
@@ -173095,16 +173349,20 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "inspectMeshReconstruction",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "inspectMeshReconstruction({context,bodyId,geometryHash?}); 读取正式毫米网格，列出可选组件、边界问题、非流形接触与候选盖片分离。",
+  "description": "inspectMeshReconstruction({context,bodyId,geometryHash?,showInView?}) 检查源网格。提供 targetBodyId、geometryHash、componentIndex、toleranceMm 后，对比一个精确实体；复合体再传 solidIndex。",
   "synonyms": [
     "inspectMeshReconstruction",
     "网格",
     "拟合",
     "重建",
-    "拓扑"
+    "拓扑",
+    "偏差",
+    "G0",
+    "G1",
+    "G2"
   ],
-  "inputContract": "inspectMeshReconstruction({context,bodyId,geometryHash?}); 读取正式毫米网格，列出可选组件、边界问题、非流形接触与候选盖片分离。",
-  "outputContract": "status=read，geometryHash、components[{index,bounds,triangleCount,closed,recoveredContact?}]、issueSegments。组件编号受来源指纹绑定。",
+  "inputContract": "inspectMeshReconstruction({context,bodyId,geometryHash?,showInView?}) 检查源网格。提供 targetBodyId、geometryHash、componentIndex、toleranceMm 后，对比一个精确实体；复合体再传 solidIndex。",
+  "outputContract": "返回组件、边界问题，或双向采样偏差、实际 BRep 类型和共享边连续性。红点可定位超差或开放/非流形边，抽样不是全域误差界。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -173227,7 +173485,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f97e0f91472151fbdb2c1bc825a0f0d9900d0dc4f2fae8072ba390df7dc7dd8d"
+  "docsHash": "sha256:7c1dc5921584c4d9d1b0a8f0ffee9b1fe52b455a6aa40ccda554ab8519efc596"
 }
 ```
 
