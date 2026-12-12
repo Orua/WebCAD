@@ -25,6 +25,25 @@ const xyz=(label,value)=>({label,kind:'xyz',value,schema:vector});
 const points=(label,value,min=2,max=64)=>({label,kind:'points',value,schema:list(vector,min,max)});
 const tolerance=()=>number('允许偏差（mm）',.01,.0001,.1);
 export const specs={
+  blendSolid:{
+    name:'实体光顺连接',result:'solid',aliases:['两体过渡','blend solid'],minRefs:2,
+    notes:'在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。',
+    fields:{a:face('选第一端面'),b:face('选第二端面',1),tensionA:number('第一端张力',.8,.1,1.2),tensionB:number('第二端张力',.8,.1,1.2)}
+  },
+  variableBridge:{
+    name:'变张力过渡面',result:'face',aliases:['分段控制过渡','variable tension bridge'],
+    notes:'两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。',
+    fields:{edgeA:edge('第一侧边'),faceA:face('第一支撑面'),edgeB:edge('第二侧边',1),faceB:face('第二支撑面',1),
+      reverse:{kind:'choice',label:'端点对应',options:{false:'同向',true:'反向'},value:false,schema:{type:'boolean'}},
+      orderA:order('第一侧连续性'),orderB:order('第二侧连续性'),tensionsA:values('第一侧张力，逗号分隔',[.8,1,.8],1,9),
+      tensionsB:values('第二侧张力，逗号分隔',[.8,.8,.8],1,9),
+      optimize:choice('优化方式',{manual:'按给定张力',regular:'均匀控制点间距',curvature:'减小曲率变化'}),toleranceMm:tolerance()}
+  },
+  reflectLines:{
+    name:'提取视向轮廓',result:'wire',aliases:['反射轮廓线','reflect lines'],
+    notes:'选一张面，按世界视向提取所选面或所在对象的可见光滑轮廓线，保留三维坐标。仅返回视向相切轮廓，不包含全部锐边或镜面光带。',
+    fields:{target:face('选来源面'),scope:choice('分析范围',{body:'所在对象',face:'仅所选面'}),direction:xyz('观察方向 XYZ',[1,1,.2])}
+  },
   gordonSurface:{
     name:'Gordon 控制网曲面',result:'face',aliases:['周期曲面','闭合网格','Gordon surface'],
     notes:'依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。',

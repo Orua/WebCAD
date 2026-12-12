@@ -20,13 +20,21 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
   const body=selector('bodyId',objects.map(body=>[body.id,body.name]));
   if(getState().selectedIds.length===1&&objects.some(b=>b.id===getState().selectedIds[0]))body.value=getState().selectedIds[0];
   field('对象',body);
-  const mode=thickness?null:selector('mode',[['zebra','斑马纹'],['comb','曲率梳'],['pathNormals','测线法向'],['seams','接缝检查']]);
+  const mode=thickness?null:selector('mode',[['zebra','斑马纹'],['draft','拔模角度色图'],['rainbow','彩虹角度'],['isophote','等倾角纹'],['comb','曲率梳'],['pathNormals','测线法向'],['seams','接缝检查']]);
   if(mode)field('检查方式',mode);
   const activeMode=()=>thickness?'thickness':mode.value;
   const grid=element('input',{type:'number',name:'grid',value:5,min:2,max:10,step:1});
   const threshold=element('input',{type:'number',name:'thresholdMm',min:.001,max:500,step:'any',placeholder:'可留空'});
   const zebra=selector('zebraDirection',[['vertical','竖向'],['horizontal','横向']]);
   const zebraRow=thickness?null:field('条纹方向',zebra);
+  const angleMode=()=>['draft','rainbow','isophote'].includes(activeMode());
+  const direction=element('input',{name:'direction',value:'0, 0, 1'});
+  const limit=element('input',{name:'thresholdDeg',type:'number',min:0,max:45,value:1,step:'any'});
+  const stripes=element('input',{name:'stripes',type:'number',min:4,max:48,value:16});
+  const directionRow=thickness?null:field('世界方向 XYZ',direction);
+  const limitRow=thickness?null:field('临界角度 ±°',limit);
+  const stripeRow=thickness?null:field('等倾角条纹数',stripes);
+  let probe=null;
   const path=element('textarea',{name:'pathMm',rows:3,placeholder:'每行输入 X, Y, Z'});
   const pathRow=thickness?null:field('测线坐标（mm）',path);
   const design=element('input',{type:'checkbox',name:'intentionalEdge'});
@@ -36,24 +44,27 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
   const start=getState(), atRevision=start.revision, atDocument=start.document?.documentId;
   const current=()=>getState().revision===atRevision&&getState().document?.documentId===atDocument;
   function refresh(){
-    const mode=activeMode(), ready=current()&&!!body.value&&(mode==='zebra'||['comb','seams'].includes(mode)&&edgeId!==null||mode==='thickness'&&faceIds.length>0||mode==='pathNormals'&&faceIds.length>0&&path.value.trim());
-    status.textContent=!current()?'工程已变化，请关闭后重新选取。':mode==='zebra'?'选择要查看反光的对象。':
+    const mode=activeMode(), ready=current()&&!!body.value&&(angleMode()||mode==='zebra'||['comb','seams'].includes(mode)&&edgeId!==null||mode==='thickness'&&faceIds.length>0||mode==='pathNormals'&&faceIds.length>0&&path.value.trim());
+    status.textContent=!current()?'工程已变化，请关闭后重新选取。':angleMode()?(probe?'已选实面测点，点击检查读取角度。':'默认显示整件，可选面内一点测角。'):mode==='zebra'?'选择要查看反光的对象。':
       ['comb','seams'].includes(mode)?(edgeId===null?'请选择一条精确边。':`已选边 ${edgeId}`):`已选 ${faceIds.length} 张面`;
     if(zebraRow)zebraRow.hidden=mode!=='zebra';
+    if(directionRow)directionRow.hidden=!angleMode();
+    if(limitRow)limitRow.hidden=mode!=='draft';
+    if(stripeRow)stripeRow.hidden=mode!=='isophote';
     if(pathRow)pathRow.hidden=mode!=='pathNormals';
     if(designRow)designRow.hidden=mode!=='seams';
-    pick.textContent=['thickness','pathNormals'].includes(mode)?'选面':'选边';
+    pick.textContent=angleMode()?'点选测角位置':['thickness','pathNormals'].includes(mode)?'选面':'选边';
     pick.hidden=mode==='zebra';
     clearSelection.hidden=mode==='zebra';
     run.disabled=working||!ready;
     clearDisplay.disabled=working;
   }
-  function reset(){edgeId=null;faceIds=[];report.textContent='';refresh();}
+  function reset(){probe=null;edgeId=null;faceIds=[];report.textContent='';refresh();}
   body.addEventListener('change',reset);
   path.addEventListener('input',refresh);
   mode?.addEventListener('change',()=>{role=null;reset();});
   const pick=button(thickness?'选测厚面':'选曲率边',()=>{
-    role=['thickness','pathNormals'].includes(activeMode())?'face':'edge';
+    role=angleMode()||['thickness','pathNormals'].includes(activeMode())?'face':'edge';
     void emit('selectMode',{mode:role});
   },'secondary');
   const clearSelection=button('清除选取',reset,'secondary');
@@ -62,7 +73,10 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
     if(!role)return false;
     if(!current()||hit?.type!==role||!Number.isInteger(hit.topologyId)||!objects.some(b=>b.id===hit.id))return 'ignored';
     if(body.value!==hit.id){body.value=hit.id;edgeId=null;faceIds=[];}
-    if(role==='edge'){edgeId=hit.topologyId;role=null;}
+    if(angleMode()){
+      if(!Array.isArray(hit.point))return 'ignored';
+      probe={faceId:hit.topologyId,pointMm:[...hit.point]};role=null;
+    }else if(role==='edge'){edgeId=hit.topologyId;role=null;}
     else if(!faceIds.includes(hit.topologyId)&&faceIds.length<4)faceIds.push(hit.topologyId);
     refresh();return true;
   };
@@ -74,7 +88,9 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
   const run=button('检查',async()=>{
     const kind=activeMode();
     const coordinates=path.value.trim().split(/\r?\n/).filter(Boolean).map(row=>row.trim().split(/[\s,，]+/).map(Number));
-    const input=kind==='zebra'?{zebraDirection:zebra.value}:kind==='comb'?{edgeId}:
+    const input=angleMode()?{direction:direction.value.trim().split(/[\s,，]+/).map(Number),
+      ...(kind==='draft'?{thresholdDeg:Number(limit.value)}:{}),...(kind==='isophote'?{stripes:Number(stripes.value)}:{}),
+      ...(probe?{probe}:{})}:kind==='zebra'?{zebraDirection:zebra.value}:kind==='comb'?{edgeId}:
       kind==='seams'?{edgeId,...(design.checked?{intentionalEdgeIds:[edgeId]}:{})}:
       kind==='pathNormals'?{faceIds:[...faceIds],pathMm:coordinates}:
       {faceIds:[...faceIds],grid:Number(grid.value),...(threshold.value?{thresholdMm:Number(threshold.value)}:{})};
@@ -82,6 +98,11 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
     try{
       const result=await emit('surfaceAnalysis',{mode:kind,bodyId:body.value,...input});
       if(!result){report.textContent='';return;}
+      if(angleMode()){
+        const legend=kind==='draft'?'绿为正、红为负、黄为临界。色图不判断整件能否脱模。':
+          kind==='rainbow'?'红到蓝对应法向与方向夹角 0° 至 180°。':'条纹对应固定世界方向下的等角间隔。';
+        report.textContent=(result.probe?'实测拔模角 '+result.probe.draftDeg.toFixed(3)+'°，法向夹角 '+result.probe.angleDeg.toFixed(3)+'°。':'')+legend;
+      }
       if(kind==='zebra')report.textContent='斑马纹已显示，可旋转模型观察接缝。';
       if(kind==='pathNormals')report.textContent='相邻法向最大变化 '+(result.worst?.angleDeg?.toFixed(3)??'—')+'°，未解 '+result.unresolved+' 点。';
       if(kind==='seams'){

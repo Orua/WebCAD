@@ -25,6 +25,8 @@ ${entries.map(([id,s])=>'| '+s.name+' | '+id+' | '+s.notes+' |').join('\n')}
 
 surfaceAnalysis({context,mode,bodyId,...}) 使用当前修订号。zebra 在视图中按法向生成反光条纹，zebraDirection 为 vertical 或 horizontal，stripes 为 6–36。comb 指定 edgeId，可用 8–64 点取样，返回实际采样位置、曲率和曲率向量。thickness 指定 1–4 张当前 faceIds、每方向采样数 grid 及可选的 thresholdMm 和世界方向 direction；总候选点不超过 100。使用每个点首次离开连续材料的厚度，回读 thinnest、belowThreshold、outside 和 unresolved。按已测出的点着色，最薄值以实际测点为范围。showInView:false 仅返回数据，mode=clear 清除临时覆盖。进入预览或更新几何后重新检查。
 
+draft 拔模色图、rainbow 彩虹角度、isophote 等倾角纹传世界方向 direction。draft 的 thresholdDeg 为临界角，红负、绿正、黄临界。isophote 的 stripes 指条纹数。按渲染法向显示，不证明整件能脱模。可传 probe={faceId,pointMm} 定位实面内一点，读取有符号 draftDeg、angleDeg 及投影残差。
+
 pathNormals 传 faceIds、pathMm（世界坐标）和可选 direction，沿指定方向投影到实际裁剪面。均匀按测线弧长采样，返回法向、相邻变化、最差位置和未解站位。seams 传 edgeId/edgeIds，可给 faceIds 限定正面及 intentionalEdgeIds 标注设计棱。faceRoles 可标注已确认为 front、side、back 或 detail 的面；每条边仍输出实测夹角及未解点。用实面 pcurve 与 D1 量两侧法向、间隙、端点，保留范围外边与失解报告。
 
 ## 半坡续面分析

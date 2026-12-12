@@ -2,7 +2,7 @@ import {buildSharedEdgeBridge} from './shared-edge-bridge.js';
 import {buildSurfaceFill} from '../manufacturing/surface-fill.js';
 import {add,cross,curveReader,distance,dot,fail,joinMm,readShape,scale,scope,sub,tuple,unit} from './exact-input.js';
 
-function connectorJet(item,atEnd,chord,tension,oc,hold) {
+export function connectorJet(item,fraction,chord,tension,oc,hold) {
   const {face,edge,continuity}=item, width=Math.hypot(...chord);
   if (continuity==='G0') return {d:scale(chord,tension),dd:[0,0,0]};
   const uvCurve=hold(new oc.BRepAdaptor_Curve2d(edge.wrapped,face.wrapped));
@@ -10,7 +10,7 @@ function connectorJet(item,atEnd,chord,tension,oc,hold) {
   const u=hold(new oc.gp_Vec()), v=hold(new oc.gp_Vec());
   const uu=hold(new oc.gp_Vec()), vv=hold(new oc.gp_Vec()), uvDerivative=hold(new oc.gp_Vec());
   const support=hold(new oc.BRepAdaptor_Surface(face.wrapped,false));
-  uvCurve.D0(atEnd?uvCurve.LastParameter():uvCurve.FirstParameter(),uv);
+  uvCurve.D0(uvCurve.FirstParameter()+(uvCurve.LastParameter()-uvCurve.FirstParameter())*Number(fraction),uv);
   if(continuity==='G2') support.D2(uv.X(),uv.Y(),p,u,v,uu,vv,uvDerivative);
   else support.D1(uv.X(),uv.Y(),p,u,v);
   const a=tuple(u), b=tuple(v), crossAB=cross(a,b), n=unit(crossAB);
@@ -18,11 +18,11 @@ function connectorJet(item,atEnd,chord,tension,oc,hold) {
   const direction=unit(sub(chord,scale(n,dot(chord,n))));
   if (!direction) fail('FREEFORM_BRIDGE','接边方向几乎垂直邻面，请检查两边配对或降低接续条件。');
   const d=scale(direction,width*tension);
-  if (continuity!=='G2') return {d,dd:[0,0,0]};
+  if (continuity!=='G2') return {d,dd:[0,0,0],n};
   const denom=dot(crossAB,crossAB);
   const du=dot(cross(d,b),crossAB)/denom, dv=dot(cross(a,d),crossAB)/denom;
   const second=add(add(scale(tuple(uu),du*du),scale(tuple(vv),dv*dv)),scale(tuple(uvDerivative),2*du*dv));
-  return {d,dd:scale(n,dot(second,n))};
+  return {d,dd:scale(n,dot(second,n)),n};
 }
 
 export function buildSurfaceBridge(sources,params,cad) {

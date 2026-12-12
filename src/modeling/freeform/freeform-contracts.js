@@ -130,7 +130,7 @@ export const freeformErrors={
   replaceSurfacePatch:['FREEFORM_REFERENCE','FREEFORM_REPLACE','FREEFORM_TOLERANCE'],
 };
 
-export const analysisKeys=['context','mode','bodyId','edgeId','faceIds','direction','grid','thresholdMm',
+export const analysisKeys=['context','mode','bodyId','edgeId','faceIds','direction','grid','thresholdMm','thresholdDeg','probe',
   'samples','zebraDirection','stripes','showInView','pathMm','edgeIds','intentionalEdgeIds','faceRoles'];
 
 export const slopeContinueKeys=['context','bodyId','seamAnchorMm','descentOriginMm','descentDirectionMm','sectionLengthMm','maxAnchorDistanceMm','neighborAnchorMm','reservedHoleCentersMm','reservedHoleRadiusMm'];

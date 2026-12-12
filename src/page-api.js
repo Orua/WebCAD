@@ -497,7 +497,7 @@ export function createPageAPI(host){
       const report=await host.surfaceAnalysis(input);
       check(input,analysisKeys);
       const view=input.showInView===false?null:await host.setSurfaceAnalysis(report);
-      return {status:'read',readOnly:true,context:current().context,source:input.mode==='zebra'?'display-normals':'exact-brep',
+      return {status:'read',readOnly:true,context:current().context,source:input.mode==='zebra'||report.displayBasis&&!report.probe?'display-normals':'exact-brep',
         viewApplied:!!view,...report};
     }),
     analyzeSlopeContinue:guarded(async input=>{

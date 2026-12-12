@@ -80,6 +80,7 @@ import {construct} from './modeling/freeform/construction.js';
 import {curveOps} from './modeling/freeform/curve-ops.js';
 import {surfaceOps} from './modeling/freeform/surface-ops.js';
 import {advancedOps} from './modeling/freeform/rotation-sweep.js';
+import {transitionOps} from './modeling/freeform/solid-transition.js';
 import {buildMixedCurve} from './modeling/freeform/mixed-curve.js';
 import {extractIsoCurve,wrapCurveOnFace} from './modeling/freeform/face-curves.js';
 import {buildSpatialSpline} from './modeling/freeform/spatial-spline.js';
@@ -378,6 +379,9 @@ export class CadKernel {
       case 'flattenFace': return construct(feature.op,surfaceOps[feature.op],sources,p,cad);
       case 'gordonSurface':
       case 'rotationSweep': return construct(feature.op,advancedOps[feature.op],sources,p,cad);
+      case 'blendSolid':
+      case 'variableBridge':
+      case 'reflectLines': return construct(feature.op,transitionOps[feature.op],sources,p,cad);
       case 'mixedCurve': return buildMixedCurve(sources,p,cad);
       case 'isoCurve': return extractIsoCurve(sources,p,cad);
       case 'wrapCurveOnFace': return wrapCurveOnFace(sources,p,cad);

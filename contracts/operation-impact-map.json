@@ -35,15 +35,16 @@
     ]
   },
   "freeformInspection": {
-    "localImpact": "Read exact edge curvature, wall thickness, sampled actual surface normals and join pcurve gaps; view-only overlays.",
+    "localImpact": "Use viewport shading and exact angle probes on trimmed faces. Read exact edge curvature, wall thickness, sampled actual surface normals and join pcurve gaps; view-only overlays.",
     "servicesImpact": "Local browser Worker and viewport; no Services capability is required.",
     "nativeImpact": "No Native service change.",
     "logoImpact": "None.",
-    "contractImpact": "Revision-bound surfaceAnalysis adds pathNormals and seams, including selected front surfaces, intentional edges, unresolved states and actual sample metrics.",
+    "contractImpact": "Revision-bound surfaceAnalysis adds draft, rainbow, isophote, exact probes, pathNormals and seams, including selected front surfaces, intentional edges, unresolved states and actual sample metrics.",
     "documentImpact": "Temporary analysis follows the current geometry and adds no feature or saved data.",
     "cacheImpact": "Regenerate tool cards, routing and the complete knowledge bundle.",
     "requiredTests": [
-      "tests/freeform-tools.test.mjs"
+      "tests/freeform-tools.test.mjs",
+      "tests/transition-analysis.test.mjs"
     ]
   },
   "buttonQuickModels": {
@@ -1705,6 +1706,69 @@
       "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
       "requiredTests": [
         "tests/advanced-curves.test.mjs"
+      ]
+    },
+    {
+      "operation": "blendSolid",
+      "sourcePaths": [
+        "src/modeling/freeform/solid-transition.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/variable-bridge.js",
+        "src/modeling/freeform/surface-bridge.js",
+        "src/uniform-surface-grid.js"
+      ],
+      "localImpact": "Build a single solid between two opposed caps and verify resulting joins.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/transition-analysis.test.mjs"
+      ]
+    },
+    {
+      "operation": "variableBridge",
+      "sourcePaths": [
+        "src/modeling/freeform/solid-transition.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/variable-bridge.js",
+        "src/modeling/freeform/surface-bridge.js",
+        "src/uniform-surface-grid.js"
+      ],
+      "localImpact": "Interpolate quintic jets with independent tension laws and sampled contact verification.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/transition-analysis.test.mjs"
+      ]
+    },
+    {
+      "operation": "reflectLines",
+      "sourcePaths": [
+        "src/modeling/freeform/solid-transition.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/variable-bridge.js",
+        "src/modeling/freeform/surface-bridge.js",
+        "src/uniform-surface-grid.js"
+      ],
+      "localImpact": "Extract visible HLR outlines in model coordinates.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/transition-analysis.test.mjs"
       ]
     },
     {
