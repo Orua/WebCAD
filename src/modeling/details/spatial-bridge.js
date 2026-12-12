@@ -96,7 +96,7 @@ function asFace(source,cad,oc,own) {
   check(source.wrapped.NbChildren()===1 && faces.length===1,'E_SOURCE','每个输入壳必须仅有一张面。');
   return faces[0];
 }
-function faceAt(surface,oc,own) {
+export function faceAt(surface,oc,own) {
   const point = own(new oc.gp_Pnt());
   const vecs = Array.from({length:5},()=>own(new oc.gp_Vec()));
   return (u,v,second=true,orientation=1) => {
@@ -263,7 +263,7 @@ function basis(knots,count,degree,t) {
   }
   return result;
 }
-function interpolate(matrix,rows) {
+export function interpolate(matrix,rows) {
   const n=matrix.length;
   for (let k=0;k<n;k++) {
     const pivot=matrix[k][k];

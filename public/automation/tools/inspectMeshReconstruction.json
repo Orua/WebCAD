@@ -2,7 +2,7 @@
   "id": "inspectMeshReconstruction",
   "title": "inspectMeshReconstruction",
   "category": "page-method",
-  "version": "1.81.0",
+  "version": "1.84.1",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -378,5 +378,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e131b832078fe568e5f40535257f009f1217c9edc114b9941d0af9b9bd7dbd90"
+  "docsHash": "sha256:a3c536593a5f8d3b337aebdfdbb0cafd69bea963fe6d372df18e2824d0da5ff2"
 }

@@ -15,7 +15,7 @@
     "工作台扩展"
   ],
   "category": "workbench",
-  "version": "1.81.0",
+  "version": "1.84.1",
   "contextPolicy": "identity",
   "description": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
   "purpose": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
@@ -660,5 +660,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:37c9933ae33609ec68f072a98fab501c0a0731336e4ec6402956a037d4b07ea6"
+  "docsHash": "sha256:e853a4af364d242827654f5d98e6192188c17a2bb81ca79b9f4b5dbac1beffdd"
 }

@@ -2,7 +2,7 @@
   "id": "getServices",
   "title": "getServices",
   "category": "page-method",
-  "version": "1.81.0",
+  "version": "1.84.1",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -140,5 +140,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ff8fa19b8ee4150641aa9cc59f732453da8c087e810ed2a3f1370b8ba93b7157"
+  "docsHash": "sha256:bb45034cb05ed936576dd3472e14598a29b098ffaa4d5cceae75c0409aede8ce"
 }

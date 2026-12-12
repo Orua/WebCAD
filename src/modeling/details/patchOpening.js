@@ -58,6 +58,23 @@ const polygonSchema=object({
   boundary:{type:'array',minItems:3,maxItems:8,items:object({sourceIndex:integer(0,7),edgeId:integer(0,2047)})},
 });
 polygonSchema.properties.centerMm=vector(3);
+polygonSchema.properties.fairing=bridgeOptions.fairing;
+polygonSchema.properties.maxDriftMm=bridgeOptions.maxDriftMm;
+polygonSchema.properties.layout={type:'string',enum:['single','collar','network','setback'],description:'Trim one continuous surface or use a perimeter collar. Omit for a partitioned shell.'};
+polygonSchema.properties.boundary.items.properties.supportFaceId=integer(0,2047);
+polygonSchema.properties.continuity={type:'string',enum:['G1','G2']};
+polygonSchema.properties.bandFraction=number(.05,.95);
+polygonSchema.properties.setbackMm={type:'number',exclusiveMinimum:.0001,maximum:10000,description:'Explicit trim length at each end of each original edge, in mm. Requires setback layout and centerMm.'};
+const needsBand={required:['layout'],properties:{layout:{enum:['collar','network','setback']}}};
+polygonSchema.not={anyOf:[
+  {required:['fairing'],not:{required:['layout'],properties:{layout:{const:'network'}}}},
+  {required:['fairing'],properties:{fairing:{const:'optimize'}},not:{required:['maxDriftMm']}},
+  {required:['maxDriftMm'],not:{required:['fairing'],properties:{fairing:{const:'optimize'}}}},
+  {required:['layout'],properties:{layout:{const:'setback'}},not:{required:['setbackMm','centerMm']}},
+  {required:['setbackMm'],not:{required:['layout'],properties:{layout:{const:'setback'}}}},
+  {...needsBand,not:{required:['continuity','bandFraction']}},
+  {required:['continuity'],not:needsBand},{required:['bandFraction'],not:needsBand},
+],description:'过渡带须指定连续性和带宽。角点退让须明确长度和中心，联合光顺优化须给最大漂移。'};
 const spatialSchema=object({
   mode:{const:'spatial'},edges:bridgeSchema.properties.edges,reverseSecond:{type:'boolean'},
   minGapMm:number(.00001,10000),maxGapMm:number(.00001,10000),
@@ -69,7 +86,7 @@ spatialSchema.properties.divisions={...bridgeOptions.divisions,minItems:0,
 export const schema = {
   type: 'object', additionalProperties: false,
   properties: { ...rimSchema.properties, ...bridgeSchema.properties,
-    ...polygonSchema.properties,mode: { enum: ['rim','bridge','spatial','polygon'] }, output:spatialSchema.properties.output,
+    ...polygonSchema.properties,continuity:bridgeOptions.continuity,mode: { enum: ['rim','bridge','spatial','polygon'] }, output:spatialSchema.properties.output,
     minGapMm:spatialSchema.properties.minGapMm,maxGapMm:spatialSchema.properties.maxGapMm,
     divisions:spatialSchema.properties.divisions },
   oneOf: [rimSchema,bridgeSchema,spatialSchema,polygonSchema],
@@ -585,6 +602,12 @@ export function build(sources, p, cad, oc) {
     [...sources].every(value => value?.wrapped), 'E_SOURCE', 'Wrong number or type of source shapes');
   need(oc && cad?.getOC() === oc, 'E_RUNTIME', 'Expected the initialized replicad OpenCascade runtime');
   if(p.mode==='polygon'){
+    need((!p.fairing||p.layout==='network')&&((p.fairing==='optimize')===Object.hasOwn(p,'maxDriftMm')),
+      'E_PARAMS','局部光顺需要联合建面，优化时须指定最大漂移。');
+    const useBand=needsBand.properties.layout.enum.includes(p.layout);
+    need((p.layout==='setback')===Object.hasOwn(p,'setbackMm'),'E_PARAMS','角点退让需要明确的退让长度。');
+    need(useBand?p.continuity&&p.bandFraction:!p.continuity&&!p.bandFraction&&p.boundary.every(b=>b.supportFaceId===undefined),
+      'E_PARAMS','请核对多边过渡带、支承面与连续性设置。');
     const indices=new Set(p.boundary.map(item=>item.sourceIndex));
     need(indices.size===sources.length&&sources.every((_,i)=>indices.has(i)),'E_SOURCE','每个来源必须与边界对应。');
     return polygonPatch(sources,p,cad,oc);

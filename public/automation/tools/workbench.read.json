@@ -15,7 +15,7 @@
     "read"
   ],
   "category": "workbench",
-  "version": "1.81.0",
+  "version": "1.84.1",
   "contextPolicy": "identity",
   "description": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。",
   "purpose": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。",
@@ -215,5 +215,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:48faff2e9b84abd0326445724b052848d5f280f79c6547db90283893fb45bb39"
+  "docsHash": "sha256:a1c550a88db3626ad3f6e9a52fe2340314a9671abb4e772d26d1bdb76de9e113"
 }

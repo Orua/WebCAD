@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:12e634b82ee026147223100666654ec6bfc9311d586c47c773f216775263f9b4",
-  "docsHash": "sha256:28be1628c8a0f5c57358050e57e42a9bf7f0e02cc446f635a3ad69f147221867",
+  "catalogHash": "sha256:49f5b20285ce01d86570de5ace1724b51129efef489fbb1fe8ce11d5b4def724",
+  "docsHash": "sha256:57e4138099b39ed617cba18352b0f124d7f842dc9c09a46da6ef215f55d09856",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -106,12 +106,18 @@
         "自动选段",
         "渐消圆角",
         "光顺收尾",
+        "多站变径",
+        "多片圆角",
         "自适应配对",
         "空间补口",
         "滚动球",
         "主曲率半径",
         "多棱交汇",
         "多边补面",
+        "外围过渡带",
+        "内外联合光顺",
+        "角点退让",
+        "局部返修",
         "整体光顺",
         "曲率变化",
         "分区补面",

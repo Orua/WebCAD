@@ -41,8 +41,8 @@ export const operationCatalog={
  operations:{
  raisedSpan:{description:'悬起搭接 / Raised span',refs:{min:1,max:8},paramsSchema:raisedSpan,notes:'沿有序空间截面形成独立圆头实体，保留参照体。按 root.zone、coverage 和 protectedXY 验证肩根、前后顺序和保护区。'},
  groupedCut:{description:'分组减料 / Grouped cut',refs:{min:2,max:33},paramsSchema:groupedCut,notes:'第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。检查 detailReport.groups 和 tools。'},
- boundedFillet:{description:'限界圆角 / Bounded fillet',refs:1,paramsSchema:boundedFillet,notes:'凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。'},
- patchOpening:{description:'跨面补口 / Patch opening',refs:{min:1,max:8},paramsSchema:patchOpening,notes:'rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳。bridge 的 fairing 可审查或限量优化。查接缝、漂移和输出类型。'},
+ boundedFillet:{description:'限界圆角 / Bounded fillet',refs:1,paramsSchema:boundedFillet,notes:'凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。'},
+ patchOpening:{description:'跨面补口 / Patch opening',refs:{min:1,max:8},paramsSchema:patchOpening,notes:'rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳，layout single 整体裁剪，collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。'},
  meshReconstruct:op('网格曲面重建 / Mesh surface reconstruction',1,{
    geometryHash:{type:'string',minLength:12,maxLength:128},
    components:{type:'array',minItems:1,maxItems:128,uniqueItems:true,items:{type:'integer',minimum:0,maximum:60000}},

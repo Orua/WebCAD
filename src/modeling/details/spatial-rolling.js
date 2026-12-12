@@ -746,7 +746,7 @@ function completeWire(edges,cad,oc,own) {
   return wire;
 }
 
-function supportReplacement(face, originalEdge, surface, replacementEdges, cad, oc, own) {
+export function supportReplacement(face, originalEdge, surface, replacementEdges, cad, oc, own) {
   const outerWire = wrap(oc.BRepTools.OuterWire(face.wrapped),cad,own);
   const outer = outerWire.edges.map(own);
   if (outer.filter(edge => edge.isSame(originalEdge)).length !== 1) {

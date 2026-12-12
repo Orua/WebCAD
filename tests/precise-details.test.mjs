@@ -45,6 +45,8 @@ test('Agent preparation does not insert optional automatic machining or turn on 
   const edge={edgeIds:[0],radius:.5},span={...edge,segments:[{from:.2,to:.75}]};
   for(const p of [edge,{...edge,autoRange:true},span,{...span,endMode:'smooth',transitionFraction:.2},
     {...span,radiusMode:'rolling'},{junction:true,edgeIds:[0,3,8],radius:.5}])check('boundedFillet',p);
+  check('boundedFillet',{...span,radiusStations:[[0,0],[.2,.5],[.8,.5],[1,0]]});
+  check('patchOpening',{mode:'polygon',layout:'network',boundary:[1,5,9,11].map(edgeId=>({sourceIndex:0,edgeId,supportFaceId:5})),bandFraction:.45,continuity:'G2',fairing:'optimize',maxDriftMm:.1});
   const pair={edges:[2,0],reverseSecond:false,minGapMm:.5,maxGapMm:2,preserveMm:[],continuity:'G2'};
   check('patchOpening',{mode:'bridge',baseZ:0,...pair,pairing:'adaptive',matches:[[.36,.35]],fairing:'optimize',maxDriftMm:.1});
   check('patchOpening',{mode:'spatial',...pair,output:'shell'});
@@ -151,6 +153,32 @@ test('variable ends require explicit consent and measure both ramps on the final
   assert.equal(result.faces.map(hold).length,7);
   assert.ok(q.segments[0].endpoints.every(x=>x.extentMm<2e-5));
   assert.ok(q.maxSectionRadiusErrorMm<1e-5&&q.segments[0].sectionMetrics.maxRampRadiusErrorMm<2e-5);
+  const part=hold(trim([source],normal({...p,endMode:'smooth',protectedFaceIds:[1,5]}),cad,oc));
+  const chain=part.detailReport.segments[0];
+  assert.equal(part.faces.map(hold).length,8);
+  assert.equal(chain.blendFaceIds.length,2);
+  assert.equal(chain.joints.length,1);
+  assert.ok(Math.abs(chain.joints[0].radiusMm-.35)<1e-5);
+  assert.ok(chain.joints[0].maxAngleDeg<.1&&chain.joints[0].maxGapMm<1e-5);
+  assert.ok(chain.endpoints.every(e=>e.anchorDistanceMm<2e-5));
+  assert.ok(chain.sectionMetrics.maxRampRadiusErrorMm<2e-5);
+  assert.ok(chain.sectionMetrics.maxMainRadiusErrorMm<1e-5);
+  assert.ok(part.detailReport.removedVolumeMm3>0);
+}));
+test('piecewise axial profiles interpolate their radius stations exactly',()=>owned(hold=>{
+  const s=hold(cad.makeBox([0,0,0],[12,8,8]));
+  const radiusStations=[[0,0],[.15,.3],[.35,.8],[.6,1.2],[.85,.5],[1,0]];
+  const p={radiusStations,edgeIds:[0],radius:1.2,segments:[{from:.2,to:.75}],protectedFaceIds:[1,5]};
+  const q=hold(trim([s],normalizeOperationParams('boundedFillet',p),cad,oc)).detailReport;
+  assert.equal(q.segments[0].blendFaceIds.length,5);
+  assert.equal(q.segments[0].joints.length,4);
+  for(const [i,j] of q.segments[0].joints.entries()){
+    assert.ok(Math.abs(j.radiusMm-radiusStations[i+1][1])<1e-5);
+    assert.ok(Math.abs(j.fraction-radiusStations[i+1][0])<1e-8);
+  }
+  assert.throws(()=>trim([s],{...p,radius:.75},cad,oc));
+  assert.throws(()=>trim([s],{...p,radiusStations:[[0,0],[.5,1.2],[.4,.1],[1,0]]},cad,oc));
+  assert.throws(()=>normalizeOperationParams('boundedFillet',{...p,endMode:'taper',transitionFraction:.1}));
 }));
 test('rolling mode checks the principal radius and keeps both sharp tails on a rotated body',()=>owned(hold=>{
   const box=hold(cad.makeBox([0,0,0],[12,8,5]).rotate(31,[0,0,0],[1,1,0]));
@@ -190,9 +218,90 @@ test('multi-edge vertex fillet and independent polygon shell verify input topolo
   assert.ok(result instanceof cad.Shell);assert.equal(result.detailReport.solidCount,0);
   assert.ok(Math.abs(result.detailReport.areaMm2-96)<1e-7);
   assert.equal(result.detailReport.seamValidation.joinedEdges,4);
+  const joint=hold(patch([box],{...q,layout:'network',boundary:boundary.map(b=>({...b,supportFaceId:5})),
+    centerMm:[6,4,10],continuity:'G2',bandFraction:.45},cad,oc)).detailReport;
+  assert.ok(joint.networkCheck.interiorPassed);
+  assert.equal(joint.partition.monotonicitySamples,1089);
   assert.throws(()=>patch([box],{...q,centerMm:[35,23,8]},cad,oc));
   assert.throws(()=>patch([box],{...q,boundary:boundary.slice(0,3)},cad,oc));
   assert.equal(box.serialize(),before);
+}));
+test('one trimmed surface interpolates a nonplanar pentagon and an interior landmark',()=>owned(hold=>{
+  function makeSources(points, curved = new Map()) {
+  const sources = [], boundary = [];
+  points.forEach((a, i) => {
+    const b = points[(i + 1) % points.length], middle = curved.get(i);
+    const edge = hold(middle ? cad.makeThreePointArc(a, middle, b) : cad.makeLine(a, b));
+    const otherEdges = middle ? [hold(cad.makeLine(b, a))] : (() => {
+      const shift = Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) > 1e-6 ? [0, 0, -1.8] : [1.8, 0, 0];
+      const c = a.map((x, axis) => x + shift[axis]);
+      return [hold(cad.makeLine(b, c)), hold(cad.makeLine(c, a))];
+    })();
+    const plate = hold(cad.makeFace(hold(cad.assembleWire([edge, ...otherEdges]))));
+    const id = plate.edges.map(hold).findIndex(candidate => candidate.isSame(edge));
+    assert.ok(id >= 0);
+    sources.push(plate);
+    boundary.push({ sourceIndex: i, edgeId: id });
+  });
+  return { sources, boundary };
+}
+
+const original5=[[0,0,0], [5,0,.8], [7,4,2], [3.5,7,-.5], [0,4,1]];
+  const {sources,boundary}=makeSources(original5);
+  const original=sources.map(s=>s.serialize());
+  const p={mode:'polygon',layout:'single',boundary,centerMm:[3,3,1.3]};
+  const q=hold(patch(sources,normalizeOperationParams('patchOpening',p),cad,oc));
+  assert.ok(q instanceof cad.Face);
+  assert.equal(q.detailReport.boundary.length,5);
+  assert.equal(q.detailReport.seamValidation.joinedEdges,0);
+  assert.ok(q.detailReport.seamValidation.maxBoundaryGapMm<1e-5);
+  assert.throws(()=>patch(sources,{...p,centerMm:[30,20,2]},cad,oc));
+  const band={mode:'polygon',layout:'collar',continuity:'G2',bandFraction:.45,centerMm:[3,3,1.8]};
+  assert.throws(()=>patch(sources,{...band,boundary},cad,oc),e=>e.code==='E_ENDS'&&e.details.conflicts.length===5);
+  const loop=[0,1,2,3,4].map(edgeId=>({sourceIndex:0,edgeId,supportFaceId:0}));
+  const collar=hold(patch([q],normalizeOperationParams('patchOpening',{...band,boundary:loop}),cad,oc));
+  assert.equal(collar.detailReport.networkCheck.outer.length,5);
+  assert.ok(collar.detailReport.networkCheck.outer.every(j=>j.passes));
+  assert.equal(collar.detailReport.networkCheck.interiorPassed,false);
+  for(const continuity of ['G1','G2']){
+    const network=hold(patch([q],normalizeOperationParams('patchOpening',{...band,layout:'network',continuity,boundary:loop}),cad,oc));
+    const {networkCheck:c}=network.detailReport;
+    assert.equal(c.interior.length,10);
+    assert.ok(c.interiorPassed&&c.outer.every(s=>s.passes));
+    if(continuity==='G2')assert.ok(c.maxInteriorCurvaturePerMm<.001&&c.maxBoundaryCurvaturePerMm<.001);
+  }
+  const adaptive={...band,layout:'network',boundary:loop,fairing:'optimize',maxDriftMm:.1};
+  const repaired=hold(patch([q],normalizeOperationParams('patchOpening',adaptive),cad,oc)).detailReport;
+  const f=repaired.fairing;
+  assert.ok(f.applied&&f.repaired.length>0&&f.repaired.length<5);
+  assert.ok(f.after.curvatureVariationRmsPerMm2<f.before.curvatureVariationRmsPerMm2);
+  assert.ok(f.driftUpperBoundMm<=.1&&repaired.networkCheck.interiorPassed);
+  assert.ok(f.panels.every(row=>row.resultFaceIds.length===1&&(row.applied||row.sampledDriftMm===0)));
+  assert.throws(()=>normalizeOperationParams('patchOpening',{...adaptive,layout:'collar'}));
+  // A flat, non-rectangular five-sided opening used to give two peaks on
+  // each lateral traverse even though the radial derivative was monotone.
+  const flat=makeSources(original5.map(([x,y])=>[x,y,2]));
+  const base=hold(patch(flat.sources,{mode:'polygon',layout:'single',boundary:flat.boundary},cad,oc));
+  const raised=hold(patch([base],{...adaptive,centerMm:[3,3,3.5]},cad,oc));
+  const report=raised.detailReport;
+  assert.equal(report.partition.strategy,'convex-distance-product');
+  assert.ok(report.networkCheck.interiorPassed&&report.networkCheck.outer.every(e=>e.passes));
+  assert.ok(report.partition.monotonicitySamples>1000);
+  assert.equal(report.fairing.reason,'protected-monotone-field');
+  for(const t of [.3,.4,.5,.6,.7]){
+    const pos=hold(cad.makeVertex([.775*t*5+.225*3,.225*3,2.75]));
+    assert.ok(cad.measureDistanceBetween(pos,raised)<1e-6);
+  }
+  const retreat={...band,layout:'setback',setbackMm:.3,centerMm:[3,3,3.4],boundary};
+  assert.throws(()=>patch(sources,{...retreat,centerMm:[3,3,1.3]},cad,oc),{code:'E_FOLD'});
+  assert.throws(()=>patch(sources,{...retreat,setbackMm:3},cad,oc),{code:'E_INTERVAL'});
+  assert.throws(()=>normalizeOperationParams('patchOpening',{...band,setbackMm:.3,boundary}));
+  const revised=hold(patch(sources,normalizeOperationParams('patchOpening',retreat),cad,oc)).detailReport;
+  assert.equal(revised.bridgeFaces,11);
+  assert.equal(revised.networkCheck.interior.length,20);
+  assert.ok(revised.networkCheck.interiorPassed&&revised.networkCheck.outer.every(s=>s.passes));
+  assert.ok(revised.setback.corners.every(c=>c.cornerEnvelopeMm<=.30000001));
+  assert.deepEqual(sources.map(s=>s.serialize()),original);
 }));
 test('grouped cut accounts for each tool and refuses an empty or cancelled step',()=>owned(hold=>{
   const block=hold(cad.makeBox([0,0,0],[20,10,4])),a=hold(cad.makeCylinder(1,6,[3,3,-1])),b=hold(cad.makeCylinder(1,6,[15,4,-1]));

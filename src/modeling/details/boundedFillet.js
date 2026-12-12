@@ -24,6 +24,9 @@ export const schema = {
       {required:['segments'],properties:{edgeIds:{minItems:2}}},
       {required:['autoRange'],properties:{edgeIds:{minItems:2}}},
       {required:['autoRange','segments']},
+      {required:['radiusStations'],not:{required:['segments']}},
+      {required:['radiusStations'],properties:{segments:{minItems:2}}},
+      {required:['radiusStations','endMode']},{required:['radiusStations','radiusMode']},
       {required:['junction'],properties:{edgeIds:{maxItems:2}}},
       {required:['junction','segments']},
       {required:['radiusMode'],not:{required:['segments']}},
@@ -37,6 +40,8 @@ export const schema = {
   properties: {
     edgeIds: edgeIdList,
     endMode:{type:'string',enum:['taper','smooth'],description:'Explicit variable-radius ends on one interior span. Omit for planar stops.'},
+    radiusStations:{type:'array',minItems:3,maxItems:12,items:{type:'array',minItems:2,maxItems:2,items:{type:'number',minimum:0,maximum:100}},
+      description:'Ordered [fraction, radius in mm] on one straight span. Start at [0,0], end at [1,0]. Maximum must equal radius. Planar supports only.'},
     transitionFraction:{type:'number',exclusiveMinimum:0,exclusiveMaximum:.5,description:'Share of span length at each end. The middle retains radius.'},
     junction:{type:'boolean',enum:[true],description:'Select all three or more sharp edges meeting at one vertex, with one fixed radius. No segments.'},
     radiusMode:{type:'string',enum:['rolling'],description:'Require the rolling sphere envelope and verify principal curvature on each specified span. Incompatible with variable ends.'},
@@ -415,7 +420,7 @@ function verifyRadius(result, specs, oc) {
 export function build(sources, p, cad, oc) {
   if (!Array.isArray(sources) || sources.length !== 1) fail('SOURCE_COUNT', 'Provide exactly one source solid');
   if (!p || Object.getPrototypeOf(p) !== Object.prototype ||
-      Object.keys(p).some(k=>!['edgeIds','radius','protectedFaceIds','segments','autoRange','endMode','transitionFraction','radiusMode','junction'].includes(k)) || !Object.hasOwn(p, 'edgeIds') || !Object.hasOwn(p, 'radius') ||
+      Object.keys(p).some(k=>!['edgeIds','radius','protectedFaceIds','segments','autoRange','endMode','transitionFraction','radiusMode','junction','radiusStations'].includes(k)) || !Object.hasOwn(p, 'edgeIds') || !Object.hasOwn(p, 'radius') ||
       !Number.isFinite(p.radius) || p.radius < MIN_RADIUS || p.radius > MAX_RADIUS ||
       !Array.isArray(p.edgeIds) || !p.edgeIds.length || p.edgeIds.length > MAX_SELECTION ||
       !Array.from(p.edgeIds).every(id => Number.isInteger(id) && id >= 0 && id < MAX_EDGES) ||
@@ -440,6 +445,11 @@ export function build(sources, p, cad, oc) {
     if(!Array.isArray(locked)||locked.length>64||new Set(locked).size!==locked.length||
       !locked.every(i=>Number.isInteger(i)&&i>=0&&i<faces.length))
       fail('STALE_REFERENCE','保护面编号与当前实体不匹配。');
+    if(Object.hasOwn(p,'radiusStations')){
+      if(['autoRange','junction','radiusMode','endMode','transitionFraction'].some(k=>Object.hasOwn(p,k)))
+        fail('PARAM_SCHEMA_INVALID','多站半径需单独使用。');
+      return softFillet(source,{...p,endMode:'profile'},cad,oc);
+    }
     if(Object.hasOwn(p,'junction')){
       if(['autoRange','endMode','transitionFraction','radiusMode','segments'].some(k=>Object.hasOwn(p,k)))
         fail('PARAM_SCHEMA_INVALID','交汇圆角要求完整边和同一个半径。');

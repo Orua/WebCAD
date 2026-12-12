@@ -4,6 +4,8 @@ import {
   verifyFaces, outputFaceIds, seamError, outsideSegment, fitCircle, pcurveUV, xyz, lerp,
 } from './segmented-fillet.js';
 
+import {supportReplacement} from './spatial-rolling.js';
+
 const LINEAR_TOLERANCE = 2e-5;
 const RADIUS_TOLERANCE = 1e-5;
 const SEAM_ANGLE_TOLERANCE = 0.1;
@@ -57,14 +59,15 @@ function createRoundedBlock(block, radius, fraction, knots, cad, oc, own) {
 
   const rounded = oneSolid(wrap(fillet.Shape(), cad, own), cad, oc, own, 'FILLET_NOT_SINGLE_SOLID');
   const generated = shapeList(fillet.Generated(block.edge.wrapped), cad, own);
-  if (generated.length !== 1 || !(generated[0] instanceof cad.Face)) {
-    fail('BLEND_FACE_NOT_ISOLATED', '当前仅支持生成单一曲面且两端收尖的局部圆角。', {
+  if (!generated.length || generated.length>16 || generated.some(face=>!(face instanceof cad.Face))) {
+    fail('BLEND_FACE_NOT_ISOLATED', '无法追溯分片圆角。', {
       generatedCount: generated.length,
     });
   }
   const blockFaces = block.piece.faces.map(own);
   const mapFace = face => blockFaces.some(item => item.isSame(face)) ? descendants(fillet, face, cad, own) : [face];
-  return { rounded, generated: generated[0], mapFace, spineLengthMm };
+  if(generated.length>1)return {...rebuildSplitFaces(block,generated,cad,oc,own),spineLengthMm};
+  return {rounded,generated,mapFace,spineLengthMm};
 }
 
 function readTerminations(collapsedEdges, face, ends, resultEdges, oc, own) {
@@ -224,17 +227,226 @@ function measureBlend(result, faces, blendFaceId, affectedFaces, segment, cad, o
   return { blendFaceId, resultEdgeIds, endpoints: terminations.endpoints, seams: measuredSeams, surfaceSpan, sectionMetrics, retainedSharpEdge };
 }
 
+function rebuildSplitFaces(block, generated, cad, oc, own) {
+  // Some native fillets mark a nonzero internal section as degenerate.
+  // Rebuild the trimmed rectangles from the original support surfaces. No
+  // fitted or extended geometry is substituted for the native fillet.
+  const replacements=generated.map(face=>{
+    const a=own(new oc.BRepAdaptor_Surface(face.wrapped,true));
+    if(a.GetType()!==oc.GeomAbs_SurfaceType.GeomAbs_BSplineSurface)
+      fail('SECTION_AXIS_UNVERIFIED','无法提取分片实际的样条面域。');
+    const surf=own(new oc.Geom_BSplineSurface(own(a.BSpline())));
+    surf.Segment(a.FirstUParameter(),a.LastUParameter(),a.FirstVParameter(),a.LastVParameter(),1e-12,1e-12);
+    const make=own(new oc.BRepBuilderAPI_MakeFace(surf,1e-7));
+    if(!make.IsDone())fail('BLEND_HISTORY_LOST','无法重建内部圆截面。');
+    const output=wrap(make.Face(),cad,own);
+    output.wrapped.Orientation(face.wrapped.Orientation());
+    return output;
+  });
+  const sewing=own(new oc.BRepBuilderAPI_Sewing(1e-6,true,true,false,false));
+  const source=block.piece.faces.map(own);
+  const remaining=source.map(face=>{
+    if(!onFace(face,block.edge))return face;
+    if(face.geomType!=='PLANE')fail('UNSUPPORTED_SUPPORTS','分片收尖暂需平面支承。');
+    const point=own(block.edge.startPoint).toTuple(),normal=own(face.normalAt(point)).toTuple();
+    const rails=replacements.map(panel=>{
+      const matches=panel.edges.map(own).filter(edge=>{
+        if(oc.BRep_Tool.Degenerated(edge.wrapped))return false;
+        const curve=own(new oc.BRepAdaptor_Curve(edge.wrapped));
+        return [0,.25,.5,.75,1].every(t=>{
+          const pt=xyz(own(curve.Value(lerp(curve.FirstParameter(),curve.LastParameter(),t))));
+          return Math.abs(normal.reduce((sum,n,i)=>sum+n*(pt[i]-point[i]),0))/Math.hypot(...normal)<1e-6;
+        });
+      });
+      if(matches.length!==1)fail('SUPPORT_SEAM_NOT_VERIFIED','每片须能定位唯一支承接触线。',{count:matches.length});
+      return matches[0];
+    });
+    return supportReplacement(face,block.edge,own(oc.BRep_Tool.Surface(face.wrapped)),rails,cad,oc,own);
+  });
+  for(const f of [...remaining,...replacements])sewing.Add(f.wrapped);
+  sewing.Perform();
+  if(sewing.NbFreeEdges()||sewing.NbMultipleEdges()||sewing.NbDeletedFaces())
+    fail('OPEN_SHELL','重建圆角片后出现未接边或重合边。',{free:sewing.NbFreeEdges(),multiple:sewing.NbMultipleEdges()});
+  const shell=wrap(sewing.SewedShape(),cad,own);
+  if (!(shell instanceof cad.Shell)||!oc.BRep_Tool.IsClosed(shell.wrapped))fail('OPEN_SHELL','收尾补片未形成封闭壳。');
+  const maker=own(new oc.BRepBuilderAPI_MakeSolid(shell.wrapped));
+  const solid=wrap(maker.Solid(),cad,own);
+  if(!oc.BRepLib.OrientClosedSolid(solid.wrapped))fail('INVALID_SOLID','无法定向收尾实体。');
+  const mapped=f=>sewing.IsModified(f.wrapped)?wrap(sewing.Modified(f.wrapped),cad,own):f;
+  return {rounded:solid, generated:replacements.map(mapped), mapFace:f=>{const i=source.findIndex(s=>s.isSame(f));return [i<0?f:mapped(remaining[i])];}};
+}
+
+// For a straight spine between planes, every circular section is a
+// translation and uniform scale of a unit arc. Constant row weights preserve
+// the exact rational arc while the axial radius follows a quintic Hermite law.
+function profileBlock(block, segment, cad, oc, own){
+  const {ends,stations}=segment;
+  const supports=block.piece.faces.map(own).filter(f=>onFace(f,block.edge));
+  if(block.edge.geomType!=='LINE'||supports.length!==2||supports.some(f=>f.geomType!=='PLANE'))
+    fail('UNSUPPORTED_SUPPORTS','多站半径要求一条直边和两张平面支承。');
+  const normals=supports.map(f=>{
+    const n=own(f.normalAt(ends[0].point)).toTuple();return n.map(x=>x/Math.hypot(...n));
+  });
+  const cosine=normals[0].reduce((s,n,k)=>s+n*normals[1][k],0);
+  if(!(Math.abs(cosine)<.99999))fail('UNSUPPORTED_ANGLE','夹角退化。');
+  const offsets=normals.map((n,i)=>n.map((v,k)=>(cosine*v-normals[1-i][k])/(1+cosine)));
+  const axial=distance(ends[0].point,ends[1].point);
+  const array=(Ctor,values)=>{
+    const a=own(new Ctor(1,values.length));values.forEach((x,k)=>a.SetValue(k+1,x));return a;
+  };
+  const make=(start,end)=>{
+    const poles=own(new oc.NCollection_Array2_gp_Pnt(1,3,1,6));
+    const weights=own(new oc.NCollection_Array2_double(1,3,1,6));
+    for(let j=0;j<=5;j++){
+      const t=lerp(start[0],end[0],j/5),r=j<=2?start[1]:end[1];
+      const base=ends[0].point.map((v,k)=>lerp(v,ends[1].point[k],t));
+      for(let i=0;i<3;i++){
+        const p=i===1?base:base.map((v,k)=>v+r*offsets[i/2][k]);
+        poles.SetValue(i+1,j+1,own(new oc.gp_Pnt(...p)));
+        weights.SetValue(i+1,j+1,i===1?Math.sqrt((1+cosine)/2):1);
+      }
+    }
+    const real=oc.NCollection_Array1_double,int=oc.NCollection_Array1_int;
+    const surface=own(new oc.Geom_BSplineSurface(poles,weights,array(real,[0,1]),array(real,[start[0],end[0]]),
+      array(int,[3,3]),array(int,[6,6]),2,5,false,false));
+    const maker=own(new oc.BRepBuilderAPI_MakeFace(surface,1e-7));
+    if(!maker.IsDone())fail('NATIVE_FILLET_FAILED','不能构造指定半径段。');
+    return wrap(maker.Face(),cad,own);
+  };
+  const pairs=stations.slice(1).map((end,i)=>[stations[i],end]);
+  // Construct any constant-radius cores before attaching the ramps.
+  const panels=pairs.map((p,i)=>({p,i})).sort((a,b)=>Number(a.p[0][1]!==a.p[1][1])-Number(b.p[0][1]!==b.p[1][1]));
+  const faces=[];
+  for (const {p,i} of panels)faces[i]=make(...p);
+  return {...rebuildSplitFaces(block,faces,cad,oc,own),spineLengthMm:axial};
+}
+
+function targetRadius(segment,t){
+  if(!segment.stations)return segment.radius*ramp(Math.min(t,1-t)/segment.fraction,segment.knots);
+  const stations=segment.stations;
+  const index=stations.findIndex(([v],i)=>i&&v>=t);
+  if(index<1)fail('SECTION_OUTSIDE_TRIM','站点超出区间。');
+  const [a,r0]=stations[index-1],[b,r1]=stations[index],s=(t-a)/(b-a);
+  return lerp(r0,r1,s**3*(10+s*(-15+6*s)));
+}
+
+function measureGroup(result, faces, ids, affectedFaces, segment, cad, oc, own) {
+  const edges=result.edges.map(own),support=affectedFaces.map(s=>faces[s.resultFaceId]);
+  const resultEdgeIds=new Set(),seams=[],joints=[],tips=[];
+  const pieces=ids.map(id=>{
+    const face=faces[id],boundary=face.edges.map(own);
+    const rails=support.map((s,i)=>{
+      const found=boundary.filter(e=>onFace(s,e));
+      if(found.length!==1)fail('SUPPORT_SEAM_NOT_VERIFIED','每片须有两条可追溯的纵缝。');
+      seams.push({blendFaceId:id,sourceFaceId:affectedFaces[i].faceId,...seamError(face,s,found[0],oc)});
+      return found[0];
+    });
+    const ends=boundary.filter(e=>!rails.some(r=>r.isSame(e)));
+    if(ends.length!==2)fail('END_RANGE_NOT_VERIFIED','每片须有两个端截面。');
+    const surface=own(new oc.BRepAdaptor_Surface(face.wrapped,true));
+    const cuts=ends.map(e=>{
+      const line=own(new oc.BRepAdaptor_Curve2d(e.wrapped,face.wrapped));
+      const uv=Array.from({length:9},(_,i)=>pcurveUV(line,i/8,own));
+      const points=uv.map(pair=>xyz(own(surface.Value(...pair))));
+      const axis=[0,1].find(k=>uv.every(v=>Math.abs(v[k]-uv[0][k])<1e-8));
+      if(axis===undefined)fail('SECTION_AXIS_UNVERIFIED','圆角分片截面方向不明。');
+      return {edge:e,axis,at:uv[0][axis],points,id:edges.findIndex(a=>a.isSame(e))};
+    });
+    for(const e of boundary)resultEdgeIds.add(edges.findIndex(a=>a.isSame(e)));
+    if(resultEdgeIds.has(-1)||cuts[0].axis!==cuts[1].axis)fail('BLEND_HISTORY_LOST','分片边界不完整。');
+    return {id,face,surface,cuts,axis:cuts[0].axis,rails};
+  });
+  for(const part of pieces)for(const cut of part.cuts){
+    const neighbor=pieces.filter(other=>other!==part&&other.cuts.some(c=>c.edge.isSame(cut.edge)));
+    const extentMm=Math.max(...cut.points.map(p=>distance(p,cut.points[0])));
+    if(neighbor.length===1){
+      if(extentMm<=LINEAR_TOLERANCE||oc.BRep_Tool.Degenerated(cut.edge.wrapped))
+        fail('SHARP_END_NOT_VERIFIED','分片交界缩成了尖点。');
+      cut.next=neighbor[0];
+      if(part.id<cut.next.id)joints.push({edgeId:cut.id,faceIds:[part.id,cut.next.id],
+        ...seamError(part.face,cut.next.face,cut.edge,oc),...fitCircle(cut.points)});
+    }else{
+      const index=segment.ends.findIndex(end=>cut.points.every(p=>distance(p,end.point)<=LINEAR_TOLERANCE));
+      if(neighbor.length||index<0||extentMm>LINEAR_TOLERANCE||tips[index])
+        fail('SHARP_END_NOT_VERIFIED','分片组实际外端没有收至指定锐边。');
+      tips[index]={part,cut,measurement:{...segment.ends[index],extentMm,resultEdgeId:cut.id,
+        anchorDistanceMm:Math.max(...cut.points.map(p=>distance(p,segment.ends[index].point)))}};
+    }
+  }
+  if(!tips[0]||!tips[1]||joints.length!==pieces.length-1||
+    [...seams,...joints].some(s=>!(s.maxAngleDeg<=SEAM_ANGLE_TOLERANCE&&s.maxGapMm<=LINEAR_TOLERANCE)))
+    fail('SEAM_NOT_TANGENT','分片圆角的端点、内部接缝或支承面不连续。');
+  const endpoints=tips.map(t=>t.measurement),ordered=[];
+  let {part,cut}=tips[0];
+  let total=0;
+  while(part){
+    if(ordered.some(item=>item.id===part.id))fail('BLEND_HISTORY_LOST','圆角分片出现环路。');
+    const opposite=part.cuts.find(c=>c!==cut);
+    const span=Math.abs(opposite.at-cut.at);
+    if(!(span>1e-10))fail('SECTION_AXIS_UNVERIFIED','零长度圆角片。');
+    const surfaceSpan=certifySurfaceSpan({...part,endpoints},segment.directions,oc);
+    if(surfaceSpan.maxHullRangeOverrunMm>LINEAR_TOLERANCE||surfaceSpan.longitudinalParametricContinuity<1)
+      fail('SURFACE_SPAN_NOT_VERIFIED','分片越界或纵向连续性不足。');
+    ordered.push({...part,start:total,end:total+span,uvEnds:[cut.at,opposite.at],surfaceSpan});
+    total+=span;
+    part=opposite.next;
+    if(part)cut=part.cuts.find(c=>c.edge.isSame(opposite.edge));
+  }
+  if(ordered.length!==ids.length||ordered.at(-1).id!==tips[1].part.id)
+    fail('BLEND_HISTORY_LOST','分片未连通两个真实尖端。');
+  const sections=[];
+  for(const item of ordered){
+    const {surface,axis,rails,uvEnds,start,end}=item;
+    const pcurves=rails.map(edge=>own(new oc.BRepAdaptor_Curve2d(edge.wrapped,item.face.wrapped)));
+    for(let i=1;i<=15;i++){
+      const local=i/16,t=lerp(start,end,local)/total,at=lerp(...uvEnds,local);
+      const across=pcurves.map(line=>seamCrossing(line,axis,at));
+      const points=Array.from({length:17},(_,j)=>{
+        const q=lerp(...across,j/16);return xyz(own(surface.Value(...(axis?[q,at]:[at,q]))));
+      });
+      const fit=fitCircle(points),phase=Math.min(t,1-t)/segment.fraction;
+      const expectedRadiusMm=targetRadius(segment,t);
+      sections.push({fraction:t,main:segment.stations?true:phase>=1,expectedRadiusMm,...fit,radiusErrorMm:Math.abs(fit.radiusMm-expectedRadiusMm)});
+    }
+    if(end<total){
+      const joint=joints.find(j=>j.faceIds.includes(item.id)&&!('fraction' in j));
+      if(!joint)fail('BLEND_HISTORY_LOST','无法确定分片顺序。');
+      joint.fraction=end/total;
+      const target=targetRadius(segment,joint.fraction);
+      joint.expectedRadiusMm=target;
+      if(Math.max(Math.abs(joint.radiusMm-target),joint.planeResidualMm,joint.circleResidualMm)>RADIUS_TOLERANCE)
+        fail('SECTION_NOT_VERIFIED','内缝半径不符合目标规律。');
+    }
+  }
+  const peak=main=>Math.max(0,...sections.filter(s=>s.main===main).map(s=>s.radiusErrorMm));
+  const maxMainRadiusErrorMm=peak(true),maxRampRadiusErrorMm=peak(false);
+  const maxSectionResidualMm=Math.max(...sections.map(s=>Math.max(s.circleResidualMm,s.planeResidualMm)));
+  if(!(maxMainRadiusErrorMm>=0&&maxMainRadiusErrorMm<=RADIUS_TOLERANCE&&maxRampRadiusErrorMm>=0&&
+      maxRampRadiusErrorMm<=LINEAR_TOLERANCE&&maxSectionResidualMm<=RADIUS_TOLERANCE))
+    fail('SECTION_NOT_VERIFIED','分片半径或圆度超差。',{maxMainRadiusErrorMm,maxRampRadiusErrorMm,maxSectionResidualMm});
+  const shared=support[0].edges.map(own).filter(e=>onFace(support[1],e));
+  const retainedSharpEdge=outsideSegment(segment.curve,...segment.domain,segment.from,segment.to,shared,cad,oc);
+  joints.sort((a,b)=>a.fraction-b.fraction);
+  return {blendFaceIds:ordered.map(c=>c.id),resultEdgeIds:[...resultEdgeIds],seams,joints,endpoints,retainedSharpEdge,
+    surfaceSpans:ordered.map(p=>p.surfaceSpan),sectionMetrics:{sections,maxMainRadiusErrorMm,maxRampRadiusErrorMm,maxSectionResidualMm}};
+}
+
 function verifiedParams(source, p, cad) {
   if (!(source instanceof cad.Solid)) fail('INVALID_SOURCE', '局部收尾圆角要求单个实心实体。');
   const { edgeIds, radius, segments, endMode, transitionFraction, protectedFaceIds = [] } = p ?? {};
-  const interval = segments?.[0];
+  const interval = segments?.[0], stations=p.radiusStations;
+  if(endMode==='profile'&&(!Array.isArray(stations)||stations.length<3||stations.length>12||
+    !Array.from(stations).every((v,i)=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&
+      (i===0?v[0]===0&&v[1]===0:v[0]-stations[i-1][0]>=.01-1e-12&&
+      (i===stations.length-1?v[0]===1&&v[1]===0:v[1]>=.01)))||
+    Math.max(...stations.map(v=>v[1]))!==radius))
+    fail('PARAM_SCHEMA_INVALID','请给出 3–12 组位置和半径。首末为 0 0 和 1 0，位置递增至少 0.01，内部半径至少 0.01，最大值等于输入 R。');
   if (!Array.isArray(edgeIds) || edgeIds.length !== 1 || !Number.isInteger(edgeIds[0]) || edgeIds[0] < 0 ||
       !Array.isArray(segments) || segments.length !== 1 ||
       !Number.isFinite(interval?.from) || !Number.isFinite(interval?.to) ||
       !(0 < interval.from && interval.from < interval.to && interval.to < 1) ||
       !Number.isFinite(radius) || !(radius > 0) ||
-      (endMode !== 'taper' && endMode !== 'smooth') ||
-      !Number.isFinite(transitionFraction) || !(0 < transitionFraction && transitionFraction < .5) ||
+      (endMode!=='profile'&&(!['taper','smooth'].includes(endMode)||!Number.isFinite(transitionFraction) || !(0 < transitionFraction && transitionFraction < .5))) ||
       !Array.isArray(protectedFaceIds) || Array.from(protectedFaceIds).some(id => !Number.isInteger(id) || id < 0)) {
     fail('PARAM_SCHEMA_INVALID', '需要单条边、一个内部区间、正半径、taper 或 smooth、以及 0–0.5 之间的过渡占比。');
   }
@@ -271,7 +483,7 @@ export function softFillet(source, p, cad, oc) {
         fail('SEGMENT_NOT_ISOLATED', '无法确定圆角区间在端点切面内的方向。');
       }
       const directions = signedMiddle.map(Math.sign);
-      const segment = { from, to, radius, fraction, knots, curve, domain, ends, directions };
+      const segment = { from, to, radius, fraction, knots, curve, domain, ends, directions,stations:p.radiusStations };
 
       phase = 'split';
       const extent = bounds(source).span * 1.01;
@@ -289,7 +501,7 @@ export function softFillet(source, p, cad, oc) {
       const blockVolumeMm3 = pieceVolumes[pieces.indexOf(block.piece)];
 
       phase = 'fillet';
-      const rounded = createRoundedBlock(block, radius, fraction, knots, cad, oc, own);
+      const rounded = segment.stations?profileBlock(block,segment,cad,oc,own):createRoundedBlock(block, radius, fraction, knots, cad, oc, own);
       const roundedVolumeMm3 = validateSolid(rounded.rounded, cad, oc, 'INVALID_FILLET_BLOCK');
 
       phase = 'rejoin';
@@ -312,18 +524,20 @@ export function softFillet(source, p, cad, oc) {
       phase = 'verify';
       const finalFaces = result.faces.map(own);
       const faces = verifyFaces(sourceFaces, workingFaces, finalFaces, supports, protectedIds, split, rounded, fuse, cad, oc, own);
-      const blendIds = outputFaceIds(finalFaces, descendants(fuse, rounded.generated, cad, own));
-      if (blendIds.length !== 1 || finalFaces.length !== sourceFaces.length + 1 ||
-          faces.some(item => item.resultFaceId === blendIds[0])) {
-        fail('EXTRA_REJOIN_FACES', '拼合后须只新增一张圆角面且无端盖。', { blendIds });
+      const blendIds = outputFaceIds(finalFaces, rounded.generated.flatMap(f=>descendants(fuse,f,cad,own)));
+      if (!blendIds.length || finalFaces.length !== sourceFaces.length + blendIds.length ||
+          faces.some(item => blendIds.includes(item.resultFaceId))) {
+        fail('EXTRA_REJOIN_FACES', '拼合后仅允许新增圆角面，不能有端盖。', { blendIds });
       }
       const affectedFaces = supports.map(id => faces[id]);
-      const measurements = measureBlend(result, finalFaces, blendIds[0], affectedFaces, segment, cad, oc, own);
+      const measurements = blendIds.length>1 ? measureGroup(result,finalFaces,blendIds,affectedFaces,segment,cad,oc,own)
+        : measureBlend(result, finalFaces, blendIds[0], affectedFaces, segment, cad, oc, own);
       const output = result.clone();
       output.detailReport = {
         maxSectionRadiusErrorMm: measurements.sectionMetrics.maxMainRadiusErrorMm,
-        radiusBasis: 'constant-middle-with-variable-ends',
-        strategy: 'isolated-variable-radius-fillet', endTreatment: 'sharp-ends', endMode, transitionFraction: fraction,
+        radiusBasis: segment.stations?'axial-circular-sections':'constant-middle-with-variable-ends',
+        strategy: segment.stations?'analytic-quintic-profile':'isolated-variable-radius-fillet', endTreatment: 'sharp-ends', endMode,
+        ...(segment.stations?{radiusStations:segment.stations}:{transitionFraction:fraction}),
         sourceEdgeIds: [edgeId], expandedEdgeIds: [], radiusMm: radius, affectedFaces,
         protectedFaces: protectedIds.map(id => faces[id]),
         verifiedUnchangedFaces: faces.filter(item => !supports.includes(item.faceId)),

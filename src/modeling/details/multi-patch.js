@@ -1,3 +1,4 @@
+import {supportsFor,collar,inspectNetwork,setbackPanels,refinePanels} from './boundary-network.js';
 const TOL = 1e-6;
 const GAP_LIMIT = 1e-5;
 const STATIONS = [0, 0.05, 0.15, 0.3, 0.5, 0.7, 0.85, 0.95, 1];
@@ -365,9 +366,9 @@ function seamSample(edge, faces, t, oc) {
 }
 
 function inspectShell(shell, solver, rows, patchCount, cad, oc, keep) {
-  need(shell instanceof cad.Shell, 'E_SEW', 'Patches must sew into a single connected Shell');
+  need(shell instanceof cad.Shell || (patchCount===1&&shell instanceof cad.Face), 'E_SEW', 'Patches must sew into a single connected Shell');
   const analyzer = keep(new oc.BRepCheck_Analyzer(shell.wrapped, true, false, true));
-  need(analyzer.IsValid() && solver.NbDeletedFaces() === 0 && solver.NbMultipleEdges() === 0,
+  need(analyzer.IsValid() && (!solver || (solver.NbDeletedFaces() === 0 && solver.NbMultipleEdges() === 0)),
     'E_SEW', 'Sewing produced missing or nonmanifold patch faces');
   const faces = shell.faces.map(keep), edges = shell.edges.map(keep);
   const faceEdges = faces.map(face => face.edges.map(keep));
@@ -395,9 +396,9 @@ function inspectShell(shell, solver, rows, patchCount, cad, oc, keep) {
       continuity: 'G0', maxGapMm, maxNormalAngleDeg: angles.length ? Math.max(...angles) : null,
       normalSamples: angles.length, gapSamples: measurements.length });
   });
-  need(free.length === rows.length && seams.length === solver.NbContigousEdges() &&
+  need(free.length === rows.length && seams.length === (solver?.NbContigousEdges()??0) &&
     seams.length >= faces.length - 1, 'E_SEW', 'Unexpected free edge or internal seam count',
-    { freeEdges: free.length, sewnSeams: solver.NbContigousEdges(), measuredSeams: seams.length });
+    { freeEdges: free.length, sewnSeams: solver?.NbContigousEdges()??0, measuredSeams: seams.length });
   const matched = new Set();
   const boundary = rows.map(row => {
     const [a, b] = row.endpoints;
@@ -421,6 +422,273 @@ function inspectShell(shell, solver, rows, patchCount, cad, oc, keep) {
     faces: faces.map((face, faceId) => ({ faceId, surfaceType: face.geomType, areaMm2: area[faceId] })) };
 }
 
+// Homogeneous Bernstein representation of a graph over a convex polygon.
+// Wachspress weights reproduce straight edges exactly. The optional bubble
+// vanishes along every side, leaving the original trim curves in place.
+function polygonGraph(rows,proj,center,oc,keep){
+  const points=rows.map(r=>r.point),n=points.length;
+  const xy=points.map(proj.project);
+  const lo=[0,1].map(k=>Math.min(...xy.map(p=>p[k])));
+  const size=[0,1].map(k=>Math.max(...xy.map(p=>p[k]))-lo[k]);
+  const local=p=>p.map((v,k)=>(v-lo[k])/size[k]);
+  const world=uv=>proj.lift(uv.map((v,k)=>lo[k]+v*size[k]));
+  const uv=xy.map(local),height=p=>dot(sub(p,proj.lift(proj.project(p))),proj.normalMm);
+  const lines=uv.map((a,i)=>{
+    const b=uv[(i+1)%n];
+    return [orient(a,b,[0,0]),a[1]-b[1],b[0]-a[0]];
+  });
+  const evaluate=([c,x,y],[u,v])=>c+x*u+y*v;
+  const factors=uv.map((a,i)=>orient(uv[(i+n-1)%n],a,uv[(i+1)%n]));
+  need(factors.every(x=>x>1e-8),'E_FOLD','整体曲面要求凸投影和非共线角点。');
+  const weights=uv.map((_,i)=>lines.filter((_,j)=>j!==i&&j!==(i+n-1)%n));
+  const product=(list,p)=>list.reduce((v,l)=>v*evaluate(l,p),1);
+  let lift=0;
+  if(center){
+    const mid=local(proj.project(center));
+    need(lines.every(l=>evaluate(l,mid)>1e-6),'E_FACE','指定控制点须投影在开口内部。');
+    lift=weights.reduce((sum,list,i)=>sum+(height(center)-height(points[i]))*factors[i]*product(list,mid),0)/product(lines,mid);
+  }
+  const degree=n;
+  // Expand products of affine factors in the power basis, then transform
+  // coefficients to Bernstein form without a fitting solve.
+  function poly(factors){
+    let terms=[[0,0,1]];
+    for(const [c,x,y] of factors){
+      const next=Array.from({length:degree+1},()=>Array(degree+1).fill(0));
+      for(const [i,j,w] of terms){
+        next[i][j]+=w*c;
+        next[i+1][j]+=w*x;
+        next[i][j+1]+=w*y;
+      }
+      terms=next.flatMap((row,i)=>row.flatMap((v,j)=>v?[[i,j,v]]:[]));
+    }
+    return (i,j)=>terms.reduce((s,[a,b,w])=>i<a||j<b?s:
+      s+w*(choose(i,a)/choose(degree,a))*(choose(j,b)/choose(degree,b)),0);
+  }
+  const bubble=poly(lines),base=world([0,0]);
+  const dx=sub(world([1,0]),base),dy=sub(world([0,1]),base);
+  const polys=weights.map(list=>[poly(list),poly([...list,[0,1,0]]),poly([...list,[0,0,1]])]);
+  const poles=keep(new oc.NCollection_Array2_gp_Pnt(1,n+1,1,n+1));
+  const ws=keep(new oc.NCollection_Array2_double(1,n+1,1,n+1));
+  for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){
+    let w=0,u=0,v=0,h=lift*bubble(i,j);
+    polys.forEach(([p,a,b],k)=>{
+      const c=factors[k],r=c*p(i,j);
+      w+=r;u+=c*a(i,j);v+=c*b(i,j);h+=height(points[k])*r;
+    });
+    need(w>1e-10,'E_FOLD','投影矩形内出现不稳定的有理权重，无法构造整体曲面。');
+    const pos=base.map((x,k)=>x+(dx[k]*u+dy[k]*v+proj.normalMm[k]*h)/w);
+    poles.SetValue(i+1,j+1,keep(new oc.gp_Pnt(...pos)));ws.SetValue(i+1,j+1,w);
+  }
+  const knots=values(oc.NCollection_Array1_double,[0,1],keep);
+  const mult=values(oc.NCollection_Array1_int,[n+1,n+1],keep);
+  const surface=keep(new oc.Geom_BSplineSurface(poles,ws,knots,knots,mult,mult,n,n,false,false));
+  return {surface,uv,at:p=>local(proj.project(p))};
+}
+
+function values(Type,list,keep){
+  const result=keep(new Type(1,list.length));list.forEach((x,i)=>result.SetValue(i+1,x));return result;
+}
+
+function trimGraph(surface,uv,oc,cad,keep){
+  const wire=keep(new oc.BRepBuilderAPI_MakeWire());
+  uv.forEach((p,i)=>{
+    const pair=[p,uv[(i+1)%uv.length]];
+    const line=keep(new oc.Geom2d_BSplineCurve(
+      values(oc.NCollection_Array1_gp_Pnt2d,pair.map(p=>keep(new oc.gp_Pnt2d(...p))),keep),
+      values(oc.NCollection_Array1_double,[0,1],keep),values(oc.NCollection_Array1_int,[2,2],keep),1,false));
+    const make=keep(new oc.BRepBuilderAPI_MakeEdge(line,surface,0,1));
+    need(make.IsDone(),'E_EDGE','整体曲面无法裁边。');
+    const edge=keep(make.Edge());
+    need(oc.BRepLib.BuildCurve3d(edge,1e-9,oc.GeomAbs_Shape.GeomAbs_C1,12,384),'E_EDGE','无法恢复三维边界。');
+    wire.Add(edge);
+  });
+  need(wire.IsDone()&&keep(wire.Wire()).Closed(),'E_ENDS','整体裁剪环未闭合。');
+  const make=keep(new oc.BRepBuilderAPI_MakeFace(surface,keep(wire.Wire()),true));
+  need(make.IsDone(),'E_FACE','无法生成裁剪面。');
+  return keep(new cad.Face(make.Face()));
+}
+
+// On a parallelogram with coplanar support the two independent end
+// profiles form a separable C2 height field. Its partials cannot reverse
+// inside a ramp. Restrict this field to each planned trapezoid.
+function parallelNetwork(rows,proj,refs,p,cad,oc,keep){
+  if(rows.length!==4||!refs.rails.every(r=>r.planar))return null;
+  const points=rows.map(r=>r.point),a=points[0],x=sub(points[1],a),y=sub(points[3],a);
+  if(distance(points[2],a.map((v,i)=>v+x[i]+y[i]))>1e-8)return null;
+  const n=proj.normalMm;
+  if(!refs.rails.every(r=>Math.abs(dot(r.at(.5).normal,n))>1-1e-11))return null;
+  const center=p.centerMm??average(points),d=sub(center,a);
+  const height=dot(d,n),xx=dot(x,x),yy=dot(y,y),xy=dot(x,y),det=xx*yy-xy*xy;
+  const u=(yy*dot(d,x)-xy*dot(d,y))/det,v=(xx*dot(d,y)-xy*dot(d,x))/det;
+  need([u,v].every(q=>q>1e-4&&q<1-1e-4),'E_FOLD','控制中心必须在四边口内部。');
+  const steps=q=>[0,p.bandFraction*q,1-p.bandFraction*(1-q),1];
+  const U=steps(u),V=steps(v);
+  const knot=K=>values(oc.NCollection_Array1_double,K,keep);
+  const multiplicities=values(oc.NCollection_Array1_int,[6,5,5,6],keep);
+  const controls=K=>K.slice(1).flatMap((stop,i)=>{
+    const w=[[0,0,0,1,1,1],[1,1,1,1,1,1],[1,1,1,0,0,0]][i];
+    return w.map((h,j)=>[K[i]+(stop-K[i])*j/5,h]).slice(i?1:0);
+  });
+  const poles=keep(new oc.NCollection_Array2_gp_Pnt(1,16,1,16));
+  const xs=controls(U),ys=controls(V);
+  xs.forEach(([s,hs],i)=>ys.forEach(([t,ht],j)=>{
+    const point=a.map((z,k)=>z+s*x[k]+t*y[k]+n[k]*height*hs*ht);
+    poles.SetValue(i+1,j+1,keep(new oc.gp_Pnt(...point)));
+  }));
+  const graph=keep(new oc.Geom_BSplineSurface(poles,knot(U),knot(V),multiplicities,multiplicities,5,5,false,false));
+  for(const i of [2,3])need(graph.RemoveUKnot(i,3,1e-9)&&graph.RemoveVKnot(i,3,1e-9),'E_CURVE','五次过渡不能恢复二阶连续性。');
+  const du=keep(new oc.gp_Vec()),dv=keep(new oc.gp_Vec()),point=keep(new oc.gp_Pnt());
+  for(let i=0;i<=32;i++)for(let j=0;j<=32;j++){
+    const s=i/32,t=j/32;graph.D1(s,t,point,du,dv);
+    const z=dot(sub(xyz(point),a),n);
+    need(z>=Math.min(height,0)-1e-7&&z<=Math.max(height,0)+1e-7&&
+      dot(xyz(du),n)*height*(u-s)>=-1e-7&&dot(xyz(dv),n)*height*(v-t)>=-1e-7,
+      'E_FOLD','双向过渡出现反向起伏。');
+  }
+  const outer=[[0,0],[1,0],[1,1],[0,1]],inner=[[U[1],V[1]],[U[2],V[1]],[U[2],V[2]],[U[1],V[2]]];
+  const panels=outer.map((pt,i)=>trimGraph(graph,[pt,outer[(i+1)%4],inner[(i+1)%4],inner[i]],oc,cad,keep));
+  panels.push(trimGraph(graph,inner,oc,cad,keep));
+  const fairing=p.fairing?refinePanels([graph],p,n,oc,keep,true):undefined;
+  return {panels,center,method:'separable-quintic',monotonicitySamples:1089,fairing};
+}
+
+// Multiply scalar tensor Bernstein coefficients by an affine factor
+// represented by its four corner values. The product stays polynomial.
+function multiplyLinear(net,d) {
+  const n=net.length;
+  const out=Array.from({length:n+1},()=>Array(n+1).fill(0));
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let a=0;a<=1;a++)for(let b=0;b<=1;b++){
+    out[i+a][j+b]+=net[i][j]*d[a][b]*(a?i+1:n-i)*(b?j+1:n-j)/(n*n);
+  }
+  return out;
+}
+function rampProduct(net,d){
+  const complement=d.map(row=>row.map(x=>1-x));
+  // Multiply by the quintic smoothstep (Bezier ordinates 0,0,0,1,1,1).
+  let chain=[net,net,net,net,net,net].map((a,i)=>i<3?a.map(row=>row.map(()=>0)):a);
+  for(let k=0;k<5;k++)chain=chain.slice(1).map((other,i)=>{
+    const left=multiplyLinear(chain[i],complement),right=multiplyLinear(other,d);
+    return left.map((row,x)=>row.map((v,y)=>v+right[x][y]));
+  });
+  return chain[0];
+}
+function clipCell(polygon,level,sign,eps){
+  const points=[];
+  for(const [i,p] of polygon.entries()){
+    const q=polygon[(i+1)%polygon.length];
+    const a=(level(p)-1)*sign,b=(level(q)-1)*sign;
+    if(a>=-eps)points.push(p);
+    if(a*b<0&&Math.min(Math.abs(a),Math.abs(b))>eps)
+      points.push(p.map((x,k)=>x+(q[k]-x)*a/(a-b)));
+  }
+  return points;
+}
+function productNetwork(rows,proj,refs,p,cad,oc,keep) {
+  const normal=proj.normalMm,points=rows.map(row=>row.point);
+  if(!refs.rails.every(r=>r.planar&&Math.abs(dot(normal,r.at(.5).normal))>1-1e-11)||
+      rows.some(r=>r.curved)||points.some(x=>distance(proj.lift(proj.project(x)),x)>1e-7))return null;
+  const outer=points.map(proj.project),center=p.centerMm??average(points),c=proj.project(center);
+  const height=dot(sub(center,points[0]),normal);
+  if(outer.some((a,i)=>outer.some(q=>orient(a,outer[(i+1)%outer.length],q)<-proj.eps)))return null;
+  const levels=outer.map((a,i)=>{
+    const b=outer[(i+1)%outer.length],size=orient(a,b,c)*p.bandFraction;
+    need(size>proj.eps,'E_FOLD','过渡中心必须在闭环内部。');
+    return q=>orient(a,b,q)/size;
+  });
+  // Split at the actual active-set boundaries of the ramp functions. Along
+  // each dividing line the new factor equals 1 and both derivatives vanish.
+  let cells=[{uv:outer,active:[]}];
+  for(const level of levels){
+    cells=cells.flatMap(cell=>[-1,1].flatMap(sign=>{
+      const uv=clipCell(cell.uv,level,sign,1e-10);
+      if(uv.length<3||area2(uv)<1e-10)return [];
+      return [{uv,active:sign<0?[...cell.active,level]:cell.active}];
+    }));
+  }
+  need(cells.length<=48&&Math.abs(cells.reduce((a,x)=>a+area2(x.uv),0)-area2(outer))<1e-6,
+    'E_FOLD','分块投影覆盖不完整。');
+  const lines=[],reports=[];
+  let monotonicitySamples=0;
+  const panels=cells.map(({uv,active},index)=>{
+    need(active.length<=4,'E_CAPACITY','过渡带重叠超过四重，请缩小带宽。');
+    const min=[0,1].map(k=>Math.min(...uv.map(p=>p[k])));
+    const range=min.map((q,k)=>Math.max(...uv.map(p=>p[k]))-q);
+    const at=(u,v)=>[min[0]+range[0]*u,min[1]+range[1]*v];
+    const local=uv.map(pt=>pt.map((v,k)=>(v-min[k])/range[k]));
+    let net=active.length?[[1]]:[[1,1],[1,1]];
+    for(const level of active)net=rampProduct(net,[0,1].map(u=>[0,1].map(v=>level(at(u,v)))));
+    const m=net.length;
+    const poles=keep(new oc.NCollection_Array2_gp_Pnt(1,m,1,m));
+    for(let i=0;i<m;i++)for(let j=0;j<m;j++){
+      const pt=proj.lift(at(i/(m-1),j/(m-1))).map((x,k)=>x+normal[k]*height*net[i][j]);
+      poles.SetValue(i+1,j+1,keep(new oc.gp_Pnt(...pt)));
+    }
+    const knots=values(oc.NCollection_Array1_double,[0,1],keep),mult=values(oc.NCollection_Array1_int,[m,m],keep);
+    const surface=keep(new oc.Geom_BSplineSurface(poles,knots,knots,mult,mult,m-1,m-1,false,false));
+    const face=trimGraph(surface,local,oc,cad,keep);
+    const pt=keep(new oc.gp_Pnt()),vecs=Array.from({length:5},()=>keep(new oc.gp_Vec()));
+    let peak=0,energy=0,links=0;
+    const grid=new Map();
+    for(let i=0;i<=24;i++)for(let j=0;j<=24;j++){
+      const q=[i/24,j/24];
+      if(local.some((a,k)=>orient(a,local[(k+1)%local.length],q)<-1e-10))continue;
+      surface.D2(...q,pt,...vecs);
+      const [du,dv,duu,dvv,duv]=vecs.map(xyz),u=at(...q);
+      const relative=dot(sub(xyz(pt),points[0]),normal);
+      const along=dot(du,normal)*(c[0]-u[0])/range[0]+dot(dv,normal)*(c[1]-u[1])/range[1];
+      need(relative>=Math.min(height,0)-1e-6&&relative<=Math.max(height,0)+1e-6&&height*along>=-1e-6,
+        'E_FOLD','分片在物理高度上发生反向波动。',{index});
+      monotonicitySamples++;
+      const jac=cross(du,dv),n=unit(jac),e=dot(du,du),f=dot(du,dv),g=dot(dv,dv);
+      const a=dot(duu,n)/e,b=(dot(duv,n)-f*a)/Math.hypot(...jac);
+      const h=(dot(dvv,n)*e-2*f*dot(duv,n)+f*f*a)/(e*g-f*f);
+      const value=Math.abs((a+h)/2)+Math.hypot((a-h)/2,b);
+      peak=Math.max(peak,value);
+      const point=xyz(pt),id=i*25+j;
+      for(const last of [i?grid.get(id-25):null,j?grid.get(id-1):null])if(last){
+        energy+=((value-last.value)/distance(point,last.point))**2;links++;
+      }
+      grid.set(id,{point,value});
+    }
+    const score=Math.sqrt(energy/Math.max(1,links));
+    reports.push({index,before:score,after:score,peakBefore:peak,peakAfter:peak,samples:grid.size,applied:false,
+      reason:'protected-monotone-field',sampledDriftMm:0,driftUpperBoundMm:0});
+    for(const [j,a] of uv.entries()){
+      const b=uv[(j+1)%uv.length];
+      const i=levels.findIndex(level=>Math.abs(level(a))<1e-8&&Math.abs(level(b))<1e-8);
+      if(i<0)continue;
+      const row=rows[i],start=proj.lift(a),stop=proj.lift(b),total=distance(...row.endpoints);
+      lines.push({...row,index:i,point:start,endpoints:[start,stop],sourceEdge:keep(cad.makeLine(start,stop)),
+        range:[distance(start,row.point)/total,distance(stop,row.point)/total]});
+    }
+    return face;
+  });
+  const stats={curvatureVariationRmsPerMm2:Math.sqrt(reports.reduce((a,r)=>a+r.before**2,0)/reports.length),
+    maxAbsPrincipalCurvaturePerMm:Math.max(...reports.map(r=>r.peakBefore))};
+  const fairing=p.fairing?{mode:p.fairing,applied:false,repaired:[],panels:reports,method:'trimmed-peak-variation',
+    reason:p.fairing==='audit'?'audit':'protected-monotone-field',sampledDriftMm:0,driftUpperBoundMm:0,before:stats,after:stats}:undefined;
+  return {center,panels,lines,method:'convex-distance-product',fairing,monotonicitySamples};
+}
+
+function singlePatch(rows,proj,center,cad,oc,keep) {
+  const flat=rows.every(row=>distance(row.point,proj.lift(proj.project(row.point)))<1e-8);
+  if(flat&&!center){
+    const list=keep(new oc.NCollection_List_TopoDS_Shape());
+    for(const row of rows)keep(list.Append(row.edge.wrapped));
+    const wire=keep(new oc.BRepBuilderAPI_MakeWire());wire.Add(list);
+    need(wire.IsDone(),'E_ENDS','无法建立平面边界环。');
+    const maker=keep(new oc.BRepBuilderAPI_MakeFace(keep(wire.Wire()),true));
+    need(maker.IsDone(),'E_FACE','外边界不共面。');
+    return keep(new cad.Face(maker.Face()));
+  }
+  need(!rows.some(r=>r.curved),'E_CURVE','空间整体裁剪要求直线轮廓，曲边可用分区补面。');
+  const g=polygonGraph(rows,proj,center,oc,keep);
+  const result=trimGraph(g.surface,g.uv,oc,cad,keep);
+  if(center)need(pointDistance(keep(new oc.gp_Pnt(...center)),result,oc,keep)<GAP_LIMIT,'E_FACE','曲面控制点不在裁剪面内。');
+  return result;
+}
+
 export function polygonPatch(sources, p, cad, oc) {
   let output;
   try {
@@ -433,20 +701,58 @@ export function polygonPatch(sources, p, cad, oc) {
       const rows = orderLoop(readRefs(sources, refs, cad, oc, keep));
       const points = rows.map(row => row.point);
       const proj = projectionFor(points);
-      for (const row of rows) if (row.curved) row.curve = curveData(row, oc, keep);
-      const plan = makePlan(rows, points, proj, center);
-      verifyNoOverlap(plan, proj, cad, oc, keep);
+      if(p.layout==='single'){
+        const face=singlePatch(rows,proj,center,cad,oc,keep);
+        const checks=inspectShell(face,null,rows,1,cad,oc,keep);
+        output=face.clone();
+        output.detailReport={mode:'polygon',layout:'single',solidCount:0,closed:false,valid:true,bridgeFaces:1,
+          faces:checks.faces,areaMm2:checks.areaMm2,partition:{strategy:'trimmed-single',centerMm:center,planeNormal:proj.normalMm},
+          continuity:'G0',boundary:checks.boundary,divisions:[],freeEdges:rows.length,
+          seamValidation:{joinedEdges:0,nonManifoldEdges:0,maxBoundaryGapMm:Math.max(...checks.boundary.map(b=>b.maxGapMm)),maxSeamGapMm:0,toleranceMm:GAP_LIMIT}};
+        return output;
+      }
+      const refsForSurface=['collar','network','setback'].includes(p.layout)?supportsFor(sources,rows,p,oc,keep):null;
+      let plan,patches,actualRows=rows;
+      if(p.layout==='setback'){
+        const data=setbackPanels(rows,refsForSurface,p,cad,oc,keep);
+        plan={strategy:data.method,centerMm:center,axis:data.axis,setback:data.setback};patches=data.panels;actualRows=data.lines;
+      }else if(refsForSurface){
+        const band=(p.layout==='network'?(parallelNetwork(rows,proj,refsForSurface,p,cad,oc,keep)??
+          productNetwork(rows,proj,refsForSurface,p,cad,oc,keep)):null)??collar(rows,proj,refsForSurface,p,cad,oc,keep);
+        actualRows=band.lines??rows;
+        plan={strategy:band.method??(p.layout==='network'?'shared-seam-network':'boundary-collar'),centerMm:band.center,monotonicitySamples:band.monotonicitySamples,fairing:band.fairing};patches=band.panels;
+      }else{
+        for(const row of rows)if(row.curved)row.curve=curveData(row,oc,keep);
+        plan=makePlan(rows,points,proj,center);
+        verifyNoOverlap(plan,proj,cad,oc,keep);
+        patches=plan.patches.map(patch=>actualPatch(patch,cad,oc,keep));
+      }
       const solver = keep(new oc.BRepBuilderAPI_Sewing(TOL, true, false, true, false));
       solver.SetMaxTolerance(GAP_LIMIT);
-      const patches = plan.patches.map(patch => actualPatch(patch, cad, oc, keep));
       for (const patch of patches) solver.Add(patch.wrapped);
       solver.Perform(keep(new oc.Message_ProgressRange()));
       output = cad.cast(keep(solver.SewedShape()));
-      const checks = inspectShell(output, solver, rows, patches.length, cad, oc, keep);
+      const checks = inspectShell(output, solver, actualRows, patches.length, cad, oc, keep);
+      if(plan.fairing){
+        for(const panel of plan.fairing.panels){
+          const hit=checks.boundary[panel.index];
+          if(plan.strategy==='convex-distance-product'){
+            const faceId=output.faces.map(keep).findIndex(f=>f.wrapped.IsSame(solver.IsModified(patches[panel.index].wrapped)?
+              keep(solver.Modified(patches[panel.index].wrapped)):patches[panel.index].wrapped));
+            need(faceId>=0,'E_SEW','无法追溯分区质量来源。');panel.resultFaceIds=[faceId];
+          }else if(plan.monotonicitySamples)panel.resultFaceIds=checks.faces.map(f=>f.faceId);
+          else Object.assign(panel,{resultFaceIds:[hit.resultFaceId],sourceIndex:hit.sourceIndex,edgeId:hit.edgeId});
+        }
+      }
+      if(plan.setback)checks.boundary=checks.boundary.map((item,i)=>actualRows[i].corner===undefined?item:
+        {...item,cornerIndex:actualRows[i].corner,kind:'replacement-arc'});
+      const joint=p.layout==='network'||p.layout==='setback';
       output.detailReport = {
         mode: 'polygon', solidCount: 0, closed: false, valid: true, bridgeFaces: checks.faces.length, faces: checks.faces, areaMm2: checks.areaMm2,
-        partition: { strategy: plan.strategy, centerMm: plan.centerMm, planeNormal: proj.normalMm },
-        continuity: 'G0', boundary: checks.boundary, divisions: checks.seams, freeEdges: checks.boundary.length,
+        partition: { strategy: plan.strategy, centerMm: plan.centerMm, planeNormal: plan.axis??proj.normalMm,...(plan.monotonicitySamples?{monotonicitySamples:plan.monotonicitySamples}:{}) },
+        ...(refsForSurface?{layout:p.layout,boundaryContinuity:p.continuity,bandFraction:p.bandFraction,
+          ...(plan.fairing?{fairing:plan.fairing}:{}),...(plan.setback?{setback:plan.setback}:{}),networkCheck:inspectNetwork(output,checks,actualRows,refsForSurface,p,oc,keep)}:{}),
+        continuity: joint?p.continuity:'G0', boundary: checks.boundary, divisions: joint?checks.seams.map(seam=>({...seam,continuity:p.continuity})):checks.seams, freeEdges: checks.boundary.length,
         seamValidation: { joinedEdges: checks.seams.length, nonManifoldEdges: 0,
           maxBoundaryGapMm: Math.max(...checks.boundary.map(edge => edge.maxGapMm)),
           maxSeamGapMm: Math.max(...checks.seams.map(edge => edge.maxGapMm)), toleranceMm: GAP_LIMIT },

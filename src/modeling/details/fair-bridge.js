@@ -556,7 +556,7 @@ export function fairBridge(patches, options, oc, own) {
     need(models.reduce((sum, m) => sum + m.us.length * m.vs.length, 0) <= CAPACITY * 2,
       'E_CAPACITY', '光顺采样网超过容量。');
     const beforeGrid = models.map(m => grid(m.source, m.us, m.vs, evaluate));
-    const direction = projectionFor(beforeGrid);
+    const direction = options.projectionAxis ?? projectionFor(beforeGrid);
     const joins = findJoins(models, evaluate);
     const before = audit(models, beforeGrid, joins, evaluate, direction, 'source', continuity);
     const report = { mode, continuity, applied: false, before, after: before, maxDriftMm,

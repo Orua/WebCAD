@@ -8,7 +8,7 @@
   "title": "重建工程",
   "description": "args:{}；重建当前历史。",
   "category": "command",
-  "version": "1.81.0",
+  "version": "1.84.1",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -242,5 +242,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:46d9fd6a30333baba87a228040fcc849345e87423b1d79a64646f6daf269d7c8"
+  "docsHash": "sha256:6470f1da5ad767b52e184c03d37e5afdf6ec1ec9289c8c51ca626150c6cc6049"
 }

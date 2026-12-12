@@ -194,6 +194,11 @@
               "unit": "1",
               "quantityKind": "index",
               "quantizationPolicy": "none"
+            },
+            "supportFaceId": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2047
             }
           },
           "required": [
@@ -217,6 +222,27 @@
         "unit": "mm",
         "quantityKind": "length",
         "quantizationPolicy": "none"
+      },
+      "layout": {
+        "type": "string",
+        "enum": [
+          "single",
+          "collar",
+          "network",
+          "setback"
+        ],
+        "description": "Trim one continuous surface or use a perimeter collar. Omit for a partitioned shell."
+      },
+      "bandFraction": {
+        "type": "number",
+        "minimum": 0.05,
+        "maximum": 0.95
+      },
+      "setbackMm": {
+        "type": "number",
+        "exclusiveMinimum": 0.0001,
+        "maximum": 10000,
+        "description": "Explicit trim length at each end of each original edge, in mm. Requires setback layout and centerMm."
       },
       "output": {
         "type": "string",
@@ -629,6 +655,11 @@
                   "unit": "1",
                   "quantityKind": "index",
                   "quantizationPolicy": "none"
+                },
+                "supportFaceId": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2047
                 }
               },
               "required": [
@@ -652,12 +683,192 @@
             "unit": "mm",
             "quantityKind": "length",
             "quantizationPolicy": "none"
+          },
+          "fairing": {
+            "type": "string",
+            "enum": [
+              "audit",
+              "optimize"
+            ],
+            "description": "Audit the bridge or jointly adjust interior poles within an explicit maxDriftMm."
+          },
+          "maxDriftMm": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "single",
+              "collar",
+              "network",
+              "setback"
+            ],
+            "description": "Trim one continuous surface or use a perimeter collar. Omit for a partitioned shell."
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "G1",
+              "G2"
+            ]
+          },
+          "bandFraction": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.95
+          },
+          "setbackMm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0001,
+            "maximum": 10000,
+            "description": "Explicit trim length at each end of each original edge, in mm. Requires setback layout and centerMm."
           }
         },
         "required": [
           "mode",
           "boundary"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "fairing"
+              ],
+              "not": {
+                "required": [
+                  "layout"
+                ],
+                "properties": {
+                  "layout": {
+                    "const": "network"
+                  }
+                }
+              }
+            },
+            {
+              "required": [
+                "fairing"
+              ],
+              "properties": {
+                "fairing": {
+                  "const": "optimize"
+                }
+              },
+              "not": {
+                "required": [
+                  "maxDriftMm"
+                ]
+              }
+            },
+            {
+              "required": [
+                "maxDriftMm"
+              ],
+              "not": {
+                "required": [
+                  "fairing"
+                ],
+                "properties": {
+                  "fairing": {
+                    "const": "optimize"
+                  }
+                }
+              }
+            },
+            {
+              "required": [
+                "layout"
+              ],
+              "properties": {
+                "layout": {
+                  "const": "setback"
+                }
+              },
+              "not": {
+                "required": [
+                  "setbackMm",
+                  "centerMm"
+                ]
+              }
+            },
+            {
+              "required": [
+                "setbackMm"
+              ],
+              "not": {
+                "required": [
+                  "layout"
+                ],
+                "properties": {
+                  "layout": {
+                    "const": "setback"
+                  }
+                }
+              }
+            },
+            {
+              "required": [
+                "layout"
+              ],
+              "properties": {
+                "layout": {
+                  "enum": [
+                    "collar",
+                    "network",
+                    "setback"
+                  ]
+                }
+              },
+              "not": {
+                "required": [
+                  "continuity",
+                  "bandFraction"
+                ]
+              }
+            },
+            {
+              "required": [
+                "continuity"
+              ],
+              "not": {
+                "required": [
+                  "layout"
+                ],
+                "properties": {
+                  "layout": {
+                    "enum": [
+                      "collar",
+                      "network",
+                      "setback"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "required": [
+                "bandFraction"
+              ],
+              "not": {
+                "required": [
+                  "layout"
+                ],
+                "properties": {
+                  "layout": {
+                    "enum": [
+                      "collar",
+                      "network",
+                      "setback"
+                    ]
+                  }
+                }
+              }
+            }
+          ],
+          "description": "过渡带须指定连续性和带宽。角点退让须明确长度和中心，联合光顺优化须给最大漂移。"
+        }
       }
     ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
@@ -691,7 +902,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳。bridge 的 fairing 可审查或限量优化。查接缝、漂移和输出类型。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳，layout single 整体裁剪，collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。",
   "title": "跨面补口 / Patch opening",
   "category": "modification",
   "synonyms": [
@@ -701,7 +912,7 @@
     "patch Opening operation"
   ],
   "description": "跨面补口 / Patch opening",
-  "schemaHash": "sha256:99394c648c93a1150f002566218f9cb7e2438ac64d734b7ed6267ddde7140b01",
+  "schemaHash": "sha256:531769ca484d4d656c1ff4e25a08b27f9f90d22fed2d32d2659c5041adc07fcd",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -762,7 +973,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳。bridge 的 fairing 可审查或限量优化。查接缝、漂移和输出类型。"
+    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳，layout single 整体裁剪，collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -916,7 +1127,7 @@
   "contract": {
     "purpose": "跨面补口 / Patch opening",
     "whenToUse": [
-      "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳。bridge 的 fairing 可审查或限量优化。查接缝、漂移和输出类型。"
+      "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳，layout single 整体裁剪，collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。"
     ],
     "whenNotToUse": [
       {
@@ -1140,6 +1351,39 @@
         "range": [
           3,
           3
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "layout": {
+        "meaning": "Trim one continuous surface or use a perimeter collar. Omit for a partitioned shell.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "bandFraction": {
+        "meaning": "bandFraction: 跨面补口 / Patch opening",
+        "unit": "dimensionless",
+        "range": [
+          0.05,
+          0.95
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "setbackMm": {
+        "meaning": "Explicit trim length at each end of each original edge, in mm. Requires setback layout and centerMm.",
+        "unit": "mm",
+        "range": [
+          0.0001,
+          10000
         ],
         "default": {
           "behavior": "omitted; retain the operation source default"
@@ -1445,12 +1689,13 @@
       "src/modeling/details/panel-bridge.js",
       "src/modeling/details/spatial-bridge.js",
       "src/modeling/details/multi-patch.js",
-      "src/modeling/details/fair-bridge.js"
+      "src/modeling/details/fair-bridge.js",
+      "src/modeling/details/boundary-network.js"
     ]
   },
   "purpose": "跨面补口 / Patch opening",
   "whenToUse": [
-    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳。bridge 的 fairing 可审查或限量优化。查接缝、漂移和输出类型。"
+    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳，layout single 整体裁剪，collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。"
   ],
   "whenNotToUse": [
     {
@@ -1862,7 +2107,7 @@
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。空间双面补口生成面壳，多边闭环补面提供 G0，跨接封底可审查和优化曲率变化。",
+    "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。空间双面补口生成面壳，多边闭环可整体裁剪或联合约束 G1/G2、显式退让和局部修整。跨接封底可优化曲率变化。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -1874,7 +2119,7 @@
       },
       {
         "id": "boundedFillet",
-        "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消与光顺收尾，滚动球按轨迹法面验半径，共顶点锐边等 R 交汇。"
+        "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消、光顺收尾与直边多站变径，滚动球按轨迹法面验半径，共顶点锐边等 R 交汇。"
       },
       {
         "id": "meshReconstruct",
@@ -1960,5 +2205,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0e00b29301f3ba51feec6c74ce23ab7e68927b3c8d995809be529e93356f15a1"
+  "docsHash": "sha256:1d14f3a8f31402301edd83e908c0125ac36baa1a669ccf0a00549e2e2562a5d6"
 }

@@ -55,16 +55,21 @@ export function detailDialog({op,state,openDialog,closeDialog,element,button,api
     const selected=state.selectedTopology;
     const edges=field('边编号 · 空格分隔',selected?.type==='edge'?selected.ids.join(' '):'','text');
     const radius=field('固定半径 mm');
-    const selection=choice('加工范围',[['manual','整条直边或手动指定区间'],['auto','自动选段 · 按净空保留两端'],['taper','单段渐消 · 两端变径'],['smooth','单段光顺收尾 · 两端变径'],['rolling','滚动球 · 恒定球半径'],['junction','多棱交汇 · 等半径']]);
+    const selection=choice('加工范围',[['manual','整条直边或手动指定区间'],['auto','自动选段 · 按净空保留两端'],['taper','单段渐消 · 两端变径'],['smooth','单段光顺收尾 · 两端变径'],['rolling','滚动球 · 恒定球半径'],['profile','多站变径 · 直边'],['junction','多棱交汇 · 等半径']]);
     const spans=field('局部分段 · 每行起点 终点','','rows');
     spans.placeholder='整条直边留空，分段示例 0.2 0.75';
     const transition=field('单端过渡比例 · 0 到 0.5 之间',.2);
+    const stations=field('控制点 · 每行位置 半径 mm','','rows');
+    stations.placeholder='0 0\n0.2 0.35\n0.8 0.35\n1 0';
+    const profile=()=>selection.value==='profile';
     const soft=()=>['taper','smooth'].includes(selection.value);
     const note=element('p',{class:'property-footnote'});fields.append(note);
     selection.onchange=()=>{
       const auto=selection.value==='auto';spans.parentElement.hidden=auto||selection.value==='junction';
       transition.parentElement.hidden=!soft();
-      note.textContent=selection.value==='junction'?'选择至少三条共顶点锐边，检查中心过渡面和未选棱。':
+      stations.parentElement.hidden=!profile();
+      radius.parentElement.firstElementChild.textContent=profile()?'最大半径 mm':'固定半径 mm';
+      note.textContent=profile()?'填写直边上的一个区间。控制点位置按区间长度从 0 到 1，两端半径为 0，内部最大值等于最大半径。':selection.value==='junction'?'选择至少三条共顶点锐边，检查中心过渡面和未选棱。':
         selection.value==='rolling'?'明确指定区间。按两侧支承面求球心轨迹，同时核对截面和主曲率半径。':soft()?'只填一个区间。每端按指定比例渐变至锐边，剩余中段保持输入半径。':auto?'单选一条锐边，按转弯与净空预选区间。先看预览中的范围及保留段，再应用。':
         '原曲线参数从 0 到 1。最多 4 段，避开两端并留间隔。默认保留平面止口。';
     };
@@ -77,10 +82,10 @@ export function detailDialog({op,state,openDialog,closeDialog,element,button,api
       if(segments.length&&(segments.length>4||edges.value.trim().split(/[,，\s]+/).length!==1||
         segments.some(({from,to},i)=>!(from>(i?segments[i-1].to:0)&&from<to&&to<1))))
         throw Error('请选择一条边，填入 1–4 个递增且分离的区间，起点大于 0，终点小于 1。');
-      if(soft()&&segments.length!==1)throw Error('收尾模式需要明确的一段起点和终点。');
+      if((profile()||soft())&&segments.length!==1)throw Error('收尾模式需要明确的一段起点和终点。');
       const rolling=selection.value==='rolling';
       if(rolling&&!segments.length)throw Error('滚动球圆角需填写原曲线参数区间。');
-      return {radius:val(radius),...(junction?{junction:true}:{}),...(rolling?{radiusMode:'rolling'}:{}),...(soft()?{endMode:selection.value,transitionFraction:val(transition)}:{}),...(auto?{autoRange:true}:{}),...(segments.length?{segments}:{}),...(keep?{protectedFaceIds:keep.split(/[,，\s]+/).map(Number)}:{}),edgeIds:edges.value.trim().split(/[,，\s]+/).map(Number)};
+      return {radius:val(radius),...(profile()?{radiusStations:table(stations,2)}:{}),...(junction?{junction:true}:{}),...(rolling?{radiusMode:'rolling'}:{}),...(soft()?{endMode:selection.value,transitionFraction:val(transition)}:{}),...(auto?{autoRange:true}:{}),...(segments.length?{segments}:{}),...(keep?{protectedFaceIds:keep.split(/[,，\s]+/).map(Number)}:{}),edgeIds:edges.value.trim().split(/[,，\s]+/).map(Number)};
     };
   }else if(op==='groupedCut'){
     const span=field('每片扫掠面包含的参数段数 · 4–16',10);
@@ -104,15 +109,32 @@ export function detailDialog({op,state,openDialog,closeDialog,element,button,api
   }else{
     const mode=element('select',{'aria-label':'补口方式'});
     mode.append(element('option',{value:'rim'},'单体外缘补口'),element('option',{value:'bridge'},'双面跨接封底'),element('option',{value:'spatial'},'空间双面补口 · 不封底'),
-      element('option',{value:'polygon'},'多边补面 · G0 曲面壳'));
+      element('option',{value:'polygon'},'多边补面'));
     const rim=element('div'),bridge=element('div'),polygon=element('div');
     fields.append(mode,rim,bridge,polygon);
     if(refs.length===2)mode.value='bridge';
     if(refs.length>2)mode.value='polygon';
+    const layout=choice('多边建面方式',[['split','分片面壳 · G0'],['single','整体裁剪 · 单张面'],['collar','外围过渡带 · 内缝 G0'],['network','联合光顺 · 内外同级'],['setback','角点退让 · 重建外缘']],polygon);
     const borders=field('闭环边 · 每行来源序号 边编号','','rows',polygon);
     borders.placeholder='0 1\n0 5\n0 9\n0 11';
+    const boundaryGrade=choice('外圈连续性',[['G1','G1 相切'],['G2','G2 曲率连续']],polygon);
+    const bandFraction=field('过渡带比例 · 0.05–0.95',.45,'number',polygon);
+    const retreat=field('每端退让长度 mm','','number',polygon);
+    const withBand=()=>['collar','network','setback'].includes(layout.value);
     const hub=field('可选分区中心 X Y Z','','text',polygon);
-    polygon.append(element('p',{class:'property-footnote'},'3–8 条边围成一个闭环。来源序号从 0 开始。输出独立曲面壳，分界可有折角。'));
+    const repair=choice('分片质量',[['off','关闭'],['audit','仅检查曲率'],['optimize','定位并局部修整']],polygon);
+    const repairLimit=field('局部最大允许漂移 mm','','number',polygon);
+    const polygonHelp=element('p',{class:'property-footnote'});polygon.append(polygonHelp);
+    layout.onchange=repair.onchange=()=>{
+      repair.parentElement.hidden=layout.value!=='network';
+      repairLimit.parentElement.hidden=repair.parentElement.hidden||repair.value!=='optimize';
+      boundaryGrade.parentElement.hidden=bandFraction.parentElement.hidden=!withBand();
+      borders.parentElement.firstElementChild.textContent=withBand()?'每行来源序号 边编号 支承面编号':'闭环边 · 每行来源序号 边编号';
+      retreat.parentElement.hidden=layout.value!=='setback';
+      hub.parentElement.firstElementChild.textContent=layout.value==='setback'?'必填控制中心 X Y Z':'可选分区中心 X Y Z';
+      boundaryGrade.parentElement.firstElementChild.textContent=layout.value!=='collar'?'内外连续性':'外圈连续性';
+      polygonHelp.textContent=layout.value==='setback'?'每条直边两端将按指定长度退让。选同向延伸的平面侧壁，中心应在所有端点高度之外。输出独立面壳，不裁原件。':layout.value==='network'?'指定每条边的支承面。联合求解内外缝，不达所选等级时不应用。':withBand()?'支承面必须与边相邻。第三列可在来源为单面时省略。外圈按指定等级验收，内缝单独报告。':'3–8 条边围成闭环，来源序号从 0 开始。整体裁剪保留外边及指定中心点，输出独立面。';
+    };layout.onchange();
     const faces=field('顶面与直壁面编号','','text',rim),center=field('中心 X Y','0 0','text',rim);
     const u=field('退让起点 U · 0.1–0.85',.5,'number',rim);
     const patches=field('每行 V 起点 V 终点 外补量 抬高量','','rows',rim);
@@ -149,8 +171,16 @@ export function detailDialog({op,state,openDialog,closeDialog,element,button,api
     mode.onchange();
     collect=()=>{
       if(mode.value==='polygon'){
-        const boundary=table(borders,2).map(([sourceIndex,edgeId])=>({sourceIndex,edgeId}));
-        return {mode:'polygon',boundary,...(hub.value.trim()?{centerMm:table(hub,3)[0]}:{})};
+        const boundary=borders.value.trim().split(/\r?\n/).map((line,i)=>{
+          const row=line.trim().split(/[,，\s]+/).map(Number);
+          if(!(row.length===2||withBand()&&row.length===3)||!row.every(Number.isInteger))throw Error('请核对边界第 '+(i+1)+' 行。');
+          return {sourceIndex:row[0],edgeId:row[1],...(row.length===3?{supportFaceId:row[2]}:{})};
+        });
+        return {mode:'polygon',boundary,...(layout.value==='split'?{}:{layout:layout.value}),
+          ...(layout.value==='network'&&repair.value!=='off'?{fairing:repair.value,
+            ...(repair.value==='optimize'?{maxDriftMm:val(repairLimit)}:{})}:{}),
+          ...(layout.value==='setback'?{setbackMm:val(retreat)}:{}),
+          ...(withBand()?{continuity:boundaryGrade.value,bandFraction:val(bandFraction)}:{}),...(hub.value.trim()?{centerMm:table(hub,3)[0]}:{})};
       }
       const base={mode:mode.value,...(spatial()?{output:outputType.value}:{baseZ:val(z)}),preserveMm:table(protect,3,true)};
       if(mode.value==='bridge'||spatial()){
@@ -209,17 +239,24 @@ export function detailDialog({op,state,openDialog,closeDialog,element,button,api
       info.textContent=op==='groupedCut'?q.groups.length+' 组 · 减料 '+number(q.removedVolumeMm3)+' mm³ · 布尔 '+Math.round(q.booleanMs)+' ms':
         op==='raisedSpan'?q.coverage.length+' 处遮挡已复核。存在倒扣风险，请检查分型。':
         op==='boundedFillet'?'R'+q.radiusMm+' · 扩链 '+q.expandedEdgeIds.length+' 条 · 影响 '+q.affectedFaces.length+' 面 · 保护 '+q.protectedFaces.length+' 面':
+        q.layout==='single'?'整体裁剪 · 无内缝 · 外缘最大偏差 '+q.seamValidation.maxBoundaryGapMm.toPrecision(3)+' mm':
         q.mode==='polygon'?'G0 曲面壳 · '+q.bridgeFaces+' 片 · '+q.seamValidation.joinedEdges+' 条内缝 · 最大缝隙 '+q.seamValidation.maxSeamGapMm.toPrecision(3)+' mm':
         '单体闭合 · 保护点最大漂移 '+number(q.maxWitnessDriftMm)+' mm';
       if(q.centerTransition)info.textContent+=' · 中心 '+q.centerTransition.faces.length+' 面 · 最大切向差 '+q.seamValidation.maxTangentAngleDeg.toPrecision(3)+'°';
+      if(q.networkCheck)info.textContent='外圈 '+q.boundaryContinuity+' · '+q.networkCheck.outer.length+' 条接缝 · 最大法向差 '+
+        q.networkCheck.maxBoundaryAngleDeg.toPrecision(3)+'° · 内缝 '+(q.networkCheck.interiorPassed?q.boundaryContinuity+' 实测通过':'仅位置连续');
+      if(q.setback)info.textContent+=' · 重建 '+q.setback.corners.length+' 个角 · 每端退让 '+q.setback.requestedMm+' mm';
       if(q.mode==='spatial')info.textContent=(q.output==='patch'?'独立补片':'曲面壳')+' · 未封底 · 空间最小间距 '+number(q.minGapMm)+' mm';
       if(q.radiusMode==='rolling')info.textContent='滚动球 · '+info.textContent;
-      if(q.endMode){
+      if(q.radiusStations){
+        info.textContent+=' · '+q.radiusStations.length+' 个控制点 · 截面最大偏差 '+q.maxSectionRadiusErrorMm.toPrecision(3)+' mm';
+      }else if(q.endMode){
         info.textContent+=' · '+(q.endMode==='taper'?'渐消':'光顺收尾')+' · 每端 '+number(q.transitionFraction*100)+'% · 中段半径最大偏差 '+q.maxSectionRadiusErrorMm.toPrecision(3)+' mm';
       }else if(q.segments&&op==='boundedFillet'){
         info.textContent+=' · '+q.segments.length+' 段，平面止口 · 截面半径最大偏差 '+q.maxSectionRadiusErrorMm.toPrecision(3)+
           ' mm · 主曲率半径偏差'+(q.radiusMode==='rolling'?' ':'供参考 ')+q.maxPrincipalRadiusDeviationMm.toPrecision(3)+' mm';
       }
+      if(q.segments?.[0]?.joints)info.textContent+=' · '+q.segments[0].blendFaceIds.length+' 片 · 已复核 '+q.segments[0].joints.length+' 条内缝';
       if(q.rangePlan){
         const windows=q.rangePlan.windows.filter(w=>w.state==='verified');
         info.textContent+=' · 自动区间 '+windows.map(w=>number(w.from)+'–'+number(w.to)).join('、')+
@@ -233,7 +270,9 @@ export function detailDialog({op,state,openDialog,closeDialog,element,button,api
           (q.divisions.length>2?' · 分界 '+q.divisions.slice(1,-1).map(x=>number(x.parameter)).join('、'):'')+' · '+info.textContent;
       }
       if(q.fairing){
-        const f=q.fairing,label=f.mode==='audit'?'仅审查':f.applied?'已优化':'未改善或超过限制，保留原形';
+        const f=q.fairing,label=f.mode==='audit'?'仅审查':f.applied?
+          (f.repaired?'已修整 '+f.repaired.length+' 片':'已优化'):
+          f.reason==='protected-monotone-field'?'保留单调过渡面':'未改善或超过限制，保留原形';
         info.textContent+=' · '+label+' · 曲率变化 RMS '+number(f.before.curvatureVariationRmsPerMm2)+
           (f.applied?' → '+number(f.after.curvatureVariationRmsPerMm2):'')+' /mm² · 采样位移 '+number(f.sampledDriftMm)+' mm';
       }

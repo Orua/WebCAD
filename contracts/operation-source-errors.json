@@ -112,7 +112,8 @@
       "src/modeling/details/panel-bridge.js",
       "src/modeling/details/spatial-bridge.js",
       "src/modeling/details/multi-patch.js",
-      "src/modeling/details/fair-bridge.js"
+      "src/modeling/details/fair-bridge.js",
+      "src/modeling/details/boundary-network.js"
     ],
     "codes": [
       "E_BASE",
