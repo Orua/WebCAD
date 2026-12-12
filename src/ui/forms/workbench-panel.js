@@ -1,4 +1,5 @@
 import {renderWorkbenchFields} from '../../workbench/fields.js';
+import {createWorkbenchLibrary} from './workbench-definition-library.js';
 
 export function showWorkbenchPanel({openDialog, element, button, addField}) {
   const dialog = openDialog('脚本工作台', '修改参数可在画布预览。点击应用后写入工程历史。', {returnToSelect: true});
@@ -55,6 +56,7 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
     workbenchId = selected ?? items[0]?.workbenchId;
     instances.value = workbenchId || '';
     await reload();
+    library.selectionChanged();
   }
 
   function invalidate() {
@@ -108,6 +110,7 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
       await task?.catch(() => {});
       workbenchId = selected;
       await reload();
+      library.selectionChanged();
     } catch (error) { setStatus(error.message); }
   });
   dialog._onClose = () => {
@@ -137,7 +140,7 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
     runId = null;
     try {
       const receipt = await write('apply', {workbenchId, runId: id, expectedSourceHash: draftHash, expectedParameterHash: parameterHash});
-      setStatus(`已应用 ${receipt.createdBodyIds.length} 个输出。`);
+      setStatus(`已应用 ${receipt.createdFeatureIds.length} 个输出，重建 ${receipt.rebuiltBodyIds.length} 个当前实体。`);
     } catch (error) { setStatus(`应用失败。${error.message}`); }
   }, 'primary');
 
@@ -145,7 +148,8 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
   sourceLabel.append(element('span', {}, '源码'), sourceBox);
   const footer = element('div', {class: 'dialog-footer wide'});
   footer.append(saveSource, preview, discard, apply);
-  root.append(instances, sourceLabel, form, status, footer);
+  const library=createWorkbenchLibrary({element,button,call,write,loadInstances,currentInstance:()=>workbenchId,setStatus});
+  root.append(instances, sourceLabel, form, status, footer,library.root);
   dialog.append(root);
   void loadInstances().catch(error => setStatus(error.message));
 }

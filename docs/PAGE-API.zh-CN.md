@@ -1169,4 +1169,25 @@ getState().kernelPerformance 含 workerTiming、phaseTimings、snapshotStats、r
 - `workbench.getExtension({context, workbenchId?, extensionId, scope?})`
 - `workbench.invokeExtension({context, workbenchId, extensionId, args?, idempotencyKey, expectedSourceHash?})`（在隔离解释器中运行脚本声明的同步扩展）
 
+文件菜单中的「替换所选导入件」通过 files.import 的 replaceFeatureId 原位更新无下游引用的 STEP/BRep 导入件。需读当前 context，使用独立幂等键，保持导入件位置和视角。成功回读 inserted.replacedFeatureId。
+
+文件 → 保存可重算工程对应 `files.save({context, mode:'editable'})`，保留脚本、已提交的加工顺序、资源和引用。预览核验源输出实体和受影响的当前实体，应用一次可撤销。缺少原输出配方的旧快照返回 HISTORY_INVALID，需使用相应源工程。
+
 溯源与定义升级：`resolveSelection` / `locateSource` / `locateParameters` / `exportDefinition` / `importDefinition` / `previewUpgrade` / `applyUpgrade`。
+
+### 脚本工作台点阵实体
+
+用 workbench.getExtension 读取 cad.makeFlatBackSolid。脚本 build 内将均匀参数采样的空间点阵双三次插值，四条边各沿 Z 向下到同一平面，缝合为一个实体。点阵在 XY 投影中必须有序且不折回。点、插值控制网都要高于底面。每向 4–81 点，单位 mm。旧版阅读器无法重建 flat-back-v1 配方，可另附 STEP。preview 回读输出体积、范围和实体数后才可 apply。无效点阵或缝合失败不提交。示例片段放在 build(values,cad) 里。
+
+```js
+const points = Array.from({length: 9}, (_, i) =>
+  Array.from({length: 7}, (_, j) => [i, j, 2 + i * j / 20]));
+const shape = cad.makeFlatBackSolid({points, baseZ: 0});
+cad.output({key: 'sail', shape, name: '弧面'});
+```
+
+环向轮廓使用 cad.makeRadialSolid({center,rings,baseZ:0})。center 和各圈控制点均为毫米三元组，由内向外 3–48 圈，每圈 8–160 点，同向绕一周、不重复起点，第一圈与中心等高。首列沿所需的径向接线布置。环向闭合三次样条使用控制点，不保证穿过控制点，需用实面测量范围。旧版无法重建 radial-v1 配方。两种新配方在工作台建模时回读精确尺寸，外部文件重开后若显示 boundsSource 为 conservative-display-box 则仍应按需查询实面。脚本和参数草稿都可撤销，提交几何单独计一步。
+
+已试摆的有序点阵可用 cad.makeBridgedSolid({grids:[left,right],joins:[{before:.15,after:.08,tension:.72}],baseZ:0})。2–6 片主面按行方向排列，总共最多 10000 点，列数一致，相邻最后一行和下一片首行逐点同序重合。before 和 after 是原始参数域的退让比例，在 0.001 到 0.45 之间。tension 是正切向系数，范围 0.1 到 1。通过插结保留裁线外的原面，并在两条截线上以相同列基函数配对，生成独立三次相切过渡面。工程保存 bridge-v1 配方。限相接的有序平背主面，非固定半径，不能替代自由选边圆角。应检查倒扣、自交和截面保形，invalid grid 或无效接界禁止提交。
+
+环形主面分段接合用 cad.makeRimSolid({center,rings,attachments,part,baseZ:0})。中心和控制圈同 makeRadialSolid。attachments 数组内每项给出从零起的起始列 start，控制行 rows，局部退让比例 trim 和主体侧切向系数 handle。控制行由内向外，不含从母面取出的界线。每个弧段占列数减一跨，按顺序排列，间隔至少一跨，避开闭合缝。先以 part=0 单出核心，以 part=1 起单出接件；不传 part 生成组合体。trim=0 保留锐接基准，非零新建相切接面。此功能不自动检测远隔位置的自交，逐处检查截面和接界。工程配方为 rim-v1。

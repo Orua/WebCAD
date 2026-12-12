@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.76.0",
-  "buildId": "c3d2849ceda3733bf233dd99999f92779bb73436-src-660406a0b14d7b5d-working",
-  "catalogHash": "sha256:c16936be084ada9b44bf337279ae7a02cd5d36bef49ea3f84bf742f0424c5309",
-  "docsHash": "sha256:c5ec6e64e600f62171751805ab19c8a705f310604bc66357bbd51bbbac6c0af8",
+  "buildId": "f500f0f36d954d0eaa2380717974515172a96abb-src-499c69fdcc9e9240-working",
+  "catalogHash": "sha256:78cce5b8cd5c9388dea92c078fcc8ff9517077650ab1c6cc013a11bb2d237b52",
+  "docsHash": "sha256:fc620c1e96c6152c42c9f855c45eb20e3c8d1a423673b8ad70533a3b59c73d4b",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -518,7 +518,7 @@
         "files.import"
       ],
       "method": "files.import",
-      "usage": "先 files.register 登记真实字节；不模拟文件选择器。"
+      "usage": "先 files.register 登记真实字节。替换独立精确导入件传 replaceFeatureId 和 idempotencyKey。"
     },
     "importAtFrame": {
       "tools": [
@@ -591,7 +591,7 @@
         "surfaceAnalysis"
       ],
       "method": "surfaceAnalysis",
-      "usage": "通过 mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。mode=clear 清除视图分析。"
+      "usage": "通过 mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。pathNormals 检查选面上的实际法向测线，seams 检查实面接界。mode=clear 清除视图分析。"
     },
     "inspectThickness": {
       "tools": [
@@ -641,6 +641,7 @@
     },
     "jsWorkbenchSolid": {
       "tools": [
+        "workbench.getExtension",
         "workbench.list",
         "workbench.read",
         "workbench.putScript",
@@ -651,7 +652,7 @@
         "getState"
       ],
       "method": "workbench.preview",
-      "usage": "脚本工作台参数面板：共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
+      "usage": "脚本工作台参数面板：build 内可用 cad.makeFlatBackSolid 或 cad.makeRadialSolid 生成平背实体，cad.makeBridgedSolid 在同序接界间补局部过渡，cad.makeRimSolid 分段接合环缘；共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
     },
     "language": {
       "tools": [
@@ -1326,6 +1327,13 @@
       "method": "setRenderQuality",
       "usage": "显式 quality=draft/standard/fine/ultra；getState().renderQuality 读公差、三角面数，不修改 BRep。"
     },
+    "replaceExactImport": {
+      "tools": [
+        "files.import"
+      ],
+      "method": "files.import",
+      "usage": "文件 → 替换所选导入件。限定无下游引用的独立 STEP/BRep 导入特征。"
+    },
     "replaceSurfacePatch": {
       "tools": [
         "replaceSurfacePatch",
@@ -1425,6 +1433,13 @@
         "files.write"
       ],
       "method": "files.save"
+    },
+    "saveEditable": {
+      "tools": [
+        "files.save"
+      ],
+      "method": "files.save",
+      "usage": "文件 → 保存可重算工程，用 mode=editable 保存脚本、来源、加工配方和引用。"
     },
     "screenshot": {
       "tools": [
@@ -1633,7 +1648,7 @@
         "preview.commit"
       ],
       "method": "execute",
-      "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。回读实际接缝误差。"
+      "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读实际接界误差。"
     },
     "surfaceFairing": {
       "tools": [
@@ -1798,6 +1813,12 @@
     },
     "workbenchPanel": {
       "tools": [
+        "workbench.listDefinitions",
+        "workbench.readDefinition",
+        "workbench.exportDefinition",
+        "workbench.importDefinition",
+        "workbench.previewUpgrade",
+        "workbench.applyUpgrade",
         "workbench.list",
         "workbench.read",
         "workbench.putScript",
@@ -1863,7 +1884,7 @@
     "import": "导入",
     "innerTurn": "内车",
     "intersect": "相交",
-    "jsWorkbenchSolid": "脚本工作台 / 列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览 / getState",
+    "jsWorkbenchSolid": "脚本工作台 / 读取扩展函数契约 / 列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览 / getState",
     "linearPattern": "直线阵列",
     "loft": "放样 / 轮廓放样",
     "logo": "LOGO / readLogo / reviewLogo / logoWizard / getServices / getServicesCapabilities / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",
@@ -1986,6 +2007,7 @@
     "rotateTool": "setView / 移动 / 旋转",
     "copySelection": "copySelection",
     "pasteSelection": "pasteSelection",
+    "replaceExactImport": "导入",
     "importAtFrame": "登记文件资源 / inspectInsert / 导入 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",
     "restoreRecovery": "recoverUnsaved",
     "new": "新建工程",
@@ -2020,8 +2042,9 @@
     "measureRelation": "关系测量 / measureRelation",
     "textCommand": "executeText",
     "fitProfile": "fitProfile",
+    "saveEditable": "保存工程",
     "screenshot": "capture / 导出文件",
-    "workbenchPanel": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览",
+    "workbenchPanel": "搜索当前工程脚本库 / 读取库中脚本定义 / 导出工作台定义包 / 导入工作台定义包 / 预览定义升级差异 / 应用或拒绝定义升级 / 列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览",
     "scriptWorkbench": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览",
     "jsWorkbench": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 列出工作台扩展函数 / 读取扩展函数契约 / 调用脚本扩展函数 / 解析选中实体到来源 / 定位生成源码 / 定位参数记录 / 导出工作台定义包 / 导入工作台定义包 / 预览定义升级差异 / 应用或拒绝定义升级 / getState / searchTools / getTools",
     "fit": "setView",

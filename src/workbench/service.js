@@ -14,6 +14,17 @@ export function ensureWorkbenches(document) {
   return document.workbenches;
 }
 
+export function assertWorkbenchRecipes(document, workbenches=Object.values(document.workbenches||{})) {
+  const byId = new Map((document.features||[]).map(f=>[f.id,f]));
+  for (const wb of workbenches) for (const output of wb.outputs||[]) {
+    const feature = byId.get(output.featureId);
+    if (feature?.op !== 'jsWorkbenchSolid' || feature.params?.workbenchId !== wb.workbenchId ||
+        String(feature.params?.outputKey) !== String(output.key)) {
+      throw Object.assign(new Error('工程快照缺少工作台输出的原始配方。请使用可重算的源工程。'), {code: 'HISTORY_INVALID',featureId:output.featureId});
+    }
+  }
+}
+
 export function listWorkbenches(document) {
   const items = ensureWorkbenches(document);
   return Object.values(items).map(wb => ({
@@ -150,6 +161,13 @@ export function saveDefinitionPack(document, pack) {
   const valid = validateDefinitionPack(pack);
   const defs = ensureDefinitions(document);
   const id = valid.definitionId;
+  const key=String(valid.version), previous=defs[id]?.versions?.[key];
+  if(previous&&(previous.sourceHash!==valid.sourceHash||
+      previous.definitionHash&&valid.definitionHash&&previous.definitionHash!==valid.definitionHash||
+      JSON.stringify(previous.fields)!==JSON.stringify(valid.fields)||
+      JSON.stringify(previous.fieldUnits||{})!==JSON.stringify(valid.fieldUnits||{}))){
+    throw Object.assign(new Error('同一定义编号与版本已存在不同内容，请使用新的版本编号。'),{code:'WORKBENCH_DEFINITION_HASH'});
+  }
   defs[id] = {
     ...valid,
     // Keep one record per definitionId; versions stacked lightly.
@@ -158,6 +176,9 @@ export function saveDefinitionPack(document, pack) {
       [String(valid.version)]: {
         version: String(valid.version),
         sourceHash: valid.sourceHash,
+        schemaVersion:valid.schemaVersion,
+        definitionHash:valid.definitionHash,
+        requiredExtensions:valid.requiredExtensions,
         source: valid.source,
         fields: valid.fields,
         fieldUnits: valid.fieldUnits || {},
@@ -165,11 +186,23 @@ export function saveDefinitionPack(document, pack) {
         apiVersion: valid.apiVersion,
       },
     },
-    latestVersion: String(valid.version),
+    latestVersion: previous?defs[id].latestVersion:key,
     title: valid.title,
     sourceHash: valid.sourceHash,
   };
   return {definitionId: id, version: String(valid.version), sourceHash: valid.sourceHash};
+}
+
+export function listDefinitionPacks(document,query=''){
+  const tokens=query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  return Object.values(document.workbenchDefinitions||{}).flatMap(entry=>
+    Object.values(entry.versions||{}).map(version=>({
+      definitionId:entry.definitionId,title:version.title||entry.title,version:version.version,
+      apiVersion:version.apiVersion,latest:version.version===entry.latestVersion,
+    }))).filter(entry=>{
+      const index=[entry.definitionId,entry.title,entry.version].join(' ').toLocaleLowerCase();
+      return tokens.every(token=>index.includes(token));
+    }).slice(0,100);
 }
 
 export function readDefinitionPack(document, definitionId, version) {
@@ -180,7 +213,9 @@ export function readDefinitionPack(document, definitionId, version) {
   const pack = entry.versions?.[ver];
   if (!pack) throw Object.assign(new Error('Definition version not found'), {code: 'WORKBENCH_DEFINITION_NOT_FOUND'});
   return validateDefinitionPack({
-    schemaVersion: 1,
+    schemaVersion: pack.schemaVersion||1,
+    definitionHash:pack.definitionHash,
+    requiredExtensions:pack.requiredExtensions,
     kind: 'webcad-workbench-definition',
     definitionId,
     version: ver,

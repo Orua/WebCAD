@@ -183,4 +183,3 @@ export function buildFairSections(chain, cad, selected) {
     throw error;
   } finally { close(); }
 }
-

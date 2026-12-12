@@ -25,7 +25,7 @@ import tbdCapabilities from '../contracts/services/v1/tbd-capabilities.json' wit
 import {recordTimeline,restoreTimeline,timelineList,validateTimeline} from './document-timeline.js';
 import {cloneAssetDocument} from './mesh/mesh-assets.js';
 import {meshScale} from './mesh/mesh-contract.js';
-import {attachExactSource} from './exact-source.js';
+import {attachExactSource,replaceExactSource} from './exact-source.js';
 import {fileByteBudget} from './browser-file-contracts.js';
 import {binaryHash} from './contracts/operation-schema.js';
 import {heightfieldSamples} from './mesh/heightfield-relief.js';
@@ -476,7 +476,7 @@ async function routeChangedFeature(next,{signal,expectedRevision,featureId,expli
   error.routingDecision=decision;throw error;}
 }
 
-async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,expectedRevision,newInstance=false,restoring=false,restoredFrom=null,historyLabel,hardTimeoutMs,deferMassProperties=false,origin='user'}={}){
+async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,expectedRevision,newInstance=false,restoring=false,restoredFrom=null,historyLabel,hardTimeoutMs,deferMassProperties=false,origin='user',preserveWorkFrame=false}={}){
   if(busy)throw new Error('当前操作尚未完成，请稍候。');
   if(!kernelReady)throw new Error('建模内核尚未就绪。');
   const operationBegan=performance.now();historyPerformance={};setBusy(true,'正在计算精确实体…');
@@ -541,7 +541,7 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     // User inserts may lift the anchor so the next click does not overlap.
     // Agent/API creates keep the frame where it is; their tool notes say the
     // local solid starts at the model origin, not a silent +Z stack.
-    if(record&&!restoring&&origin!=='agent'&&JSON.stringify(next.features)!==JSON.stringify(documentModel.features)&&!next.referenceSystem.workFrame.locked){
+    if(record&&!restoring&&!preserveWorkFrame&&origin!=='agent'&&JSON.stringify(next.features)!==JSON.stringify(documentModel.features)&&!next.referenceSystem.workFrame.locked){
       const work=next.referenceSystem.workFrame,clear=clearOccupiedAnchor(work.origin,result.bodies);
       if(clear!==work.origin){work.origin=clear;work.frameVersion++;work.sourceLabel='自动避让模型';work.provenance={kind:'manual'};}
     }
@@ -669,6 +669,17 @@ async function resolveLogoParams(op,params,refs,options={}){
   return {...params,targetSurfaceType:face.geomType,targetFaceArea:face.areaMm2,targetFaceCenter:face.center,targetFaceSignature:face.stableFaceSignature,targetFaceOriginFeatureIds:face.originFeatureIds||[],targetGeometryFingerprint:face.geometryFingerprint};
 }
 async function stampMachiningFace(op,params,refs,options={}){
+  if(op==='projectedGroove'&&params.faceIds===undefined&&Number.isInteger(params.faceId)&&refs.length===1){
+    const atRevision=revision;
+    const face=await request('logoTarget',{bodyId:refs[0],faceId:params.faceId});
+    const support=await request('grooveSupport',{bodyId:refs[0],faceId:params.faceId,points:params.pointsMm});
+    checkTransaction(options.signal,options.expectedRevision);
+    if(atRevision!==revision)throw Object.assign(new Error('投影刻槽对应的工程已变化，请重新选面。'),{code:'REVISION_CONFLICT'});
+    if(params.targetFaceSignature!==undefined&&params.targetFaceSignature!==face.stableFaceSignature)
+      throw Object.assign(new Error('投影刻槽目标面已变化，请重新选面。'),{code:'STALE_REFERENCE'});
+    const {targetSupport,...rest}=params;
+    return {...rest,targetFaceSignature:face.stableFaceSignature,...(support?{targetSupport:support}:{})};
+  }
   if(!['faceGroove','innerTurn','outerTurn'].includes(op)&&!(op==='logo'&&params.placementVersion===2))return params;
   if(typeof params.targetFaceSignature==='string'&&params.targetFaceSignature)return params;
   if(refs.length!==1||!Number.isInteger(params.faceId))return params;
@@ -839,27 +850,30 @@ function retainOutput(artifact){
   if(lastOutputResource)try{pageAPI.files.release({resourceId:lastOutputResource});}catch{/* It may already have expired. */}
   lastOutputResource=artifact.resourceId;
 }
-async function saveProject(){
+async function saveProject({mode='final'}={}){
   // Save the committed document; an unfinished calculation or preview is excluded.
   // Acquire permission synchronously from the user gesture, before expensive generation.
-  if(!projectFileHandle&&window.showSaveFilePicker){
-    try{projectFileHandle=await window.showSaveFilePicker({suggestedName:safeName(documentModel.name)+'.webcad',types:[{description:'WebCAD 工程',accept:{'application/json':['.webcad']}}]});}
-    catch(error){if(error.name==='AbortError'){setStatus('保存已取消，工程保留。');return false;}projectFileHandle=null;}
+  const name=safeName(documentModel.name)+(mode==='editable'?'.editable':'')+'.webcad';
+  let handle=mode==='editable'?null:projectFileHandle;
+  if(!handle&&window.showSaveFilePicker){
+    try{handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'WebCAD 工程',accept:{'application/json':['.webcad']}}]});}
+    catch(error){if(error.name==='AbortError'){setStatus('保存已取消，工程保留。');return false;}handle=null;}
   }
   const c=pageAPI.getState().context,context={...c,expectedRevision:c.revision};delete context.revision;
-  const artifact=await pageAPI.files.save({context,name:safeName(documentModel.name)+'.webcad'});if(artifact.status==='failed')throw new Error(artifact.error.message);
+  const artifact=await pageAPI.files.save({context,name,mode});if(artifact.status==='failed')throw new Error(artifact.error.message);
   retainOutput(artifact);
   try{
-    const result=projectFileHandle?await pageAPI.files.write({resourceId:artifact.resourceId,handle:projectFileHandle}):await pageAPI.files.download({resourceId:artifact.resourceId});
+    const result=handle?await pageAPI.files.write({resourceId:artifact.resourceId,handle}):await pageAPI.files.download({resourceId:artifact.resourceId});
     if(result.status==='failed')throw new Error(result.error.message);
   }catch(error){
-    projectFileHandle=null;
+    handle=null;
     // Embedded/mobile browsers may deny direct file handles. Keep these exact
     // generated bytes available through the ordinary download path instead.
     const fallback=await pageAPI.files.download({resourceId:artifact.resourceId});
     if(fallback.status==='failed')throw Object.assign(new Error(fallback.error.message),fallback.error);
   }
-  setStatus(projectFileHandle?'已保存':'已开始下载');refresh();
+  if(mode==='final')projectFileHandle=handle;
+  setStatus(handle?'已保存':'已开始下载');refresh();
 }
 const modelFileAccept='.webcad,.json,.step,.stp,.brep,.brp,.iges,.igs,.stl,.mesh,.sculta';
 async function chooseFile(accept=modelFileAccept,multiple=true){
@@ -964,20 +978,23 @@ async function prepareAndOpenDocument(file,{signal,expectedRevision,mcp,units}){
   setStatus(`已打开 ${opened.name} · ${opened.sourceSha256.slice(0,12)} · ${formatBodyCount(bodies)}`);
   return {status:'opened',opened};
 }
-async function insertModel(file,{signal,expectedRevision,placement,units,partIds}={}){
+async function insertModel(file,{signal,expectedRevision,placement,units,replaceFeatureId,partIds}={}){
   assertOpenReady(true);
   checkInputFile(file,signal,expectedRevision);assertInsertable(file.name);
   return withLoading(async()=>{
     const began=performance.now(),bodyCountBefore=bodies.length;
-    const next=clone(documentModel),added=await appendModel(next,file,{mcp:true,placement,units,partIds});
+    const next=clone(documentModel);
+    const added=replaceFeatureId===undefined
+      ?await appendModel(next,file,{mcp:true,placement,units,partIds})
+      :replaceExactSource(next,replaceFeatureId,file.name,new Uint8Array(await file.arrayBuffer()));
     if(!documentModel.features.length)next.name=file.name.replace(/\.[^.]+$/,'');
     const prepareMs=performance.now()-began;
-    const options={fit:true,signal,expectedRevision};
+    const options={fit:replaceFeatureId===undefined,preserveWorkFrame:replaceFeatureId!==undefined,signal,expectedRevision};
     await (added.large?rebuildLargeImport(next,options):rebuild(next,options));
     const ids=new Set(added.ids||[added.id]);
     const objects=bodies.filter(body=>ids.has(body.id)).map(body=>({id:body.id,geometryType:body.geometryType||'brep',
       bounds:body.bounds,boundsSource:body.boundsSource,solidCount:body.solidCount,triangleCount:body.meshReport?.formalTriangleCount}));
-    return {name:file.name,sourceSha256:added.sourceSha256,sourceBytes:file.size,bodyCountBefore,bodyCountAfter:bodies.length,
+    return {...(replaceFeatureId?{replacedFeatureId:replaceFeatureId}:{}),name:file.name,sourceSha256:added.sourceSha256,sourceBytes:file.size,bodyCountBefore,bodyCountAfter:bodies.length,
       prepareMs,rebuildMs:performance.now()-began-prepareMs,objects,...(added.parts?{parts:added.parts}:{})};
   });
 }
@@ -1094,7 +1111,7 @@ async function rebuildLargeImport(next,options){
 }
 async function performAction(action,params={}){
   if(action==='markLocation'){const result=await pageAPI.markLocation({context:pageAPI.getState().context,active:true});if(result.status==='failed'){const error=result.error;if(error.code==='AGENT_COMPOSER_UNAVAILABLE')error.userMessage=error.message;reportError(error);}return result;}
-  if(!['save','downloadResource'].includes(action))assertHumanEditing();
+  if(!['save','saveEditable','downloadResource'].includes(action))assertHumanEditing();
   if(['copySelection','pasteSelection'].includes(action))return performShortcut(action);
   if(action==='downloadResource'){const result=await pageAPI.files.download({resourceId:params.resourceId});setStatus('下载已发起；请在浏览器下载记录中确认。');return result;}
   if(action==='performanceSettings'){const result=await pageAPI.configurePerformance({context:pageAPI.createRequestContext(),settings:params});if(result.status==='failed')throw new Error(result.error.message);return result;}
@@ -1201,7 +1218,7 @@ async function performAction(action,params={}){
   if(action==='selectMode'){if(params.mode!=='body')viewport.setGizmo('off');viewport.setSelectionMode(params.mode);selectedTopology=null;viewport.setSelection(selectedIds);refresh();return;}
   if(action==='help'){ui.showInfo('WebCAD 使用说明','新建实体：选择基本体，输入毫米尺寸。选择：点击模型或左侧实体，Shift 多选。切除：先选主体，再选刀具。圆角/倒角：切换选边，可 Shift 选择多条边；处理全部边需明确勾选。抽壳：先选开口面。草图：在 XY 网格点击轮廓后拉伸。左键拖动旋转，右键平移，滚轮缩放，F 适配。Ctrl+Z 撤销，Ctrl+Shift+Z 重做，Ctrl+S 保存工程。STEP/BREP 可导入后加工；原 CAD 特征树不会恢复。保存 .webcad 保留参数历史，导出 STEP 用于 Creo / SolidWorks / FreeCAD，STL 用于切片打印。');return;}
   if(action==='screenshot'){const link=document.createElement('a');link.href=viewport.screenshot().dataUrl;link.download=safeName(documentModel.name)+'.png';link.click();return;}
-  if(action==='save'){await saveProject();return;}
+  if(action==='save'||action==='saveEditable'){await saveProject({mode:action==='saveEditable'?'editable':'final'});return;}
   if(busy)throw new Error('当前操作尚未完成，请稍候。');
   if(previewNext)throw new Error('请先应用或取消预览。 / Apply or cancel preview first.');
   if(action==='explode')return runEditorAction('body.explode',{bodyId:selectedIds.length===1?selectedIds[0]:null});
@@ -1218,6 +1235,19 @@ async function performAction(action,params={}){
   if(action==='importAtFrame'){
     const [file]=await chooseFile(INSERT_EXTENSIONS.map(extension=>'.'+extension).join(','),false);
     if(file)return insertLocalFile(file);
+  }
+  if(action==='replaceExactImport'){
+    const [replaceFeatureId]=selectedIds;
+    if(selectedIds.length!==1)throw new Error('请先选择一个独立的 STEP 或 BRep 导入件。');
+    const {revision:expectedRevision,...identity}=pageAPI.getState().context;
+    const [file]=await chooseFile('.step,.stp,.brep,.brp',false);
+    if(!file)return;
+    const {resourceId}=await pageAPI.files.register({name:file.name,data:file});
+    try{
+      const result=await pageAPI.files.import({context:{...identity,expectedRevision},resourceId,replaceFeatureId,idempotencyKey:crypto.randomUUID()});
+      if(result.status!=='committed')throw Object.assign(new Error(result.error?.message||'替换结果待确认，请检查当前工程。'),result.error);
+      return result;
+    }finally{await pageAPI.files.release({resourceId});}
   }
   if(action==='export'){
     const format=params.format||'step';
@@ -1386,7 +1416,7 @@ async function executeAI(command,args={},options={}){
     const retained={...clone(documentModel),renderMaterials:getMetalMaterials()},savedRevision=revision,instance=documentInstanceId,docId=retained.documentId;
     // Render snapshots are file metadata, outside the live modelling timeline.
     delete retained.timeline;
-    const {snapshot,bytes,report}=await saveCommittedProject(retained,committedFinalSources);
+    const {snapshot,bytes,report}=await saveCommittedProject(retained,committedFinalSources,{mode:args.mode});
     if(options.signal?.aborted)throw Object.assign(new Error('保存已取消；原工程保留'),{code:'JOB_CANCELED'});
     return {revision:savedRevision,documentId:docId,documentInstanceId:instance,encoding:'bytes',data:bytes,extension:'webcad',mime:snapshot.version>=3?'application/zip':'application/json',...(report?{report}:{})};
   }
@@ -1510,7 +1540,7 @@ async function executeAI(command,args={},options={}){
       return {source:{name:source.document.name,sourceSha256:source.sourceSha256,sourceBytes:source.sourceBytes,bounds:source.bounds,
         objectCount:source.document.features.length,replayed:source.replayed,prepareMs:source.prepareMs}};
     }
-    const placement=command==='file_import'&&ext!=='sculta'?resolvePlacement(args.placement,documentModel.referenceSystem,'import',{}):undefined;
+    const placement=command==='file_import'&&ext!=='sculta'&&args.replaceFeatureId===undefined?resolvePlacement(args.placement,documentModel.referenceSystem,'import',{}):undefined;
     if(ext==='webcad'&&command==='file_import'){
       const inserted=await insertProject(bytes,{name:args.name,projectMode:args.projectMode??'assembly',scale:args.scale??1,placement},options);
       return {dirty,inserted};
@@ -1520,7 +1550,7 @@ async function executeAI(command,args={},options={}){
       const {opened,status}=await openDocument(file,{...options,mcp:true,unsaved:args.unsaved??'fail',units:args.units});
       return opened?{dirty,opened}:{dirty,status};
     }
-    const inserted=await insertModel(file,{...options,placement,units:args.units,partIds:args.partIds});
+    const inserted=await insertModel(file,{...options,placement,units:args.units,partIds:args.partIds,replaceFeatureId:args.replaceFeatureId});
     return {dirty,inserted};
   }else if(command==='file_export'){
     let result;
@@ -1578,21 +1608,23 @@ const commandService=createCommandService({
 });
 async function showWorkbenchDocumentPreview(next, identity={}){
   if(busy)throw new Error('Please wait for the current operation.');
+  assertHistoryEditSafe(documentModel,next);
   const previousPreview=previewNext,previousIdentity=previewIdentity;
   assertDocumentCapacity(next,{includeTimeline:false,reserveBytes:DOCUMENT_LIMITS.preflightReserveBytes});
   const generation=++previewGeneration;previewComputing=true;previewComputingOwner=identity?.owner??'workbench';setBusy(true,'工作台预览 / Workbench preview…');
   try{
-    const result=await request('rebuild',{document:next},{hardTimeoutMs:rebuildHardTimeoutMs(getServicesConfig().localTimeoutMs)});
+    const result=await request('rebuild',{document:next,workbenchOutputIds:identity.outputIds},{hardTimeoutMs:rebuildHardTimeoutMs(getServicesConfig().localTimeoutMs)});
     if(generation!==previewGeneration){await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;previewKernelCache=null;viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);return false;}
-    const solids=new Set(result.bodies.filter(body=>body.solidCount===1).map(body=>body.id));
+    const solids=new Set((result.workbenchOutputs||[]).filter(body=>body.solidCount===1&&body.volume>0).map(body=>body.id));
     if(identity.outputIds?.some(id=>!solids.has(id)))throw Object.assign(new Error('工作台输出未生成单个实体。'),{code:'WORKBENCH_OUTPUT'});
     previewNext=next;
     previewIdentity={owner:identity.owner||'workbench',previewId:identity.previewId||crypto.randomUUID(),generation,workbenchId:identity.workbenchId||null};
     previewKernelCache={signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};
     previewScopeReport=null;viewport.clearScopeOverlay();
     viewport.setBodies(result.bodies,next.hidden);viewport.setSelection([]);
+    if(!bodies.length&&!previousPreview)viewport.fit();
     setStatus('工作台预览未保存 · 应用或取消 / Workbench preview: apply or cancel');
-    return result.bodies;
+    return {bodies:result.bodies,outputs:result.workbenchOutputs};
   }catch(error){
     previewKernelCache=null;
     if(error.code==='PREVIEW_CANCELLED')return false;

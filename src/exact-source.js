@@ -21,3 +21,20 @@ export function exactSourceBytes(item,assets){
   if(typeof item?.data!=='string')throw Object.assign(new Error('工程中缺少原始导入文件'),{code:'ARTIFACT_CORRUPT'});
   return Uint8Array.from(atob(item.data),c=>c.charCodeAt(0));
 }
+
+// Only mutate a candidate document. A fresh key keeps the previous timeline
+// entry and any other instances of the same source independently restorable.
+export function replaceExactSource(doc,id,name,data){
+  const target=doc.features.find(f=>f.id===id);
+  const old=target?.op==='import'&&doc.imports[target.params.key];
+  if(!['step','brep'].includes(old?.format))
+    throw Object.assign(new Error('请选择独立的 STEP 或 BRep 导入特征。'),{code:'STALE_REFERENCE'});
+  const dependent=doc.features.find(f=>f.refs?.includes(id));
+  if(dependent)throw Object.assign(new Error('后续特征引用此模型，请先处理依赖或另行追加。'),{
+    code:'UNSAFE_LEGACY_REFERENCE',featureId:id,affectedFeatureIds:[dependent.id]});
+  const key=crypto.randomUUID();
+  const format=/[.]st(e)?p$/i.test(name)?'step':/[.]br(e)?p$/i.test(name)?'brep':null;
+  attachExactSource(doc,{key,name,format,data});
+  target.params={...target.params,key};
+  return {id,large:true,sourceSha256:doc.imports[key].assetHash};
+}

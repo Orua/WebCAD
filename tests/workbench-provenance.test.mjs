@@ -115,3 +115,15 @@ test('resolveBodyProvenance works after features bake to import', () => {
   assert.equal(resolved.status, 'ok');
   assert.equal(resolved.primary.outputKey, '2');
 });
+
+test('definition integrity binds field constraints and the library rejects same-version collisions',async()=>{
+  const {saveDefinitionPack,readDefinitionPack}=await import('../src/workbench/service.js');
+  const first=exportDefinitionPack({source:sample,title:'limited',fields:[{type:'number',key:'width',min:1,max:6}],definitionId:'limited',version:'1'});
+  assert.throws(()=>validateDefinitionPack({...first,fields:[{type:'number',key:'width',min:1,max:30}]}),{code:'WORKBENCH_DEFINITION_HASH'});
+  const doc={};
+  saveDefinitionPack(doc,first);
+  assert.equal(readDefinitionPack(doc,'limited','1').definitionHash,first.definitionHash);
+  const collide=exportDefinitionPack({source:sample,title:'limited',fields:[{type:'number',key:'width',min:1,max:30}],definitionId:'limited',version:'1'});
+  assert.throws(()=>saveDefinitionPack(doc,collide),{code:'WORKBENCH_DEFINITION_HASH'});
+  assert.equal(readDefinitionPack(doc,'limited','1').fields[0].max,6);
+});

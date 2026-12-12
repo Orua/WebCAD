@@ -17,10 +17,10 @@
   "category": "workbench",
   "version": "1.76.0",
   "contextPolicy": "revision",
-  "description": "核对源码/参数哈希后一次性写入特征与全部输出；一次撤销恢复整组。",
-  "purpose": "核对源码/参数哈希后一次性写入特征与全部输出；一次撤销恢复整组。",
+  "description": "核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
+  "purpose": "核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
   "inputContract": "workbench.apply({context,workbenchId,runId,expectedSourceHash?,expectedParameterHash?,idempotencyKey})",
-  "outputContract": "status:committed, createdBodyIds, createdFeatureIds, outputs, sourceHash, parameterHash, context, requestContext",
+  "outputContract": "status:committed, createdBodyIds, createdFeatureIds, rebuiltBodyIds, outputs, sourceHash, parameterHash, context, requestContext",
   "argumentKeys": [
     "context",
     "workbenchId",
@@ -199,6 +199,14 @@
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -234,5 +242,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2132d3816c83a9213e4ad1236c1741bd88de64d00b42749ea2ec1186d728c72e"
+  "docsHash": "sha256:04b58882dc5a1ca75532809a7da615f3ccfea145caeeacbd67d8dd7af2955c2f"
 }

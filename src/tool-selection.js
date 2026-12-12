@@ -376,6 +376,8 @@ const groups = [
     'workbench.resolveSelection':'把选中实体解析到来源/参数路径；不修改工程。',
     'workbench.locateSource':'返回生成该实体的源码区间与摘录；可 recompute。',
     'workbench.locateParameters':'定位稳定条目参数记录并可选选中实体。',
+    'workbench.listDefinitions':'按名称、版本和编号找当前工程已安装的定义。',
+    'workbench.readDefinition':'按版本读取库中的签名定义，供新建实例或预览升级。',
     'workbench.exportDefinition':'导出可移植定义包；不创建新实例。',
     'workbench.importDefinition':'导入定义并创建/更新实例；参数可不同。',
     'workbench.previewUpgrade':'预览字段升级差异；类型冲突时 canApply=false，不提交。',

@@ -8,14 +8,16 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
   const mode=select([['point','点选位置'],['region','圈选区域']]);
   const direction=select([['normal','沿面法线'],['angled','按角度'],['vector','三维方向']]);
   mode.name='sculptScope';direction.name='sculptDirection';
+  const strategy=select([['displace','推压'],['fair','修顺']]);strategy.name='strategy';
   const amount=number('amountMm',.8,-20,20),influence=number('influenceMm',4,.15,60);
   const tilt=number('tiltDeg',30,0,90),azimuth=number('azimuthDeg',0,-360,360);
   const vector=[number('directionX',0,-10000,10000),number('directionY',0,-10000,10000),number('directionZ',1,-10000,10000)];
   const angles=[label('倾角（相对法线）',tilt),label('方位角（从曲面 U 向起）',azimuth)];
   const components=vector.map((input,i)=>label('方向 '+['X','Y','Z'][i],input));
   const range=label('影响半径（mm）',influence);
+  const amountRow=label('位移（mm，负数反向）',amount);
   const controls=element('div',{class:'dialog-footer wide'});
-  let source=null,points=[];
+  let source=null,points=[],locks=[],pickingLock=false;
 
   function refresh(message){
     const name=getState().bodies.find(body=>body.id===source?.bodyId)?.name;
@@ -25,30 +27,45 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
       mode.value==='point'?'请点击曲面上的变形中心。':'请沿同一曲面依次点击至少 3 个边界点。');
     for(const control of form.querySelectorAll('button[type="submit"],button[data-preview]'))if(!getState().busy)control.disabled=!ready;
     clear.disabled=!points.length;remove.disabled=mode.value!=='region'||!points.length;
+    lock.disabled=!source||locks.length>=16;
+    lock.textContent=pickingLock?'锁点选取中':'标记保护点'+(locks.length?' ('+locks.length+')':'');
     setGuide(points.length?{points,closed:mode.value==='region'&&points.length>=3}:null);
   }
   function changed(){form.dispatchEvent(new Event('input',{bubbles:true}));refresh();}
-  const clear=button('重新选面',()=>{source=null;points=[];changed();},'secondary');
+  const clear=button('重新选面',()=>{source=null;points=[];locks=[];pickingLock=false;changed();},'secondary');
   const remove=button('移除末点',()=>{points=points.slice(0,-1);if(!points.length)source=null;changed();},'secondary');
-  controls.append(clear,remove);
+  const lock=button('标记保护点',()=>{pickingLock=!pickingLock;refresh(pickingLock?'请在当前面点选要锁定的位置。':undefined);},'secondary');
+  controls.append(clear,remove,lock);
   function directionFields(){
     const groups=[[direction.value==='angled',angles],[direction.value==='vector',components]];
     for(const [on,items] of groups)for(const row of items){row.hidden=!on;row.querySelector('input').disabled=!on;}
   }
   mode.addEventListener('change',()=>{
-    source=null;points=[];
+    source=null;points=[];locks=[];pickingLock=false;
     range.firstChild.textContent=mode.value==='point'?'影响半径（mm）':'圈外过渡宽度（mm）';changed();
   });
   direction.addEventListener('change',directionFields);directionFields();
-  form.append(target,label('选区方式',mode),label('方向',direction),label('位移（mm，负数反向）',amount),range,...angles,...components,controls);
+  strategy.addEventListener('change',()=>{
+    const fair=strategy.value==='fair';
+    amountRow.firstChild.textContent=fair?'修顺最大改变量（mm）':'位移（mm，负数反向）';
+    amount.min=fair?'0.001':'-20';
+    if(fair&&Number(amount.value)<=0)amount.value='.8';
+    changed();
+  });
+  form.append(target,label('操作',strategy),label('选区方式',mode),label('方向',direction),amountRow,range,...angles,...components,controls);
 
   d._surfaceSculptPick=hit=>{
     if(hit?.type!=='face'||!hit.point)return false;
     if(!getState().bodies.some(body=>body.id===hit.id))return false;
+    if(pickingLock){
+      if(source?.bodyId!==hit.id||source.faceId!==hit.topologyId){refresh('保护点须在当前编辑面内。');return 'ignored';}
+      locks.push([...hit.point]);pickingLock=false;changed();return true;
+    }
     if(mode.value==='region'&&source&&(source.bodyId!==hit.id||source.faceId!==hit.topologyId)){
       refresh('圈选请保持在同一张面内。更换目标前请重新选面。');return 'ignored';
     }
     if(mode.value==='region'&&points.length>=32){refresh('一个区域最多 32 个边界点。');return 'ignored';}
+    if(source&&(source.bodyId!==hit.id||source.faceId!==hit.topologyId))locks=[];
     source={bodyId:hit.id,faceId:hit.topologyId};
     points=mode.value==='point'?[[...hit.point]]:[...points,[...hit.point]];
     changed();
@@ -62,7 +79,7 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
       kind==='vector'?{kind,vector:vector.map(input=>Number(input.value))}:{kind};
     const scope=mode.value==='point'?{kind:'point',pointMm:points[0]}:{kind:'region',pointsMm:points};
     setGuide(null);
-    return {faceId:source.faceId,scope,direction:motion,amountMm:Number(amount.value),influenceMm:Number(influence.value),_targetRefs:[source.bodyId]};
+    return {faceId:source.faceId,scope,direction:motion,strategy:strategy.value,...(locks.length?{lockPointsMm:locks}:{}),amountMm:Number(amount.value),influenceMm:Number(influence.value),_targetRefs:[source.bodyId]};
   });
   d.append(form);refresh();
   const selected=getState().selectedTopology;

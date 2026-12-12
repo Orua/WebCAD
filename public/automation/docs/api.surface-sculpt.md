@@ -1,6 +1,6 @@
 # api.surface-sculpt
 
-局部曲面变形 surfaceSculpt。在曲面 → 曲面处理中打开工具，在当前 STEP 样条面上点选或依次圈出同一面内的闭环。沿法线、按倾角和方位角或用三维方向向量推压。amountMm 沿该方向计量，负数反向；influenceMm 是点模式影响半径或圈区外的过渡宽度。倾角从外法线起算，方位角从曲面 U 切向朝外法线叉 U 的方向起算。范围沿面逐渐恢复原形，外沿、孔圈、共边和邻面锁住。首版接受非周期、至少三次的 B 样条，输入为一个有效实体或一张独立面，最多 100000 个拟合控制点。可预览、撤销和导出真实 STEP。先 connect({toolIds:['surfaceSculpt','queryGeometry','getState']})，从目标工程获取当前 refs、faceId 和同一面上的世界坐标毫米点。用 feature.add 或 preview.start，scope:{kind:'point',pointMm:[x,y,z]} 或 scope:{kind:'region',pointsMm:[[x1,y1,z1],...] }。应用后 getState().bodies[].surfaceSculptReport 读取实际位移、方向、锁边偏差和采样翻折检查。失败会保留当前实体；几何采样不代表制造验收。
+局部曲面变形 surfaceSculpt。在曲面 → 曲面处理中打开工具，在当前 STEP 样条面上点选或依次圈出同一面内的闭环。沿法线、按倾角和方位角或用三维方向向量推压。amountMm 沿该方向计量，负数反向；strategy=fair 时 amountMm 是正的控点变化上限，lockPointsMm 标记保护点。可先局部预览再应用。influenceMm 是点模式影响半径或圈区外的过渡宽度。倾角从外法线起算，方位角从曲面 U 切向朝外法线叉 U 的方向起算。范围沿面逐渐恢复原形，外沿、孔圈、共边和邻面锁住。首版接受非周期、至少三次的 B 样条，输入为一个有效实体或一张独立面，最多 100000 个拟合控制点。可预览、撤销和导出真实 STEP。先 connect({toolIds:['surfaceSculpt','queryGeometry','getState']})，从目标工程获取当前 refs、faceId 和同一面上的世界坐标毫米点。用 feature.add 或 preview.start，scope:{kind:'point',pointMm:[x,y,z]} 或 scope:{kind:'region',pointsMm:[[x1,y1,z1],...] }。应用后 getState().bodies[].surfaceSculptReport 读取实际位移、方向、锁边偏差和采样翻折检查。失败会保留当前实体；几何采样不代表制造验收。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectMeshReconstruction: contextPolicy=identity
@@ -132,6 +132,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity

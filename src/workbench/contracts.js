@@ -90,10 +90,10 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
     synonyms: ['预览', 'preview', '试跑'],
     purpose: '在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。',
     input: 'workbench.preview({context,workbenchId,idempotencyKey})',
-    output: 'status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance}], fields, error?',
+    output: 'status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance}], rebuiltBodyIds, fields, error?',
     argumentKeys: ['context', 'workbenchId', 'idempotencyKey'],
     contextPolicy: 'revision',
-    errorCodes: [...writeErrors, 'WORKBENCH_BUILD_FAILED', 'WORKBENCH_DUPLICATE_OUTPUT', 'WORKBENCH_OUTPUT', 'WORKBENCH_CANCELLED', 'KERNEL_BUSY'],
+    errorCodes: [...writeErrors, 'HISTORY_INVALID', 'UNSAFE_LEGACY_REFERENCE', 'WORKBENCH_BUILD_FAILED', 'WORKBENCH_DUPLICATE_OUTPUT', 'WORKBENCH_OUTPUT', 'WORKBENCH_CANCELLED', 'KERNEL_BUSY'],
     minimalExample: {context: {sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>',expectedRevision:0}, workbenchId: '<wb_…>', idempotencyKey: '<uuid>'},
   },
   status: {
@@ -119,9 +119,9 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
   apply: {
     title: '应用成功预览',
     synonyms: ['提交', 'apply', '应用工作台'],
-    purpose: '核对源码/参数哈希后一次性写入特征与全部输出；一次撤销恢复整组。',
+    purpose: '核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。',
     input: 'workbench.apply({context,workbenchId,runId,expectedSourceHash?,expectedParameterHash?,idempotencyKey})',
-    output: 'status:committed, createdBodyIds, createdFeatureIds, outputs, sourceHash, parameterHash, context, requestContext',
+    output: 'status:committed, createdBodyIds, createdFeatureIds, rebuiltBodyIds, outputs, sourceHash, parameterHash, context, requestContext',
     argumentKeys: ['context', 'workbenchId', 'runId', 'expectedSourceHash', 'expectedParameterHash', 'idempotencyKey'],
     contextPolicy: 'revision',
     errorCodes: [...writeErrors, 'WORKBENCH_RUN_REQUIRED'],
@@ -155,6 +155,18 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
     argumentKeys: ['context', 'bodyId', 'featureId', 'workbenchId', 'outputKey', 'selectBody', 'parameterPath', 'recompute'],
     contextPolicy: 'identity',
     errorCodes: [...commonErrors],
+  },
+  listDefinitions: {
+    title:'搜索当前工程脚本库',synonyms:['脚本库','listDefinitions'],
+    purpose:'按名称、版本和编号检索当前工程已安装的脚本定义。',input:'workbench.listDefinitions({context,query?})',
+    output:'status:read, items[{definitionId,title,version,apiVersion,latest}], context',
+    argumentKeys:['context','query'],contextPolicy:'identity',errorCodes:commonErrors,
+  },
+  readDefinition: {
+    title:'读取库中脚本定义',synonyms:['脚本定义读取','readDefinition'],
+    purpose:'按来源编号与版本读取已校验的定义包。',input:'workbench.readDefinition({context,definitionId,version?})',
+    output:'status:read, pack, context',argumentKeys:['context','definitionId','version'],contextPolicy:'identity',
+    errorCodes:[...commonErrors,'WORKBENCH_DEFINITION_NOT_FOUND','WORKBENCH_DEFINITION_SCHEMA','WORKBENCH_DEFINITION_HASH'],
   },
   exportDefinition: {
     title: '导出工作台定义包',
@@ -243,7 +255,7 @@ const fields = {
 const requiredFields = {
   read: ['workbenchId'], putScript: ['source', 'idempotencyKey'], setParameters: ['workbenchId', 'idempotencyKey'],
   preview: ['workbenchId', 'idempotencyKey'], status: ['runId'], apply: ['workbenchId', 'runId', 'idempotencyKey'],
-  exportDefinition: ['workbenchId'], importDefinition: ['pack', 'idempotencyKey'], previewUpgrade: ['workbenchId', 'pack'],
+  readDefinition: ['definitionId'], exportDefinition: ['workbenchId'], importDefinition: ['pack', 'idempotencyKey'], previewUpgrade: ['workbenchId', 'pack'],
   applyUpgrade: ['workbenchId', 'pack', 'idempotencyKey'], getExtension: ['extensionId'],
   invokeExtension: ['workbenchId', 'extensionId', 'idempotencyKey'],
 };
@@ -273,6 +285,73 @@ export const WORKBENCH_IDENTITY_METHODS = Object.freeze(
 
 /** Versioned CAD helpers available inside build(values, cad). Documented for AI; not free-standing geometry commits. */
 export const WORKBENCH_RUNTIME_EXTENSIONS = Object.freeze([
+  {
+    id:'cad.makeRimSolid',scope:'runtime',callable:false,callSite:'build',
+    title:'沿环形主面分段接合',
+    description:'cad.makeRimSolid({center,rings,attachments,part?,baseZ:0}) → shape。环形核心同 makeRadialSolid。各接件从第 start 列开始，区间跨度为控制行点数减一，按环向递增排列，不可重叠或跨闭合缝，至少隔一跨。rows 自根向外，首行不含共边，所有接件合计不超过 10000 点。part=0 单出主体，1 起单出接件，省略生成整件。trim=0 留锐接，否则按原参数退让。handle 调节主体侧切向长度。限有序单平背。无效接界返回 PARAM_SCHEMA_INVALID，须先验局部过渡和各片轮廓，自交检查另做。',
+    inputSchema:{type:'object',additionalProperties:false,required:['center','rings','attachments'],
+      properties:{
+        center:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}},
+        rings:{type:'array',minItems:3,maxItems:48,items:{type:'array',minItems:8,maxItems:160,
+          items:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}}}},
+        attachments:{type:'array',minItems:1,maxItems:8,items:{type:'object',additionalProperties:false,required:['start','rows'],
+          properties:{start:{type:'integer',minimum:0,maximum:157},trim:{oneOf:[{const:0},{type:'number',minimum:.01,maximum:.45}],default:.2},handle:{type:'number',minimum:.01,maximum:1,default:.35},
+            rows:{type:'array',minItems:4,maxItems:80,items:{type:'array',minItems:4,maxItems:79,
+              items:{type:'array',minItems:3,maxItems:3,items:{type:'number',minimum:-1e6,maximum:1e6,unit:'mm'}}}}}}},
+        part:{type:'integer',minimum:0,maximum:8},
+        baseZ:{type:'number',unit:'mm',default:0,minimum:-1e6,maximum:1e6},
+      },
+    },
+    apiVersion:WORKBENCH_API_VERSION,
+  },
+  {
+    id:'cad.makeBridgedSolid',scope:'runtime',callable:false,callSite:'build',
+    title:'平背主面局部相切拼接',
+    description:'cad.makeBridgedSolid({grids,joins,baseZ:0}) → shape。2–6 片同列数的有序主面点阵沿行方向串接，总计不超过 10000 点，相邻端行同序重合。每个接界的 before 和 after 是两侧原 U 参数的退让比例，tension 是切向长度系数，不是固定半径。保留主面，另建 G1 过渡。无效接界返回 PARAM_SCHEMA_INVALID，预览核对实体数及接界再应用。',
+    inputSchema:{type:'object',additionalProperties:false,required:['grids','joins'],
+      properties:{
+        grids:{type:'array',minItems:2,maxItems:6,items:{type:'array',minItems:4,maxItems:81,
+          items:{type:'array',minItems:4,maxItems:81,
+            items:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}}}}},
+        joins:{type:'array',minItems:1,maxItems:5,items:{type:'object',additionalProperties:false,required:['before','after'],
+          properties:{before:{type:'number',minimum:.001,maximum:.45},after:{type:'number',minimum:.001,maximum:.45},
+            tension:{type:'number',minimum:.1,maximum:1,default:.72}}}},
+        baseZ:{type:'number',unit:'mm',default:0,minimum:-1e6,maximum:1e6},
+      },
+    },
+    apiVersion:WORKBENCH_API_VERSION,
+  },
+  {
+    id:'cad.makeRadialSolid',scope:'runtime',callable:false,callSite:'build',
+    title:'环形控制网封平背',
+    description:'cad.makeRadialSolid({center,rings,baseZ=0}) → shape。控制点按从内到外、每圈同向一周排列，不重复首点；第一圈与中心等高，环向三次样条光滑闭合。不是过点插值。以第一列为径向接线，检查实际轮廓与尺寸。点高于底面。环次序或高度无效返回 PARAM_SCHEMA_INVALID；预览失败不提交。',
+    inputSchema:{
+      type:'object',additionalProperties:false,required:['center','rings'],
+      properties:{
+        center:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}},
+        rings:{type:'array',minItems:3,maxItems:48,
+          items:{type:'array',minItems:8,maxItems:160,
+            items:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}}}},
+        baseZ:{type:'number',unit:'mm',default:0,minimum:-1e6,maximum:1e6},
+      },
+    },
+    apiVersion:WORKBENCH_API_VERSION,
+  },
+  {
+    id: 'cad.makeFlatBackSolid', scope:'runtime', callable:false, callSite:'build',
+    title: '有序曲面点阵封平背',
+    description: 'cad.makeFlatBackSolid({points,baseZ=0}) → shape。按均匀参数双三次插值，四边沿 Z 方向落到同一平面。仅在 build 内使用；不支持折回、倒扣、孔和多片拼接。先用 workbench.preview 确认体积和范围。无效点阵返回 PARAM_SCHEMA_INVALID，缝合失败不提交。',
+    inputSchema: {
+      type:'object', additionalProperties:false, required:['points'],
+      properties:{
+        points:{type:'array',minItems:4,maxItems:81,description:'4–81 行列的矩形点阵，XY 投影有序无重叠。点的 Z 必须高于 baseZ。',
+          items:{type:'array',minItems:4,maxItems:81,
+            items:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}}}},
+        baseZ:{type:'number',unit:'mm',default:0,minimum:-1e6,maximum:1e6},
+      },
+    },
+    apiVersion:WORKBENCH_API_VERSION,
+  },
   {
     id: 'cad.makeBSplineSolid',
     scope: 'runtime',

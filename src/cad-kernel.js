@@ -62,7 +62,7 @@ import { buildShell } from './modeling/shell-solid.js';
 import { buildArcProfile } from './arc-profile.js';
 import { buildCurvedLogo } from './curved-logo.js';
 import { buildProjectedLogo } from './projected-logo.js';
-import { buildProjectedGroove } from './projected-groove.js';
+import { buildProjectedGroove, recordGrooveSupport } from './projected-groove.js';
 import { buildFittedSurface } from './fitted-surface.js';
 import { buildFaceThickness } from './surface-thickness.js';
 import { extractPlaneSection, extractFaceBoundary } from './reference-curves.js';
@@ -1140,6 +1140,15 @@ export class CadKernel {
     }
     return bounds;
   }
+  workbenchOutputMeasurements(ids){
+    return ids.map(id=>{
+      const shape=this.shapes.get(id);
+      if(!shape||shape.geometryType==='mesh'||isAssembly(shape))return {id,solidCount:0};
+      const dimensions=this.bodyDimensions(shape);
+      const {volume}=this.exactMassProperties(shape,dimensions.solidCount);
+      return {id,volume,...dimensions};
+    });
+  }
   bodyDimensions(shape){
     const cached=this.bodyDimensionCache.get(shape);
     if(cached)return cached;
@@ -1262,9 +1271,12 @@ export class CadKernel {
     const wire=mappedEdges?null:shape.meshEdges(edgeQuality);
       const faceMap = new Map(faces.map((v, i) => [v.hashCode, i])), edgeMap = new Map(edges.map((v, i) => [v.hashCode, i]));
       this.reportRebuildProgress('display-bounds','计算显示范围');
-      const display=adaptive?displayMetadata(shape,faces,edges,this.oc):null;
+      // These bounded, single-patch workbench solids expose their dimensions
+      // for parameter editing. A mesh deflection margin is not a size change.
+      const exactGrid=feature.op==='jsWorkbenchSolid' && ['flat-back-v1','radial-v1','bridge-v1','rim-v1'].includes(feature.params.wall?.kind);
+      const display=adaptive&&!exactGrid?displayMetadata(shape,faces,edges,this.oc):null;
       const geometry=this.geometryMetrics.get(shape);
-      const measured=adaptive?{...display,...this.displayMassProperties(shape,display.solidCount,deferMassProperties)}:
+      const measured=display?{...display,...this.displayMassProperties(shape,display.solidCount,deferMassProperties)}:
         geometry?{...geometry,...this.displayMassProperties(shape,geometry.solidCount,deferMassProperties)}:this.measureBodyGeometry(shape,faces,edges,deferMassProperties);
       const mappedFaces = mesh.faceGroups.map(g => ({ ...g, faceId: faceMap.get(g.faceId),...(adaptive?{exactPolygon:isPlanarPolygon(faces[faceMap.get(g.faceId)])}:{}) }));
       measured.displayReport=meshIntegrity(mesh.vertices,mesh.triangles,{faceCount:faces.length,faceGroups:mappedFaces,brepVolumeMm3:measured.volume});
@@ -1498,6 +1510,7 @@ export class CadKernel {
   faceInfo(bodyId,faceId) {
     const {face,...info}=this.planarFace(this.activeShape(bodyId),faceId);dispose(face);return info;
   }
+  grooveSupport(bodyId,faceId,points){return recordGrooveSupport(this.activeShape(bodyId),faceId,points,cad);}
   async logoTarget(bodyId,faceId){
     const shape=this.activeShape(bodyId),faces=shape.faces;
     try{

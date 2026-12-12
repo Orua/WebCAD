@@ -171,7 +171,7 @@ export function createBrowserFiles({ command, confirmSaved, capture } = {}) {
     generated:input=>add({...input,kind:"output"}),
     capabilities() { return Object.freeze({ limits:LIMITS, maxBytes: MAX_BYTES, maxResources: MAX_RESOURCES,
       maxTotalBytes: MAX_TOTAL_BYTES, ttlSeconds: TTL_MS / 1000,
-      imports: INSERT_EXTENSIONS, projectImportModes:['assembly','parts'],projectContainerLimits:PROJECT_V4_LIMITS,typedByteBudgets:FILE_TYPED_BYTE_BUDGETS, meshUnits:['mm','cm','m','in'],meshCodec:'webcad-mesh-f64-u32-v1', exports: ['step', 'stl', 'brep', 'png'],
+      imports: INSERT_EXTENSIONS, replaceExactSource:true, projectSaveModes:['final','editable'], projectImportModes:['assembly','parts'],projectContainerLimits:PROJECT_V4_LIMITS,typedByteBudgets:FILE_TYPED_BYTE_BUDGETS, meshUnits:['mm','cm','m','in'],meshCodec:'webcad-mesh-f64-u32-v1', exports: ['step', 'stl', 'brep', 'png'],
       native: 'webcad', iges: 'unavailable_in_static_browser', transport: 'in-page' }); },
     async register({ name, data, mime } = {}) {
       basename(name);
@@ -188,7 +188,7 @@ export function createBrowserFiles({ command, confirmSaved, capture } = {}) {
       const bytes = new Uint8Array(await source.blob.arrayBuffer());
       return run(context, 'open', { name: source.name, mime: source.mime, data: bytes, unsaved, ...(mesh ? { units } : {}) });
     },
-    async import({ context, resourceId, placement, idempotencyKey, units, projectMode, scale, partIds } = {}) {
+    async import({ context, resourceId, placement, idempotencyKey, units, projectMode, scale, replaceFeatureId, partIds } = {}) {
       const source = inputFor(resourceId, INSERT_EXTENSIONS),project=extensionOf(source.name)==='webcad';
       const sculta = extensionOf(source.name) === 'sculta';
       checkScultaPartIds(partIds);
@@ -197,11 +197,13 @@ export function createBrowserFiles({ command, confirmSaved, capture } = {}) {
       const mesh=/\.(stl|mesh)$/i.test(source.name);
       if(mesh&&!['mm','cm','m','in'].includes(units))throw failure('MESH_UNITS_REQUIRED','Declare STL units; mesh codec units must be mm.');
       if(mesh&&source.name.toLowerCase().endsWith('.mesh')&&units!=='mm')throw failure('MESH_UNITS_REQUIRED','Typed mesh codec is already in mm.');
-      if((placement!==undefined||mesh||project||sculta)&&(typeof idempotencyKey!=='string'||!idempotencyKey||idempotencyKey.length>128))throw failure('PARAM_SCHEMA_INVALID','Placed, mesh and project imports require an idempotencyKey');
+      if(replaceFeatureId!==undefined&&(typeof replaceFeatureId!=='string'||!replaceFeatureId.trim()||placement!==undefined||units!==undefined||!/[.](step|stp|brp|brep)$/i.test(source.name)))
+        throw failure('PARAM_SCHEMA_INVALID','Replacement requires an exact source and a target feature ID without placement or units');
+      if((replaceFeatureId!==undefined||placement!==undefined||mesh||project||sculta)&&(typeof idempotencyKey!=='string'||!idempotencyKey||idempotencyKey.length>128))throw failure('PARAM_SCHEMA_INVALID','Placed, mesh, Sculta and project imports and exact source replacement require an idempotencyKey');
       if((projectMode!==undefined&&(!project||!['assembly','parts'].includes(projectMode)))||
          (scale!==undefined&&(!project||!Number.isFinite(scale)||scale<=0)))throw failure('PARAM_SCHEMA_INVALID','Only .webcad accepts assembly/parts and a positive uniform scale');
       const bytes = new Uint8Array(await source.blob.arrayBuffer());
-      return run(context, 'import', { name: source.name, mime: source.mime, data:bytes,...(idempotencyKey===undefined?{}:{idempotencyKey}),...(mesh?{units}:{}),...(placement===undefined?{}:{placement}),...(project?{projectMode:projectMode??'assembly',scale:scale??1}:{}),...(partIds?{partIds}:{}) });
+      return run(context, 'import', { name: source.name, mime: source.mime, data:bytes,...(partIds?{partIds}:{}),...(replaceFeatureId===undefined?{}:{replaceFeatureId}),...(idempotencyKey===undefined?{}:{idempotencyKey}),...(mesh?{units}:{}),...(placement===undefined?{}:{placement}),...(project?{projectMode:projectMode??'assembly',scale:scale??1}:{}) });
     },
     async inspectInsert({context,resourceId}={}){
       const source=inputFor(resourceId,['webcad','sculta']);
@@ -219,7 +221,10 @@ export function createBrowserFiles({ command, confirmSaved, capture } = {}) {
       if (unsaved !== undefined && !['fail', 'discard'].includes(unsaved)) throw failure('PARAM_SCHEMA_INVALID', 'files.new 的 unsaved 须为 "fail" 或 "discard"（省略时视为 fail）。新建会替换当前设计。');
       return run(context, 'new', { ...(name === undefined ? {} : { name }), ...(unsaved === undefined ? {} : { unsaved }) });
     },
-    save({ context, name } = {}) { return generated({ context, action: 'save', name }); },
+    save({ context, name, mode } = {}) {
+      if(mode!==undefined&&!['final','editable'].includes(mode))throw failure('PARAM_SCHEMA_INVALID','Save mode must be final or editable');
+      return generated({context,action:'save',name,args:mode===undefined?undefined:{mode}});
+    },
     export({ context, format, ids, name } = {}) {
       if(format==='stp')format='step';
       if(format==='brp')format='brep';

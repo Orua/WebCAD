@@ -105,6 +105,318 @@
   },
   "runtimeExtensions": [
     {
+      "id": "cad.makeRimSolid",
+      "scope": "runtime",
+      "callable": false,
+      "callSite": "build",
+      "title": "沿环形主面分段接合",
+      "description": "cad.makeRimSolid({center,rings,attachments,part?,baseZ:0}) → shape。环形核心同 makeRadialSolid。各接件从第 start 列开始，区间跨度为控制行点数减一，按环向递增排列，不可重叠或跨闭合缝，至少隔一跨。rows 自根向外，首行不含共边，所有接件合计不超过 10000 点。part=0 单出主体，1 起单出接件，省略生成整件。trim=0 留锐接，否则按原参数退让。handle 调节主体侧切向长度。限有序单平背。无效接界返回 PARAM_SCHEMA_INVALID，须先验局部过渡和各片轮廓，自交检查另做。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "center",
+          "rings",
+          "attachments"
+        ],
+        "properties": {
+          "center": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number",
+              "unit": "mm",
+              "minimum": -1000000,
+              "maximum": 1000000
+            }
+          },
+          "rings": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 48,
+            "items": {
+              "type": "array",
+              "minItems": 8,
+              "maxItems": 160,
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number",
+                  "unit": "mm",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                }
+              }
+            }
+          },
+          "attachments": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "start",
+                "rows"
+              ],
+              "properties": {
+                "start": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 157
+                },
+                "trim": {
+                  "oneOf": [
+                    {
+                      "const": 0
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 0.45
+                    }
+                  ],
+                  "default": 0.2
+                },
+                "handle": {
+                  "type": "number",
+                  "minimum": 0.01,
+                  "maximum": 1,
+                  "default": 0.35
+                },
+                "rows": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 80,
+                  "items": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 79,
+                    "items": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000,
+                        "unit": "mm"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "part": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "baseZ": {
+            "type": "number",
+            "unit": "mm",
+            "default": 0,
+            "minimum": -1000000,
+            "maximum": 1000000
+          }
+        }
+      },
+      "apiVersion": 1
+    },
+    {
+      "id": "cad.makeBridgedSolid",
+      "scope": "runtime",
+      "callable": false,
+      "callSite": "build",
+      "title": "平背主面局部相切拼接",
+      "description": "cad.makeBridgedSolid({grids,joins,baseZ:0}) → shape。2–6 片同列数的有序主面点阵沿行方向串接，总计不超过 10000 点，相邻端行同序重合。每个接界的 before 和 after 是两侧原 U 参数的退让比例，tension 是切向长度系数，不是固定半径。保留主面，另建 G1 过渡。无效接界返回 PARAM_SCHEMA_INVALID，预览核对实体数及接界再应用。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "grids",
+          "joins"
+        ],
+        "properties": {
+          "grids": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 81,
+              "items": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 81,
+                "items": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "unit": "mm",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  }
+                }
+              }
+            }
+          },
+          "joins": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "before",
+                "after"
+              ],
+              "properties": {
+                "before": {
+                  "type": "number",
+                  "minimum": 0.001,
+                  "maximum": 0.45
+                },
+                "after": {
+                  "type": "number",
+                  "minimum": 0.001,
+                  "maximum": 0.45
+                },
+                "tension": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 1,
+                  "default": 0.72
+                }
+              }
+            }
+          },
+          "baseZ": {
+            "type": "number",
+            "unit": "mm",
+            "default": 0,
+            "minimum": -1000000,
+            "maximum": 1000000
+          }
+        }
+      },
+      "apiVersion": 1
+    },
+    {
+      "id": "cad.makeRadialSolid",
+      "scope": "runtime",
+      "callable": false,
+      "callSite": "build",
+      "title": "环形控制网封平背",
+      "description": "cad.makeRadialSolid({center,rings,baseZ=0}) → shape。控制点按从内到外、每圈同向一周排列，不重复首点；第一圈与中心等高，环向三次样条光滑闭合。不是过点插值。以第一列为径向接线，检查实际轮廓与尺寸。点高于底面。环次序或高度无效返回 PARAM_SCHEMA_INVALID；预览失败不提交。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "center",
+          "rings"
+        ],
+        "properties": {
+          "center": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number",
+              "unit": "mm",
+              "minimum": -1000000,
+              "maximum": 1000000
+            }
+          },
+          "rings": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 48,
+            "items": {
+              "type": "array",
+              "minItems": 8,
+              "maxItems": 160,
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number",
+                  "unit": "mm",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                }
+              }
+            }
+          },
+          "baseZ": {
+            "type": "number",
+            "unit": "mm",
+            "default": 0,
+            "minimum": -1000000,
+            "maximum": 1000000
+          }
+        }
+      },
+      "apiVersion": 1
+    },
+    {
+      "id": "cad.makeFlatBackSolid",
+      "scope": "runtime",
+      "callable": false,
+      "callSite": "build",
+      "title": "有序曲面点阵封平背",
+      "description": "cad.makeFlatBackSolid({points,baseZ=0}) → shape。按均匀参数双三次插值，四边沿 Z 方向落到同一平面。仅在 build 内使用；不支持折回、倒扣、孔和多片拼接。先用 workbench.preview 确认体积和范围。无效点阵返回 PARAM_SCHEMA_INVALID，缝合失败不提交。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "points"
+        ],
+        "properties": {
+          "points": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 81,
+            "description": "4–81 行列的矩形点阵，XY 投影有序无重叠。点的 Z 必须高于 baseZ。",
+            "items": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 81,
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number",
+                  "unit": "mm",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                }
+              }
+            }
+          },
+          "baseZ": {
+            "type": "number",
+            "unit": "mm",
+            "default": 0,
+            "minimum": -1000000,
+            "maximum": 1000000
+          }
+        }
+      },
+      "apiVersion": 1
+    },
+    {
       "id": "cad.makeBSplineSolid",
       "scope": "runtime",
       "callable": false,
@@ -309,6 +621,14 @@
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -340,5 +660,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:639773f87ebbdbab4e371db6583014cc8e4da670a0c7150878313e417ce4813f"
+  "docsHash": "sha256:fabe1741ef3514378f073ba664342c319407375cb5dcfcc6880f42c22b2ab835"
 }

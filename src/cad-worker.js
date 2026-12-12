@@ -46,6 +46,7 @@ self.onmessage = ({ data }) => {
       else if(type==='projectSourceBounds')result={bounds:await engine.sourceProjectBounds(data.document)};
       else if(type==='rebuild'){
         result=await rebuildWithPool(engine,data.document,{displayCoarsen:data.displayCoarsen||1,deferMassProperties:data.deferMassProperties===true});
+        if(data.workbenchOutputIds)result.workbenchOutputs=engine.workbenchOutputMeasurements(data.workbenchOutputIds);
         const snapshotStart=performance.now(),before=engine.snapshotEncodeCount||0;
         engine.rebuildStarted=startedAt;engine.reportRebuildProgress('save-snapshot','准备保存快照');
         result.finalSourceDelta=snapshotDelta(engine.finalShapeSources(),data.knownSourceHashes,data.snapshotContext);
@@ -62,6 +63,7 @@ self.onmessage = ({ data }) => {
       else if(type==='technicalDrawing')result={drawing:engine.technicalDrawing(data.input)};
       else if(type==='faceInfo')result=engine.faceInfo(data.bodyId,data.faceId);
       else if(type==='logoTarget')result=await engine.logoTarget(data.bodyId,data.faceId);
+      else if(type==='grooveSupport')result=engine.grooveSupport(data.bodyId,data.faceId,data.points);
       else if(type==='queryGeometry')result=await engine.queryGeometry(data.bodyId,data.kind,data.filter);
       else if(type==='resolveProfileEdges')result=engine.resolveProfileEdges(data.bodyId,data.edgeIds,data.features);
       else if(type==='dragSnap')result=engine.dragSnap(data.input);

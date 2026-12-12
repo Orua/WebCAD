@@ -195,6 +195,14 @@
         "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -230,5 +238,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:baee938808e13f60b0da4ca1d9c99e643559dde94c4cc6c98df6a6042c3da0a8"
+  "docsHash": "sha256:b209db888d212b06caf84a2381ff692e3039538a5c68d6d59f902767faf22a21"
 }

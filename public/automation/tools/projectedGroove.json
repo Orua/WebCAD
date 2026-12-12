@@ -76,6 +76,79 @@
           }
         }
       },
+      "targetFaceSignature": {
+        "type": "string",
+        "minLength": 12,
+        "maxLength": 100,
+        "description": "Stable geometric support signature from the original single-face projection."
+      },
+      "targetSupport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "surfaceType",
+          "samples"
+        ],
+        "description": "Captured single-face witness points and outward directions. With changed geometry, a unique same-type face must satisfy the original 0.1 mm snapping limit and witness normals.",
+        "properties": {
+          "surfaceType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "samples": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "point",
+                "normal"
+              ],
+              "properties": {
+                "point": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "unit": "mm",
+                    "quantityKind": "length",
+                    "quantizationPolicy": "none"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "World coordinate [x,y,z] in mm",
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                },
+                "normal": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "unit": "1",
+                    "quantityKind": "direction",
+                    "quantizationPolicy": "none"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "World coordinate [x,y,z] in mm",
+                  "unit": "1",
+                  "quantityKind": "direction",
+                  "quantizationPolicy": "none"
+                }
+              },
+              "unit": "1",
+              "quantityKind": "scalar",
+              "quantizationPolicy": "none"
+            },
+            "unit": "1",
+            "quantityKind": "scalar",
+            "quantizationPolicy": "none"
+          }
+        }
+      },
       "faceId": {
         "type": "integer",
         "description": "Zero-based face index of the current body",
@@ -267,7 +340,7 @@
     "projected Groove operation"
   ],
   "description": "沿面法向的投影刻槽 / Surface-normal projected groove",
-  "schemaHash": "sha256:36fcb300f5d432b93b41ac0279de340870e0ae30aace2f3bcdbfd3511c778f9c",
+  "schemaHash": "sha256:77f5b1813a09599294c5e75df86185d775e4035f024e7bb0667394a5dcf566ef",
   "apiCompatibility": [
     "page-advisory"
   ],
@@ -443,6 +516,28 @@
     "params": {
       "pattern": {
         "meaning": "Optional one-trimmed-face subtractive contour pattern. pointsMm becomes the projected row guide; real face projection supplies all normals and contour points. Constant widthMm/depthMm only. Numerical per-row adaptive projected-polyline arc length, not geodesic wrapping. Fails at trim boundaries/seams or explicit budgets; does not add floating copies.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "targetFaceSignature": {
+        "meaning": "Stable geometric support signature from the original single-face projection.",
+        "unit": "none",
+        "range": [
+          12,
+          100
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "targetSupport": {
+        "meaning": "Captured single-face witness points and outward directions. With changed geometry, a unique same-type face must satisfy the original 0.1 mm snapping limit and witness normals.",
         "unit": "none",
         "range": [
           null,
@@ -1077,5 +1172,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d75e998c75ae66709bf0b4463ddd8296699c8e784c415ae22482803b3dcadf86"
+  "docsHash": "sha256:27f46019d8bfa6d58f2b3c6da2af10b724ddaf0a1a7c46fb98df4dd93ba379f8"
 }

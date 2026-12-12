@@ -144,3 +144,19 @@ test('a new spatial spline feeds the existing fill and locked-edge deformation t
   assert.ok(Math.abs(sculpt.actualDisplacementMm-.2)<.005);
   assert.ok(sculpt.lockedBoundaryEdgeCount>=1);
 });
+
+test('exact flat-face path keeps its normal and a marked box edge retains its measured angle',()=>{
+  const solid=cad.makeBox([-2,-2,0],[2,2,3]);
+  try {
+    const faceId=findItem(solid.faces,f=>{const c=f.center;try{return Math.abs(c.z-3)<1e-8;}finally{c.delete();}});
+    const path=calculateSurfaceAnalysis(solid,{bodyId:'test',mode:'pathNormals',faceIds:[faceId],pathMm:[[-1,0,5],[1,0,5]],samples:16},cad);
+    assert.equal(path.measurementComplete,true);
+    assert.equal(path.samples.length,16);
+    assert.ok(path.worst.angleDeg<1e-8);
+    const seam=calculateSurfaceAnalysis(solid,{bodyId:'test',mode:'seams',edgeId:0,intentionalEdgeIds:[0],samples:12},cad);
+    assert.equal(seam.edges[0].classification,'designEdge');
+    assert.ok(Math.abs(seam.edges[0].worst.angleDeg-90)<1e-6);
+    assert.equal(seam.edges[0].measurementComplete,true);
+    assert.deepEqual(seam.reviewEdges,[]);
+  }finally{solid.delete();}
+});

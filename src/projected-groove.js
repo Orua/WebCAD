@@ -1,4 +1,5 @@
 import {measureSignedVolume} from './signed-volume.js';
+import {logoFaceSignature} from './logo-face-signature.js';
 import {buildProjectedPattern} from './projected-groove-pattern.js';
 import {projectPointToFace as projectPoint,normalAtFace as faceNormal} from './surface-projection.js';
 import {buildSectionCurveLoft} from './section-curve-loft.js';
@@ -358,7 +359,63 @@ function buildGroove(source,params,cad,{collectOnly=false}={}){
   }
 }
 
+const SNAP_TOLERANCE_MM = .1;
+const WITNESS_NORMAL_COSINE = Math.cos(12*Math.PI/180);
+function withWitnessResources(callback){
+  const owned=[];
+  const hold=value=>{owned.push(value);return value;};
+  try{return callback(hold);}
+  finally{owned.reverse().forEach(dispose);}
+}
+export function recordGrooveSupport(source,faceId,points,cad){
+  return withWitnessResources(hold=>{
+    const faces=source.faces.map(hold),face=faces[faceId];
+    if(!face)throw Object.assign(new Error('投影刻槽目标面已失效'),{code:'STALE_REFERENCE'});
+    const indices=[...new Set([0,Math.floor((points.length-1)/2),points.length-1])];
+    const samples=indices.map(index=>{
+      const hit=projectPoint(face,cad,points[index],hold);
+      if(!hit.uv||hit.residualMm>SNAP_TOLERANCE_MM)return null;
+      return {point:hit.point,normal:faceNormal(face,hit.point,hold,hit.uv,cad)};
+    });
+    if(samples.some(sample=>!sample))return null;
+    return {surfaceType:face.geomType,samples};
+  });
+}
+function resolveGrooveSupport(source,params,cad){
+  return withWitnessResources(hold=>{
+    const faces=source.faces.map(hold),support=params.targetSupport;
+    const signMatches=[];
+    for(const [faceId,face] of faces.entries()){
+      if(support&&face.geomType!==support.surfaceType)continue;
+      try{if(logoFaceSignature(face,cad)===params.targetFaceSignature)signMatches.push(faceId);}
+      catch(error){if(error instanceof WebAssembly.RuntimeError)throw error;}
+    }
+    if(signMatches.length===1)return signMatches[0];
+    const matches=[];
+    if(signMatches.length===0&&support?.samples?.length>=2){
+      for(const [faceId,face] of faces.entries()){
+        if(face.geomType!==support.surfaceType)continue;
+        const corresponds=support.samples.every(sample=>{
+          try{
+            const hit=projectPoint(face,cad,sample.point,hold);
+            return !!hit.uv&&hit.residualMm<=SNAP_TOLERANCE_MM&&
+              dot(faceNormal(face,hit.point,hold,hit.uv,cad),sample.normal)>=WITNESS_NORMAL_COSINE;
+          }catch(error){
+            if(error instanceof WebAssembly.RuntimeError)throw error;
+            return false;
+          }
+        });
+        if(corresponds)matches.push(faceId);
+      }
+    }
+    if(matches.length===1)return matches[0];
+    const reason=(matches.length||signMatches.length)?'投影刻槽目标支持面不唯一':'投影刻槽目标面超出原锚点或法向容差';
+    throw Object.assign(new Error(reason+'，请重新选面。'),{code:'STALE_REFERENCE',recoveryAction:'RESELECT_TOPOLOGY'});
+  });
+}
 export function buildProjectedGroove(source,params,cad){
+ if(params.targetFaceSignature&&Number.isInteger(params.faceId)&&params.faceIds===undefined)
+   params={...params,faceId:resolveGrooveSupport(source,params,cad)};
  if(params.pattern!==undefined)return buildProjectedPattern(source,params,cad,p=>buildGroove(source,p,cad,{collectOnly:true}));
  return buildGroove(source,params,cad);
 }

@@ -172,4 +172,3 @@ export function buildStripSkin(graph, component, rings, sections, sharp, toleran
     return null;
   } finally { close(); }
 }
-

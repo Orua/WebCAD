@@ -58,3 +58,17 @@ Read [references/connection.md](references/connection.md) for installation/updat
 默认automatic接受已验证稿并输出“已完成矢量化”等真实进度，再用logo.params.logoId继续雕刻。只有用户要求先看/调整才preview，logoWizard action open打开大窗并结束本阶段等待确认。继续时读取当前wizard.logoId，保留用户编辑；不重复转换、不把整个轮廓数组交给模型。点数/精度由发布适配器自动处理。图像35mm默认是可缩放放置稿，不是源尺寸实测。目标面/深度/定位和最终几何仍由当前卡及页面内核验证。
 
 工作台先取 `workbench.putScript`、`workbench.setParameters`、`workbench.preview` 和 `workbench.apply` 的卡片。用当前源码和参数哈希应用最新 `runId`。半坡续面先用 `analyzeSlopeContinue` 定位接缝，按 `slopeContinue` 实体模式预览，并回读闭合状态、下降截面及指定孔区探测。
+
+## 本地编程模型
+通过获授权的浏览器通道将本地 STEP/BRep 字节 files.register 后 files.import。首次插入按世界原点定位。更新前检查 files.capabilities().replaceExactSource 和当前工程实例，传 replaceFeatureId、当前 context、唯一 idempotencyKey，省略 placement。核对 inserted.replacedFeatureId 和渲染修订。有关联加工时停止替换，保留旧模型。getState().selection 读取当前选择。files.export 指定 ids 后 files.read 取回精确几何，使用后 files.release。
+
+## 点阵封平背
+需要单片卷边、折面或浮雕时，通过 workbench.getExtension 读取 cad.makeFlatBackSolid 的契约。脚本 build 内调用 cad.makeFlatBackSolid({points,baseZ:0})，points 是按均匀参数采样的 4–81 行、4–81 列空间点阵，投影不得自交或折回。用 cad.output 输出后预览，检查体积、包围范围、截面与壁面，再应用。需要真实主面拼接时分别建体，勿用点阵替代独立部位的接面。
+
+环向轮廓使用 cad.makeRadialSolid({center,rings,baseZ:0})。控制圈从内向外排序，第一圈与中心等高，第一列选在计划径向接线。每圈不重复首点。环向为光滑闭合的三次控制曲线，尺寸以实面为准，不按控制点极值验收。
+
+按独立部位起形、干拼和定界后，同序端行接触且列数一致的平背主面可用 cad.makeBridgedSolid({grids,joins,baseZ:0})。每个 joins[i] 用 before、after 两个 U 参数比例退让，tension 指定切向长度系数。先对一处试接，检查交界外主面是否保持和交界处是否相切，再推广。不能表示固定 R 或任意导入面。
+
+沿环形主面周缘接合用 cad.makeRimSolid。用 part=0 和 1 起各索引独立出体，干拼后只选一个周缘弧段，trim=0 保留锐接，再局部试接、核对切向和保形后逐处推广。控制行不含共边，环向接合区不重叠。详见 workbench.getExtension。
+
+改稿应用保留既有输出 ID，并重新计算引用它的下游特征。需要重开后继续修改时使用 files.save({context,mode:'editable'})。见 workbench.preview 的 rebuiltBodyIds。缺少可重算输出的旧快照需回原可编辑工程；不要重复追加同一脚本输出。

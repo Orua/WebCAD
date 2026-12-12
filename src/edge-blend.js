@@ -1,3 +1,4 @@
+import {rollingFillet} from './modeling/rounding/rolling-fillet.js';
 import * as cad from 'replicad';
 import {topologyDetails} from './modeling/rounding/topology.js';
 import {millComplementaryFillet,millFeasibility} from './modeling/rounding/mill-fillet-fallback.js';
@@ -198,6 +199,25 @@ function buildOwnedFillet(shape,params,{suggestRadius=false,allowOversizedMill=t
     if(millAllowed&&(allKinked||mostlyKinked||params.preferMillFallback===true)){
       const label=allKinked?'prefer-mill-on-kinked-chain':mostlyKinked?'prefer-mill-on-mostly-kinked':'preferMillFallback';
       const out=attempt('mill-first',()=>mill(label));if(out)return out;
+    }
+    if(scope==='edges' && targetIds.length===1 && params.edgeIds.length===1){
+      const supports=targets[0].adjacentFaceIds.map(id=>faces[id]);
+      const aboveBack=face=>{
+        const box=face.boundingBox;
+        try{return box.bounds[0][2]>1e-5;}finally{dispose(box);}
+      };
+      if(supports.length===2 && supports.every(face=>face.geomType==='BSPLINE_SURFACE'&&aboveBack(face))
+          && faces.filter(aboveBack).length===2){
+        const recovered=attempt('rolling-ball-spline',()=>{
+          const result=rollingFillet(work,edges[targetIds[0]],supports,amount);
+          try{
+            const acceptance=acceptFillet(work,result,oc,targetIds,scope);
+            result.blendReport=report(result,'rolling-ball-spline',acceptance,{more:{sectionCheck:result.sectionCheck}});
+            return result;
+          }catch(error){dispose(result);throw error;}
+        });
+        if(recovered)return recovered;
+      }
     }
     // ① native: the whole target set in one Build.
     const whole=attempt('native-whole-set',()=>{

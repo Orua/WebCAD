@@ -35,11 +35,11 @@
     ]
   },
   "freeformInspection": {
-    "localImpact": "Read exact edge curvature and sampled wall thickness; view-only stripe and sample overlays.",
+    "localImpact": "Read exact edge curvature, wall thickness, sampled actual surface normals and join pcurve gaps; view-only overlays.",
     "servicesImpact": "Local browser Worker and viewport; no Services capability is required.",
     "nativeImpact": "No Native service change.",
     "logoImpact": "None.",
-    "contractImpact": "Revision-bound surfaceAnalysis with four modes and measured results, plus the two corresponding UI entries.",
+    "contractImpact": "Revision-bound surfaceAnalysis adds pathNormals and seams, including selected front surfaces, intentional edges, unresolved states and actual sample metrics.",
     "documentImpact": "Temporary analysis follows the current geometry and adds no feature or saved data.",
     "cacheImpact": "Regenerate tool cards, routing and the complete knowledge bundle.",
     "requiredTests": [
@@ -59,11 +59,11 @@
     ]
   },
   "modelInsertion": {
-    "localImpact": "Insert STL or a native model into the current document with explicit placement and units. Native projects support an ordered logical assembly or independently selectable parts. Copies share exact BRep sources.",
+    "localImpact": "Replace a standalone exact import in place or insert STL or a native model into the current document with explicit placement and units. Native projects support an ordered logical assembly or independently selectable parts. Copies share exact BRep sources.",
     "servicesImpact": "None. Source decoding and placement run in the browser Worker.",
     "logoImpact": "None.",
     "nativeImpact": "None.",
-    "contractImpact": "Page API 1.75.0 adds projectMode and scale to files.import and a source-only files.inspectInsert. files.capabilities and file tool cards report v4 ZIP capacity in projectContainerLimits. The authorized host may materialize an immutable conversation artifact for the same files.import page job.",
+    "contractImpact": "Optional replaceFeatureId retains identity and placement with a fresh timeline asset key. Reject dependent targets. Page API 1.75.0 adds projectMode and scale to files.import and a source-only files.inspectInsert. files.capabilities and file tool cards report v4 ZIP capacity in projectContainerLimits. The authorized host may materialize an immutable conversation artifact for the same files.import page job.",
     "documentImpact": "Insertion retains the target document identity and contributes one undo step. Native v4 assembly records reference ordered typed geometry and member appearance assets. Cold open restores assemblies directly from those assets; local BRep checkpoints cover individual BRep shapes. Readers that lack the assembly format reject it during import.",
     "cacheImpact": "Source preparation and v4 assets reuse SHA-256 identities. Nested imports contribute to rebuild fingerprints and participate in asset retention. The v4 reader and writer allow 512 ZIP entries with the existing 1024 MiB unpacked budget; v3 limits stay at 256 entries and 20 MiB.",
     "requiredTests": [
@@ -1413,13 +1413,14 @@
       "operation": "surfaceBridge",
       "sourcePaths": [
         "src/modeling/freeform/surface-bridge.js",
+        "src/modeling/freeform/shared-edge-bridge.js",
         "src/modeling/freeform/freeform-contracts.js"
       ],
-      "localImpact": "Construct derivative-aware end connections and fit a bridge with measured seam continuity.",
+      "localImpact": "Construct and measure a bridge between separate edges or trim and reconnect two exact supports across a shared edge.",
       "servicesImpact": "Fixed local; no Services or Native worker change.",
       "logoImpact": "None.",
-      "contractImpact": "Two explicit supports, separate continuity and selected endpoint correspondence.",
-      "documentImpact": "Add a precise face and keep both sources.",
+      "contractImpact": "Two explicit supports, endpoint correspondence, optional sharedTrim in mm and actual G1 report.",
+      "documentImpact": "Add a precise face or a separate closed BRep and preserve the source bodies.",
       "cacheImpact": "Source edge and support topology participate in feature identity.",
       "requiredTests": [
         "tests/freeform-tools.test.mjs"
@@ -1766,6 +1767,7 @@
     {
       "operation": "projectedGroove",
       "sourcePaths": [
+        "src/logo-face-signature.js",
         "src/projected-groove.js",
         "src/cad-kernel.js",
         "src/operation-catalog.js"
@@ -2302,11 +2304,14 @@
     {
       "operation": "fillet",
       "sourcePaths": [
+        "src/edge-blend.js",
+        "src/modeling/rounding/rolling-fillet.js",
+        "src/modeling/rounding/section-metrics.js",
         "src/cad-kernel.js",
         "src/operation-catalog.js",
         "src/operation-registry.js"
       ],
-      "localImpact": "Round sharp edges, shared face edges, face boundaries or the whole solid; current-rebuild OCCT face provenance supports semantic blend selection; bounded radius samples reuse one current independent BRep source; independent DAG branches may run on up to four Workers; per-feature timings and exact BRep checkpoints",
+      "localImpact": "Recover single spline junctions with measured circular sections and actual support contacts. Round sharp edges, shared face edges, face boundaries or the whole solid; current-rebuild OCCT face provenance supports semantic blend selection; bounded radius samples reuse one current independent BRep source; independent DAG branches may run on up to four Workers; per-feature timings and exact BRep checkpoints",
       "servicesImpact": "Shared Services routing and capability checks apply",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card; seamBetween, edgesNear and facesFromFeature selectors resolve against current geometry; numeric or bounded radius range and read-only probeBlendRadius with actual used radius; getState.kernelPerformance and optional local-rebuild persisted checkpoint, Native artifact gates unchanged",
@@ -3110,6 +3115,8 @@
     {
       "operation": "surfaceSculpt",
       "sourcePaths": [
+        "src/ui/forms/surface-sculpt-dialog.js",
+        "src/modeling/manufacturing/surface-sculpt-contract.js",
         "src/modeling/manufacturing/surface-sculpt.js",
         "src/modeling/manufacturing/surface-sculpt-contract.js",
         "src/ui/forms/surface-sculpt-dialog.js",
@@ -3123,7 +3130,7 @@
       "logoImpact": "None; no logo or extrusion preparation.",
       "contractImpact": "Strict v2 operation with explicit face, spatial samples, signed displacement and direction; UI, preview and generated tool card.",
       "documentImpact": "One undoable exact BRep feature; source remains readable for edit and undo, final geometry export and save use the repaired BRep.",
-      "cacheImpact": "Current face and displacement are part of the feature signature; static catalog, docs and knowledge hashes are regenerated together.",
+      "cacheImpact": "Current face and displacement are part of the feature signature; static catalog, docs and knowledge hashes are regenerated together. The local fairing strategy and protected point constraints are part of the geometry recipe.",
       "requiredTests": [
         "tests/operation-contract.test.mjs"
       ],
@@ -3310,15 +3317,26 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/workbench/bspline-solid.js",
+        "src/workbench/host.js",
+        "src/workbench/definition-pack.js",
+        "src/ui/forms/workbench-definition-library.js",
+        "src/project-save.js",
+        "src/browser-files.js",
+        "src/workbench/flat-back.js",
+        "src/workbench/radial-grid.js",
+        "src/workbench/grid-bridge.js",
+        "src/workbench/rim-bridge.js",
+        "src/workbench/runtime.js",
+        "src/workbench/contracts.js",
         "src/operation-catalog.js",
         "src/operation-registry.js"
       ],
-      "localImpact": "Browser-local JS workbench builds B-spline control nets and sews them into independent solids via OCCT WASM",
+      "localImpact": "Browser-local JS workbench sews B-spline control nets or interpolated point grids to a planar back via OCCT WASM",
       "servicesImpact": "Local-only; no Services or remote solver path",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, page workbench.* methods, shared command execution and generated tool card",
-      "documentImpact": "Workbench script, parameters and applied feature recipes retained in document.workbenches and features",
-      "cacheImpact": "Feature signature/render cache and static contract hashes",
+      "documentImpact": "Signed versioned definition records are portable and stay in the editable project library. Editable save keeps workbench drafts, source geometry, operation order and reference IDs. The default final snapshot stays compatible. Workbench script and parameters remain in document.workbenches. Sample grids use flat-back-v1 and top.points. Radial closed grids use radial-v1 with top.center and top.rings. Local grid bridges use bridge-v1 with top.grids and top.joins. Local rim attachments use rim-v1 with radial and attachment controls. Legacy control-net recipes replay unchanged.",
+      "cacheImpact": "Affected feature checkpoints are invalidated before the transaction. Draft-only changes are recorded in timeline. Static file and tool contract hashes change.",
       "requiredTests": [
         "tests/operation-contract.test.mjs"
       ],

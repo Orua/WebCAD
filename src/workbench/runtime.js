@@ -1,13 +1,17 @@
 import {newQuickJSWASMModuleFromVariant, newVariant} from 'quickjs-emscripten-core';
 import wasmVariant from '@jitl/quickjs-wasmfile-release-sync';
 import {normalizeScriptExtensions} from './contracts.js';
+import {validateFlatBack} from './flat-back.js';
+import {validateRadial} from './radial-grid.js';
+import {validateBridge} from './grid-bridge.js';
+import {validateRim} from './rim-bridge.js';
 
 const SCRIPT_FILE = 'workbench.user.js';
 const TIMEOUT_MS = 8000;
 let wasmModule;
 
 // This function is serialized into QuickJS. Its arguments and every helper live in the guest.
-function bootstrap(apiVersion, normalizeExtensions) {
+function bootstrap(apiVersion, normalizeExtensions, checkFlatBack, checkRadial, checkBridge, checkRim) {
   const encode = JSON.stringify.bind(JSON);
   const decode = JSON.parse.bind(JSON);
   const copy = value => decode(encode(value));
@@ -72,6 +76,27 @@ function bootstrap(apiVersion, normalizeExtensions) {
       }});
     };
     const cad = Object.freeze({
+      makeRimSolid(input) {
+        checkRim(input,checkRadial,checkFlatBack);
+        const {center,rings,attachments,part,baseZ=0}=input;
+        const net={top:copy({center,rings,attachments,part}),wall:{kind:'rim-v1',baseZ}};
+        return handle({net,placement:{rotationDeg:0,xMm:0,yMm:0,zMm:0}});
+      },
+      makeBridgedSolid(input) {
+        checkBridge(input,checkFlatBack);
+        const net={top:copy({grids:input.grids,joins:input.joins}),wall:{kind:'bridge-v1',baseZ:input.baseZ??0}};
+        return handle({net,placement:{rotationDeg:0,xMm:0,yMm:0,zMm:0}});
+      },
+      makeRadialSolid(input) {
+        checkRadial(input);
+        const net={top:copy({center:input.center,rings:input.rings}),wall:{kind:'radial-v1',baseZ:input.baseZ??0}};
+        return handle({net,placement:{rotationDeg:0,xMm:0,yMm:0,zMm:0}});
+      },
+      makeFlatBackSolid(input) {
+        checkFlatBack(input);
+        const net={top:{points:copy(input.points)},wall:{kind:'flat-back-v1',baseZ:input.baseZ??0}};
+        return handle({net,placement:{rotationDeg:0,xMm:0,yMm:0,zMm:0}});
+      },
       makeBSplineSolid(net) {
         if (!net?.top || !net?.wall) fail('PARAM_SCHEMA_INVALID', 'Expected top and wall spline control nets', 'build');
         return handle({net: copy(net), placement: {rotationDeg: 0, xMm: 0, yMm: 0, zMm: 0}});
@@ -144,7 +169,7 @@ export async function runWorkbenchScript({source, type = 'evaluate', apiVersion 
       });
     };
     try {
-      const runner = unwrap(context.evalCode(`(${bootstrap})(${apiVersion}, (${normalizeScriptExtensions}))`, 'workbench.runtime.js'));
+      const runner = unwrap(context.evalCode(`(${bootstrap})(${apiVersion}, (${normalizeScriptExtensions}), (${validateFlatBack}), (${validateRadial}), (${validateBridge}), (${validateRim}))`, 'workbench.runtime.js'));
       try {
         unwrap(context.evalCode(`(function () { 'use strict';\n${source}\n})();`, SCRIPT_FILE)).dispose();
         const args = context.newString(JSON.stringify({type, ...inputs}));

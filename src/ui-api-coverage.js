@@ -70,9 +70,9 @@ export const UI_API_ROUTES = Object.freeze({
   spatialSpline:{tools:['spatialSpline','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'用当前精确端点或世界 XYZ 明确过点曲线，显式指定开放/闭合、插值或公差拟合。'},
   networkSurface:{tools:['networkSurface','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'分别提供按序选中的两组精确边，以 refs/refIndex 绑定来源。预览回读纵横偏差。'},
   projectCurveOnFace:{tools:['projectCurveOnFace','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'给定当前目标面、来源边、投影方向及结果为曲线或分面。'},
-  surfaceBridge:{tools:['surfaceBridge','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'分别给定两条边与所属邻面、端点配对和 G0/G1/G2。回读实际接缝误差。'},
+  surfaceBridge:{tools:['surfaceBridge','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读实际接界误差。'},
   replaceSurfacePatch:{tools:['replaceSurfacePatch','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'refs[0] 是原实体，选择待换面及独立替换面。校验外圈、孔圈及缝合后的有效封闭实体。'},
-  inspectSurfaceQuality:{tools:['surfaceAnalysis'],method:'surfaceAnalysis',usage:'通过 mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。mode=clear 清除视图分析。'},
+  inspectSurfaceQuality:{tools:['surfaceAnalysis'],method:'surfaceAnalysis',usage:'通过 mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。pathNormals 检查选面上的实际法向测线，seams 检查实面接界。mode=clear 清除视图分析。'},
   inspectWallThicknessMap:{tools:['surfaceAnalysis'],method:'surfaceAnalysis',usage:'通过 mode=thickness 在指定实体的面上采样，读取各测点与最薄测点，可设置薄壁阈值。'},
   inspectSlopeContinue:{tools:['analyzeSlopeContinue','slopeContinue','preview.start','preview.commit','preview.cancel'],method:'analyzeSlopeContinue',usage:'输入接缝世界锚点与下降方向；旧缝消失回读 matched:false；预览/应用走 slopeContinue。'},
   analyzeSlopeContinue:{tools:['analyzeSlopeContinue'],method:'analyzeSlopeContinue',usage:'只读半坡续面分析；不改几何。'},
@@ -98,7 +98,8 @@ export const UI_API_ROUTES = Object.freeze({
   copySelection:{tools:['copySelection'],method:'copySelection',usage:'context、bodyIds，读 getState().view.clipboard。'},
   pasteSelection:{tools:['pasteSelection'],method:'pasteSelection',usage:'context、idempotencyKey；整体底面中心放在锚点。粘贴按对象新增特征，共用2000特征及当前工程容量检查，超限不提交。'},
   remove:{tools:['feature.remove'],method:'execute',usage:'args:{bodyIds}；删除当前实体。'},
-  import:{tools:['files.import'],method:'files.import',usage:'先 files.register 登记真实字节；不模拟文件选择器。'},
+  import:{tools:['files.import'],method:'files.import',usage:'先 files.register 登记真实字节。替换独立精确导入件传 replaceFeatureId 和 idempotencyKey。'},
+  replaceExactImport:{tools:['files.import'],method:'files.import',usage:'文件 → 替换所选导入件。限定无下游引用的独立 STEP/BRep 导入特征。'},
   importAtFrame:{tools:['files.register','files.inspectInsert','files.import','preview.start','preview.commit','preview.cancel'],method:'files.import',usage:'登记 WebCAD、STEP/BRep、STL 或 typed mesh 原件并插入当前工程。STL 明确指定单位。.webcad 支持 assembly/parts、统一比例与坐标架。files.inspectInsert 只读来源尺寸。保留源坐标使用 world 与 model-origin。Sculta 读取单位和零件列表，files.import partIds 可选件，也可在同一工程修订预览、应用或取消。'},
   restoreRecovery:{tools:['recoverUnsaved'],method:'recoverUnsaved',usage:'文件→恢复未保存工程。recoverUnsaved({context})只读取副本元数据；apply:true须指定返回的checkpoint，未保存工程默认拒绝替换，明确unsaved:discard后恢复。启动不查询或弹出恢复。'},
   new:{tools:['files.new'],method:'files.new'},open:{tools:['files.open','files.import'],method:'files.open'},
@@ -124,9 +125,10 @@ export const UI_API_ROUTES = Object.freeze({
   measureRelation:{tools:['measureRelation'],method:'measureRelation',usage:'显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。'},
   textCommand:{tools:['executeText'],method:'executeText',usage:'仅解析白名单文本命令，编译为当前页面 run 事务；dryRun 可先读回实际步骤。'},
   fitProfile:{tools:['fitProfile'],method:'fitProfile',usage:'输入有序的二维截面点，返回圆或直线的数值拟合参数及残差；不修改工程。'},
+  saveEditable:{tools:['files.save'],method:'files.save',usage:'文件 → 保存可重算工程，用 mode=editable 保存脚本、来源、加工配方和引用。'},
   screenshot:{tools:['capture','files.export'],method:'capture'},
-  jsWorkbenchSolid:{tools:['workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.cancel','getState'],method:'workbench.preview',usage:'脚本工作台参数面板：共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。'},
-  workbenchPanel:{tools:['workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.cancel'],method:'workbench.read',usage:'打开可操作脚本工作台面板。'},
+  jsWorkbenchSolid:{tools:['workbench.getExtension','workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.cancel','getState'],method:'workbench.preview',usage:'脚本工作台参数面板：build 内可用 cad.makeFlatBackSolid 或 cad.makeRadialSolid 生成平背实体，cad.makeBridgedSolid 在同序接界间补局部过渡，cad.makeRimSolid 分段接合环缘；共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。'},
+  workbenchPanel:{tools:['workbench.listDefinitions','workbench.readDefinition','workbench.exportDefinition','workbench.importDefinition','workbench.previewUpgrade','workbench.applyUpgrade','workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.cancel'],method:'workbench.read',usage:'打开可操作脚本工作台面板。'},
   scriptWorkbench:{tools:['workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply'],method:'workbench.read',usage:'脚本工作台入口别名。'},
   analyzeSlopeContinue:{tools:['analyzeSlopeContinue','slopeContinue'],method:'analyzeSlopeContinue',usage:'半坡续面分析；matched:false 表示旧缝无匹配。'},
   slopeContinue:{tools:['slopeContinue','analyzeSlopeContinue','preview.start','preview.commit'],method:'execute',usage:'半坡续面闭合实体：沿原边界缝合并核对孔区及下降截面。预览后提交，或用 feature.add slopeContinue。'},
@@ -138,4 +140,3 @@ export function requireUIRoute(action){
   if(!Object.hasOwn(UI_API_ROUTES,action))throw new Error(`UI action ${action} requires a public AI interface and documentation before release`);
   return UI_API_ROUTES[action];
 }
-

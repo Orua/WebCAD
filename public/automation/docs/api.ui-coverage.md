@@ -305,7 +305,7 @@
       "files.import"
     ],
     "method": "files.import",
-    "usage": "先 files.register 登记真实字节；不模拟文件选择器。"
+    "usage": "先 files.register 登记真实字节。替换独立精确导入件传 replaceFeatureId 和 idempotencyKey。"
   },
   "innerTurn": {
     "tools": [
@@ -323,6 +323,7 @@
   },
   "jsWorkbenchSolid": {
     "tools": [
+      "workbench.getExtension",
       "workbench.list",
       "workbench.read",
       "workbench.putScript",
@@ -333,7 +334,7 @@
       "getState"
     ],
     "method": "workbench.preview",
-    "usage": "脚本工作台参数面板：共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
+    "usage": "脚本工作台参数面板：build 内可用 cad.makeFlatBackSolid 或 cad.makeRadialSolid 生成平背实体，cad.makeBridgedSolid 在同序接界间补局部过渡，cad.makeRimSolid 分段接合环缘；共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
   },
   "linearPattern": {
     "tools": [
@@ -744,7 +745,7 @@
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。回读实际接缝误差。"
+    "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读实际接界误差。"
   },
   "surfaceFairing": {
     "tools": [
@@ -1226,7 +1227,7 @@
       "surfaceAnalysis"
     ],
     "method": "surfaceAnalysis",
-    "usage": "通过 mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。mode=clear 清除视图分析。"
+    "usage": "通过 mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。pathNormals 检查选面上的实际法向测线，seams 检查实面接界。mode=clear 清除视图分析。"
   },
   "inspectWallThicknessMap": {
     "tools": [
@@ -1403,6 +1404,13 @@
     ],
     "method": "pasteSelection",
     "usage": "context、idempotencyKey；整体底面中心放在锚点。粘贴按对象新增特征，共用2000特征及当前工程容量检查，超限不提交。"
+  },
+  "replaceExactImport": {
+    "tools": [
+      "files.import"
+    ],
+    "method": "files.import",
+    "usage": "文件 → 替换所选导入件。限定无下游引用的独立 STEP/BRep 导入特征。"
   },
   "importAtFrame": {
     "tools": [
@@ -1645,6 +1653,13 @@
     "method": "fitProfile",
     "usage": "输入有序的二维截面点，返回圆或直线的数值拟合参数及残差；不修改工程。"
   },
+  "saveEditable": {
+    "tools": [
+      "files.save"
+    ],
+    "method": "files.save",
+    "usage": "文件 → 保存可重算工程，用 mode=editable 保存脚本、来源、加工配方和引用。"
+  },
   "screenshot": {
     "tools": [
       "capture",
@@ -1654,6 +1669,12 @@
   },
   "workbenchPanel": {
     "tools": [
+      "workbench.listDefinitions",
+      "workbench.readDefinition",
+      "workbench.exportDefinition",
+      "workbench.importDefinition",
+      "workbench.previewUpgrade",
+      "workbench.applyUpgrade",
       "workbench.list",
       "workbench.read",
       "workbench.putScript",
@@ -1945,6 +1966,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
