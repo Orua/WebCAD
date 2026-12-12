@@ -114,18 +114,21 @@ export function sampleDeviation(graph, component, shape, {toleranceMm, budget = 
     const fromSource = sourceSamples.flatMap(({xyz}) => samplesForTriangle(xyz).map(pointMm => ({pointMm, ...probe(pointMm)})));
     const tree = triangleTree(sourceFaces);
     const fromBRep = [];
+    const sampledFaceIds = [];
     let maxTargetEdge = 0;
     const deflection = Math.max(0.004, Math.min(0.02, toleranceMm / 4));
     const perFace = Math.max(2, Math.floor(budget / faces.length));
-    for (const face of faces.slice(0, 96)) {
+    for (const [faceId, face] of faces.slice(0, 96).entries()) {
       const mesh = face.mesh({tolerance: deflection, angularTolerance: 0.15});
       const facets = [];
       for (let i = 0; i < mesh.triangles.length; i += 3) {
         const xyz = Array.from(mesh.triangles.slice(i, i + 3), id => Array.from(mesh.vertices.slice(id * 3, id * 3 + 3)));
         facets.push({xyz, center: median(...xyz)});
       }
-      const faceProbe = exactProbe(face, cad, hold);
       const selected = sampledTriangles(facets.sort(spatialOrder), perFace);
+      if (!selected.length) continue;
+      sampledFaceIds.push(faceId);
+      const faceProbe = exactProbe(face, cad, hold);
       maxTargetEdge = Math.max(maxTargetEdge, edgeSpacing(selected));
       for (const {xyz} of selected) for (const seed of samplesForTriangle(xyz)) {
         const pointMm = faceProbe(seed).closestMm;
@@ -133,10 +136,14 @@ export function sampleDeviation(graph, component, shape, {toleranceMm, budget = 
       }
     }
     if (!fromBRep.length) throw new Error('无法取得候选面内采样点');
+    const sampled = new Set(sampledFaceIds);
+    const unmeasuredFaceIds = faces.flatMap((_, faceId) => sampled.has(faceId) ? [] : [faceId]);
     return {toleranceMm, sourceToBrep: summarize(fromSource, toleranceMm), brepToSource: summarize(fromBRep, toleranceMm),
       sampling: {sourceTrianglesTotal: sourceFaces.length, sourceTrianglesSampled: sourceSamples.length,
         sourceSampleTriangleMaxEdgeMm: edgeSpacing(sourceSamples), brepSampleTriangleMaxEdgeMm: maxTargetEdge,
-        brepSeedDeflectionMm: deflection, sampledFaces: Math.min(96, faces.length), totalBrepFaces: faces.length,
+        brepSeedDeflectionMm: deflection, sampledFaces: sampledFaceIds.length, totalBrepFaces: faces.length,
+        unmeasuredFaceCount: unmeasuredFaceIds.length, unmeasuredFaceIds: unmeasuredFaceIds.slice(0, 128),
+        candidateCoverageComplete: unmeasuredFaceIds.length === 0,
         samples: 'triangle vertices, edge midpoints and barycentres; target seeds projected to trimmed exact faces'},
       isGlobalBound: false, reference: 'source-triangle-surface', designTruth: 'not-checked'};
   } finally { close(); }

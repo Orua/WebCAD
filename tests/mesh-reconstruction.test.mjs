@@ -3,6 +3,10 @@ import fs from 'node:fs';
 import test from 'node:test';
 import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
+import {analyseTopology} from '../src/mesh/reconstruction/topology.js';
+import {separateContactShells} from '../src/mesh/reconstruction/contact-shells.js';
+import {fitEllipsoid,recognizeEllipsoid} from '../src/mesh/reconstruction/ellipsoid-fit.js';
+import {sampleDeviation} from '../src/mesh/reconstruction/deviation.js';
 import {MeshShape} from '../src/mesh/mesh-shape.js';
 import {CadKernel} from '../src/cad-kernel.js';
 import {binaryHash} from '../src/contracts/operation-schema.js';
@@ -84,4 +88,96 @@ test('a slow precise result depending on a raw mesh is saveable without a BRep-o
   } finally {
     kernel.dispose();
   }
+});
+
+function box(x, y) {
+  const points = [[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]]
+    .map(([a,b,c]) => [a+x,b+y,c]);
+  const indices = [0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7];
+  return {positions: points.flat(), indices};
+}
+
+test('two shells sharing a four-use edge keep their original disjoint face sets', () => {
+  const first = box(0,0), second = box(1,1);
+  const graph = analyseTopology({positions: Float64Array.from([...first.positions, ...second.positions]),
+    indices: Uint32Array.from([...first.indices, ...second.indices.map(index => index + 8)])});
+  assert.equal(graph.components.length, 2);
+  assert.ok(graph.components.every(component => component.boundary.length === 1));
+  const {recovered,claimed} = separateContactShells(graph);
+  assert.equal(recovered.size, 2);
+  assert.equal(claimed.size, 24);
+  for (const {component,capTriangleCount,sourceFaces} of recovered.values()) {
+    assert.equal(capTriangleCount, 0);
+    assert.equal(component.boundary.length, 0);
+    assert.equal(new Set(sourceFaces).size, 12);
+  }
+});
+
+function quadricMesh(radii, meridians, parallels) {
+  const vertices = [[0, 0, radii[2]]], faces = [];
+  for (let j = 1; j < parallels; j++) for (let i = 0; i < meridians; i++) {
+    const u = 2 * Math.PI * i / meridians, v = Math.PI * j / parallels;
+    vertices.push([radii[0] * Math.cos(u) * Math.sin(v), radii[1] * Math.sin(u) * Math.sin(v), radii[2] * Math.cos(v)]);
+  }
+  for (let i = 0; i < meridians; i++) {
+    const j = (i + 1) % meridians, bottomRing = 1 + (parallels - 2) * meridians;
+    faces.push([0, 1+i, 1+j], [vertices.length, bottomRing+j, bottomRing+i]);
+    for (let k = 0; k < parallels - 2; k++) {
+      const start = 1 + k*meridians;
+      faces.push([start+i,start+i+meridians,start+j+meridians], [start+i,start+j+meridians,start+j]);
+    }
+  }
+  vertices.push([0,0,-radii[2]]);
+  return {positions: Float64Array.from(vertices.flat()), indices: Uint32Array.from(faces.reverse().flat())};
+}
+
+test('rotated, translated and shuffled quadrics fit their axes and reject angular or incomplete shells', async () => {
+  const oc = await init({wasmBinary: fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm', import.meta.url))});
+  cad.setOC(oc);
+  const center = [18, -9, 7], radii = [3.2, 1.9, 0.7];
+  const input = new MeshShape(quadricMesh(radii, 20, 12), {units:'mm'})
+    .rotate(48, [0, 0, 0], [1, 2, 3]).translate(center);
+  const graph = analyseTopology(input.transformed());
+  const result = fitEllipsoid(graph, graph.components[0], 0.02, cad);
+  assert.ok(result);
+  try {
+    assert.equal(result.construction.method, 'ellipsoid');
+    assert.ok(result.construction.radiiMm.every((radius, i) => Math.abs(radius-radii[i]) < 1e-8));
+    assert.ok(result.construction.centerMm.every((value, i) => Math.abs(value-center[i]) < 1e-8));
+    assert.ok(Math.abs(cad.measureVolume(result.shape) - (4 * Math.PI / 3)*radii.reduce((a, b) => a*b)) < 0.002);
+    assert.ok(result.construction.maxVertexResidualMm < 1e-8);
+  } finally { result.shape.delete(); }
+  const coarse = analyseTopology(quadricMesh([2,2,2], 8, 5));
+  assert.equal(recognizeEllipsoid(coarse, coarse.components[0], 0.02), null);
+  const flat = analyseTopology(annulus());
+  assert.equal(recognizeEllipsoid(flat, flat.components[0], 0.02), null);
+  const dense = quadricMesh([2,2,2], 20, 12);
+  const open = analyseTopology({...dense, indices: dense.indices.slice(3)});
+  assert.equal(recognizeEllipsoid(open, open.components[0], 0.02), null);
+  const sphere = analyseTopology(dense);
+  assert.equal(recognizeEllipsoid(sphere, sphere.components[0], 0.02).method, 'sphere');
+});
+
+test('candidate face coverage counts actual samples and discloses every skipped face in range', () => {
+  const graph = analyseTopology({positions: new Float64Array([0,0,0,1,0,0,0,1,0]), indices: new Uint32Array([0,1,2])});
+  const mesh = {vertices:[0,0,0,1,0,0,0,1,0], triangles:[0,1,2]};
+  const makeFace = index => ({delete(){}, clone(){return makeFace(index);}, mesh(){return index===8?{vertices:[],triangles:[]}:mesh;}});
+  class Probe {
+    LoadS1(point){this.point=point;}
+    LoadS2(){}
+    Perform(){}
+    IsDone(){return true;}
+    NbSolution(){return 1;}
+    Value(){return 0;}
+    PointOnShape2(){return {X:()=>this.point[0],Y:()=>this.point[1],Z:()=>this.point[2],delete(){}};}
+    delete(){}
+  }
+  const probeCad = {getOC:()=>({BRepExtrema_DistShapeShape:Probe}), compoundShapes:()=>({delete(){}}),
+    makeVertex:point=>({wrapped:point,delete(){}})};
+  const candidate = {faces:Array.from({length:97},(_,i)=>makeFace(i))};
+  const result = sampleDeviation(graph, graph.components[0], candidate, {toleranceMm:0.02}, probeCad);
+  assert.equal(result.sampling.sampledFaces, 95);
+  assert.deepEqual(result.sampling.unmeasuredFaceIds, [8,96]);
+  assert.equal(result.sampling.candidateCoverageComplete, false);
+  assert.equal(result.brepToSource.overToleranceCount, 0);
 });

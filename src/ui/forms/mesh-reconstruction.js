@@ -211,8 +211,9 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
       const rows = scope.parts.flatMap(({deviation}) => [deviation.sourceToBrep, deviation.brepToSource]);
       const worst = Math.max(...rows.map(row => row.maxMm));
       const over = rows.reduce((sum, row) => sum + row.overToleranceCount, 0);
+      const unmeasured = scope.parts.reduce((count, part) => count + part.deviation.sampling.unmeasuredFaceCount, 0);
       info.textContent = '已重建 ' + scope.rebuilt + ' / ' + scope.requested + ' 个所选组件。最大采样偏差 ' +
-        worst.toFixed(4) + ' mm · ' + over + ' 个超差点 · ' +
+        worst.toFixed(4) + ' mm · ' + over + ' 个超差点 · ' + unmeasured + ' 个未采样曲面 · ' +
         scope.assessment.unresolvedCount + ' 个未重建组件 · ' + scope.assessment.unselectedCount + ' 个未选组件。' +
         (identity.reviewRequired ? '待验候选。需调整参数或明确确认保留。' : '当前选区已完成采样检查。');
       qualityRows.replaceChildren();
@@ -220,7 +221,7 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
         const cells = [part.deviation.sourceToBrep, part.deviation.brepToSource].map(row =>
           [row.maxMm, row.rmsMm, row.p95Mm].map(value => value.toFixed(4)).join(' / '));
         qualityRows.append(element('p', {}, '组件 ' + part.index + ' · 原网格→曲面 ' + cells[0] +
-          ' · 曲面→原网格 ' + cells[1]));
+          ' · 曲面→原网格 ' + cells[1] + ' · 面采样 ' + part.deviation.sampling.sampledFaces + '/' + part.deviation.sampling.totalBrepFaces));
       }
       qualityRows.prepend(element('p', {}, '最大值 / 均方根 / P95，单位 mm'));
       quality.hidden = false;

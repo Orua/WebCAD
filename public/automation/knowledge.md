@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.76.0 · sha256:b19405d6b77abef8b177636a1bf2418355cf674d224a345197d4e5a9e7e2b6cd
+API 1.76.0 · sha256:f4ba471384ebc817c679a0548ecd492a58d06a50fedcbd9a12c3a320d391ee31
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -5423,7 +5423,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.mesh-reconstruction
 
-先用 files.import 明确源单位并保留原网格。inspectMeshReconstruction 读取当前指纹及闭壳、接触壳、开放边和复用的三角面。用 meshReconstruct 的 components 选区、fitToleranceMm 指定识别阈值，预览后确认。输出封闭精确实体；未知区域保留在源网格中。仅导出已检查的重建件，传 files.export 的 ids。deviationToleranceMm 开启双向偏差和共享边检查，strictDeviation:true 拒绝有超差采样点的候选。refine:{componentIndex,firstStation,lastStation,maxDisplacementMm} 在圆截面中心线上局部平均，首尾、半径和未选站点保持，更新后重算误差。重新打开或导入 STEP 后用 inspectMeshReconstruction 指定目标和对应组件复核。超差、缺件或未测量的候选在预览中显示，提交必须明确传 acceptCandidate:true。回执区分整件与所选子集，.webcad 保留候选状态和未重建位置。G1 用真实法向夹角，G2 给出适用缝的跨边法曲率差，锐边须由使用者确认意图。壁厚、配合和指定方向拔模分别用 surfaceAnalysis/inspectThickness、inspectFit 和 inspectDraft；不把 BRep 有效性当作任意空间自交证书。
+先用 files.import 明确源单位并保留原网格。inspectMeshReconstruction 读取当前指纹及闭壳、接触壳、开放边和复用的三角面。用 meshReconstruct 的 components 选区、fitToleranceMm 指定识别阈值，预览后确认。接触件先验证各自原面片的闭壳，再用已有源片校验必要端盖。密集闭壳可在足够秩、三角边角度、整壳覆盖与真实顶点残差均通过时识别球或椭球。急剧缩窄的薄片可用间隔内的原三角面截线约束留形；输出封闭精确实体，未知区域保留在源网格中。仅导出已检查的重建件，传 files.export 的 ids。deviationToleranceMm 开启双向偏差和共享边检查，strictDeviation:true 拒绝有超差点或存在未采样候选面的结果。sampling.unmeasuredFaceCount 记录遗漏面总数，unmeasuredFaceIds 最多列出 128 个。面全覆盖仍只是离散采样。refine:{componentIndex,firstStation,lastStation,maxDisplacementMm} 在圆截面中心线上局部平均，首尾、半径和未选站点保持，更新后重算误差。重新打开或导入 STEP 后用 inspectMeshReconstruction 指定目标和对应组件复核。超差、缺件或未测量的候选在预览中显示，提交必须明确传 acceptCandidate:true。回执区分整件与所选子集，.webcad 保留候选状态和未重建位置。G1 用真实法向夹角，G2 给出适用缝的跨边法曲率差，锐边须由使用者确认意图。壁厚、配合和指定方向拔模分别用 surfaceAnalysis/inspectThickness、inspectFit 和 inspectDraft；不把 BRep 有效性当作任意空间自交证书。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectMeshReconstruction: contextPolicy=identity
@@ -65710,7 +65710,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       "strictDeviation": {
         "type": "boolean",
-        "description": "Require all evaluated source/candidate samples within deviationToleranceMm."
+        "description": "Require at least one sample on every candidate face and all evaluated source/candidate samples within deviationToleranceMm."
       },
       "acceptCandidate": {
         "type": "boolean",
@@ -65795,7 +65795,7 @@ workbench.invokeExtension: contextPolicy=revision
     "mesh Reconstruct operation"
   ],
   "description": "网格曲面重建 / Mesh surface reconstruction",
-  "schemaHash": "sha256:04a16498654974f92ae0ea3a66f9c79829c4ae7c8768d2734512861eaf231b99",
+  "schemaHash": "sha256:42e89326528916a69b8b6b5aa746d6b7264b3c683ffce9d12c30f9f305e38611",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -65980,7 +65980,7 @@ workbench.invokeExtension: contextPolicy=revision
         }
       },
       "strictDeviation": {
-        "meaning": "Require all evaluated source/candidate samples within deviationToleranceMm.",
+        "meaning": "Require at least one sample on every candidate face and all evaluated source/candidate samples within deviationToleranceMm.",
         "unit": "none",
         "range": [
           null,
@@ -66605,7 +66605,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3a4d49c64011a8c322c846b246b83dc2d28a47b5025bcca148d1c73679f898fa"
+  "docsHash": "sha256:1db58278c2f056e0e27c2cbd3f1fb13cb03a311a3073f9a242e40f58428462bf"
 }
 ```
 

@@ -1,4 +1,5 @@
 import {add,cross,distance,dot,lerp,norm,scope,sub,unit} from '../../modeling/freeform/exact-input.js';
+import {traceMeshPlane} from './mesh-section.js';
 import {makeSurface} from '../../workbench/bspline-solid.js';
 import {sewFaces} from '../../surface-repair.js';
 
@@ -8,7 +9,7 @@ function planarNormal(points) {
     add(sum, cross(sub(points.at(i - 1), origin), sub(point, origin))), [0, 0, 0]));
 }
 
-export function alignThinSections(sections, corners) {
+function thinAxes(sections, corners) {
   if (corners.some(indices => indices.length !== 4)) return null;
   const axis = planarNormal(sections[0]);
   if (!axis) return null;
@@ -27,7 +28,10 @@ export function alignThinSections(sections, corners) {
   }
   if (!thickness) return null;
   const width = unit(cross(axis, thickness));
-  if (!width) return null;
+  return width ? {axis, width, thickness} : null;
+}
+
+function alignThinRows(sections, {width, thickness}) {
   const aligned = [];
   let forward;
   for (const row of sections) {
@@ -45,6 +49,50 @@ export function alignThinSections(sections, corners) {
     aligned.push({points: [...row.slice(first), ...row.slice(0, first)], corners: indices.sort((a, b) => a - b)});
   }
   return aligned;
+}
+
+function widthInDirection(points, width) {
+  const values = points.map(point => dot(point, width));
+  return Math.max(...values) - Math.min(...values);
+}
+
+export function buildThinMeshLoft(graph, component, sections, cornerIndices, cad) {
+  const axes = thinAxes(sections, cornerIndices);
+  if (!axes) return null;
+  const aligned = alignThinRows(sections, axes);
+  if (!aligned) return null;
+  const guided = [], guidesMm = [];
+  const widths = sections.map(row => widthInDirection(row, axes.width));
+  for (const [i, station] of aligned.entries()) {
+    guided.push(station);
+    const next = aligned[i+1];
+    if (!next || guidesMm.length >= 12 ||
+        Math.min(widths[i], widths[i+1]) >= .56*Math.max(widths[i], widths[i+1])) continue;
+    // In a rapidly narrowing bay, physical cross-sections constrain transport
+    // of the rails between the two original stations. No source-derived datum
+    // is moved, and no caps are manufactured for ambiguous guide cuts.
+    const local = [];
+    for (const fraction of [1/3, 2/3]) {
+      const origin = lerp(station.points[0], next.points[0], fraction);
+      const traced = traceMeshPlane(graph, component, origin, axes.axis);
+      const contour = traced.contours[0];
+      if (traced.status !== 'traced' || traced.truncated || traced.contours.length !== 1 || !contour.closed) break;
+      const winding = planarNormal(contour.pointsMm);
+      if (!winding) break;
+      const row = dot(winding, axes.axis) > 0 ? contour.pointsMm : contour.pointsMm.toReversed();
+      const mapped = alignThinRows([station.points, row, next.points], axes);
+      if (!mapped) break;
+      local.push({origin, station: mapped[1]});
+    }
+    if (local.length === 2) {
+      guided.push(...local.map(guide => guide.station));
+      guidesMm.push(...local.map(guide => guide.origin));
+    }
+  }
+  const rows = guided.map(row => row.points), corners = guided.map(row => row.corners);
+  return {shape: buildBoundedSectionSkin(rows, corners, cad),
+    construction: {method: guidesMm.length ? 'parallel-loft-bounded-sheet-guided' : 'parallel-loft-bounded-sheet',
+      sections: rows, corners, guideOriginsMm: guidesMm, sourceStationCount: sections.length}};
 }
 
 function arclengthSamples(points, count) {

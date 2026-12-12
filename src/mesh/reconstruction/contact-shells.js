@@ -1,4 +1,4 @@
-import {add, cross, dot, norm, sub, unit} from '../../modeling/freeform/exact-input.js';
+import {add, cross, dot, sub, unit} from '../../modeling/freeform/exact-input.js';
 import {analyseTopology, orderedLoops} from './topology.js';
 
 // A non-manifold contact is separated only with triangles already present in
@@ -65,31 +65,50 @@ function isolate(graph, faces) {
     positions.set(graph.points[vertex], i * 9 + j * 3);
     indices[i * 3 + j] = i * 3 + j;
   }
-  return analyseTopology({positions, indices});
+  const isolated = analyseTopology({positions, indices});
+  isolated.triangles.forEach(triangle => { triangle.sourceFace = graph.triangles[faces[triangle.sourceFace]].sourceFace; });
+  return isolated;
 }
 
 export function separateContactShells(graph) {
   const claimed = new Set();
   const recovered = new Map();
   const candidates = graph.components.map((component, index) => ({component, index}))
-    .filter(({component}) => component.boundary.length && component.faces.length >= 12)
-    .sort((a, b) => b.component.faces.length - a.component.faces.length).slice(0, 64);
+    .filter(({component}) => component.boundary.length)
+    .sort((a, b) => b.component.faces.length - a.component.faces.length);
+  const unavailableCaps = new Set(graph.components.filter(component => !component.boundary.length).flatMap(component => component.faces));
+  const save = (index, full, capTriangleCount) => {
+    if (new Set(full).size !== full.length) return false;
+    const isolated = isolate(graph, full);
+    if (isolated.degenerateFaces.length || isolated.coincidentGroups.length ||
+        isolated.components.length !== 1 || isolated.components[0].boundary.length) return false;
+    full.forEach(face => { claimed.add(face); unavailableCaps.add(face); });
+    recovered.set(index, {graph: isolated, component: isolated.components[0], capTriangleCount,
+      sourceFaces: full.map(face => graph.triangles[face].sourceFace)});
+    return true;
+  };
+  // Contact edges can be used four times globally, twice by each already
+  // closed shell. Reserve those source triangles before searching for caps.
   for (const {component, index} of candidates) {
+    const faces = new Set(component.faces);
+    const locallyClosed = component.boundary.every(key => {
+      const {uses} = graph.edges.get(key);
+      const local = uses.filter(use => faces.has(use.triangle));
+      return local.length === 2 && local[0].direction !== local[1].direction;
+    });
+    if (locallyClosed) save(index, component.faces, 0);
+  }
+  for (const {component, index} of candidates.filter(({component}) => component.faces.length >= 12).slice(0, 64)) {
     if (component.faces.some(face => claimed.has(face))) continue;
     const faces = new Set(component.faces);
     const edges = component.boundary.filter(key => graph.edges.get(key).uses.filter(use => faces.has(use.triangle)).length === 1);
     if (edges.length > 512 || edges.some(key => graph.edges.get(key).uses.length < 3)) continue;
     const loops = orderedLoops(edges.map(key => graph.edges.get(key).ids), graph.points);
     if (!loops || loops.length > 8) continue;
-    const caps = loops.map(loop => sourceCap(loop, graph, faces, claimed));
+    const caps = loops.map(loop => sourceCap(loop, graph, faces, unavailableCaps));
     if (caps.some(cap => !cap)) continue;
     const full = [...component.faces, ...caps.flat()];
-    if (new Set(full).size !== full.length) continue;
-    const isolated = isolate(graph, full);
-    if (isolated.components.length !== 1 || isolated.components[0].boundary.length) continue;
-    full.forEach(face => claimed.add(face));
-    recovered.set(index, {graph: isolated, component: isolated.components[0], capTriangleCount: full.length - component.faces.length,
-      sourceFaces: full.map(face => graph.triangles[face].sourceFace)});
+    save(index, full, full.length - component.faces.length);
   }
   return {recovered, claimed};
 }

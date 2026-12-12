@@ -34,7 +34,7 @@
       },
       "strictDeviation": {
         "type": "boolean",
-        "description": "Require all evaluated source/candidate samples within deviationToleranceMm."
+        "description": "Require at least one sample on every candidate face and all evaluated source/candidate samples within deviationToleranceMm."
       },
       "acceptCandidate": {
         "type": "boolean",
@@ -119,7 +119,7 @@
     "mesh Reconstruct operation"
   ],
   "description": "网格曲面重建 / Mesh surface reconstruction",
-  "schemaHash": "sha256:04a16498654974f92ae0ea3a66f9c79829c4ae7c8768d2734512861eaf231b99",
+  "schemaHash": "sha256:42e89326528916a69b8b6b5aa746d6b7264b3c683ffce9d12c30f9f305e38611",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -304,7 +304,7 @@
         }
       },
       "strictDeviation": {
-        "meaning": "Require all evaluated source/candidate samples within deviationToleranceMm.",
+        "meaning": "Require at least one sample on every candidate face and all evaluated source/candidate samples within deviationToleranceMm.",
         "unit": "none",
         "range": [
           null,
@@ -929,5 +929,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3a4d49c64011a8c322c846b246b83dc2d28a47b5025bcca148d1c73679f898fa"
+  "docsHash": "sha256:1db58278c2f056e0e27c2cbd3f1fb13cb03a311a3073f9a242e40f58428462bf"
 }

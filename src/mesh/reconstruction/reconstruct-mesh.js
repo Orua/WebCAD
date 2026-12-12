@@ -125,11 +125,14 @@ export function reconstructMesh(source, params, cad) {
     if (params.refine && !parts.some(part => part.index === params.refine.componentIndex))
       throw Object.assign(new Error('指定修顺组件没有可用的圆截面。'), {code: 'RECONSTRUCTION_REFINEMENT_INVALID'});
     const worst = parts.flatMap(part => part.deviation ? [part.deviation.sourceToBrep, part.deviation.brepToSource] : []);
-    if (params.strictDeviation && worst.some(row => row.overToleranceCount)) {
-      const pointsMm = worst.flatMap(row => row.worst.slice(0, 2).map(witness => witness.pointMm)).slice(0, 64);
-      throw Object.assign(new Error('候选有采样点超出显式偏差公差，原工程保留。'),
+    const incompleteDeviationParts = parts.filter(part => part.deviation?.sampling.candidateCoverageComplete === false).map(part => part.index);
+    const exceeded = worst.some(row => row.overToleranceCount);
+    if (params.strictDeviation && (exceeded || incompleteDeviationParts.length)) {
+      const pointsMm = worst.flatMap(row => row.worst.filter(witness => witness.distanceMm > params.deviationToleranceMm)
+        .slice(0, 2).map(witness => witness.pointMm)).slice(0, 64);
+      throw Object.assign(new Error(exceeded ? '候选有采样点超出显式偏差公差，原工程保留。' : '候选仍有曲面未取得偏差样本，原工程保留。'),
         {code: 'RECONSTRUCTION_DEVIATION', details: {pointsMm}, report: {units: 'mm', deviationToleranceMm: params.deviationToleranceMm,
-          parts: summary.parts.map(({index, deviation}) => ({index, deviation}))}});
+          incompleteDeviationParts, parts: summary.parts.map(({index, deviation}) => ({index, deviation}))}});
     }
     if (!parts.length) throw Object.assign(new Error('指定范围未识别出可封闭的重建候选。原网格保留。'),
       {code: 'RECONSTRUCTION_NO_SUPPORTED_COMPONENT', report: summary});
@@ -138,12 +141,13 @@ export function reconstructMesh(source, params, cad) {
     const reasons = [
       ...(unresolved.length ? ['unresolved-components'] : []),
       ...(overToleranceParts.length ? ['sampled-deviation-exceeded'] : []),
+      ...(incompleteDeviationParts.length ? ['deviation-coverage-incomplete'] : []),
       ...(params.deviationToleranceMm === undefined ? ['deviation-not-measured'] : []),
     ];
     summary.assessment = {
       status: reasons.length ? 'candidate-review-required' : 'sampled-within-tolerance',
       scope: summary.unselected ? 'selected-subset' : 'whole-source',
-      factoryAcceptance: 'not-evaluated', reasons, overToleranceParts,
+      factoryAcceptance: 'not-evaluated', reasons, overToleranceParts, incompleteDeviationParts,
       unresolvedCount: unresolved.length, unselectedCount: summary.unselected,
       ...(params.deviationToleranceMm !== undefined ? {deviationToleranceMm: params.deviationToleranceMm} : {}),
     };

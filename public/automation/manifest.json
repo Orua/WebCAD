@@ -1,9 +1,9 @@
 {
   "version": "1.76.0",
-  "buildId": "04a50e291060dee17ceccfdb1b5d8b0c8a824adc-src-26e3ac4d6b72e656-working",
+  "buildId": "48e323f7b9ddbf1241fbb6371acdc3549572d8c5-src-3687d7d8efffce0a-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:b19405d6b77abef8b177636a1bf2418355cf674d224a345197d4e5a9e7e2b6cd",
-  "docsHash": "sha256:c7877c7165f92fd4920fe3cf8f74f23282a66993acfb4a8e008f74d796fdfd2f",
+  "catalogHash": "sha256:f4ba471384ebc817c679a0548ecd492a58d06a50fedcbd9a12c3a320d391ee31",
+  "docsHash": "sha256:ca82c68b3ccbf783f2ab3cdd3bb5477dc6100761c9d94e4bd6a68429e89ea75f",
   "apiMethods": [
     "inspectMeshReconstruction",
     "reliefWizard",
@@ -495,7 +495,7 @@
       "label": "网格曲面重建",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:3a4d49c64011a8c322c846b246b83dc2d28a47b5025bcca148d1c73679f898fa",
+      "docsHash": "sha256:1db58278c2f056e0e27c2cbd3f1fb13cb03a311a3073f9a242e40f58428462bf",
       "url": "tools/meshReconstruct.json"
     },
     {
@@ -3098,7 +3098,7 @@
     },
     {
       "id": "api.mesh-reconstruction",
-      "docsHash": "sha256:d7b5cfcc4a4e95f5b136dbb34571bf21ef8b485731876beb360bfabf7d4e7de9",
+      "docsHash": "sha256:aed372fe6d211f6f9acef224bd5c54f23a9a47acab2b35fbdd82ed600acac7b9",
       "url": "docs/api.mesh-reconstruction.md"
     },
     {

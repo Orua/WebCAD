@@ -4,7 +4,7 @@
     "servicesImpact": "Browser Worker only.",
     "nativeImpact": "Existing OCCT bindings.",
     "logoImpact": "None.",
-    "contractImpact": "Read-only mesh inspection and strict meshReconstruct operation with source geometry fingerprint.",
+    "contractImpact": "Read-only mesh inspection and strict meshReconstruct operation with source geometry fingerprint, contact-shell provenance, and incomplete candidate-face sampling gate.",
     "documentImpact": "Raw mesh is preserved, and validated independent BRep solids commit in a single undo step.",
     "cacheImpact": "Regenerate tool cards, routing and coverage.",
     "requiredTests": ["Rotated annulus, contact cap separation and rollback on stale fingerprint", "Whole-file STL reconstruction and STEP readback"]
@@ -1347,7 +1347,7 @@
     {
       "operation": "meshReconstruct",
       "semanticVersion": "1.0.0",
-      "localImpact": "Bounds local topology analysis, contact separation, precise solid fitting and geometric inspection",
+      "localImpact": "Bounds local topology analysis, contact separation, verified sphere or ellipsoid fitting, taper station guidance, and geometric inspection",
       "servicesImpact": "Bounded browser Worker only",
       "logoImpact": "None",
       "contractImpact": "Strict source fingerprint, components, tolerances and optional circular section refinement",

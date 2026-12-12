@@ -1,8 +1,7 @@
-import {distance,lerp} from '../../modeling/freeform/exact-input.js';
+import {distance,dot,lerp,scale,sub} from '../../modeling/freeform/exact-input.js';
 
-export function sectionMeshComponent(graph, component, {axis, positionMm}) {
-  const coordinate = ['X', 'Y', 'Z'].indexOf(axis), epsilon = 1e-7;
-  const relative = point => point[coordinate] - positionMm;
+function tracePlane(graph, component, relative, project) {
+  const epsilon = 1e-7;
   const nodes = new Map(), edges = new Set(), sourceFaces = [];
   let coplanarFaces = 0, coincidentSegments = 0;
   function node(key, point) {
@@ -23,11 +22,10 @@ export function sectionMeshComponent(graph, component, {axis, positionMm}) {
     const hits = new Set();
     for (const [i, first] of triangle.ids.entries()) {
       const j = (i + 1) % 3, second = triangle.ids[j];
-      if (values[i] === 0) hits.add(node('v' + first, points[i]));
+      if (values[i] === 0) hits.add(node('v' + first, project(points[i])));
       if (values[i] * values[j] < 0) {
         const t = values[i] / (values[i] - values[j]);
-        const sample = lerp(points[i], points[j], t);
-        sample[coordinate] = positionMm;
+        const sample = project(lerp(points[i], points[j], t));
         hits.add(node([Math.min(first, second), Math.max(first, second)].join(':'), sample));
       }
     }
@@ -46,7 +44,7 @@ export function sectionMeshComponent(graph, component, {axis, positionMm}) {
   const live = [...nodes.entries()].filter(([, value]) => value.neighbours.size);
   const branchPoints = live.filter(([, value]) => value.neighbours.size > 2).map(([, value]) => value.point);
   if (branchPoints.length || coplanarFaces || coincidentSegments)
-    return {axis, positionMm, status: 'ambiguous', coplanarFaces, coincidentSegments, branchPoints: branchPoints.slice(0, 32), contours: []};
+    return {status: 'ambiguous', coplanarFaces, coincidentSegments, branchPoints: branchPoints.slice(0, 32), contours: []};
   const ordered = live.toSorted((a, b) => a[1].neighbours.size - b[1].neighbours.size || a[0].localeCompare(b[0]));
   const remaining = new Set(ordered.map(([key]) => key)), contours = [];
   while (remaining.size && contours.length < 32) {
@@ -63,8 +61,22 @@ export function sectionMeshComponent(graph, component, {axis, positionMm}) {
     const lengthMm = samples.reduce((sum, point, i) => sum + (i ? distance(point, samples[i - 1]) : 0), 0)
       + (closed ? distance(samples[0], samples.at(-1)) : 0);
     if (samples.length >= (closed ? 3 : 2))
-      contours.push({closed, lengthMm, pointCount: samples.length, pointsMm: samples.slice(0, 64), reusable: samples.length <= 64});
+      contours.push({closed, lengthMm, pointCount: samples.length, pointsMm: samples});
   }
-  return {axis, positionMm, status: contours.length ? 'traced' : 'empty', contours, truncated: remaining.size > 0,
+  return {status: contours.length ? 'traced' : 'empty', contours, truncated: remaining.size > 0,
     sourceTriangleCount: sourceFaces.length};
+}
+
+
+export function traceMeshPlane(graph, component, origin, normal) {
+  const relative = point => dot(sub(point, origin), normal);
+  return tracePlane(graph, component, relative, point => sub(point, scale(normal, relative(point))));
+}
+
+export function sectionMeshComponent(graph, component, {axis, positionMm}) {
+  const coordinate = ['X', 'Y', 'Z'].indexOf(axis);
+  const source = tracePlane(graph, component, point => point[coordinate] - positionMm, point =>
+    point.map((value, index) => index === coordinate ? positionMm : value));
+  return {axis, positionMm, ...source, contours: source.contours.map(contour => ({...contour,
+    pointsMm: contour.pointsMm.slice(0, 64), reusable: contour.pointCount <= 64}))};
 }

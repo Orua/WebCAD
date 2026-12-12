@@ -1,9 +1,10 @@
 import {add, cross, distance, dot, scale, sub, unit} from '../../modeling/freeform/exact-input.js';
+import {fitEllipsoid} from './ellipsoid-fit.js';
 import {fitCircularLoop, loopCorners} from './curves.js';
 import {circularSectionsSolid, extrudeLoops, loftSections, sweepProfile} from './parametric-solid.js';
 import {findPlanarPatches, orderedLoops} from './topology.js';
 
-import {alignThinSections, buildBoundedSectionSkin} from './bounded-section-skin.js';
+import {buildThinMeshLoft} from './bounded-section-skin.js';
 import {turnDegrees} from '../../modeling/sweep-continuity.js';
 
 const topologyTolerance = 0.0002;
@@ -185,7 +186,7 @@ function matchMovingCorners(sections, sharp) {
   });
 }
 
-function fitLoft(rings, isParallel, tolerance, cad) {
+function fitLoft(topology, component, rings, isParallel, tolerance, cad) {
   if (!rings || rings.length > 48) return null;
   const sections = rings.map(planarRing);
   if (sections.some(ring => !ring)) return null;
@@ -196,12 +197,8 @@ function fitLoft(rings, isParallel, tolerance, cad) {
     const aligned = matchMovingCorners(sections, sharp);
     if (aligned) {
       const alignedSections = aligned.map(row => row.points), cornerIndices = aligned.map(row => row.corners);
-      const thin = alignThinSections(alignedSections, cornerIndices);
-      if (thin) {
-        const sections = thin.map(row => row.points), corners = thin.map(row => row.corners);
-        return {shape: buildBoundedSectionSkin(sections, corners, cad),
-          construction: {method: 'parallel-loft-bounded-sheet', sections, corners}};
-      }
+      const thin = buildThinMeshLoft(topology, component, alignedSections, cornerIndices, cad);
+      if (thin) return thin;
       return {shape: loftSections(alignedSections, cornerIndices, Math.min(tolerance, 0.001), cad),
         construction: {method: 'parallel-loft-moving-creases', sections: alignedSections, corners: cornerIndices}};
     }
@@ -229,10 +226,10 @@ function tryOrderedSections(topology, component, patches, tolerance, cad) {
         return {shape: circularSectionsSolid(stations.filter((_, i) => i % stride === 0 || i === stations.length - 1), cad),
           construction: {method: 'circular-sections', stations}};
       }
-      const loft = fitLoft(rings, Math.abs(dot(start.normal, end.normal)) >= 0.999, tolerance, cad);
+      const loft = fitLoft(topology, component, rings, Math.abs(dot(start.normal, end.normal)) >= 0.999, tolerance, cad);
       if (loft) return loft;
     }
-    const parallel = fitLoft(traceParallelRings(topology, component, start), true, tolerance, cad);
+    const parallel = fitLoft(topology, component, traceParallelRings(topology, component, start), true, tolerance, cad);
     if (parallel) return parallel;
   }
   return null;
@@ -294,6 +291,7 @@ export function fitMeshComponent(topology, component, tolerance, cad) {
     return tryExtrusion(topology, component, patches, tolerance, cad)
       || tryOrderedSections(topology, component, patches, tolerance, cad)
       || tryPlanarFrame(topology, component, patches, tolerance, cad)
+      || fitEllipsoid(topology, component, tolerance, cad)
       || {issue: 'SECTION_FAMILY_UNRESOLVED'};
   } catch (error) {
     return {issue: 'RECONSTRUCTION_GEOMETRY_FAILED', detail: error.message || String(error)};
