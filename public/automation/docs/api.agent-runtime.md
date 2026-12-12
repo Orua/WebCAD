@@ -57,6 +57,7 @@ run 是有界的部分提交批次，不是原子事务；按 api.run 提供唯�
 
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectStages: contextPolicy=identity
 inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity

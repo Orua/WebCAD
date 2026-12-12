@@ -671,6 +671,22 @@
     "chooseWhen": "按公差缝合已有面；makeSolid 要求闭合有效，不补缺面。",
     "alternatives": [
       {
+        "id": "raisedSpan",
+        "chooseWhen": "建立独立悬臂。限制肩根交集，验证指定测点的前后净空，保留参照体。"
+      },
+      {
+        "id": "groupedCut",
+        "chooseWhen": "多刀减料。按空间相邻关系分组并核实每刀有效，整步提交，失败保留刀具。"
+      },
+      {
+        "id": "boundedFillet",
+        "chooseWhen": "只对指定的直边区间做精确固定半径圆角，限制两端，不扩到邻边。"
+      },
+      {
+        "id": "patchOpening",
+        "chooseWhen": "平背闭合样条外沿局部补口，或两张独立裁剪面之间搭桥封底。"
+      },
+      {
         "id": "meshReconstruct",
         "chooseWhen": "从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。"
       },
@@ -750,5 +766,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:27621bde62be21760d9373532eb44677af84797213a7af111cb97575c1c4f334"
+  "docsHash": "sha256:3cb4158a3b041022a7b06efc2434e0492544f826c07e3e84f707030723d378c8"
 }

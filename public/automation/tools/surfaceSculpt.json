@@ -1058,6 +1058,22 @@
     "chooseWhen": "点选或圈定现有 STEP 样条面的局部区域，沿设定方向软推拉，并锁定面边界。",
     "alternatives": [
       {
+        "id": "raisedSpan",
+        "chooseWhen": "建立独立悬臂。限制肩根交集，验证指定测点的前后净空，保留参照体。"
+      },
+      {
+        "id": "groupedCut",
+        "chooseWhen": "多刀减料。按空间相邻关系分组并核实每刀有效，整步提交，失败保留刀具。"
+      },
+      {
+        "id": "boundedFillet",
+        "chooseWhen": "只对指定的直边区间做精确固定半径圆角，限制两端，不扩到邻边。"
+      },
+      {
+        "id": "patchOpening",
+        "chooseWhen": "平背闭合样条外沿局部补口，或两张独立裁剪面之间搭桥封底。"
+      },
+      {
         "id": "meshReconstruct",
         "chooseWhen": "从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。"
       },
@@ -1137,5 +1153,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:25e545107e92a75fc316ad167c159d3070887d46ed2be11a8eab2731585a611c"
+  "docsHash": "sha256:bdb031b9dce05beb2ece3e68ff2e99c857a5b4af526380eff00ee8822c2c9bc3"
 }

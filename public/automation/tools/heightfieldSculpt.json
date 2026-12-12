@@ -3,7 +3,7 @@
   "title": "高度图浮雕精修",
   "label": "高度图浮雕精修",
   "category": "command",
-  "version": "1.76.1",
+  "version": "1.77.0",
   "description": "发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。",
   "implementationStatus": "implemented",
   "runtimeAvailability": "requires_ready_page",
@@ -101,6 +101,10 @@
         "chooseWhen": "读取浮雕参数/草稿指定点的控制高度，不是修改高度。"
       },
       {
+        "id": "inspectStages",
+        "chooseWhen": "只读复核单案例回执 ZIP 的父链、视图及几何证据，单独记录造型判断。"
+      },
+      {
         "id": "inspectMeshReconstruction",
         "chooseWhen": "只读检查正式网格拓扑，定位开放边和非流形接触，并返回可重建组件编号。"
       },
@@ -124,5 +128,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:695a24b56b0dd47a12c618299f4fe04ae7d60069194bc43c996ed2ce73dd8ba4"
+  "docsHash": "sha256:91157b6826b05be53e212a2eb824c9cc55124c1e9bc6199b92de7adcef0ec10e"
 }

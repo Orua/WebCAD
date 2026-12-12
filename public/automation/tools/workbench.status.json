@@ -14,7 +14,7 @@
     "status"
   ],
   "category": "workbench",
-  "version": "1.76.1",
+  "version": "1.77.0",
   "contextPolicy": "identity",
   "description": "按 runId 回读预览任务状态。",
   "purpose": "按 runId 回读预览任务状态。",
@@ -212,5 +212,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:794488a98573ee56ec7994b9d0cb99d74df2bfa21fe5d0a413d11a4bdee170b8"
+  "docsHash": "sha256:429f3cd9230191586b930c4ffccd47892e7d1a2575317e6fbe0e668750fbaa1f"
 }

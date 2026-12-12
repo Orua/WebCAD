@@ -2,7 +2,7 @@
   "id": "inspectMeshReconstruction",
   "title": "inspectMeshReconstruction",
   "category": "page-method",
-  "version": "1.76.1",
+  "version": "1.77.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -355,6 +355,10 @@
         "chooseWhen": "读取浮雕参数/草稿指定点的控制高度，不是修改高度。"
       },
       {
+        "id": "inspectStages",
+        "chooseWhen": "只读复核单案例回执 ZIP 的父链、视图及几何证据，单独记录造型判断。"
+      },
+      {
         "id": "sampleMeshRelief",
         "chooseWhen": "按输入网格指纹及支撑条件采样来源高度；不是直接套用照片灰度。"
       },
@@ -374,5 +378,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5d6cf0ca5b8a89092780c16fefabb29736ea95d023b4ced27ea51bf12d39c0f9"
+  "docsHash": "sha256:ede44cdda955700236913c4ccbe2941c544605f7727cf5af36dc03f793ca6c61"
 }

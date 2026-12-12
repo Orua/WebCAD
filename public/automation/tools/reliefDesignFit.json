@@ -2,7 +2,7 @@
   "id": "reliefDesignFit",
   "title": "reliefDesignFit",
   "category": "page-method",
-  "version": "1.76.1",
+  "version": "1.77.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -251,6 +251,10 @@
         "chooseWhen": "读取浮雕参数/草稿指定点的控制高度，不是修改高度。"
       },
       {
+        "id": "inspectStages",
+        "chooseWhen": "只读复核单案例回执 ZIP 的父链、视图及几何证据，单独记录造型判断。"
+      },
+      {
         "id": "inspectMeshReconstruction",
         "chooseWhen": "只读检查正式网格拓扑，定位开放边和非流形接触，并返回可重建组件编号。"
       },
@@ -274,5 +278,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:5bd3ed779d520f0b1f53f5155662211414551ac112d3b0b48041cc2f3919c4b2"
+  "docsHash": "sha256:75cb3f00c1b7004ba0ce73e49655a72e54ac5ae116fbe42d37865bd0b24d6393"
 }

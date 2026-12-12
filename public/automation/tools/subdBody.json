@@ -1423,6 +1423,22 @@
     "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。",
     "alternatives": [
       {
+        "id": "raisedSpan",
+        "chooseWhen": "建立独立悬臂。限制肩根交集，验证指定测点的前后净空，保留参照体。"
+      },
+      {
+        "id": "groupedCut",
+        "chooseWhen": "多刀减料。按空间相邻关系分组并核实每刀有效，整步提交，失败保留刀具。"
+      },
+      {
+        "id": "boundedFillet",
+        "chooseWhen": "只对指定的直边区间做精确固定半径圆角，限制两端，不扩到邻边。"
+      },
+      {
+        "id": "patchOpening",
+        "chooseWhen": "平背闭合样条外沿局部补口，或两张独立裁剪面之间搭桥封底。"
+      },
+      {
         "id": "meshReconstruct",
         "chooseWhen": "从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。"
       },
@@ -1502,5 +1518,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e958f5bae6daa83bc55a34f2d45b4d52c2b02b7de1c5e8f038517caf9a48c8cb"
+  "docsHash": "sha256:45ff0dde70ff83e2c5d8c135cc669c892402409c33c61cee316f6b3e31c1680b"
 }

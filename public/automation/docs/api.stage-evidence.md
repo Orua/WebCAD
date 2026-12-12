@@ -40,7 +40,12 @@ intendedStage 指本次实际完成的工序。调用方提供两个独立只读
 
 通过后，编号目录包含 model.step、model.webcad、view.png 和 receipt.json。仅在 readStageChain(root) 校验文件、父回执、实例和递增修订后继续。六步齐全时停止。STAGE_RENDER_PENDING 等渲染完成再查，STAGE_REVISION_MISMATCH 重新读取当前模型，STAGE_INSTANCE_MISMATCH 保留旧链并为新实例另建目录。遇到 STAGE_CHAIN_INVALID、STAGE_ARTIFACT_INVALID 或 STAGE_REVIEW_UNVERIFIED 时停止推进并核查原始材料。失败候选可从异常的 candidateDirectory 查找，不能当作已通过的阶段。
 
+## 工序回放与造型审稿
+
+将一个案例的编号目录打包为 ZIP，保留原始工程、STEP、PNG 和回执。用“检查 → 工序回放”打开，或使用 files.register 登记 ZIP 后调用 inspectStages({context,resourceId})。逐步查看 timeline 的画面、截面与保护点。按同一工序检查正面、斜视、低角、薄壁、槽口和压住关系。用 note 记录测量依据和动作是否成立。拿到 chainHash 后再传 expectedChainHash、decision 和 note。decision="reject" 可以否决几何有效但动作错误的结果。只有六步完整、具备工程冷开和截面依据的新版链，才可经人工确认标作 reviewed。旧版 01–06.json 配套 STEP 与图片只供历史对照，不能升级为加工放行。用完释放 resourceId。
+
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectStages: contextPolicy=identity
 inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity

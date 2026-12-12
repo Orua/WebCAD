@@ -16,6 +16,7 @@ configurePerformance({context,settings:{mode,preferredQuality,manualLock,allowAg
 开发单测不代表G5；真实2×2独立/compound×preferred/draft、同机每格至少3次交错、几何不变量与监测自身开销须另行冻结证据和实测。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectStages: contextPolicy=identity
 inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity

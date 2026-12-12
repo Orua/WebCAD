@@ -2,7 +2,7 @@
   "id": "inspectFit",
   "title": "inspectFit",
   "category": "page-method",
-  "version": "1.76.1",
+  "version": "1.77.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -12,7 +12,7 @@
     "method": "inspectFit",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "inspectFit({context,bodyAId,bodyBId,toleranceMm?:0.00001,volumeThresholdMm3?:0.000001})；选择两个当前单一封闭实体。",
+  "description": "inspectFit({context,bodyAId,bodyBId,toleranceMm?:0.00001,volumeThresholdMm3?:0.000001,expectation?,minGapMm?,probeXY?})。指定两个当前单一封闭实体。干拼可逐对给 clearance 留缝、contact 接触、allowOverlap 允许搭接、inFront 前方遮挡。仅留缝和遮挡可指定 minGapMm。遮挡必填 probeXY:[x,y]，从 +Z 看 A 是否在 B 前。",
   "synonyms": [
     "inspectFit",
     "干涉",
@@ -21,8 +21,8 @@
     "配合检查",
     "两实体"
   ],
-  "inputContract": "inspectFit({context,bodyAId,bodyBId,toleranceMm?:0.00001,volumeThresholdMm3?:0.000001})；选择两个当前单一封闭实体。",
-  "outputContract": "status=read，含两个 bodyId、公共体积、最短距离、locationMm 与当前 context。分类为 overlap、overlapBelowThreshold、contactWithinTolerance、separated。正体积返回 overlapBoundsMm，其他返回 witnessPoints。定位可用 setView.camera.target；位置是包围盒中心或见证点中点。多实体复合件先 extractSolid；对称件显式指定配对。布尔仅在隔离 BRep 副本执行。",
+  "inputContract": "inspectFit({context,bodyAId,bodyBId,toleranceMm?:0.00001,volumeThresholdMm3?:0.000001,expectation?,minGapMm?,probeXY?})。指定两个当前单一封闭实体。干拼可逐对给 clearance 留缝、contact 接触、allowOverlap 允许搭接、inFront 前方遮挡。仅留缝和遮挡可指定 minGapMm。遮挡必填 probeXY:[x,y]，从 +Z 看 A 是否在 B 前。",
+  "outputContract": "status=read，含两个 bodyId、公共体积、最短距离、locationMm 与当前 context。分类为 overlap、overlapBelowThreshold、contactWithinTolerance、separated。正体积返回 overlapBoundsMm，其他返回 witnessPoints。定位可用 setView.camera.target；位置是包围盒中心或见证点中点。多实体复合件先 extractSolid；对称件显式指定配对。布尔仅在隔离 BRep 副本执行。按预期回读 passes，未命中测点为 null。共面平背读取 baseOverlapMm2，probe 返回两体各段 Z 范围。单测点不能代表整片，也不能证明其他位置没有穿体。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -85,6 +85,26 @@
       },
       "volumeThresholdMm3": {
         "type": "number"
+      },
+      "expectation": {
+        "enum": [
+          "clearance",
+          "contact",
+          "allowOverlap",
+          "inFront"
+        ]
+      },
+      "minGapMm": {
+        "type": "number",
+        "minimum": 0
+      },
+      "probeXY": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
       }
     },
     "required": [
@@ -144,6 +164,26 @@
       },
       "volumeThresholdMm3": {
         "type": "number"
+      },
+      "expectation": {
+        "enum": [
+          "clearance",
+          "contact",
+          "allowOverlap",
+          "inFront"
+        ]
+      },
+      "minGapMm": {
+        "type": "number",
+        "minimum": 0
+      },
+      "probeXY": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
       }
     },
     "required": [
@@ -227,5 +267,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d992dd6c8ea9b55c5a0fa08c1f1746b7a2650b6613979cc3377933cac2038c3b"
+  "docsHash": "sha256:6a254ec468bd8c2beb7e3886bc541dc3e8bfe39653e57f5594c1c631a70ebf4e"
 }

@@ -38,6 +38,7 @@ analyzeSlopeContinue({context,bodyId,seamAnchorMm,maxAnchorDistanceMm?,...}) 用
 固定半径与分段立壁。用 fillet 的 edgeIds、radius 和 radiusFallback="none"。对自由曲面滚动圆角，在实际接触线两端和中段检查法截面半径及相切情况。平背无孔件的凹立壁可用 wallRadiiMm 逐边给半径，按 edgeIds 顺序一一对应，首项等于 radius。仅适用 Z=0 平背、竖直内角及支持的样条上缘。核对 blendReport.wallSegments，复查立壁与顶部补口的法向差和邻近保护位。固定 R 不足时保留基准，勿自行减小半径。多部位分阶段验收见 api.stage-evidence。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectStages: contextPolicy=identity
 inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity

@@ -13,6 +13,7 @@
 准备摘要是可审阅的普通JSON，不是任意JS/Python脚本。需要按顺序组合多步时沿现有run声明式批次，不执行eval。准备单32份/30分钟，绑定文档实例、修订及草稿版次；改模型后须重新准备。重复应用同编号只回原回执（含unknown），不会重复计算。prepared不是几何成功；最终按committed、精确量测与同修订渲染验收。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectStages: contextPolicy=identity
 inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity

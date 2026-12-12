@@ -3,6 +3,7 @@
 Agent 与 UI 默认冻结工作锚点，不再隐式沿 X 排布。未锁定工作锚点可能沿 Z 避让；连续精确建模显式指定 placement world/snapshot，或先归零再锁定。experimental 是成熟度，implemented 是实现状态；能否执行由当前页面 canExecute/blockers 决定。curveSweep sections/spine 的 spline 截面默认 points2d 为毫米坐标、保留旧折线；coordinateMode:normalized 才使用站点宽深，interpolation:periodicSpline 才生成闭合光滑周期样条。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectStages: contextPolicy=identity
 inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity

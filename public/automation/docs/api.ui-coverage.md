@@ -104,6 +104,18 @@
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
   },
+  "boundedFillet": {
+    "tools": [
+      "boundedFillet",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel",
+      "getState"
+    ],
+    "method": "execute",
+    "usage": "修饰 → 限界圆角，选择明确的直边与半径。预览核对扩链、受影响面和保护面。"
+  },
   "box": {
     "tools": [
       "box"
@@ -271,6 +283,18 @@
     ],
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+  },
+  "groupedCut": {
+    "tools": [
+      "groupedCut",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel",
+      "getJob",
+      "getState"
+    ],
+    "method": "execute",
+    "usage": "实体加工 → 分组减料。第一件为主体，随后 1–32 个独立刀具，整步原子提交。"
   },
   "guidedLoft": {
     "tools": [
@@ -492,6 +516,18 @@
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
   },
+  "patchOpening": {
+    "tools": [
+      "patchOpening",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel",
+      "getState"
+    ],
+    "method": "execute",
+    "usage": "曲面 → 跨面补口。rim 用闭合平背件，bridge 用两张独立来源面。"
+  },
   "planeSection": {
     "tools": [
       "planeSection"
@@ -577,6 +613,17 @@
     ],
     "method": "setView",
     "usage": "实体→快捷模型：setView({context,workspace:\"library\"})。默认按类别和复杂度排序；钮链/磨链同向嵌接、O字链0/90度交替，三种链均按内口受拉贴紧；链条使用sizeMode二选一输入linkCount或maxLengthMm，读bodies[].chainReport。选择固定工具后只设置参数；getModelLibrary/resolveModelLibrary与UI共用参数定义。缩略图和尺寸图直接读取预制图片，实际模型通过preview.start或quickModel生成。"
+  },
+  "raisedSpan": {
+    "tools": [
+      "raisedSpan",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel",
+      "getState"
+    ],
+    "method": "execute",
+    "usage": "曲面 → 悬起搭接。refs 按根部及遮挡参照顺序，给出空间截面、根区、覆盖点。检查 detailReport 和脱模风险。"
   },
   "referenceExtrude": {
     "tools": [
@@ -1454,10 +1501,11 @@
   },
   "export": {
     "tools": [
-      "files.export"
+      "files.export",
+      "measure"
     ],
     "method": "files.export",
-    "usage": "按全部对象或选中实体 ID 导出。STEP 保留精确曲面及合格网格原三角分面；STL 保持各件世界坐标；BREP 仅支持精确实体。"
+    "usage": "核对范围时用 measure 读取同修订各实体的实面 bounds 并按世界轴合计。按全部对象或选中实体 ID 导出。STEP 保留精确曲面及合格网格原三角分面；STL 保持各件世界坐标；BREP 仅支持精确实体。"
   },
   "rename": {
     "tools": [
@@ -1488,7 +1536,8 @@
     "tools": [
       "transform",
       "feature.edit",
-      "getState"
+      "getState",
+      "measure"
     ],
     "method": "execute",
     "usage": "编辑→实体尺寸；单实体世界轴长宽高。feature.add op:transform params:{sizeMm:[X,Y,Z],resizeAnchor:min|center|max},refs:[当前实体ID]，省略placement及其他变换。原始几何保留在上游，feature.edit改同一步参数；getState().bodies[].resizeReport回读实际尺寸。孔和圆角随整件分轴变形，不识别导入件原约束。"
@@ -1602,6 +1651,34 @@
     ],
     "method": "inspectProfile",
     "usage": "选定当前可编辑解析轮廓 bodyId；返回端点、零长、重线和直线相交问题，不修改工程。"
+  },
+  "inspectStages": {
+    "tools": [
+      "inspectStages",
+      "files.register",
+      "files.read",
+      "files.release"
+    ],
+    "method": "inspectStages",
+    "usage": "检查 → 工序回放。登记同一案例的阶段 ZIP，读取 timeline、chainHash 和 disposition。否决与复核结论只针对证据，不写入工程。"
+  },
+  "detailAction": {
+    "tools": [
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
+    ],
+    "method": "execute"
+  },
+  "layoutCheck": {
+    "tools": [
+      "measure",
+      "inspectFit",
+      "setView",
+      "getState"
+    ],
+    "method": "inspectFit",
+    "usage": "选择最多八个单实体，用同一修订读取每体实面范围，逐对声明留缝、接触、搭接或指定位置的前后遮挡。读取 passes、distanceMm、baseOverlapMm2、probe、locationMm。失败项保持未确认。"
   },
   "inspectFit": {
     "tools": [
@@ -1837,6 +1914,7 @@
 }
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectStages: contextPolicy=identity
 inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity

@@ -14,7 +14,7 @@
     "listDefinitions"
   ],
   "category": "workbench",
-  "version": "1.76.1",
+  "version": "1.77.0",
   "contextPolicy": "identity",
   "description": "按名称、版本和编号检索当前工程已安装的脚本定义。",
   "purpose": "按名称、版本和编号检索当前工程已安装的脚本定义。",
@@ -205,5 +205,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5f6e073ef68b9e7371f5625e4deaa971ee499fc2fb62a462d3caa2859df8f0c7"
+  "docsHash": "sha256:f748402581fc8b7a7be5382baa6b51711be010a797e46ad8063ab8eb5fa557a7"
 }

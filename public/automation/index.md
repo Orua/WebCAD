@@ -1,13 +1,14 @@
 # WebCAD 页面 API 索引
 
-API 1.76.1 · 操作目录 sha256:f544d99df8a375d4352b9b6429f1064155f180a6464b90138e3d4163326eb1fd
+API 1.77.0 · 操作目录 sha256:d10dd2d66110e3ab4b7b8c334894dba623652a9e463cffcf19d77721ed60f7b9
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
-长度 mm、角度 degrees、体积 mm³。严格契约：meshReconstruct、scultaPart、ellipsoid、guidedLoft、subdBody、bumpSet、badge、meshHeightfieldRelief、meshBoolean、logo、union、cut、intersect、transform、copy、reliefShoulder、meshReliefPlate、meshReliefEdit、box、cylinder、sphere、cone、torus、mirror、linearPattern、circularPattern、hole、holeWizard、draftFaces、multiHole、multiPocket、multiBoss、tap、faceHole、round、roundEnd、rounding、fillet、chamfer、shell、smoothTransition、autoRound、extractFaces、extractShell、sketchProfile、profileOffset、profileRepair、profileExtrude、profileRevolve、profileSweep、profileLoft、rodJunction、offsetSolid、offsetSurface、draftByPlane、helix、coil、thread、profileConstraints、faceGroove、innerTurn、outerTurn、refineShape、surfaceFairing、surfaceSculpt、surfaceFill、spatialSpline、networkSurface、projectCurveOnFace、surfaceBridge、slopeContinue、replaceSurfacePatch、relief；其余操作为 advisory。
+长度 mm、角度 degrees、体积 mm³。严格契约：raisedSpan、groupedCut、boundedFillet、patchOpening、meshReconstruct、scultaPart、ellipsoid、guidedLoft、subdBody、bumpSet、badge、meshHeightfieldRelief、meshBoolean、logo、union、cut、intersect、transform、copy、reliefShoulder、meshReliefPlate、meshReliefEdit、box、cylinder、sphere、cone、torus、mirror、linearPattern、circularPattern、hole、holeWizard、draftFaces、multiHole、multiPocket、multiBoss、tap、faceHole、round、roundEnd、rounding、fillet、chamfer、shell、smoothTransition、autoRound、extractFaces、extractShell、sketchProfile、profileOffset、profileRepair、profileExtrude、profileRevolve、profileSweep、profileLoft、rodJunction、offsetSolid、offsetSurface、draftByPlane、helix、coil、thread、profileConstraints、faceGroove、innerTurn、outerTurn、refineShape、surfaceFairing、surfaceSculpt、surfaceFill、spatialSpline、networkSurface、projectCurveOnFace、surfaceBridge、slopeContinue、replaceSurfacePatch、relief；其余操作为 advisory。
 
 ## 页面方法
 
+- `inspectStages`
 - `inspectMeshReconstruction`
 - `reliefWizard`
 - `prepareToolCall`
@@ -159,6 +160,7 @@ API 1.76.1 · 操作目录 sha256:f544d99df8a375d4352b9b6429f1064155f180a6464b90
 - `arcProfile` · advisory · Extrude exact closed XY LINE/ARC boundaries with optional holes
 - `autoRound` · migrated · 整件圆边 / Round every sharp edge of one solid
 - `badge` · migrated · 牌仔工具 / Thicken a planar face into an edge-rounded badge
+- `boundedFillet` · migrated · 限界圆角 / Bounded fillet
 - `box` · migrated · Box from local [0,0,0] to [width,depth,height] before placement
 - `bumpSet` · migrated · 批量凸点 / Fuse spherical or exact rational ellipsoid bumps and blend their seams once
 - `chamfer` · migrated · Equal-distance, two-distance or distance-angle chamfer of sharp edges
@@ -184,6 +186,7 @@ API 1.76.1 · 操作目录 sha256:f544d99df8a375d4352b9b6429f1064155f180a6464b90
 - `fillet` · migrated · Round sharp edges, shared face edges, face boundaries or the whole solid
 - `fittedSurface` · advisory · Fit a single B-spline face to a structured point grid
 - `group` · advisory · Group bodies as a compound without fusing
+- `groupedCut` · migrated · 分组减料 / Grouped cut
 - `guidedLoft` · migrated · 导向放样 / Framed sections, boundary guides and actual G1/G2 source jets
 - `helix` · migrated · Create an exact helical wire in the creation frame
 - `hole` · migrated · Cylindrical cut starting at placement-frame coordinates
@@ -208,6 +211,7 @@ API 1.76.1 · 操作目录 sha256:f544d99df8a375d4352b9b6429f1064155f180a6464b90
 - `offsetSolid` · migrated · Exact signed offset of all boundary faces of one solid
 - `offsetSurface` · migrated · Create one exact normal-offset face while preserving its source body
 - `outerTurn` · migrated · Turn the outside of a selected planar section to diameter
+- `patchOpening` · migrated · 跨面补口 / Patch opening
 - `planeSection` · advisory · 选择一个源对象，提取与指定平面的真实交线，保留原对象。XY 的坐标为 Z，XZ 为 Y，YZ 为 X。结果是精确线框，不是实体。result 默认 edges（保持原样的精确交线复合体，曲面放样上可能碎成几十条短边）；wire 把首尾相接的交线连成少量精确线框；polyline 按 samples（默认 64，4–512）每个环采样成直线折线，只作参考、不是精确交线。只读测量请改用 measureRelation mode:"planeSample"，不会留下特征。
 - `profileConstraints` · migrated · Solve common saved line/circle profile constraints and derive a new profile while preserving the source, entity IDs and ordered paths
 - `profileExtrude` · migrated · Extrude a placed exact profile into a new solid, join, cut or intersection
@@ -219,6 +223,7 @@ API 1.76.1 · 操作目录 sha256:f544d99df8a375d4352b9b6429f1064155f180a6464b90
 - `projectCurveOnFace` · migrated · 曲线投影与分面 / Directional projection onto a selected exact face
 - `projectedGroove` · advisory · 沿面法向的投影刻槽 / Surface-normal projected groove
 - `quickModel` · advisory · Parameterized product model; prefer getTool({id:"quickModel"}) then execute(request)
+- `raisedSpan` · migrated · 悬起搭接 / Raised span
 - `referenceExtrude` · advisory · 选择一个闭合平面线框或单张平面面。直接复用精确圆弧/样条边，不离散成多边形。带孔请提供单张平面面；散边的多个闭环不会自动猜测内外关系。方向为世界 XYZ 向量，距离可正可负。保留来源；导出时选择新实体。不是自动修补或从零反求原件。
 - `referenceLoft` · advisory · 按顺序选择 2–12 个平面闭合截面对象，每个对象仅一个外环，无内孔。复用精确曲线，支持不同位置/尺寸截面；由内核匹配边对应关系，结果须核对截面与外形。可选直纹。保留来源；失败不修改原工程。不保证任意原件完整重建。
 - `refineShape` · migrated · Refine same-domain faces and remove redundant splitter edges
@@ -314,6 +319,7 @@ API 1.76.1 · 操作目录 sha256:f544d99df8a375d4352b9b6429f1064155f180a6464b90
 - `template.uEndHolePlate` · advisory · 半圆冠与两条等宽直腿连成一块平板，直腿末端各有一个贯穿孔；内外冠同心，孔沿厚度方向贯穿。适合源图确认的单片 U 件，不含另一装配件、螺纹或截面圆杆。
 - `template.arcBandPlate` · advisory · 同心圆弧带板，角度、厚度、两端孔距与沉孔独立输入；用于分体环段，螺纹和装配件须另建。
 - `template.gableOpenFrame` · advisory · 两只直腿与屋顶形斜肩组成开口框，端部按指定 R 做两段圆角与短平底。内外宽、内外肩高、内外峰高、板厚分别输入。
+- `inspectStages` · page-method · inspectStages({context,resourceId,expectedChainHash?,decision?,note?})。files.register 登记单案例回执 ZIP（压缩 96 MiB，解包 160 MiB，文件不超过 120 个）。decision 为 pending、accept 或 reject。
 - `inspectMeshReconstruction` · page-method · inspectMeshReconstruction({context,bodyId,geometryHash?,showInView?}) 检查源网格。提供 targetBodyId、geometryHash、componentIndex、toleranceMm 后，对比一个精确实体；复合体再传 solidIndex。
 - `reliefWizard` · page-method · reliefWizard({context,action:get|source|handoff|createDesign|parameters|position|align,expectedRevision?,parameters?:{widthMm,heightMm,depthMm,mode,offsetX,offsetY,angleDeg},placement?:{offsetX,offsetY,leftMm,topMm,scale,angleDeg,depthMm},alignment?:horizontal|vertical|center})。createDesign支持无UI调用：{reliefId或resourceId,name?,idempotencyKey,widthMm,heightMm,depthMm,precisionMm?:0.05,invert?:false,sourceInterpretation:authoredHeightMap}，从原始高度图走Services高度转换并保存设计草稿；返回designId/draftRevision/conversion，geometryReady:false，再按nextAction走reliefDesignField/reliefDesignFit/prepareReliefDesignRelief。它不使用普通轮廓桥接，不把照片当高度，不静默改变方向、尺寸或高度。get读取当前浮雕编辑器；source将实际UI原件绑定为reliefId，返回bodyId和params；handoff在绑定后受控关闭编辑器，释放任务占用供Agent提交；parameters修改同一表单；position/align操作同一平面画布定位草稿，不计算几何。需先由用户打开浮雕工具。
 - `prepareToolCall` · page-method · prepareToolCall({context,toolId,args?})；续接{context,callPreparationId,answers:{问题answerPath:答案}}。全部工具卡都有preparation入口。建模操作会路由prepareOperation；页面方法、编辑命令和文件工具预检后返回原工具nextCall。
@@ -383,7 +389,7 @@ API 1.76.1 · 操作目录 sha256:f544d99df8a375d4352b9b6429f1064155f180a6464b90
 - `prepareProfileEdit` · page-method · prepareProfileEdit({context,bodyId,mode:"intersections"|"trim"|"extend"|"trimCircle"|"fillet",entityId?,targetId?,edgeIds?,endpoint?,candidateId?,startCandidateId?,endCandidateId?,keepSide?,radiusMm?,arcId?,output?})。二维圆角可用 edgeIds:[两条当前边索引] 替代 entityId/targetId，支持解析轮廓及其未缩放的移动/旋转副本，选择先后不限；须显式 radiusMm 与新 arcId。
 - `inspectConstraints` · page-method · inspectConstraints({context,bodyId})；当前保存的 sketchProfile 或 profileConstraints 派生轮廓。只读诊断已有关系；矩形转换为明确四条解析边并保留形状关系。
 - `projectProfile` · page-method · projectProfile({context,bodyId,edgeIds:[当前边索引],frame?:{origin,quaternion}})；或用 pointWorld:[x,y,z] 投影明确坐标点。
-- `inspectFit` · page-method · inspectFit({context,bodyAId,bodyBId,toleranceMm?:0.00001,volumeThresholdMm3?:0.000001})；选择两个当前单一封闭实体。
+- `inspectFit` · page-method · inspectFit({context,bodyAId,bodyBId,toleranceMm?:0.00001,volumeThresholdMm3?:0.000001,expectation?,minGapMm?,probeXY?})。指定两个当前单一封闭实体。干拼可逐对给 clearance 留缝、contact 接触、allowOverlap 允许搭接、inFront 前方遮挡。仅留缝和遮挡可指定 minGapMm。遮挡必填 probeXY:[x,y]，从 +Z 看 A 是否在 B 前。
 - `surfaceAnalysis` · page-method · surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,showInView?})；mode=clear 仅发 context 与 mode。
 - `analyzeSlopeContinue` · page-method · analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,maxAnchorDistanceMm?,neighborAnchorMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})
 - `inspectThickness` · page-method · inspectThickness({context,bodyId,mode:"ray",point:[x,y,z],direction:[dx,dy,dz]})；或 mode:"faces",faceAId,faceBId,point；两面须平行且射线穿过连续材料。

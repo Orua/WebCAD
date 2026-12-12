@@ -1554,6 +1554,10 @@
         "chooseWhen": "读取浮雕参数/草稿指定点的控制高度，不是修改高度。"
       },
       {
+        "id": "inspectStages",
+        "chooseWhen": "只读复核单案例回执 ZIP 的父链、视图及几何证据，单独记录造型判断。"
+      },
+      {
         "id": "inspectMeshReconstruction",
         "chooseWhen": "只读检查正式网格拓扑，定位开放边和非流形接触，并返回可重建组件编号。"
       },
@@ -1577,5 +1581,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:aec8653441e2e9fa8d3c9188da15d84dac510242194f46fc421eabb82910c6c4"
+  "docsHash": "sha256:7e5a0a7076d1cbaea170431d37e65745efb400f1a8954eb6edc7a62275b7c0bb"
 }

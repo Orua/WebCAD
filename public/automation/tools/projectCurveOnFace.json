@@ -884,6 +884,22 @@
     "chooseWhen": "用给定方向将空间边投影到指定面，得到实际面上线或拆分后的精确面。",
     "alternatives": [
       {
+        "id": "raisedSpan",
+        "chooseWhen": "建立独立悬臂。限制肩根交集，验证指定测点的前后净空，保留参照体。"
+      },
+      {
+        "id": "groupedCut",
+        "chooseWhen": "多刀减料。按空间相邻关系分组并核实每刀有效，整步提交，失败保留刀具。"
+      },
+      {
+        "id": "boundedFillet",
+        "chooseWhen": "只对指定的直边区间做精确固定半径圆角，限制两端，不扩到邻边。"
+      },
+      {
+        "id": "patchOpening",
+        "chooseWhen": "平背闭合样条外沿局部补口，或两张独立裁剪面之间搭桥封底。"
+      },
+      {
         "id": "meshReconstruct",
         "chooseWhen": "从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。"
       },
@@ -963,5 +979,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b7323e52f14e2afe2d1207a0da3aff5d20ee6b26b1bece283aeaf34dad382405"
+  "docsHash": "sha256:5d052302ccfa661c8b3a05ab17f9457a725a1d6d17bc4ded2268e93ed1d8b5d9"
 }

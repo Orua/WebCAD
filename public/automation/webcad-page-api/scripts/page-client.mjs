@@ -5,7 +5,7 @@ var files = /* @__PURE__ */ new Set(["capabilities", "register", "new", "open", 
 for (const name of ["getModelLibrary", "updateModelLibrary", "resolveModelLibrary"]) methods.add(name);
 for (const name of ["getServices", "setServices", "getServicesCapabilities", "clearServicesCredential", "getServicesJob", "getServicesRequest", "getServicesRouting", "decideServicesWait", "prepareReliefTopologyUpgrade", "recoverServicesJob", "cancelServicesJob", "sampleReliefHeight", "prepareReliefSculpt", "inspectRound"]) methods.add(name);
 for (const name of ["confirmWritten", "reattach"]) files.add(name);
-for (const name of ["getBatchReceipt", "recoverKernel", "recoverUnsaved", "inspectMeshReconstruction", "sampleMeshRelief", "waitFor", "probeBlendRadius", "surfaceAnalysis", "analyzeSlopeContinue"]) methods.add(name);
+for (const name of ["getBatchReceipt", "recoverKernel", "recoverUnsaved", "inspectStages", "inspectMeshReconstruction", "sampleMeshRelief", "waitFor", "probeBlendRadius", "surfaceAnalysis", "analyzeSlopeContinue"]) methods.add(name);
 methods.add("getEvidenceImage");
 for (const name of ["getPerformanceState", "configurePerformance", "acknowledgePerformanceAdvisory"]) methods.add(name);
 for (const name of ["getMetalMaterials", "setMetalMaterials"]) methods.add(name);
@@ -202,12 +202,21 @@ async function readPage(page, { revision, instance }) {
         await api.files.release({ resourceId: result.resourceId });
       }
     };
+    const measured = [];
+    for (const b of before.bodies) {
+      if (b.solidCount !== 1) throw Error("STAGE_BODY_NOT_SOLID");
+      if (b.metricsDeferred || b.boundsSource !== "exact-brep") {
+        const result = await api.measure({ context: ctx, bodyId: b.id });
+        if (result.status !== "read" || !result.bounds || !Number.isFinite(result.volume)) throw Error("STAGE_MEASUREMENT_PENDING");
+        measured.push({ ...b, bounds: result.bounds, volume: result.volume });
+      } else measured.push(b);
+    }
     const step = await detach("export", { format: "step" }), project = await detach("save", { mode: "editable" });
     const image = await api.capture({ context: ctx, format: "png", maxWidth: 1080 });
     if (image.status !== "read" || !image.dataUrl?.startsWith("data:image/png;base64,")) throw Error("STAGE_CAPTURE_PENDING");
     if (identity(before) !== identity(api.getState())) throw Error("STAGE_REVISION_MISMATCH");
     return {
-      snapshot: { bodies: before.bodies.map((b) => ({
+      snapshot: { bodies: measured.map((b) => ({
         id: b.id,
         name: b.name,
         solidCount: b.solidCount,

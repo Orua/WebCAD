@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:f544d99df8a375d4352b9b6429f1064155f180a6464b90138e3d4163326eb1fd",
-  "docsHash": "sha256:4046bdc3dfcce708b49d4e46243e4a261ba188286741062abc543115bc3fa885",
+  "catalogHash": "sha256:d10dd2d66110e3ab4b7b8c334894dba623652a9e463cffcf19d77721ed60f7b9",
+  "docsHash": "sha256:ed7ae18b2566a71e2bcbfc8242634a06ea2edf061c25365ed6f7b93941b79f94",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -16,6 +16,21 @@
       ],
       "meshReconstruct": [
         "api.mesh-reconstruction"
+      ],
+      "inspectStages": [
+        "api.stage-evidence"
+      ],
+      "raisedSpan": [
+        "api.precise-details"
+      ],
+      "groupedCut": [
+        "api.precise-details"
+      ],
+      "boundedFillet": [
+        "api.precise-details"
+      ],
+      "patchOpening": [
+        "api.precise-details"
       ],
       "inspectMeshReconstruction": [
         "api.mesh-reconstruction"
@@ -76,6 +91,49 @@
   "selectionPolicy": "Read api.reading-map once; route by task; read only readFirst; compare selectionGuide; fetch selected complete cards. docs/tools are candidates, not mandatory bulk reads. Exact UI actions use routes.json. Live IDs come from the page.",
   "routes": [
     {
+      "id": "modeling.precise-details",
+      "title": "干拼、立体叠压、分组加工和局部补口",
+      "keywords": [
+        "干拼预检",
+        "前后遮挡",
+        "应留缝",
+        "悬起搭接",
+        "悬起",
+        "遮挡顺序",
+        "分组减料",
+        "限界圆角",
+        "局部补口",
+        "跨面补口",
+        "空行程",
+        "raisedSpan",
+        "boundedFillet",
+        "groupedCut",
+        "patchOpening"
+      ],
+      "docs": [
+        "api.precise-details",
+        "api.freeform-modeling",
+        "api.stage-evidence"
+      ],
+      "tools": [
+        "inspectFit",
+        "measure",
+        "raisedSpan",
+        "groupedCut",
+        "boundedFillet",
+        "patchOpening",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "getJob",
+        "inspectStages"
+      ],
+      "note": "按具体关系检查真实材料。使用独立候选，确认范围、保护区和误差再提交。",
+      "readFirst": "api.precise-details",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
+    {
       "id": "modeling.stage-evidence",
       "title": "分体造型与分阶段验收",
       "keywords": [
@@ -83,6 +141,9 @@
         "分阶段",
         "六阶段",
         "阶段回执",
+        "阶段审稿",
+        "工序回放",
+        "造型审稿",
         "阶段验收",
         "阶段复核",
         "独立体干拼",
@@ -99,6 +160,7 @@
         "recipe.file-workflow"
       ],
       "tools": [
+        "inspectStages",
         "getState",
         "getJob",
         "files.export",

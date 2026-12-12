@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
-  "pageApiVersion": "1.76.1",
-  "buildId": "2e9cc344c25b13bee04db4f2b8e10131af431c82-src-52c444719128197b",
-  "catalogHash": "sha256:f544d99df8a375d4352b9b6429f1064155f180a6464b90138e3d4163326eb1fd",
-  "docsHash": "sha256:4046bdc3dfcce708b49d4e46243e4a261ba188286741062abc543115bc3fa885",
+  "pageApiVersion": "1.77.0",
+  "buildId": "13177707b9d9243de563f3065e03c61c0310b30f-src-753d5ea0ca46c6fb",
+  "catalogHash": "sha256:d10dd2d66110e3ab4b7b8c334894dba623652a9e463cffcf19d77721ed60f7b9",
+  "docsHash": "sha256:ed7ae18b2566a71e2bcbfc8242634a06ea2edf061c25365ed6f7b93941b79f94",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -126,6 +126,18 @@
       ],
       "method": "execute",
       "usage": "实体外观：透明塑料/玻璃、不透明度、粗糙度及图片投射。body.appearance用显式opacity/transmission/ior/thicknessMm和texture；getState().surface读回资产身份及毫米投射，撤销/工程重开保留。"
+    },
+    "boundedFillet": {
+      "tools": [
+        "boundedFillet",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "getState"
+      ],
+      "method": "execute",
+      "usage": "修饰 → 限界圆角，选择明确的直边与半径。预览核对扩链、受影响面和保护面。"
     },
     "box": {
       "tools": [
@@ -253,6 +265,14 @@
       "method": "getDebugReport",
       "usage": "按source/level/query筛选。复制/下载为宿主clipboard/download动作，API返回相同诊断数据供宿主保存；不宣称已写盘。不读取服务器磁盘日志。"
     },
+    "detailAction": {
+      "tools": [
+        "preview.start",
+        "preview.commit",
+        "preview.cancel"
+      ],
+      "method": "execute"
+    },
     "display": {
       "tools": [
         "setView"
@@ -325,10 +345,11 @@
     },
     "export": {
       "tools": [
-        "files.export"
+        "files.export",
+        "measure"
       ],
       "method": "files.export",
-      "usage": "按全部对象或选中实体 ID 导出。STEP 保留精确曲面及合格网格原三角分面；STL 保持各件世界坐标；BREP 仅支持精确实体。"
+      "usage": "核对范围时用 measure 读取同修订各实体的实面 bounds 并按世界轴合计。按全部对象或选中实体 ID 导出。STEP 保留精确曲面及合格网格原三角分面；STL 保持各件世界坐标；BREP 仅支持精确实体。"
     },
     "extractFaces": {
       "tools": [
@@ -468,6 +489,18 @@
       "method": "execute",
       "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
     },
+    "groupedCut": {
+      "tools": [
+        "groupedCut",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "getJob",
+        "getState"
+      ],
+      "method": "execute",
+      "usage": "实体加工 → 分组减料。第一件为主体，随后 1–32 个独立刀具，整步原子提交。"
+    },
     "guidedLoft": {
       "tools": [
         "guidedLoft"
@@ -586,6 +619,16 @@
       "method": "analyzeSlopeContinue",
       "usage": "输入接缝世界锚点与下降方向；旧缝消失回读 matched:false；预览/应用走 slopeContinue。"
     },
+    "inspectStages": {
+      "tools": [
+        "inspectStages",
+        "files.register",
+        "files.read",
+        "files.release"
+      ],
+      "method": "inspectStages",
+      "usage": "检查 → 工序回放。登记同一案例的阶段 ZIP，读取 timeline、chainHash 和 disposition。否决与复核结论只针对证据，不写入工程。"
+    },
     "inspectSurfaceQuality": {
       "tools": [
         "surfaceAnalysis"
@@ -667,6 +710,16 @@
       ],
       "method": "setView",
       "usage": "language:zh/en。"
+    },
+    "layoutCheck": {
+      "tools": [
+        "measure",
+        "inspectFit",
+        "setView",
+        "getState"
+      ],
+      "method": "inspectFit",
+      "usage": "选择最多八个单实体，用同一修订读取每体实面范围，逐对声明留缝、接触、搭接或指定位置的前后遮挡。读取 passes、distanceMm、baseOverlapMm2、probe、locationMm。失败项保持未确认。"
     },
     "linearPattern": {
       "tools": [
@@ -977,6 +1030,18 @@
       "method": "pasteSelection",
       "usage": "context、idempotencyKey；整体底面中心放在锚点。粘贴按对象新增特征，共用2000特征及当前工程容量检查，超限不提交。"
     },
+    "patchOpening": {
+      "tools": [
+        "patchOpening",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "getState"
+      ],
+      "method": "execute",
+      "usage": "曲面 → 跨面补口。rim 用闭合平背件，bridge 用两张独立来源面。"
+    },
     "pathEdit": {
       "tools": [
         "inspectProfile",
@@ -1156,6 +1221,17 @@
       ],
       "method": "setView",
       "usage": "兼容旧快捷入口；setView({context,workspace:\"library\"})打开同一快捷模型工具，频率仍可getQuickModelUsage只读。"
+    },
+    "raisedSpan": {
+      "tools": [
+        "raisedSpan",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "getState"
+      ],
+      "method": "execute",
+      "usage": "曲面 → 悬起搭接。refs 按根部及遮挡参照顺序，给出空间截面、根区、覆盖点。检查 detailReport 和脱模风险。"
     },
     "rectBadge": {
       "tools": [
@@ -1348,7 +1424,8 @@
       "tools": [
         "transform",
         "feature.edit",
-        "getState"
+        "getState",
+        "measure"
       ],
       "method": "execute",
       "usage": "编辑→实体尺寸；单实体世界轴长宽高。feature.add op:transform params:{sizeMm:[X,Y,Z],resizeAnchor:min|center|max},refs:[当前实体ID]，省略placement及其他变换。原始几何保留在上游，feature.edit改同一步参数；getState().bodies[].resizeReport回读实际尺寸。孔和圆角随整件分轴变形，不识别导入件原约束。"
@@ -1853,6 +1930,7 @@
     "advancedLoft": "高级放样",
     "arcProfile": "解析线弧轮廓 / 线弧拉伸",
     "autoRound": "整件圆边",
+    "boundedFillet": "限界圆角 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / getState",
     "box": "长方体",
     "bumpSet": "批量凸点",
     "chamfer": "倒角",
@@ -1877,6 +1955,7 @@
     "faceHole": "面上打孔",
     "fittedSurface": "拟合曲面",
     "group": "组合",
+    "groupedCut": "分组减料 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / getJob / getState",
     "guidedLoft": "导向放样",
     "helix": "螺旋线",
     "hole": "打孔",
@@ -1901,6 +1980,7 @@
     "offsetSolid": "实体偏置",
     "offsetSurface": "偏置面",
     "outerTurn": "外车",
+    "patchOpening": "跨面补口 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / getState",
     "planeSection": "提取真实截面 / 提取截面",
     "profileConstraints": "约束尺寸 / inspectConstraints",
     "profileExtrude": "轮廓拉伸 / 加工 / 轮廓加工",
@@ -1912,6 +1992,7 @@
     "projectCurveOnFace": "曲线投影与分面 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
     "projectedGroove": "沿面法向的投影刻槽 / Surface-normal projected groove",
     "quickModel": "快捷模型 / setView / getModelLibrary / resolveModelLibrary / run / 预览模型、原特征编辑或文件插入",
+    "raisedSpan": "悬起搭接 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / getState",
     "referenceExtrude": "参考轮廓拉伸 / 轮廓拉伸",
     "referenceLoft": "参考截面放样 / 截面放样",
     "refineShape": "清理分割线 / getState / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销",
@@ -2013,12 +2094,12 @@
     "new": "新建工程",
     "open": "打开工程 / 导入",
     "save": "保存工程 / 下载文件 / 写入文件",
-    "export": "导出文件",
+    "export": "导出文件 / measure",
     "rename": "工程改名",
     "editFeature": "修改参数 / 特征改名 实体名称",
     "visibility": "显示 隐藏实体",
     "explode": "拆散 / 组合拆散 多实体分解",
-    "resizeBody": "移动 / 旋转 / 修改参数 / getState",
+    "resizeBody": "移动 / 旋转 / 修改参数 / getState / measure",
     "bodySurface": "实体原色 颜色 金属 材质",
     "perPartMetal": "实体原色 颜色 金属 材质",
     "bodyColor": "实体原色 颜色 金属 材质",
@@ -2035,6 +2116,9 @@
     "measure": "measure / queryGeometry / getState",
     "inspectPrintability": "成型检查 / inspectPrintability",
     "inspectProfile": "inspectProfile",
+    "inspectStages": "工序回放 / inspectStages / 登记文件资源 / 读取文件字节 / 释放文件资源",
+    "detailAction": "预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",
+    "layoutCheck": "干拼预检 / measure / inspectFit / setView / getState",
     "inspectFit": "干涉间隙 / inspectFit",
     "inspectFitLocate": "inspectFit / setView",
     "inspectThickness": "壁厚 / inspectThickness",
