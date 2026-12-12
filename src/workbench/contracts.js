@@ -274,6 +274,23 @@ export const WORKBENCH_IDENTITY_METHODS = Object.freeze(
 /** Versioned CAD helpers available inside build(values, cad). Documented for AI; not free-standing geometry commits. */
 export const WORKBENCH_RUNTIME_EXTENSIONS = Object.freeze([
   {
+    id:'cad.makeBridgedSolid',scope:'runtime',callable:false,callSite:'build',
+    title:'平背主面局部相切拼接',
+    description:'cad.makeBridgedSolid({grids,joins,baseZ:0}) → shape。2–6 片同列数的有序主面点阵沿行方向串接，总计不超过 10000 点，相邻端行同序重合。每个接界的 before 和 after 是两侧原 U 参数的退让比例，tension 是切向长度系数，不是固定半径。保留主面，另建 G1 过渡。无效接界返回 PARAM_SCHEMA_INVALID，预览核对实体数及接界再应用。',
+    inputSchema:{type:'object',additionalProperties:false,required:['grids','joins'],
+      properties:{
+        grids:{type:'array',minItems:2,maxItems:6,items:{type:'array',minItems:4,maxItems:81,
+          items:{type:'array',minItems:4,maxItems:81,
+            items:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}}}}},
+        joins:{type:'array',minItems:1,maxItems:5,items:{type:'object',additionalProperties:false,required:['before','after'],
+          properties:{before:{type:'number',minimum:.001,maximum:.45},after:{type:'number',minimum:.001,maximum:.45},
+            tension:{type:'number',minimum:.1,maximum:1,default:.72}}}},
+        baseZ:{type:'number',unit:'mm',default:0,minimum:-1e6,maximum:1e6},
+      },
+    },
+    apiVersion:WORKBENCH_API_VERSION,
+  },
+  {
     id:'cad.makeRadialSolid',scope:'runtime',callable:false,callSite:'build',
     title:'环形控制网封平背',
     description:'cad.makeRadialSolid({center,rings,baseZ=0}) → shape。控制点按从内到外、每圈同向一周排列，不重复首点；第一圈与中心等高，环向三次样条光滑闭合。不是过点插值。以第一列为径向接线，检查实际轮廓与尺寸。点高于底面。环次序或高度无效返回 PARAM_SCHEMA_INVALID；预览失败不提交。',

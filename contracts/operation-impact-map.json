@@ -3255,6 +3255,7 @@
         "src/workbench/bspline-solid.js",
         "src/workbench/flat-back.js",
         "src/workbench/radial-grid.js",
+        "src/workbench/grid-bridge.js",
         "src/workbench/runtime.js",
         "src/workbench/contracts.js",
         "src/operation-catalog.js",
@@ -3264,7 +3265,7 @@
       "servicesImpact": "Local-only; no Services or remote solver path",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, page workbench.* methods, shared command execution and generated tool card",
-      "documentImpact": "Workbench script and parameters remain in document.workbenches. Sample grids use flat-back-v1 and top.points. Radial closed grids use radial-v1 with top.center and top.rings. Legacy control-net recipes replay unchanged.",
+      "documentImpact": "Workbench script and parameters remain in document.workbenches. Sample grids use flat-back-v1 and top.points. Radial closed grids use radial-v1 with top.center and top.rings. Local grid bridges use bridge-v1 with top.grids and top.joins. Legacy control-net recipes replay unchanged.",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
         "tests/operation-contract.test.mjs"

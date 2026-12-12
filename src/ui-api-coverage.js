@@ -124,7 +124,7 @@ export const UI_API_ROUTES = Object.freeze({
   textCommand:{tools:['executeText'],method:'executeText',usage:'仅解析白名单文本命令，编译为当前页面 run 事务；dryRun 可先读回实际步骤。'},
   fitProfile:{tools:['fitProfile'],method:'fitProfile',usage:'输入有序的二维截面点，返回圆或直线的数值拟合参数及残差；不修改工程。'},
   screenshot:{tools:['capture','files.export'],method:'capture'},
-  jsWorkbenchSolid:{tools:['workbench.getExtension','workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.cancel','getState'],method:'workbench.preview',usage:'脚本工作台参数面板：build 内可用 cad.makeFlatBackSolid 或 cad.makeRadialSolid 生成平背实体；共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。'},
+  jsWorkbenchSolid:{tools:['workbench.getExtension','workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.cancel','getState'],method:'workbench.preview',usage:'脚本工作台参数面板：build 内可用 cad.makeFlatBackSolid 或 cad.makeRadialSolid 生成平背实体，cad.makeBridgedSolid 在同序接界间补局部过渡；共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。'},
   workbenchPanel:{tools:['workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.cancel'],method:'workbench.read',usage:'打开可操作脚本工作台面板。'},
   scriptWorkbench:{tools:['workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply'],method:'workbench.read',usage:'脚本工作台入口别名。'},
   analyzeSlopeContinue:{tools:['analyzeSlopeContinue','slopeContinue'],method:'analyzeSlopeContinue',usage:'半坡续面分析；matched:false 表示旧缝无匹配。'},
@@ -137,4 +137,3 @@ export function requireUIRoute(action){
   if(!Object.hasOwn(UI_API_ROUTES,action))throw new Error(`UI action ${action} requires a public AI interface and documentation before release`);
   return UI_API_ROUTES[action];
 }
-

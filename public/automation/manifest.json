@@ -1,9 +1,9 @@
 {
   "version": "1.75.28",
-  "buildId": "4b65ff788aa882abef578b70606f289c32c1a60c-src-44c95d6d9c7296a7-working",
+  "buildId": "ab4731464ecd31341ea3c433b39187b648d3bd70-src-737627deff5f5b90-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:dc8ac744980bff273d730f57b99aa6246a9e9168abc97fe7ab48df1d6bd1fadd",
-  "docsHash": "sha256:1a33bc68ec6c77d605f8bef146c4db1106dce3e920f5e3f6d44d7b2b23a52d31",
+  "catalogHash": "sha256:cc9b956a93f70b4ac9a551d7f11fcf6507678e0bd7bafb47b6b7c6ef8a03cbec",
+  "docsHash": "sha256:11619a3290cc9bf9247ca755d5e3b70ec29ccb18be5964a1727b61e3e1f9d0a6",
   "apiMethods": [
     "reliefWizard",
     "prepareToolCall",
@@ -2870,7 +2870,7 @@
       "label": "列出工作台扩展函数",
       "category": "workbench",
       "version": "1.75.28",
-      "docsHash": "sha256:7cc46b7a3218f5ed65b594f14f1bf217c88482a719c0ce4c83418cb03b9f0e7f",
+      "docsHash": "sha256:f873f2c3c453f31ce1c019cf104672212cdf69a8b3b2d295354197242e8375c0",
       "url": "tools/workbench.listExtensions.json"
     },
     {
@@ -3486,7 +3486,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:2d12c26b1bbc7f18e13d24e1cf8b4cb8bfd99a097b184d141a8aee40a702a720",
+      "docsHash": "sha256:1f0101f74281b3a661765ac51f65249f889379552b488695e68aeff1c59bc7f6",
       "url": "docs/api.ui-coverage.md"
     },
     {
@@ -3501,7 +3501,7 @@
     },
     {
       "id": "api.workbench",
-      "docsHash": "sha256:02dd8effa6e493c1b8b45400552ebb2f3e1d01967e18f20ca6c04dd603ee1da9",
+      "docsHash": "sha256:be3f0467ad046cd2224dfee297d92e14ff17b987a0f248947ee0dbf71026678c",
       "url": "docs/api.workbench.md"
     },
     {

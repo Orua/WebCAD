@@ -1185,3 +1185,5 @@ cad.output({key: 'sail', shape, name: '弧面'});
 ```
 
 环向轮廓使用 cad.makeRadialSolid({center,rings,baseZ:0})。center 和各圈控制点均为毫米三元组，由内向外 3–48 圈，每圈 8–160 点，同向绕一周、不重复起点，第一圈与中心等高。首列沿所需的径向接线布置。环向闭合三次样条使用控制点，不保证穿过控制点，需用实面测量范围。旧版无法重建 radial-v1 配方。两种新配方在工作台建模时回读精确尺寸，外部文件重开后若显示 boundsSource 为 conservative-display-box 则仍应按需查询实面。脚本和参数草稿都可撤销，提交几何单独计一步。
+
+已试摆的有序点阵可用 cad.makeBridgedSolid({grids:[left,right],joins:[{before:.15,after:.08,tension:.72}],baseZ:0})。2–6 片主面按行方向排列，总共最多 10000 点，列数一致，相邻最后一行和下一片首行逐点同序重合。before 和 after 是原始参数域的退让比例，在 0.001 到 0.45 之间。tension 是正切向系数，范围 0.1 到 1。通过插结保留裁线外的原面，并在两条截线上以相同列基函数配对，生成独立三次相切过渡面。工程保存 bridge-v1 配方。限相接的有序平背主面，非固定半径，不能替代自由选边圆角。应检查倒扣、自交和截面保形，invalid grid 或无效接界禁止提交。

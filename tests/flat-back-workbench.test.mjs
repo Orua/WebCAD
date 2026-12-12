@@ -68,3 +68,34 @@ test('one smooth radial seam, a planar bottom and a closed curved side',async()=
   rings[0][0][2]=3;
   await assert.rejects(runWorkbenchScript({type:'build',source:source(rings)}),{code:'PARAM_SCHEMA_INVALID'});
 });
+
+test('bridges trim only the facing ends and match both tangent planes',async()=>{
+  const {bridgeGrids,validateBridge}=await import('../src/workbench/grid-bridge.js');
+  const make=x=>Array.from({length:11},(_,i)=>Array.from({length:6},(_,j)=>[x+i,j,5+Math.abs(x+i-10)*.2+j*.1]));
+  const grids=[make(0),make(10),make(20)],joins=[{before:.2,after:.15},{before:.28,after:.3}];
+  const input={grids,joins};
+  validateBridge(input,validateFlatBack);
+  const pieces=bridgeGrids(input,validateFlatBack);
+  assert.equal(pieces.length,5);
+  assert.ok(Math.abs(pieces[0].poles.at(-1)[0][0]-8)<1e-8);
+  assert.ok(Math.abs(pieces[2].poles[0][0][0]-11.5)<1e-8);
+  for(let i=1;i<pieces.length;i++){
+    const a=pieces[i-1].poles,b=pieces[i].poles;
+    assert.deepEqual(a.at(-1),b[0]);
+    for(let j=0;j<b[0].length;j++){
+      const slope=(p,q)=>(p[2]-q[2])/(p[0]-q[0]);
+      assert.ok(Math.abs(slope(a.at(-1)[j],a.at(-2)[j])-slope(b[1][j],b[0][j]))<1e-8);
+    }
+  }
+  const source="defineWorkbench({apiVersion:1,fields(){return []},build(v,cad){cad.output({key:'ribbon',shape:cad.makeBridgedSolid("+JSON.stringify(input)+")})}})";
+  const {outputs:[{net}]}=await runWorkbenchScript({type:'build',source});
+  const body=buildBSplineSolid(cad,net),faces=body.faces;
+  try{
+    assert.equal(faces.length,18);
+    assert.ok(body instanceof cad.Solid);
+    assert.equal(faces.filter(f=>f.geomType==='PLANE').length,1);
+  } finally {faces.forEach(f=>f.delete());body.delete();}
+  assert.throws(()=>validateBridge({grids,joins:[]},validateFlatBack),{code:'PARAM_SCHEMA_INVALID'});
+  grids[1][0][2][2]+=.5;
+  assert.throws(()=>validateBridge(input,validateFlatBack),{code:'PARAM_SCHEMA_INVALID'});
+});
