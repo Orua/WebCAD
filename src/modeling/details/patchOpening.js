@@ -1,3 +1,5 @@
+import {polygonPatch} from './multi-patch.js';
+import {fairBridge} from './fair-bridge.js';
 import {spatialBridge} from './spatial-bridge.js';
 import {panelBridge} from './panel-bridge.js';
 import {smoothBridge,verifyBridge} from './smooth-bridge.js';
@@ -31,6 +33,8 @@ const bridgeSchema = object({
   minGapMm: number(0.005, 10), maxGapMm: number(0.01, 20),
 });
 const bridgeOptions={
+  fairing:{type:'string',enum:['audit','optimize'],description:'Audit the bridge or jointly adjust interior poles within an explicit maxDriftMm.'},
+  maxDriftMm:number(0,10000),
   pairing:{type:'string',enum:['adaptive'],description:'Match two rails monotonically and solve panels independently. Requires G1 or G2.'},
   matches:{type:'array',minItems:1,maxItems:7,items:{type:'array',minItems:2,maxItems:2,items:number(0,1)},
     description:'Optional interior anchor pairs [first, second] on oriented rails for adaptive matching.'},
@@ -43,9 +47,17 @@ bridgeSchema.not={
     {required:['divisions'],properties:{continuity:{const:'G0'}}},
     {required:['pairing'],properties:{continuity:{const:'G0'}}},
     {required:['matches'],not:{required:['pairing']}},
+    {required:['fairing'],properties:{continuity:{const:'G0'}}},
+    {required:['fairing'],properties:{fairing:{const:'optimize'}},not:{required:['maxDriftMm']}},
+    {required:['maxDriftMm'],not:{required:['fairing'],properties:{fairing:{const:'optimize'}}}},
   ],
-  description:'分界和自适应配对要求 G1 或 G2，指定对应点需要自适应配对。'
+  description:'分界、配对和光顺要求 G1 或 G2。指定对应点需要自适应配对，优化需要给出最大漂移。'
 };
+const polygonSchema=object({
+  mode:{const:'polygon'},
+  boundary:{type:'array',minItems:3,maxItems:8,items:object({sourceIndex:integer(0,7),edgeId:integer(0,2047)})},
+});
+polygonSchema.properties.centerMm=vector(3);
 const spatialSchema=object({
   mode:{const:'spatial'},edges:bridgeSchema.properties.edges,reverseSecond:{type:'boolean'},
   minGapMm:number(.00001,10000),maxGapMm:number(.00001,10000),
@@ -57,10 +69,10 @@ spatialSchema.properties.divisions={...bridgeOptions.divisions,minItems:0,
 export const schema = {
   type: 'object', additionalProperties: false,
   properties: { ...rimSchema.properties, ...bridgeSchema.properties,
-    mode: { enum: ['rim','bridge','spatial'] }, output:spatialSchema.properties.output,
+    ...polygonSchema.properties,mode: { enum: ['rim','bridge','spatial','polygon'] }, output:spatialSchema.properties.output,
     minGapMm:spatialSchema.properties.minGapMm,maxGapMm:spatialSchema.properties.maxGapMm,
     divisions:spatialSchema.properties.divisions },
-  oneOf: [rimSchema,bridgeSchema,spatialSchema],
+  oneOf: [rimSchema,bridgeSchema,spatialSchema,polygonSchema],
 };
 
 const TOL = 1e-6;
@@ -379,6 +391,8 @@ function bridge(sources, p, cad, oc, own, g) {
   need(p.maxGapMm > p.minGapMm, 'E_PARAMS', 'maxGapMm must exceed minGapMm');
   const roofFaces = [], curves = [],selected=[];
   const order=p.continuity??'G0';
+  need(!p.fairing||order!=='G0','E_PARAMS','光顺检查仅用于 G1 或 G2。');
+  need((p.fairing==='optimize')===Object.hasOwn(p,'maxDriftMm'),'E_PARAMS','请仅在优化时指定最大漂移量。');
   need(!p.matches||p.pairing==='adaptive','E_PARAMS','指定对应点需要自适应配对。');
   need(!p.pairing||order!=='G0','E_PARAMS','独立补片要求 G1 或 G2。');
   need(!p.divisions||order!=='G0','E_PARAMS','分界参数用于 G1 或 G2 补口。');
@@ -426,10 +440,22 @@ function bridge(sources, p, cad, oc, own, g) {
     need(minGapMm>=p.minGapMm&&maxGapMm<=p.maxGapMm,'E_GAP','Matched boundary projection crosses the allowed gap limits');
     if(order!=='G0')plan=smoothBridge(patch,sources,selected,p,isLoop[0],oc,own);
   }
+  // Fair the actual panel network, with a single drift budget. Keep the
+  // reference rails and all shared second-order boundary data fixed.
+  let panels=plan?.panels, fairing;
+  if(p.fairing){
+    panels??=plan.bounds.slice(1).map((stop,i)=>{
+      const panel=own(new oc.Geom_BSplineSurface(patch));
+      panel.Segment(0,1,plan.bounds[i],stop,1e-12,1e-12);
+      return panel;
+    });
+    fairing=fairBridge(panels,{mode:p.fairing,maxDriftMm:p.maxDriftMm??0,continuity:order},oc,own);
+  }
   const quality={minProjectionCosine:Infinity,minSampledHeightMm:Infinity};
   let bridgeProjectedAreaMm2=0;
-  for(const panel of plan?.panels??[patch]){
-    const check=projectionCheck(panel,[0,1,0,1],192,p.baseZ,oc,own);
+  for(const panel of panels??[patch]){
+    const check=projectionCheck(panel,[panel.UKnot(1),panel.UKnot(panel.NbUKnots()),
+      panel.VKnot(1),panel.VKnot(panel.NbVKnots())],192,p.baseZ,oc,own);
     for(const key of Object.keys(quality))quality[key]=Math.min(quality[key],check[key]);
     const flat=own(new oc.Geom_BSplineSurface(panel)),point=own(new oc.gp_Pnt());
     for(let i=1;i<=flat.NbUPoles();i++)for(let j=1;j<=flat.NbVPoles();j++){
@@ -447,8 +473,8 @@ function bridge(sources, p, cad, oc, own, g) {
   else{
     const passes=[];
     for(let i=1;i<plan.bounds.length;i++){
-      const section=plan.panels?.[i-1]??own(new oc.Geom_BSplineSurface(patch));
-      if(!plan.panels)section.Segment(0,1,plan.bounds[i-1],plan.bounds[i],1e-12,1e-12);
+      const section=panels?.[i-1]??own(new oc.Geom_BSplineSurface(patch));
+      if(!panels)section.Segment(0,1,plan.bounds[i-1],plan.bounds[i],1e-12,1e-12);
       roofFaces.push(g.face(section));
       // Carry forward the actual trimmed faces from the previous pass. In
       // particular the two unjoined rail tails must still be present until
@@ -477,6 +503,7 @@ function bridge(sources, p, cad, oc, own, g) {
     report: { boundaryMode: isLoop[0] ? 'closed' : 'open', minGapMm, maxGapMm, projectedAreaMm2,
       bridgeProjectedAreaMm2, retainedSourceFaces: 2, bridgeFaces: roofFaces.length-2, continuity:order,
       ...(plan?{divisions:plan.sections,passes:plan.passes}:{}),
+      ...(fairing?{fairing}:{}),
       ...(plan?.panels?{pairing:'adaptive',spans:plan.spans,fitErrorMm:plan.fitErrorMm,
         correspondence:plan.correspondence}:{}),...quality } };
 }
@@ -551,12 +578,17 @@ function closeToBase(data, p, cad, oc, own, g) {
 }
 
 export function build(sources, p, cad, oc) {
-  const rules={rim:rimSchema,bridge:bridgeSchema,spatial:spatialSchema};
+  const rules={rim:rimSchema,bridge:bridgeSchema,spatial:spatialSchema,polygon:polygonSchema};
   need(typeof p?.mode==='string'&&Object.hasOwn(rules,p.mode),'E_PARAMS','请选择可用的补口方式。');
   validate(p,rules[p.mode]);
-  need(Array.isArray(sources) && sources.length === (p.mode === 'rim' ? 1 : 2) &&
+  need(Array.isArray(sources) && (p.mode==='polygon'?sources.length>=1&&sources.length<=8:sources.length===(p.mode==='rim'?1:2)) &&
     [...sources].every(value => value?.wrapped), 'E_SOURCE', 'Wrong number or type of source shapes');
   need(oc && cad?.getOC() === oc, 'E_RUNTIME', 'Expected the initialized replicad OpenCascade runtime');
+  if(p.mode==='polygon'){
+    const indices=new Set(p.boundary.map(item=>item.sourceIndex));
+    need(indices.size===sources.length&&sources.every((_,i)=>indices.has(i)),'E_SOURCE','每个来源必须与边界对应。');
+    return polygonPatch(sources,p,cad,oc);
+  }
   if(p.mode==='spatial')return spatialBridge(sources,p,cad,oc);
   const owned = [];
   const own = (value) => { owned.push(value); return value; };

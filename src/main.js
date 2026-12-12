@@ -593,7 +593,7 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
   finally{try{setBusy(false);}catch(error){busy=false;lastWarnings.push({code:'DISPLAY_FAILED',message:error.message});}}
 }
 function featureDocument(op,params={},explicitRefs=[],name,placement){
-  const detailRanges={raisedSpan:{min:1,max:8},groupedCut:{min:2,max:33},boundedFillet:{min:1,max:1},patchOpening:params.mode==='rim'?{min:1,max:1}:{min:2,max:2}};
+  const detailRanges={raisedSpan:{min:1,max:8},groupedCut:{min:2,max:33},boundedFillet:{min:1,max:1},patchOpening:params.mode==='polygon'?{min:1,max:8}:params.mode==='rim'?{min:1,max:1}:{min:2,max:2}};
   const mechanicalRange=mechanicalIds.includes(op)?mechanicalRefRange(op,params):Object.hasOwn(detailRanges,op)?detailRanges[op]:null;
   const refs=[];const selection=explicitRefs;const single=['meshReconstruct','bumpSet','badge','meshReliefEdit','reliefShoulder','round','roundEnd','rounding','autoRound','smoothTransition','transform','copy','mirror','fillet','chamfer','shell','hole','holeWizard','draftFaces','multiHole','multiPocket','multiBoss','slot','projectedGroove','linearPattern','circularPattern','split','extractSolid','extractShell','tap','faceHole','faceExtrude','logo','curvedLogo','thickenFace','extractFaces'];
   if(mechanicalRange){if(selection.length<mechanicalRange.min||selection.length>mechanicalRange.max)throw new Error(`此操作须明确提供 ${mechanicalRange.min===mechanicalRange.max?mechanicalRange.min:`${mechanicalRange.min}–${mechanicalRange.max}`} 个当前来源／目标对象。`);refs.push(...selection);}
@@ -817,9 +817,13 @@ async function previewFeature(op,params,explicitRefs,name,placement,identity=nul
     }
     viewport.setBodies(result.bodies,next.hidden);viewport.setSelection([]);
     if(op==='boundedFillet'&&previewScopeReport){
-      const ids=previewScopeReport.segments?.flatMap(s=>s.resultEdgeIds);
+      const ids=previewScopeReport.segments?.flatMap(s=>s.resultEdgeIds)??previewScopeReport.centerTransition?.seamEdgeIds;
       if(ids)viewport.setScopeOverlay(previewBody.edges,ids,ids);
       else viewport.setScopeOverlay(bodies.find(b=>b.id===refs[0])?.edges,resolved.edgeIds,resolved.edgeIds);
+    }
+    if(op==='patchOpening'&&previewScopeReport?.mode==='polygon'){
+      viewport.setScopeOverlay(previewBody.edges,previewScopeReport.boundary.map(b=>b.resultEdgeId),
+        previewScopeReport.divisions.map(d=>d.edgeId));
     }
     if(op==='patchOpening'&&previewScopeReport?.continuityCheck&&previewScopeReport.output!=='patch'){
       const joins=previewScopeReport.continuityCheck.joins;

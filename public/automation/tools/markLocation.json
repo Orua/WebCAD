@@ -2,7 +2,7 @@
   "id": "markLocation",
   "title": "markLocation",
   "category": "page-method",
-  "version": "1.80.0",
+  "version": "1.81.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -166,5 +166,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:06c42138946d42e5071712c98bd0479c84e48fc02d41eda39fc02a6b8753171e"
+  "docsHash": "sha256:d7d49bc033aab5e69ecb404bebbcb646eaaa6dfefadfac080b20e02006ed0bd8"
 }

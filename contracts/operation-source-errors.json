@@ -34,7 +34,8 @@
       "src/modeling/details/boundedFillet.js",
       "src/modeling/details/segmented-fillet.js",
       "src/modeling/details/soft-ends.js",
-      "src/modeling/details/spatial-rolling.js"
+      "src/modeling/details/spatial-rolling.js",
+      "src/modeling/details/junction-fillet.js"
     ],
     "codes": [
       "ADJACENT_TARGETS",
@@ -54,6 +55,7 @@
       "END_RANGE_NOT_VERIFIED",
       "EXTRA_REJOIN_FACES",
       "FILLET_NOT_SINGLE_SOLID",
+      "GEOMETRY_INVALID",
       "INSUFFICIENT_SUPPORT",
       "INVALID_FILLET_BLOCK",
       "INVALID_RESULT",
@@ -108,7 +110,9 @@
       "src/modeling/details/patchOpening.js",
       "src/modeling/details/smooth-bridge.js",
       "src/modeling/details/panel-bridge.js",
-      "src/modeling/details/spatial-bridge.js"
+      "src/modeling/details/spatial-bridge.js",
+      "src/modeling/details/multi-patch.js",
+      "src/modeling/details/fair-bridge.js"
     ],
     "codes": [
       "E_BASE",

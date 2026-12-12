@@ -2,7 +2,7 @@
   "id": "document.parameters",
   "title": "命名参数与尺寸联动",
   "category": "document",
-  "version": "1.80.0",
+  "version": "1.81.0",
   "mcpCall": {
     "tool": "webcad_submit",
     "method": "execute",
@@ -278,5 +278,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d17c172b63246f2cce8713dd4c3c906e9f0a98cfc29e6f78054421b5835f3c04"
+  "docsHash": "sha256:4d6647f68ee1c85116c6a2b7b89abaa7d11c5c888c7a2a8a557284a041701d1b"
 }

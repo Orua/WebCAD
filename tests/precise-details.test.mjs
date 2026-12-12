@@ -6,6 +6,7 @@ import * as cad from 'replicad';
 import {zipSync} from 'three/addons/libs/fflate.module.js';
 import {signedVolume} from '../src/modeling/precise-volume.js';
 import {CadKernel} from '../src/cad-kernel.js';
+import {fillParameterConstants,parameterQuestions} from '../src/parameter-questions.js';
 import {binaryHash} from '../src/contracts/operation-schema.js';
 import {getOperation,normalizeOperationParams} from '../src/operation-registry.js';
 import {build as span} from '../src/modeling/details/raisedSpan.js';
@@ -31,6 +32,23 @@ test('detail tools require bounded parameters and local execution',()=>{
     assert.throws(()=>normalizeOperationParams(op,{...card.minimalExample.params,extra:true}));
   }
   assert.throws(()=>normalizeOperationParams('groupedCut',{trimAirFraction:.3}));
+});
+test('Agent preparation does not insert optional automatic machining or turn on vertex blends',()=>{
+  const check=(id,params)=>{
+    const copy=structuredClone(params),schema=getOperation(id).inputSchema;
+    assert.ok(schema);
+    fillParameterConstants(schema,copy);
+    assert.deepEqual(copy,params);
+    assert.deepEqual(parameterQuestions(schema,copy),[]);
+    normalizeOperationParams(id,copy);
+  };
+  const edge={edgeIds:[0],radius:.5},span={...edge,segments:[{from:.2,to:.75}]};
+  for(const p of [edge,{...edge,autoRange:true},span,{...span,endMode:'smooth',transitionFraction:.2},
+    {...span,radiusMode:'rolling'},{junction:true,edgeIds:[0,3,8],radius:.5}])check('boundedFillet',p);
+  const pair={edges:[2,0],reverseSecond:false,minGapMm:.5,maxGapMm:2,preserveMm:[],continuity:'G2'};
+  check('patchOpening',{mode:'bridge',baseZ:0,...pair,pairing:'adaptive',matches:[[.36,.35]],fairing:'optimize',maxDriftMm:.1});
+  check('patchOpening',{mode:'spatial',...pair,output:'shell'});
+  check('patchOpening',{mode:'polygon',boundary:[1,5,9,11].map(edgeId=>({sourceIndex:0,edgeId}))});
 });
 test('layout checks distinguish flat material overlap, pointwise front order and missed probes',()=>owned(hold=>{
   const kernel=new CadKernel(oc);
@@ -154,6 +172,28 @@ test('bounded fillet accepts an isolated circular span without changing whole-ed
   assert.ok(result.detailReport.maxPrincipalRadiusDeviationMm<1e-5);
   assert.equal(result.detailReport.verifiedUnchangedFaces.length,1);
 }));
+test('multi-edge vertex fillet and independent polygon shell verify input topology',()=>owned(hold=>{
+  const box=hold(cad.makeBox([0,0,0],[12,8,8])),before=box.serialize();
+  const p={junction:true,edgeIds:[0,3,8],radius:.5};
+  const corner=hold(trim([box],normalizeOperationParams('boundedFillet',p),cad,oc)).detailReport;
+  assert.equal(corner.centerTransition.faces[0].surfaceType,'SPHERE');
+  assert.equal(corner.centerTransition.seamEdgeIds.length,3);
+  assert.equal(corner.blendFaces.length,3);
+  assert.ok(corner.seamValidation.maxTangentAngleDeg<=.1&&corner.seamValidation.maxGapMm<=1e-5);
+  assert.ok(corner.removedVolumeMm3>0&&corner.expandedEdgeIds.length===0);
+  assert.throws(()=>trim([box],{...p,edgeIds:[0,3,9]},cad,oc));
+  assert.throws(()=>trim([box],{...p,protectedFaceIds:[0]},cad,oc));
+  assert.throws(()=>normalizeOperationParams('boundedFillet',{...p,segments:[{from:.2,to:.75}]}));
+  const boundary=[1,5,9,11].map(edgeId=>({sourceIndex:0,edgeId}));
+  const q={mode:'polygon',boundary};
+  const result=hold(patch([box],normalizeOperationParams('patchOpening',q),cad,oc));
+  assert.ok(result instanceof cad.Shell);assert.equal(result.detailReport.solidCount,0);
+  assert.ok(Math.abs(result.detailReport.areaMm2-96)<1e-7);
+  assert.equal(result.detailReport.seamValidation.joinedEdges,4);
+  assert.throws(()=>patch([box],{...q,centerMm:[35,23,8]},cad,oc));
+  assert.throws(()=>patch([box],{...q,boundary:boundary.slice(0,3)},cad,oc));
+  assert.equal(box.serialize(),before);
+}));
 test('grouped cut accounts for each tool and refuses an empty or cancelled step',()=>owned(hold=>{
   const block=hold(cad.makeBox([0,0,0],[20,10,4])),a=hold(cad.makeCylinder(1,6,[3,3,-1])),b=hold(cad.makeCylinder(1,6,[15,4,-1]));
   const before=block.serialize();
@@ -228,6 +268,15 @@ test('smooth bridge checks the sewn mixed-degree rails and every intermediate jo
   for(const options of [{continuity:'G3'},{divisions:[.4]},{continuity:'G2',divisions:[.33,.335]},
     {continuity:'G2',divisions:[.75,.5]},{continuity:'G2',reverseSecond:true},{continuity:'G1',preserveMm:[[2,3,40]]}])
     assert.throws(()=>run(options));
+  const review=run({continuity:'G2',fairing:'audit'}),optimized=run({continuity:'G2',fairing:'optimize',maxDriftMm:.1});
+  assert.equal(review.fairing.applied,false);
+  assert.ok(optimized.fairing.applied&&optimized.fairing.driftUpperBoundMm<=.1);
+  assert.ok(optimized.fairing.sampledDriftMm>0&&optimized.fairing.sampledDriftMm<=.1);
+  assert.equal(optimized.freeEdges,0);assert.ok(optimized.continuityCheck.maxCurvatureDifferencePerMm<=.001);
+  assert.ok(optimized.fairing.after.curvatureVariationRmsPerMm2<review.fairing.before.curvatureVariationRmsPerMm2);
+  assert.equal(run({continuity:'G2',fairing:'optimize',maxDriftMm:0}).fairing.applied,false);
+  assert.throws(()=>run({continuity:'G2',fairing:'optimize'}));
+  assert.throws(()=>run({continuity:'G0',fairing:'audit'}));
   assert.deepEqual([left.serialize(),right.serialize()],before);
   const vertical=[left,right].map(face=>hold(hold(face.clone()).rotate(90,[0,0,0],[1,0,0])));
   const space={mode:'spatial',edges:p.edges,continuity:'G2',reverseSecond:false,output:'shell',

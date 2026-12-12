@@ -9,7 +9,8 @@
         "enum": [
           "rim",
           "bridge",
-          "spatial"
+          "spatial",
+          "polygon"
         ]
       },
       "baseZ": {
@@ -117,6 +118,19 @@
         "minimum": 0.00001,
         "maximum": 10000
       },
+      "fairing": {
+        "type": "string",
+        "enum": [
+          "audit",
+          "optimize"
+        ],
+        "description": "Audit the bridge or jointly adjust interior poles within an explicit maxDriftMm."
+      },
+      "maxDriftMm": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10000
+      },
       "pairing": {
         "type": "string",
         "enum": [
@@ -159,6 +173,50 @@
           "maximum": 0.99
         },
         "description": "Interior stations. Omit for automatic. An empty list requests one open panel."
+      },
+      "boundary": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sourceIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7
+            },
+            "edgeId": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2047,
+              "unit": "1",
+              "quantityKind": "index",
+              "quantizationPolicy": "none"
+            }
+          },
+          "required": [
+            "sourceIndex",
+            "edgeId"
+          ]
+        }
+      },
+      "centerMm": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000,
+          "unit": "mm",
+          "quantityKind": "length",
+          "quantizationPolicy": "none"
+        },
+        "unit": "mm",
+        "quantityKind": "length",
+        "quantizationPolicy": "none"
       },
       "output": {
         "type": "string",
@@ -320,6 +378,19 @@
             "minimum": 0.01,
             "maximum": 20
           },
+          "fairing": {
+            "type": "string",
+            "enum": [
+              "audit",
+              "optimize"
+            ],
+            "description": "Audit the bridge or jointly adjust interior poles within an explicit maxDriftMm."
+          },
+          "maxDriftMm": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
           "pairing": {
             "type": "string",
             "enum": [
@@ -404,9 +475,49 @@
                   "pairing"
                 ]
               }
+            },
+            {
+              "required": [
+                "fairing"
+              ],
+              "properties": {
+                "continuity": {
+                  "const": "G0"
+                }
+              }
+            },
+            {
+              "required": [
+                "fairing"
+              ],
+              "properties": {
+                "fairing": {
+                  "const": "optimize"
+                }
+              },
+              "not": {
+                "required": [
+                  "maxDriftMm"
+                ]
+              }
+            },
+            {
+              "required": [
+                "maxDriftMm"
+              ],
+              "not": {
+                "required": [
+                  "fairing"
+                ],
+                "properties": {
+                  "fairing": {
+                    "const": "optimize"
+                  }
+                }
+              }
             }
           ],
-          "description": "分界和自适应配对要求 G1 或 G2，指定对应点需要自适应配对。"
+          "description": "分界、配对和光顺要求 G1 或 G2。指定对应点需要自适应配对，优化需要给出最大漂移。"
         }
       },
       {
@@ -490,6 +601,63 @@
           "output",
           "preserveMm"
         ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "const": "polygon"
+          },
+          "boundary": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "sourceIndex": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 7
+                },
+                "edgeId": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2047,
+                  "unit": "1",
+                  "quantityKind": "index",
+                  "quantizationPolicy": "none"
+                }
+              },
+              "required": [
+                "sourceIndex",
+                "edgeId"
+              ]
+            }
+          },
+          "centerMm": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000,
+              "unit": "mm",
+              "quantityKind": "length",
+              "quantizationPolicy": "none"
+            },
+            "unit": "mm",
+            "quantityKind": "length",
+            "quantizationPolicy": "none"
+          }
+        },
+        "required": [
+          "mode",
+          "boundary"
+        ]
       }
     ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
@@ -503,7 +671,7 @@
     },
     "uniqueItems": true,
     "minItems": 1,
-    "maxItems": 2
+    "maxItems": 8
   },
   "numericInputPolicy": {
     "explicitValues": "exact",
@@ -523,7 +691,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。查 continuityCheck、保护点和输出类型。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳。bridge 的 fairing 可审查或限量优化。查接缝、漂移和输出类型。",
   "title": "跨面补口 / Patch opening",
   "category": "modification",
   "synonyms": [
@@ -533,7 +701,7 @@
     "patch Opening operation"
   ],
   "description": "跨面补口 / Patch opening",
-  "schemaHash": "sha256:7f68f2409a9bcf9edc16742484391d762ae3b364413ad8b1da800f249fbe8a4e",
+  "schemaHash": "sha256:99394c648c93a1150f002566218f9cb7e2438ac64d734b7ed6267ddde7140b01",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -594,7 +762,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。查 continuityCheck、保护点和输出类型。"
+    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳。bridge 的 fairing 可审查或限量优化。查接缝、漂移和输出类型。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -748,7 +916,7 @@
   "contract": {
     "purpose": "跨面补口 / Patch opening",
     "whenToUse": [
-      "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。查 continuityCheck、保护点和输出类型。"
+      "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳。bridge 的 fairing 可审查或限量优化。查接缝、漂移和输出类型。"
     ],
     "whenNotToUse": [
       {
@@ -889,6 +1057,28 @@
           "behavior": "omitted; retain the operation source default"
         }
       },
+      "fairing": {
+        "meaning": "Audit the bridge or jointly adjust interior poles within an explicit maxDriftMm.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "maxDriftMm": {
+        "meaning": "maxDriftMm: 跨面补口 / Patch opening",
+        "unit": "mm",
+        "range": [
+          0,
+          10000
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
       "pairing": {
         "meaning": "Match two rails monotonically and solve panels independently. Requires G1 or G2.",
         "unit": "none",
@@ -933,6 +1123,28 @@
           "behavior": "omitted; retain the operation source default"
         }
       },
+      "boundary": {
+        "meaning": "boundary: 跨面补口 / Patch opening",
+        "unit": "none",
+        "range": [
+          3,
+          8
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "centerMm": {
+        "meaning": "centerMm: 跨面补口 / Patch opening",
+        "unit": "mm",
+        "range": [
+          3,
+          3
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
       "output": {
         "meaning": "output: 跨面补口 / Patch opening",
         "unit": "none",
@@ -947,7 +1159,7 @@
     },
     "refs": {
       "min": 1,
-      "max": 2,
+      "max": 8,
       "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
     },
     "limits": [
@@ -1231,12 +1443,14 @@
       "src/modeling/details/patchOpening.js",
       "src/modeling/details/smooth-bridge.js",
       "src/modeling/details/panel-bridge.js",
-      "src/modeling/details/spatial-bridge.js"
+      "src/modeling/details/spatial-bridge.js",
+      "src/modeling/details/multi-patch.js",
+      "src/modeling/details/fair-bridge.js"
     ]
   },
   "purpose": "跨面补口 / Patch opening",
   "whenToUse": [
-    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。查 continuityCheck、保护点和输出类型。"
+    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳。bridge 的 fairing 可审查或限量优化。查接缝、漂移和输出类型。"
   ],
   "whenNotToUse": [
     {
@@ -1648,7 +1862,7 @@
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。空间双面补口可生成不封底的面壳。",
+    "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。空间双面补口生成面壳，多边闭环补面提供 G0，跨接封底可审查和优化曲率变化。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -1660,7 +1874,7 @@
       },
       {
         "id": "boundedFillet",
-        "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消与光顺收尾，滚动球按轨迹法面验半径。"
+        "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消与光顺收尾，滚动球按轨迹法面验半径，共顶点锐边等 R 交汇。"
       },
       {
         "id": "meshReconstruct",
@@ -1746,5 +1960,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fcfa59822a38b7d0a500c90bb90142cf042f22dd24a15c9a8f3ad1fe7ed7a11d"
+  "docsHash": "sha256:0e00b29301f3ba51feec6c74ce23ab7e68927b3c8d995809be529e93356f15a1"
 }

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
-  "pageApiVersion": "1.80.0",
-  "buildId": "60a38532f13e1771a756afc3e37a09660b30e805-src-40f687d2762d39d0-working",
-  "catalogHash": "sha256:1d1b39d74c633202ffcca05e63984bc67f92de9c0dd1d263c9b4b7b7703a690d",
-  "docsHash": "sha256:815b88d05be439b72e08d9b795344d83a1af4cbed60018fffd5e05673122bdc1",
+  "pageApiVersion": "1.81.0",
+  "buildId": "d50d581af03513b92a89bf33f5341a5ed8ffabd3-src-3938e9f9902b84b3-working",
+  "catalogHash": "sha256:12e634b82ee026147223100666654ec6bfc9311d586c47c773f216775263f9b4",
+  "docsHash": "sha256:28be1628c8a0f5c57358050e57e42a9bf7f0e02cc446f635a3ad69f147221867",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -137,7 +137,7 @@
         "getState"
       ],
       "method": "execute",
-      "usage": "修饰 → 限界圆角，整条直边、手动分段或按净空自动选段。单个内部区间可设置渐消或光顺收尾及单端占比。滚动球按指定区间验证主曲率。预览核对加工段、止口、扩链和保护面。"
+      "usage": "修饰 → 限界圆角，整条直边、手动分段或按净空自动选段。单个内部区间可设置渐消或光顺收尾及单端占比。滚动球按指定区间验证主曲率。多棱交汇选择至少三条共顶点锐边，核对中心过渡。预览核对加工段、止口、扩链和保护面。"
     },
     "box": {
       "tools": [
@@ -1040,7 +1040,7 @@
         "getState"
       ],
       "method": "execute",
-      "usage": "曲面 → 跨面补口。rim 用闭合平背件，bridge 用两张独立来源面。默认直纹，G1 或 G2 可自动或手动分界、独立配对和指定对应点，预览检查实测接缝。空间双面补口按三维间距建壳或只输出补片。"
+      "usage": "曲面 → 跨面补口。rim 用闭合平背件，bridge 用两张独立来源面。默认直纹，G1 或 G2 可自动或手动分界、独立配对和指定对应点，预览检查实测接缝。空间双面补口按三维间距建壳或只输出补片。多边补面按来源与边编号围出闭环。双面跨接封底可审查曲率或限量光顺。"
     },
     "pathEdit": {
       "tools": [

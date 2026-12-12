@@ -2,7 +2,7 @@
   "id": "prepareToolCall",
   "title": "prepareToolCall",
   "category": "page-method",
-  "version": "1.80.0",
+  "version": "1.81.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -193,5 +193,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4b11d71ce6ee08aef6eb8d1060e70e4e8215d619af8d7826121f574023ba5c5c"
+  "docsHash": "sha256:d67f8da3fbd0a76d327605683985d02e62f377c00d86a60a1bb4d66e6fdaea9f"
 }

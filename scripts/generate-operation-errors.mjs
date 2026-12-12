@@ -2,8 +2,8 @@ import fs from 'node:fs';import {resolve} from 'node:path';
 import {errorCodeInventory} from './error-code-inventory.mjs';
 const root=resolve(import.meta.dirname,'..');
 const groups={...Object.fromEntries(['raisedSpan','groupedCut','boundedFillet','patchOpening'].map(id=>[id,['src/modeling/details/'+id+'.js']])),scultaPart:['src/mesh/reconstruction/sculta-source.js','src/mesh/reconstruction/sculta-transaction.js','src/mesh/reconstruction/parametric-solid.js'],meshReconstruct:['src/mesh/reconstruction/reconstruct-mesh.js','src/mesh/reconstruction/topology.js'],curveSweep:['src/section-curve-loft.js'],tap:['src/modeling/manufacturing/tap-tool.js'],meshHeightfieldRelief:['src/mesh/heightfield-relief.js'],meshBoolean:['src/mesh/mesh-boolean.js'],meshReliefPlate:['src/mesh/relief-plate.js'],meshReliefEdit:['src/mesh/relief-edit.js'],relief:['src/modeling/manufacturing/relief.js','src/modeling/manufacturing/cylindrical-relief.js','src/relief-sculpt.js'],logo:['src/logo-model.js']};
-groups.boundedFillet.push('src/modeling/details/segmented-fillet.js','src/modeling/details/soft-ends.js','src/modeling/details/spatial-rolling.js');
-groups.patchOpening.push('src/modeling/details/smooth-bridge.js','src/modeling/details/panel-bridge.js','src/modeling/details/spatial-bridge.js');
+groups.boundedFillet.push('src/modeling/details/segmented-fillet.js','src/modeling/details/soft-ends.js','src/modeling/details/spatial-rolling.js','src/modeling/details/junction-fillet.js');
+groups.patchOpening.push('src/modeling/details/smooth-bridge.js','src/modeling/details/panel-bridge.js','src/modeling/details/spatial-bridge.js','src/modeling/details/multi-patch.js','src/modeling/details/fair-bridge.js');
 const codes=text=>[...new Set([...text.matchAll(/(?:meshError|fail|contractError)\(\s*['"]([A-Z][A-Z0-9_]+)['"]|code\s*:\s*['"]([A-Z][A-Z0-9_]+)['"]/g)].map(m=>m[1]||m[2]))].sort();
 const inventory=errorCodeInventory();
 const data=Object.fromEntries(Object.entries(groups).map(([id,sourcePaths])=>{

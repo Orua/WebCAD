@@ -38,6 +38,22 @@
         },
         {
           "required": [
+            "junction"
+          ],
+          "properties": {
+            "edgeIds": {
+              "maxItems": 2
+            }
+          }
+        },
+        {
+          "required": [
+            "junction",
+            "segments"
+          ]
+        },
+        {
+          "required": [
             "radiusMode"
           ],
           "not": {
@@ -84,7 +100,7 @@
           }
         }
       ],
-      "description": "分段只选一条边，自动和手动区间互斥。渐消或光顺收尾须指定一段和单端过渡比例。"
+      "description": "分段只选一条边，自动和手动区间互斥。渐消或光顺收尾须指定一段和单端过渡比例。交汇需至少三条整边，滚动球需指定区间。"
     },
     "properties": {
       "edgeIds": {
@@ -118,6 +134,13 @@
         "exclusiveMaximum": 0.5,
         "description": "Share of span length at each end. The middle retains radius."
       },
+      "junction": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "Select all three or more sharp edges meeting at one vertex, with one fixed radius. No segments."
+      },
       "radiusMode": {
         "type": "string",
         "enum": [
@@ -127,7 +150,9 @@
       },
       "autoRange": {
         "type": "boolean",
-        "const": true,
+        "enum": [
+          true
+        ],
         "description": "Find interior ranges on one edge, reserve the ends, and verify the entire candidate at the requested radius. Omit segments."
       },
       "segments": {
@@ -213,7 +238,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。核对 rangePlan、segments 和保护面。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。",
   "title": "限界圆角 / Bounded fillet",
   "category": "modification",
   "synonyms": [
@@ -223,7 +248,7 @@
     "bounded Fillet operation"
   ],
   "description": "限界圆角 / Bounded fillet",
-  "schemaHash": "sha256:ae34749be1746bbb01263333ffbba9dac298afa259097fa76fd728fe76170b60",
+  "schemaHash": "sha256:58b1bb578fea46e5a5e7a57de8fee2e148f5a564655750d1bda2c89086dfc124",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -284,7 +309,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。核对 rangePlan、segments 和保护面。"
+    "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -423,7 +448,7 @@
   "contract": {
     "purpose": "限界圆角 / Bounded fillet",
     "whenToUse": [
-      "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。核对 rangePlan、segments 和保护面。"
+      "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。"
     ],
     "whenNotToUse": [
       {
@@ -457,6 +482,17 @@
         "range": [
           0,
           0.5
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "junction": {
+        "meaning": "Select all three or more sharp edges meeting at one vertex, with one fixed radius. No segments.",
+        "unit": "none",
+        "range": [
+          null,
+          null
         ],
         "default": {
           "behavior": "omitted; retain the operation source default"
@@ -581,8 +617,8 @@
       },
       {
         "code": "GEOMETRY_INVALID",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SIZE_LIMIT",
@@ -966,12 +1002,13 @@
       "src/modeling/details/boundedFillet.js",
       "src/modeling/details/segmented-fillet.js",
       "src/modeling/details/soft-ends.js",
-      "src/modeling/details/spatial-rolling.js"
+      "src/modeling/details/spatial-rolling.js",
+      "src/modeling/details/junction-fillet.js"
     ]
   },
   "purpose": "限界圆角 / Bounded fillet",
   "whenToUse": [
-    "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。核对 rangePlan、segments 和保护面。"
+    "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。"
   ],
   "whenNotToUse": [
     {
@@ -1026,8 +1063,8 @@
     },
     {
       "code": "GEOMETRY_INVALID",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SIZE_LIMIT",
@@ -1608,7 +1645,7 @@
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消与光顺收尾，滚动球按轨迹法面验半径。",
+    "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消与光顺收尾，滚动球按轨迹法面验半径，共顶点锐边等 R 交汇。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -1620,7 +1657,7 @@
       },
       {
         "id": "patchOpening",
-        "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。空间双面补口可生成不封底的面壳。"
+        "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。空间双面补口生成面壳，多边闭环补面提供 G0，跨接封底可审查和优化曲率变化。"
       },
       {
         "id": "meshReconstruct",
@@ -1706,5 +1743,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:186170b6fe95db209181e6bc78021c49246726f8beb108a1c5b7916472ab4198"
+  "docsHash": "sha256:14dc09f89e114762d35d70739d74cb781b1a037c2082dbc9e9762abac96847ae"
 }

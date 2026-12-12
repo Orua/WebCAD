@@ -46,9 +46,9 @@ export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
   'reference.setBodyAnchor':['对象锚点','实体锚点'],
 });
 export const KNOWLEDGE_ROUTES = [
-  {id:'modeling.precise-details',title:'干拼、立体叠压、分组加工和局部补口',keywords:['干拼预检','前后遮挡','应留缝','悬起搭接','悬起','遮挡顺序','分组减料','限界圆角','曲边分段','自动选段','渐消圆角','光顺收尾','自适应配对','空间补口','滚动球','主曲率半径','分区补面','分段圆角','局部补口','跨面补口','补面光顺','分段补面','G1','G2','空行程','raisedSpan','boundedFillet','groupedCut','patchOpening'],
+  {id:'modeling.precise-details',title:'干拼、立体叠压、分组加工和局部补口',keywords:['干拼预检','前后遮挡','应留缝','悬起搭接','悬起','遮挡顺序','分组减料','限界圆角','曲边分段','自动选段','渐消圆角','光顺收尾','自适应配对','空间补口','滚动球','主曲率半径','多棱交汇','多边补面','整体光顺','曲率变化','分区补面','分段圆角','局部补口','跨面补口','补面光顺','分段补面','G1','G2','空行程','raisedSpan','boundedFillet','groupedCut','patchOpening'],
     docs:['api.precise-details','api.freeform-modeling','api.stage-evidence'],tools:['inspectFit','measure','raisedSpan','groupedCut','boundedFillet','patchOpening','queryGeometry','preview.start','preview.commit','preview.cancel','getJob','inspectStages'],
-    note:'自动选段核对已验证区间。渐消与光顺收尾需要明确的变径要求。滚动球验主曲率偏差，空间补口按壳验收。光顺桥面核对两侧接缝与分界的实测法向差、曲率差。确认保护区后提交。'},
+    note:'自动选段核对已验证区间。渐消与光顺收尾需要明确的变径要求。滚动球验主曲率偏差，空间补口按壳验收。光顺桥面核对两侧接缝与分界的实测法向差、曲率差。交汇核对中心面，多边补面按 G0 检查，整体光顺核对前后曲率及漂移。确认保护区后提交。'},
   {id:'modeling.stage-evidence',title:'分体造型与分阶段验收',keywords:['分体造型','分阶段','六阶段','阶段回执','阶段审稿','工序回放','造型审稿','阶段验收','阶段复核','独立体干拼','锐接对照','局部试接','续作检查','sealStage','readStageChain','stage evidence'],
     docs:['api.stage-evidence','api.freeform-modeling','recipe.file-workflow'],tools:['inspectStages','getState','getJob','files.export','files.save','files.read','files.release','files.open','capture','surfaceAnalysis','inspectFit'],
     note:'先读分阶段条件。宿主负责独立重开、测量和回执，页面提供当前修订及文件资源。'},

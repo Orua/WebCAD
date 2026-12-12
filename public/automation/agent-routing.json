@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:1d1b39d74c633202ffcca05e63984bc67f92de9c0dd1d263c9b4b7b7703a690d",
-  "docsHash": "sha256:815b88d05be439b72e08d9b795344d83a1af4cbed60018fffd5e05673122bdc1",
+  "catalogHash": "sha256:12e634b82ee026147223100666654ec6bfc9311d586c47c773f216775263f9b4",
+  "docsHash": "sha256:28be1628c8a0f5c57358050e57e42a9bf7f0e02cc446f635a3ad69f147221867",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -110,6 +110,10 @@
         "空间补口",
         "滚动球",
         "主曲率半径",
+        "多棱交汇",
+        "多边补面",
+        "整体光顺",
+        "曲率变化",
         "分区补面",
         "分段圆角",
         "局部补口",
@@ -143,7 +147,7 @@
         "getJob",
         "inspectStages"
       ],
-      "note": "自动选段核对已验证区间。渐消与光顺收尾需要明确的变径要求。滚动球验主曲率偏差，空间补口按壳验收。光顺桥面核对两侧接缝与分界的实测法向差、曲率差。确认保护区后提交。",
+      "note": "自动选段核对已验证区间。渐消与光顺收尾需要明确的变径要求。滚动球验主曲率偏差，空间补口按壳验收。光顺桥面核对两侧接缝与分界的实测法向差、曲率差。交汇核对中心面，多边补面按 G0 检查，整体光顺核对前后曲率及漂移。确认保护区后提交。",
       "readFirst": "api.precise-details",
       "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
     },
