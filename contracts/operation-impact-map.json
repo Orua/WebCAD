@@ -2248,6 +2248,7 @@
       "operation": "fillet",
       "sourcePaths": [
         "src/edge-blend.js",
+        "src/modeling/rounding/rolling-fillet.js",
         "src/modeling/rounding/section-metrics.js",
         "src/cad-kernel.js",
         "src/operation-catalog.js",

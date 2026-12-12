@@ -1,6 +1,4 @@
-import {scope} from './modeling/freeform/exact-input.js';
-import {inspectSeams} from './modeling/freeform/exact-surface-diagnostics.js';
-import {measureGeneratedSurfaceRadius} from './modeling/rounding/section-metrics.js';
+import {rollingFillet} from './modeling/rounding/rolling-fillet.js';
 import * as cad from 'replicad';
 import {topologyDetails} from './modeling/rounding/topology.js';
 import {millComplementaryFillet,millFeasibility} from './modeling/rounding/mill-fillet-fallback.js';
@@ -16,60 +14,12 @@ const shareVertex=(a,b)=>[a.startPoint,a.endPoint].some(p=>[b.startPoint,b.endPo
 export const blendScopeOf=params=>params.allEdges?'body':params.edgeIds?.length&&params.faceIds?.length?'mixed':params.faceIds?(params.sharedFaces?'shared-faces':'face-boundaries'):'edges';
 const requestedSelectionOf=params=>({...(params.edgeIds?{edgeIds:[...params.edgeIds]}:{}),...(params.faceIds?{faceIds:[...params.faceIds]}:{}),...(params.sharedFaces?{sharedFaces:true}:{}),...(params.allEdges?{allEdges:true}:{})});
 
-// This path only recovers a single, explicitly selected spline junction.
-// Identify contacts by the builder's face history before copying the result.
-function recoverSplineFillet(builder, edge, supports, raw, radius, oc) {
-  const {hold, close} = scope();
-  let candidate;
-  try {
-    if (builder.NbContours() !== 1 || builder.NbEdges(1) !== 1) fail('圆角扩展到选定边以外');
-    const faces = raw.faces.map(hold);
-    function faceIndex(history) {
-      const list = hold(history);
-      if (list.Extent() !== 1) fail('无法唯一定位圆角生成面或相邻支撑面');
-      const changed = hold(list.First());
-      const index = faces.findIndex(face => face.wrapped.IsSame(changed));
-      if (index < 0) fail('圆角面历史与结果不匹配');
-      return index;
-    }
-    const patch = faceIndex(builder.Generated(edge.wrapped));
-    const supportIds = supports.map(face => faceIndex(builder.Modified(face.wrapped)));
-    // SameParameter can change shared edge flags. Never repair a borrowed BRep.
-    candidate = cad.deserializeShape(raw.serialize()).asShape3D();
-    oc.BRepLib.SameParameter(candidate.wrapped, 1e-7, true);
-    const check = hold(new oc.BRepCheck_Analyzer(candidate.wrapped, true, false, false));
-    if (!check.IsValid()) fail('重新建立曲面参数对应后实体仍无效');
-    const blend = candidate.faces.map(hold)[patch];
-    const sections = measureGeneratedSurfaceRadius(blend, radius, cad);
-    const rows = topologyDetails(candidate, {connectivityOnly:true});
-    const edgeIds = rows.filter(row => row.adjacentFaceIds.includes(patch)).map(row => row.edgeId);
-    const {edges} = inspectSeams(candidate, {edgeIds, samples:83}, cad, oc, hold);
-    const contacts = edges.filter(row => row.faceIds.some(id => supportIds.includes(id)));
-    if (!supportIds.every(id => contacts.some(row => row.faceIds.includes(id))) ||
-        edges.some(row => !row.measurementComplete || row.maxGapMm > 1e-5) ||
-        contacts.some(row => row.worst.angleDeg > .1)) fail('圆角接界间隙或支撑面切向超差');
-    candidate.sectionCheck = {
-      ...sections, contactEdgeIds:contacts.map(row => row.edgeId),
-      terminationEdgeIds:edges.filter(row => !contacts.includes(row)).map(row => row.edgeId),
-      maxGapMm:Math.max(...edges.map(row => row.maxGapMm)),
-      maxContactAngleDeg:Math.max(...contacts.map(row => row.worst.angleDeg))
-    };
-    const result = candidate;
-    candidate = null;
-    return result;
-  } finally {
-    dispose(candidate);
-    close();
-  }
-}
-
 // One native OCCT MakeFillet build. Throws with failedIndexes (into list) when
 // OCCT reports faulty contours. radiusOf(i) allows corner-closure radii.
-function nativeFillet(shape,list,radiusOf,oc,supports=null){
+function nativeFillet(shape,list,radiusOf,oc){
   let builder,progress,result;
   try{
     builder=new oc.BRepFilletAPI_MakeFillet(shape.wrapped,oc.ChFi3d_FilletShape.ChFi3d_Rational);
-    if(supports)builder.SetParams(1e-6,1e-6,1e-6,1e-7,1e-7,1e-5);
     list.forEach((edge,i)=>builder.Add(radiusOf(i),edge.wrapped));
     progress=new oc.Message_ProgressRange();
     try{builder.Build(progress);}catch(error){let m=error?.message;if(!m)try{m=oc.getExceptionMessage(error);}catch{}throw new Error(m||'内核未完成过渡面连接');}
@@ -80,7 +30,6 @@ function nativeFillet(shape,list,radiusOf,oc,supports=null){
       throw Object.assign(new Error(faulty>0?`内核报告 ${faulty} 条失败过渡轮廓`:'内核未完成过渡面连接'),{failedIndexes});
     }
     result=cad.cast(builder.Shape());
-    if(supports)return recoverSplineFillet(builder,list[0],supports,result,radiusOf(0),oc);
     const check=new oc.BRepCheck_Analyzer(result.wrapped,true,false,false);
     try{if(!check.IsValid())throw new Error('过渡面自交或实体无效');}finally{dispose(check);}
     const out=result;result=null;return out;
@@ -262,11 +211,11 @@ function buildOwnedFillet(shape,params,{suggestRadius=false,allowOversizedMill=t
     if(scope==='edges' && targetIds.length===1 && params.edgeIds.length===1){
       const supports=targets[0].adjacentFaceIds.map(id=>faces[id]);
       if(supports.length===2 && supports.every(face=>face.geomType==='BSPLINE_SURFACE')){
-        const recovered=attempt('precise-spline-contact',()=>{
-          const result=nativeFillet(work,[edges[targetIds[0]]],()=>amount,oc,supports);
+        const recovered=attempt('rolling-ball-spline',()=>{
+          const result=rollingFillet(work,edges[targetIds[0]],supports,amount);
           try{
             const acceptance=acceptFillet(work,result,oc,targetIds,scope);
-            result.blendReport=report(result,'precise-spline-contact',acceptance,{more:{sectionCheck:result.sectionCheck}});
+            result.blendReport=report(result,'rolling-ball-spline',acceptance,{more:{sectionCheck:result.sectionCheck}});
             return result;
           }catch(error){dispose(result);throw error;}
         });

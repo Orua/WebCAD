@@ -16,7 +16,7 @@ function faceFromSurface(surface,cad,oc,hold){
   requireGeometry(make.IsDone(),'不能构建精确的裁界面。');
   return hold(cad.cast(make.Face()));
 }
-function chart(face,edge,side,cad,oc,hold){
+export function chart(face,edge,side,cad,oc,hold){
   const adaptor=hold(new oc.BRepAdaptor_Surface(face.wrapped,true));
   requireGeometry(adaptor.GetType()===oc.GeomAbs_SurfaceType.GeomAbs_BSplineSurface,'同边退让需要 B 样条支撑面。');
   const basis=hold(adaptor.BSpline());
@@ -143,7 +143,7 @@ function orderedWire(edges,cad,hold){
   return cad.assembleWire(ordered);
 }
 
-function closePlanarBack(front,baseZ,cad,oc,hold){
+export function closePlanarBack(front,baseZ,cad,oc,hold){
   // Exact partial edge matches occur when the seam touches a third top face.
   const sewing=hold(new oc.BRepBuilderAPI_Sewing(closedTol,true,false,true,false));
   front.forEach(face=>sewing.Add(face.wrapped));sewing.Perform();
