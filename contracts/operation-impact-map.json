@@ -3054,6 +3054,8 @@
     {
       "operation": "surfaceSculpt",
       "sourcePaths": [
+        "src/ui/forms/surface-sculpt-dialog.js",
+        "src/modeling/manufacturing/surface-sculpt-contract.js",
         "src/modeling/manufacturing/surface-sculpt.js",
         "src/modeling/manufacturing/surface-sculpt-contract.js",
         "src/ui/forms/surface-sculpt-dialog.js",
@@ -3067,7 +3069,7 @@
       "logoImpact": "None; no logo or extrusion preparation.",
       "contractImpact": "Strict v2 operation with explicit face, spatial samples, signed displacement and direction; UI, preview and generated tool card.",
       "documentImpact": "One undoable exact BRep feature; source remains readable for edit and undo, final geometry export and save use the repaired BRep.",
-      "cacheImpact": "Current face and displacement are part of the feature signature; static catalog, docs and knowledge hashes are regenerated together.",
+      "cacheImpact": "Current face and displacement are part of the feature signature; static catalog, docs and knowledge hashes are regenerated together. The local fairing strategy and protected point constraints are part of the geometry recipe.",
       "requiredTests": [
         "tests/operation-contract.test.mjs"
       ],
