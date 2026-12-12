@@ -148,6 +148,7 @@
     "appliesTo": "next-operation"
   },
   "boundedMeshOperations": [
+    "meshReconstruct",
     "meshReliefPlate",
     "meshHeightfieldRelief",
     "meshBoolean",

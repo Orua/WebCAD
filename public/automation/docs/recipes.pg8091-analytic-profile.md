@@ -3,6 +3,7 @@
 兼容别名：带圆孔与弧槽的平板源线候选。沿用历史来源而非自主源几何；原图只读，按当前矢量读取结果核对外环、中心圆孔及弧槽孔，不公开原图句柄。单个 CIRCLE 可表达为两条精确半圆弧。候选侧厚5 mm、明确接合容差0.01 mm；不要求私有工具路径。导出 JSON 的 params 可直接传入 api.run({context:{...api.getState().context,expectedRevision:api.getState().context.revision},idempotencyKey:crypto.randomUUID(),steps:[{id:'part',method:'add',args:{op:'arcProfile',refs:[],params:data.params}},{id:'size',method:'measure',args:{bodyId:{$ref:'part.createdBodyIds.0'}}}]})。先读取 getTool({id:'arcProfile'}) 和 recipes.analytic-arc-profile。源 DXF 解析外宽约41.208906 mm、图面标40.6 mm，差约0.608906 mm；未解释前按源线候选，不缩放成名义尺寸。只建正视等深实体，不推断侧面局部加工。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity
 prepareOperation: contextPolicy=identity

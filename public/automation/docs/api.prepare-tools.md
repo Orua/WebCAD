@@ -17,6 +17,7 @@ prepareOperation对当前字段明确标注unit:mm且没有同名Mm字段时，�
 quickModel按实际kind选择oneOf分支；缺kind列出可选类型，不把任一模板当默认。anyOf/oneOf缺输入时给出alternatives与answerPaths；可以回答对应子字段。数组和嵌套对象保持原值。全部工具的接入与结构预检覆盖单独统计，不等于逐工具真实几何或Luna验收。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity
 prepareOperation: contextPolicy=identity

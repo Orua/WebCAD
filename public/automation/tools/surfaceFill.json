@@ -1375,6 +1375,10 @@
     "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。",
     "alternatives": [
       {
+        "id": "meshReconstruct",
+        "chooseWhen": "从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。"
+      },
+      {
         "id": "scultaPart",
         "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
       },
@@ -1450,5 +1454,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:47e3bf99a96acc4c7b341dd38486efce20776519db94d6ea722ae6a36bb33065"
+  "docsHash": "sha256:2347feaa4e8a75b4e0534e5103c1478b47b5ce02f8a54b5460cd4f24cff5ee15"
 }

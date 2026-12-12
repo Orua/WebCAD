@@ -3,6 +3,7 @@
 历史来源的双孔弧带板案例，不是自主源几何：先在有效视图选 B 件，不混 A 件。通用结构为外 R20、内 R15 的弧带，两通孔 R1.15、板厚5 mm。通过当前受支持的矢量读取或授权解析器取得实际外环与孔环，核对原始单位与修订，不依赖私有导出器或原图句柄。明确端点接合容差0.05 mm，保留实际移动量。默认0.01会正确拒绝源内弧与端线约0.040002 mm 缝；0.05 为明确修缝容差，导出器保留原 ARC 三点并只把邻接 LINE 端点吸附到弧端，JSON 与 params.source 记录 maxJoinGapMm 和 joinStrategy。AI 先读 getTool({id:'arcProfile'})，再用 const api=window.webcad.api;const {revision,...identity}=api.getState().context;const r=await api.run({context:{...identity,expectedRevision:revision},idempotencyKey:crypto.randomUUID(),steps:[{id:'part',method:'add',args:{op:'arcProfile',refs:[],params:data.params}},{id:'size',method:'measure',args:{bodyId:{$ref:'part.createdBodyIds.0'}}}]});检查单实体、测量和渲染 revision。另两只 R1.65 同心圆代表更大孔口轮廓，但深度未标；本配方不造沉孔、不建 A 件或装配。修缝后不称原始轮廓完全闭合或制造级复刻。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity
 prepareOperation: contextPolicy=identity

@@ -1,4 +1,14 @@
 {
+  "meshSurfaceReconstruction": {
+    "localImpact": "Topology and fitted solids use the browser Worker and local OCCT.",
+    "servicesImpact": "Browser Worker only.",
+    "nativeImpact": "Existing OCCT bindings.",
+    "logoImpact": "None.",
+    "contractImpact": "Read-only mesh inspection and strict meshReconstruct operation with source geometry fingerprint.",
+    "documentImpact": "Raw mesh is preserved, and validated independent BRep solids commit in a single undo step.",
+    "cacheImpact": "Regenerate tool cards, routing and coverage.",
+    "requiredTests": ["Rotated annulus, contact cap separation and rollback on stale fingerprint", "Whole-file STL reconstruction and STEP readback"]
+  },
   "scultaReconstruction": {
     "localImpact": "Bounded literal Sculta input and local OCCT construction of independent solids.",
     "servicesImpact": "Browser Worker only.",

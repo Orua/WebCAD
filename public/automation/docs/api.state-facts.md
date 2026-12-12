@@ -5,6 +5,7 @@ facts.activeCreatedBodyIds/removedSinceStartBodyIds比较本批起点与结束�
 sewFaces 提交后，用 createdBodyIds[0] 在 getState({bodyIds:[id],bodyFields:["id","surfaceDiagnostics"]}) 中读取复查结果。surfaceDiagnostics 包含 faces、edges、solids、freeEdges、multipleEdges 和以毫米计的复查 tolerance。页面状态栏同时显示缝合检查摘要。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity
 prepareOperation: contextPolicy=identity

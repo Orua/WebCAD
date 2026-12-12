@@ -26,6 +26,7 @@ const surfaceAnalysisMode=(mode,fields,required=[])=>object({
   context:IDENTITY_CONTEXT_SCHEMA,mode:{const:mode},bodyId:{...str,maxLength:150},showInView:boolean,...fields,
 },['context','mode','bodyId',...required]);
 export const PAGE_METHOD_SCHEMAS={
+ inspectMeshReconstruction:object({context:IDENTITY_CONTEXT_SCHEMA,bodyId:{...str,maxLength:150},geometryHash:{type:"string",pattern:"^sha256:[a-f0-9]{64}$"}},["context","bodyId"]),
  surfaceAnalysis:{oneOf:[
    object({context:IDENTITY_CONTEXT_SCHEMA,mode:{const:'clear'}},['context','mode']),
    surfaceAnalysisMode('zebra',{zebraDirection:{enum:['vertical','horizontal']},stripes:{type:'integer',minimum:6,maximum:36}}),

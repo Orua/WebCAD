@@ -3,6 +3,7 @@
 公开版使用手动开启的本站计算设置，不读取集成版旧地址、会话凭据或工作台。setServices({context,url:"/cadservices/api.ashx",enabled:true,authMode:"siteSession"})先握手再保存；仅支持同源入口，拒绝Bearer和跨域地址。浏览器使用独立HttpOnly/SameSite=Strict计算Cookie，网站登录不作为计算授权。会话2小时失效，过期先取消运行任务、工作进程结束后清理该访客的临时输入和产物；请及时把已提交几何保存到工程。每访客上传单文件20MiB/总64MiB、产物总128MiB、同时2个任务/累计10个、每分钟180次请求/20次写入。接口返回computeSessionExpiresAt，getServicesCapabilities().anonymousCompute读回限制。内部显式Bearer保留原作业主体；访客不能读取、取消或下载其他访客或内部主体的资源。复杂计算仍按实际Native能力及源语义执行，不自动换内核；不自动发起模型调用。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity
 prepareOperation: contextPolicy=identity

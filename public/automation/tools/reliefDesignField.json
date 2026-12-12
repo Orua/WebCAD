@@ -243,6 +243,10 @@
         "chooseWhen": "读取浮雕参数/草稿指定点的控制高度，不是修改高度。"
       },
       {
+        "id": "inspectMeshReconstruction",
+        "chooseWhen": "只读检查正式网格拓扑，定位开放边和非流形接触，并返回可重建组件编号。"
+      },
+      {
         "id": "sampleMeshRelief",
         "chooseWhen": "按输入网格指纹及支撑条件采样来源高度；不是直接套用照片灰度。"
       },
@@ -262,5 +266,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:97195c29df3b66d9ff76951be3c46b821f52a20bb5489f22ec45be16f4596e0d"
+  "docsHash": "sha256:ef9cb2c1cc8aaba0667c7e3dabb6819f59b1fdd6c31776cd57ce9f0603db5400"
 }

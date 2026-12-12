@@ -389,6 +389,20 @@
     "method": "execute",
     "usage": "由作者制作的灰度高度图（行优先 u8/u16le base64）生成封闭网格浮雕：宽、长、底厚、浮雕高度、平滑、gamma、边缘渐隐；最多约190万采样点，输出可导出STL，不是BRep/STEP。"
   },
+  "meshReconstruct": {
+    "tools": [
+      "inspectMeshReconstruction",
+      "meshReconstruct",
+      "getState",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel",
+      "history.undo",
+      "history.redo"
+    ],
+    "method": "execute",
+    "usage": "面加工→网格曲面重建。读取源网格指纹、接触边与组件范围，选一个或多个组件，拟合、预览与提交精确实体。未建部位及原网格保留。"
+  },
   "meshReliefEdit": {
     "tools": [
       "meshReliefEdit",
@@ -852,6 +866,14 @@
     ],
     "method": "execute",
     "usage": "在高度图浮雕的采样网格上用笔刷精修（抬高/压低/平滑/压平，半径、强度、目标高度）；笔画按顺序存入 params.sculpt，重建确定，撤销用 history.undo 或删除最后一笔。"
+  },
+  "meshReconstructionAction": {
+    "tools": [
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
+    ],
+    "method": "execute"
   },
   "servicesWaitDecision": {
     "tools": [
@@ -1790,6 +1812,7 @@
 }
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity
 prepareOperation: contextPolicy=identity

@@ -639,6 +639,10 @@
     "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。",
     "alternatives": [
       {
+        "id": "meshReconstruct",
+        "chooseWhen": "从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。"
+      },
+      {
         "id": "fittedSurface",
         "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
       },
@@ -714,5 +718,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f17e0d8e5e2dd1ac2d4bfae53a82965e968590a29cc6cae61b992c00e69ae34c"
+  "docsHash": "sha256:d508744bbb411f3b406d6ee8f21a7181479a8015a83e8b24e307c94ea31ae70a"
 }

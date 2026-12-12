@@ -675,6 +675,10 @@
     "chooseWhen": "复制明确选定面，保留孔及来源；不自动缝合或补洞。",
     "alternatives": [
       {
+        "id": "meshReconstruct",
+        "chooseWhen": "从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。"
+      },
+      {
         "id": "scultaPart",
         "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
       },
@@ -750,5 +754,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7dba39cb3b3d64c7000f1e84c549c70b4c95dbb5c94dc1f041fe98cd3b4f45db"
+  "docsHash": "sha256:5cfaa4cff0d03ff850cc887e5aafe7b48193b3e063ed905fd1149b2f272cda2d"
 }

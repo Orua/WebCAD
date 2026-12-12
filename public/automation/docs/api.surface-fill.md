@@ -3,6 +3,7 @@
 约束填充曲面 surfaceFill 位于曲面 → 曲面生成。先确定一个闭合外圈，再用内点和导向边控制高低。有邻面的边可以分别选 G0（位置）、G1（切向）、G2（曲率）。坐标均为世界 XYZ 毫米。boundary.kind=points 使用按外圈顺序的 points 和 curve=smooth 或 segments，自动闭合。boundary.kind=edges 使用当前真实 edgeId；G1/G2 需在同一 refIndex 指明拥有这条边的 supportFaceId。用 refs 数组携带当前对象 ID，点选顶点以 refIndex、edgeId、nearMm 吸附至唯一的精确端点。points 是可选内点，guideEdges 是可选导向边，均须落在填充后的面内。最多 24 个边界点或边、32 个内点、8 条导向边、16 个来源。默认位置公差 0.01 mm，允许 0.001–0.05 mm；邻接线法向夹角目标 0.01 rad，G2 采样法曲率差上限 0.1/mm。output.kind=surface 输出曲面；thickened 须指定带符号的 thicknessMm，可生成验证过的单一实体。完整闭合外壳也可另用 sewFaces 的 makeSolid。建议 connect({toolIds:["surfaceFill","queryGeometry","preview.start"]})、解析当前拓扑、预览并读取 surfaceFillReport，再提交。报告含边界、内点、导向采样误差及接缝切线和曲率误差。公差或有效性不满足时保留当前工程，调整冲突约束后重新预览。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity
 prepareOperation: contextPolicy=identity

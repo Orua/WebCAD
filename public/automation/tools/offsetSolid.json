@@ -681,6 +681,10 @@
     "chooseWhen": "整体偏移一个实体的所有边界面；不是只移单面或抽空。",
     "alternatives": [
       {
+        "id": "meshReconstruct",
+        "chooseWhen": "从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。"
+      },
+      {
         "id": "scultaPart",
         "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
       },
@@ -756,5 +760,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5effc15cfde04d097f8b1f09eeb2e8cac7ac1adee96ffb60e372d285979b44d2"
+  "docsHash": "sha256:a6b375adf95df1fe0dac7dafc41e3902e80176941440bb88755bff315c455c06"
 }

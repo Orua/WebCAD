@@ -3,6 +3,7 @@
 曲面保形修顺 surfaceFairing。以原坐标导入的毫米制 STEP 单实体及该文件的原始 Z 位移场为输入。位移场记录当前造型相对中性高度的增量，按规则网格以 X 最快、再 Y、再 Z 存 signed i16le，乘 mmPerCount 得毫米，首尾层为零。sourceSha256 验证原文件。smoothingMm 是 XY 高斯标准差，maxAdjustmentMm 是实际 Z 改变量上限；protectedCenter 与 protectedRadiusMm 保护孔口附近，网格外和首尾高度固定。先平滑原始位移，反解当前点的中性高度，把平滑差量重拟合到多项式样条面、共边和顶点。输入需为 STEP 中可拟合的非有理样条，最多 400 面、48 MiB 源文件和 900000 场节点。让工作台通过 曲面 → 曲面处理 → 曲面保形修顺 读入相同的 JSON 配方并预览。后台用 connect({toolIds:['surfaceFairing','getState','files.export']}) 取卡，再 feature.add 或 preview.start，refs 只含当前原 STEP bodyId，应用后 getState().bodies[].surfaceFairingReport 读变更、拟合残差和保护核对。只在本地 worker 执行。原件和已提交工程在失败时保留，输出用 files.export({format:'step',ids:[结果ID],context})。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity
 prepareOperation: contextPolicy=identity

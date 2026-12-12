@@ -449,7 +449,7 @@ PDF页面渲染或渲染底图校验未通过。
 
 保留当前工程与原始错误回执，先检查提交和任务状态；将明确的失败原因及需要的下一项信息告知用户。
 
-代码：`RECONSTRUCTION_CAPACITY`、`RECONSTRUCTION_GEOMETRY_FAILED`、`SCULTA_SOURCE_INVALID`
+代码：`RECONSTRUCTION_CAPACITY`、`RECONSTRUCTION_GEOMETRY_FAILED`、`RECONSTRUCTION_NO_SUPPORTED_COMPONENT`、`SCULTA_SOURCE_INVALID`
 
 ### recovery-denied
 
@@ -565,6 +565,7 @@ Services 浮雕响应与请求、哈希或误差不一致。
 
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity
 prepareOperation: contextPolicy=identity

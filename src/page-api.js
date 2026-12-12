@@ -345,6 +345,14 @@ export function createPageAPI(host){
     getPerformanceState:guarded(input=>{if(Object.keys(input).length)fail('PARAM_SCHEMA_INVALID','getPerformanceState takes no arguments');return {status:'read',context:current().context,...host.performance()};}),
     configurePerformance:guarded(input=>{check(input,['context','settings'],'identity',true);validateSchema(PERFORMANCE_SETTINGS_SCHEMA,input.settings);return {status:'applied',context:current().context,performance:host.configurePerformance(input.settings)};}),
     acknowledgePerformanceAdvisory:guarded(input=>{check(input,['context','advisoryId','status'],'identity',true);if(typeof input.advisoryId!=='string'||!['deferred','no-safe-candidates','declined','stale'].includes(input.status))fail('PARAM_SCHEMA_INVALID','Provide advisoryId and a supported response status');return {status:'applied',context:current().context,advisory:host.acknowledgePerformance(input)};}),
+    inspectMeshReconstruction:guarded(async input=>{
+      const keys=['context','bodyId','geometryHash'],s=check(input,keys);
+      validatePageInput('inspectMeshReconstruction',input);
+      if(!s.bodies.some(body=>body.id===input.bodyId))fail('STALE_REFERENCE','Unknown current mesh body');
+      const result=await host.inspectMeshReconstruction({bodyId:input.bodyId,geometryHash:input.geometryHash});
+      check(input,keys);
+      return {status:'read',context:current().context,bodyId:input.bodyId,...result};
+    }),
     sampleMeshRelief:guarded(async input=>{
       const keys=['context','bodyId','inputGeometryHash','support','pointsMm'],s=check(input,keys),{context,...args}=input;validateSchema(meshReliefSampleSchema,args);
       if(!s.bodies.some(b=>b.id===input.bodyId))fail('STALE_REFERENCE','Unknown current mesh body');

@@ -9,7 +9,7 @@ export const IDENTITY_KEYS = Object.freeze(['sessionId','documentId','documentIn
 export const READ_METHODS = new Set(['getBatchReceipt','connect','info','getState','waitFor','getAgentPanel','getHistory','searchTools','getTools','getTool','readDocs',
   'getMetalMaterials','getMaterials','measureMass','queryGeometry','queryReferences','resolvePlacement','measure','measureRelation','inspectDesign','inspectProfile',
   'inspectConstraints','inspectFit','inspectThickness','inspectDraft','inspectPrintability','files.capabilities',
-  'planPatternMachining','prepareProfileEdit','projectProfile','sampleMeshRelief','sampleReliefHeight','prepareReliefSculpt','reliefWizard','readRelief','readVector','connectVector',
+  'planPatternMachining','prepareProfileEdit','projectProfile','inspectMeshReconstruction','sampleMeshRelief','sampleReliefHeight','prepareReliefSculpt','reliefWizard','readRelief','readVector','connectVector',
   'fitProfile','traceTwinWindow','planAlignment','getUILayout','getQuickModelUsage','inspectRound','getModelLibrary','resolveModelLibrary']);
 export const VIEW_METHODS = new Set(['setMetalMaterials','setView','setRenderQuality','setDisplayPreferences','selectRectangle','redraw','capture','getEvidenceImage','updateModelLibrary','markLocation']);
 READ_METHODS.add('getDebugReport');

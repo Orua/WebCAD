@@ -130,6 +130,7 @@
 - guidedLoft：显式截面标架、边界导向与来源 G1/G2 信息；不是仅靠截面插值。
 
 ## 曲面、壳与厚度
+- meshReconstruct：从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。
 - scultaPart：从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。
 - fittedSurface：由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。
 - surfaceFairing：用和源 STEP 绑定的高度位移场修顺现有样条面与共边，保留俯视轮廓并回读闭合实体。
@@ -226,6 +227,7 @@
 - reliefDesignFit：将当前已解毫米设计场拟合为保留常值边缘、孔缘与保护区的B样条控制高度；明确控制数和采样误差，只返回数值候选与证书，不生成BRep或修改工程。
 - reliefDesignField：从当前工程人工毫米约束求解有界可取消数值场，读回真实残差和保守孔/保护掩码；只为支持范围生成显式网格候选，不从原图猜高度。
 - sampleReliefHeight：读取浮雕参数/草稿指定点的控制高度，不是修改高度。
+- inspectMeshReconstruction：只读检查正式网格拓扑，定位开放边和非流形接触，并返回可重建组件编号。
 - sampleMeshRelief：按输入网格指纹及支撑条件采样来源高度；不是直接套用照片灰度。
 - reliefWizard：操作当前浮雕UI草稿的尺寸与平面画布定位，source绑定真实原件为reliefId；不计算或提交几何。
 - readRelief：读取已登记高度图资源及采样定义，尚未创建浮雕实体。
@@ -396,6 +398,7 @@
 - exportDrawing：导出已有drawingId工程图，或readLogo返回的logoId原轮廓DXF/JSON；不必创建三维实体或写脚本。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity
 prepareOperation: contextPolicy=identity

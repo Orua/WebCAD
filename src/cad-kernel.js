@@ -1,3 +1,4 @@
+import {reconstructMesh,inspectMeshSource} from './mesh/reconstruction/reconstruct-mesh.js';
 import {buildScultaFeature} from './mesh/reconstruction/sculta-transaction.js';
 import {buildBSplineSolid} from './workbench/bspline-solid.js';
 import {releaseNativeBoolean} from './modeling/io/native-boolean-lifetime.js';
@@ -291,7 +292,7 @@ export class CadKernel {
     // Removal changes the active set, not the source geometry. Validate refs
     // before the BRep-only tool gate, and never deserialize inputs for removal.
     if(feature.op==='remove'){if(!sources.length)throw new Error('请选择要删除的实体');return null;}
-    if(sources.some(s=>s.geometryType==='mesh')&&!['transform','copy','meshReliefEdit','meshBoolean'].includes(feature.op))throw meshError('MESH_TOOL_UNAVAILABLE','This precise BRep tool does not operate on raw meshes; source is retained.');
+    if(sources.some(s=>s.geometryType==='mesh')&&!['transform','copy','meshReliefEdit','meshBoolean','meshReconstruct'].includes(feature.op))throw meshError('MESH_TOOL_UNAVAILABLE','This precise BRep tool does not operate on raw meshes; source is retained.');
     const source = () => { if (sources.length !== 1) throw new Error('此操作需要选择一个实体'); return sources[0]; };
     switch (feature.op) {
       case 'meshReliefPlate': return new MeshShape(makeReliefPlate(p),{units:'mm',sourceFormat:'generated-mesh',report:{authoritativeEditableKind:'mesh-f64',recipeVersion:1}});
@@ -306,6 +307,7 @@ export class CadKernel {
         const result=await meshBoolean(meshes,p.operation);
         return new MeshShape(result.mesh,{units:'mm',sourceFormat:'generated-mesh',report:{authoritativeEditableKind:'mesh-f64',boolean:result.report}});
       }
+      case 'meshReconstruct': return reconstructMesh(source(),p,cad);
       case 'meshReliefEdit': {
         const original=source();if(original.geometryType!=='mesh')throw meshError('RELIEF_SOURCE_UNSUPPORTED','This operation edits a mesh; exact BRep requires its own surface operation.');
         const result=editMeshRelief(original.transformed(),p);
@@ -976,6 +978,7 @@ export class CadKernel {
     const {min,max}=this.exactBodyBounds(source);
     return min.map((v,i)=>kind==='bottom-center'&&i===2?v:(v+max[i])/2);
   }
+  inspectMeshReconstruction({bodyId,geometryHash}){return inspectMeshSource(this.activeShape(bodyId),geometryHash);}
   finalShapeSources(){
     return [...this.active.keys()].map(id=>{
       const shape=this.shapes.get(id);
@@ -1403,7 +1406,7 @@ export class CadKernel {
             else{initializeFaceOrigins(shape,feature);if(instance&&!instance.source.faceOrigins)instance.source.faceOrigins=shape.faceOrigins;}
           }
         }
-       const keepOriginal = ['guidedLoft','badge','copy','planeSection','faceBoundary','extractFaces','extractShell','surfaceTrim','referenceExtrude','referenceLoft','profileOffset','profileRepair',...mechanicalPreservedIds].includes(feature.op) || (['mirror','extractSolid'].includes(feature.op) && feature.params?.keepOriginal !== false);
+       const keepOriginal = ['meshReconstruct','guidedLoft','badge','copy','planeSection','faceBoundary','extractFaces','extractShell','surfaceTrim','referenceExtrude','referenceLoft','profileOffset','profileRepair',...mechanicalPreservedIds].includes(feature.op) || (['mirror','extractSolid'].includes(feature.op) && feature.params?.keepOriginal !== false);
         if (feature.op==='profileExtrude') { if(feature.refs?.[1])active.delete(feature.refs[1]); }
         else if(profileSolidIds.includes(feature.op)){if((feature.params?.operation??'newBody')!=='newBody')active.delete(feature.refs.at(-1));}
         else if(feature.op==='slopeContinue'&&feature.params?.output!=='surface'){active.delete(feature.refs[0]);}

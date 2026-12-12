@@ -654,6 +654,10 @@
     "chooseWhen": "按当前 shellIndex 复制一个壳；闭壳也不自动填为实体。",
     "alternatives": [
       {
+        "id": "meshReconstruct",
+        "chooseWhen": "从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。"
+      },
+      {
         "id": "scultaPart",
         "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
       },
@@ -729,5 +733,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d71c64c5df3b637f04fd0615896add6ff20457e03357633fc03ab71b2c1a742e"
+  "docsHash": "sha256:9df306f99f514e652529a0c30ab881646cc4b30502af3fdd4d98346deaa523b2"
 }

@@ -13,6 +13,7 @@
 加工准备摘要baseline记录真实源体积或unavailable。新建、变换、阵列及旧式advisory操作也走同一schema准备，不承诺全部工具已有专用位置推导。每次应用后按新修订/新实体准备下一步，不能批量应用绑定旧修订的准备单。实际几何仍需原内核验收。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity
 prepareOperation: contextPolicy=identity

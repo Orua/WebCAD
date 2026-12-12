@@ -4,6 +4,7 @@
 files.capabilities()返回常规资源与按扩展名分类的限额。v4工程的条目数和展开上限见projectContainerLimits。页面最多保留32个资源，有效期30分钟。生成 Blob 不等于写盘，下载启动不等于写盘成功。旧快照写入不能清除新 revision 的 dirty。页面 API 的新建默认 unsaved:"fail"，遇 dirty 拒绝 UNSAVED_REPLACEMENT，并提示先 save→write/download→confirmWritten，或传 unsaved:"discard"；打开必须显式 unsaved。UI 的真实用户确认是独立路径。File/Blob 不保证能跨侧边栏 JSON 通道传递；宿主不能传字节时由用户在页面选择文件。当前静态版不含本机 IGES 转换器及服务端矢量转换器。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity
 prepareOperation: contextPolicy=identity

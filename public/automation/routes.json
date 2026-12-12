@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.76.0",
-  "buildId": "243afb07dab7933960ccb0eb64a197163bcf18de-src-3cb38feda89f6f8b-working",
-  "catalogHash": "sha256:ac95c1897f6ad2244c0cb31447adb895ed9b5d11dfa1e1602f8a6988e9e4308b",
-  "docsHash": "sha256:9f62225b4ff643d19515fae6ecfc2013f359e5b743f9938e168deb942c9a10b9",
+  "buildId": "24c2a34b6416796dab11ab77fb5d2ee5e20065e0-src-48febd58dfa44161-working",
+  "catalogHash": "sha256:a73c92f1a5ace26cc4a311b866c8d6c66bef11ae15a941773f850761295b604f",
+  "docsHash": "sha256:72a5795d51466c14a9ad55bf91050c1cfe3c63c7621ddd59786a4fff6359e429",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -779,6 +779,28 @@
       ],
       "method": "execute",
       "usage": "由作者制作的灰度高度图（行优先 u8/u16le base64）生成封闭网格浮雕：宽、长、底厚、浮雕高度、平滑、gamma、边缘渐隐；最多约190万采样点，输出可导出STL，不是BRep/STEP。"
+    },
+    "meshReconstruct": {
+      "tools": [
+        "inspectMeshReconstruction",
+        "meshReconstruct",
+        "getState",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "history.undo",
+        "history.redo"
+      ],
+      "method": "execute",
+      "usage": "面加工→网格曲面重建。读取源网格指纹、接触边与组件范围，选一个或多个组件，拟合、预览与提交精确实体。未建部位及原网格保留。"
+    },
+    "meshReconstructionAction": {
+      "tools": [
+        "preview.start",
+        "preview.commit",
+        "preview.cancel"
+      ],
+      "method": "execute"
     },
     "meshReliefEdit": {
       "tools": [
@@ -1843,6 +1865,7 @@
     "logo": "LOGO / readLogo / reviewLogo / logoWizard / getServices / getServicesCapabilities / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",
     "meshBoolean": "网格布尔（STL） / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / getState / 导出文件",
     "meshHeightfieldRelief": "高度图浮雕（网格） / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数 / getState",
+    "meshReconstruct": "网格曲面重建 / inspectMeshReconstruction / getState / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销 / 重做",
     "meshReliefEdit": "网格局部修高 / sampleMeshRelief / 修改参数 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销 / 重做 / getState",
     "meshReliefPlate": "网格底板（起伏点） / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数 / getState",
     "mirror": "镜像",
@@ -1897,6 +1920,7 @@
     "union": "合并",
     "vectorProfile": "导入路径",
     "heightfieldSculpt": "高度图浮雕精修 / 修改参数 / 高度图浮雕（网格） / 撤销 / 重做 / getState",
+    "meshReconstructionAction": "预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",
     "servicesWaitDecision": "decideServicesWait / getServicesRouting / getServicesJob",
     "reliefTopologyUpgrade": "prepareReliefTopologyUpgrade / 修改参数 / getState",
     "servicesJobRecovery": "getServicesJob / recoverServicesJob",

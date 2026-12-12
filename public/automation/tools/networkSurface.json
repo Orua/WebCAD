@@ -880,6 +880,10 @@
     "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。",
     "alternatives": [
       {
+        "id": "meshReconstruct",
+        "chooseWhen": "从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。"
+      },
+      {
         "id": "scultaPart",
         "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
       },
@@ -955,5 +959,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bb6501643fff826b2dc753a40c05df8b766e8a34c24b234738840fae7f7d6259"
+  "docsHash": "sha256:15a855b2064441372537d355b51b77d2a391567ba47dbd14ca797d622da07c93"
 }

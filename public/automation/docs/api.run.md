@@ -11,6 +11,7 @@ files.save/export 名称可省略扩展名，按实际字节格式补齐。直�
 字符串别名诊断只检查 refs/bodyId(s)/featureId(s)/sourceId(s)/targetId(s) 等对象引用字段；颜色（如 #a5adb0）和普通名称按原字符串传递，批内引用仍必须用 $ref 对象。复杂批次失败的 error.details 包含 reason（new-complex-batch 或 downstream-complex-rebuild）、operation、featureId、complexity.reasons/inputs 和 suggestedAction；先按提示提交来源或重新规划受影响依赖，不更改复杂度门槛。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity
 prepareOperation: contextPolicy=identity

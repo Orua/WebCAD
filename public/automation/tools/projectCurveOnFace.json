@@ -884,6 +884,10 @@
     "chooseWhen": "用给定方向将空间边投影到指定面，得到实际面上线或拆分后的精确面。",
     "alternatives": [
       {
+        "id": "meshReconstruct",
+        "chooseWhen": "从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。"
+      },
+      {
         "id": "scultaPart",
         "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
       },
@@ -959,5 +963,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:80bbd3a37bfe062bd2a54c73c7c0881b4cf91e341de12b42d621d97f17662c68"
+  "docsHash": "sha256:b7323e52f14e2afe2d1207a0da3aff5d20ee6b26b1bece283aeaf34dad382405"
 }

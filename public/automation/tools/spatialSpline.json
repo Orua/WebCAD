@@ -897,6 +897,10 @@
     "chooseWhen": "从按序给出的世界坐标或精确边端点构造独立三维样条。",
     "alternatives": [
       {
+        "id": "meshReconstruct",
+        "chooseWhen": "从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。"
+      },
+      {
         "id": "scultaPart",
         "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
       },
@@ -972,5 +976,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7615382a730a0f15eecd5b71de6950573a99f4097367e45659becbe3718f00b8"
+  "docsHash": "sha256:3de4e86d5d8367a0991e6f35d529c5ef3042638bb9fa49e30939596071107d69"
 }

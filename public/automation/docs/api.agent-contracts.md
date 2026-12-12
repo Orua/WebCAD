@@ -15,6 +15,7 @@ run 固定 atomic:false，失败保留之前已提交步骤；同次原子多特
 readDocs 参数为 docId/version?/cursor?/limitChars?/knownHash?；limitChars 为 1000–16000。knownHash 只能对应完整缓存，不能与 cursor 同传。没有 section/maxChars 参数。抽壳正厚度向内、负厚度向外；开口抽壳材料可能减少，向外用体积或外形增大验证。闭合相切圆弧的扫掠不应被尖角检测拒绝；真正尖角 transformed 使用 right/round 或修改真实路径，不能自动换过渡。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectMeshReconstruction: contextPolicy=identity
 reliefWizard: contextPolicy=identity
 prepareToolCall: contextPolicy=identity
 prepareOperation: contextPolicy=identity

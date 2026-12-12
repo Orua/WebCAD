@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+import init from 'replicad-opencascadejs';
+import * as cad from 'replicad';
+import {MeshShape} from '../src/mesh/mesh-shape.js';
+import {inspectMeshSource, reconstructMesh} from '../src/mesh/reconstruction/reconstruct-mesh.js';
+
+function annulus() {
+  const sides = 24, vertices = [];
+  for (const z of [0, 8]) for (const radius of [3.4, 1.8]) for (let i = 0; i < sides; i++) {
+    const angle = 2 * Math.PI * i / sides;
+    vertices.push([radius * Math.cos(angle), radius * Math.sin(angle), z]);
+  }
+  const triangles = [];
+  function quad(a, b, c, d) { triangles.push([a, b, c], [a, c, d]); }
+  for (let i = 0; i < sides; i++) {
+    const j = (i + 1) % sides;
+    quad(i, j, j + 2 * sides, i + 2 * sides);
+    quad(i + sides, i + 3 * sides, j + 3 * sides, j + sides);
+    quad(i, i + sides, j + sides, j);
+    quad(i + 2 * sides, j + 2 * sides, j + 3 * sides, i + 3 * sides);
+  }
+  return {positions: Float64Array.from(vertices.flat()), indices: Uint32Array.from(triangles.reverse().flat())};
+}
+
+test('rotated and shuffled mesh yields a closed exact annulus with its hole and retains the source', async () => {
+  const oc = await init({wasmBinary: fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm', import.meta.url))});
+  cad.setOC(oc);
+  const source = new MeshShape(annulus(), {units: 'mm'}).rotate(42, [0, 0, 0], [1, 2, 3]).translate([9, -7, 4]);
+  const topology = inspectMeshSource(source);
+  assert.equal(topology.components.length, 1);
+  assert.equal(topology.components[0].closed, true);
+  assert.throws(() => reconstructMesh(source, {geometryHash: 'expired-fingerprint', fitToleranceMm: 0.02}, cad),
+    error => error.code === 'STALE_REFERENCE');
+  const result = reconstructMesh(source, {geometryHash: topology.geometryHash, components: [0], fitToleranceMm: 0.02}, cad);
+  const faces = result.faces;
+  try {
+    assert.equal(faces.filter(face => face.geomType === 'CYLINDRE').length, 2);
+    assert.ok(Math.abs(cad.measureVolume(result) - Math.PI * (3.4 ** 2 - 1.8 ** 2) * 8) < 1e-5);
+    assert.equal(inspectMeshSource(source).geometryHash, topology.geometryHash);
+  } finally {
+    faces.forEach(face => face.delete());
+    result.delete();
+  }
+});
