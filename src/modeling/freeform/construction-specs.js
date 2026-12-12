@@ -25,6 +25,20 @@ const xyz=(label,value)=>({label,kind:'xyz',value,schema:vector});
 const points=(label,value,min=2,max=64)=>({label,kind:'points',value,schema:list(vector,min,max)});
 const tolerance=()=>number('允许偏差（mm）',.01,.0001,.1);
 export const specs={
+  gordonSurface:{
+    name:'Gordon 控制网曲面',result:'face',aliases:['周期曲面','闭合网格','Gordon surface'],
+    notes:'依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。',
+    fields:{uEdges:edge('沿 U 的边',0,2,8),vEdges:edge('沿 V 的边',2,2,8),
+      closedU:{label:'U 方向',kind:'choice',options:{false:'开放',true:'闭合'},value:false,schema:{type:'boolean'}},
+      closedV:{label:'V 方向',kind:'choice',options:{false:'开放',true:'闭合'},value:false,schema:{type:'boolean'}},toleranceMm:tolerance()}
+  },
+  rotationSweep:{
+    name:'绕心旋转扫掠',result:'face',aliases:['径向扫掠','rotation sweep'],
+    notes:'路径沿底层参数方向，第一截面端点须在路径起点，可加第二截面在终点。由中心、参考轴与当前路径点建立局部标架。保持径向长度或随半径缩放。路径不能触轴。输出独立面。',
+    fields:{path:edge('选路径边'),profiles:edge('选起点截面及可选终点截面',1,1,2),
+      pivot:xyz('中心 XYZ（mm）',[0,0,0]),axis:xyz('参考轴向',[0,0,1]),
+      radialScale:{label:'径向尺寸',kind:'choice',options:{false:'保持',true:'按半径缩放'},value:false,schema:{type:'boolean'}},toleranceMm:tolerance()}
+  },
   splitSurface:{
     name:'等参分面',result:'face',aliases:['分割曲面','split surface'],
     notes:'选一张面，在参数范围内固定 U 或 V 沿等参线切分。位置须介于 0 和 1。保留内孔，回读面数与总面积。',

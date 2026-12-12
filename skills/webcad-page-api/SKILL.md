@@ -87,6 +87,8 @@ Read [references/connection.md](references/connection.md) for installation/updat
 
 ## 空间曲线与曲面建线
 
+gordonSurface 依次选两组成网边，闭合方向须为周期边。rotationSweep 的截面与路径端点相接。spatialSpline 的 controlled 模式支持点切向、直段、手柄权重及边面参数定位。
+
 用 splitSurface 沿等参线切分。joinSurfaces 仅合并完整兼容的非有理样条面或矩形面。curveOnSurface 按 UV 点建线，waterlines 批量截线。flattenFace 展开无孔完整柱锥面。
 
 选边后按参数首尾用 blendCurve 接顺，joinCurves 顺序拼接，extendCurve 延长，splitCurve 按长度或交点分割。核对 freeformReport 中的长度与接续误差。

@@ -116,27 +116,65 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     const endDrawing=()=>{place=false;draw.textContent='在视口点画';draw.setAttribute('aria-pressed','false');handles?.draw();};
     vertices.addEventListener('click',endDrawing);
     controls(draw,vertices);
+    const bindings=element('details',{class:'wide'});
+    bindings.append(element('summary',{},'沿边或曲面定位点'));
+    const bindInputs=[];
+    function locator(label,key,value){
+      const inputField=field(label,input(key,'text',value),true);
+      bindings.append(inputField.parentElement);
+      return inputField;
+    }
+    if(editing){
+      fixed.forEach((p,i)=>{
+        if(p.uv||p.parameter!==undefined)bindInputs[i]=locator('绑定点 '+(i+1)+(p.uv?' · U,V 比例':' · 边参数比例'),'bound'+i,p.uv?.join(', ')??p.parameter);
+      });
+    }else{
+      const edgeButton=picks('slideEdge','选定位边','edge',0,1),faceButton=picks('slideFace','选定位面','face',0,1);
+      edgeButton.addEventListener('click',endDrawing);faceButton.addEventListener('click',endDrawing);
+      bindings.append(edgeButton);
+      bindInputs[0]=locator('边参数比例','edgeParameter','0.5');
+      bindings.append(faceButton);
+      bindInputs[1]=locator('面上 U,V 比例','faceParameter','0.5, 0.5');
+    }
+    if(bindInputs.length)form.append(bindings);
     controls(button('插入中点',()=>handles.insert(),'secondary'),button('删除选中点',()=>handles.remove(),'secondary'));
-    form.append(element('p',{class:'property-footnote wide'},'拖动圆点调整坐标。点画从原点或末点所在平面开始。虚线为点序，预览显示实际样条。'));
+    controls(button('多点对齐',()=>handles.align(),'secondary'));
+    form.append(element('p',{class:'property-footnote wide'},'按 Shift 多选点，拖动或沿指定轴对齐。点画从原点或末点所在平面开始。虚线为点序，预览显示实际样条。'));
     closed=field('曲线形态',select('closed',[['open','开放'],['closed','闭合']]));
-    method=field('生成方式',select('method',[['interpolate','过点插值'],['fit','按公差拟合']]));
+    method=field('生成方式',select('method',[['interpolate','过点插值'],['fit','按公差拟合'],['controlled','分段控制']]));
     const tol=tolerance();
     const tangentFields=['起点切向 XYZ','终点切向 XYZ'].map((label,i)=>
       field(label,input('tangent'+i,'text',editing?.params.endpointTangents?.[i]?.join(', ')??'',{placeholder:'自动'})));
     if(editing){
       closed.value=editing.params.closed?'closed':'open';method.value=editing.params.method;tol.value=editing.params.toleranceMm??.01;
     }
+    const tangentRows=field('点号从 0 起，每行 点号,X,Y,Z 切向',element('textarea',{name:'pointTangents',rows:2}),true);
+    tangentRows.value=editing?.params.pointTangents?.map(row=>row.join(', ')).join('\n')??'';
+    const straight=field('直线段起点序号，逗号分隔',input('linearSegments','text',editing?.params.linearSegments?.join(', ')??''),true);
+    const weights=field('手柄权重，每点一个，逗号分隔',input('weights','text',editing?.params.weights?.join(', ')??''),true);
+    const comb=field('实时曲率梳倍率（mm²，0 关闭）',input('combScale','number','2',{min:0,max:1000,step:'any'}),true);
+    function settings(){
+      return {closed:closed.value==='closed',pointTangents:rows(tangentRows.value).map(numbers),
+        linearSegments:straight.value.trim()?numbers(straight.value):[],weights:weights.value.trim()?numbers(weights.value):[]};
+    }
     function tangentState(){
       const fit=method.querySelector('[value="fit"]');fit.disabled=closed.value==='closed';
       if(fit.disabled)method.value='interpolate';
-      for(const t of tangentFields)t.disabled=fit.disabled||method.value==='fit';
+      for(const t of tangentFields)t.disabled=fit.disabled||method.value!=='interpolate';
+      for(const t of [tangentRows,straight,weights,comb]){
+        t.disabled=method.value!=='controlled';t.parentElement.hidden=t.disabled;
+      }
+      handles?.draw();
     }
     tangentState();
     for(const control of [closed,method])control.addEventListener('change',()=>{tangentState();changed();});
     handles=mountHandles({mode:()=>lock.value,placing:()=>place,
       read:()=>{try{return current()?points():null;}catch{return null;}},
+      settings:()=>method.value==='controlled'&&!Array.from(groups.values()).some(g=>g.items.length)?
+        {...settings(),combScale:Number(comb.value)}:null,
       write:setCoordinates,onChange:refresh});
-    typed.addEventListener('input',handles.draw);
+    form.addEventListener('input',handles.draw);
+
     read=()=>{
       const supplied=!tangentFields[0].disabled&&tangentFields.some(t=>t.value.trim());
       const endpointTangents=supplied?tangentFields.map(t=>xyz(t.value)):[];
@@ -144,10 +182,20 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
       let all;
       if(editing){
         let index=0;
-        all=editing.params.points.flatMap(p=>!Array.isArray(p)?[p]:index<coords.length?[coords[index++]]:[]);
+        let bound=0;
+        all=editing.params.points.flatMap(p=>{
+          if(Array.isArray(p))return index<coords.length?[coords[index++]]:[];
+          const field=bindInputs[bound++];
+          return [field?{...p,...(p.uv?{uv:numbers(field.value)}:{parameter:numbers(field.value)[0]})}:p];
+        });
         all.push(...coords.slice(index));
-      }else all=[...coords,...packed('vertices')];
+      }else{
+        all=[...coords,...packed('vertices')];
+        for(const edge of packed('slideEdge'))all.push({...edge,parameter:numbers(bindInputs[0].value)[0]});
+        for(const face of packed('slideFace'))all.push({...face,uv:numbers(bindInputs[1].value)});
+      }
       return {points:all,closed:closed.value==='closed',method:method.value,toleranceMm:Number(tol.value),
+        ...(method.value==='controlled'?settings():editing?.params.method==='controlled'?{pointTangents:[],linearSegments:[],weights:[]}:{}),
         ...(supplied||editing?.params.endpointTangents?{endpointTangents}:{})};
     };
   }
@@ -246,7 +294,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     const isCurrent=current(), all=[...groups.values()];
     let ready=isCurrent&&all.every(group=>group.items.length>=group.min);
     if(typed){
-      const typedCount=rows(typed.value).length+groups.get('vertices').items.length;
+      const typedCount=rows(typed.value).length+all.reduce((n,g)=>n+g.items.length,0);
       ready&&=typedCount>=(closed.value==='closed'?3:2)&&typedCount<=64;
     }
     const counts=all.filter(group=>group.min>0||group.type==='vertex'||group.items.length).map(group=>`${group.label} ${group.items.length}`);

@@ -1,7 +1,7 @@
 import {uniformSurfaceGrid} from '../../uniform-surface-grid.js';
 import {add,curveReader,distance,fail,lerp,readShape,scale,scope,sub,tuple,validShape} from './exact-input.js';
 
-function intersection(a,b,oc,tolerance) {
+export function intersection(a,b,oc,tolerance) {
   const query=new oc.BRepExtrema_DistShapeShape();
   const points=[];
   try {
@@ -55,7 +55,7 @@ function blend(points,t) {
     scale(sub(scale(m0,1-a),scale(m1,a)),a*(1-a)));
 }
 
-function splineSurface(points,oc,hold) {
+export function splineSurface(points,oc,hold) {
   const grid=uniformSurfaceGrid(points);
   const data=hold(new oc.NCollection_Array2_gp_Pnt(1,points.length,1,points[0].length));
   grid.poles.forEach((row,i)=>row.forEach((point,j)=>data.SetValue(i+1,j+1,hold(new oc.gp_Pnt(...point)))));

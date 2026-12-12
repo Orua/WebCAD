@@ -6,7 +6,9 @@ export const list=(items,minItems,maxItems)=>({type:'array',items,minItems,maxIt
 export const object=(properties,required=Object.keys(properties))=>({type:'object',additionalProperties:false,properties,required});
 export const edge=object({refIndex,edgeId:index});
 export const face=object({refIndex,faceId:index});
-const point={oneOf:[xyz,object({...edge.properties,nearMm:xyz})]};
+const fraction={type:'number',minimum:0,maximum:1};
+const point={oneOf:[xyz,object({...edge.properties,nearMm:xyz}),object({...edge.properties,parameter:fraction}),
+  object({...face.properties,uv:list(fraction,2,2)})]};
 const tolerance={type:'number',minimum:0.001,maximum:0.05,default:0.01};
 const seam=object({...edge.properties,faceId:index,continuity:{enum:['G0','G1','G2']}});
 const refLimits={min:1,max:16};
@@ -38,8 +40,10 @@ export const freeformOperations={
   spatialSpline:{
     description:'空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance',
     refs:{min:0,max:16},
-    paramsSchema:object({points:list(point,2,64),closed:{type:'boolean'},method:{enum:['interpolate','fit']},endpointTangents:{oneOf:[list(xyz,2,2),list(xyz,0,0)]},toleranceMm:tolerance},['points','closed','method']),
-    notes:'世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。仅开放插值可以给 endpointTangents 两个沿行进方向的首尾非零切向，回读 tangentAnglesDeg。结果是一条独立精确边，供填充、曲线网格和扫掠引用。',
+    paramsSchema:object({points:list(point,2,64),closed:{type:'boolean'},method:{enum:['interpolate','fit','controlled']},
+      pointTangents:list(list({type:'number',minimum:-10000,maximum:10000},4,4),0,64),
+      linearSegments:list(index,0,64),weights:list({type:'number',minimum:.05,maximum:20},0,64),endpointTangents:{oneOf:[list(xyz,2,2),list(xyz,0,0)]},toleranceMm:tolerance},['points','closed','method']),
+    notes:'世界 XYZ 毫米，有序点可为坐标或边端点、边上 parameter 比例或面上 uv 比例点。controlled 为分段有理三次插值，pointTangents 每项是 [点序号,X,Y,Z]，linearSegments 填直线段起点序号，均从 0 起。weights 每点一个正手柄权重。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。仅开放插值可以给 endpointTangents 两个沿行进方向的首尾非零切向，回读 tangentAnglesDeg。结果是一条独立精确边，供填充、曲线网格和扫掠引用。',
   },
   networkSurface:{
     description:'双向曲线网格曲面 / B-spline surface constrained by two crossing families of exact curves',

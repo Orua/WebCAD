@@ -265,6 +265,8 @@
     "curveOnSurface",
     "waterlines",
     "flattenFace",
+    "gordonSurface",
+    "rotationSweep",
     "mixedCurve",
     "isoCurve",
     "wrapCurveOnFace",

@@ -72,7 +72,7 @@ export const UI_API_ROUTES = Object.freeze({
   mixedCurve:{tools:['mixedCurve','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。'},
   isoCurve:{tools:['isoCurve','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。'},
   wrapCurveOnFace:{tools:['wrapCurveOnFace','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。'},
-  spatialSpline:{tools:['spatialSpline','feature.edit','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'拖动或增删的点用世界 XYZ 提交，精确顶点保留绑定。开放插值支持 endpointTangents。已有样条用 feature.edit 修改。'},
+  spatialSpline:{tools:['spatialSpline','feature.edit','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'拖动或增删的点用世界 XYZ 提交，精确顶点保留绑定。开放插值支持 endpointTangents。分段控制用 pointTangents、weights 和 linearSegments，边上用 parameter、面上用 uv。多点对齐传调整后的坐标，正式曲率梳用 surfaceAnalysis。已有样条用 feature.edit 修改。'},
   networkSurface:{tools:['networkSurface','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'提供两组精确边，strategy=adaptive 自动排序并复核偏差。ordered 保留原顺序。'},
   projectCurveOnFace:{tools:['projectCurveOnFace','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'给定当前目标面、来源边、投影方向及结果为曲线或分面。'},
   surfaceBridge:{tools:['surfaceBridge','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读实际接界误差。'},

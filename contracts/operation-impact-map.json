@@ -1459,6 +1459,7 @@
       "operation": "spatialSpline",
       "sourcePaths": [
         "src/modeling/freeform/spatial-spline.js",
+        "src/modeling/freeform/controlled-spline.js",
         "src/modeling/freeform/freeform-contracts.js",
         "src/modeling/freeform/exact-input.js",
         "src/ui/forms/spline-handles.js",
@@ -1467,12 +1468,13 @@
       "localImpact": "Construct an exact 3D B-spline edge from ordered points or current CAD vertices.",
       "servicesImpact": "Fixed local; no Services or Native worker change.",
       "logoImpact": "None.",
-      "contractImpact": "Strict point/vertex and open/closed modes with a fitted position report. Optional start and end tangents for open interpolated curves.",
+      "contractImpact": "Strict point/vertex and open/closed modes with a fitted position report. Optional start and end tangents, rational spans with weights and linear locks, edge and face anchors.",
       "documentImpact": "Preserve referenced geometry and add one reusable exact edge.",
       "cacheImpact": "Coordinates and current indexed references are part of rebuild identity.",
       "requiredTests": [
         "tests/freeform-tools.test.mjs",
-        "tests/curve-construction.test.mjs"
+        "tests/curve-construction.test.mjs",
+        "tests/advanced-curves.test.mjs"
       ]
     },
     {
@@ -1663,6 +1665,46 @@
       "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
       "requiredTests": [
         "tests/surface-construction.test.mjs"
+      ]
+    },
+    {
+      "operation": "gordonSurface",
+      "sourcePaths": [
+        "src/modeling/freeform/rotation-sweep.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/gordon.js",
+        "src/modeling/freeform/network-surface.js"
+      ],
+      "localImpact": "Synchronize directional spline bases and compute a Gordon control net.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/advanced-curves.test.mjs"
+      ]
+    },
+    {
+      "operation": "rotationSweep",
+      "sourcePaths": [
+        "src/modeling/freeform/rotation-sweep.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/gordon.js",
+        "src/modeling/freeform/network-surface.js"
+      ],
+      "localImpact": "Transport one or two profiles in a pivoted frame along an edge.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/advanced-curves.test.mjs"
       ]
     },
     {
