@@ -68,7 +68,7 @@ export const UI_API_ROUTES = Object.freeze({
   spatialSpline:{tools:['spatialSpline','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'用当前精确端点或世界 XYZ 明确过点曲线，显式指定开放/闭合、插值或公差拟合。'},
   networkSurface:{tools:['networkSurface','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'分别提供按序选中的两组精确边，以 refs/refIndex 绑定来源。预览回读纵横偏差。'},
   projectCurveOnFace:{tools:['projectCurveOnFace','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'给定当前目标面、来源边、投影方向及结果为曲线或分面。'},
-  surfaceBridge:{tools:['surfaceBridge','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'分别给定两条边与所属邻面、端点配对和 G0/G1/G2。回读实际接缝误差。'},
+  surfaceBridge:{tools:['surfaceBridge','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读实际接界误差。'},
   replaceSurfacePatch:{tools:['replaceSurfacePatch','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'refs[0] 是原实体，选择待换面及独立替换面。校验外圈、孔圈及缝合后的有效封闭实体。'},
   inspectSurfaceQuality:{tools:['surfaceAnalysis'],method:'surfaceAnalysis',usage:'通过 mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。pathNormals 检查选面上的实际法向测线，seams 检查实面接界。mode=clear 清除视图分析。'},
   inspectWallThicknessMap:{tools:['surfaceAnalysis'],method:'surfaceAnalysis',usage:'通过 mode=thickness 在指定实体的面上采样，读取各测点与最薄测点，可设置薄壁阈值。'},

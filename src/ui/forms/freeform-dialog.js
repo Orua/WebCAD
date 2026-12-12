@@ -105,13 +105,20 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     const pairing=field('端点对应',select('pairing',[['direct','同向'],['reverse','反向']]));
     const tension=field('接入张力',input('tension','number','.6',{min:.25,max:1.5,step:'any',required:''}));
     const tol=tolerance();
+    const shared=field('接合类型',select('bridgeMode',[['separate','分离边过渡面'],['shared','共边退让并闭合平背']]));
+    const setbackA=field('第一侧退让（mm）',input('beforeMm','number','.65',{min:.05,max:15,step:'any'}));
+    const setbackB=field('第二侧退让（mm）',input('afterMm','number','.9',{min:.05,max:15,step:'any'}));
+    function sharedFields(){
+      for(const control of [setbackA,setbackB]){control.parentElement.hidden=shared.value!=='shared';control.disabled=shared.value!=='shared';}
+    }
+    shared.addEventListener('change',sharedFields);sharedFields();
     function seam(side,condition){
       const edgeItem=groups.get('edge'+side).items[0], faceItem=groups.get('face'+side).items[0];
       if(edgeItem.id!==faceItem.id)throw new Error('一侧的边和邻面须选自同一对象。');
       return {...pack(edgeItem),faceId:faceItem.faceId,continuity:condition.value};
     }
     read=()=>({a:seam('A',continuityA),b:seam('B',continuityB),pairing:pairing.value,
-      tension:Number(tension.value),toleranceMm:Number(tol.value)});
+      tension:Number(tension.value),toleranceMm:Number(tol.value),...(shared.value==='shared'?{sharedTrim:{beforeMm:Number(setbackA.value),afterMm:Number(setbackB.value)}}:{})});
   }
   if(action==='replaceSurfacePatch'){
     controls(picks('old','选待换的原面','face',1,12,true),picks('new','选独立替换面','face',1,12));

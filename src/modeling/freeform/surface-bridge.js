@@ -1,3 +1,4 @@
+import {buildSharedEdgeBridge} from './shared-edge-bridge.js';
 import {buildSurfaceFill} from '../manufacturing/surface-fill.js';
 import {add,cross,curveReader,distance,dot,fail,joinMm,readShape,scale,scope,sub,tuple,unit} from './exact-input.js';
 
@@ -25,6 +26,7 @@ function connectorJet(item,atEnd,chord,tension,oc,hold) {
 }
 
 export function buildSurfaceBridge(sources,params,cad) {
+  if(params.sharedTrim)return buildSharedEdgeBridge(sources,params,cad);
   const {hold,close}=scope(), oc=cad.getOC(), cache=new Map();
   try {
     const inputs=[params.a,params.b].map(item=>{

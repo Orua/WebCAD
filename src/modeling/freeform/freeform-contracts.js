@@ -34,8 +34,10 @@ export const freeformOperations={
     description:'双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints',
     refs:refLimits,
     paramsSchema:object({a:seam,b:seam,pairing:{enum:['direct','reverse']},
-      tension:{type:'number',minimum:0.25,maximum:1.5,default:0.6},toleranceMm:tolerance},['a','b','pairing']),
-    notes:'在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。',
+      tension:{type:'number',minimum:0.25,maximum:1.5,default:0.6},toleranceMm:tolerance,
+      sharedTrim:object({beforeMm:{type:'number',minimum:.05,maximum:15},afterMm:{type:'number',minimum:.05,maximum:15},
+        baseZ:{type:'number',minimum:-1000,maximum:1000}},['beforeMm','afterMm'])},['a','b','pairing']),
+    notes:'在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。',
   },
   slopeContinue:{
     description:'半坡续面 / Refit and close a descending seam in an exact solid',
@@ -75,7 +77,7 @@ export const freeformExamples={
 };
 export const freeformResultTypes={
   spatialSpline:['edge'],networkSurface:['face'],projectCurveOnFace:['wire','face'],
-  surfaceBridge:['face'],slopeContinue:['solid','face'],replaceSurfacePatch:['solid'],
+  surfaceBridge:['face','solid'],slopeContinue:['solid','face'],replaceSurfacePatch:['solid'],
 };
 export const freeformIds=Object.freeze(Object.keys(freeformOperations));
 export const freeformErrors={
