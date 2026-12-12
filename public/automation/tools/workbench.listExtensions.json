@@ -105,6 +105,64 @@
   },
   "runtimeExtensions": [
     {
+      "id": "cad.makeRadialSolid",
+      "scope": "runtime",
+      "callable": false,
+      "callSite": "build",
+      "title": "环形控制网封平背",
+      "description": "cad.makeRadialSolid({center,rings,baseZ=0}) → shape。控制点按从内到外、每圈同向一周排列，不重复首点；第一圈与中心等高，环向三次样条光滑闭合。不是过点插值。以第一列为径向接线，检查实际轮廓与尺寸。点高于底面。环次序或高度无效返回 PARAM_SCHEMA_INVALID；预览失败不提交。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "center",
+          "rings"
+        ],
+        "properties": {
+          "center": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number",
+              "unit": "mm",
+              "minimum": -1000000,
+              "maximum": 1000000
+            }
+          },
+          "rings": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 48,
+            "items": {
+              "type": "array",
+              "minItems": 8,
+              "maxItems": 160,
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number",
+                  "unit": "mm",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                }
+              }
+            }
+          },
+          "baseZ": {
+            "type": "number",
+            "unit": "mm",
+            "default": 0,
+            "minimum": -1000000,
+            "maximum": 1000000
+          }
+        }
+      },
+      "apiVersion": 1
+    },
+    {
       "id": "cad.makeFlatBackSolid",
       "scope": "runtime",
       "callable": false,
@@ -387,5 +445,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:af4cb0c638f1fa1b02b7eecf7c93b162b5f7fae6debcbcc22db6239ceea2c2d7"
+  "docsHash": "sha256:7cc46b7a3218f5ed65b594f14f1bf217c88482a719c0ce4c83418cb03b9f0e7f"
 }

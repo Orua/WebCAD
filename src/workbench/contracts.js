@@ -274,6 +274,22 @@ export const WORKBENCH_IDENTITY_METHODS = Object.freeze(
 /** Versioned CAD helpers available inside build(values, cad). Documented for AI; not free-standing geometry commits. */
 export const WORKBENCH_RUNTIME_EXTENSIONS = Object.freeze([
   {
+    id:'cad.makeRadialSolid',scope:'runtime',callable:false,callSite:'build',
+    title:'环形控制网封平背',
+    description:'cad.makeRadialSolid({center,rings,baseZ=0}) → shape。控制点按从内到外、每圈同向一周排列，不重复首点；第一圈与中心等高，环向三次样条光滑闭合。不是过点插值。以第一列为径向接线，检查实际轮廓与尺寸。点高于底面。环次序或高度无效返回 PARAM_SCHEMA_INVALID；预览失败不提交。',
+    inputSchema:{
+      type:'object',additionalProperties:false,required:['center','rings'],
+      properties:{
+        center:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}},
+        rings:{type:'array',minItems:3,maxItems:48,
+          items:{type:'array',minItems:8,maxItems:160,
+            items:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}}}},
+        baseZ:{type:'number',unit:'mm',default:0,minimum:-1e6,maximum:1e6},
+      },
+    },
+    apiVersion:WORKBENCH_API_VERSION,
+  },
+  {
     id: 'cad.makeFlatBackSolid', scope:'runtime', callable:false, callSite:'build',
     title: '有序曲面点阵封平背',
     description: 'cad.makeFlatBackSolid({points,baseZ=0}) → shape。按均匀参数双三次插值，四边沿 Z 方向落到同一平面。仅在 build 内使用；不支持折回、倒扣、孔和多片拼接。先用 workbench.preview 确认体积和范围。无效点阵返回 PARAM_SCHEMA_INVALID，缝合失败不提交。',

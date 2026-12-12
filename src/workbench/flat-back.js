@@ -1,5 +1,6 @@
 import {uniformSurfaceGrid} from '../uniform-surface-grid.js';
 import {sewFaces} from '../surface-repair.js';
+import {radialGrid,validateRadial} from './radial-grid.js';
 // The same validation must run for scripts and for recipes read from disk.
 // This function is serialized into the isolated interpreter, so keep it pure.
 export function validateFlatBack(input) {
@@ -56,8 +57,7 @@ export function validateFlatBack(input) {
 
 // A local orientation test on input points cannot detect folds between
 // them. Sample the actual derivatives on each spline knot span.
-function verifyProjection(oc,surface,grid,points){
-  const [a,b,c]=[points[0][0],points[1][0],points[0][1]];
+function verifyProjection(oc,surface,grid,[a,b,c],pathPrefix,skipPole=false){
   const orientation=Math.sign((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));
   const samples=knots=>knots.flatMap((start,i)=>i===knots.length-1?[start]:
     [0,.25,.5,.75].map(t=>start+(knots[i+1]-start)*t));
@@ -65,11 +65,12 @@ function verifyProjection(oc,surface,grid,points){
   try{
     const us=samples(grid.u.knots), vs=samples(grid.v.knots);
     for(const u of us)for(const v of vs){
+      if(skipPole&&u===us[0])continue;
       surface.D1(u,v,point,du,dv);
       if(!(orientation*(du.X()*dv.Y()-du.Y()*dv.X())>1e-10)){
-        const row=Math.floor(u*(points.length-1)),column=Math.floor(v*(points[0].length-1));
+        const row=Math.floor(u*(grid.poles.length-1)),column=Math.floor(v*(grid.poles[0].length-1));
         throw Object.assign(new Error('插值曲面在相邻行列间发生折回'),{
-          code:'PARAM_SCHEMA_INVALID',path:'points['+row+']['+column+']'
+          code:'PARAM_SCHEMA_INVALID',path:pathPrefix+'['+row+']['+column+']'
         });
       }
     }
@@ -79,9 +80,11 @@ function verifyProjection(oc,surface,grid,points){
 // Use the actual boundary poles and knots, not another fit of sampled
 // edges. The bottom isocurves bound one analytic plane.
 export function flatBackSolid(cad, input, makeSurface, faceFromSurface) {
-  validateFlatBack(input);
-  const {points,baseZ=0}=input;
-  const grid=uniformSurfaceGrid(points);
+  const {points,center,rings,baseZ=0}=input;
+  const isRadial=Object.hasOwn(input,'rings');
+  if(isRadial)validateRadial(input);
+  else validateFlatBack(input);
+  const grid=isRadial?radialGrid(input):uniformSurfaceGrid(points);
   const {poles,u,v}=grid;
   for(let row=0;row<poles.length;row++)for(let col=0;col<poles[row].length;col++){
     if(poles[row][col][2]<=baseZ+1e-6)
@@ -96,9 +99,10 @@ export function flatBackSolid(cad, input, makeSurface, faceFromSurface) {
   const keep=value=>{owned.push(value);return value;};
   try {
     const top=keep(makeSurface(cad,net(poles,u,v)));
-    verifyProjection(oc,top,grid,points);
+    const basis=isRadial?[center,rings[0][0],rings[0][1]]:[points[0][0],points[1][0],points[0][1]];
+    verifyProjection(oc,top,grid,basis,isRadial?'rings':'points',isRadial);
     const faces=[keep(faceFromSurface(cad,top))],edges=[];
-    const boundaries=[
+    const boundaries=isRadial?[[poles.at(-1),v]]:[
       [poles[0],v],[poles.map(row=>row.at(-1)),u],
       [poles.at(-1),v],[poles.map(row=>row[0]),u]
     ];

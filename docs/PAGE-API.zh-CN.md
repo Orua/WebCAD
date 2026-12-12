@@ -1183,3 +1183,5 @@ const points = Array.from({length: 9}, (_, i) =>
 const shape = cad.makeFlatBackSolid({points, baseZ: 0});
 cad.output({key: 'sail', shape, name: '弧面'});
 ```
+
+环向轮廓使用 cad.makeRadialSolid({center,rings,baseZ:0})。center 和各圈控制点均为毫米三元组，由内向外 3–48 圈，每圈 8–160 点，同向绕一周、不重复起点，第一圈与中心等高。首列沿所需的径向接线布置。环向闭合三次样条使用控制点，不保证穿过控制点，需用实面测量范围。旧版无法重建 radial-v1 配方。两种新配方在工作台建模时回读精确尺寸，外部文件重开后若显示 boundsSource 为 conservative-display-box 则仍应按需查询实面。脚本和参数草稿都可撤销，提交几何单独计一步。

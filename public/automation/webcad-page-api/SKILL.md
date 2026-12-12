@@ -64,3 +64,5 @@ Read [references/connection.md](references/connection.md) for installation/updat
 
 ## 点阵封平背
 需要单片卷边、折面或浮雕时，通过 workbench.getExtension 读取 cad.makeFlatBackSolid 的契约。脚本 build 内调用 cad.makeFlatBackSolid({points,baseZ:0})，points 是按均匀参数采样的 4–81 行、4–81 列空间点阵，投影不得自交或折回。用 cad.output 输出后预览，检查体积、包围范围、截面与壁面，再应用。需要真实主面拼接时分别建体，勿用点阵替代独立部位的接面。
+
+环向轮廓使用 cad.makeRadialSolid({center,rings,baseZ:0})。控制圈从内向外排序，第一圈与中心等高，第一列选在计划径向接线。每圈不重复首点。环向为光滑闭合的三次控制曲线，尺寸以实面为准，不按控制点极值验收。

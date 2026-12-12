@@ -47,3 +47,24 @@ test('valid input cells are rejected if spline interpolation folds between them'
   assert.throws(()=>buildBSplineSolid(cad,net),error=>
     error.code==='PARAM_SCHEMA_INVALID' && /^points\[\d+\]\[\d+\]$/.test(error.path));
 });
+
+test('one smooth radial seam, a planar bottom and a closed curved side',async()=>{
+  const rings=Array.from({length:10},(_,i)=>Array.from({length:36},(_,j)=>{
+    const t=j*Math.PI/18;
+    return [(i+1)*Math.cos(t),(i+1)*Math.sin(t),4-i*i/40];
+  }));
+  const source=pts=>"defineWorkbench({apiVersion:1,fields(){return []},build(v,cad){cad.output({key:'disk',shape:cad.makeRadialSolid({center:[0,0,4],rings:"+JSON.stringify(pts)+"})})}})";
+  const {outputs:[{net}]}=await runWorkbenchScript({type:'build',source:source(rings)});
+  const body=buildBSplineSolid(cad,net);
+  const faces=body.faces;
+  try{
+    assert.equal(faces.length,3);
+    assert.equal(faces.filter(f=>f.geomType==='PLANE').length,1);
+    assert.ok(cad.measureVolume(body)>800);
+    assert.ok(body instanceof cad.Solid);
+  }finally{faces.forEach(f=>f.delete());body.delete();}
+  await assert.rejects(runWorkbenchScript({type:'build',source:source(rings.map(r=>[...r,r[0]]))}),{code:'PARAM_SCHEMA_INVALID'});
+  await assert.rejects(runWorkbenchScript({type:'build',source:source([...rings,rings[1]])}),{code:'PARAM_SCHEMA_INVALID'});
+  rings[0][0][2]=3;
+  await assert.rejects(runWorkbenchScript({type:'build',source:source(rings)}),{code:'PARAM_SCHEMA_INVALID'});
+});
