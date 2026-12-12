@@ -14,7 +14,7 @@
     "cancel"
   ],
   "category": "workbench",
-  "version": "1.76.0",
+  "version": "1.76.1",
   "contextPolicy": "revision",
   "description": "取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。",
   "purpose": "取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。",
@@ -212,5 +212,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:740eb619caff5c3b292112cd8fec49b6e143e39172206a82154800b443719e46"
+  "docsHash": "sha256:9b878156f94f54d0d5bc03051025417df47f8125dbec34333adc5bac5d409cdc"
 }

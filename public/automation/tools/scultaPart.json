@@ -57,7 +57,9 @@
   "synonyms": [
     "scultaPart",
     "Reconstruct a single Sculta part in source coordinates",
-    "sculta Part operation"
+    "sculta Part operation",
+    "Sculta 参数重建",
+    "Sculta 零件"
   ],
   "description": "Reconstruct a single Sculta part in source coordinates",
   "schemaHash": "sha256:24664683ec4fc50305524b5024f67731ef201dec451133df3664b77d370a93a0",
@@ -656,6 +658,7 @@
       "args": "Use callSchema; opVersion/schemaHash filled by run"
     }
   },
+  "docs": "api.mesh-reconstruction",
   "runtimeAvailability": "requires_ready_page",
   "additionalDocs": [
     "api.modeling-pitfalls",
@@ -761,5 +764,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a21be7c362d764c7eb1f4c466249efff1c4bcbbb94a146f3ea40bf71a0f8ccde"
+  "docsHash": "sha256:3ce7dd9954c271d6443951831bb0197f56e0ecd5ae4c241c37d14d175fcc3c66"
 }

@@ -7,7 +7,7 @@
   "id": "files.import",
   "title": "files.import",
   "category": "file",
-  "version": "1.76.0",
+  "version": "1.76.1",
   "contextPolicy": "revision",
   "label": "导入",
   "synonyms": [
@@ -104,8 +104,11 @@
     "MESH_ASSET_CORRUPT",
     "MESH_DISPLAY_CAPACITY",
     "SCULTA_SOURCE_INVALID",
-    "RECONSTRUCTION_GEOMETRY_FAILED"
+    "RECONSTRUCTION_GEOMETRY_FAILED",
+    "UNSAFE_LEGACY_REFERENCE",
+    "STALE_REFERENCE"
   ],
+  "legacyStep": "球面修正可能改变边序。旧工程只自动迁移可唯一匹配的直接直边圆角或倒角。UNSAFE_LEGACY_REFERENCE 时保留源文件，重新核对选边与下游引用。",
   "batchCapable": true,
   "inputSchema": {
     "type": "object",
@@ -272,5 +275,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:ce839d06e9ea66e03ef6ca4efe9bea86371f2d6191b12cf0f9f292198f6081d0"
+  "docsHash": "sha256:93e5d9e659d96222a6323b27c988053868716f13c2bc1155d5adfd6ba8332a9f"
 }

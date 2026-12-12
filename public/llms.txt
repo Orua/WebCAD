@@ -6,4 +6,4 @@
 
 [安装包清单](automation/agent-kit.json) · [Windows 安装脚本](automation/install-agent.ps1) · [操作技能](automation/webcad-page-api/SKILL.md) · [连接助手](automation/webcad-page-api/scripts/page-client.mjs) · [真实操作路由](automation/routes.json)。有文件权限的宿主查看脚本后安装本地技能，以便后续任务发现；页面不会自动安装或启动后台服务。
 
-按需读 [连接说明](automation/docs/api.connection.md)、[操作流程](automation/docs/api.workflow.md)、[工具目录](automation/index.html)。工具缓存可选，不能代替实时状态。
+按需读 [连接说明](automation/docs/api.connection.md)、[操作流程](automation/docs/api.workflow.md)、[分阶段验收](automation/docs/api.stage-evidence.md)、[网格重建](automation/docs/api.mesh-reconstruction.md)、[工具目录](automation/index.html)。工具缓存可选，不能代替实时状态。

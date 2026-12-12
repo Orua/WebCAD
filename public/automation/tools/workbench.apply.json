@@ -15,7 +15,7 @@
     "提交脚本实体"
   ],
   "category": "workbench",
-  "version": "1.76.0",
+  "version": "1.76.1",
   "contextPolicy": "revision",
   "description": "核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
   "purpose": "核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
@@ -242,5 +242,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:04b58882dc5a1ca75532809a7da615f3ccfea145caeeacbd67d8dd7af2955c2f"
+  "docsHash": "sha256:35cc2cb3d7390d03ff83c5f5a211d788b453dfeb533390a19abab793498fb376"
 }

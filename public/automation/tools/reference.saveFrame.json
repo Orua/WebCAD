@@ -8,7 +8,7 @@
   "title": "保存具名基准",
   "description": "args:{name,frame:{origin,quaternion},frameId?,expectedFrameVersion?}；更新需版本匹配。",
   "category": "command",
-  "version": "1.76.0",
+  "version": "1.76.1",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -254,5 +254,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cb456574742121819f1865c64074ff90e47f53abc57072ae38a58bdfe9fb0162"
+  "docsHash": "sha256:f387a2b1796eaed2cf7c4bfb246d9ffcc45db82dfac0fddfaaa37fb8da4e557b"
 }

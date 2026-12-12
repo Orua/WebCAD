@@ -7,7 +7,7 @@
   "id": "files.inspectInsert",
   "title": "files.inspectInsert",
   "category": "file",
-  "version": "1.76.0",
+  "version": "1.76.1",
   "contextPolicy": "none",
   "label": "inspectInsert",
   "synonyms": [
@@ -76,8 +76,10 @@
     "ASSET_INVALID",
     "FORMAT_UNSUPPORTED",
     "ARTIFACT_CORRUPT",
-    "SCULTA_SOURCE_INVALID"
+    "SCULTA_SOURCE_INVALID",
+    "UNSAFE_LEGACY_REFERENCE"
   ],
+  "legacyStep": "球面修正可能改变边序。旧工程只自动迁移可唯一匹配的直接直边圆角或倒角。UNSAFE_LEGACY_REFERENCE 时保留源文件，重新核对选边与下游引用。",
   "batchCapable": true,
   "inputSchema": {
     "type": "object",
@@ -224,5 +226,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:a83c7c83a89dc7c6d7a50e3a7383ae57d89667be407117635095ad1951333f5b"
+  "docsHash": "sha256:6e6f83fc6520693f805aaa740553b50b595bfa428c8a52b507f08c3da1d3472a"
 }

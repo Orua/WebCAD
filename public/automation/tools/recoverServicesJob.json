@@ -2,7 +2,7 @@
   "id": "recoverServicesJob",
   "title": "recoverServicesJob",
   "category": "page-method",
-  "version": "1.76.0",
+  "version": "1.76.1",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -142,5 +142,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:43d5443943aa6d0adf8157d12014d84b9f3fc4eccc5e89b31d0ecbdc92c79b67"
+  "docsHash": "sha256:4662d7733cca6177bbc18e8b584a83f128d604d18574c330181fd4dcdbf6dd0c"
 }

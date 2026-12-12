@@ -1096,6 +1096,10 @@
       "args": "Use callSchema; opVersion/schemaHash filled by run"
     }
   },
+  "relatedDocs": [
+    "api.freeform-modeling",
+    "api.stage-evidence"
+  ],
   "runtimeAvailability": "requires_ready_page",
   "additionalDocs": [
     "api.modeling-pitfalls",
@@ -1169,5 +1173,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:7bc355e5e1616761f8b15595eab7d43d40d7f01f2f4202292063c0cac2626bde"
+  "docsHash": "sha256:fbcc3e591aad5e702fce4e3cd779adc348e14d043cd1978a57a3f5875eee6df0"
 }

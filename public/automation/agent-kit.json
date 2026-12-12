@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "webcad-page-api",
-  "version": "1.76.0",
-  "buildId": "954043ef1fb0fa583c0c020fbdfee2496f3be783-src-8b3e16e4f83ff732-working",
-  "catalogHash": "sha256:651481155fa33182718f5ea68cc39bd797b012cfe5c98d42c5d48627e4427198",
-  "docsHash": "sha256:0c2f25b95873c676a9fff1bddda3d37f1f2ad93c651a1d29d59076597c946805",
+  "version": "1.76.1",
+  "buildId": "2e9cc344c25b13bee04db4f2b8e10131af431c82-src-52c444719128197b",
+  "catalogHash": "sha256:f544d99df8a375d4352b9b6429f1064155f180a6464b90138e3d4163326eb1fd",
+  "docsHash": "sha256:4046bdc3dfcce708b49d4e46243e4a261ba188286741062abc543115bc3fa885",
   "entrypoints": {
     "browser": "agent-start.html",
     "machine": "agent-start.json",
@@ -13,12 +13,22 @@
     "client": "webcad-page-api/scripts/page-client.mjs",
     "install": "install-agent.ps1"
   },
+  "stageEvidence": {
+    "module": "scripts/page-client.mjs",
+    "exports": [
+      "stages",
+      "readStageChain",
+      "sealStage"
+    ],
+    "docId": "api.stage-evidence",
+    "runtime": "node"
+  },
   "files": [
     {
       "relativePath": "SKILL.md",
       "url": "webcad-page-api/SKILL.md",
-      "sizeBytes": 14914,
-      "sha256": "sha256:3efad737b5d1f64ba806bdf137e5f1a8259fc7fd58db2a48c0fc346384222788"
+      "sizeBytes": 19361,
+      "sha256": "sha256:79400cda369cbedf3a1794e2383215977d9bcd2df86baf23a663438753eb69fc"
     },
     {
       "relativePath": "references/connection.md",
@@ -29,8 +39,8 @@
     {
       "relativePath": "scripts/page-client.mjs",
       "url": "webcad-page-api/scripts/page-client.mjs",
-      "sizeBytes": 9078,
-      "sha256": "sha256:79d0324a595af2e4926f7d3db104be1c1c68eac0318c1e8ca5b03a03daf9b3b4"
+      "sizeBytes": 20070,
+      "sha256": "sha256:b1aa6abc61e00d236d33466dc5e98d4a6ea1dadff03d32dce4985449ba389d9d"
     },
     {
       "relativePath": "scripts/knowledge-cache.mjs",
@@ -47,8 +57,8 @@
     {
       "relativePath": "routes.json",
       "url": "routes.json",
-      "sizeBytes": 88263,
-      "sha256": "sha256:c3af72c05ef3584de3b55f633d203bddd5254f66b8538baae63d7b1c0500962a"
+      "sizeBytes": 88255,
+      "sha256": "sha256:08101dd8d7495fe19e7940dbd6c56cd74cf8d9cb3d6b8fa0256d4d7e42c2dcf4"
     }
   ],
   "installer": {

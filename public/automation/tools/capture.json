@@ -2,7 +2,7 @@
   "id": "capture",
   "title": "capture",
   "category": "page-method",
-  "version": "1.76.0",
+  "version": "1.76.1",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -201,5 +201,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c535d126e0d3d986eac3c33af9a93299acb6984b0e4778d50badf9683a736dc8"
+  "docsHash": "sha256:b06b8560cb157d36edaa60b9e073f864a6bddcaa395a2a51c361ef72d502b8f5"
 }

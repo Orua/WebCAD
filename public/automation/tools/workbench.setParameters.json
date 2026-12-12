@@ -15,7 +15,7 @@
     "setParameters"
   ],
   "category": "workbench",
-  "version": "1.76.0",
+  "version": "1.76.1",
   "contextPolicy": "revision",
   "description": "替换草稿参数对象或按顶层键合并 patch。按条目 ID 在当前列表中找到要更新的记录后提交新列表。",
   "purpose": "替换草稿参数对象或按顶层键合并 patch。按条目 ID 在当前列表中找到要更新的记录后提交新列表。",
@@ -260,5 +260,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:009724daf5d59d9d82883f08e5a7dfdceab4409958785d3dd9375d0b57dcd0a3"
+  "docsHash": "sha256:20959b8eed5f66b8633dd4ecdcc98da2eab32151f03590ab88400999a0f9eb07"
 }

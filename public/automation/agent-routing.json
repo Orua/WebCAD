@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:651481155fa33182718f5ea68cc39bd797b012cfe5c98d42c5d48627e4427198",
-  "docsHash": "sha256:0c2f25b95873c676a9fff1bddda3d37f1f2ad93c651a1d29d59076597c946805",
+  "catalogHash": "sha256:f544d99df8a375d4352b9b6429f1064155f180a6464b90138e3d4163326eb1fd",
+  "docsHash": "sha256:4046bdc3dfcce708b49d4e46243e4a261ba188286741062abc543115bc3fa885",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -13,6 +13,24 @@
       ],
       "files.save": [
         "api.run"
+      ],
+      "meshReconstruct": [
+        "api.mesh-reconstruction"
+      ],
+      "inspectMeshReconstruction": [
+        "api.mesh-reconstruction"
+      ],
+      "scultaPart": [
+        "api.mesh-reconstruction"
+      ],
+      "surfaceSculpt": [
+        "api.surface-sculpt"
+      ],
+      "surfaceBridge": [
+        "api.freeform-modeling"
+      ],
+      "surfaceAnalysis": [
+        "api.freeform-modeling"
       ],
       "advancedLoft": [
         "api.workflow"
@@ -58,6 +76,83 @@
   "selectionPolicy": "Read api.reading-map once; route by task; read only readFirst; compare selectionGuide; fetch selected complete cards. docs/tools are candidates, not mandatory bulk reads. Exact UI actions use routes.json. Live IDs come from the page.",
   "routes": [
     {
+      "id": "modeling.stage-evidence",
+      "title": "分体造型与分阶段验收",
+      "keywords": [
+        "分体造型",
+        "分阶段",
+        "六阶段",
+        "阶段回执",
+        "阶段验收",
+        "阶段复核",
+        "独立体干拼",
+        "锐接对照",
+        "局部试接",
+        "续作检查",
+        "sealStage",
+        "readStageChain",
+        "stage evidence"
+      ],
+      "docs": [
+        "api.stage-evidence",
+        "api.freeform-modeling",
+        "recipe.file-workflow"
+      ],
+      "tools": [
+        "getState",
+        "getJob",
+        "files.export",
+        "files.save",
+        "files.read",
+        "files.release",
+        "files.open",
+        "capture",
+        "surfaceAnalysis",
+        "inspectFit"
+      ],
+      "note": "先读分阶段条件。宿主负责独立重开、测量和回执，页面提供当前修订及文件资源。",
+      "readFirst": "api.stage-evidence",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
+    {
+      "id": "modeling.mesh-reconstruction",
+      "title": "网格曲面重建和 Sculta 参数导入",
+      "keywords": [
+        "网格重建",
+        "网格曲面重建",
+        "重建曲面",
+        "STL重建",
+        "STL曲面",
+        "STL 重建",
+        "STL 转 STEP",
+        "网格转实体",
+        "网格转曲面",
+        "光顺重建",
+        "重建偏差",
+        "Sculta",
+        "mesh reconstruction",
+        "meshReconstruct",
+        "inspectMeshReconstruction"
+      ],
+      "docs": [
+        "api.mesh-reconstruction",
+        "api.mesh-assets",
+        "api.freeform-modeling"
+      ],
+      "tools": [
+        "files.import",
+        "files.inspectInsert",
+        "inspectMeshReconstruction",
+        "meshReconstruct",
+        "scultaPart",
+        "surfaceAnalysis",
+        "files.export"
+      ],
+      "note": "先区分源参数与三角网格。按目标选择光顺或尺寸对照，导出时显式选择已核对的重建实体。",
+      "readFirst": "api.mesh-reconstruction",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
+    {
       "id": "js-workbench",
       "title": "JS 参数化脚本工作台",
       "keywords": [
@@ -66,7 +161,12 @@
         "参数化脚本",
         "putScript",
         "listExtensions",
-        "动态函数"
+        "动态函数",
+        "脚本定义库",
+        "定义版本",
+        "点阵封平背",
+        "环形主面",
+        "周缘桥接"
       ],
       "docs": [
         "api.workbench",
@@ -86,6 +186,8 @@
         "workbench.resolveSelection",
         "workbench.locateSource",
         "workbench.locateParameters",
+        "workbench.listDefinitions",
+        "workbench.readDefinition",
         "workbench.exportDefinition",
         "workbench.importDefinition",
         "workbench.previewUpgrade",
@@ -106,7 +208,15 @@
         "换面",
         "曲线网",
         "斑马纹",
-        "壁厚色图"
+        "壁厚色图",
+        "共边退让",
+        "共边桥接",
+        "实面测线",
+        "接缝诊断",
+        "局部保形修顺",
+        "锁边修顺",
+        "sharedTrim",
+        "pathNormals"
       ],
       "docs": [
         "api.freeform-modeling",
@@ -728,6 +838,12 @@
         "倒角",
         "R角",
         "相邻边",
+        "凹立壁",
+        "立壁补口",
+        "分段立壁",
+        "滚动圆角",
+        "固定半径",
+        "wallRadiiMm",
         "fillet",
         "chamfer",
         "rounding"
@@ -735,7 +851,8 @@
       "docs": [
         "api.guide.rounding",
         "api.smooth-transition",
-        "api.workflow"
+        "api.workflow",
+        "api.freeform-modeling"
       ],
       "tools": [
         "round",

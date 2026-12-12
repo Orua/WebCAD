@@ -1,9 +1,9 @@
 {
   "product": "WebCAD",
-  "pageApiVersion": "1.76.0",
-  "buildId": "954043ef1fb0fa583c0c020fbdfee2496f3be783-src-8b3e16e4f83ff732-working",
-  "catalogHash": "sha256:651481155fa33182718f5ea68cc39bd797b012cfe5c98d42c5d48627e4427198",
-  "docsHash": "sha256:0c2f25b95873c676a9fff1bddda3d37f1f2ad93c651a1d29d59076597c946805",
+  "pageApiVersion": "1.76.1",
+  "buildId": "2e9cc344c25b13bee04db4f2b8e10131af431c82-src-52c444719128197b",
+  "catalogHash": "sha256:f544d99df8a375d4352b9b6429f1064155f180a6464b90138e3d4163326eb1fd",
+  "docsHash": "sha256:4046bdc3dfcce708b49d4e46243e4a261ba188286741062abc543115bc3fa885",
   "version": 1,
   "entrypoint": "window.webcad.api.connect",
   "startUrl": "automation/agent-start.html",
@@ -27,6 +27,7 @@
       "loading": "route -> one workflow/method -> selected branch complete cards; never bulk context"
     },
     "assemblyDocId": "api.modeling.methods.interlocked-assembly",
+    "stageEvidenceDocId": "api.stage-evidence",
     "policy": "required-on-first-handshake",
     "cache": "source-base-url + catalogHash + docsHash",
     "contextPolicy": "download-to-host-storage; load only selected routes, docs and complete cards",

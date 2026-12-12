@@ -2,7 +2,7 @@
   "id": "inspectMeshReconstruction",
   "title": "inspectMeshReconstruction",
   "category": "page-method",
-  "version": "1.76.0",
+  "version": "1.76.1",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -244,7 +244,11 @@
     "偏差",
     "G0",
     "G1",
-    "G2"
+    "G2",
+    "网格拓扑",
+    "重建偏差",
+    "网格截面",
+    "mesh inspection"
   ],
   "inputContract": "inspectMeshReconstruction({context,bodyId,geometryHash?,showInView?}) 检查源网格。提供 targetBodyId、geometryHash、componentIndex、toleranceMm 后，对比一个精确实体；复合体再传 solidIndex。",
   "outputContract": "提供 componentIndex、geometryHash、section:{axis,positionMm} 可追踪实际 STL 截线，用于独立曲线或放样；显示可用点及开闭性质，共面或分叉不猜测闭合。返回组件、边界问题或双向采样偏差和共享边连续性。红点可定位超差或开放/非流形边，抽样不是全域误差界。",
@@ -370,5 +374,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:69494dc0d7f7391647c39ef5e9c2a772d84a7f825c8be5abeb993037941abdfe"
+  "docsHash": "sha256:5d6cf0ca5b8a89092780c16fefabb29736ea95d023b4ced27ea51bf12d39c0f9"
 }

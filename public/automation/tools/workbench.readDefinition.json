@@ -14,7 +14,7 @@
     "readDefinition"
   ],
   "category": "workbench",
-  "version": "1.76.0",
+  "version": "1.76.1",
   "contextPolicy": "identity",
   "description": "按来源编号与版本读取已校验的定义包。",
   "purpose": "按来源编号与版本读取已校验的定义包。",
@@ -214,5 +214,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:983314afec4ac9d9bbc02e04b33c4f118b8f085ebce50f4167c8a9ef3cd7dacc"
+  "docsHash": "sha256:319d76121fe97e6167498b1157e93b808b4e4c90c3e7da54bd2a1ce910839eb4"
 }

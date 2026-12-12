@@ -130,7 +130,10 @@
     "meshReconstruct",
     "网格曲面重建",
     "Mesh surface reconstruction",
-    "mesh Reconstruct operation"
+    "mesh Reconstruct operation",
+    "STL重建",
+    "光顺重建",
+    "mesh reconstruction"
   ],
   "description": "网格曲面重建 / Mesh surface reconstruction",
   "schemaHash": "sha256:244e411e849bc2f728a103a4697a8fdb076b6de9273bca13573749ed57afae2e",
@@ -860,6 +863,7 @@
       "args": "Use callSchema; opVersion/schemaHash filled by run"
     }
   },
+  "docs": "api.mesh-reconstruction",
   "runtimeAvailability": "requires_ready_page",
   "additionalDocs": [
     "api.modeling-pitfalls",
@@ -965,5 +969,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d4ad3615a6b6fa7b87453b436508b9b46a4b7c5b3ab8215d4b7a51b2cf6dbbea"
+  "docsHash": "sha256:051a50af4033e51c019709b045c8b6f92d23749ceff5fa2c1c59cb0d7edb5415"
 }
