@@ -279,6 +279,7 @@ import {identityMatrix,multiplyMatrix,rigidAlignmentMatrix,rigidCopyMatrix,locat
 import {planBodyAlignment} from './modeling/interaction/align-bodies.js';
 import {AssemblyShape,isAssembly,frameMatrix,isIdentityLocation,unionBounds} from './assembly.js';
 const isCheckpointBrep=shape=>!!shape&&shape.geometryType!=='mesh'&&!isAssembly(shape);
+const hasExactCheckpointInputs=(feature,shapes)=>(feature.refs||[]).every(id=>isCheckpointBrep(shapes.get(id)));
 export class CadKernel {
   constructor(oc) { cad.setOC(oc); this.oc = oc; this.shapes = new Map(); this.active = new Map(); this.renderCache = new Map();this.geometryMetrics=new WeakMap();this.bodyMeasurements=new WeakMap();this.bodyDimensionCache=new WeakMap();this.geometrySourceSnapshots=new WeakMap();this.reliefLayerCache=new ReliefLayerCache(); this.historySignature = []; this.importsSignature = ''; this.renderVersion = 0; }
   async operation(feature, shapes, imports, historyFeatures=[],execution={}) {
@@ -1035,7 +1036,7 @@ export class CadKernel {
     const result={...document,features:document.features.map(f=>({...f})),compiledArtifacts:{...document.compiledArtifacts}},baked=[],skipped=[];
     for(const feature of result.features){
       const timing=this.lastFeatureTimings?.find(row=>row.featureId===feature.id),shape=this.shapes.get(feature.id);
-      if(feature.compiledCheckpoint&&!(feature.compiledCheckpoint.kind==='local-rebuild'&&this.lastCompiledInvalidated?.includes(feature.id))||!isCheckpointBrep(shape)||!timing||timing.ms<thresholdMs)continue;
+      if(feature.compiledCheckpoint&&!(feature.compiledCheckpoint.kind==='local-rebuild'&&this.lastCompiledInvalidated?.includes(feature.id))||!isCheckpointBrep(shape)||!timing||timing.ms<thresholdMs||!hasExactCheckpointInputs(feature,this.shapes))continue;
       const bytes=this.serializeFeatureShape(feature.id).data;
       if(bytes.length>20*1024*1024){skipped.push({featureId:feature.id,reason:'CHECKPOINT_CLIENT_CAPACITY'});continue;}
       const artifactSha256=binaryHash(bytes).slice(7),inputSha256=feature.refs.map(id=>binaryHash(this.serializeFeatureShape(id).data).slice(7));
@@ -1463,9 +1464,10 @@ export class CadKernel {
       this.lastFeatureTimings=perFeatureMs;
       this.lastCompiledInvalidated=compiledInvalidated;
       this.reportRebuildProgress('complete','重建完成',{featureCount:features.length,reused:reused.size,recomputed:features.length-reused.size});
+      const exactCheckpointIds=new Set(features.filter(feature=>hasExactCheckpointInputs(feature,next)).map(feature=>feature.id));
       const checkpointCandidates=perFeatureMs.filter(row=>{
         const shape=next.get(row.featureId);
-        return row.ms>1000&&isCheckpointBrep(shape)&&!this.rigidInstances?.has(shape);
+        return row.ms>1000&&exactCheckpointIds.has(row.featureId)&&isCheckpointBrep(shape)&&!this.rigidInstances?.has(shape);
       }).map(row=>row.featureId);
       return { bodies, renderVersion: String(this.renderVersion), compiledReuse,compiledInvalidated,perFeatureMs,stats: { bodies: bodies.length, solids: bodies.reduce((n, b) => n + b.solidCount, 0), volume: bodies.some(b=>b.metricsDeferred)?null:bodies.reduce((n, b) => n + (b.volume || 0), 0),checkpointCandidates } };
     } catch (error) {

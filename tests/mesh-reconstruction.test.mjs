@@ -4,6 +4,10 @@ import test from 'node:test';
 import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import {MeshShape} from '../src/mesh/mesh-shape.js';
+import {CadKernel} from '../src/cad-kernel.js';
+import {binaryHash} from '../src/contracts/operation-schema.js';
+import {exportBinarySTL} from '../src/mesh/stl-source.js';
+
 import {inspectMeshSource, reconstructMesh, traceMeshReconstructionSection} from '../src/mesh/reconstruction/reconstruct-mesh.js';
 
 function annulus() {
@@ -61,5 +65,23 @@ test('rotated and shuffled mesh yields a closed exact annulus with its hole and 
   } finally {
     faces.forEach(face => face.delete());
     result.delete();
+  }
+});
+
+test('a slow precise result depending on a raw mesh is saveable without a BRep-only history checkpoint', async () => {
+  const oc = await init({wasmBinary: fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm', import.meta.url))});
+  const kernel = new CadKernel(oc);
+  const {bytes} = exportBinarySTL(annulus()), hash = binaryHash(bytes).slice(7);
+  const document = {version: 4, features: [{id: 'raw', op: 'import', params: {key: 'raw'}, refs: []}],
+    imports: {raw: {format: 'stl', units: 'mm', assetHash: hash}}, binaryAssets: {[hash]: bytes}, hidden: []};
+  try {
+    await kernel.rebuild(document, {headless: true});
+    const {geometryHash} = kernel.inspectMeshReconstruction({bodyId: 'raw'});
+    document.features.push({id: 'rebuilt', op: 'meshReconstruct', refs: ['raw'], params: {fitToleranceMm: 0.02, geometryHash}});
+    await kernel.rebuild(document, {headless: true});
+    assert.deepEqual(kernel.bakeProject(document, {thresholdMs: 0}).baked, []);
+    assert.deepEqual(kernel.finalShapeSources().map(body => body.format), ['mesh', 'brep']);
+  } finally {
+    kernel.dispose();
   }
 });
