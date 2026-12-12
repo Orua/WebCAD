@@ -6,6 +6,7 @@ import * as cad from 'replicad';
 import {analyseTopology} from '../src/mesh/reconstruction/topology.js';
 import {separateContactShells} from '../src/mesh/reconstruction/contact-shells.js';
 import {fitEllipsoid,recognizeEllipsoid} from '../src/mesh/reconstruction/ellipsoid-fit.js';
+import {fitMeshComponent} from '../src/mesh/reconstruction/mesh-fit.js';
 import {sampleDeviation} from '../src/mesh/reconstruction/deviation.js';
 import {MeshShape} from '../src/mesh/mesh-shape.js';
 import {CadKernel} from '../src/cad-kernel.js';
@@ -53,11 +54,34 @@ test('rotated and shuffled mesh yields a closed exact annulus with its hole and 
     assert.equal(row.deviation.isGlobalBound, false);
     assert.ok(row.deviation.brepToSource.maxMm < 0.032);
     assert.equal(faces.filter(face => face.geomType === 'CYLINDRE').length, 2);
+    assert.ok(Math.abs(row.construction.circleResolution.maxNominalChordSagMm - 3.4*(1-Math.cos(Math.PI/24))) < 1e-9);
     assert.ok(Math.abs(cad.measureVolume(result) - Math.PI * (3.4 ** 2 - 1.8 ** 2) * 8) < 1e-5);
     assert.equal(inspectMeshSource(source).geometryHash, topology.geometryHash);
     assert.equal(row.quality.solidCount, 1);
     assert.equal(result.reconstructionReport.assessment.status, 'candidate-review-required');
     assert.deepEqual(result.reconstructionReport.assessment.reasons, ['sampled-deviation-exceeded']);
+
+    const rmsOnly = {...params, deviationToleranceMm: 0.04, rmsToleranceMm: 0.003};
+    assert.throws(() => reconstructMesh(source, {...rmsOnly, strictDeviation: true}, cad), error =>
+      error.code === 'RECONSTRUCTION_DEVIATION' && error.report.overToleranceParts.length === 0 &&
+      error.report.rmsExceededParts[0] === 0 && error.details.pointsMm.length > 0);
+    const rmsCandidate = reconstructMesh(source, rmsOnly, cad);
+    try {
+      const {assessment, parts} = rmsCandidate.reconstructionReport;
+      assert.deepEqual(assessment.reasons, ['sampled-rms-exceeded']);
+      assert.equal(parts[0].deviation.rmsToleranceMm, 0.003);
+      assert.equal(parts[0].deviation.brepToSource.rmsOverTolerance, true);
+    } finally { rmsCandidate.delete(); }
+
+    const fair = reconstructMesh(source, {...rmsOnly, surfaceGoal:'fair'}, cad);
+    try {
+      const assessment = fair.reconstructionReport.assessment;
+      assert.equal(assessment.status, 'shape-fairing-result');
+      assert.deepEqual(assessment.reasons, []);
+      assert.deepEqual(assessment.dimensionalFindings, ['sampled-rms-exceeded']);
+    } finally { fair.delete(); }
+    assert.throws(() => reconstructMesh(source, {...rmsOnly, surfaceGoal:'fair', strictDeviation:true}, cad),
+      error => error.code === 'RECONSTRUCTION_DEVIATION');
 
     const plain = new MeshShape(annulus(), {units: 'mm'});
     const shape = traceMeshReconstructionSection(plain, {geometryHash: inspectMeshSource(plain).geometryHash,
@@ -180,4 +204,41 @@ test('candidate face coverage counts actual samples and discloses every skipped 
   assert.deepEqual(result.sampling.unmeasuredFaceIds, [8,96]);
   assert.equal(result.sampling.candidateCoverageComplete, false);
   assert.equal(result.brepToSource.overToleranceCount, 0);
+});
+
+test('a misaligned tapered strip follows alternating source diagonals after triangle reordering and rigid placement', async () => {
+  const oc = await init({wasmBinary: fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm', import.meta.url))});
+  cad.setOC(oc);
+  const sides = 16, points = [], triangles = [];
+  for (const [j, width] of [2.1, 1.8, 1.1, .8].entries()) for (let i = 0; i < sides; i++) {
+    const u = i * 2 * Math.PI / sides;
+    points.push([width*Math.cos(u) + .1*j, .38*Math.sin(u) + .16*Math.cos(2*u + .17*j), 1.4*j]);
+  }
+  for (let j = 0; j < 3; j++) for (let i = 0; i < sides; i++) {
+    const a = j*sides+i, b = j*sides+(i+1)%sides, c = b+sides, d = a+sides;
+    if ((i+j)%2) triangles.push([a,b,c],[a,c,d]);
+    else triangles.push([a,b,d],[b,c,d]);
+  }
+  for (const [j, sign] of [[0,-1],[3,1]]) {
+    const center = points.length;
+    points.push([.1*j, 0, 1.4*j]);
+    for (let i = 0; i < sides; i++) {
+      const tri = [center, j*sides+i, j*sides+(i+1)%sides];
+      triangles.push(sign < 0 ? tri.reverse() : tri);
+    }
+  }
+  const mesh = new MeshShape({positions: Float64Array.from(points.flat()),
+    indices: Uint32Array.from(triangles.reverse().flat())}, {units:'mm'}).rotate(27,[0,0,0],[3,-2,1]).translate([3,4,-2]);
+  const graph = analyseTopology(mesh.transformed()), part = graph.components[0];
+  const fit = fitMeshComponent(graph, part, .02, cad);
+  assert.equal(fit.construction?.method, 'mesh-strip-spline');
+  try {
+    assert.equal(fit.construction.sourceCellCount, 3*sides);
+    const deviation = sampleDeviation(graph, part, fit.shape, {toleranceMm:.02,rmsToleranceMm:.01}, cad);
+    for (const row of [deviation.sourceToBrep, deviation.brepToSource]) {
+      assert.equal(row.overToleranceCount, 0);
+      assert.equal(row.rmsOverTolerance, false);
+    }
+    assert.equal(deviation.sampling.candidateCoverageComplete, true);
+  } finally { fit.shape.delete(); }
 });

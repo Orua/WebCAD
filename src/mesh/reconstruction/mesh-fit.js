@@ -196,14 +196,14 @@ function matchMovingCorners(sections, sharp) {
   });
 }
 
-function fitLoft(topology, component, rings, isParallel, tolerance, cad) {
+function fitLoft(topology, component, rings, isParallel, tolerance, cad, surfaceGoal) {
   if (!rings || rings.length > 48) return null;
   const sections = rings.map(planarRing);
   if (sections.some(ring => !ring)) return null;
   const sharp = sections.map(ring => loopCorners(ring, 30));
   const corners = sections[0].map((_, index) => index).filter(index => sharp.every(indices => indices.includes(index)));
   if (corners.length > 12) return null;
-  const strip = buildStripSkin(topology, component, rings, sections, sharp, tolerance, cad);
+  const strip = (surfaceGoal !== 'fair' || isParallel) && buildStripSkin(topology, component, rings, sections, sharp, tolerance, cad);
   if (strip) return strip;
   if (isParallel && sharp.some(indices => indices.length !== corners.length)) {
     const aligned = matchMovingCorners(sections, sharp);
@@ -220,7 +220,7 @@ function fitLoft(topology, component, rings, isParallel, tolerance, cad) {
     construction: {method: isParallel ? 'parallel-loft' : 'oriented-loft', sections, corners}};
 }
 
-function tryOrderedSections(topology, component, patches, tolerance, cad) {
+function tryOrderedSections(topology, component, patches, tolerance, cad, surfaceGoal) {
   const caps = patches.filter(patch => patch.loops.length === 1 && patch.loops[0].length >= 8);
   for (const [i, start] of caps.entries()) {
     for (const end of [oppositeEnd(topology, component, start), ...caps.slice(i + 1)]) {
@@ -238,10 +238,10 @@ function tryOrderedSections(topology, component, patches, tolerance, cad) {
         return {shape: circularSectionsSolid(stations.filter((_, i) => i % stride === 0 || i === stations.length - 1), cad),
           construction: {method: 'circular-sections', stations, circleResolution: circleResolution(circles)}};
       }
-      const loft = fitLoft(topology, component, rings, Math.abs(dot(start.normal, end.normal)) >= 0.999, tolerance, cad);
+      const loft = fitLoft(topology, component, rings, Math.abs(dot(start.normal, end.normal)) >= 0.999, tolerance, cad, surfaceGoal);
       if (loft) return loft;
     }
-    const parallel = fitLoft(topology, component, traceParallelRings(topology, component, start), true, tolerance, cad);
+    const parallel = fitLoft(topology, component, traceParallelRings(topology, component, start), true, tolerance, cad, surfaceGoal);
     if (parallel) return parallel;
   }
   return null;
@@ -296,12 +296,12 @@ function tryPlanarFrame(topology, component, patches, tolerance, cad) {
   return null;
 }
 
-export function fitMeshComponent(topology, component, tolerance, cad) {
+export function fitMeshComponent(topology, component, tolerance, cad, surfaceGoal) {
   if (component.boundary.length) return {issue: 'OPEN_OR_CONTACT_BOUNDARY'};
   const patches = findPlanarPatches(topology, component, topologyTolerance).slice(0, 48);
   try {
     return tryExtrusion(topology, component, patches, tolerance, cad)
-      || tryOrderedSections(topology, component, patches, tolerance, cad)
+      || tryOrderedSections(topology, component, patches, tolerance, cad, surfaceGoal)
       || tryPlanarFrame(topology, component, patches, tolerance, cad)
       || fitEllipsoid(topology, component, tolerance, cad)
       || {issue: 'SECTION_FAMILY_UNRESOLVED'};

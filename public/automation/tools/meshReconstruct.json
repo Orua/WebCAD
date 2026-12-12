@@ -20,6 +20,14 @@
           "maximum": 60000
         }
       },
+      "surfaceGoal": {
+        "type": "string",
+        "enum": [
+          "fair",
+          "mesh"
+        ],
+        "description": "Use fair for smooth side surfaces with movable stations. Matching cap loops share one C2 skin across parts. Mesh deviation is advisory unless strictDeviation is true. Mesh prioritizes source fidelity and retains the historical deviation review."
+      },
       "fitToleranceMm": {
         "type": "number",
         "minimum": 0.001,
@@ -32,9 +40,15 @@
         "maximum": 1,
         "description": "Explicit reference mesh surface tolerance for optional two-way sampled inspection."
       },
+      "rmsToleranceMm": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 1,
+        "description": "Optional RMS limit in mm for each sampled direction separately. Requires deviationToleranceMm."
+      },
       "strictDeviation": {
         "type": "boolean",
-        "description": "Require at least one sample on every candidate face and all evaluated source/candidate samples within deviationToleranceMm."
+        "description": "Require samples on every candidate face and enforce the explicit maximum and optional directional RMS limits."
       },
       "acceptCandidate": {
         "type": "boolean",
@@ -119,7 +133,7 @@
     "mesh Reconstruct operation"
   ],
   "description": "网格曲面重建 / Mesh surface reconstruction",
-  "schemaHash": "sha256:42e89326528916a69b8b6b5aa746d6b7264b3c683ffce9d12c30f9f305e38611",
+  "schemaHash": "sha256:244e411e849bc2f728a103a4697a8fdb076b6de9273bca13573749ed57afae2e",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -284,6 +298,17 @@
           "behavior": "omitted; retain the operation source default"
         }
       },
+      "surfaceGoal": {
+        "meaning": "Use fair for smooth side surfaces with movable stations. Matching cap loops share one C2 skin across parts. Mesh deviation is advisory unless strictDeviation is true. Mesh prioritizes source fidelity and retains the historical deviation review.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
       "fitToleranceMm": {
         "meaning": "Recognition tolerance in mm; sampled final deviation is independent.",
         "unit": "mm",
@@ -303,8 +328,19 @@
           "behavior": "omitted; retain the operation source default"
         }
       },
+      "rmsToleranceMm": {
+        "meaning": "Optional RMS limit in mm for each sampled direction separately. Requires deviationToleranceMm.",
+        "unit": "mm",
+        "range": [
+          0.001,
+          1
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
       "strictDeviation": {
-        "meaning": "Require at least one sample on every candidate face and all evaluated source/candidate samples within deviationToleranceMm.",
+        "meaning": "Require samples on every candidate face and enforce the explicit maximum and optional directional RMS limits.",
         "unit": "none",
         "range": [
           null,
@@ -929,5 +965,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1db58278c2f056e0e27c2cbd3f1fb13cb03a311a3073f9a242e40f58428462bf"
+  "docsHash": "sha256:d4ad3615a6b6fa7b87453b436508b9b46a4b7c5b3ab8215d4b7a51b2cf6dbbea"
 }

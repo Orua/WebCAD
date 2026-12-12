@@ -1,9 +1,9 @@
 {
   "version": "1.76.0",
-  "buildId": "48e323f7b9ddbf1241fbb6371acdc3549572d8c5-src-3687d7d8efffce0a-working",
+  "buildId": "c3d2849ceda3733bf233dd99999f92779bb73436-src-660406a0b14d7b5d-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:f4ba471384ebc817c679a0548ecd492a58d06a50fedcbd9a12c3a320d391ee31",
-  "docsHash": "sha256:ca82c68b3ccbf783f2ab3cdd3bb5477dc6100761c9d94e4bd6a68429e89ea75f",
+  "catalogHash": "sha256:c16936be084ada9b44bf337279ae7a02cd5d36bef49ea3f84bf742f0424c5309",
+  "docsHash": "sha256:c5ec6e64e600f62171751805ab19c8a705f310604bc66357bbd51bbbac6c0af8",
   "apiMethods": [
     "inspectMeshReconstruction",
     "reliefWizard",
@@ -495,7 +495,7 @@
       "label": "网格曲面重建",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:1db58278c2f056e0e27c2cbd3f1fb13cb03a311a3073f9a242e40f58428462bf",
+      "docsHash": "sha256:d4ad3615a6b6fa7b87453b436508b9b46a4b7c5b3ab8215d4b7a51b2cf6dbbea",
       "url": "tools/meshReconstruct.json"
     },
     {
@@ -801,7 +801,7 @@
       "label": "Reconstruct a single Sculta part in source coordinates",
       "category": "creation",
       "version": "1.0.0",
-      "docsHash": "sha256:44c7b2d4c82a5bb7a25cfe46b9b6efce87d59a07aef62906cbc764e74ab541df",
+      "docsHash": "sha256:a21be7c362d764c7eb1f4c466249efff1c4bcbbb94a146f3ea40bf71a0f8ccde",
       "url": "tools/scultaPart.json"
     },
     {
@@ -1547,7 +1547,7 @@
       "title": "inspectMeshReconstruction",
       "category": "page-method",
       "version": "1.76.0",
-      "docsHash": "sha256:0fe156c0a6b2184b83e5ea339bb21e7490f1e1ec65235234e05d149f72eabf24",
+      "docsHash": "sha256:69494dc0d7f7391647c39ef5e9c2a772d84a7f825c8be5abeb993037941abdfe",
       "url": "tools/inspectMeshReconstruction.json"
     },
     {
@@ -3098,7 +3098,7 @@
     },
     {
       "id": "api.mesh-reconstruction",
-      "docsHash": "sha256:aed372fe6d211f6f9acef224bd5c54f23a9a47acab2b35fbdd82ed600acac7b9",
+      "docsHash": "sha256:a21378f6d7300022e13297d97f7713c06662947ad26db50dad62517abb5c28d3",
       "url": "docs/api.mesh-reconstruction.md"
     },
     {

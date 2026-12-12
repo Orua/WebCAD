@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.76.0",
-  "buildId": "48e323f7b9ddbf1241fbb6371acdc3549572d8c5-src-3687d7d8efffce0a-working",
-  "catalogHash": "sha256:f4ba471384ebc817c679a0548ecd492a58d06a50fedcbd9a12c3a320d391ee31",
-  "docsHash": "sha256:ca82c68b3ccbf783f2ab3cdd3bb5477dc6100761c9d94e4bd6a68429e89ea75f",
+  "buildId": "c3d2849ceda3733bf233dd99999f92779bb73436-src-660406a0b14d7b5d-working",
+  "catalogHash": "sha256:c16936be084ada9b44bf337279ae7a02cd5d36bef49ea3f84bf742f0424c5309",
+  "docsHash": "sha256:c5ec6e64e600f62171751805ab19c8a705f310604bc66357bbd51bbbac6c0af8",
   "routes": {
     "advancedLoft": {
       "tools": [

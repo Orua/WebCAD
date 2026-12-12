@@ -18,11 +18,21 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
     label.append(element('span', {}, caption), input);
     return {label, input};
   };
+  const goal = element('select', {name:'surfaceGoal', 'aria-label':'重建目标'});
+  goal.append(element('option', {value:'fair'}, '光顺优先'), element('option', {value:'mesh'}, '贴合网格'));
+  const goalLabel = element('label', {class:'form-field wide'});
+  goalLabel.append(element('span', {}, '重建目标'), goal);
   const tolerance = number('fitToleranceMm', '截面识别公差 (mm)', '.02', '.001', '.05');
-  const deviation = number('deviationToleranceMm', '与原三角面的采样公差 (mm)', '.02', '.001', '1');
+  const deviation = number('deviationToleranceMm', '最大采样偏差上限 (mm)', '.02', '.001', '1');
+  const rms = number('rmsToleranceMm', '单方向 RMS 上限 (mm)', '.01', '.001', '1');
   const strictLabel = element('label', {class: 'form-field wide'});
   const strict = element('input', {type: 'checkbox', name: 'strictDeviation'});
   strictLabel.append(strict, element('span', {}, '阻断超差候选'));
+  const measure = element('input', {type:'checkbox',name:'measureDeviation'});
+  const measureLabel = element('label', {class:'form-field wide'});
+  measureLabel.append(measure,element('span', {}, '测量双向网格偏差'));
+  const dimension = element('details', {class:'wide'});
+  dimension.append(element('summary',{},'尺寸对照'),measureLabel,deviation.label,rms.label,strictLabel);
   const reviewLabel = element('label', {class: 'form-field wide'});
   const accept = element('input', {type: 'checkbox', name: 'acceptCandidate'});
   reviewLabel.append(accept, element('span', {}, '确认保留超差或缺件的待验候选'));
@@ -30,7 +40,7 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
   quality.hidden = true;
   const qualityRows = element('div', {class: 'wide'});
   qualityRows.style.cssText = 'max-height: min(20vh, 12rem); overflow: auto';
-  quality.append(element('summary', {}, '偏差明细'), qualityRows);
+  quality.append(element('summary', {}, '曲面与采样明细'), qualityRows);
   const manual = element('details', {class: 'wide'});
   const part = number('sectionComponent', '组件编号', '0', '0', '60000', '1');
   const sectionOffset = number('sectionOffset', '截面位置 (mm)', '0', '-10000', '10000');
@@ -61,19 +71,21 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
   apply.hidden = true;
   adjust.hidden = true;
   footer.append(cancel, adjust, preview, apply);
-  form.append(info, list, tolerance.label, deviation.label, strictLabel, reviewLabel, manual, refinement, quality, footer);
+  form.append(info, list, goalLabel, tolerance.label, dimension, reviewLabel, manual, refinement, quality, footer);
   dialog.append(form);
   let report, pending, identity, traceResult;
   const inputs = [];
   const showError = error => { info.textContent = error?.message || '未完成，请查看当前工程状态。'; };
+  const needsMeasurement = () => goal.value === 'mesh' || measure.checked || strict.checked || refinementEnabled.checked;
   const update = () => {
     preview.disabled = Boolean(pending || identity || !inputs.some(input => input.checked));
     apply.disabled = Boolean(pending || !identity || identity.reviewRequired && !accept.checked);
     adjust.disabled = Boolean(pending || !identity);
     cancel.disabled = Boolean(pending);
     list.querySelectorAll('input').forEach(input => { input.disabled = Boolean(pending || identity) || input.dataset.open === 'true'; });
-    for (const input of [tolerance.input, deviation.input, strict, accept, refinementEnabled, trace])
+    for (const input of [goal, tolerance.input, measure, strict, accept, refinementEnabled, trace])
       input.disabled = Boolean(pending || identity);
+    for (const input of [deviation.input,rms.input]) input.disabled = Boolean(pending || identity || !needsMeasurement());
     create.disabled = Boolean(pending || identity || !traceResult?.contours[Number(contourList.value)]?.reusable);
     for (const {input} of refineFields)
       input.disabled = Boolean(pending || identity || !refinementEnabled.checked);
@@ -181,7 +193,8 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
     update();
   }).catch(showError);
   list.addEventListener('change', update);
-  refinementEnabled.addEventListener('change', update);
+  goal.addEventListener('change', () => { dimension.open = goal.value === 'mesh'; update(); });
+  for (const input of [refinementEnabled, measure, strict]) input.addEventListener('change', update);
   update();
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -192,8 +205,10 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
     update();
     try {
       const card = api.getTool({id: 'meshReconstruct'});
-      const params = {geometryHash: report.geometryHash, components, fitToleranceMm: tolerance.input.valueAsNumber,
-        deviationToleranceMm: deviation.input.valueAsNumber, strictDeviation: strict.checked, acceptCandidate: accept.checked};
+      const params = {geometryHash: report.geometryHash, components, surfaceGoal: goal.value, fitToleranceMm: tolerance.input.valueAsNumber,
+        acceptCandidate: accept.checked};
+      if (needsMeasurement()) Object.assign(params,{deviationToleranceMm:deviation.input.valueAsNumber,
+        rmsToleranceMm:rms.input.valueAsNumber,strictDeviation:strict.checked});
       if (refinementEnabled.checked)
         params.refine = Object.fromEntries(refineFields.map(({input}) => [input.name, input.valueAsNumber]));
       const result = await command('preview.start', {
@@ -208,22 +223,34 @@ export function showMeshReconstruction({state, openDialog, closeDialog, element,
       }
       const scope = result.preview.scope;
       identity.reviewRequired = scope.assessment.reasons.length > 0;
-      const rows = scope.parts.flatMap(({deviation}) => [deviation.sourceToBrep, deviation.brepToSource]);
-      const worst = Math.max(...rows.map(row => row.maxMm));
-      const over = rows.reduce((sum, row) => sum + row.overToleranceCount, 0);
-      const unmeasured = scope.parts.reduce((count, part) => count + part.deviation.sampling.unmeasuredFaceCount, 0);
-      info.textContent = '已重建 ' + scope.rebuilt + ' / ' + scope.requested + ' 个所选组件。最大采样偏差 ' +
-        worst.toFixed(4) + ' mm · ' + over + ' 个超差点 · ' + unmeasured + ' 个未采样曲面 · ' +
-        scope.assessment.unresolvedCount + ' 个未重建组件 · ' + scope.assessment.unselectedCount + ' 个未选组件。' +
-        (identity.reviewRequired ? '待验候选。需调整参数或明确确认保留。' : '当前选区已完成采样检查。');
+      const fairParts = scope.parts.filter(p => p.construction.method === 'fair-section-skin');
+      const groups = new Map(fairParts.map(p => [p.construction.joinedComponents.join(','),p.construction.joinedComponents]));
+      const joins = [...groups.values()].reduce((n,indices) => n+indices.length-1,0);
+      info.textContent = '已重建 ' + scope.rebuilt + ' / ' + scope.requested + ' 个所选组件。' +
+        (joins ? joins + ' 道分段接缝共用光顺母面。' : '') +
+        (scope.assessment.unresolvedCount ? scope.assessment.unresolvedCount + ' 个组件需辅助重建。' : '') +
+        (scope.assessment.unselectedCount ? scope.assessment.unselectedCount + ' 个组件未选。' : '') +
+        (identity.reviewRequired ? '请复核待验项。' : goal.value === 'fair' ? '光顺结果可应用。' : '所选组件已完成采样检查。');
       qualityRows.replaceChildren();
       for (const part of scope.parts) {
-        const cells = [part.deviation.sourceToBrep, part.deviation.brepToSource].map(row =>
-          [row.maxMm, row.rmsMm, row.p95Mm].map(value => value.toFixed(4)).join(' / '));
-        qualityRows.append(element('p', {}, '组件 ' + part.index + ' · 原网格→曲面 ' + cells[0] +
-          ' · 曲面→原网格 ' + cells[1] + ' · 面采样 ' + part.deviation.sampling.sampledFaces + '/' + part.deviation.sampling.totalBrepFaces));
+        const {construction:c, deviation:d} = part;
+        const details = ['组件 ' + part.index];
+        if (c.method === 'fair-section-skin') {
+          details.push('三次光顺曲面', '站点最大调整 ' + c.maxStationMoveMm.toFixed(3) + ' mm');
+          for (const seam of c.joins || []) if (seam.from === part.index)
+            details.push('接组件 ' + seam.to + '，法向差 ' + seam.g1MaxDeg.toFixed(4) + '°');
+        } else if (part.quality) details.push(part.quality.closedShellCount + ' 个闭壳');
+        if (d) {
+          for (const [label,row] of [['原网格→曲面',d.sourceToBrep],['曲面→原网格',d.brepToSource]]) {
+            details.push(label + ' ' + [row.maxMm,row.rmsMm,row.p95Mm].map(x=>x.toFixed(4)).join(' / '));
+          }
+          details.push('采样面 ' + d.sampling.sampledFaces + '/' + d.sampling.totalBrepFaces);
+          if (scope.assessment.rmsExceededParts.includes(part.index)) details.push('RMS 超差');
+          if (c.circleResolution) details.push('截面弦差 ' + c.circleResolution.maxNominalChordSagMm.toFixed(4) + ' mm');
+        }
+        qualityRows.append(element('p', {}, details.join(' · ')));
       }
-      qualityRows.prepend(element('p', {}, '最大值 / 均方根 / P95，单位 mm'));
+      if (scope.parts.some(p=>p.deviation)) qualityRows.prepend(element('p', {}, '双向最大值 / RMS / P95，单位 mm。'));
       quality.hidden = false;
       apply.hidden = false;
       adjust.hidden = false;

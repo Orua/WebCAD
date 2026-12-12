@@ -8,6 +8,12 @@
         "type": "string",
         "minLength": 12,
         "maxLength": 262144
+      },
+      "fairingSource": {
+        "type": "string",
+        "minLength": 12,
+        "maxLength": 262144,
+        "description": "Optional restricted source of adjacent lofts used to build and trim a common fair side skin."
       }
     },
     "required": [
@@ -54,7 +60,7 @@
     "sculta Part operation"
   ],
   "description": "Reconstruct a single Sculta part in source coordinates",
-  "schemaHash": "sha256:0e7eef2ded1d906df39b38139f02e0cb0931b2741d17ec7e7ce1030e1a984527",
+  "schemaHash": "sha256:24664683ec4fc50305524b5024f67731ef201dec451133df3664b77d370a93a0",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -196,6 +202,17 @@
           12,
           262144
         ]
+      },
+      "fairingSource": {
+        "meaning": "Optional restricted source of adjacent lofts used to build and trim a common fair side skin.",
+        "unit": "none",
+        "range": [
+          12,
+          262144
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       }
     },
     "refs": {
@@ -744,5 +761,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:44c7b2d4c82a5bb7a25cfe46b9b6efce87d59a07aef62906cbc764e74ab541df"
+  "docsHash": "sha256:a21be7c362d764c7eb1f4c466249efff1c4bcbbb94a146f3ea40bf71a0f8ccde"
 }

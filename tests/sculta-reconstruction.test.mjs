@@ -4,7 +4,7 @@ import test from 'node:test';
 import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import {CadKernel} from '../src/cad-kernel.js';
-import {appendScultaParts, inspectSculta} from '../src/mesh/reconstruction/sculta-transaction.js';
+import {appendScultaParts, buildScultaFeature, inspectSculta} from '../src/mesh/reconstruction/sculta-transaction.js';
 import {parseScultaSource} from '../src/mesh/reconstruction/sculta-source.js';
 import {finalStateProject} from '../src/project-final-state.js';
 import {encodeProjectV4, decodeProject} from '../src/project-container.js';
@@ -51,4 +51,24 @@ test('selected Sculta parts keep source location and exact BRep through STEP and
   } finally {
     kernel.dispose();
   }
+});
+
+test('adjacent loft imports keep a shared smooth skin when only one member is requested', async () => {
+  const oc = await init({wasmBinary: fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm', import.meta.url))});
+  cad.setOC(oc);
+  const ring = w => [[0,0],[w,0],[w,1],[0,1]];
+  const a = [[0,ring(3)],[2,ring(3.5)]], b = [[2,ring(3.5)],[3,ring(3.1)],[5,ring(2.8)]];
+  const source = new TextEncoder().encode('units("mm")\nleft=loft('+JSON.stringify(a)+')\nright=loft('+JSON.stringify(b)+')');
+  const doc = {features:[]};
+  appendScultaParts(doc,source,'joined.sculta',['right']);
+  assert.equal(doc.features.length,1);
+  const feature = doc.features[0];
+  const shape = buildScultaFeature(feature.params,cad,feature.reconstruction);
+  try {
+    const fair = shape.reconstructionReport.construction.fairing;
+    assert.deepEqual(fair.joinedComponents,['left','right']);
+    assert.equal(fair.preservedCreaseRails.length,4);
+    assert.ok(fair.maxStationMoveMm>0 && fair.maxStationMoveMm<.5);
+    assert.ok(cad.measureVolume(shape)>0);
+  } finally { shape.delete(); }
 });

@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.76.0 · sha256:f4ba471384ebc817c679a0548ecd492a58d06a50fedcbd9a12c3a320d391ee31
+API 1.76.0 · sha256:c16936be084ada9b44bf337279ae7a02cd5d36bef49ea3f84bf742f0424c5309
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -5423,7 +5423,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.mesh-reconstruction
 
-先用 files.import 明确源单位并保留原网格。inspectMeshReconstruction 读取当前指纹及闭壳、接触壳、开放边和复用的三角面。用 meshReconstruct 的 components 选区、fitToleranceMm 指定识别阈值，预览后确认。接触件先验证各自原面片的闭壳，再用已有源片校验必要端盖。密集闭壳可在足够秩、三角边角度、整壳覆盖与真实顶点残差均通过时识别球或椭球。急剧缩窄的薄片可用间隔内的原三角面截线约束留形；输出封闭精确实体，未知区域保留在源网格中。仅导出已检查的重建件，传 files.export 的 ids。deviationToleranceMm 开启双向偏差和共享边检查，strictDeviation:true 拒绝有超差点或存在未采样候选面的结果。sampling.unmeasuredFaceCount 记录遗漏面总数，unmeasuredFaceIds 最多列出 128 个。面全覆盖仍只是离散采样。refine:{componentIndex,firstStation,lastStation,maxDisplacementMm} 在圆截面中心线上局部平均，首尾、半径和未选站点保持，更新后重算误差。重新打开或导入 STEP 后用 inspectMeshReconstruction 指定目标和对应组件复核。超差、缺件或未测量的候选在预览中显示，提交必须明确传 acceptCandidate:true。回执区分整件与所选子集，.webcad 保留候选状态和未重建位置。G1 用真实法向夹角，G2 给出适用缝的跨边法曲率差，锐边须由使用者确认意图。壁厚、配合和指定方向拔模分别用 surfaceAnalysis/inspectThickness、inspectFit 和 inspectDraft；不把 BRep 有效性当作任意空间自交证书。
+先用 files.import 明确源单位并保留原网格。inspectMeshReconstruction 读取当前指纹及闭壳、接触壳、开放边和复用的三角面。用 meshReconstruct 的 components 选区、fitToleranceMm 指定识别阈值。页面默认光顺优先，按需展开尺寸对照。AI 使用 surfaceGoal:"fair"，对匹配截面的相邻件在同一张三次 C2 侧面上分段，允许移动截面点，并回读 maxStationMoveMm。construction.joins 记录在分别裁剪的实体侧面上测得的 G0 间隙、法向差、横跨接缝的法曲率差和采样数。导入 Sculta 时，完整截面匹配且变换一致的相邻放样可共用母面，选件保留上下文。孔、圆截面与锐利的结构特征按识别的特征保留。该模式的尺寸偏差列入 dimensionalFindings，只有主动设置 strictDeviation 时触发尺寸阻断。surfaceGoal:"mesh" 侧重三角面贴合。接触件先验证各自原面片的闭壳，再用已有源片校验必要端盖。密集闭壳可在足够秩、三角边角度、整壳覆盖与真实顶点残差均通过时识别球或椭球。有序截面的站间曲面可按每格实测对角线拟合受限二次 B 样条；输出封闭精确实体，未知区域保留在源网格中。仅导出已检查的重建件，传 files.export 的 ids。deviationToleranceMm 开启双向偏差和共享边检查，rmsToleranceMm 指定两个方向各自的 RMS 上限，省略时仅检查最大值。strictDeviation:true 拒绝有超差点、任一方向 RMS 超过显式上限或存在未采样候选面的结果。sampling.unmeasuredFaceCount 记录遗漏面总数，unmeasuredFaceIds 最多列出 128 个。面全覆盖仍只是离散采样。construction.circleResolution 提供已识别圆截面的实测角步长、顶点残差及对应名义弦差，单位为度和 mm。refine:{componentIndex,firstStation,lastStation,maxDisplacementMm} 在圆截面中心线上局部平均，首尾、半径和未选站点保持，更新后重算误差。重新打开或导入 STEP 后用 inspectMeshReconstruction 指定目标、对应组件、toleranceMm 及可选 rmsToleranceMm 复核。assessment.reasons 中缺件、光顺失败、未测量或贴合网格模式的超差，须明确传 acceptCandidate:true 才能保留候选。回执区分整件与所选子集，.webcad 保留候选状态和未重建位置。G1 用真实法向夹角，G2 给出适用缝的跨边法曲率差，锐边须由使用者确认意图。壁厚、配合和指定方向拔模分别用 surfaceAnalysis/inspectThickness、inspectFit 和 inspectDraft；不把 BRep 有效性当作任意空间自交证书。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectMeshReconstruction: contextPolicy=identity
@@ -65696,6 +65696,14 @@ workbench.invokeExtension: contextPolicy=revision
           "maximum": 60000
         }
       },
+      "surfaceGoal": {
+        "type": "string",
+        "enum": [
+          "fair",
+          "mesh"
+        ],
+        "description": "Use fair for smooth side surfaces with movable stations. Matching cap loops share one C2 skin across parts. Mesh deviation is advisory unless strictDeviation is true. Mesh prioritizes source fidelity and retains the historical deviation review."
+      },
       "fitToleranceMm": {
         "type": "number",
         "minimum": 0.001,
@@ -65708,9 +65716,15 @@ workbench.invokeExtension: contextPolicy=revision
         "maximum": 1,
         "description": "Explicit reference mesh surface tolerance for optional two-way sampled inspection."
       },
+      "rmsToleranceMm": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 1,
+        "description": "Optional RMS limit in mm for each sampled direction separately. Requires deviationToleranceMm."
+      },
       "strictDeviation": {
         "type": "boolean",
-        "description": "Require at least one sample on every candidate face and all evaluated source/candidate samples within deviationToleranceMm."
+        "description": "Require samples on every candidate face and enforce the explicit maximum and optional directional RMS limits."
       },
       "acceptCandidate": {
         "type": "boolean",
@@ -65795,7 +65809,7 @@ workbench.invokeExtension: contextPolicy=revision
     "mesh Reconstruct operation"
   ],
   "description": "网格曲面重建 / Mesh surface reconstruction",
-  "schemaHash": "sha256:42e89326528916a69b8b6b5aa746d6b7264b3c683ffce9d12c30f9f305e38611",
+  "schemaHash": "sha256:244e411e849bc2f728a103a4697a8fdb076b6de9273bca13573749ed57afae2e",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -65960,6 +65974,17 @@ workbench.invokeExtension: contextPolicy=revision
           "behavior": "omitted; retain the operation source default"
         }
       },
+      "surfaceGoal": {
+        "meaning": "Use fair for smooth side surfaces with movable stations. Matching cap loops share one C2 skin across parts. Mesh deviation is advisory unless strictDeviation is true. Mesh prioritizes source fidelity and retains the historical deviation review.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
       "fitToleranceMm": {
         "meaning": "Recognition tolerance in mm; sampled final deviation is independent.",
         "unit": "mm",
@@ -65979,8 +66004,19 @@ workbench.invokeExtension: contextPolicy=revision
           "behavior": "omitted; retain the operation source default"
         }
       },
+      "rmsToleranceMm": {
+        "meaning": "Optional RMS limit in mm for each sampled direction separately. Requires deviationToleranceMm.",
+        "unit": "mm",
+        "range": [
+          0.001,
+          1
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
       "strictDeviation": {
-        "meaning": "Require at least one sample on every candidate face and all evaluated source/candidate samples within deviationToleranceMm.",
+        "meaning": "Require samples on every candidate face and enforce the explicit maximum and optional directional RMS limits.",
         "unit": "none",
         "range": [
           null,
@@ -66605,7 +66641,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1db58278c2f056e0e27c2cbd3f1fb13cb03a311a3073f9a242e40f58428462bf"
+  "docsHash": "sha256:d4ad3615a6b6fa7b87453b436508b9b46a4b7c5b3ab8215d4b7a51b2cf6dbbea"
 }
 ```
 
@@ -110175,6 +110211,12 @@ workbench.invokeExtension: contextPolicy=revision
         "type": "string",
         "minLength": 12,
         "maxLength": 262144
+      },
+      "fairingSource": {
+        "type": "string",
+        "minLength": 12,
+        "maxLength": 262144,
+        "description": "Optional restricted source of adjacent lofts used to build and trim a common fair side skin."
       }
     },
     "required": [
@@ -110221,7 +110263,7 @@ workbench.invokeExtension: contextPolicy=revision
     "sculta Part operation"
   ],
   "description": "Reconstruct a single Sculta part in source coordinates",
-  "schemaHash": "sha256:0e7eef2ded1d906df39b38139f02e0cb0931b2741d17ec7e7ce1030e1a984527",
+  "schemaHash": "sha256:24664683ec4fc50305524b5024f67731ef201dec451133df3664b77d370a93a0",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -110363,6 +110405,17 @@ workbench.invokeExtension: contextPolicy=revision
           12,
           262144
         ]
+      },
+      "fairingSource": {
+        "meaning": "Optional restricted source of adjacent lofts used to build and trim a common fair side skin.",
+        "unit": "none",
+        "range": [
+          12,
+          262144
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       }
     },
     "refs": {
@@ -110911,7 +110964,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:44c7b2d4c82a5bb7a25cfe46b9b6efce87d59a07aef62906cbc764e74ab541df"
+  "docsHash": "sha256:a21be7c362d764c7eb1f4c466249efff1c4bcbbb94a146f3ea40bf71a0f8ccde"
 }
 ```
 
@@ -173372,6 +173425,11 @@ workbench.invokeExtension: contextPolicy=revision
             "minimum": 0.001,
             "maximum": 1
           },
+          "rmsToleranceMm": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 1
+          },
           "showInView": {
             "type": "boolean"
           }
@@ -173611,7 +173669,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0fe156c0a6b2184b83e5ea339bb21e7490f1e1ec65235234e05d149f72eabf24"
+  "docsHash": "sha256:69494dc0d7f7391647c39ef5e9c2a772d84a7f825c8be5abeb993037941abdfe"
 }
 ```
 

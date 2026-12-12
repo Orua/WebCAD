@@ -75,11 +75,12 @@ function edgeSpacing(faces) {
   return faces.reduce((total, {xyz: [a, b, c]}) => Math.max(total, distance(a, b), distance(b, c), distance(c, a)), 0);
 }
 
-function summarize(rows, threshold) {
+function summarize(rows, threshold, rmsToleranceMm) {
   const sorted = rows.toSorted((a, b) => a.distanceMm - b.distanceMm);
   const over = sorted.filter(row => row.distanceMm > threshold);
-  return {sampleCount: rows.length, maxMm: sorted.at(-1).distanceMm,
-    rmsMm: Math.sqrt(rows.reduce((sum, row) => sum + row.distanceMm ** 2, 0) / rows.length),
+  const rmsMm = Math.sqrt(rows.reduce((sum, row) => sum + row.distanceMm ** 2, 0) / rows.length);
+  return {sampleCount: rows.length, maxMm: sorted.at(-1).distanceMm, rmsMm,
+    ...(rmsToleranceMm === undefined ? {} : {rmsOverTolerance: rmsMm > rmsToleranceMm}),
     p95Mm: sorted[Math.ceil(sorted.length * 0.95) - 1].distanceMm,
     overToleranceCount: over.length, worst: sorted.slice(-8).reverse()};
 }
@@ -100,7 +101,7 @@ function exactProbe(shape, cad, hold) {
   };
 }
 
-export function sampleDeviation(graph, component, shape, {toleranceMm, budget = 48}, cad) {
+export function sampleDeviation(graph, component, shape, {toleranceMm, rmsToleranceMm, budget = 48}, cad) {
   const {hold, close} = scope();
   try {
     const sourceFaces = component.faces.map(index => {
@@ -138,7 +139,8 @@ export function sampleDeviation(graph, component, shape, {toleranceMm, budget = 
     if (!fromBRep.length) throw new Error('无法取得候选面内采样点');
     const sampled = new Set(sampledFaceIds);
     const unmeasuredFaceIds = faces.flatMap((_, faceId) => sampled.has(faceId) ? [] : [faceId]);
-    return {toleranceMm, sourceToBrep: summarize(fromSource, toleranceMm), brepToSource: summarize(fromBRep, toleranceMm),
+    return {toleranceMm, ...(rmsToleranceMm === undefined ? {} : {rmsToleranceMm}),
+      sourceToBrep: summarize(fromSource, toleranceMm, rmsToleranceMm), brepToSource: summarize(fromBRep, toleranceMm, rmsToleranceMm),
       sampling: {sourceTrianglesTotal: sourceFaces.length, sourceTrianglesSampled: sourceSamples.length,
         sourceSampleTriangleMaxEdgeMm: edgeSpacing(sourceSamples), brepSampleTriangleMaxEdgeMm: maxTargetEdge,
         brepSeedDeflectionMm: deflection, sampledFaces: sampledFaceIds.length, totalBrepFaces: faces.length,

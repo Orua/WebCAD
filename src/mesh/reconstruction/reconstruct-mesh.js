@@ -3,6 +3,7 @@ import {separateContactShells} from './contact-shells.js';
 import {fitMeshComponent} from './mesh-fit.js';
 import {circularSectionsSolid} from './parametric-solid.js';
 import {sectionMeshComponent} from './mesh-section.js';
+import {buildFairSections, planFairSections} from './fair-section-skin.js';
 import {sampleDeviation} from './deviation.js';
 import {inspectBRepQuality} from './seams.js';
 import {add, distance, lerp, scale, sub} from '../../modeling/freeform/exact-input.js';
@@ -53,7 +54,7 @@ export function auditMeshReconstruction(source, target, input, cad) {
     if (!solid || (input.solidIndex === undefined && bodies.length !== 1))
       throw Object.assign(new Error('复合体对比需明确 solidIndex。'), {code: 'PARAM_SCHEMA_INVALID'});
     return {componentIndex: input.componentIndex, solidIndex: input.solidIndex ?? 0,
-      deviation: sampleDeviation(graph, component, solid, {toleranceMm: input.toleranceMm}, cad),
+      deviation: sampleDeviation(graph, component, solid, {toleranceMm: input.toleranceMm, rmsToleranceMm: input.rmsToleranceMm}, cad),
       quality: inspectBRepQuality(solid, cad)};
   } finally { bodies.forEach(body => body.delete()); }
 }
@@ -81,7 +82,7 @@ function refitCircularStations(fit, refine, cad) {
 }
 
 export function reconstructMesh(source, params, cad) {
-  if ((params.strictDeviation || params.refine) && params.deviationToleranceMm === undefined)
+  if ((params.strictDeviation || params.refine || params.rmsToleranceMm !== undefined) && params.deviationToleranceMm === undefined)
     throw Object.assign(new Error('偏差门槛和局部修顺需要 deviationToleranceMm。'), {code: 'PARAM_SCHEMA_INVALID'});
   const prepared = prepare(source, params.geometryHash);
   const {candidates, report} = prepared;
@@ -96,7 +97,7 @@ export function reconstructMesh(source, params, cad) {
   try {
     for (const {index, bounds} of chosen) {
       const {graph, component} = componentFor(prepared, index);
-      let fit = fitMeshComponent(graph, component, params.fitToleranceMm, cad);
+      let fit = fitMeshComponent(graph, component, params.fitToleranceMm, cad, params.surfaceGoal);
       if (!fit.shape) {
         unresolved.push({index, bounds, issue: fit.issue, ...(fit.detail ? {detail: fit.detail} : {})});
         continue;
@@ -104,16 +105,34 @@ export function reconstructMesh(source, params, cad) {
       try {
         const refine = params.refine?.componentIndex === index ? params.refine : null;
         if (refine) fit = refitCircularStations(fit, refine, cad);
-        let deviation, quality;
-        if (params.deviationToleranceMm !== undefined) {
-          deviation = sampleDeviation(graph, component, fit.shape, {toleranceMm: params.deviationToleranceMm}, cad);
-          quality = inspectBRepQuality(fit.shape, cad);
-        }
-        parts.push({index, bounds, ...fit, ...(deviation ? {deviation, quality} : {})});
+        parts.push({index, bounds, ...fit, graph, component});
       } catch (error) {
         fit.shape.delete();
         throw error;
       }
+    }
+    const fair = params.surfaceGoal === 'fair';
+    const fairingIssues = [];
+    if (fair) {
+      const entries = parts.map(p => ({index:p.index,sections:p.construction.sections}));
+      for (const chain of planFairSections(entries)) {
+        try {
+          for (const [index,replacement] of buildFairSections(chain,cad)) {
+            const part = parts.find(row => row.index === index);
+            part.shape.delete();
+            Object.assign(part,replacement);
+          }
+        } catch (error) {
+          if (error instanceof WebAssembly.RuntimeError) throw error;
+          fairingIssues.push({components:chain.ranges.map(row=>row.index),detail:error.message});
+        }
+      }
+    }
+    for (const part of parts) {
+      if (params.deviationToleranceMm !== undefined)
+        part.deviation = sampleDeviation(part.graph, part.component, part.shape,
+          {toleranceMm: params.deviationToleranceMm, rmsToleranceMm: params.rmsToleranceMm}, cad);
+      if (fair || part.deviation) part.quality = inspectBRepQuality(part.shape, cad);
     }
     const summary = {units: 'mm', geometryHash: report.geometryHash, method: 'mesh',
       requested: chosen.length, rebuilt: parts.length, unselected: candidates.length - chosen.length, unresolved,
@@ -121,33 +140,44 @@ export function reconstructMesh(source, params, cad) {
       sourceTopology: {nonManifoldEdges: report.nonManifoldEdges, coincidentFaceGroups: report.coincidentFaceGroups,
         boundaryEdges: report.boundaryEdges, degenerateFaces: report.degenerateFaces, windingConflicts: report.windingConflicts},
       parts: parts.map(({index, bounds, construction, deviation, quality}, solidIndex) =>
-        ({index, solidIndex, bounds, construction, ...(deviation ? {deviation, quality} : {})}))};
+        ({index, solidIndex, bounds, construction, ...(deviation ? {deviation} : {}), ...(quality ? {quality} : {})}))};
     if (params.refine && !parts.some(part => part.index === params.refine.componentIndex))
       throw Object.assign(new Error('指定修顺组件没有可用的圆截面。'), {code: 'RECONSTRUCTION_REFINEMENT_INVALID'});
     const worst = parts.flatMap(part => part.deviation ? [part.deviation.sourceToBrep, part.deviation.brepToSource] : []);
     const incompleteDeviationParts = parts.filter(part => part.deviation?.sampling.candidateCoverageComplete === false).map(part => part.index);
-    const exceeded = worst.some(row => row.overToleranceCount);
+    const overToleranceParts = parts.filter(({deviation}) => deviation &&
+      (deviation.sourceToBrep.overToleranceCount || deviation.brepToSource.overToleranceCount)).map(({index}) => index);
+    const rmsExceededParts = parts.filter(({deviation}) => deviation &&
+      (deviation.sourceToBrep.rmsOverTolerance || deviation.brepToSource.rmsOverTolerance)).map(({index}) => index);
+    const exceeded = overToleranceParts.length || rmsExceededParts.length;
     if (params.strictDeviation && (exceeded || incompleteDeviationParts.length)) {
-      const pointsMm = worst.flatMap(row => row.worst.filter(witness => witness.distanceMm > params.deviationToleranceMm)
+      const pointsMm = worst.flatMap(row => row.worst.filter(witness => row.rmsOverTolerance || witness.distanceMm > params.deviationToleranceMm)
         .slice(0, 2).map(witness => witness.pointMm)).slice(0, 64);
-      throw Object.assign(new Error(exceeded ? '候选有采样点超出显式偏差公差，原工程保留。' : '候选仍有曲面未取得偏差样本，原工程保留。'),
+      const message = rmsExceededParts.length ? '候选的双向采样 RMS 检查超差。' :
+        exceeded ? '候选有采样点超出最大偏差公差。' : '候选仍有曲面未取得偏差样本。';
+      throw Object.assign(new Error(message),
         {code: 'RECONSTRUCTION_DEVIATION', details: {pointsMm}, report: {units: 'mm', deviationToleranceMm: params.deviationToleranceMm,
-          incompleteDeviationParts, parts: summary.parts.map(({index, deviation}) => ({index, deviation}))}});
+          rmsToleranceMm: params.rmsToleranceMm, overToleranceParts, rmsExceededParts, incompleteDeviationParts, parts: summary.parts.map(({index, deviation}) => ({index, deviation}))}});
     }
     if (!parts.length) throw Object.assign(new Error('指定范围未识别出可封闭的重建候选。原网格保留。'),
       {code: 'RECONSTRUCTION_NO_SUPPORTED_COMPONENT', report: summary});
-    const overToleranceParts = parts.filter(part => part.deviation &&
-      [part.deviation.sourceToBrep, part.deviation.brepToSource].some(row => row.overToleranceCount)).map(part => part.index);
+    const dimensionalFindings = [
+      ...(overToleranceParts.length ? ['sampled-deviation-exceeded'] : []),
+      ...(rmsExceededParts.length ? ['sampled-rms-exceeded'] : []),
+    ];
     const reasons = [
       ...(unresolved.length ? ['unresolved-components'] : []),
-      ...(overToleranceParts.length ? ['sampled-deviation-exceeded'] : []),
+      ...(fairingIssues.length ? ['fairing-incomplete'] : []),
+      ...(!fair || params.strictDeviation ? dimensionalFindings : []),
       ...(incompleteDeviationParts.length ? ['deviation-coverage-incomplete'] : []),
-      ...(params.deviationToleranceMm === undefined ? ['deviation-not-measured'] : []),
+      ...(!fair && params.deviationToleranceMm === undefined ? ['deviation-not-measured'] : []),
     ];
     summary.assessment = {
-      status: reasons.length ? 'candidate-review-required' : 'sampled-within-tolerance',
+      status: reasons.length ? 'candidate-review-required' : fair ? 'shape-fairing-result' : 'sampled-within-tolerance',
+      surfaceGoal: fair ? 'fair' : 'mesh', dimensionalFindings, fairingIssues,
       scope: summary.unselected ? 'selected-subset' : 'whole-source',
-      factoryAcceptance: 'not-evaluated', reasons, overToleranceParts, incompleteDeviationParts,
+      factoryAcceptance: 'not-evaluated', reasons, overToleranceParts, rmsExceededParts, incompleteDeviationParts,
+      ...(params.rmsToleranceMm === undefined ? {} : {rmsToleranceMm: params.rmsToleranceMm}),
       unresolvedCount: unresolved.length, unselectedCount: summary.unselected,
       ...(params.deviationToleranceMm !== undefined ? {deviationToleranceMm: params.deviationToleranceMm} : {}),
     };

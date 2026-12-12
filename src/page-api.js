@@ -346,7 +346,7 @@ export function createPageAPI(host){
     configurePerformance:guarded(input=>{check(input,['context','settings'],'identity',true);validateSchema(PERFORMANCE_SETTINGS_SCHEMA,input.settings);return {status:'applied',context:current().context,performance:host.configurePerformance(input.settings)};}),
     acknowledgePerformanceAdvisory:guarded(input=>{check(input,['context','advisoryId','status'],'identity',true);if(typeof input.advisoryId!=='string'||!['deferred','no-safe-candidates','declined','stale'].includes(input.status))fail('PARAM_SCHEMA_INVALID','Provide advisoryId and a supported response status');return {status:'applied',context:current().context,advisory:host.acknowledgePerformance(input)};}),
     inspectMeshReconstruction:guarded(async input=>{
-      const keys=['context','bodyId','geometryHash','targetBodyId','componentIndex','solidIndex','toleranceMm','section','showInView'];
+      const keys=['context','bodyId','geometryHash','targetBodyId','componentIndex','solidIndex','toleranceMm','rmsToleranceMm','section','showInView'];
       const s=check(input,keys),{context,showInView,...args}=input;
       validatePageInput('inspectMeshReconstruction',input);
       if(!s.bodies.some(body=>body.id===args.bodyId)||args.targetBodyId&&!s.bodies.some(body=>body.id===args.targetBodyId))
@@ -355,7 +355,7 @@ export function createPageAPI(host){
       check(input,keys);
       if(showInView){
         const points=result.deviation?[result.deviation.sourceToBrep,result.deviation.brepToSource]
-          .flatMap(row=>row.worst.filter(w=>w.distanceMm>args.toleranceMm).map(w=>w.pointMm))
+          .flatMap(row=>row.worst.filter(w=>row.rmsOverTolerance||w.distanceMm>args.toleranceMm).map(w=>w.pointMm))
           :result.section ? result.section.contours.flatMap(contour=>contour.pointsMm).concat(result.section.branchPoints||[])
             :Object.values(result.issueSegments).flatMap(segments=>segments.map(([a,b])=>a.map((value,i)=>(value+b[i])/2)));
         host.markMeshReconstructionIssues(points);

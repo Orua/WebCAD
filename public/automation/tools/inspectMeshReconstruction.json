@@ -126,6 +126,11 @@
             "minimum": 0.001,
             "maximum": 1
           },
+          "rmsToleranceMm": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 1
+          },
           "showInView": {
             "type": "boolean"
           }
@@ -365,5 +370,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0fe156c0a6b2184b83e5ea339bb21e7490f1e1ec65235234e05d149f72eabf24"
+  "docsHash": "sha256:69494dc0d7f7391647c39ef5e9c2a772d84a7f825c8be5abeb993037941abdfe"
 }
