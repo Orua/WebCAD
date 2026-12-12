@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "webcad-page-api",
   "version": "1.76.0",
-  "buildId": "21c61a6b0dab8f95d9517ea5aa217222d41d1f1e-src-49274176386e66a5",
+  "buildId": "954043ef1fb0fa583c0c020fbdfee2496f3be783-src-8b3e16e4f83ff732-working",
   "catalogHash": "sha256:651481155fa33182718f5ea68cc39bd797b012cfe5c98d42c5d48627e4427198",
   "docsHash": "sha256:0c2f25b95873c676a9fff1bddda3d37f1f2ad93c651a1d29d59076597c946805",
   "entrypoints": {
@@ -17,8 +17,8 @@
     {
       "relativePath": "SKILL.md",
       "url": "webcad-page-api/SKILL.md",
-      "sizeBytes": 14988,
-      "sha256": "sha256:c04d5fbcd43f8f6267acb47a7ff9f053606ae7dabed46ea118d8cd3763844b0f"
+      "sizeBytes": 14914,
+      "sha256": "sha256:3efad737b5d1f64ba806bdf137e5f1a8259fc7fd58db2a48c0fc346384222788"
     },
     {
       "relativePath": "references/connection.md",
@@ -47,8 +47,8 @@
     {
       "relativePath": "routes.json",
       "url": "routes.json",
-      "sizeBytes": 88255,
-      "sha256": "sha256:21c8ed102049118fcc905a2b02c9e86262045a943aa96487c30b7f1a06f84bcd"
+      "sizeBytes": 88263,
+      "sha256": "sha256:c3af72c05ef3584de3b55f633d203bddd5254f66b8538baae63d7b1c0500962a"
     }
   ],
   "installer": {
