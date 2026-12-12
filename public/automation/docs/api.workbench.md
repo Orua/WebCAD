@@ -1,6 +1,6 @@
 # api.workbench
 
-脚本工作台页面 API（AI 主入口）。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。闭合环形轮廓用 cad.makeRadialSolid，控制圈同向由内向外，首圈与中心等高；按实面复核轮廓。沿 U 方向相接的同序端行主面用 cad.makeBridgedSolid，给出各侧退让比例。实测两侧接界和保形；固定半径加工另用圆角工具。周缘按弧段分接用 cad.makeRimSolid，part 可独立出件，trim=0 检查锐接，非零试接。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；定义复用用 exportDefinition/importDefinition/previewUpgrade/applyUpgrade。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数草稿分别记历史。改稿时源码输出保留 ID 和顺序，重建有依赖的当前实体；需要重开后再改则 files.save({mode:"editable"}) 保留源与加工配方。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
+脚本工作台页面 API（AI 主入口）。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。闭合环形轮廓用 cad.makeRadialSolid，控制圈同向由内向外，首圈与中心等高；按实面复核轮廓。沿 U 方向相接的同序端行主面用 cad.makeBridgedSolid，给出各侧退让比例。实测两侧接界和保形；固定半径加工另用圆角工具。周缘按弧段分接用 cad.makeRimSolid，part 可独立出件，trim=0 检查锐接，非零试接。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；脚本库用 listDefinitions/readDefinition 检索版本，exportDefinition/importDefinition 交换已校验定义，用 previewUpgrade/applyUpgrade 检查差异再更新。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数草稿分别记历史。改稿时源码输出保留 ID 和顺序，重建有依赖的当前实体；需要重开后再改则 files.save({mode:"editable"}) 保留源与加工配方。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 reliefWizard: contextPolicy=identity
@@ -131,6 +131,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity

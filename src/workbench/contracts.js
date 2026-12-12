@@ -156,6 +156,18 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
     contextPolicy: 'identity',
     errorCodes: [...commonErrors],
   },
+  listDefinitions: {
+    title:'搜索当前工程脚本库',synonyms:['脚本库','listDefinitions'],
+    purpose:'按名称、版本和编号检索当前工程已安装的脚本定义。',input:'workbench.listDefinitions({context,query?})',
+    output:'status:read, items[{definitionId,title,version,apiVersion,latest}], context',
+    argumentKeys:['context','query'],contextPolicy:'identity',errorCodes:commonErrors,
+  },
+  readDefinition: {
+    title:'读取库中脚本定义',synonyms:['脚本定义读取','readDefinition'],
+    purpose:'按来源编号与版本读取已校验的定义包。',input:'workbench.readDefinition({context,definitionId,version?})',
+    output:'status:read, pack, context',argumentKeys:['context','definitionId','version'],contextPolicy:'identity',
+    errorCodes:[...commonErrors,'WORKBENCH_DEFINITION_NOT_FOUND','WORKBENCH_DEFINITION_SCHEMA','WORKBENCH_DEFINITION_HASH'],
+  },
   exportDefinition: {
     title: '导出工作台定义包',
     synonyms: ['导出定义', 'exportDefinition'],
@@ -243,7 +255,7 @@ const fields = {
 const requiredFields = {
   read: ['workbenchId'], putScript: ['source', 'idempotencyKey'], setParameters: ['workbenchId', 'idempotencyKey'],
   preview: ['workbenchId', 'idempotencyKey'], status: ['runId'], apply: ['workbenchId', 'runId', 'idempotencyKey'],
-  exportDefinition: ['workbenchId'], importDefinition: ['pack', 'idempotencyKey'], previewUpgrade: ['workbenchId', 'pack'],
+  readDefinition: ['definitionId'], exportDefinition: ['workbenchId'], importDefinition: ['pack', 'idempotencyKey'], previewUpgrade: ['workbenchId', 'pack'],
   applyUpgrade: ['workbenchId', 'pack', 'idempotencyKey'], getExtension: ['extensionId'],
   invokeExtension: ['workbenchId', 'extensionId', 'idempotencyKey'],
 };

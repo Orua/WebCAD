@@ -126,7 +126,7 @@ export const UI_API_ROUTES = Object.freeze({
   saveEditable:{tools:['files.save'],method:'files.save',usage:'文件 → 保存可重算工程，用 mode=editable 保存脚本、来源、加工配方和引用。'},
   screenshot:{tools:['capture','files.export'],method:'capture'},
   jsWorkbenchSolid:{tools:['workbench.getExtension','workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.cancel','getState'],method:'workbench.preview',usage:'脚本工作台参数面板：build 内可用 cad.makeFlatBackSolid 或 cad.makeRadialSolid 生成平背实体，cad.makeBridgedSolid 在同序接界间补局部过渡，cad.makeRimSolid 分段接合环缘；共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。'},
-  workbenchPanel:{tools:['workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.cancel'],method:'workbench.read',usage:'打开可操作脚本工作台面板。'},
+  workbenchPanel:{tools:['workbench.listDefinitions','workbench.readDefinition','workbench.exportDefinition','workbench.importDefinition','workbench.previewUpgrade','workbench.applyUpgrade','workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.cancel'],method:'workbench.read',usage:'打开可操作脚本工作台面板。'},
   scriptWorkbench:{tools:['workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply'],method:'workbench.read',usage:'脚本工作台入口别名。'},
   analyzeSlopeContinue:{tools:['analyzeSlopeContinue','slopeContinue'],method:'analyzeSlopeContinue',usage:'半坡续面分析；matched:false 表示旧缝无匹配。'},
   slopeContinue:{tools:['slopeContinue','analyzeSlopeContinue','preview.start','preview.commit'],method:'execute',usage:'半坡续面闭合实体：沿原边界缝合并核对孔区及下降截面。预览后提交，或用 feature.add slopeContinue。'},

@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.75.28 · sha256:37a60413ab08d12a5fe726063af221ee85be910e538077483d49e7d439fbf076
+API 1.75.28 · sha256:9eb1cd6101592d80ddee9ae054b49dcf362404b4284534fd0bd60e8563d8bd42
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -149,6 +149,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -344,6 +346,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -489,6 +493,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -648,6 +654,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -789,6 +797,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -954,6 +964,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -1099,6 +1111,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -1240,6 +1254,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -1381,6 +1397,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -1522,6 +1540,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -2217,6 +2237,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -2358,6 +2380,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -2499,6 +2523,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -2641,6 +2667,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -2844,6 +2872,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -2988,6 +3018,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -3129,6 +3161,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -3303,6 +3337,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -3449,6 +3485,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -3597,6 +3635,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -3743,6 +3783,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -3890,6 +3932,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -4036,6 +4080,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -4182,6 +4228,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -4328,6 +4376,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -4469,6 +4519,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -4611,6 +4663,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -4758,6 +4812,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -4899,6 +4955,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -5062,6 +5120,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -5209,6 +5269,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -5351,6 +5413,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -5492,6 +5556,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -5633,6 +5699,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -5774,6 +5842,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -5966,6 +6036,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -7036,6 +7108,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -7196,6 +7270,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -7350,6 +7426,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -7509,6 +7587,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -7660,6 +7740,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -7811,6 +7893,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -7966,6 +8050,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -8107,6 +8193,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -8255,6 +8343,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -8396,6 +8486,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -8537,6 +8629,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -8678,6 +8772,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -8819,6 +8915,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -8960,6 +9058,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -9101,6 +9201,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -9242,6 +9344,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -9393,6 +9497,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -9548,6 +9654,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -9689,6 +9797,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -9830,6 +9940,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -9971,6 +10083,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -10120,6 +10234,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -10274,6 +10390,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -10415,6 +10533,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -10564,6 +10684,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -10705,6 +10827,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -10846,6 +10970,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -10989,6 +11115,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -11130,6 +11258,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -11271,6 +11401,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -11412,6 +11544,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -11553,6 +11687,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -11937,6 +12073,8 @@ workbench.invokeExtension: contextPolicy=revision
 - workbench.resolveSelection：把选中实体解析到来源/参数路径；不修改工程。
 - workbench.locateSource：返回生成该实体的源码区间与摘录；可 recompute。
 - workbench.locateParameters：定位稳定条目参数记录并可选选中实体。
+- workbench.listDefinitions：按名称、版本和编号找当前工程已安装的定义。
+- workbench.readDefinition：按版本读取库中的签名定义，供新建实例或预览升级。
 - workbench.exportDefinition：导出可移植定义包；不创建新实例。
 - workbench.importDefinition：导入定义并创建/更新实例；参数可不同。
 - workbench.previewUpgrade：预览字段升级差异；类型冲突时 canApply=false，不提交。
@@ -12086,6 +12224,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -13729,6 +13869,12 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "workbenchPanel": {
     "tools": [
+      "workbench.listDefinitions",
+      "workbench.readDefinition",
+      "workbench.exportDefinition",
+      "workbench.importDefinition",
+      "workbench.previewUpgrade",
+      "workbench.applyUpgrade",
       "workbench.list",
       "workbench.read",
       "workbench.putScript",
@@ -14019,6 +14165,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -14160,6 +14308,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -14302,6 +14452,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -14312,7 +14464,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.workbench
 
-脚本工作台页面 API（AI 主入口）。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。闭合环形轮廓用 cad.makeRadialSolid，控制圈同向由内向外，首圈与中心等高；按实面复核轮廓。沿 U 方向相接的同序端行主面用 cad.makeBridgedSolid，给出各侧退让比例。实测两侧接界和保形；固定半径加工另用圆角工具。周缘按弧段分接用 cad.makeRimSolid，part 可独立出件，trim=0 检查锐接，非零试接。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；定义复用用 exportDefinition/importDefinition/previewUpgrade/applyUpgrade。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数草稿分别记历史。改稿时源码输出保留 ID 和顺序，重建有依赖的当前实体；需要重开后再改则 files.save({mode:"editable"}) 保留源与加工配方。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
+脚本工作台页面 API（AI 主入口）。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。闭合环形轮廓用 cad.makeRadialSolid，控制圈同向由内向外，首圈与中心等高；按实面复核轮廓。沿 U 方向相接的同序端行主面用 cad.makeBridgedSolid，给出各侧退让比例。实测两侧接界和保形；固定半径加工另用圆角工具。周缘按弧段分接用 cad.makeRimSolid，part 可独立出件，trim=0 检查锐接，非零试接。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；脚本库用 listDefinitions/readDefinition 检索版本，exportDefinition/importDefinition 交换已校验定义，用 previewUpgrade/applyUpgrade 检查差异再更新。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数草稿分别记历史。改稿时源码输出保留 ID 和顺序，重建有依赖的当前实体；需要重开后再改则 files.save({mode:"editable"}) 保留源与加工配方。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 reliefWizard: contextPolicy=identity
@@ -14443,6 +14595,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -14605,6 +14759,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -14746,6 +14902,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -14912,6 +15070,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -15057,6 +15217,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -15202,6 +15364,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -15347,6 +15511,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -15492,6 +15658,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -15637,6 +15805,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -15782,6 +15952,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -15927,6 +16099,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -16072,6 +16246,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -16217,6 +16393,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -16362,6 +16540,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -16507,6 +16687,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -16652,6 +16834,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -16797,6 +16981,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -16942,6 +17128,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -17087,6 +17275,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -17232,6 +17422,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -17377,6 +17569,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -17522,6 +17716,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -17667,6 +17863,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -17812,6 +18010,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -17957,6 +18157,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -18102,6 +18304,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -18247,6 +18451,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -18392,6 +18598,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -18537,6 +18745,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -18682,6 +18892,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -18827,6 +19039,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -18972,6 +19186,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -19117,6 +19333,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -19258,6 +19476,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -19400,6 +19620,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -19541,6 +19763,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -19682,6 +19906,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -19823,6 +20049,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -19964,6 +20192,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -20105,6 +20335,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -20246,6 +20478,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -20387,6 +20621,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -20528,6 +20764,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -20669,6 +20907,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -20810,6 +21050,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -20951,6 +21193,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -21092,6 +21336,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -21233,6 +21479,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -21374,6 +21622,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -21515,6 +21765,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -21656,6 +21908,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -21797,6 +22051,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -21938,6 +22194,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -22079,6 +22337,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -22220,6 +22480,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -22361,6 +22623,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -22502,6 +22766,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -22643,6 +22909,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -22784,6 +23052,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -22926,6 +23196,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -23067,6 +23339,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -23208,6 +23482,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -23349,6 +23625,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -23490,6 +23768,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -23631,6 +23911,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -23772,6 +24054,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -23913,6 +24197,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -24054,6 +24340,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -24197,6 +24485,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -24338,6 +24628,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -24479,6 +24771,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -24620,6 +24914,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -24761,6 +25057,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -24902,6 +25200,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -25043,6 +25343,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -25184,6 +25486,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -25325,6 +25629,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -25466,6 +25772,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -25607,6 +25915,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -25748,6 +26058,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -25889,6 +26201,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -26032,6 +26346,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity
@@ -59986,6 +60302,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -60017,7 +60341,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:16b40135eb8d534890bec88890a88f1902694c5364b707fe08bdae242054527b"
+  "docsHash": "sha256:491310b21cd0fb4941d4d9e2bb86befc4ecfad2e49687d6bed32ba67e8458256"
 }
 ```
 
@@ -206341,6 +206665,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -206372,7 +206704,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:34cfe2d4ef9cd70d338c43f186a30163a5d90f27ac8a6da48a349538d95ac335"
+  "docsHash": "sha256:678506589416463a9ff85898d50ff8a0d1171da67777323f374d1a7b16f42a51"
 }
 ```
 
@@ -206557,6 +206889,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -206588,7 +206928,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:70b055fcebd7c2804f649a1ed2d218fe82d9018a51803f012202e08fb257a32d"
+  "docsHash": "sha256:583603624a110f892a49f560e4ff65acc552b8a4a6af12fcbd02d01c7a2678d2"
 }
 ```
 
@@ -206807,6 +207147,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -206842,7 +207190,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:028e1e3b0eacb24c25386f033afaaa0c7e979332d37693df6e3e698d0f3f78ef"
+  "docsHash": "sha256:c335814391e397027d7c5037793dbd8072be77a3a113904d72eadb4214235bc2"
 }
 ```
 
@@ -207068,6 +207416,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -207103,7 +207459,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:48af12af2d6a022eed2c05c5db3197f34f4ce1da5a74641949f109917000e260"
+  "docsHash": "sha256:414f14828e0172b82426a4cb660a44d3f54415a2c2260f1919301b130350b0fa"
 }
 ```
 
@@ -207313,6 +207669,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -207348,7 +207712,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e0710b305b3a21a00fe3afaa819cf195338519f2e9d4f94c39b2a1f21827d642"
+  "docsHash": "sha256:5547b854fa3124694053d19c2bf590e8ff80b486d5b60a183c4f238fc5895ad6"
 }
 ```
 
@@ -207530,6 +207894,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -207561,7 +207933,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0de80ebae97b542d17eed10289fb0c8b9e92e6fb83a8eb4734436b50df5aada1"
+  "docsHash": "sha256:613e8892f666635c832a7262db392c6b004b3f37b9d94a470554fed85c6b4652"
 }
 ```
 
@@ -207743,6 +208115,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -207774,7 +208154,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cae55b26a94e9502995c5632d095490f3237bdd8f54f39ec2ddaf6351c5077ba"
+  "docsHash": "sha256:9e0837cad914af8ebf073b2724496fd8aa84da08b718bdc78cfa71851a459be3"
 }
 ```
 
@@ -207982,6 +208362,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -208017,7 +208405,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a65ad2549d83aa36d2565bf26bd8c26905fd13d8f88ad5b8dd544eabafa63155"
+  "docsHash": "sha256:fe074e134db09deace4753cac6ba68f306f4f49b319c0b32c98456fd5095f426"
 }
 ```
 
@@ -208210,6 +208598,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -208245,7 +208641,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:87ee63beec5fb65a88a372c244fe7702afe4fcb610d2bbf23c9756ae91d9e8b6"
+  "docsHash": "sha256:0d77b69226faac9557711f47466743b9f02db202f430dd8dc3773db12cda4363"
 }
 ```
 
@@ -208441,6 +208837,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -208476,7 +208880,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:95c50d0b14cd6f44408f9d3db2bbcca3767ace29338abf06b9e47d6e4622bf03"
+  "docsHash": "sha256:c4e3f3e67bf30ef9bc5c6eb5ec37f82ead9132781e6bd9dc28f6fa4e398546f2"
 }
 ```
 
@@ -208680,6 +209084,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -208715,7 +209127,444 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cff3e15b28d3ae36e76bddb09e3bd62013c35424a3d3ea1ca1a0b6c9950908b7"
+  "docsHash": "sha256:02499daca3e4f0d8f14a664aaaf90e7059269d5f054333cb12f6fa32d9e97557"
+}
+```
+
+## 工具 workbench.listDefinitions · 搜索当前工程脚本库
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "workbench.listDefinitions",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.listDefinitions",
+  "title": "搜索当前工程脚本库",
+  "label": "搜索当前工程脚本库",
+  "synonyms": [
+    "脚本库",
+    "listDefinitions",
+    "workbench.listDefinitions",
+    "listDefinitions"
+  ],
+  "category": "workbench",
+  "version": "1.75.28",
+  "contextPolicy": "identity",
+  "description": "按名称、版本和编号检索当前工程已安装的脚本定义。",
+  "purpose": "按名称、版本和编号检索当前工程已安装的脚本定义。",
+  "inputContract": "workbench.listDefinitions({context,query?})",
+  "outputContract": "status:read, items[{definitionId,title,version,apiVersion,latest}], context",
+  "argumentKeys": [
+    "context",
+    "query"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE"
+  ],
+  "errorModel": "Returns status:failed with error.code/message and stage/path/line/column when available. MCP callers follow mcpCall.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.listDefinitions 不能作为 api.run 的 method。请直接调用 api.workbench.listDefinitions。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context"
+    ],
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "query": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.listDefinitions",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。",
+    "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:02c07d344bffe1e41860e75028d0072d6f9166d7919542959444e6519f1c7427"
+}
+```
+
+## 工具 workbench.readDefinition · 读取库中脚本定义
+
+```json
+{
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "workbench.readDefinition",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.readDefinition",
+  "title": "读取库中脚本定义",
+  "label": "读取库中脚本定义",
+  "synonyms": [
+    "脚本定义读取",
+    "readDefinition",
+    "workbench.readDefinition",
+    "readDefinition"
+  ],
+  "category": "workbench",
+  "version": "1.75.28",
+  "contextPolicy": "identity",
+  "description": "按来源编号与版本读取已校验的定义包。",
+  "purpose": "按来源编号与版本读取已校验的定义包。",
+  "inputContract": "workbench.readDefinition({context,definitionId,version?})",
+  "outputContract": "status:read, pack, context",
+  "argumentKeys": [
+    "context",
+    "definitionId",
+    "version"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE",
+    "WORKBENCH_DEFINITION_NOT_FOUND",
+    "WORKBENCH_DEFINITION_SCHEMA",
+    "WORKBENCH_DEFINITION_HASH"
+  ],
+  "errorModel": "Returns status:failed with error.code/message and stage/path/line/column when available. MCP callers follow mcpCall.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.readDefinition 不能作为 api.run 的 method。请直接调用 api.workbench.readDefinition。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context",
+      "definitionId"
+    ],
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "definitionId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "version": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.readDefinition",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。",
+    "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+      },
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:aa67a4b4faf2b6611822fbda143015750e55c269eb4bf4aef5c1091b98f2a407"
 }
 ```
 
@@ -208910,6 +209759,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.importDefinition",
         "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
       },
@@ -208937,7 +209794,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d4f8e0877e307004fe33471825f6f4aa83e336121a2368e252a8879c42c17ee3"
+  "docsHash": "sha256:3df69676e354170a2e2d5adc5f016c857aa442d41e85a5ab10ac05f379385605"
 }
 ```
 
@@ -209148,6 +210005,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -209175,7 +210040,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f8c895ce669a5fbc9e7b79aceaab1ce307aef2c0a1b3987c878e467d830c2229"
+  "docsHash": "sha256:3db09ec1456ad3b0ede928ce08f744f95f06a9bd275ea2e5ce9aca301629f969"
 }
 ```
 
@@ -209374,6 +210239,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -209401,7 +210274,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0794feeeabf3054445f2b429f0a974946e0185ddc5791566924ef24ec8e83ead"
+  "docsHash": "sha256:2cbc4847cd052b00fbc613defb166d35814283dee6931bff36dbe57489b7f5cc"
 }
 ```
 
@@ -209624,6 +210497,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -209651,7 +210532,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ec4a1101746fbea3cc24a03cf60b67b62f6f15ff31706dba33a58279a7673371"
+  "docsHash": "sha256:05cd48a43f5486e60c72997240b7fda9045007bd7ded3f83bacc999f9e6608f1"
 }
 ```
 
@@ -210281,6 +211162,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -210312,7 +211201,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a72318f5d4f84125e794acb894e206bbf2e6b32f0f8af55c4474347ef41f111c"
+  "docsHash": "sha256:06bfbaf67de0fbd9122b3b4cc0fe4b0eb5eb7574efd9fcba0779a03cb1557f69"
 }
 ```
 
@@ -210506,6 +211395,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -210537,7 +211434,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bce4cc3833508f86d101a237840aefc04f1b1ea70c517b82b3f82f11ba93fbc5"
+  "docsHash": "sha256:53151fbc6291fd9430c24187766290bc12f60b84a8280dff9cbf8fac4f3b0678"
 }
 ```
 
@@ -210748,6 +211645,14 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.exportDefinition",
         "chooseWhen": "导出可移植定义包；不创建新实例。"
       },
@@ -210779,7 +211684,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6b1acf25a3886466d080f8b32aa72f3c7638844b31ba14a523e9eaaae0879cdb"
+  "docsHash": "sha256:9fb6f709377efc878659ecafe5b35c40df396bd33a45fa18bdad0355dd8bace4"
 }
 ```
 

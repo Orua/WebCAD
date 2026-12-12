@@ -186,6 +186,14 @@
         "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       },
       {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
         "id": "workbench.importDefinition",
         "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
       },
@@ -213,5 +221,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d4f8e0877e307004fe33471825f6f4aa83e336121a2368e252a8879c42c17ee3"
+  "docsHash": "sha256:3df69676e354170a2e2d5adc5f016c857aa442d41e85a5ab10ac05f379385605"
 }

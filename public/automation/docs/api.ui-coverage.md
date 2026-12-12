@@ -1633,6 +1633,12 @@
   },
   "workbenchPanel": {
     "tools": [
+      "workbench.listDefinitions",
+      "workbench.readDefinition",
+      "workbench.exportDefinition",
+      "workbench.importDefinition",
+      "workbench.previewUpgrade",
+      "workbench.applyUpgrade",
       "workbench.list",
       "workbench.read",
       "workbench.putScript",
@@ -1923,6 +1929,8 @@ workbench.apply: contextPolicy=revision
 workbench.resolveSelection: contextPolicy=identity
 workbench.locateSource: contextPolicy=identity
 workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
 workbench.exportDefinition: contextPolicy=identity
 workbench.importDefinition: contextPolicy=revision
 workbench.previewUpgrade: contextPolicy=identity

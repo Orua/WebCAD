@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.75.28",
-  "buildId": "5eddedaf678e604471132b428a81652566440aec-src-d85337508d793089-working",
-  "catalogHash": "sha256:37a60413ab08d12a5fe726063af221ee85be910e538077483d49e7d439fbf076",
-  "docsHash": "sha256:f28c37adcbde1ab464a1927a1bd032fd5c2f450030a9030e77f1cdd2d76e4adc",
+  "buildId": "5e1844a6695cd7b6f7b4acb4e77ad1b3a41b6302-src-c547392faf351a87-working",
+  "catalogHash": "sha256:9eb1cd6101592d80ddee9ae054b49dcf362404b4284534fd0bd60e8563d8bd42",
+  "docsHash": "sha256:2688f7f6d12a0d0b8b9cab3373d6a9562000f23ca90f74b4f2cfffbf1c8db809",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -1777,6 +1777,12 @@
     },
     "workbenchPanel": {
       "tools": [
+        "workbench.listDefinitions",
+        "workbench.readDefinition",
+        "workbench.exportDefinition",
+        "workbench.importDefinition",
+        "workbench.previewUpgrade",
+        "workbench.applyUpgrade",
         "workbench.list",
         "workbench.read",
         "workbench.putScript",
@@ -1999,7 +2005,7 @@
     "fitProfile": "fitProfile",
     "saveEditable": "保存工程",
     "screenshot": "capture / 导出文件",
-    "workbenchPanel": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览",
+    "workbenchPanel": "搜索当前工程脚本库 / 读取库中脚本定义 / 导出工作台定义包 / 导入工作台定义包 / 预览定义升级差异 / 应用或拒绝定义升级 / 列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览",
     "scriptWorkbench": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览",
     "jsWorkbench": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 列出工作台扩展函数 / 读取扩展函数契约 / 调用脚本扩展函数 / 解析选中实体到来源 / 定位生成源码 / 定位参数记录 / 导出工作台定义包 / 导入工作台定义包 / 预览定义升级差异 / 应用或拒绝定义升级 / getState / searchTools / getTools",
     "fit": "setView",

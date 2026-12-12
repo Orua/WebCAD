@@ -3257,6 +3257,8 @@
         "src/cad-kernel.js",
         "src/workbench/bspline-solid.js",
         "src/workbench/host.js",
+        "src/workbench/definition-pack.js",
+        "src/ui/forms/workbench-definition-library.js",
         "src/project-save.js",
         "src/browser-files.js",
         "src/workbench/flat-back.js",
@@ -3272,7 +3274,7 @@
       "servicesImpact": "Local-only; no Services or remote solver path",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, page workbench.* methods, shared command execution and generated tool card",
-      "documentImpact": "Editable save keeps workbench drafts, source geometry, operation order and reference IDs. The default final snapshot stays compatible. Workbench script and parameters remain in document.workbenches. Sample grids use flat-back-v1 and top.points. Radial closed grids use radial-v1 with top.center and top.rings. Local grid bridges use bridge-v1 with top.grids and top.joins. Local rim attachments use rim-v1 with radial and attachment controls. Legacy control-net recipes replay unchanged.",
+      "documentImpact": "Signed versioned definition records are portable and stay in the editable project library. Editable save keeps workbench drafts, source geometry, operation order and reference IDs. The default final snapshot stays compatible. Workbench script and parameters remain in document.workbenches. Sample grids use flat-back-v1 and top.points. Radial closed grids use radial-v1 with top.center and top.rings. Local grid bridges use bridge-v1 with top.grids and top.joins. Local rim attachments use rim-v1 with radial and attachment controls. Legacy control-net recipes replay unchanged.",
       "cacheImpact": "Affected feature checkpoints are invalidated before the transaction. Draft-only changes are recorded in timeline. Static file and tool contract hashes change.",
       "requiredTests": [
         "tests/operation-contract.test.mjs"

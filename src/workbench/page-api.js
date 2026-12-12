@@ -1,4 +1,4 @@
-import {listWorkbenches, readWorkbench, sourceHash} from './service.js';
+import {listWorkbenches, readWorkbench, sourceHash, listDefinitionPacks, readDefinitionPack} from './service.js';
 import {excerptForRange} from './provenance.js';
 import {assertWorkbenchMethodsRegistered} from './contracts.js';
 
@@ -306,6 +306,16 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
         selected: input.selectBody !== false && !!primary.bodyId,
         context: current().context,
       };
+    }),
+    listDefinitions: guarded(async input => {
+      check(input,['context','query'],'identity',true);
+      if(input.query!==undefined&&(typeof input.query!=='string'||input.query.length>120))fail('PARAM_SCHEMA_INVALID','query 须为最多 120 字的检索词');
+      return {status:'read',items:listDefinitionPacks(host.document(),input.query),context:current().context};
+    }),
+    readDefinition: guarded(async input => {
+      check(input,['context','definitionId','version'],'identity',true);
+      if(typeof input.definitionId!=='string'||!input.definitionId.trim())fail('PARAM_SCHEMA_INVALID','需要定义编号');
+      return {status:'read',pack:readDefinitionPack(host.document(),input.definitionId,input.version),context:current().context};
     }),
     exportDefinition: guarded(async input => {
       check(input, ['context', 'workbenchId', 'version', 'definitionId', 'fieldUnits']);

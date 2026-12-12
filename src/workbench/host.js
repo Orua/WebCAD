@@ -1,8 +1,21 @@
 import {assertHistoryEditSafe} from '../history-edit-safety.js';
 import {canonicalJson} from '../contracts/operation-schema.js';
-import {assertWorkbenchRecipes, putScript, setParameters, ensureWorkbenches, saveDefinitionPack, exportDefinitionPack, bindWorkbenchDefinition, diffFieldDefinitions, upgradeInstanceParameters, ensureDefinitions} from './service.js';
+import {assertWorkbenchRecipes, putScript, setParameters, ensureWorkbenches, saveDefinitionPack, exportDefinitionPack, validateDefinitionPack, bindWorkbenchDefinition, diffFieldDefinitions, upgradeInstanceParameters, ensureDefinitions} from './service.js';
 import {resolveBodyProvenance, refreshProvenance, excerptForRange, buildProvenanceRecord} from './provenance.js';
 import {WORKBENCH_RUNTIME_EXTENSIONS, WORKBENCH_API_VERSION} from './contracts.js';
+
+function assertWorkbenchParameters(values,fields){
+  for(const field of fields||[]){
+    if(field.type==='group'){assertWorkbenchParameters(values,field.fields);continue;}
+    const value=values?.[field.key];
+    if(value===undefined)continue;
+    const invalid=field.type==='number'&&(!Number.isFinite(value)||
+      Number.isFinite(field.min)&&value<field.min||Number.isFinite(field.max)&&value>field.max)||
+      field.type==='boolean'&&typeof value!=='boolean'||
+      field.type==='enum'&&Array.isArray(field.options)&&!field.options.some(option=>(option?.value??option)===value);
+    if(invalid)throw Object.assign(new Error('工作台参数超出字段约束：'+field.key),{code:'PARAM_SCHEMA_INVALID',path:'parameters.'+field.key});
+  }
+}
 
 const clone = v => typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v));
 
@@ -164,6 +177,7 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
         receipt = setParameters(next, input);
         const wb = next.workbenches[input.workbenchId];
         const interpreted = await interpret('evaluate', wb.draftSource ?? wb.source, {values: receipt.parameters});
+        assertWorkbenchParameters(receipt.parameters,interpreted.fields);
         wb.fields = receipt.fields = interpreted.fields;
         wb.extensions = receipt.extensions = interpreted.extensions;
       } else {
@@ -276,7 +290,8 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
       return pack;
     },
     async importWorkbenchDefinition({pack, workbenchId = null, title = null, parameters = null, idempotencyKey = null} = {}) {
-      const next = clone(getDocument());
+      const doc=getDocument(),revision=getRevision();
+      const next=clone(doc);
       ensureWorkbenches(next);
       ensureDefinitions(next);
       const saved = saveDefinitionPack(next, pack);
@@ -305,8 +320,10 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
       const wb = next.workbenches[receipt.workbenchId];
       bindWorkbenchDefinition(wb, saved);
       if (parameters) {
+        assertWorkbenchParameters(parameters,interpreted.fields);
         setParameters(next, {workbenchId: receipt.workbenchId, parameters});
       }
+      assertUnchanged(doc,revision);
       pushUndo(next, '导入工作台定义');
       setDocument(next);
       markDirty();
@@ -318,7 +335,7 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
       const doc = getDocument();
       const wb = ensureWorkbenches(doc)[workbenchId];
       if (!wb) throw Object.assign(new Error('Workbench not found'), {code: 'WORKBENCH_NOT_FOUND'});
-      const valid = pack;
+      const valid = validateDefinitionPack(pack);
       const diff = diffFieldDefinitions(wb.fields || [], valid.fields || [], {
         renameMap,
         unitMapFrom: unitMapFrom || wb.fieldUnits || {},
@@ -348,7 +365,8 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
       if (!accept) {
         return {status: 'rejected', workbenchId};
       }
-      const current = getDocument();
+      const current = getDocument(), revision=getRevision();
+      pack=validateDefinitionPack(pack);
       const currentWb = ensureWorkbenches(current)[workbenchId];
       if (!currentWb) throw Object.assign(new Error('Workbench not found'), {code: 'WORKBENCH_NOT_FOUND'});
       const diff = diffFieldDefinitions(currentWb.fields || [], pack.fields || [], {
@@ -366,6 +384,9 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
         listKey: 'petals',
         itemParameterKey: 'parameters',
       });
+      if(upgraded.applied.some(change=>change.kind==='unitChange'&&change.converted===false)){
+        throw Object.assign(new Error('单位改变需要提供已核对的转换系数。'),{code:'WORKBENCH_DEFINITION_TYPE_CONFLICT'});
+      }
       const next = clone(current);
       ensureWorkbenches(next);
       ensureDefinitions(next);
@@ -381,9 +402,11 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
         fields: interpreted.fields,
         extensions: interpreted.extensions,
       });
+      assertWorkbenchParameters(upgraded.parameters,interpreted.fields);
       setParameters(next, {workbenchId, parameters: upgraded.parameters});
       bindWorkbenchDefinition(next.workbenches[workbenchId], saved);
       next.workbenches[workbenchId].fields = interpreted.fields;
+      assertUnchanged(current,revision);
       pushUndo(next, '升级工作台定义');
       setDocument(next);
       markDirty();

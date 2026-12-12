@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.75.28 · 操作目录 sha256:37a60413ab08d12a5fe726063af221ee85be910e538077483d49e7d439fbf076
+API 1.75.28 · 操作目录 sha256:9eb1cd6101592d80ddee9ae054b49dcf362404b4284534fd0bd60e8563d8bd42
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -142,6 +142,8 @@ API 1.75.28 · 操作目录 sha256:37a60413ab08d12a5fe726063af221ee85be910e53807
 - `workbench.resolveSelection`
 - `workbench.locateSource`
 - `workbench.locateParameters`
+- `workbench.listDefinitions`
+- `workbench.readDefinition`
 - `workbench.exportDefinition`
 - `workbench.importDefinition`
 - `workbench.previewUpgrade`
@@ -469,6 +471,8 @@ API 1.75.28 · 操作目录 sha256:37a60413ab08d12a5fe726063af221ee85be910e53807
 - `workbench.resolveSelection` · page-workbench-adapter · 把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。
 - `workbench.locateSource` · page-workbench-adapter · 返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。
 - `workbench.locateParameters` · page-workbench-adapter · 返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。
+- `workbench.listDefinitions` · page-workbench-adapter · 按名称、版本和编号检索当前工程已安装的脚本定义。
+- `workbench.readDefinition` · page-workbench-adapter · 按来源编号与版本读取已校验的定义包。
 - `workbench.exportDefinition` · page-workbench-adapter · 导出最小可移植定义包（schema、源码哈希、字段定义）。
 - `workbench.importDefinition` · page-workbench-adapter · 导入已验收定义并创建/更新实例；参数可不同。
 - `workbench.previewUpgrade` · page-workbench-adapter · 预览新增/改名/单位/类型冲突；不提交。类型冲突 canApply=false。
