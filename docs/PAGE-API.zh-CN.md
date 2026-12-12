@@ -1169,4 +1169,6 @@ getState().kernelPerformance 含 workerTiming、phaseTimings、snapshotStats、r
 - `workbench.getExtension({context, workbenchId?, extensionId, scope?})`
 - `workbench.invokeExtension({context, workbenchId, extensionId, args?, idempotencyKey, expectedSourceHash?})`（在隔离解释器中运行脚本声明的同步扩展）
 
+文件菜单中的「替换所选导入件」通过 files.import 的 replaceFeatureId 原位更新无下游引用的 STEP/BRep 导入件。需读当前 context，使用独立幂等键，保持导入件位置和视角。成功回读 inserted.replacedFeatureId。
+
 溯源与定义升级：`resolveSelection` / `locateSource` / `locateParameters` / `exportDefinition` / `importDefinition` / `previewUpgrade` / `applyUpgrade`。

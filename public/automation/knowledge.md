@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.75.28 · sha256:c5a5b81d614138564f07992e501137f2ec37a030076b3f1f985f2ced378787eb
+API 1.75.28 · sha256:48a191643dc8e97899c1bdbc338249e2a1bba4806e9b177bc41960f2fedb7f7f
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -12399,7 +12399,7 @@ workbench.invokeExtension: contextPolicy=revision
       "files.import"
     ],
     "method": "files.import",
-    "usage": "先 files.register 登记真实字节；不模拟文件选择器。"
+    "usage": "先 files.register 登记真实字节。替换独立精确导入件传 replaceFeatureId 和 idempotencyKey。"
   },
   "innerTurn": {
     "tools": [
@@ -13464,6 +13464,13 @@ workbench.invokeExtension: contextPolicy=revision
     ],
     "method": "pasteSelection",
     "usage": "context、idempotencyKey；整体底面中心放在锚点。粘贴按对象新增特征，共用2000特征及当前工程容量检查，超限不提交。"
+  },
+  "replaceExactImport": {
+    "tools": [
+      "files.import"
+    ],
+    "method": "files.import",
+    "usage": "文件 → 替换所选导入件。限定无下游引用的独立 STEP/BRep 导入特征。"
   },
   "importAtFrame": {
     "tools": [
@@ -203698,8 +203705,8 @@ workbench.invokeExtension: contextPolicy=revision
     "导入",
     "import"
   ],
-  "description": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?})。STEP、BRep、STL、typed mesh 和 .webcad 先登记原件。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。",
-  "inputContract": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?})。STEP、BRep、STL、typed mesh 和 .webcad 先登记原件。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。",
+  "description": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?,replaceFeatureId?})。replaceFeatureId 仅限无下游引用的 STEP/BRep 导入特征，必须传幂等键，不传 placement 或 units。保留特征 ID、名称、放置和视角，返回 inserted.replacedFeatureId。STALE_REFERENCE 或 UNSAFE_LEGACY_REFERENCE 时重新读取历史，禁止自动删除加工。STEP、BRep、STL、typed mesh 和 .webcad 先登记原件。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。",
+  "inputContract": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?,replaceFeatureId?})。replaceFeatureId 仅限无下游引用的 STEP/BRep 导入特征，必须传幂等键，不传 placement 或 units。保留特征 ID、名称、放置和视角，返回 inserted.replacedFeatureId。STALE_REFERENCE 或 UNSAFE_LEGACY_REFERENCE 时重新读取历史，禁止自动删除加工。STEP、BRep、STL、typed mesh 和 .webcad 先登记原件。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。",
   "outputContract": "status=committed 后可读 createdBodyIds、前后修订和 inserted。inserted 带原件 SHA-256、大小、前后对象数、位置范围和网格面数。装配保留子件几何及外观，可整体移动、复制、撤销和冷重开。单个命令贡献一个撤销步骤。",
   "units": {
     "length": "mm",
@@ -203715,7 +203722,8 @@ workbench.invokeExtension: contextPolicy=revision
     "idempotencyKey",
     "units",
     "projectMode",
-    "scale"
+    "scale",
+    "replaceFeatureId"
   ],
   "unknownFields": "rejected",
   "errorModel": "Direct page file scripts throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"files.import\",args}) catches failures into a structured failed result. Underlying document/kernel and browser I/O errors can propagate; inspect error.code and message.",
@@ -203826,7 +203834,8 @@ workbench.invokeExtension: contextPolicy=revision
       "idempotencyKey": {},
       "units": {},
       "projectMode": {},
-      "scale": {}
+      "scale": {},
+      "replaceFeatureId": {}
     },
     "required": [
       "context",
@@ -203873,7 +203882,8 @@ workbench.invokeExtension: contextPolicy=revision
       "idempotencyKey": {},
       "units": {},
       "projectMode": {},
-      "scale": {}
+      "scale": {},
+      "replaceFeatureId": {}
     },
     "required": [
       "context",
@@ -203947,7 +203957,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:b2a25661fffe43775c0bc44ca482aae0b0ce4e218f2059403510b8b15e6c9ce3"
+  "docsHash": "sha256:0ebeb4c28171a3e87725f6435e1a4d177cbebf3bb5c1b5b26a18816d87a48c55"
 }
 ```
 

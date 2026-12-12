@@ -14,8 +14,8 @@
     "导入",
     "import"
   ],
-  "description": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?})。STEP、BRep、STL、typed mesh 和 .webcad 先登记原件。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。",
-  "inputContract": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?})。STEP、BRep、STL、typed mesh 和 .webcad 先登记原件。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。",
+  "description": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?,replaceFeatureId?})。replaceFeatureId 仅限无下游引用的 STEP/BRep 导入特征，必须传幂等键，不传 placement 或 units。保留特征 ID、名称、放置和视角，返回 inserted.replacedFeatureId。STALE_REFERENCE 或 UNSAFE_LEGACY_REFERENCE 时重新读取历史，禁止自动删除加工。STEP、BRep、STL、typed mesh 和 .webcad 先登记原件。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。",
+  "inputContract": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?,replaceFeatureId?})。replaceFeatureId 仅限无下游引用的 STEP/BRep 导入特征，必须传幂等键，不传 placement 或 units。保留特征 ID、名称、放置和视角，返回 inserted.replacedFeatureId。STALE_REFERENCE 或 UNSAFE_LEGACY_REFERENCE 时重新读取历史，禁止自动删除加工。STEP、BRep、STL、typed mesh 和 .webcad 先登记原件。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。",
   "outputContract": "status=committed 后可读 createdBodyIds、前后修订和 inserted。inserted 带原件 SHA-256、大小、前后对象数、位置范围和网格面数。装配保留子件几何及外观，可整体移动、复制、撤销和冷重开。单个命令贡献一个撤销步骤。",
   "units": {
     "length": "mm",
@@ -31,7 +31,8 @@
     "idempotencyKey",
     "units",
     "projectMode",
-    "scale"
+    "scale",
+    "replaceFeatureId"
   ],
   "unknownFields": "rejected",
   "errorModel": "Direct page file scripts throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"files.import\",args}) catches failures into a structured failed result. Underlying document/kernel and browser I/O errors can propagate; inspect error.code and message.",
@@ -142,7 +143,8 @@
       "idempotencyKey": {},
       "units": {},
       "projectMode": {},
-      "scale": {}
+      "scale": {},
+      "replaceFeatureId": {}
     },
     "required": [
       "context",
@@ -189,7 +191,8 @@
       "idempotencyKey": {},
       "units": {},
       "projectMode": {},
-      "scale": {}
+      "scale": {},
+      "replaceFeatureId": {}
     },
     "required": [
       "context",
@@ -263,5 +266,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:b2a25661fffe43775c0bc44ca482aae0b0ce4e218f2059403510b8b15e6c9ce3"
+  "docsHash": "sha256:0ebeb4c28171a3e87725f6435e1a4d177cbebf3bb5c1b5b26a18816d87a48c55"
 }

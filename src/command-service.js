@@ -320,7 +320,7 @@ export function createCommandService(adapter) {
       try{
         before=snapshot();object(input,['context','action','args'],'input');context(input.context,before,{revision:false});
         if(!['new','open','import','inspectInsert','save','export'].includes(input.action))fail('PARAM_SCHEMA_INVALID','action','Unknown file action');
-        if(input.action==='import'&&(input.args?.placement!==undefined||input.args?.idempotencyKey!==undefined||/\.(stl|mesh|webcad)$/i.test(input.args?.name||''))){
+        if(input.action==='import'&&(input.args?.replaceFeatureId!==undefined||input.args?.placement!==undefined||input.args?.idempotencyKey!==undefined||/\.(stl|mesh|webcad)$/i.test(input.args?.name||''))){
           key=input.args.idempotencyKey;string(key,'args.idempotencyKey',128);
           const data=new TextEncoder().encode(canonical({action:input.action,args:input.args?.data instanceof Uint8Array?{...input.args,data:{sha256:binaryHash(input.args.data),bytes:input.args.data.length}}:input.args,context:{sessionId:input.context.sessionId,documentId:input.context.documentId,documentInstanceId:input.context.documentInstanceId}}));
           fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('');
@@ -328,10 +328,10 @@ export function createCommandService(adapter) {
           if(!makeReceiptRoom())fail('RESOURCE_LIMIT','args.idempotencyKey','Unresolved receipt cache full; reconcile original requests');
         }
         context(input.context,before);if(input.action!=='save')available(before);
-        if(input.action==='import')assertFeatureCapacity(before.features,1);
+        if(input.action==='import'&&input.args?.replaceFeatureId===undefined)assertFeatureCapacity(before.features,1);
         const placement=input.args?.placement??(/\.webcad$/i.test(input.args?.name||'')?
           {version:1,frame:{kind:'world'},sourceAnchor:{kind:'model-origin'}}:undefined);
-        const args=input.action==='import'?{...input.args,placement:newFeaturePlacement(placement,before.referenceSystem,'import')}:input.args??{};
+        const args=input.action==='import'&&input.args?.replaceFeatureId===undefined?{...input.args,placement:newFeaturePlacement(placement,before.referenceSystem,'import')}:input.args??{};
         const result=await adapter.execute(`file_${input.action}`,args,{...options,expectedRevision:before.revision});
         const after=snapshot(),readOnly=['save','export','inspectInsert'].includes(input.action),receipt={status:readOnly?'read':'committed',requestId,context:contextOf(readOnly?before:after),...result};
         if(input.action==='import'&&receipt.status==='committed'){

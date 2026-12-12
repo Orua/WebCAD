@@ -305,7 +305,7 @@
       "files.import"
     ],
     "method": "files.import",
-    "usage": "先 files.register 登记真实字节；不模拟文件选择器。"
+    "usage": "先 files.register 登记真实字节。替换独立精确导入件传 replaceFeatureId 和 idempotencyKey。"
   },
   "innerTurn": {
     "tools": [
@@ -1370,6 +1370,13 @@
     ],
     "method": "pasteSelection",
     "usage": "context、idempotencyKey；整体底面中心放在锚点。粘贴按对象新增特征，共用2000特征及当前工程容量检查，超限不提交。"
+  },
+  "replaceExactImport": {
+    "tools": [
+      "files.import"
+    ],
+    "method": "files.import",
+    "usage": "文件 → 替换所选导入件。限定无下游引用的独立 STEP/BRep 导入特征。"
   },
   "importAtFrame": {
     "tools": [

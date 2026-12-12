@@ -36,11 +36,11 @@
     ]
   },
   "modelInsertion": {
-    "localImpact": "Insert STL or a native model into the current document with explicit placement and units. Native projects support an ordered logical assembly or independently selectable parts. Copies share exact BRep sources.",
+    "localImpact": "Replace a standalone exact import in place or insert STL or a native model into the current document with explicit placement and units. Native projects support an ordered logical assembly or independently selectable parts. Copies share exact BRep sources.",
     "servicesImpact": "None. Source decoding and placement run in the browser Worker.",
     "logoImpact": "None.",
     "nativeImpact": "None.",
-    "contractImpact": "Page API 1.75.0 adds projectMode and scale to files.import and a source-only files.inspectInsert. files.capabilities and file tool cards report v4 ZIP capacity in projectContainerLimits. The authorized host may materialize an immutable conversation artifact for the same files.import page job.",
+    "contractImpact": "Optional replaceFeatureId retains identity and placement with a fresh timeline asset key. Reject dependent targets. Page API 1.75.0 adds projectMode and scale to files.import and a source-only files.inspectInsert. files.capabilities and file tool cards report v4 ZIP capacity in projectContainerLimits. The authorized host may materialize an immutable conversation artifact for the same files.import page job.",
     "documentImpact": "Insertion retains the target document identity and contributes one undo step. Native v4 assembly records reference ordered typed geometry and member appearance assets. Cold open restores assemblies directly from those assets; local BRep checkpoints cover individual BRep shapes. Readers that lack the assembly format reject it during import.",
     "cacheImpact": "Source preparation and v4 assets reuse SHA-256 identities. Nested imports contribute to rebuild fingerprints and participate in asset retention. The v4 reader and writer allow 512 ZIP entries with the existing 1024 MiB unpacked budget; v3 limits stay at 256 entries and 20 MiB.",
     "requiredTests": [

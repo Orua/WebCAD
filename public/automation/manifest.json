@@ -1,9 +1,9 @@
 {
   "version": "1.75.28",
-  "buildId": "de01af416bd9a8e0a593a5691a074fc10f493097-src-f156b3a5c5ef57bc-working",
+  "buildId": "243afb07dab7933960ccb0eb64a197163bcf18de-src-3b30eba5da3f73b8-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:c5a5b81d614138564f07992e501137f2ec37a030076b3f1f985f2ced378787eb",
-  "docsHash": "sha256:8b3608c920e31904e6622cc92f8239feb9296277a55383b6ebb6db7623521ad6",
+  "catalogHash": "sha256:48a191643dc8e97899c1bdbc338249e2a1bba4806e9b177bc41960f2fedb7f7f",
+  "docsHash": "sha256:b72e723851dfc14e60624fa944db7b91da15c6240874487f647c1f393247d036",
   "apiMethods": [
     "reliefWizard",
     "prepareToolCall",
@@ -2645,7 +2645,7 @@
       "label": "导入",
       "category": "file",
       "version": "1.75.28",
-      "docsHash": "sha256:b2a25661fffe43775c0bc44ca482aae0b0ce4e218f2059403510b8b15e6c9ce3",
+      "docsHash": "sha256:0ebeb4c28171a3e87725f6435e1a4d177cbebf3bb5c1b5b26a18816d87a48c55",
       "url": "tools/files.import.json"
     },
     {
@@ -3486,7 +3486,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:d92d6959e30fb0bff1a4e521b6d7b1d05e9d3f6814ce558656f7f47f54255955",
+      "docsHash": "sha256:ad84cbc0488ae771a47da97d5b79cd0cabeaca4ac2fe43e452d5463bde31fb99",
       "url": "docs/api.ui-coverage.md"
     },
     {

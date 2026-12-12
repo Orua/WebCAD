@@ -170,7 +170,7 @@ export function createBrowserFiles({ command, confirmSaved, capture } = {}) {
     generated:input=>add({...input,kind:"output"}),
     capabilities() { return Object.freeze({ limits:LIMITS, maxBytes: MAX_BYTES, maxResources: MAX_RESOURCES,
       maxTotalBytes: MAX_TOTAL_BYTES, ttlSeconds: TTL_MS / 1000,
-      imports: INSERT_EXTENSIONS, projectImportModes:['assembly','parts'],projectContainerLimits:PROJECT_V4_LIMITS,typedByteBudgets:FILE_TYPED_BYTE_BUDGETS, meshUnits:['mm','cm','m','in'],meshCodec:'webcad-mesh-f64-u32-v1', exports: ['step', 'stl', 'brep', 'png'],
+      imports: INSERT_EXTENSIONS, replaceExactSource:true, projectImportModes:['assembly','parts'],projectContainerLimits:PROJECT_V4_LIMITS,typedByteBudgets:FILE_TYPED_BYTE_BUDGETS, meshUnits:['mm','cm','m','in'],meshCodec:'webcad-mesh-f64-u32-v1', exports: ['step', 'stl', 'brep', 'png'],
       native: 'webcad', iges: 'unavailable_in_static_browser', transport: 'in-page' }); },
     async register({ name, data, mime } = {}) {
       basename(name);
@@ -187,16 +187,18 @@ export function createBrowserFiles({ command, confirmSaved, capture } = {}) {
       const bytes = new Uint8Array(await source.blob.arrayBuffer());
       return run(context, 'open', { name: source.name, mime: source.mime, data: bytes, unsaved, ...(mesh ? { units } : {}) });
     },
-    async import({ context, resourceId, placement, idempotencyKey, units, projectMode, scale } = {}) {
+    async import({ context, resourceId, placement, idempotencyKey, units, projectMode, scale, replaceFeatureId } = {}) {
       const source = inputFor(resourceId, INSERT_EXTENSIONS),project=extensionOf(source.name)==='webcad';
       const mesh=/\.(stl|mesh)$/i.test(source.name);
       if(mesh&&!['mm','cm','m','in'].includes(units))throw failure('MESH_UNITS_REQUIRED','Declare STL units; mesh codec units must be mm.');
       if(mesh&&source.name.toLowerCase().endsWith('.mesh')&&units!=='mm')throw failure('MESH_UNITS_REQUIRED','Typed mesh codec is already in mm.');
-      if((placement!==undefined||mesh||project)&&(typeof idempotencyKey!=='string'||!idempotencyKey||idempotencyKey.length>128))throw failure('PARAM_SCHEMA_INVALID','Placed, mesh and project imports require an idempotencyKey');
+      if(replaceFeatureId!==undefined&&(typeof replaceFeatureId!=='string'||!replaceFeatureId.trim()||placement!==undefined||units!==undefined||!/[.](step|stp|brp|brep)$/i.test(source.name)))
+        throw failure('PARAM_SCHEMA_INVALID','Replacement requires an exact source and a target feature ID without placement or units');
+      if((replaceFeatureId!==undefined||placement!==undefined||mesh||project)&&(typeof idempotencyKey!=='string'||!idempotencyKey||idempotencyKey.length>128))throw failure('PARAM_SCHEMA_INVALID','Placed, mesh and project imports and exact source replacement require an idempotencyKey');
       if((projectMode!==undefined&&(!project||!['assembly','parts'].includes(projectMode)))||
          (scale!==undefined&&(!project||!Number.isFinite(scale)||scale<=0)))throw failure('PARAM_SCHEMA_INVALID','Only .webcad accepts assembly/parts and a positive uniform scale');
       const bytes = new Uint8Array(await source.blob.arrayBuffer());
-      return run(context, 'import', { name: source.name, mime: source.mime, data:bytes,...(idempotencyKey===undefined?{}:{idempotencyKey}),...(mesh?{units}:{}),...(placement===undefined?{}:{placement}),...(project?{projectMode:projectMode??'assembly',scale:scale??1}:{}) });
+      return run(context, 'import', { name: source.name, mime: source.mime, data:bytes,...(replaceFeatureId===undefined?{}:{replaceFeatureId}),...(idempotencyKey===undefined?{}:{idempotencyKey}),...(mesh?{units}:{}),...(placement===undefined?{}:{placement}),...(project?{projectMode:projectMode??'assembly',scale:scale??1}:{}) });
     },
     async inspectInsert({context,resourceId}={}){
       const source=inputFor(resourceId,['webcad']);

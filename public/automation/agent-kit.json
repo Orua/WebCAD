@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "webcad-page-api",
   "version": "1.75.28",
-  "buildId": "de01af416bd9a8e0a593a5691a074fc10f493097-src-f156b3a5c5ef57bc-working",
-  "catalogHash": "sha256:c5a5b81d614138564f07992e501137f2ec37a030076b3f1f985f2ced378787eb",
-  "docsHash": "sha256:8b3608c920e31904e6622cc92f8239feb9296277a55383b6ebb6db7623521ad6",
+  "buildId": "243afb07dab7933960ccb0eb64a197163bcf18de-src-3b30eba5da3f73b8-working",
+  "catalogHash": "sha256:48a191643dc8e97899c1bdbc338249e2a1bba4806e9b177bc41960f2fedb7f7f",
+  "docsHash": "sha256:b72e723851dfc14e60624fa944db7b91da15c6240874487f647c1f393247d036",
   "entrypoints": {
     "browser": "agent-start.html",
     "machine": "agent-start.json",
@@ -17,14 +17,14 @@
     {
       "relativePath": "SKILL.md",
       "url": "webcad-page-api/SKILL.md",
-      "sizeBytes": 12688,
-      "sha256": "sha256:295a5ab6e9a0e1764146b224ffd9724bce134f289fb5148c730a1fb8baf0f9cd"
+      "sizeBytes": 13176,
+      "sha256": "sha256:e233d79cae415d382f89a5f2ab77d1db781a644f9d8d5a078fe5b0ec884b1020"
     },
     {
       "relativePath": "references/connection.md",
       "url": "webcad-page-api/references/connection.md",
-      "sizeBytes": 5861,
-      "sha256": "sha256:fdc9c2b6f5640efaf2d8ea83c385c5090cdc39019c3c3395f4bd1fb5b79c8168"
+      "sizeBytes": 5809,
+      "sha256": "sha256:35a8974fdb96fd5b0b39641d3606c71477d83caf4a961f9111c6994f01731800"
     },
     {
       "relativePath": "scripts/page-client.mjs",
@@ -47,15 +47,15 @@
     {
       "relativePath": "routes.json",
       "url": "routes.json",
-      "sizeBytes": 85052,
-      "sha256": "sha256:30c44c3b068b0466c561590f01575b4c5dce9df8eb464c801db25d98a9fd7421"
+      "sizeBytes": 85355,
+      "sha256": "sha256:a65662ee7dc80e12a2a851c4018015b43d19dba3df15f5894855106385ea6d3d"
     }
   ],
   "installer": {
     "relativePath": "install-agent.ps1",
     "url": "install-agent.ps1",
-    "sizeBytes": 7723,
-    "sha256": "sha256:9d163d0c73b5193c88f07903c8028dff8795729e4fc824a01b9ab624465a3141"
+    "sizeBytes": 7619,
+    "sha256": "sha256:28f8078e7a68e56c9b18cd344ec2840bed2a9d358323e9ce9eeaf916f6704bf1"
   },
   "installation": {
     "defaultDestination": "%USERPROFILE%/.codex/skills/webcad-page-api",

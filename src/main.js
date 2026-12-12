@@ -25,7 +25,7 @@ import tbdCapabilities from '../contracts/services/v1/tbd-capabilities.json' wit
 import {recordTimeline,restoreTimeline,timelineList,validateTimeline} from './document-timeline.js';
 import {cloneAssetDocument} from './mesh/mesh-assets.js';
 import {meshScale} from './mesh/mesh-contract.js';
-import {attachExactSource} from './exact-source.js';
+import {attachExactSource,replaceExactSource} from './exact-source.js';
 import {fileByteBudget} from './browser-file-contracts.js';
 import {binaryHash} from './contracts/operation-schema.js';
 import {heightfieldSamples} from './mesh/heightfield-relief.js';
@@ -475,7 +475,7 @@ async function routeChangedFeature(next,{signal,expectedRevision,featureId,expli
   error.routingDecision=decision;throw error;}
 }
 
-async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,expectedRevision,newInstance=false,restoring=false,restoredFrom=null,historyLabel,hardTimeoutMs,deferMassProperties=false,origin='user'}={}){
+async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,expectedRevision,newInstance=false,restoring=false,restoredFrom=null,historyLabel,hardTimeoutMs,deferMassProperties=false,origin='user',preserveWorkFrame=false}={}){
   if(busy)throw new Error('当前操作尚未完成，请稍候。');
   if(!kernelReady)throw new Error('建模内核尚未就绪。');
   const operationBegan=performance.now();historyPerformance={};setBusy(true,'正在计算精确实体…');
@@ -521,7 +521,7 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     // User inserts may lift the anchor so the next click does not overlap.
     // Agent/API creates keep the frame where it is; their tool notes say the
     // local solid starts at the model origin, not a silent +Z stack.
-    if(record&&!restoring&&origin!=='agent'&&JSON.stringify(next.features)!==JSON.stringify(documentModel.features)&&!next.referenceSystem.workFrame.locked){
+    if(record&&!restoring&&!preserveWorkFrame&&origin!=='agent'&&JSON.stringify(next.features)!==JSON.stringify(documentModel.features)&&!next.referenceSystem.workFrame.locked){
       const work=next.referenceSystem.workFrame,clear=clearOccupiedAnchor(work.origin,result.bodies);
       if(clear!==work.origin){work.origin=clear;work.frameVersion++;work.sourceLabel='自动避让模型';work.provenance={kind:'manual'};}
     }
@@ -928,18 +928,21 @@ async function prepareAndOpenDocument(file,{signal,expectedRevision,mcp,units}){
   setStatus(`已打开 ${opened.name} · ${opened.sourceSha256.slice(0,12)} · ${formatBodyCount(bodies)}`);
   return {status:'opened',opened};
 }
-async function insertModel(file,{signal,expectedRevision,placement,units}={}){
+async function insertModel(file,{signal,expectedRevision,placement,units,replaceFeatureId}={}){
   assertOpenReady(true);
   checkInputFile(file,signal,expectedRevision);assertInsertable(file.name);
   return withLoading(async()=>{
     const began=performance.now(),bodyCountBefore=bodies.length;
-    const next=clone(documentModel),added=await appendModel(next,file,{mcp:true,placement,units});
+    const next=clone(documentModel);
+    const added=replaceFeatureId===undefined
+      ?await appendModel(next,file,{mcp:true,placement,units})
+      :replaceExactSource(next,replaceFeatureId,file.name,new Uint8Array(await file.arrayBuffer()));
     if(!documentModel.features.length)next.name=file.name.replace(/\.[^.]+$/,'');
     const prepareMs=performance.now()-began;
-    const options={fit:true,signal,expectedRevision};
+    const options={fit:replaceFeatureId===undefined,preserveWorkFrame:replaceFeatureId!==undefined,signal,expectedRevision};
     await (added.large?rebuildLargeImport(next,options):rebuild(next,options));
     const body=bodies.find(row=>row.id===added.id);
-    return {name:file.name,sourceSha256:added.sourceSha256,sourceBytes:file.size,bodyCountBefore,bodyCountAfter:bodies.length,
+    return {...(replaceFeatureId?{replacedFeatureId:replaceFeatureId}:{}),name:file.name,sourceSha256:added.sourceSha256,sourceBytes:file.size,bodyCountBefore,bodyCountAfter:bodies.length,
       prepareMs,rebuildMs:performance.now()-began-prepareMs,
       objects:body?[{id:body.id,geometryType:body.geometryType||'brep',bounds:body.bounds,boundsSource:body.boundsSource,solidCount:body.solidCount,triangleCount:body.meshReport?.formalTriangleCount}]:[]};
   });
@@ -1169,6 +1172,19 @@ async function performAction(action,params={}){
   if(action==='importAtFrame'){
     const [file]=await chooseFile(INSERT_EXTENSIONS.map(extension=>'.'+extension).join(','),false);
     if(file)return insertLocalFile(file);
+  }
+  if(action==='replaceExactImport'){
+    const [replaceFeatureId]=selectedIds;
+    if(selectedIds.length!==1)throw new Error('请先选择一个独立的 STEP 或 BRep 导入件。');
+    const {revision:expectedRevision,...identity}=pageAPI.getState().context;
+    const [file]=await chooseFile('.step,.stp,.brep,.brp',false);
+    if(!file)return;
+    const {resourceId}=await pageAPI.files.register({name:file.name,data:file});
+    try{
+      const result=await pageAPI.files.import({context:{...identity,expectedRevision},resourceId,replaceFeatureId,idempotencyKey:crypto.randomUUID()});
+      if(result.status!=='committed')throw Object.assign(new Error(result.error?.message||'替换结果待确认，请检查当前工程。'),result.error);
+      return result;
+    }finally{await pageAPI.files.release({resourceId});}
   }
   if(action==='export'){
     const format=params.format||'step';
@@ -1460,7 +1476,7 @@ async function executeAI(command,args={},options={}){
       return {source:{name:source.document.name,sourceSha256:source.sourceSha256,sourceBytes:source.sourceBytes,bounds:source.bounds,
         objectCount:source.document.features.length,replayed:source.replayed,prepareMs:source.prepareMs}};
     }
-    const placement=command==='file_import'?resolvePlacement(args.placement,documentModel.referenceSystem,'import',{}):undefined;
+    const placement=command==='file_import'&&args.replaceFeatureId===undefined?resolvePlacement(args.placement,documentModel.referenceSystem,'import',{}):undefined;
     if(ext==='webcad'&&command==='file_import'){
       const inserted=await insertProject(bytes,{name:args.name,projectMode:args.projectMode??'assembly',scale:args.scale??1,placement},options);
       return {dirty,inserted};
@@ -1470,7 +1486,7 @@ async function executeAI(command,args={},options={}){
       const {opened,status}=await openDocument(file,{...options,mcp:true,unsaved:args.unsaved??'fail',units:args.units});
       return opened?{dirty,opened}:{dirty,status};
     }
-    const inserted=await insertModel(file,{...options,placement,units:args.units});
+    const inserted=await insertModel(file,{...options,placement,units:args.units,replaceFeatureId:args.replaceFeatureId});
     return {dirty,inserted};
   }else if(command==='file_export'){
     let result;
