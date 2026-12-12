@@ -25,6 +25,32 @@ const xyz=(label,value)=>({label,kind:'xyz',value,schema:vector});
 const points=(label,value,min=2,max=64)=>({label,kind:'points',value,schema:list(vector,min,max)});
 const tolerance=()=>number('允许偏差（mm）',.01,.0001,.1);
 export const specs={
+  splitSurface:{
+    name:'等参分面',result:'face',aliases:['分割曲面','split surface'],
+    notes:'选一张面，在参数范围内固定 U 或 V 沿等参线切分。位置须介于 0 和 1。保留内孔，回读面数与总面积。',
+    fields:{target:face('选目标面'),axis:choice('固定方向',{U:'U',V:'V'}),positions:values('参数比例，逗号分隔',[.5],1,12)}
+  },
+  joinSurfaces:{
+    name:'合并样条面',result:'face',aliases:['曲面合面','join surfaces'],
+    notes:'按相邻顺序选完整矩形平面或非周期非有理样条面。要求完整等参共边与匹配的参数。统一节点并保留真实折痕，不填孔。',
+    fields:{faces:face('按相邻顺序选择面',0,2,8)}
+  },
+  curveOnSurface:{
+    name:'面上参数曲线',result:'edge',aliases:['UV 画线','curve on surface'],
+    notes:'按顺序给出目标面参数范围内的比例坐标 U,V。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。',
+    fields:{target:face('选目标面'),uvPoints:{label:'U, V 比例，每行一点',kind:'points',value:[[.1,.2],[.5,.8],[.9,.2]],schema:list(list({type:'number',minimum:0,maximum:1},2,2),2,64)},
+      closed:{kind:'choice',label:'曲线形态',options:{false:'开放',true:'闭合'},value:false,schema:{type:'boolean'}}}
+  },
+  waterlines:{
+    name:'等高线组',result:'wire',aliases:['多层截面','waterlines'],
+    notes:'按世界坐标原点、截面法向与各层有符号距离（mm）求交。读取各层段数，未命中层为 0。',
+    fields:{target:face('选目标面'),origin:xyz('原点 XYZ（mm）',[0,0,0]),direction:xyz('截面法向 XYZ',[0,0,1]),offsetsMm:values('各层偏移（mm），逗号分隔',[1,2,3],1,32)}
+  },
+  flattenFace:{
+    name:'柱锥面展开',result:'face',aliases:['圆柱展开','圆锥展开','flatten face'],
+    notes:'完整无孔的圆柱或圆锥参数面展开到 XY 平面，核对母线长、边弧长与面积，保留来源面。',
+    fields:{target:face('选圆柱或圆锥面')}
+  },
   blendCurve:{
     name:'空间曲线接顺',result:'edge',aliases:['曲线过渡','blend curve','曲线相接'],
     notes:'选择两条开放边及各自接点，按底层参数区分起终点。两侧可独立指定 G0/G1/G2 与张力。生成独立过渡线，核对两侧切向角与曲率差。',

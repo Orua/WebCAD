@@ -7,7 +7,7 @@ export function constructionFields(spec,{picks,controls,field,element,input,sele
       controls(picks(key,label,kind,f.min,f.max));
       get=()=>f.max===1?packed(key)[0]:packed(key);
     }else if(kind==='choice'){
-      const control=field(label,select(key,Object.entries(f.options)));get=()=>control.value;
+      const control=field(label,select(key,Object.entries(f.options)));get=()=>schema.type==='boolean'?control.value==='true':control.value;
     }else if(kind==='number'){
       const control=field(label,input(key,'number',value,{step:schema.type==='integer'?1:'any',min:schema.minimum,max:schema.maximum,required:''}));
       get=()=>Number(control.value);

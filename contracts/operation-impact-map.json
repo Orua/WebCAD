@@ -1566,6 +1566,106 @@
       ]
     },
     {
+      "operation": "splitSurface",
+      "sourcePaths": [
+        "src/modeling/freeform/surface-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/face-curves.js",
+        "src/modeling/freeform/shared-edge-bridge.js"
+      ],
+      "localImpact": "Split the trimmed face by isocurves with area checks.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/surface-construction.test.mjs"
+      ]
+    },
+    {
+      "operation": "joinSurfaces",
+      "sourcePaths": [
+        "src/modeling/freeform/surface-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/face-curves.js",
+        "src/modeling/freeform/shared-edge-bridge.js"
+      ],
+      "localImpact": "Merge full rectangular surfaces sharing compatible boundaries.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/surface-construction.test.mjs"
+      ]
+    },
+    {
+      "operation": "curveOnSurface",
+      "sourcePaths": [
+        "src/modeling/freeform/surface-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/face-curves.js",
+        "src/modeling/freeform/shared-edge-bridge.js"
+      ],
+      "localImpact": "Interpolate UV samples on one support surface.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/surface-construction.test.mjs"
+      ]
+    },
+    {
+      "operation": "waterlines",
+      "sourcePaths": [
+        "src/modeling/freeform/surface-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/face-curves.js",
+        "src/modeling/freeform/shared-edge-bridge.js"
+      ],
+      "localImpact": "Measure intersections of a face with offset planes.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/surface-construction.test.mjs"
+      ]
+    },
+    {
+      "operation": "flattenFace",
+      "sourcePaths": [
+        "src/modeling/freeform/surface-ops.js",
+        "src/modeling/freeform/construction.js",
+        "src/modeling/freeform/construction-specs.js",
+        "src/ui/forms/construction-fields.js",
+        "src/modeling/freeform/face-curves.js",
+        "src/modeling/freeform/shared-edge-bridge.js"
+      ],
+      "localImpact": "Develop a complete cylindrical or conical patch.",
+      "servicesImpact": "Fixed local WASM. No native service change.",
+      "logoImpact": "None.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "documentImpact": "New independent result. Preserve sources and references.",
+      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "requiredTests": [
+        "tests/surface-construction.test.mjs"
+      ]
+    },
+    {
       "operation": "mixedCurve",
       "sourcePaths": [
         "src/modeling/freeform/mixed-curve.js",

@@ -4,7 +4,7 @@ import {curveReader,distance,fail,maxDistance,readShape,scope,tuple,validShape} 
 const reject=message=>fail('FREEFORM_PROJECTION',message);
 const lerp=(a,b,t)=>a+(b-a)*t;
 
-function targetSurface(sources,target,cad,hold,cache){
+export function targetSurface(sources,target,cad,hold,cache){
   const oc=cad.getOC(),face=readShape(sources,target,'faces',hold,cache);
   const surface=hold(oc.BRep_Tool.Surface(face.wrapped));
   const {UMin,UMax,VMin,VMax}=oc.BRepTools.UVBounds(face.wrapped);
@@ -14,7 +14,7 @@ function targetSurface(sources,target,cad,hold,cache){
 
 // Trim against the actual face, including inner wires. Never return an
 // unbounded support isocurve or bridge across a hole in the selected face.
-function clipped(edge,face,cad,hold){
+export function clipped(edge,face,cad,hold){
   const oc=cad.getOC();
   const op=ownNativeBoolean(new oc.BRepAlgoAPI_Common(edge.wrapped,face.wrapped),hold);
   if(!op.IsDone())reject('曲线与裁剪边界求交失败。');
@@ -70,7 +70,7 @@ function asSpline(edge,oc,hold){
 
 // A planar affine transformation in UV preserves the knots, degree and
 // rational weights. Only the resulting 3D curve on the surface is approximated.
-function mappedEdge(edge,uv,surface,cad,hold){
+export function mappedEdge(edge,uv,surface,cad,hold){
   const oc=cad.getOC(),src=asSpline(edge,oc,hold);
   function array(Type,n,get){
     const data=hold(new Type(1,n));
