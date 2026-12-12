@@ -6,6 +6,7 @@ import {PLACEMENT_SCHEMA,PLACEMENT_GUIDE} from './placement-schema.js';
 import {PAGE_METHOD_SCHEMAS,ADD_STEP_SCHEMA,METHOD_TOOL} from './page-input-contracts.js';
 import {freeformIds} from './modeling/freeform/freeform-contracts.js';
 import {FREEFORM_USAGE_DOC} from './modeling/freeform/usage-doc.js';
+import {STAGE_EVIDENCE_GUIDE} from './stage-evidence-guidance.js';
 import {MODELING_DOCS} from './modeling-guidance.js';
 import {MODELING_PITFALLS} from './modeling-pitfalls.js';
 import {meshReliefSampleSchema} from './mesh/relief-sample.js';
@@ -48,7 +49,7 @@ import {
   WORKBENCH_API_VERSION,
   workbenchToolId,
 } from './workbench/contracts.js';
-const PAGE_DOC_VERSION = '1.76.0';
+const PAGE_DOC_VERSION = '1.76.1';
 const EXAMPLE_CONTEXT={sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>',expectedRevision:0};
 const RECTANGLE_PROFILE_EXAMPLE = {
   op:'sketchProfile',refs:[],params:{profileVersion:1,
@@ -89,7 +90,10 @@ const RELIEF_TAXONOMY = `浮雕 Agent 决策表\n输入/目标 | 工具 | 输出
 const RUN_TRANSPORT_GUIDE = '兼容 MCP 宿主 调用 webcad_submit：method、requestKey、args 在外层；完整 run 请求放在 args 内。外层 requestKey 不会代替 args.idempotencyKey，run 不接受 key 字段；不要把 method、requestKey 或第二层 args 放进 run 请求。页面直接调用 api.run 时只传 args 的内容。替换示例 context 为当前 requestContext，保留两个层次，不自动改写 revision 或重试未知结果。参数拒绝先读 error.details.path/missingFields/allowedFields/commitState，按已读契约修正；不要把报错的简称当成字段，也不要输出全量 index。';
 
 const PAGE_DOCS = Object.freeze({
-  'api.freeform-modeling': FREEFORM_USAGE_DOC,
+  'api.freeform-modeling': FREEFORM_USAGE_DOC + `
+
+固定半径与分段立壁。用 fillet 的 edgeIds、radius 和 radiusFallback="none"。对自由曲面滚动圆角，在实际接触线两端和中段检查法截面半径及相切情况。平背无孔件的凹立壁可用 wallRadiiMm 逐边给半径，按 edgeIds 顺序一一对应，首项等于 radius。仅适用 Z=0 平背、竖直内角及支持的样条上缘。核对 blendReport.wallSegments，复查立壁与顶部补口的法向差和邻近保护位。固定 R 不足时保留基准，勿自行减小半径。多部位分阶段验收见 api.stage-evidence。`,
+  'api.stage-evidence': STAGE_EVIDENCE_GUIDE,
   'api.surface-fill': '约束填充曲面 surfaceFill 位于曲面 → 曲面生成。先确定一个闭合外圈，再用内点和导向边控制高低。有邻面的边可以分别选 G0（位置）、G1（切向）、G2（曲率）。坐标均为世界 XYZ 毫米。boundary.kind=points 使用按外圈顺序的 points 和 curve=smooth 或 segments，自动闭合。boundary.kind=edges 使用当前真实 edgeId；G1/G2 需在同一 refIndex 指明拥有这条边的 supportFaceId。用 refs 数组携带当前对象 ID，点选顶点以 refIndex、edgeId、nearMm 吸附至唯一的精确端点。points 是可选内点，guideEdges 是可选导向边，均须落在填充后的面内。最多 24 个边界点或边、32 个内点、8 条导向边、16 个来源。默认位置公差 0.01 mm，允许 0.001–0.05 mm；邻接线法向夹角目标 0.01 rad，G2 采样法曲率差上限 0.1/mm。output.kind=surface 输出曲面；thickened 须指定带符号的 thicknessMm，可生成验证过的单一实体。完整闭合外壳也可另用 sewFaces 的 makeSolid。建议 connect({toolIds:["surfaceFill","queryGeometry","preview.start"]})、解析当前拓扑、预览并读取 surfaceFillReport，再提交。报告含边界、内点、导向采样误差及接缝切线和曲率误差。公差或有效性不满足时保留当前工程，调整冲突约束后重新预览。',
   'api.surface-sculpt': `局部曲面变形 surfaceSculpt。在曲面 → 曲面处理中打开工具，在当前 STEP 样条面上点选或依次圈出同一面内的闭环。沿法线、按倾角和方位角或用三维方向向量推压。amountMm 沿该方向计量，负数反向；strategy=fair 时 amountMm 是正的控点变化上限，lockPointsMm 标记保护点。可先局部预览再应用。influenceMm 是点模式影响半径或圈区外的过渡宽度。倾角从外法线起算，方位角从曲面 U 切向朝外法线叉 U 的方向起算。范围沿面逐渐恢复原形，外沿、孔圈、共边和邻面锁住。首版接受非周期、至少三次的 B 样条，输入为一个有效实体或一张独立面，最多 100000 个拟合控制点。可预览、撤销和导出真实 STEP。先 connect({toolIds:['surfaceSculpt','queryGeometry','getState']})，从目标工程获取当前 refs、faceId 和同一面上的世界坐标毫米点。用 feature.add 或 preview.start，scope:{kind:'point',pointMm:[x,y,z]} 或 scope:{kind:'region',pointsMm:[[x1,y1,z1],...] }。应用后 getState().bodies[].surfaceSculptReport 读取实际位移、方向、锁边偏差和采样翻折检查。失败会保留当前实体；几何采样不代表制造验收。`,
   'api.surface-fairing': `曲面保形修顺 surfaceFairing。以原坐标导入的毫米制 STEP 单实体及该文件的原始 Z 位移场为输入。位移场记录当前造型相对中性高度的增量，按规则网格以 X 最快、再 Y、再 Z 存 signed i16le，乘 mmPerCount 得毫米，首尾层为零。sourceSha256 验证原文件。smoothingMm 是 XY 高斯标准差，maxAdjustmentMm 是实际 Z 改变量上限；protectedCenter 与 protectedRadiusMm 保护孔口附近，网格外和首尾高度固定。先平滑原始位移，反解当前点的中性高度，把平滑差量重拟合到多项式样条面、共边和顶点。输入需为 STEP 中可拟合的非有理样条，最多 400 面、48 MiB 源文件和 900000 场节点。让工作台通过 曲面 → 曲面处理 → 曲面保形修顺 读入相同的 JSON 配方并预览。后台用 connect({toolIds:['surfaceFairing','getState','files.export']}) 取卡，再 feature.add 或 preview.start，refs 只含当前原 STEP bodyId，应用后 getState().bodies[].surfaceFairingReport 读变更、拟合残差和保护核对。只在本地 worker 执行。原件和已提交工程在失败时保留，输出用 files.export({format:'step',ids:[结果ID],context})。`,
@@ -327,6 +331,7 @@ function fileCard(name) {
     caveats: name === 'import' ? ['IGES requires unavailable local conversion in the static build.']
       : name==='export'?['Faceted STEP uses original world-space triangles and checks closed, consistently outward manifold shells and facet precision. It does not perform full self-intersection analysis or reconstruct smooth surfaces. Export capacity is available in files.capabilities().limits.meshExport.'] : [],
     errorCodes:[...FILE_ERROR_CODES[name]],
+    ...(['open','import','inspectInsert'].includes(name)?{legacyStep:'球面修正可能改变边序。旧工程只自动迁移可唯一匹配的直接直边圆角或倒角。UNSAFE_LEGACY_REFERENCE 时保留源文件，重新核对选边与下游引用。'}:{}),
     ...(name==='export'?{inputSchema:FILE_PREPARATION_SCHEMAS['files.export']}:{}),
     ...(name==='read'?{inputSchema:FILE_PREPARATION_SCHEMAS['files.read'],minimalExample:{resourceId:'<current resourceId>',as:'bytes'},normalExample:{resourceId:'<current resourceId>',as:'text'}}:{}) };
 }
@@ -711,9 +716,11 @@ function pageCards() {
       schemaRefs:{params:'inputSchema',placement:'placementSchema'},
       mcpCall:{tool:'webcad_submit',method:'run',step:{method:'add',args:'Use callSchema; opVersion/schemaHash filled by run'}},
       ...(mechanicalIds.includes(card.id)?{docs:'api.mechanical',relatedTools:['getState','getTools','queryGeometry','run','feature.edit']}:{ }),
+      ...(card.id==='fillet'?{relatedDocs:['api.freeform-modeling','api.stage-evidence']}:{}),
       ...(card.id==='refineShape'?{docs:'api.refine'}:{}),
       ...(card.id==='surfaceFairing'?{docs:'api.surface-fairing'}:{}),
       ...(card.id==='surfaceSculpt'?{docs:'api.surface-sculpt'}:{}),
+      ...(['meshReconstruct','scultaPart'].includes(card.id)?{docs:'api.mesh-reconstruction'}:{}),
       ...(card.id==='surfaceFill'?{docs:'api.surface-fill'}:{}),
       ...(freeformIds.includes(card.id)?{docs:'api.freeform-modeling'}:{}),
       ...([...freeformIds,'surfaceFill','surfaceSculpt','surfaceFairing'].includes(card.id)?{relatedDocs:['api.freeform-modeling']}:{}),
@@ -749,6 +756,12 @@ export const WORKFLOW_DELIVERY = Object.freeze({
   requiredDocIdsByTool: Object.freeze({
     run: ['api.run'],
     'files.save': ['api.run'],
+    meshReconstruct: ['api.mesh-reconstruction'],
+    inspectMeshReconstruction: ['api.mesh-reconstruction'],
+    scultaPart: ['api.mesh-reconstruction'],
+    surfaceSculpt: ['api.surface-sculpt'],
+    surfaceBridge: ['api.freeform-modeling'],
+    surfaceAnalysis: ['api.freeform-modeling'],
     advancedLoft: ['api.workflow'],
     curveSweep: ['api.workflow'],
     guidedLoft: ['api.workflow'],

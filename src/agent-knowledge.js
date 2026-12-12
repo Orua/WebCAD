@@ -5,12 +5,16 @@ export const AGENT_KNOWLEDGE = Object.freeze({
   version:2,manifestUrl:'automation/agent-knowledge.json',archiveUrl:'automation/agent-bundle.zip',packageFormat:'zip',bundleRequired:true,routingUrl:'automation/agent-routing.json',
   modeling:{entryDocId:'api.modeling.start',guideDocId:'api.modeling.guide',diagnosisDocId:'api.modeling.problems.diagnosis',routePrefix:'modeling.',loading:'route -> one workflow/method -> selected branch complete cards; never bulk context'},
   assemblyDocId:'api.modeling.methods.interlocked-assembly',
+  stageEvidenceDocId:'api.stage-evidence',
   policy:'required-on-first-handshake',cache:'source-base-url + catalogHash + docsHash',
   contextPolicy:'download-to-host-storage; load only selected routes, docs and complete cards',
   unavailableHostAction:'report-storage-or-download-limitation; never claim a local cache was created',
   bootstrapDocIds:['api.reading-map','api.knowledge-cache','api.connection'],
 });
 export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
+  inspectMeshReconstruction:['网格拓扑','重建偏差','网格截面','mesh inspection'],
+  meshReconstruct:['网格曲面重建','STL重建','光顺重建','mesh reconstruction'],
+  scultaPart:['Sculta 参数重建','Sculta 零件'],
   'workbench.putScript':['脚本工作台','写脚本','参数化脚本','js workbench','putScript'],
   'workbench.preview':['工作台预览','脚本预览'],
   'workbench.apply':['应用工作台','提交脚本实体'],
@@ -42,11 +46,17 @@ export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
   'reference.setBodyAnchor':['对象锚点','实体锚点'],
 });
 export const KNOWLEDGE_ROUTES = [
-  {id:'js-workbench',title:'JS 参数化脚本工作台',keywords:['脚本工作台','workbench','参数化脚本','putScript','listExtensions','动态函数'],
+  {id:'modeling.stage-evidence',title:'分体造型与分阶段验收',keywords:['分体造型','分阶段','六阶段','阶段回执','阶段验收','阶段复核','独立体干拼','锐接对照','局部试接','续作检查','sealStage','readStageChain','stage evidence'],
+    docs:['api.stage-evidence','api.freeform-modeling','recipe.file-workflow'],tools:['getState','getJob','files.export','files.save','files.read','files.release','files.open','capture','surfaceAnalysis','inspectFit'],
+    note:'先读分阶段条件。宿主负责独立重开、测量和回执，页面提供当前修订及文件资源。'},
+  {id:'modeling.mesh-reconstruction',title:'网格曲面重建和 Sculta 参数导入',keywords:['网格重建','网格曲面重建','重建曲面','STL重建','STL曲面','STL 重建','STL 转 STEP','网格转实体','网格转曲面','光顺重建','重建偏差','Sculta','mesh reconstruction','meshReconstruct','inspectMeshReconstruction'],
+    docs:['api.mesh-reconstruction','api.mesh-assets','api.freeform-modeling'],tools:['files.import','files.inspectInsert','inspectMeshReconstruction','meshReconstruct','scultaPart','surfaceAnalysis','files.export'],
+    note:'先区分源参数与三角网格。按目标选择光顺或尺寸对照，导出时显式选择已核对的重建实体。'},
+  {id:'js-workbench',title:'JS 参数化脚本工作台',keywords:['脚本工作台','workbench','参数化脚本','putScript','listExtensions','动态函数','脚本定义库','定义版本','点阵封平背','环形主面','周缘桥接'],
     docs:['api.workbench','api.workflow','api.connection'],
-    tools:['workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.listExtensions','workbench.getExtension','workbench.invokeExtension','workbench.resolveSelection','workbench.locateSource','workbench.locateParameters','workbench.exportDefinition','workbench.importDefinition','workbench.previewUpgrade','workbench.applyUpgrade'],
+    tools:['workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.listExtensions','workbench.getExtension','workbench.invokeExtension','workbench.resolveSelection','workbench.locateSource','workbench.locateParameters','workbench.listDefinitions','workbench.readDefinition','workbench.exportDefinition','workbench.importDefinition','workbench.previewUpgrade','workbench.applyUpgrade'],
     note:'connect后用searchTools/getTools读取workbench.*完整卡。闭环putScript→setParameters→preview→apply；动态函数经listExtensions发现并用invokeExtension调用（Worker）。'},
-  {id:'freeform-modeling',title:'异形件曲线、曲面与验收',keywords:['异形件','花瓣','曲面','接顺','换面','曲线网','斑马纹','壁厚色图'],
+  {id:'freeform-modeling',title:'异形件曲线、曲面与验收',keywords:['异形件','花瓣','曲面','接顺','换面','曲线网','斑马纹','壁厚色图','共边退让','共边桥接','实面测线','接缝诊断','局部保形修顺','锁边修顺','sharedTrim','pathNormals'],
     docs:['api.freeform-modeling','api.surface-fill','api.surface-sculpt','api.surface-fairing'],
     tools:['spatialSpline','networkSurface','surfaceFill','surfaceSculpt','surfaceBridge','projectCurveOnFace','replaceSurfacePatch','surfaceAnalysis','analyzeSlopeContinue','surfaceFairing','thickenFace','sewFaces'],
     note:'按当前精确来源选择建线、建面、接面或修面分支。先读取当前编号与公差，预览并查误差，再提交与验收。只读检查不改变几何。'},
@@ -68,7 +78,7 @@ export const KNOWLEDGE_ROUTES = [
   {id:'machining',title:'孔槽与实体加工',keywords:['孔','槽','螺纹','加工','钻孔','hole','slot','thread'],docs:['api.mechanical'],tools:['holeWizard','multiHole','multiPocket','thread']},
   {id:'booleans',title:'布尔运算与局部修补',keywords:['布尔','差集','并集','交集','相减','相交','刀具体','局部切除','boolean','subtract','difference','union','intersect'],docs:['api.workflow','api.run'],tools:['cut','union','intersect'],note:'Inspect existing bodies before a local patch. Use explicit target and cutter bodies; preserve completed geometry and ask before a complex destructive plan.'},
   {id:'references',title:'锚点与工作基准',keywords:['锚点','基准','工作平面','anchor','work frame'],docs:['api.references'],tools:['reference.setWorkFrame','resolvePlacement','queryReferences','reference.setBodyAnchor'],note:'Distinguish the insertion work frame from a body-owned anchor. Read the current frame before placing new geometry.'},
-  {id:'rounding',title:'圆角及端部圆润',keywords:['圆角','圆润','倒角','R角','相邻边','fillet','chamfer','rounding'],docs:['api.smooth-transition','api.workflow'],tools:['round','fillet','rounding','roundEnd','chamfer'],note:'Distinguish outline/section radii from a 3D blend and end reconstruction. Re-query current topology. A requested radius must not be silently reduced.'},
+  {id:'rounding',title:'圆角及端部圆润',keywords:['圆角','圆润','倒角','R角','相邻边','凹立壁','立壁补口','分段立壁','滚动圆角','固定半径','wallRadiiMm','fillet','chamfer','rounding'],docs:['api.smooth-transition','api.workflow','api.freeform-modeling'],tools:['round','fillet','rounding','roundEnd','chamfer'],note:'Distinguish outline/section radii from a 3D blend and end reconstruction. Re-query current topology. A requested radius must not be silently reduced.'},
   {id:'logo-relief',title:'图案加工：先区分恒深LOGO与连续浮雕',keywords:['LOGO','JPG','PNG','图片雕刻','凹字','凸字','刻字','凹线条','恒深','浮雕','图案','engrave','relief'],docs:['api.prepare-operation','api.logo','api.relief-taxonomy','api.pattern-machining'],tools:['prepareOperation','applyPreparedOperation','readLogo','exportDrawing','getServices','getServicesCapabilities','planPatternMachining','meshHeightfieldRelief','heightfieldSculpt','meshBoolean','relief','logo'],note:'Prefer native-host readLogo with conversation sessionFileId: original bytes go directly to configured Services, vectors are verified and saved in host storage, only vectors enter the page. readLogo creates a draft; never pass logoId back to readLogo. Automatic acceptance proceeds to prepareOperation(op:logo, face, params:mode/depthMm/widthMm) then applyPreparedOperation using its returned short ID; reviewLogo requires the same logoId only if a draft read is needed. For a plate top face use plane normal +Z and atExtreme Z max in queryGeometry, not plane alone or unsupported filter.center. Preview/open editor and pause only when the user asks to see or adjust first. Report vectorization progress. Published adapters own point fitting; never put secrets or full contour arrays in model context. Photos/shaded references require authored height data.'},
   {id:'inspection',title:'尺寸、材料与配合',keywords:['核对','验收','材料','漏接','镂空','干涉','壁厚','间隙','测量','inspect','verify','measure'],docs:['api.design-checks','api.reconstruction'],tools:['inspectDesign','measure','inspectThickness','inspectFit','measureRelation','planeSection']},
   {id:'editing',title:'定位与历史编辑',keywords:['移动','旋转','位置','定位','历史','撤销','对齐','move','rotate','history','align'],docs:['api.editor','api.references'],tools:['transform','body.align','getHistory','feature.edit','history.undo']},
@@ -86,8 +96,8 @@ export const KNOWLEDGE_ROUTES = [
 
 export const KNOWLEDGE_GUIDANCE = `工具辨识与纠错：同一个叫法或近似名称可能对应多个工具；先比较候选工具的用途、结构、截面、参数含义和不适用情况，不能凭第一个名称相似的结果直接选用。全目录的结构、输入、结果及操作阶段区别见 api.tool-selection 和每张工具卡的 selectionGuide。用户指出选错时重新核对候选卡；只删除或撤销本次误建项，保留原有工程。删除、撤销和添加都使用公开 API 与真实回执，不能因担心选错而拒绝普通建模。具体程序错误应报告并保留当前工程，不凭空解释为权限限制。
 首次握手本地知识库与路由
-connect().onboarding.knowledge.policy=required-on-first-handshake。Agent首次连接当前WebCAD来源后，下载automation/agent-knowledge.json，再下载清单内index.json、agent-routing.json、routes.json到宿主存储；逐文件验证SHA-256和字节数。只把命中的路由及完整文档/工具卡送进模型上下文，不打印全库。建模先读api.modeling.start：新建/复刻/修改先读api.modeling.guide，再选modeling.*工作流和构造分支，最后只取所选工具卡；失败先读api.modeling.problems.diagnosis选择诊断工具。没有宿主下载或存储能力时报告具体限制，不假称已下载，也不为此安装后台服务。
-缓存按当前页面base URL、catalogHash、docsHash隔离。重连时哈希匹配且本地文件验证成功就复用；变更、缺文件或损坏时更新完整包。调用仍读新鲜context，静态库不包含活文档、当前实体编号或拓扑快照。静态库里的示例编号不是当前ID。
+connect().onboarding.knowledge.policy=required-on-first-handshake。Agent首次连接当前WebCAD来源后，下载automation/agent-knowledge.json，再下载指定的 agent-bundle.zip 到宿主存储。校验压缩包及每个成员的 SHA-256 和字节数，从 index.json、agent-routing.json、routes.json 按需读取。只把命中的路由及完整文档/工具卡送进模型上下文，不打印全库。建模先读api.modeling.start：新建/复刻/修改先读api.modeling.guide，再选modeling.*工作流和构造分支，最后只取所选工具卡；失败先读api.modeling.problems.diagnosis选择诊断工具。没有宿主下载或存储能力时报告具体限制，不假称已下载，也不为此安装后台服务。
+缓存按当前页面base URL、buildId、catalogHash、docsHash隔离。重连时哈希匹配且本地文件验证成功就复用；变更、缺文件或损坏时更新完整包。调用仍读新鲜context，静态库不包含活文档、当前实体编号或拓扑快照。静态库里的示例编号不是当前ID。
 分层阅读入口 api.reading-map：先 route，再只读 readFirst，比较候选 selectionGuide，最后取所选工具完整卡。docs/tools 是候选清单，不是要求一次全部读取。压缩后从本地已校验知识库重新取卡；仅记得 hash 不代表全文仍在上下文，不能发送 knownHashes 跳过重读。两级路由：agent-routing.json按任务命中源图重建、模板、轮廓、加工、布尔、参考基准、圆角、Logo/浮雕、检查、编辑、文件；routes.json按精确UI动作找公共接口。任务先读工作流→选工具→取完整卡→按需专题。template.*单模板优先，避免读取quickModel总目录。未命中用实时searchTools；当前页面哈希与工具契约优先。
 可选Node宿主helper（不是网页运行依赖）：createPageClient({send:宿主授权CDP适配器,knowledge:{baseUrl:目标页URL,directory:宿主缓存目录}})。connect自动下载/验证，返回knowledgeStatus:{status:ready,cacheHit,directory,downloadedFiles}；已有匹配缓存不发下载请求。未配置knowledge时返回download_required，helper.run在知识包准备前拒绝执行。其他宿主按相同清单实现存储适配。页面不能证明远端Agent已经写盘，不能把handshake描述符当成下载回执。
 await client.route('DWG图纸重建')返回匹配路由和需要的doc/tool IDs；await client.readLocal({docIds:['api.reconstruction'],toolIds:['inspectDesign']})仅取这两项。默认字符预算32000，不能容纳的整项返回omitted/CHAR_BUDGET，不截断schema；调用方缩小本次读取范围。下载不自动安装技能；安装包仍由宿主选择并执行。`;

@@ -3,11 +3,38 @@ import assert from 'node:assert/strict';
 import {readFile,mkdtemp,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import vm from 'node:vm';
+import {pathToFileURL} from 'node:url';
 import {syncKnowledge,routeKnowledge,readLocalKnowledge,routeProductSource} from '../skills/webcad-page-api/scripts/knowledge-cache.mjs';
 import {createPageClient,PAGE_CLIENT_METHODS,PAGE_CLIENT_FILE_METHODS} from '../skills/webcad-page-api/scripts/page-client.mjs';
 import {discoveryMetadata,infoMetadata,getTool} from '../src/page-api-docs.js';
 const root=resolve('.');
 const connection=()=>({...discoveryMetadata(),canExecute:true,requestContext:{sessionId:'s',documentId:'d',documentInstanceId:'i',expectedRevision:1}});
+test('verified package routes staged reviews and shaping tasks to current docs and host helpers',async()=>{
+  const f=await fixture(),c=connection();
+  const cache=await syncKnowledge(c,{baseUrl:'http://localhost/webcad/',directory:f.directory,fetchImpl:f.fetchImpl});
+  const kit=JSON.parse(await readFile(join(cache.directory,'agent-kit.json'),'utf8'));
+  assert.equal(kit.stageEvidence.docId,c.onboarding.knowledge.stageEvidenceDocId);
+  const host=await import(pathToFileURL(join(cache.directory,kit.entrypoints.client)));
+  for(const name of kit.stageEvidence.exports)assert.ok(host[name],name);
+  assert.ok(!host.PAGE_CLIENT_METHODS.includes('sealStage'));
+  const skill=await readFile(join(cache.directory,kit.entrypoints.skill),'utf8');
+  for(const word of ['readStageChain','sealStage','inspectMeshReconstruction','strictDeviation','wallRadiiMm','sharedTrim','pathNormals','lockPointsMm','workbench.readDefinition','UNSAFE_LEGACY_REFERENCE'])
+    assert.ok(skill.includes(word),word);
+  for(const [query,id,tool] of [
+    ['分体造型分阶段验收','modeling.stage-evidence','files.save'],['STL 网格曲面重建','modeling.mesh-reconstruction','meshReconstruct'],
+    ['Sculta','modeling.mesh-reconstruction','scultaPart'],['凹立壁补口','rounding','fillet'],
+    ['共边退让','freeform-modeling','surfaceBridge'],['脚本定义库','js-workbench','workbench.readDefinition'],
+  ]){
+    const [route]=await routeKnowledge(cache,query,{scope:id.startsWith('modeling.')?'modeling':'all'});
+    assert.equal(route?.id,id,query);
+    assert.ok(route.tools.includes(tool));
+    const {items}=await readLocalKnowledge(cache,{docIds:[route.readFirst],toolIds:[tool],maxChars:64000});
+    assert.ok(items.every(item=>item.status==='read'),query);
+    if(id==='modeling.stage-evidence')for(const token of [...host.stages,'readback','review','STAGE_CHAIN_INVALID'])
+      assert.ok(items[0].text.includes(token),token);
+  }
+  for(const id of ['files.open','files.import','files.inspectInsert'])assert.ok(getTool({id}).errorCodes.includes('UNSAFE_LEGACY_REFERENCE'));
+});
 async function fixture(){
   await mkdir(join(root,'agent/temp'),{recursive:true});const directory=await mkdtemp(join(root,'agent/temp/knowledge-test-'));let downloads=0;
   const fetchImpl=async url=>{downloads++;const name=new URL(url).pathname.split('/').at(-1);try{return new Response(await readFile(join(root,'public/automation',name)),{status:200});}catch{return new Response('missing',{status:404});}};

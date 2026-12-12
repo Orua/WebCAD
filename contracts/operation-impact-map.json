@@ -3506,6 +3506,19 @@
   },
   "changes": [
     {
+      "operation": "agentStageEvidence",
+      "semanticVersion": "agent.stage-evidence-1",
+      "sourcePaths": ["src/stage-evidence-guidance.js", "scripts/generate-agent-kit.mjs", "scripts/local-cad/stage-evidence.mjs", "skills/webcad-page-api/SKILL.md"],
+      "localImpact": "Optional Node host helpers use an authorized page and independent measurement callbacks.",
+      "servicesImpact": "None",
+      "nativeImpact": "None",
+      "logoImpact": "None",
+      "contractImpact": "Publish stage evidence, mesh and shaping recipes, route them and describe legacy STEP errors.",
+      "documentImpact": "Existing editable projects and schema 2 receipts remain readable.",
+      "cacheImpact": "Regenerate and verify the knowledge bundle, tool cards and both routing indexes.",
+      "requiredTests": ["tests/agent-kit.test.mjs", "tests/agent-knowledge.test.mjs", "tests/public-edition.test.mjs"]
+    },
+    {
       "operation": "stepSphereExchange",
       "semanticVersion": "step.sphere-loop-1",
       "sourcePaths": ["src/modeling/io/step-export.js", "src/modeling/io/step-history.js", "src/exact-source.js"],

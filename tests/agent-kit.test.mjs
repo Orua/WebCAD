@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,readFile,writeFile,readdir} from 'node:fs/promises';
 import {resolve,dirname,join} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
 import {spawn} from 'node:child_process';
@@ -36,6 +36,15 @@ test('portable kit hashes every finite payload and exports the real operation ro
   assert.deepEqual(findRoutes(index,'not-a-tool'),[]);
   const published=JSON.parse(await readFile(resolve(f.target,'agent-kit.json'),'utf8'));
   assert.deepEqual(published,f.manifest);
+  const entry=published.files.find(file=>file.relativePath===published.stageEvidence.module);
+  assert.equal(entry.url,published.entrypoints.client);
+  const kit=await import(pathToFileURL(resolve(f.target,entry.url)));
+  assert.deepEqual(kit.stages,['parts','fit','sharp','trial','plain','detail']);
+  assert.equal(typeof kit.createPageClient,'function');
+  assert.deepEqual(await kit.readStageChain(f.workspace),[]);
+  await assert.rejects(kit.sealStage({root:f.workspace,stage:'trial'}),{code:'STAGE_OUT_OF_ORDER'});
+  await assert.rejects(kit.sealStage({root:f.workspace,stage:'parts',caseId:'a',revision:2,
+    page:{evaluate:async()=>({revision:3,instance:'i'})}}),{code:'STAGE_REVISION_MISMATCH'});
 });
 
 function channel(api){

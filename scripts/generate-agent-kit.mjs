@@ -2,6 +2,7 @@ import {mkdir,readFile,copyFile,stat} from 'node:fs/promises';
 import {writeGeneratedFile as writeFile} from './generated-file-write.mjs';
 import {resolve,relative,dirname,isAbsolute} from 'node:path';
 import {createHash} from 'node:crypto';
+import {build} from 'esbuild';
 import {TOOL_LABELS} from '../src/tool-labels.js';
 import {UI_LAYOUT} from '../src/ui-layout.js';
 import {getTool} from '../src/page-api-docs.js';
@@ -18,12 +19,24 @@ export async function generateAgentKit({root,target,metadata,routes}){
     labels:Object.fromEntries(Object.entries(routes).map(([action,route])=>[action,[...new Set([TOOL_LABELS[action],UI_LAYOUT.shortLabels[action],...(route.tools||[]).map(id=>{const tool=getTool({id});return tool.label||tool.title;})].filter(Boolean))].join(' / ')]))};
   const sources=[['SKILL.md','skills/webcad-page-api/SKILL.md'],['references/connection.md','skills/webcad-page-api/references/connection.md'],['scripts/page-client.mjs','skills/webcad-page-api/scripts/page-client.mjs'],['scripts/knowledge-cache.mjs','skills/webcad-page-api/scripts/knowledge-cache.mjs'],['scripts/static-archive.mjs','skills/webcad-page-api/scripts/static-archive.mjs']];
   const outputs=[];
-  for(const [relativePath,source]of sources)outputs.push({relativePath,url:`webcad-page-api/${relativePath}`,bytes:await readFile(resolve(rootPath,source))});
+  // Existing installers and verified offline caches require exact file sets.
+  // Ship both host modules through the same Node entry, keeping the optional
+  // knowledge cache as a sibling and the page bundle free of filesystem code.
+  const client=await build({
+    absWorkingDir:rootPath,platform:'node',format:'esm',bundle:true,write:false,
+    stdin:{resolveDir:rootPath,contents:[
+      "export * from './skills/webcad-page-api/scripts/page-client.mjs';",
+      "export {stages,sealStage,readStageChain} from './scripts/local-cad/stage-evidence.mjs';",
+    ].join('\n')},external:['./knowledge-cache.mjs'],
+  });
+  for(const [relativePath,source]of sources)outputs.push({relativePath,url:`webcad-page-api/${relativePath}`,
+    bytes:relativePath==='scripts/page-client.mjs'?client.outputFiles[0].contents:await readFile(resolve(rootPath,source))});
   outputs.push({relativePath:'routes.json',url:'routes.json',bytes:json(routeIndex)});
   const installer={relativePath:'install-agent.ps1',url:'install-agent.ps1',bytes:await readFile(resolve(rootPath,'scripts/agent-kit/install-agent.ps1'))};
   const descriptor=({bytes,...file})=>({...file,sizeBytes:bytes.length,sha256:sha256(bytes)});
   const manifest={schemaVersion:1,id:'webcad-page-api',version:metadata.pageApiVersion,buildId:metadata.buildId,catalogHash:metadata.catalogHash,docsHash:metadata.docsHash,
     entrypoints:{browser:'agent-start.html',machine:'agent-start.json',routes:'routes.json',skill:'webcad-page-api/SKILL.md',client:'webcad-page-api/scripts/page-client.mjs',install:'install-agent.ps1'},
+    stageEvidence:{module:'scripts/page-client.mjs',exports:['stages','readStageChain','sealStage'],docId:'api.stage-evidence',runtime:'node'},
     files:outputs.map(descriptor),installer:descriptor(installer),
     installation:{defaultDestination:'%USERPROFILE%/.codex/skills/webcad-page-api',explicitExecutionRequired:true,hashAlgorithm:'SHA-256',backupBeforeUpdate:true,backgroundService:false},
     cache:{optional:true,index:'index.json',library:'tool-library.mjs',scope:'static contracts only; live context, body IDs and topology are never reusable cache'}};

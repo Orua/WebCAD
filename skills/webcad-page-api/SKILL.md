@@ -7,7 +7,7 @@ Use the current WebCAD page's public API and modeling history. Respect the user'
 
 For threaded/interlocked rings, buckles, chains or key rings (穿接、穿串、相扣、内口贴紧、不要悬空), follow the live handshake's `onboarding.knowledge.assemblyDocId` and route to `modeling.interlocked-assembly`. Read that full chapter from the current verified knowledge package before positioning: it defines actual threading, first inner-surface contact under tension, non-penetration, separate solids and measurements. A separated collision-free arrangement is insufficient. This instruction is WebCAD-delivered knowledge after handshake, not a rule to hardcode in the Agent program; no preinstalled skill is required.
 
-On the first handshake, follow `connect().onboarding.knowledge`: download its `automation/agent-knowledge.json` manifest and the three finite static payloads (`index.json`, `agent-routing.json`, `routes.json`) to host storage and verify SHA-256/size. Cache by page base URL plus catalog/docs hashes. Reuse a matching verified cache on reconnect; refresh changed or damaged files. Load the listed bootstrap docs once, then only selected workflows and complete tool cards into model context. If the host cannot download/persist, report that limitation and do not claim a cache exists. This is a documentation download, not a skill/service installation.
+On the first handshake, follow `connect().onboarding.knowledge`. Download `automation/agent-knowledge.json` and its `agent-bundle.zip` to authorized host storage. Verify the ZIP and every listed member by SHA-256 and size, including `index.json`, `agent-routing.json` and `routes.json`. Reuse a verified cache only for the matching page base URL, build and catalog/docs hashes. Refresh changed or damaged files. Read bootstrap docs once, then only selected workflows and complete tool cards. Report unavailable storage or downloads. Downloading the package does not authorize running host code.
 
 ## Native MCP host
 
@@ -72,3 +72,30 @@ Read [references/connection.md](references/connection.md) for installation/updat
 沿环形主面周缘接合用 cad.makeRimSolid。用 part=0 和 1 起各索引独立出体，干拼后只选一个周缘弧段，trim=0 保留锐接，再局部试接、核对切向和保形后逐处推广。控制行不含共边，环向接合区不重叠。详见 workbench.getExtension。
 
 改稿应用保留既有输出 ID，并重新计算引用它的下游特征。需要重开后继续修改时使用 files.save({context,mode:'editable'})。见 workbench.preview 的 rebuiltBodyIds。缺少可重算输出的旧快照需回原可编辑工程；不要重复追加同一脚本输出。
+
+## 复用脚本定义
+
+先用 `workbench.listDefinitions({context,query})` 核对名称、definitionId、version 和 apiVersion。用 `workbench.readDefinition({context,definitionId,version})` 读取指定版本的 pack。复用前核实单位、输出和参数含义。升级现有实例时先用 `workbench.previewUpgrade` 看 diff、parametersPreview、canApply 和目标版本。参数重命名或单位变化须明确映射，确认后用同一 pack、当前 workbenchId 和新幂等键调用 `workbench.applyUpgrade`。核对 definitionVersion、输出 ID 和下游加工，再保存可编辑工程。
+
+## 从网格或源参数恢复曲面
+
+先读 `api.mesh-reconstruction`。有 .sculta 源参数时，先用 files.register 登记原件，files.inspectInsert 核对单位和零件名，再用 files.import 的 partIds 选件。保留源坐标和声明单位。scultaPart 支持受限字面参数，勿执行宏或从三角网格猜造参数。
+
+只有 STL 时，明确 units，导入后用 `inspectMeshReconstruction({context,bodyId})` 取得当前 geometryHash 和组件编号。检查开放边及接触壳。必要时指定 componentIndex 和 section 的 axis、positionMm 查看截线。用 `meshReconstruct` 预览，refs 引用原网格，传 geometryHash 和 fitToleranceMm。光洁过渡用 surfaceGoal="fair"，核对 construction.joins 和 maxStationMoveMm。贴合网格用 "mesh"。尺寸验收另给 deviationToleranceMm、按需指定 rmsToleranceMm 并启用 strictDeviation。识别容差不能代替双向偏差。
+
+对照请求数、完成数、未重建位置、未采样面及 assessment.reasons。只在用户明确接受待验结果时使用 acceptCandidate。单独显示重建体检查反光，避免原网格重叠造成斑纹。files.export 的 ids 只列已核实的精确结果，省略会包含隐藏对象。重开 STEP 核对实体数、外廓、体积和关键截面。抽样达标不能证明整面误差上限。
+
+## 修顺、接面与固定半径
+
+先用 queryGeometry 定位当前边和邻面。读 `api.freeform-modeling`，用 surfaceAnalysis 的 pathNormals 沿世界坐标 pathMm 检查实际裁剪面，用 seams 核对共边两侧间隙、法向差、端点和失解站位。保留设计棱，修前修后用同一条测线和视角比较。
+
+- 局部波纹按 `api.surface-sculpt` 使用 surfaceSculpt，strategy="fair" 时 amountMm 是正的控制点位移上限。用 lockPointsMm 保护关键位置，限制 scope 和 influenceMm，复测峰谷与边界。整体降峰不能代替局部修顺。
+- 平背直壁件上两张适用的完整等参样条面共享一条边时，用 surfaceBridge 的 sharedTrim。a、b 引用同一共边和不同邻面，continuity 均为 G1，beforeMm、afterMm 指两侧退让量。只试一处，核实新接线和主面保形，再推广到同类位置。
+- 指定固定 R 时用 fillet，显式给 edgeIds、radius 和 radiusFallback="none"。滚动圆角要在接触线中段及两端取真实法截面。平背无孔件分段凹立壁补口可按选边顺序传 wallRadiiMm，长度与 edgeIds 相同，首项等于 radius，回读 blendReport.wallSegments。余量不足时保留原件，不能自动减 R。
+- 旧工程因球面修正出现 UNSAFE_LEGACY_REFERENCE 时，保留原文件，从源 STEP 重新识别几何位置。只自动恢复能唯一匹配的直接直边圆角或倒角。已损坏的复导件须追溯初始原件。重开时检查局部外缘和保护点，闭合单体仍可能丢失局部形状。
+
+## 分体造型与阶段回执
+
+多个独立部位最终接成一件时，起形前读 `connect().onboarding.knowledge.stageEvidenceDocId` 指向的 `api.stage-evidence`。按 parts 独立体、fit 干拼、sharp 锐接、trial 局部试接、plain 整件素面、detail 细节依次记录。干拼先看穿插与遮挡，试接先比同位置截面。保留主轮廓、孔和保护点，勿从成品倒拆阶段。
+
+在有权限的 Node 宿主中，从已核验的集成版安装包 `scripts/page-client.mjs` 导入 `stages`、`readStageChain` 和 `sealStage`。先读取已有链，确认下一阶段、同一页面实例和已渲染修订。按章节实现独立冷开 readback 和实面复核 review 两个回调。每次只封存当前阶段，核查 model.step、model.webcad、view.png 和 receipt.json。故障或回执不明先对账，保留未决问题。仅在全部复测通过后推进。宿主能力不足时明确未完成项，不把这些函数作为页面命令发送。
