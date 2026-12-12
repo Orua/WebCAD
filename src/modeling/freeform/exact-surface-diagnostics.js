@@ -71,7 +71,9 @@ export function inspectPathNormals(shape,input,cad,oc,hold) {
   const rows=stations(pathMm,count).map(({seed,distanceMm})=>{
     const options=surfaces.flatMap(([faceId,surface])=>{
       try{
-        const candidate=projectedStation(surface,faces[faceId],seed,plane,cad,oc,previous.get(faceId));
+        const prior=previous.get(faceId);
+        const candidate=projectedStation(surface,faces[faceId],seed,plane,cad,oc,prior)||
+          (prior&&projectedStation(surface,faces[faceId],seed,plane,cad,oc));
         if(!candidate)return [];
         previous.set(faceId,candidate.uv);
         return [{...candidate,faceId,depth:Math.abs(dot(sub(candidate.pointMm,seed),direction))}];
