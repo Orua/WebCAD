@@ -926,6 +926,62 @@
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "blendSolid",
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+      },
+      {
+        "id": "variableBridge",
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+      },
+      {
+        "id": "reflectLines",
+        "chooseWhen": "选一张面，按世界视向提取所选面或所在对象的可见光滑轮廓线，保留三维坐标。仅返回视向相切轮廓，不包含全部锐边或镜面光带。"
+      },
+      {
+        "id": "gordonSurface",
+        "chooseWhen": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。"
+      },
+      {
+        "id": "rotationSweep",
+        "chooseWhen": "路径沿底层参数方向，第一截面端点须在路径起点，可加第二截面在终点。由中心、参考轴与当前路径点建立局部标架。保持径向长度或随半径缩放。路径不能触轴。输出独立面。"
+      },
+      {
+        "id": "splitSurface",
+        "chooseWhen": "选一张面，在参数范围内固定 U 或 V 沿等参线切分。位置须介于 0 和 1。保留内孔，回读面数与总面积。"
+      },
+      {
+        "id": "joinSurfaces",
+        "chooseWhen": "按相邻顺序选完整矩形平面或非周期非有理样条面。要求完整等参共边与匹配的参数。统一节点并保留真实折痕，不填孔。"
+      },
+      {
+        "id": "curveOnSurface",
+        "chooseWhen": "按顺序给出目标面参数范围内的比例坐标 U,V。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。"
+      },
+      {
+        "id": "waterlines",
+        "chooseWhen": "按世界坐标原点、截面法向与各层有符号距离（mm）求交。读取各层段数，未命中层为 0。"
+      },
+      {
+        "id": "flattenFace",
+        "chooseWhen": "完整无孔的圆柱或圆锥参数面展开到 XY 平面，核对母线长、边弧长与面积，保留来源面。"
+      },
+      {
+        "id": "blendCurve",
+        "chooseWhen": "选择两条开放边及各自接点，按底层参数区分起终点。两侧可独立指定 G0/G1/G2 与张力。生成独立过渡线，核对两侧切向角与曲率差。"
+      },
+      {
+        "id": "joinCurves",
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+      },
+      {
+        "id": "extendCurve",
+        "chooseWhen": "选一条开放边，按参数首端或末端沿切线或密切圆延伸。G2 模式零曲率处沿直线。可保留整条或仅取新增段。"
+      },
+      {
+        "id": "splitCurve",
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+      },
+      {
         "id": "mixedCurve",
         "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
       },
@@ -997,5 +1053,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b776d2f8725ab5162a516632c73117edd5dada636bceace1bd8e7f290cf891c2"
+  "docsHash": "sha256:f39320b66713dd097edf3bece1112a0f6d0121b90f0ba7436241fae0ecf6b343"
 }

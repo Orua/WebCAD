@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:4bde11a61eb552224e3ac05f2b23552d0abf82dd67ab4c150f397d2696446fff",
-  "docsHash": "sha256:835a48b8d2a296330dd7de1c213164568478a893207d521adc6c72423c428966",
+  "catalogHash": "sha256:eb2ef7b45e059f942b6504d58ee2a441682b7df8c78d68437761916f8e54e36c",
+  "docsHash": "sha256:3ae570858a3ad0b16ad0c0ae22df1fcca75d632308a6c60d6d20ffd551ffa40c",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -298,6 +298,20 @@
         "api.surface-fairing"
       ],
       "tools": [
+        "blendSolid",
+        "variableBridge",
+        "reflectLines",
+        "gordonSurface",
+        "rotationSweep",
+        "splitSurface",
+        "joinSurfaces",
+        "curveOnSurface",
+        "waterlines",
+        "flattenFace",
+        "blendCurve",
+        "joinCurves",
+        "extendCurve",
+        "splitCurve",
         "spatialSpline",
         "mixedCurve",
         "isoCurve",

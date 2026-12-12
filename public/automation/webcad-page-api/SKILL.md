@@ -87,6 +87,14 @@ Read [references/connection.md](references/connection.md) for installation/updat
 
 ## 空间曲线与曲面建线
 
+两体直壁相向端面用 blendSolid。两侧张力随位置改变用 variableBridge。reflectLines 提取可见视向轮廓。surfaceAnalysis 的 draft、rainbow、isophote 以世界方向显示角度，probe 读取实面角度，不能直接判定能否脱模。
+
+gordonSurface 依次选两组成网边，闭合方向须为周期边。rotationSweep 的截面与路径端点相接。spatialSpline 的 controlled 模式支持点切向、直段、手柄权重及边面参数定位。
+
+用 splitSurface 沿等参线切分。joinSurfaces 仅合并完整兼容的非有理样条面或矩形面。curveOnSurface 按 UV 点建线，waterlines 批量截线。flattenFace 展开无孔完整柱锥面。
+
+选边后按参数首尾用 blendCurve 接顺，joinCurves 顺序拼接，extendCurve 延长，splitCurve 按长度或交点分割。核对 freeformReport 中的长度与接续误差。
+
 读 `api.freeform-modeling`。mixedCurve 用两视图边求交，先预览 branch=0 再按中点选择交线。spatialSpline 开放插值支持首尾切向。networkSurface 新建时可用 strategy=adaptive，核对排序与双向偏差。isoCurve 按裁剪面取等参线。wrapCurveOnFace 用 UV 比例包覆共面边，检查长度变化，不能当作等深刻字。
 
 ## 修顺、接面与固定半径
