@@ -11,17 +11,39 @@ const seam=object({...edge.properties,faceId:index,continuity:{enum:['G0','G1','
 const refLimits={min:1,max:16};
 
 export const freeformOperations={
+  mixedCurve:{
+    description:'双视图空间曲线 / Intersect two directional projections of exact edges',
+    refs:refLimits,
+    paramsSchema:object({a:edge,b:edge,directionA:xyz,directionB:xyz,
+      branch:{type:'integer',minimum:0,maximum:32,default:0},toleranceMm:tolerance},['a','b','directionA','directionB']),
+    notes:'两条来源边按不同的世界方向双向拉伸求交。俯视用 [0,0,1]，正视用 [0,1,0]。branch=0 输出全部交线，按中点 XYZ 排序，从 1 起可选单边。预览回读 branches 和 projectionDeviationMm。多边结果先核对分支再扫掠。',
+  },
+  isoCurve:{
+    description:'曲面等参线 / Extract U or V isocurves inside a trimmed face',
+    refs:refLimits,
+    paramsSchema:object({target:face,axis:{enum:['U','V']},
+      positions:list({type:'number',exclusiveMinimum:0,exclusiveMaximum:1},1,12)}),
+    notes:'在裁剪面的参数范围内固定 U 或 V。positions 为 1–12 个不重复的比例值，严格介于 0 与 1。按实面边界断开，孔内不留线。回读 segments、lengthMm 和 faceDeviationMm。',
+  },
+  wrapCurveOnFace:{
+    description:'曲面包覆线 / Map planar edges to a trimmed face in normalized UV',
+    refs:refLimits,
+    paramsSchema:object({target:face,curves:list(edge,1,16),plane:{enum:['XY','XZ','YZ']},
+      uvBox:list({type:'number',minimum:0,maximum:1},4,4),
+      reverseU:{type:'boolean'},reverseV:{type:'boolean'},swapUV:{type:'boolean'}},['target','curves','plane','uvBox']),
+    notes:'1–16 条共面图案边的整体外框映射到目标面的 [U起,V起,U止,V止] 比例范围，先交换坐标再反向。零宽方向居中。仅输出面上线，长度可能改变，读取 lengths 中各边的源长、结果长度和比例。穿孔、超过裁剪范围时拒绝。',
+  },
   spatialSpline:{
     description:'空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance',
     refs:{min:0,max:16},
-    paramsSchema:object({points:list(point,2,64),closed:{type:'boolean'},method:{enum:['interpolate','fit']},toleranceMm:tolerance},['points','closed','method']),
-    notes:'世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。结果是一条独立精确边，供填充、曲线网格和扫掠引用。',
+    paramsSchema:object({points:list(point,2,64),closed:{type:'boolean'},method:{enum:['interpolate','fit']},endpointTangents:{oneOf:[list(xyz,2,2),list(xyz,0,0)]},toleranceMm:tolerance},['points','closed','method']),
+    notes:'世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。仅开放插值可以给 endpointTangents 两个沿行进方向的首尾非零切向，回读 tangentAnglesDeg。结果是一条独立精确边，供填充、曲线网格和扫掠引用。',
   },
   networkSurface:{
     description:'双向曲线网格曲面 / B-spline surface constrained by two crossing families of exact curves',
     refs:refLimits,
-    paramsSchema:object({uEdges:list(edge,2,6),vEdges:list(edge,2,6),toleranceMm:tolerance},['uEdges','vEdges']),
-    notes:'两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。',
+    paramsSchema:object({uEdges:list(edge,2,6),vEdges:list(edge,2,6),strategy:{enum:['ordered','adaptive']},toleranceMm:tolerance},['uEdges','vEdges']),
+    notes:'strategy=adaptive 自动整理两组边，按实际交点分布分配参数并在需要时加密，回读 uOrder/vOrder 原始下标、grid 和采样偏差。省略或 ordered 按旧算法，两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。',
   },
   projectCurveOnFace:{
     description:'曲线投影与分面 / Directional projection onto a selected exact face',
@@ -64,23 +86,31 @@ export const freeformOperations={
 };
 
 export const freeformNames={
+  mixedCurve:'双视图空间曲线',isoCurve:'曲面等参线',wrapCurveOnFace:'曲面包覆线',
   spatialSpline:'空间样条曲线',networkSurface:'双向曲线网格曲面',
   projectCurveOnFace:'曲线投影与分面',surfaceBridge:'双边光顺过渡面',slopeContinue:'半坡续面',replaceSurfacePatch:'局部换面',
 };
 export const freeformExamples={
+  mixedCurve:{a:{refIndex:0,edgeId:0},b:{refIndex:1,edgeId:0},directionA:[0,0,1],directionB:[0,1,0],branch:0},
+  isoCurve:{target:{refIndex:0,faceId:0},axis:'U',positions:[.25,.5,.75]},
+  wrapCurveOnFace:{target:{refIndex:0,faceId:0},curves:[{refIndex:1,edgeId:0}],plane:'XY',uvBox:[.1,.1,.9,.9]},
   spatialSpline:{points:[[0,0,0],[7,2,3],[15,5,1]],closed:false,method:'interpolate'},
-  networkSurface:{uEdges:[{refIndex:0,edgeId:0},{refIndex:0,edgeId:1}],vEdges:[{refIndex:0,edgeId:2},{refIndex:0,edgeId:3}]},
+  networkSurface:{strategy:'adaptive',uEdges:[{refIndex:0,edgeId:0},{refIndex:0,edgeId:1}],vEdges:[{refIndex:0,edgeId:2},{refIndex:0,edgeId:3}]},
   projectCurveOnFace:{target:{refIndex:0,faceId:0},curves:[{refIndex:0,edgeId:0}],direction:[0,0,-1],reach:'both',output:'curves'},
   surfaceBridge:{a:{refIndex:0,edgeId:0,faceId:0,continuity:'G1'},b:{refIndex:0,edgeId:1,faceId:1,continuity:'G2'},pairing:'reverse'},
   slopeContinue:{seamAnchorMm:[0,0,2.65],descentDirectionMm:[0,1,-0.35],sectionLengthMm:2,maxAnchorDistanceMm:0.35,output:'solid',reservedHoleCentersMm:[],reservedHoleRadiusMm:0},
   replaceSurfacePatch:{removeFaceIds:[0],patches:[{refIndex:1,faceId:0}]},
 };
 export const freeformResultTypes={
+  mixedCurve:['edge','wire'],isoCurve:['edge','wire'],wrapCurveOnFace:['edge','wire'],
   spatialSpline:['edge'],networkSurface:['face'],projectCurveOnFace:['wire','face'],
   surfaceBridge:['face','solid'],slopeContinue:['solid','face'],replaceSurfacePatch:['solid'],
 };
 export const freeformIds=Object.freeze(Object.keys(freeformOperations));
 export const freeformErrors={
+  mixedCurve:['FREEFORM_REFERENCE','FREEFORM_PROJECTION','FREEFORM_TOLERANCE'],
+  isoCurve:['FREEFORM_REFERENCE','FREEFORM_PROJECTION','FREEFORM_TOLERANCE'],
+  wrapCurveOnFace:['FREEFORM_REFERENCE','FREEFORM_PROJECTION','FREEFORM_TOLERANCE'],
   spatialSpline:['FREEFORM_REFERENCE','FREEFORM_CURVE','FREEFORM_TOLERANCE'],
   networkSurface:['FREEFORM_REFERENCE','FREEFORM_NETWORK','FREEFORM_TOLERANCE'],
   projectCurveOnFace:['FREEFORM_REFERENCE','FREEFORM_PROJECTION'],

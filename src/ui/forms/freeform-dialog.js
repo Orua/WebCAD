@@ -1,12 +1,21 @@
 import {freeformNames} from '../../modeling/freeform/freeform-contracts.js';
 
 const descriptions={
+  mixedCurve:'选两个视图中的各一条边，默认俯视、正视。先预览全部交线，再按中点选序号。',
+  isoCurve:'提取实面上的等参线，遇到孔和裁剪边界会分段。',
+  wrapCurveOnFace:'将平面图案映射到一张面上。曲面参数会改变长度，预览核对变形比例。',
   spatialSpline:'按顺序输入 XYZ 或点选顶点，生成可供其他工具引用的样条。',
-  networkSurface:'分别按横向位置选择两组相交的边，每组至少两条。',
+  networkSurface:'选两组相交的边，每组 2–6 条，自动模式按交点排序。',
   projectCurveOnFace:'选目标面和来源边，按指定方向投影，或沿交线分面。',
   surfaceBridge:'选两条开放边，或在同一精确平背件上选一条共边及两侧邻面。',
   replaceSurfacePatch:'选原实体上的待换面，再选独立的新曲面。确认原剪裁边界后缝回实体。',
 };
+
+function numbers(text){
+  const parts=text.trim().split(/\s*[,，]\s*|\s+/);
+  if(parts.some(p=>!p||!Number.isFinite(Number(p))))throw new Error('请用逗号分隔有效数字。');
+  return parts.map(Number);
+}
 
 function xyz(text) {
   const parts=text.trim().split(/\s*[,，]\s*|\s+/), values=parts.map(Number);
@@ -17,6 +26,15 @@ function xyz(text) {
 }
 
 export function freeformPreviewSummary(report) {
+  if(report.kind==='mixedCurve'){
+    const positions=report.branches.map(b=>b.branch+' 号中点 ('+b.midMm.map(v=>v.toFixed(2)).join(', ')+')').join('；');
+    return '生成 '+report.edgeCount+' 条交线，最大投影偏差 '+Math.max(...report.projectionDeviationMm).toFixed(6)+' mm。'+positions;
+  }
+  if(report.kind==='isoCurve')return '各位置分段数 '+report.segments.join('、')+'，总长 '+report.lengthMm.toFixed(3)+' mm。';
+  if(report.kind==='wrapCurveOnFace'){
+    const ratios=report.lengths.map(r=>r.ratio);
+    return '包覆 '+report.edgeCount+' 条边，长度变化至原来的 '+Math.min(...ratios).toFixed(3)+'–'+Math.max(...ratios).toFixed(3)+' 倍。';
+  }
   if(report.kind==='shared-edge-bridge')return `已闭合实体，接界法向差最大 ${report.maxAngleDeg.toFixed(3)}°，间隙最大 ${report.maxGapMm.toFixed(5)} mm。`;
   if('uDeviationMm' in report)return `曲面已生成，纵边偏差 ${report.uDeviationMm.toFixed(4)} mm，横边偏差 ${report.vDeviationMm.toFixed(4)} mm。`;
   if('maxNormalAngleDeg' in report)return `过渡面已生成，接缝法向夹角最大 ${report.maxNormalAngleDeg.toFixed(3)}°。`;
@@ -26,7 +44,7 @@ export function freeformPreviewSummary(report) {
   return `已生成空间样条，采样点偏差 ${report.deviationMm.toFixed(4)} mm。`;
 }
 
-export function showFreeformDialog(action,{getState,openDialog,element,button,emit,bindParameterForm,setVertexPicking}) {
+export function showFreeformDialog(action,{getState,openDialog,element,button,emit,bindParameterForm,setVertexPicking,mountHandles,editing,onEdit,closeDialog,showError}) {
   const d=openDialog(freeformNames[action],descriptions[action],{returnToSelect:true});
   d.dataset.commandId=action;
   const form=element('form',{class:'parameter-form','data-skip-calculator':'true'});
@@ -71,24 +89,92 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
   }
   const packed=key=>groups.get(key).items.map(pack);
   const tolerance=()=>field('位置公差（mm）',input('toleranceMm','number','.01',{min:.001,max:.05,step:'any',required:''}));
+  let handles=null,place=false;
   if(action==='spatialSpline'){
     typed=field('XYZ（mm），每行一点',element('textarea',{name:'points',rows:4,placeholder:'0, 0, 0'}),true);
-    controls(picks('vertices','点选顶点','vertex',0,64));
+    const lock=field('点画与拖动方向',select('dragMode',[['screen','屏幕平面'],['XY','XY 平面'],['XZ','XZ 平面'],['YZ','YZ 平面'],['X','沿 X 轴'],['Y','沿 Y 轴'],['Z','沿 Z 轴']]));
+    const draw=button('在视口点画',()=>{
+      stop();place=!place;draw.textContent=place?'结束点画':'在视口点画';draw.setAttribute('aria-pressed',String(place));handles.draw();
+    },'secondary');
+    const setCoordinates=points=>{
+      typed.value=points.map(p=>p.join(', ')).join('\n');
+      typed.dispatchEvent(new Event('input',{bubbles:true}));
+    };
+    const points=()=>rows(typed.value).map(xyz);
+    typed.value=editing?.params.points.filter(Array.isArray).map(p=>p.join(', ')).join('\n')??'';
+    const fixed=editing?.params.points.filter(p=>!Array.isArray(p))??[];
+    const vertices=picks('vertices','点选顶点','vertex',0,64);
+    if(editing){
+      vertices.hidden=true;
+      groups.get('vertices').items=fixed;
+      if(fixed.length)form.append(element('p',{class:'wide'},'保留已绑定的 '+fixed.length+' 个端点，拖动仅修改坐标点。'));
+    }
+    const endDrawing=()=>{place=false;draw.textContent='在视口点画';draw.setAttribute('aria-pressed','false');handles?.draw();};
+    vertices.addEventListener('click',endDrawing);
+    controls(draw,vertices);
+    controls(button('插入中点',()=>handles.insert(),'secondary'),button('删除选中点',()=>handles.remove(),'secondary'));
+    form.append(element('p',{class:'property-footnote wide'},'拖动圆点调整坐标。点画从原点或末点所在平面开始。虚线为点序，预览显示实际样条。'));
     closed=field('曲线形态',select('closed',[['open','开放'],['closed','闭合']]));
     method=field('生成方式',select('method',[['interpolate','过点插值'],['fit','按公差拟合']]));
     const tol=tolerance();
-    closed.addEventListener('change',()=>{
+    const tangentFields=['起点切向 XYZ','终点切向 XYZ'].map((label,i)=>
+      field(label,input('tangent'+i,'text',editing?.params.endpointTangents?.[i]?.join(', ')??'',{placeholder:'自动'})));
+    if(editing){
+      closed.value=editing.params.closed?'closed':'open';method.value=editing.params.method;tol.value=editing.params.toleranceMm??.01;
+    }
+    function tangentState(){
       const fit=method.querySelector('[value="fit"]');fit.disabled=closed.value==='closed';
       if(fit.disabled)method.value='interpolate';
-      changed();
-    });
-    read=()=>({points:[...rows(typed.value).map(xyz),...packed('vertices')],closed:closed.value==='closed',
-      method:method.value,toleranceMm:Number(tol.value)});
+      for(const t of tangentFields)t.disabled=fit.disabled||method.value==='fit';
+    }
+    tangentState();
+    for(const control of [closed,method])control.addEventListener('change',()=>{tangentState();changed();});
+    handles=mountHandles({mode:()=>lock.value,placing:()=>place,
+      read:()=>{try{return current()?points():null;}catch{return null;}},
+      write:setCoordinates,onChange:refresh});
+    typed.addEventListener('input',handles.draw);
+    read=()=>{
+      const supplied=!tangentFields[0].disabled&&tangentFields.some(t=>t.value.trim());
+      const endpointTangents=supplied?tangentFields.map(t=>xyz(t.value)):[];
+      const coords=points();
+      let all;
+      if(editing){
+        let index=0;
+        all=editing.params.points.flatMap(p=>!Array.isArray(p)?[p]:index<coords.length?[coords[index++]]:[]);
+        all.push(...coords.slice(index));
+      }else all=[...coords,...packed('vertices')];
+      return {points:all,closed:closed.value==='closed',method:method.value,toleranceMm:Number(tol.value),
+        ...(supplied||editing?.params.endpointTangents?{endpointTangents}:{})};
+    };
+  }
+  if(action==='mixedCurve'){
+    controls(picks('a','选第一视图边','edge',1,1),picks('b','选第二视图边','edge',1,1));
+    const a=field('第一投影方向 XYZ',input('directionA','text','0, 0, 1',{required:''}));
+    const b=field('第二投影方向 XYZ',input('directionB','text','0, 1, 0',{required:''}));
+    const branch=field('交线序号（0 为全部）',input('branch','number','0',{min:0,max:32,step:1,required:''}));
+    const tol=tolerance();
+    read=()=>({a:packed('a')[0],b:packed('b')[0],directionA:xyz(a.value),directionB:xyz(b.value),
+      branch:Number(branch.value),toleranceMm:Number(tol.value)});
+  }
+  if(action==='isoCurve'){
+    controls(picks('surface','选取目标面','face',1,1));
+    const axis=field('固定参数',select('axis',[['U','U'],['V','V']]));
+    const positions=field('位置比例（0 到 1，逗号分隔）',input('positions','text','0.25, 0.5, 0.75',{required:''}),true);
+    read=()=>({target:packed('surface')[0],axis:axis.value,positions:numbers(positions.value)});
+  }
+  if(action==='wrapCurveOnFace'){
+    controls(picks('surface','选目标面','face',1,1),picks('curves','选图案边','edge',1,16));
+    const plane=field('图案所在平面',select('plane',[['XY','XY'],['XZ','XZ'],['YZ','YZ']]));
+    const box=field('比例范围（U起, V起, U止, V止）',input('uvBox','text','0.1, 0.1, 0.9, 0.9',{required:''}),true);
+    const toggles=[['swapUV','交换 UV'],['reverseU','反向 U'],['reverseV','反向 V']].map(([key,title])=>field(title,input(key,'checkbox','yes')));
+    read=()=>({target:packed('surface')[0],curves:packed('curves'),plane:plane.value,uvBox:numbers(box.value),
+      ...Object.fromEntries(toggles.map(control=>[control.name,control.checked]))});
   }
   if(action==='networkSurface'){
     controls(picks('u','选纵向边','edge',2,6),picks('v','选横向边','edge',2,6));
     const tol=tolerance();
-    read=()=>({uEdges:packed('u'),vEdges:packed('v'),toleranceMm:Number(tol.value)});
+    const strategy=field('交点处理',select('strategy',[['adaptive','自动排序与加密'],['ordered','保持输入顺序']]),true);
+    read=()=>({uEdges:packed('u'),vEdges:packed('v'),strategy:strategy.value,toleranceMm:Number(tol.value)});
   }
   if(action==='projectCurveOnFace'){
     controls(picks('surface','选目标面','face',1,1),picks('curves','选来源边','edge',1,8));
@@ -151,7 +237,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     history.length=0;revision=getState().revision;documentId=getState().document?.documentId;
     stop();changed();
   },'secondary');
-  controls(undo,reset);
+  if(!editing)controls(undo,reset);
   function refresh(message){
     const isCurrent=current(), all=[...groups.values()];
     let ready=isCurrent&&all.every(group=>group.items.length>=group.min);
@@ -184,8 +270,18 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     if(group.max===1)stop();
     changed();return true;
   };
-  d._onClose=stop;
-  bindParameterForm(form,action,()=>{
+  d._onClose=()=>{stop();handles?.close();};
+  if(editing){
+    const apply=element('button',{type:'submit',class:'primary'},'应用样条修改');
+    controls(button('取消',()=>closeDialog(),'secondary'),apply);
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(!current()||apply.disabled)return;
+      apply.disabled=true;
+      try{await onEdit(editing.id,read(),editing.name);closeDialog(false);}
+      catch(error){showError(error);}finally{apply.disabled=false;}
+    });
+  }else bindParameterForm(form,action,()=>{
     if(!current())throw new Error('工程已变化，请重新选择约束。');
     refs.length=0;const params=read();
     return {...params,_targetRefs:[...refs]};

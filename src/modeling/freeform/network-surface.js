@@ -68,6 +68,39 @@ function splineSurface(points,oc,hold) {
     array(oc.NCollection_Array1_int,grid.v.multiplicities),grid.u.degree,grid.v.degree,false,false));
 }
 
+// Keep either existing monotone order. A mixed selection is reordered using
+// intersections with the first opposite edge, then checked on every other edge.
+function familyOrder(values) {
+  const order=values.map((_,i)=>i).sort((a,b)=>values[a]-values[b]);
+  return order[0]>order.at(-1)?order.reverse():order;
+}
+function reorder(u,v,crossings) {
+  const uOrder=familyOrder(crossings.map(row=>row[0].onB));
+  const vOrder=familyOrder(crossings[0].map(item=>item.onA));
+  return {u:uOrder.map(i=>u[i]),v:vOrder.map(j=>v[j]),
+    crossings:uOrder.map(i=>vOrder.map(j=>crossings[i][j])),uOrder,vOrder};
+}
+
+// Use a common, monotone coordinate for each family. Uniform sampling in this
+// coordinate preserves narrow spans without moving intersections on input edges.
+function stations(rows,adaptive){
+  if(!adaptive)return {at:t=>t,inverse:t=>t};
+  const mean=rows[0].map((_,j)=>rows.reduce((sum,row)=>sum+(row[j]-row[0])/(row.at(-1)-row[0]),0)/rows.length);
+  const coord=t=>[t,0,0];
+  const map=traversal({at:coord,atParameter:coord},mean,1e-9);
+  const at=t=>map(t)[0];
+  function inverse(t){
+    if(t===0||t===1)return t;
+    let a=0,b=1;
+    for(let i=0;i<48;i++){
+      const m=(a+b)/2;
+      if(at(m)<t)a=m;else b=m;
+    }
+    return (a+b)/2;
+  }
+  return {at,inverse};
+}
+
 export function buildNetworkSurface(sources,params,cad) {
   const {hold,close}=scope(), oc=cad.getOC(), toleranceMm=params.toleranceMm??.01, cache=new Map();
   try {
@@ -79,23 +112,41 @@ export function buildNetworkSurface(sources,params,cad) {
       }
       used.push(edge);return {...reader,edge};
     };
-    const u=params.uEdges.map(read), v=params.vEdges.map(read);
-    const crossings=u.map(a=>v.map(b=>intersection(a,b,oc,toleranceMm)));
-    const alongU=u.map((a,i)=>traversal(a,crossings[i].map(item=>item.onA),toleranceMm));
-    const alongV=v.map((b,j)=>traversal(b,crossings.map(row=>row[j].onB),toleranceMm));
+    const first=params.uEdges.map(read),second=params.vEdges.map(read);
+    const hits=first.map(a=>second.map(b=>intersection(a,b,oc,toleranceMm)));
+    const adaptive=params.strategy==='adaptive';
+    const {u,v,crossings,uOrder,vOrder}=adaptive?reorder(first,second,hits):{u:first,v:second,crossings:hits};
+    const rows=crossings.map(row=>row.map(item=>item.onA));
+    const columns=v.map((_,j)=>crossings.map(row=>row[j].onB));
+    const alongU=u.map((a,i)=>traversal(a,rows[i],toleranceMm));
+    const alongV=v.map((b,j)=>traversal(b,columns[j],toleranceMm));
+    const U=stations(rows,adaptive),V=stations(columns,adaptive);
     const crossingPoints=crossings.map(row=>row.map(item=>item.point));
     const evaluate=(s,t)=>sub(add(blend(alongU.map(readPoint=>readPoint(s)),t),blend(alongV.map(readPoint=>readPoint(t)),s)),
       blend(crossingPoints.map(row=>blend(row,s)),t));
-    const uSteps=Math.max(12,4*(v.length-1)), vSteps=Math.max(12,4*(u.length-1));
-    const points=Array.from({length:uSteps+1},(_,i)=>Array.from({length:vSteps+1},(_,j)=>evaluate(i/uSteps,j/vSteps)));
-    const surface=splineSurface(points,oc,hold), p=hold(new oc.gp_Pnt());
-    let uDeviationMm=0, vDeviationMm=0;
-    alongU.forEach((reader,i)=>{
-      for(let j=0;j<=32;j++){const t=j/32;surface.D0(t,i/(u.length-1),p);uDeviationMm=Math.max(uDeviationMm,distance(reader(t),tuple(p)));}
-    });
-    alongV.forEach((reader,i)=>{
-      for(let j=0;j<=32;j++){const t=j/32;surface.D0(i/(v.length-1),t,p);vDeviationMm=Math.max(vDeviationMm,distance(reader(t),tuple(p)));}
-    });
+    const p=hold(new oc.gp_Pnt()),checks=adaptive?256:32;
+    let uDeviationMm,vDeviationMm,surface,grid;
+    for(const steps of adaptive?[12,24,48]:[12]){
+      const uSteps=Math.max(steps,4*(v.length-1)),vSteps=Math.max(steps,4*(u.length-1));
+      const us=Array.from({length:uSteps+1},(_,i)=>U.inverse(i/uSteps));
+      const vs=Array.from({length:vSteps+1},(_,j)=>V.inverse(j/vSteps));
+      grid=[us.length,vs.length];
+      surface=splineSurface(us.map(s=>vs.map(t=>evaluate(s,t))),oc,hold);
+      uDeviationMm=0;vDeviationMm=0;
+      alongU.forEach((reader,i)=>{
+        for(let j=0;j<=checks;j++){
+          const t=j/checks;surface.D0(U.at(t),V.at(i/(u.length-1)),p);
+          uDeviationMm=Math.max(uDeviationMm,distance(reader(t),tuple(p)));
+        }
+      });
+      alongV.forEach((reader,i)=>{
+        for(let j=0;j<=checks;j++){
+          const t=j/checks;surface.D0(U.at(i/(v.length-1)),V.at(t),p);
+          vDeviationMm=Math.max(vDeviationMm,distance(reader(t),tuple(p)));
+        }
+      });
+      if(Math.max(uDeviationMm,vDeviationMm)<=toleranceMm)break;
+    }
     if (!(Math.max(uDeviationMm,vDeviationMm)<=toleranceMm)) {
       fail('FREEFORM_TOLERANCE','样条面偏离网格边超过公差，请检查过急转折或错位的网格交点。');
     }
@@ -105,6 +156,7 @@ export function buildNetworkSurface(sources,params,cad) {
     if (!validShape(face,oc) || !(cad.measureArea(face)>1e-8)) fail('FREEFORM_NETWORK','曲线网格生成的面无效或退化。');
     const result=face.clone();
     result.freeformReport={uCurves:u.length,vCurves:v.length,toleranceMm,uDeviationMm,vDeviationMm};
+    if(adaptive)Object.assign(result.freeformReport,{strategy:'adaptive',uOrder,vOrder,grid,samplesPerCurve:checks+1});
     return result;
   } finally {close();}
 }

@@ -1,3 +1,4 @@
+import {mountSplineHandles} from './ui/forms/spline-handles.js';
 import {prepareSurfaceTexture,loadSurfaceImage,validateSurfaceAssets} from './surface-textures.js';
 import {createRecoverySaveQueue} from './recovery-save-queue.js';
 import {sanitizeSurface,mergeSurfaceOverride} from './surface-overrides.js';
@@ -215,6 +216,7 @@ const ui=createUI(document.getElementById('app'),{
   onAction:(action,params)=>traceDebug('ui',action,params,()=>performAction(action,params)).catch(error=>{reportError(error);return false;}),
   onRoundGuide:(report,handlers)=>viewport.setRoundGuide(report,handlers),
   onSurfaceSculptGuide:guide=>viewport.setSurfaceSculptGuide(guide),
+  onSplineHandles:options=>mountSplineHandles(viewport,options),
   onSurfaceFillVertexPicking:active=>{viewport.surfaceFillVertexPicking=active;},
   onReliefPlacement:async(input,handlers)=>{
     if(!input){viewport.clearReliefPlacement();return null;}
