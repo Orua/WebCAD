@@ -14,6 +14,7 @@
     "prepareReliefSculpt"
   ],
   "executableOperation": false,
+  "errorCodes": [],
   "usage": "prepareReliefSculpt后用feature.edit提交返回params",
   "synonyms": [
     "reliefSculpt",
@@ -128,5 +129,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:486fd1414e534840e5644c6a6038d82ac2d4f840e9a6f02ef412bbc8686aacc8"
+  "docsHash": "sha256:f9ce554da6b33507e8f754b950110bbf4cdd12663d81ca7b9487d33c0d5f24f3"
 }

@@ -14,11 +14,26 @@ for(const card of cards){
  for(const key of ['version','docsHash','description'])check(!!card[key],`${card.id}: missing ${key}`);
  if(card.docs)try{readDocs({docId:card.docs});}catch(e){errors.push(`${card.id}: unreadable ${card.docs}: ${e.code}`);}
  if(card.relatedTools)for(const id of card.relatedTools)check(byId.has(id),`${card.id}: missing related tool ${id}`);
- if(card.inputSchema&&card.minimalExample?.op){
+ // Preparation and placement are page methods whose payload contains
+ // an "op" field. Their schema validates the full envelope.
+ if(card.inputSchema&&card.minimalExample?.op&&!card.refsSchema){
+   try{validateSchema(card.inputSchema,card.minimalExample);}
+   catch(e){errors.push(`${card.id}: invalid page example: ${e.code||e.message}`);}
+ }
+ if(card.inputSchema&&card.minimalExample?.op&&card.refsSchema){
   const validate=params=>card.strictContract&&!card.id.startsWith('template.')?normalizeOperationParams(card.id,params):validateSchema(card.inputSchema,params);
   for(const key of ['minimalExample','normalExample']){
    const example=card[key];
    check(!!example?.params,`${card.id}: missing ${key}`);
+   if(example?.params){
+     const visit=value=>{
+       if(!value||typeof value!=='object')return;
+       if(Object.hasOwn(value,'refIndex'))check(Number.isInteger(value.refIndex)&&value.refIndex>=0&&value.refIndex<example.refs?.length,
+         `${card.id}: ${key} has an out-of-bounds refIndex`);
+       for(const child of Object.values(value))visit(child);
+     };
+     visit(example.params);
+   }
    if(example?.params)try{validate(example.params);if(card.refsSchema)validateSchema(card.refsSchema,example.refs,'refs');}catch(e){errors.push(`${card.id}: ${key} invalid: ${e.code||e.message}`);}
   }
   for(const example of card.invalidExamples||[]){

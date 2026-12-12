@@ -1014,7 +1014,9 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-contract.test.mjs"
+    "tests/operation-contract.test.mjs",
+    "tests/local-checkpoint.test.mjs",
+    "tests/rebuild-pool.test.mjs"
   ],
   "verification": {
     "contract": "not_migrated",
@@ -1963,5 +1965,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:782dd6ede74abd71a51b5eb28a5927e57268c656544b2d9941ee2c8f592c7032"
+  "docsHash": "sha256:84df0979860270eb6f8fa415a4d8c81c305e1af143f1a7d4ddfeead8357eb07b"
 }

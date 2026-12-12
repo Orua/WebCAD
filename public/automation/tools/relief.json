@@ -1541,7 +1541,15 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/relief-contract.test.mjs",
+    "tests/relief-kernel.test.mjs",
+    "tests/relief-sculpt.test.mjs",
+    "tests/relief-sculpt-kernel.test.mjs",
+    "tests/services-relief.test.mjs",
+    "tests/geometry-cache.test.mjs",
+    "tests/relief-local-patch.test.mjs",
+    "tests/services-support-intent.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -2732,5 +2740,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:4881960fa74efd6f0997c1aa862811e04200e35cc77c0c8b6606d6d88d326950"
+  "docsHash": "sha256:193bb3c6fc01d8ffd49e6e7a1b57aaeb46f49129d1f8218bf7539af54d3bc2b0"
 }

@@ -179,7 +179,9 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/sculta-reconstruction.test.mjs",
+    "tests/browser-files.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -848,5 +850,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8a081fa2deaf2c00e845f57be6e2296b1617a11c26051054f90fc2cbac82afa1"
+  "docsHash": "sha256:c0b72d1a54a6c5a4852f134dab53d96ea5648ad54719542a276cceb53f16de63"
 }

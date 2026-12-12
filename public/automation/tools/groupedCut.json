@@ -203,7 +203,9 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/precise-details.test.mjs",
+    "tests/page-api.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -916,5 +918,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e9eae32d7e2ba8ee0b4adb6c53fe125d005757f8794d003dcbdaeb2b9087420e"
+  "docsHash": "sha256:905220a5c6c04d9b339651c190a0853f9323af30dab54d83e5c5fc0ad0e5dbd8"
 }

@@ -255,7 +255,11 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/tap-tool.test.mjs",
+    "tests/tap-contract.test.mjs",
+    "tests/quick-hardware.test.mjs",
+    "tests/helical-tools.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -926,5 +930,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:71d71b1f800ea313e6174b53eeb1e3ea45749827916ac7e24710f062a57a2d52"
+  "docsHash": "sha256:05d5c6acbffde8754d22b66b7623e6ef79e2382f76b2f4681f48378c467345b1"
 }

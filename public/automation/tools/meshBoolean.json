@@ -218,7 +218,10 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/mesh-boolean.test.mjs",
+    "tests/agent-interface-coverage.test.mjs",
+    "tests/services-routing.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -828,5 +831,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:eaeea6e949948138be4bcfd4b0ad431c26eca0fa1cbe3076d97e0a668f38e221"
+  "docsHash": "sha256:e62f0baa77c3feeaf6c9de25f84fbe219ce7b132b5a476341416fdb1f7025c98"
 }

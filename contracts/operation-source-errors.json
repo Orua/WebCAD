@@ -3,6 +3,10 @@
     "sourcePaths": [
       "src/modeling/details/raisedSpan.js"
     ],
+    "testIds": [
+      "tests/precise-details.test.mjs",
+      "tests/page-api.test.mjs"
+    ],
     "codes": [
       "COVERAGE_FAILED",
       "GEOMETRY_CHECK_FAILED",
@@ -21,6 +25,10 @@
     "sourcePaths": [
       "src/modeling/details/groupedCut.js"
     ],
+    "testIds": [
+      "tests/precise-details.test.mjs",
+      "tests/page-api.test.mjs"
+    ],
     "codes": [
       "GEOMETRY_CAPACITY",
       "GEOMETRY_INVALID",
@@ -36,6 +44,10 @@
       "src/modeling/details/soft-ends.js",
       "src/modeling/details/spatial-rolling.js",
       "src/modeling/details/junction-fillet.js"
+    ],
+    "testIds": [
+      "tests/precise-details.test.mjs",
+      "tests/page-api.test.mjs"
     ],
     "codes": [
       "ADJACENT_TARGETS",
@@ -115,6 +127,10 @@
       "src/modeling/details/fair-bridge.js",
       "src/modeling/details/boundary-network.js"
     ],
+    "testIds": [
+      "tests/precise-details.test.mjs",
+      "tests/page-api.test.mjs"
+    ],
     "codes": [
       "E_BASE",
       "E_CAPACITY",
@@ -142,6 +158,10 @@
       "src/mesh/reconstruction/sculta-transaction.js",
       "src/mesh/reconstruction/parametric-solid.js"
     ],
+    "testIds": [
+      "tests/sculta-reconstruction.test.mjs",
+      "tests/browser-files.test.mjs"
+    ],
     "codes": [
       "PARAM_SCHEMA_INVALID",
       "RECONSTRUCTION_GEOMETRY_FAILED",
@@ -151,7 +171,17 @@
   "meshReconstruct": {
     "sourcePaths": [
       "src/mesh/reconstruction/reconstruct-mesh.js",
-      "src/mesh/reconstruction/topology.js"
+      "src/mesh/reconstruction/topology.js",
+      "src/mesh/reconstruction/limits.js",
+      "src/mesh/reconstruction/closed-sections.js",
+      "src/mesh/reconstruction/contact-shells.js",
+      "src/mesh/reconstruction/ellipsoid-fit.js",
+      "src/mesh/reconstruction/fair-section-skin.js",
+      "src/mesh/reconstruction/mesh-fit.js"
+    ],
+    "testIds": [
+      "tests/mesh-reconstruction.test.mjs",
+      "tests/page-api.test.mjs"
     ],
     "codes": [
       "MESH_TOOL_UNAVAILABLE",
@@ -166,6 +196,11 @@
   "curveSweep": {
     "sourcePaths": [
       "src/section-curve-loft.js"
+    ],
+    "testIds": [
+      "tests/operation-contract.test.mjs",
+      "tests/local-checkpoint.test.mjs",
+      "tests/rebuild-pool.test.mjs"
     ],
     "codes": [
       "CONTINUITY_UNSUPPORTED",
@@ -183,6 +218,12 @@
     "sourcePaths": [
       "src/modeling/manufacturing/tap-tool.js"
     ],
+    "testIds": [
+      "tests/tap-tool.test.mjs",
+      "tests/tap-contract.test.mjs",
+      "tests/quick-hardware.test.mjs",
+      "tests/helical-tools.test.mjs"
+    ],
     "codes": [
       "TAP_BORE_AMBIGUOUS",
       "TAP_DEPTH_INVALID",
@@ -194,6 +235,12 @@
     "sourcePaths": [
       "src/mesh/heightfield-relief.js"
     ],
+    "testIds": [
+      "tests/heightfield-relief.test.mjs",
+      "tests/operation-registry.test.mjs",
+      "tests/agent-interface-coverage.test.mjs",
+      "tests/services-routing.test.mjs"
+    ],
     "codes": [
       "HEIGHTFIELD_INVALID",
       "HEIGHTFIELD_SCULPT_INVALID",
@@ -204,6 +251,12 @@
   "meshBoolean": {
     "sourcePaths": [
       "src/mesh/mesh-boolean.js"
+    ],
+    "testIds": [
+      "tests/mesh-boolean.test.mjs",
+      "tests/operation-registry.test.mjs",
+      "tests/agent-interface-coverage.test.mjs",
+      "tests/services-routing.test.mjs"
     ],
     "codes": [
       "MESH_BOOLEAN_EMPTY",
@@ -217,6 +270,14 @@
     "sourcePaths": [
       "src/mesh/relief-plate.js"
     ],
+    "testIds": [
+      "tests/relief-edit.test.mjs",
+      "tests/relief-edit-kernel.test.mjs",
+      "tests/operation-registry.test.mjs",
+      "tests/pattern-machining.test.mjs",
+      "tests/agent-interface-coverage.test.mjs",
+      "tests/services-routing.test.mjs"
+    ],
     "codes": [
       "RELIEF_EDIT_CAPACITY",
       "RELIEF_PLATE_INVALID",
@@ -226,6 +287,17 @@
   "meshReliefEdit": {
     "sourcePaths": [
       "src/mesh/relief-edit.js"
+    ],
+    "testIds": [
+      "tests/relief-edit.test.mjs",
+      "tests/relief-edit-kernel.test.mjs",
+      "tests/operation-registry.test.mjs",
+      "tests/pattern-machining.test.mjs",
+      "tests/agent-interface-coverage.test.mjs",
+      "tests/relief-profile.test.mjs",
+      "tests/page-api.test.mjs",
+      "tests/relief-layers.test.mjs",
+      "tests/services-routing.test.mjs"
     ],
     "codes": [
       "NO_CHANGE",
@@ -257,6 +329,16 @@
       "src/modeling/manufacturing/cylindrical-relief.js",
       "src/relief-sculpt.js"
     ],
+    "testIds": [
+      "tests/relief-contract.test.mjs",
+      "tests/relief-kernel.test.mjs",
+      "tests/relief-sculpt.test.mjs",
+      "tests/relief-sculpt-kernel.test.mjs",
+      "tests/services-relief.test.mjs",
+      "tests/geometry-cache.test.mjs",
+      "tests/relief-local-patch.test.mjs",
+      "tests/services-support-intent.test.mjs"
+    ],
     "codes": [
       "PARAM_RANGE_INVALID",
       "PARAM_SCHEMA_INVALID",
@@ -278,6 +360,438 @@
     "sourcePaths": [
       "src/logo-model.js"
     ],
+    "testIds": [
+      "tests/operation-contract.test.mjs",
+      "tests/browser-logo-input.test.mjs"
+    ],
     "codes": []
+  },
+  "spatialSpline": {
+    "sourcePaths": [
+      "src/modeling/freeform/spatial-spline.js",
+      "src/modeling/freeform/controlled-spline.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/freeform-tools.test.mjs",
+      "tests/curve-construction.test.mjs",
+      "tests/advanced-curves.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_CURVE",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "networkSurface": {
+    "sourcePaths": [
+      "src/modeling/freeform/network-surface.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/freeform-tools.test.mjs",
+      "tests/curve-construction.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_CURVE",
+      "FREEFORM_NETWORK",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "blendCurve": {
+    "sourcePaths": [
+      "src/modeling/freeform/curve-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/space-curves.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_CURVE",
+      "FREEFORM_NETWORK",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "joinCurves": {
+    "sourcePaths": [
+      "src/modeling/freeform/curve-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/space-curves.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_CURVE",
+      "FREEFORM_NETWORK",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "extendCurve": {
+    "sourcePaths": [
+      "src/modeling/freeform/curve-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/space-curves.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_CURVE",
+      "FREEFORM_NETWORK",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "splitCurve": {
+    "sourcePaths": [
+      "src/modeling/freeform/curve-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/space-curves.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_CURVE",
+      "FREEFORM_NETWORK",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "splitSurface": {
+    "sourcePaths": [
+      "src/modeling/freeform/surface-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/face-curves.js",
+      "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/surface-construction.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_BRIDGE",
+      "FREEFORM_CURVE",
+      "FREEFORM_NETWORK",
+      "FREEFORM_PROJECTION",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "joinSurfaces": {
+    "sourcePaths": [
+      "src/modeling/freeform/surface-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/face-curves.js",
+      "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/surface-construction.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_BRIDGE",
+      "FREEFORM_CURVE",
+      "FREEFORM_NETWORK",
+      "FREEFORM_PROJECTION",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "curveOnSurface": {
+    "sourcePaths": [
+      "src/modeling/freeform/surface-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/face-curves.js",
+      "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/surface-construction.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_BRIDGE",
+      "FREEFORM_CURVE",
+      "FREEFORM_NETWORK",
+      "FREEFORM_PROJECTION",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "waterlines": {
+    "sourcePaths": [
+      "src/modeling/freeform/surface-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/face-curves.js",
+      "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/surface-construction.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_BRIDGE",
+      "FREEFORM_CURVE",
+      "FREEFORM_NETWORK",
+      "FREEFORM_PROJECTION",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "flattenFace": {
+    "sourcePaths": [
+      "src/modeling/freeform/surface-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/face-curves.js",
+      "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/surface-construction.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_BRIDGE",
+      "FREEFORM_CURVE",
+      "FREEFORM_NETWORK",
+      "FREEFORM_PROJECTION",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "gordonSurface": {
+    "sourcePaths": [
+      "src/modeling/freeform/rotation-sweep.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/gordon.js",
+      "src/modeling/freeform/network-surface.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/advanced-curves.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_CURVE",
+      "FREEFORM_NETWORK",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "rotationSweep": {
+    "sourcePaths": [
+      "src/modeling/freeform/rotation-sweep.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/gordon.js",
+      "src/modeling/freeform/network-surface.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/advanced-curves.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_CURVE",
+      "FREEFORM_NETWORK",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "blendSolid": {
+    "sourcePaths": [
+      "src/modeling/freeform/solid-transition.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/variable-bridge.js",
+      "src/modeling/freeform/surface-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/transition-analysis.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_BRIDGE",
+      "FREEFORM_CURVE",
+      "FREEFORM_NETWORK",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "variableBridge": {
+    "sourcePaths": [
+      "src/modeling/freeform/solid-transition.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/variable-bridge.js",
+      "src/modeling/freeform/surface-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/transition-analysis.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_BRIDGE",
+      "FREEFORM_CURVE",
+      "FREEFORM_NETWORK",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "reflectLines": {
+    "sourcePaths": [
+      "src/modeling/freeform/solid-transition.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/variable-bridge.js",
+      "src/modeling/freeform/surface-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/transition-analysis.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_BRIDGE",
+      "FREEFORM_CURVE",
+      "FREEFORM_NETWORK",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "mixedCurve": {
+    "sourcePaths": [
+      "src/modeling/freeform/mixed-curve.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/curve-construction.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_CURVE",
+      "FREEFORM_PROJECTION",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "isoCurve": {
+    "sourcePaths": [
+      "src/modeling/freeform/face-curves.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/curve-construction.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_CURVE",
+      "FREEFORM_PROJECTION",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "wrapCurveOnFace": {
+    "sourcePaths": [
+      "src/modeling/freeform/face-curves.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/curve-construction.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_CURVE",
+      "FREEFORM_PROJECTION",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
+    ]
+  },
+  "projectCurveOnFace": {
+    "sourcePaths": [
+      "src/modeling/freeform/project-curve.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/freeform-tools.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_CURVE",
+      "FREEFORM_PROJECTION",
+      "FREEFORM_REFERENCE"
+    ]
+  },
+  "surfaceBridge": {
+    "sourcePaths": [
+      "src/modeling/freeform/surface-bridge.js",
+      "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/freeform-tools.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_BRIDGE",
+      "FREEFORM_CURVE",
+      "FREEFORM_REFERENCE"
+    ]
+  },
+  "slopeContinue": {
+    "sourcePaths": [
+      "src/modeling/freeform/slope-continue.js",
+      "src/modeling/freeform/slope-replace-solid.js",
+      "src/modeling/freeform/slope-sections.js",
+      "src/modeling/manufacturing/surface-fill.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/slope-continue.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_CURVE",
+      "FREEFORM_REFERENCE",
+      "PARAM_SCHEMA_INVALID",
+      "SLOPE_CONTINUE_FAILED",
+      "SLOPE_HOLE_CHANGED",
+      "SLOPE_SEAM_NO_MATCH",
+      "SURFACE_FILL_BOUNDARY",
+      "SURFACE_FILL_REFERENCE",
+      "SURFACE_FILL_SOLVER",
+      "SURFACE_FILL_SUPPORT",
+      "SURFACE_FILL_THICKNESS",
+      "SURFACE_FILL_TOLERANCE"
+    ]
+  },
+  "replaceSurfacePatch": {
+    "sourcePaths": [
+      "src/modeling/freeform/replace-patch.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/freeform-tools.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_CURVE",
+      "FREEFORM_REFERENCE",
+      "FREEFORM_REPLACE",
+      "FREEFORM_TOLERANCE"
+    ]
   }
 }

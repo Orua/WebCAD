@@ -283,7 +283,11 @@
     "SLOPE_HOLE_CHANGED",
     "SURFACE_FILL_BOUNDARY",
     "SURFACE_FILL_SOLVER",
-    "SURFACE_FILL_TOLERANCE"
+    "SURFACE_FILL_TOLERANCE",
+    "FREEFORM_CURVE",
+    "SURFACE_FILL_REFERENCE",
+    "SURFACE_FILL_SUPPORT",
+    "SURFACE_FILL_THICKNESS"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -300,7 +304,8 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/slope-continue.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -407,7 +412,7 @@
     "refs": {
       "min": 1,
       "max": 1,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -430,12 +435,20 @@
         "brep",
         "stl"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "solid",
+        "face"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -480,38 +493,58 @@
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SLOPE_SEAM_NO_MATCH",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SLOPE_CONTINUE_FAILED",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SLOPE_HOLE_CHANGED",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SURFACE_FILL_BOUNDARY",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SURFACE_FILL_SOLVER",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SURFACE_FILL_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_CURVE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SURFACE_FILL_REFERENCE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SURFACE_FILL_SUPPORT",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SURFACE_FILL_THICKNESS",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -591,11 +624,12 @@
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "slopeContinue",
@@ -604,7 +638,14 @@
       "slope Continue operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/slope-continue.js",
+      "src/modeling/freeform/slope-replace-solid.js",
+      "src/modeling/freeform/slope-sections.js",
+      "src/modeling/manufacturing/surface-fill.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "半坡续面 / Refit and close a descending seam in an exact solid",
   "whenToUse": [
@@ -623,12 +664,20 @@
       "brep",
       "stl"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "solid",
+      "face"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -673,38 +722,58 @@
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SLOPE_SEAM_NO_MATCH",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SLOPE_CONTINUE_FAILED",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SLOPE_HOLE_CHANGED",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SURFACE_FILL_BOUNDARY",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SURFACE_FILL_SOLVER",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SURFACE_FILL_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_CURVE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SURFACE_FILL_REFERENCE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SURFACE_FILL_SUPPORT",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SURFACE_FILL_THICKNESS",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -1022,5 +1091,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7f660cdecf9370954e529c27e884ecb0222bdade6986e22613ade76d18afb8a6"
+  "docsHash": "sha256:0929083ef122b95b01b30c94bd9caac8c53d670a8bdcd9a5282be81445c3bfa0"
 }

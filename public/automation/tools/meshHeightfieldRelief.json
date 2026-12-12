@@ -395,7 +395,10 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/heightfield-relief.test.mjs",
+    "tests/agent-interface-coverage.test.mjs",
+    "tests/services-routing.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -1209,5 +1212,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:770b874cd4c9dcf90607429996fba97672e3823963cf7398a327a3e1f92face4"
+  "docsHash": "sha256:c81afb38dab9c5f88a2a9e079212af3651aac0788cf5323847a1cb319b87949a"
 }

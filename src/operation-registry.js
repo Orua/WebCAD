@@ -1,3 +1,5 @@
+import {exampleReferenceCount} from './operation-contracts.js';
+import {freeformIds} from './modeling/freeform/freeform-contracts.js';
 import {spineLawKnots} from './spine-law-sampling.js';
 import {assertBodyResizeParams} from './body-resize.js';
 import {assertSubdBrushProtection} from './subd-brushes.js';
@@ -104,7 +106,7 @@ function buildCard(id, source) {
   const preserves = profileSolidIds.includes(id) ? 'Preserves section/path sources; replaces only the last target for join/cut/intersect.' : ['raisedSpan','meshReconstruct','guidedLoft','badge','copy', 'planeSection', 'faceBoundary', 'extractFaces', 'extractShell', 'surfaceTrim', 'referenceExtrude', 'referenceLoft','profileOffset','profileRepair',...mechanicalPreservedIds].includes(id) ? true
     : ['mirror', 'extractSolid'].includes(id) ? 'unless keepOriginal=false' : false;
   const minRefs = refsSchema.minItems;
-  const example = { op: id, params: clone(examples[id]), refs: Array.from({ length: minRefs }, (_, i) => `<current-bodyId-${i + 1}>`) };
+  const example = { op: id, params: clone(examples[id]), refs: Array.from({ length: exampleReferenceCount(examples[id],minRefs) }, (_, i) => `<current-bodyId-${i + 1}>`) };
   const exampleNotes = {
     referenceInstructions: 'Resolve body IDs from get_state_v2. Numeric topology examples are placeholders: query the actual current body; never assume faceId/edgeId 0 has a spatial meaning.',
     validation: strict ? 'strict-parameter-schema' : special ? 'dedicated-entry-only' : 'advisory-schema-only; kernel prerequisites are not certified by this example',
@@ -199,12 +201,32 @@ function buildCard(id, source) {
       minimalExample: { kind }, normalExample: { kind, ...clone(definition.defaults) } })) } : {}),
     verification: { contract: strict ? 'covered-by-contract-tests' : 'not_migrated', kernel: 'See test run report; card generation is not proof of kernel execution.' } };
   const details=clone(source.contract);
+  const isFreeform=freeformIds.includes(id);
+  if(isFreeform||['meshReconstruct','boundedFillet','patchOpening'].includes(id)){
+    if(id==='patchOpening')card.resultShapeTypes=['solid','shell','face'];
+    if(id==='meshReconstruct')card.resultShapeTypes=['solid','compound of solids'];
+    details.outputs.consumesRefs=card.consumesInputs;
+    details.outputs.resultShapeTypes=[...card.resultShapeTypes];
+    const report=isFreeform?'freeformReport':id==='meshReconstruct'?'reconstructionReport':'detailReport';
+    details.outputs.evidence={preview:'preview.scope',committed:'getState().bodies[].'+report};
+    if(isFreeform){
+      details.refs.meaning='refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。';
+      details.related=['queryGeometry','measure','surfaceAnalysis','preview.start','preview.commit','preview.cancel'];
+      if(card.resultShapeTypes.every(s=>s==='edge'||s.includes('edges')))details.outputs.metrics=['bounds','edgeCount','length'];
+      if(!card.resultShapeTypes.includes('solid'))details.outputs.exportFormats=['step','brep'];
+    }
+    if(id==='meshReconstruct'){
+      details.related=['inspectMeshReconstruction','queryGeometry','measure','preview.start','preview.commit','preview.cancel'];
+      details.whenNotToUse=[{case:'源网格开口、非流形或超出容量时，先检查闭壳、分件和截面。',use:'inspectMeshReconstruction'}];
+    }
+  }
   details.params=Object.fromEntries(Object.entries(card.inputSchema.properties||{}).map(([key,schema])=>[key,details.params[key]||{meaning:schema.description||key,unit:schema.unit||'none',range:[schema.minimum??null,schema.maximum??null],default:{behavior:'omitted; source default'}}]));
   if(['meshHeightfieldRelief','meshBoolean'].includes(id))card.invalidExamples=details.examples.invalid;
   else if(!strict)card.invalidExamples=[{params:{__invalid:true},errorCode:'PARAM_SCHEMA_INVALID'}];
   details.examples={minimal:clone(card.minimalExample),normal:clone(card.normalExample),invalid:clone(card.invalidExamples)};
   details.errors=[...new Set([...card.errorCodes,...details.errors.map(e=>e.code),...(operationSourceErrors[id]?.codes||[])])].map(code=>details.errors.find(e=>e.code===code)||{code,when:'该操作源码或共享执行流程拒绝输入；核对来源与参数限制',recovery:'读取当前工具卡并修正参数或来源'});
   details.sourcePaths=operationSourceErrors[id]?.sourcePaths||[];
+  if(operationSourceErrors[id]?.testIds)card.testIds=[...new Set([...card.testIds,...operationSourceErrors[id].testIds])];
   Object.assign(card,{contract:details,purpose:details.purpose,whenToUse:details.whenToUse,whenNotToUse:details.whenNotToUse,limits:details.limits,outputs:details.outputs,errors:details.errors,routing:details.routing,status:details.status,relatedTools:details.related,synonyms:[...new Set([...details.synonyms,...card.synonyms])],errorCodes:details.errors.map(e=>e.code),testIds:card.testIds.length?card.testIds:['tests/operation-contract.test.mjs']});
   card.availabilityGuidance='implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.';
   if(id==='curvedLogo')Object.assign(card,{deprecated:true,replacement:'logo',status:'deprecated',contract:{...details,status:'deprecated',replacement:'logo'}});

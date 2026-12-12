@@ -314,7 +314,8 @@
       "toleranceMm": 0.01
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "normalExample": {
@@ -353,7 +354,8 @@
       "toleranceMm": 0.01
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "invalidExamples": [
@@ -427,7 +429,8 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/transition-analysis.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -537,7 +540,7 @@
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -557,15 +560,21 @@
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "face"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -610,23 +619,23 @@
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
@@ -635,8 +644,8 @@
       },
       {
         "code": "FREEFORM_BRIDGE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -676,7 +685,8 @@
           "toleranceMm": 0.01
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "normal": {
@@ -715,7 +725,8 @@
           "toleranceMm": 0.01
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "invalid": [
@@ -764,11 +775,12 @@
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "variableBridge",
@@ -777,7 +789,14 @@
       "variable Bridge operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/solid-transition.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/variable-bridge.js",
+      "src/modeling/freeform/surface-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "变张力过渡面 / variable tension bridge",
   "whenToUse": [
@@ -793,15 +812,21 @@
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "face"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -846,23 +871,23 @@
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
@@ -871,8 +896,8 @@
     },
     {
       "code": "FREEFORM_BRIDGE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -1298,5 +1323,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fda6914f0c3aca5a7dc1e2436187d3e3a874c36f54b8b5935d6560f2bfbb2815"
+  "docsHash": "sha256:b8d974dc2b59e02e2a24d2466c7f787a76935566350ccb826ec2afc39f6f18c5"
 }

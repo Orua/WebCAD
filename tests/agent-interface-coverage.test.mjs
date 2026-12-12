@@ -71,6 +71,35 @@ test('all addable operations including advisory and templates prepare their curr
  assert.equal(writes,0);
 });
 
+test('construction cards bind every source index and publish actual output and receipt types',()=>{
+ const names=['blendCurve','joinCurves','extendCurve','splitCurve','splitSurface','joinSurfaces','curveOnSurface','waterlines',
+   'flattenFace','gordonSurface','rotationSweep','blendSolid','variableBridge','reflectLines','mixedCurve','isoCurve','wrapCurveOnFace'];
+ for(const id of [...names,'spatialSpline','networkSurface','surfaceBridge','meshReconstruct','boundedFillet','patchOpening']){
+   const card=getTool({id});
+   assert.equal(card.outputs.consumesRefs,card.consumesInputs,id);
+   assert.deepEqual(card.outputs.resultShapeTypes,card.resultShapeTypes,id);
+   assert.ok(card.contract.sourcePaths.length>0&&card.testIds.length>1,id);
+   if(names.includes(id)){
+     assert.equal(card.routing.class,'local-only',id);
+     assert.equal(card.outputs.evidence.committed,'getState().bodies[].freeformReport');
+   }
+   for(const example of [card.minimalExample,card.normalExample,card.contract.examples.minimal,card.contract.examples.normal]){
+     const walk=v=>{
+       if(!v||typeof v!=='object')return;
+       if(Object.hasOwn(v,'refIndex'))assert.ok(v.refIndex>=0&&v.refIndex<example.refs.length,id);
+       Object.values(v).forEach(walk);
+     };
+     walk(example.params);
+     assert.ok(example.refs.length>=card.refsSchema.minItems&&example.refs.length<=card.refsSchema.maxItems);
+   }
+ }
+ const mesh=getTool({id:'meshReconstruct'});
+ assert.equal(mesh.limits.find(x=>x.name==='maxSourceTriangles').value,120000);
+ assert.equal(mesh.limits.find(x=>x.name==='maxSelectedComponents').value,mesh.inputSchema.properties.components.maxItems);
+ assert.equal(getTool({id:'gordonSurface'}).minimalExample.refs.length,4);
+ assert.ok(getTool({id:'splitSurface'}).resultShapeTypes.includes('compound of faces'));
+});
+
 test('page and command questions resume the same call while preserving original target permissions',async()=>{
  const prepare=newPreflight(),plan=await prepare({toolId:'inspectDraft',args:{}});
  assert.equal(plan.status,'needs_input');assert.deepEqual(plan.questions.map(q=>q.answerPath),['args.pullDirection','args.thresholdDeg']);

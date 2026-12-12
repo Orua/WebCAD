@@ -487,7 +487,9 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/precise-details.test.mjs",
+    "tests/page-api.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -641,7 +643,15 @@
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "solid",
+        "compound (operation-dependent)"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].detailReport"
+      }
     },
     "errors": [
       {
@@ -1087,7 +1097,15 @@
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "solid",
+      "compound (operation-dependent)"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].detailReport"
+    }
   },
   "errors": [
     {
@@ -1870,5 +1888,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3bfcdcef74ac1599df885d8f385988d426730e2e9fecf1d8ebf443e1cbf551a4"
+  "docsHash": "sha256:8ef2e377d13cdd64817baac79d712a5cb621045fef1fb69209c796d9c171d209"
 }

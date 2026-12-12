@@ -266,7 +266,8 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/transition-analysis.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -320,7 +321,7 @@
     "refs": {
       "min": 2,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -343,12 +344,19 @@
         "brep",
         "stl"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "solid"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -393,23 +401,23 @@
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
@@ -418,8 +426,8 @@
       },
       {
         "code": "FREEFORM_BRIDGE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -486,11 +494,12 @@
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "blendSolid",
@@ -499,7 +508,14 @@
       "blend Solid operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/solid-transition.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/variable-bridge.js",
+      "src/modeling/freeform/surface-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "实体光顺连接 / blend solid",
   "whenToUse": [
@@ -518,12 +534,19 @@
       "brep",
       "stl"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "solid"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -568,23 +591,23 @@
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
@@ -593,8 +616,8 @@
     },
     {
       "code": "FREEFORM_BRIDGE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -1020,5 +1043,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1de1bc026f402592c156b61b53aeba645a4ffdd58159928ba29ee7fcfea53867"
+  "docsHash": "sha256:a86de6c08a5b994b0390b55e0464e554ee31c41779e7fdf4720d51a1cd45b037"
 }

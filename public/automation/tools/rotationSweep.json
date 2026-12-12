@@ -235,7 +235,8 @@
       "toleranceMm": 0.01
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "normalExample": {
@@ -265,7 +266,8 @@
       "toleranceMm": 0.01
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "invalidExamples": [
@@ -330,7 +332,8 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/advanced-curves.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -400,7 +403,7 @@
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -420,15 +423,21 @@
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "face"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -473,23 +482,23 @@
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
@@ -530,7 +539,8 @@
           "toleranceMm": 0.01
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "normal": {
@@ -560,7 +570,8 @@
           "toleranceMm": 0.01
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "invalid": [
@@ -600,11 +611,12 @@
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "rotationSweep",
@@ -613,7 +625,14 @@
       "rotation Sweep operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/rotation-sweep.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/gordon.js",
+      "src/modeling/freeform/network-surface.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "绕心旋转扫掠 / rotation sweep",
   "whenToUse": [
@@ -629,15 +648,21 @@
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "face"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -682,23 +707,23 @@
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
@@ -1134,5 +1159,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:eb3be712884207992dfc9621e71ed4b82976b729021e6beb0c925b9e5d94950e"
+  "docsHash": "sha256:032a4c480d7407f6749a75b237c956cc4ab15c4a09cb8ec5a5fb2376c81cb02c"
 }

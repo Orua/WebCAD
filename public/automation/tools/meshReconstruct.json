@@ -169,7 +169,7 @@
   ],
   "resultShapeTypes": [
     "solid",
-    "compound (operation-dependent)"
+    "compound of solids"
   ],
   "consumesInputs": false,
   "preservesInputs": true,
@@ -184,16 +184,16 @@
   "idempotency": "Current documentInstanceId in-memory receipts only; no cross-reload guarantee.",
   "limits": [
     {
-      "name": "maxFeatures",
-      "value": 2000,
+      "name": "maxSourceTriangles",
+      "value": 120000,
       "unit": "count",
-      "source": "src/limits.js#document.maxFeatures"
+      "source": "src/limits.js#meshReconstruct.maxSourceTriangles"
     },
     {
-      "name": "maxBytes",
-      "value": 20971520,
+      "name": "maxSelectedComponents",
+      "value": 256,
       "unit": "count",
-      "source": "src/limits.js#document.maxBytes"
+      "source": "src/limits.js#meshReconstruct.maxSelectedComponents"
     }
   ],
   "knownUnsupportedCases": [
@@ -264,7 +264,9 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/mesh-reconstruction.test.mjs",
+    "tests/page-api.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -277,8 +279,8 @@
     ],
     "whenNotToUse": [
       {
-        "case": "输入是三角网格，需要网格加工",
-        "use": "meshBoolean"
+        "case": "源网格开口、非流形或超出容量时，先检查闭壳、分件和截面。",
+        "use": "inspectMeshReconstruction"
       }
     ],
     "params": {
@@ -383,16 +385,16 @@
     },
     "limits": [
       {
-        "name": "maxFeatures",
-        "value": 2000,
+        "name": "maxSourceTriangles",
+        "value": 120000,
         "unit": "count",
-        "source": "src/limits.js#document.maxFeatures"
+        "source": "src/limits.js#meshReconstruct.maxSourceTriangles"
       },
       {
-        "name": "maxBytes",
-        "value": 20971520,
+        "name": "maxSelectedComponents",
+        "value": 256,
         "unit": "count",
-        "source": "src/limits.js#document.maxBytes"
+        "source": "src/limits.js#meshReconstruct.maxSelectedComponents"
       }
     ],
     "outputs": {
@@ -407,7 +409,15 @@
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "solid",
+        "compound of solids"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].reconstructionReport"
+      }
     },
     "errors": [
       {
@@ -519,11 +529,12 @@
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
+      "inspectMeshReconstruction",
       "queryGeometry",
       "measure",
-      "files.export"
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "meshReconstruct",
@@ -534,7 +545,13 @@
     "status": "experimental",
     "sourcePaths": [
       "src/mesh/reconstruction/reconstruct-mesh.js",
-      "src/mesh/reconstruction/topology.js"
+      "src/mesh/reconstruction/topology.js",
+      "src/mesh/reconstruction/limits.js",
+      "src/mesh/reconstruction/closed-sections.js",
+      "src/mesh/reconstruction/contact-shells.js",
+      "src/mesh/reconstruction/ellipsoid-fit.js",
+      "src/mesh/reconstruction/fair-section-skin.js",
+      "src/mesh/reconstruction/mesh-fit.js"
     ]
   },
   "purpose": "网格曲面重建 / Mesh surface reconstruction",
@@ -543,8 +560,8 @@
   ],
   "whenNotToUse": [
     {
-      "case": "输入是三角网格，需要网格加工",
-      "use": "meshBoolean"
+      "case": "源网格开口、非流形或超出容量时，先检查闭壳、分件和截面。",
+      "use": "inspectMeshReconstruction"
     }
   ],
   "outputs": {
@@ -559,7 +576,15 @@
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "solid",
+      "compound of solids"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].reconstructionReport"
+    }
   },
   "errors": [
     {
@@ -1053,5 +1078,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1a6b395352c2c6ec98a7304eb34f279f080510a3690d536f1df4ebdee144cb17"
+  "docsHash": "sha256:1ad884de490eb642268de5699bc0e7b69077a02100033beb1a297e8c0c87915a"
 }

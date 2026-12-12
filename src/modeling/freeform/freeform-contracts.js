@@ -111,7 +111,9 @@ export const freeformExamples={
 };
 export const freeformResultTypes={
   ...mapTools(s=>[s.result]),
-  mixedCurve:['edge','wire'],isoCurve:['edge','wire'],wrapCurveOnFace:['edge','wire'],
+  splitSurface:['compound of faces'],splitCurve:['compound of edges'],
+  reflectLines:['edge','compound of edges'],waterlines:['edge','compound of edges'],
+  mixedCurve:['edge','compound of edges'],isoCurve:['edge','compound of edges'],wrapCurveOnFace:['edge','compound of edges'],
   spatialSpline:['edge'],networkSurface:['face'],projectCurveOnFace:['wire','face'],
   surfaceBridge:['face','solid'],slopeContinue:['solid','face'],replaceSurfacePatch:['solid'],
 };

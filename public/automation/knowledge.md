@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.85.0 · sha256:83a3fd60fc8ad5bfd3698d969a36026f8ab214e0e7976eacccb59c75e0626690
+API 1.85.0 · sha256:21c6c78fb61714116acd9b1c0766bac88415543b6334aa71da899f07179cc619
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -31345,7 +31345,8 @@ workbench.invokeExtension: contextPolicy=revision
       "scaleB": 1
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "normalExample": {
@@ -31367,7 +31368,8 @@ workbench.invokeExtension: contextPolicy=revision
       "scaleB": 1
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "invalidExamples": [
@@ -31424,7 +31426,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/space-curves.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -31510,7 +31513,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -31530,15 +31533,21 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
-        "area",
-        "volume (when available)"
-      ]
+        "edgeCount",
+        "length"
+      ],
+      "resultShapeTypes": [
+        "edge"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -31583,23 +31592,23 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
@@ -31632,7 +31641,8 @@ workbench.invokeExtension: contextPolicy=revision
           "scaleB": 1
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "normal": {
@@ -31654,7 +31664,8 @@ workbench.invokeExtension: contextPolicy=revision
           "scaleB": 1
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "invalid": [
@@ -31686,11 +31697,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "blendCurve",
@@ -31699,7 +31711,12 @@ workbench.invokeExtension: contextPolicy=revision
       "blend Curve operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/curve-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "空间曲线接顺 / 曲线相接",
   "whenToUse": [
@@ -31715,15 +31732,21 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
-      "area",
-      "volume (when available)"
-    ]
+      "edgeCount",
+      "length"
+    ],
+    "resultShapeTypes": [
+      "edge"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -31768,23 +31791,23 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
@@ -32220,7 +32243,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f1364643c4ce3b4186bc69e73ee71daffb18cd03fd295372e28cb525bf99c97a"
+  "docsHash": "sha256:6a20f42ce5ba6943c5ee86f893cf5b3a865b3f98e7ecca6b3a1e8eded2d73457"
 }
 ```
 
@@ -32495,7 +32518,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/transition-analysis.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -32549,7 +32573,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 2,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -32572,12 +32596,19 @@ workbench.invokeExtension: contextPolicy=revision
         "brep",
         "stl"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "solid"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -32622,23 +32653,23 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
@@ -32647,8 +32678,8 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_BRIDGE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -32715,11 +32746,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "blendSolid",
@@ -32728,7 +32760,14 @@ workbench.invokeExtension: contextPolicy=revision
       "blend Solid operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/solid-transition.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/variable-bridge.js",
+      "src/modeling/freeform/surface-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "实体光顺连接 / blend solid",
   "whenToUse": [
@@ -32747,12 +32786,19 @@ workbench.invokeExtension: contextPolicy=revision
       "brep",
       "stl"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "solid"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -32797,23 +32843,23 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
@@ -32822,8 +32868,8 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_BRIDGE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -33249,7 +33295,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1de1bc026f402592c156b61b53aeba645a4ffdd58159928ba29ee7fcfea53867"
+  "docsHash": "sha256:a86de6c08a5b994b0390b55e0464e554ee31c41779e7fdf4720d51a1cd45b037"
 }
 ```
 
@@ -33745,7 +33791,9 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/precise-details.test.mjs",
+    "tests/page-api.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -33899,7 +33947,15 @@ workbench.invokeExtension: contextPolicy=revision
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "solid",
+        "compound (operation-dependent)"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].detailReport"
+      }
     },
     "errors": [
       {
@@ -34345,7 +34401,15 @@ workbench.invokeExtension: contextPolicy=revision
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "solid",
+      "compound (operation-dependent)"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].detailReport"
+    }
   },
   "errors": [
     {
@@ -35128,7 +35192,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3bfcdcef74ac1599df885d8f385988d426730e2e9fecf1d8ebf443e1cbf551a4"
+  "docsHash": "sha256:8ef2e377d13cdd64817baac79d712a5cb621045fef1fb69209c796d9c171d209"
 }
 ```
 
@@ -41649,7 +41713,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/surface-construction.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -41695,7 +41760,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -41715,15 +41780,21 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
-        "area",
-        "volume (when available)"
-      ]
+        "edgeCount",
+        "length"
+      ],
+      "resultShapeTypes": [
+        "edge"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -41768,33 +41839,33 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_BRIDGE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -41886,11 +41957,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "curveOnSurface",
@@ -41899,7 +41971,14 @@ workbench.invokeExtension: contextPolicy=revision
       "curve On Surface operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/surface-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/face-curves.js",
+      "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "面上参数曲线 / curve on surface",
   "whenToUse": [
@@ -41915,15 +41994,21 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
-      "area",
-      "volume (when available)"
-    ]
+      "edgeCount",
+      "length"
+    ],
+    "resultShapeTypes": [
+      "edge"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -41968,33 +42053,33 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_BRIDGE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -42420,7 +42505,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8ea499af20ee949dce56edaad5b6db8d946a30874217f07666199095c05b5050"
+  "docsHash": "sha256:e257be6018e2e9fe4ee9cfb50ed5a77f7a493d180b71074719627ac8afd90263"
 }
 ```
 
@@ -43443,7 +43528,9 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-contract.test.mjs"
+    "tests/operation-contract.test.mjs",
+    "tests/local-checkpoint.test.mjs",
+    "tests/rebuild-pool.test.mjs"
   ],
   "verification": {
     "contract": "not_migrated",
@@ -44392,7 +44479,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:782dd6ede74abd71a51b5eb28a5927e57268c656544b2d9941ee2c8f592c7032"
+  "docsHash": "sha256:84df0979860270eb6f8fa415a4d8c81c305e1af143f1a7d4ddfeead8357eb07b"
 }
 ```
 
@@ -50083,7 +50170,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/space-curves.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -50145,7 +50233,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -50165,15 +50253,21 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
-        "area",
-        "volume (when available)"
-      ]
+        "edgeCount",
+        "length"
+      ],
+      "resultShapeTypes": [
+        "edge"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -50218,23 +50312,23 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
@@ -50303,11 +50397,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "extendCurve",
@@ -50316,7 +50411,12 @@ workbench.invokeExtension: contextPolicy=revision
       "extend Curve operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/curve-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "延伸空间曲线 / extend curve",
   "whenToUse": [
@@ -50332,15 +50432,21 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
-      "area",
-      "volume (when available)"
-    ]
+      "edgeCount",
+      "length"
+    ],
+    "resultShapeTypes": [
+      "edge"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -50385,23 +50491,23 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
@@ -50837,7 +50943,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dea5ad509c0156f72e915788e2889245de9d32f7633dc2ce2910252fa7e9dbb0"
+  "docsHash": "sha256:81543e3b19db29cc91d82bac4fb38538167451fb4c81005574fce82b31259861"
 }
 ```
 
@@ -59959,7 +60065,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/surface-construction.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -59989,7 +60096,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -60009,15 +60116,21 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "face"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -60062,33 +60175,33 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_BRIDGE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -60135,11 +60248,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "flattenFace",
@@ -60148,7 +60262,14 @@ workbench.invokeExtension: contextPolicy=revision
       "flatten Face operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/surface-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/face-curves.js",
+      "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "柱锥面展开 / flatten face",
   "whenToUse": [
@@ -60164,15 +60285,21 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "face"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -60217,33 +60344,33 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_BRIDGE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -60669,7 +60796,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c0a8b477cc53e654d97431270b9e42e2041c8bbadb96859050cafdff72cb1fe2"
+  "docsHash": "sha256:26277fb9800d59c824af77e051eb6e2301b29b46c36bc77e35235c5d45c825ba"
 }
 ```
 
@@ -60901,7 +61028,10 @@ workbench.invokeExtension: contextPolicy=revision
       "toleranceMm": 0.01
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>",
+      "<current-bodyId-3>",
+      "<current-bodyId-4>"
     ]
   },
   "normalExample": {
@@ -60932,7 +61062,10 @@ workbench.invokeExtension: contextPolicy=revision
       "toleranceMm": 0.01
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>",
+      "<current-bodyId-3>",
+      "<current-bodyId-4>"
     ]
   },
   "invalidExamples": [
@@ -60998,7 +61131,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/advanced-curves.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -61060,7 +61194,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -61080,15 +61214,21 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "face"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -61133,23 +61273,23 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
@@ -61191,7 +61331,10 @@ workbench.invokeExtension: contextPolicy=revision
           "toleranceMm": 0.01
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>",
+          "<current-bodyId-3>",
+          "<current-bodyId-4>"
         ]
       },
       "normal": {
@@ -61222,7 +61365,10 @@ workbench.invokeExtension: contextPolicy=revision
           "toleranceMm": 0.01
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>",
+          "<current-bodyId-3>",
+          "<current-bodyId-4>"
         ]
       },
       "invalid": [
@@ -61263,11 +61409,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "gordonSurface",
@@ -61276,7 +61423,14 @@ workbench.invokeExtension: contextPolicy=revision
       "gordon Surface operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/rotation-sweep.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/gordon.js",
+      "src/modeling/freeform/network-surface.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "Gordon 控制网曲面 / Gordon surface",
   "whenToUse": [
@@ -61292,15 +61446,21 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "face"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -61345,23 +61505,23 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
@@ -61797,7 +61957,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5a6ac797448242ea4ded690ee8a658c7fd781728b726f214a82cb24231518348"
+  "docsHash": "sha256:2c53b62f72c449ba45b342c2acb4f85ab75f0efb2599bd74dce0e0004ca5a77b"
 }
 ```
 
@@ -62696,7 +62856,9 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/precise-details.test.mjs",
+    "tests/page-api.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -63409,7 +63571,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e9eae32d7e2ba8ee0b4adb6c53fe125d005757f8794d003dcbdaeb2b9087420e"
+  "docsHash": "sha256:905220a5c6c04d9b339651c190a0853f9323af30dab54d83e5c5fc0ad0e5dbd8"
 }
 ```
 
@@ -69963,7 +70125,7 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "resultShapeTypes": [
     "edge",
-    "wire"
+    "compound of edges"
   ],
   "consumesInputs": false,
   "preservesInputs": true,
@@ -70063,7 +70225,8 @@ workbench.invokeExtension: contextPolicy=revision
     "SIZE_LIMIT",
     "FREEFORM_REFERENCE",
     "FREEFORM_PROJECTION",
-    "FREEFORM_TOLERANCE"
+    "FREEFORM_TOLERANCE",
+    "FREEFORM_CURVE"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -70080,7 +70243,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/curve-construction.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -70126,7 +70290,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -70146,15 +70310,22 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
-        "area",
-        "volume (when available)"
-      ]
+        "edgeCount",
+        "length"
+      ],
+      "resultShapeTypes": [
+        "edge",
+        "compound of edges"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -70199,18 +70370,23 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_CURVE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -70275,11 +70451,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "isoCurve",
@@ -70288,7 +70465,11 @@ workbench.invokeExtension: contextPolicy=revision
       "iso Curve operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/face-curves.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "曲面等参线 / Extract U or V isocurves inside a trimmed face",
   "whenToUse": [
@@ -70304,15 +70485,22 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
-      "area",
-      "volume (when available)"
-    ]
+      "edgeCount",
+      "length"
+    ],
+    "resultShapeTypes": [
+      "edge",
+      "compound of edges"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -70357,18 +70545,23 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_CURVE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -70794,7 +70987,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:eab971dbbd095a3540bfb31d210ccbe2902a1a642f735910a209c0f189d1ec99"
+  "docsHash": "sha256:2c55fce2842d3dddd5d951bb521d3202d8a54bd30da8835e28f8fb59f49e7d33"
 }
 ```
 
@@ -70963,7 +71156,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "normalExample": {
@@ -70981,7 +71175,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "invalidExamples": [
@@ -71034,7 +71229,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/space-curves.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -71064,7 +71260,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -71084,15 +71280,21 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
-        "area",
-        "volume (when available)"
-      ]
+        "edgeCount",
+        "length"
+      ],
+      "resultShapeTypes": [
+        "edge"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -71137,23 +71339,23 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
@@ -71182,7 +71384,8 @@ workbench.invokeExtension: contextPolicy=revision
           ]
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "normal": {
@@ -71200,7 +71403,8 @@ workbench.invokeExtension: contextPolicy=revision
           ]
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "invalid": [
@@ -71228,11 +71432,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "joinCurves",
@@ -71241,7 +71446,12 @@ workbench.invokeExtension: contextPolicy=revision
       "join Curves operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/curve-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "拼接空间曲线 / join curves",
   "whenToUse": [
@@ -71257,15 +71467,21 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
-      "area",
-      "volume (when available)"
-    ]
+      "edgeCount",
+      "length"
+    ],
+    "resultShapeTypes": [
+      "edge"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -71310,23 +71526,23 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
@@ -71762,7 +71978,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5841c7c482f135c586e53f011cf0ff4dedbc3f2d5d13cd4c6134fcd4bf5bf8ac"
+  "docsHash": "sha256:db10ff9ae6a6cd78e8aa94b986d07814ef94cbacf67e2c34bd7f82184ae7b025"
 }
 ```
 
@@ -71931,7 +72147,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "normalExample": {
@@ -71949,7 +72166,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "invalidExamples": [
@@ -72002,7 +72220,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/surface-construction.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -72032,7 +72251,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -72052,15 +72271,21 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "face"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -72105,33 +72330,33 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_BRIDGE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -72150,7 +72375,8 @@ workbench.invokeExtension: contextPolicy=revision
           ]
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "normal": {
@@ -72168,7 +72394,8 @@ workbench.invokeExtension: contextPolicy=revision
           ]
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "invalid": [
@@ -72196,11 +72423,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "joinSurfaces",
@@ -72209,7 +72437,14 @@ workbench.invokeExtension: contextPolicy=revision
       "join Surfaces operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/surface-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/face-curves.js",
+      "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "合并样条面 / join surfaces",
   "whenToUse": [
@@ -72225,15 +72460,21 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "face"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -72278,33 +72519,33 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_BRIDGE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -72730,7 +72971,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:69e1584c43b1490aa1736046728e1588fba7c6bd6908ddfc95fa4a90915f2655"
+  "docsHash": "sha256:267a1b57ec80dac030477bbde828d67dc2bc6985bd32cb8b4c8343068e2dad07"
 }
 ```
 
@@ -76132,7 +76373,9 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/operation-contract.test.mjs",
+    "tests/browser-logo-input.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -77065,7 +77308,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:7e5a0a7076d1cbaea170431d37e65745efb400f1a8954eb6edc7a62275b7c0bb"
+  "docsHash": "sha256:01ef4121c36e3326ecbb8e665bb5e296361ae316c09cd10aba8afaf8b3e674d8"
 }
 ```
 
@@ -77292,7 +77535,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/mesh-boolean.test.mjs",
+    "tests/agent-interface-coverage.test.mjs",
+    "tests/services-routing.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -77902,7 +78148,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:eaeea6e949948138be4bcfd4b0ad431c26eca0fa1cbe3076d97e0a668f38e221"
+  "docsHash": "sha256:e62f0baa77c3feeaf6c9de25f84fbe219ce7b132b5a476341416fdb1f7025c98"
 }
 ```
 
@@ -78306,7 +78552,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/heightfield-relief.test.mjs",
+    "tests/agent-interface-coverage.test.mjs",
+    "tests/services-routing.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -79120,7 +79369,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:770b874cd4c9dcf90607429996fba97672e3823963cf7398a327a3e1f92face4"
+  "docsHash": "sha256:c81afb38dab9c5f88a2a9e079212af3651aac0788cf5323847a1cb319b87949a"
 }
 ```
 
@@ -79298,7 +79547,7 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "resultShapeTypes": [
     "solid",
-    "compound (operation-dependent)"
+    "compound of solids"
   ],
   "consumesInputs": false,
   "preservesInputs": true,
@@ -79313,16 +79562,16 @@ workbench.invokeExtension: contextPolicy=revision
   "idempotency": "Current documentInstanceId in-memory receipts only; no cross-reload guarantee.",
   "limits": [
     {
-      "name": "maxFeatures",
-      "value": 2000,
+      "name": "maxSourceTriangles",
+      "value": 120000,
       "unit": "count",
-      "source": "src/limits.js#document.maxFeatures"
+      "source": "src/limits.js#meshReconstruct.maxSourceTriangles"
     },
     {
-      "name": "maxBytes",
-      "value": 20971520,
+      "name": "maxSelectedComponents",
+      "value": 256,
       "unit": "count",
-      "source": "src/limits.js#document.maxBytes"
+      "source": "src/limits.js#meshReconstruct.maxSelectedComponents"
     }
   ],
   "knownUnsupportedCases": [
@@ -79393,7 +79642,9 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/mesh-reconstruction.test.mjs",
+    "tests/page-api.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -79406,8 +79657,8 @@ workbench.invokeExtension: contextPolicy=revision
     ],
     "whenNotToUse": [
       {
-        "case": "输入是三角网格，需要网格加工",
-        "use": "meshBoolean"
+        "case": "源网格开口、非流形或超出容量时，先检查闭壳、分件和截面。",
+        "use": "inspectMeshReconstruction"
       }
     ],
     "params": {
@@ -79512,16 +79763,16 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "limits": [
       {
-        "name": "maxFeatures",
-        "value": 2000,
+        "name": "maxSourceTriangles",
+        "value": 120000,
         "unit": "count",
-        "source": "src/limits.js#document.maxFeatures"
+        "source": "src/limits.js#meshReconstruct.maxSourceTriangles"
       },
       {
-        "name": "maxBytes",
-        "value": 20971520,
+        "name": "maxSelectedComponents",
+        "value": 256,
         "unit": "count",
-        "source": "src/limits.js#document.maxBytes"
+        "source": "src/limits.js#meshReconstruct.maxSelectedComponents"
       }
     ],
     "outputs": {
@@ -79536,7 +79787,15 @@ workbench.invokeExtension: contextPolicy=revision
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "solid",
+        "compound of solids"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].reconstructionReport"
+      }
     },
     "errors": [
       {
@@ -79648,11 +79907,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
+      "inspectMeshReconstruction",
       "queryGeometry",
       "measure",
-      "files.export"
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "meshReconstruct",
@@ -79663,7 +79923,13 @@ workbench.invokeExtension: contextPolicy=revision
     "status": "experimental",
     "sourcePaths": [
       "src/mesh/reconstruction/reconstruct-mesh.js",
-      "src/mesh/reconstruction/topology.js"
+      "src/mesh/reconstruction/topology.js",
+      "src/mesh/reconstruction/limits.js",
+      "src/mesh/reconstruction/closed-sections.js",
+      "src/mesh/reconstruction/contact-shells.js",
+      "src/mesh/reconstruction/ellipsoid-fit.js",
+      "src/mesh/reconstruction/fair-section-skin.js",
+      "src/mesh/reconstruction/mesh-fit.js"
     ]
   },
   "purpose": "网格曲面重建 / Mesh surface reconstruction",
@@ -79672,8 +79938,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "whenNotToUse": [
     {
-      "case": "输入是三角网格，需要网格加工",
-      "use": "meshBoolean"
+      "case": "源网格开口、非流形或超出容量时，先检查闭壳、分件和截面。",
+      "use": "inspectMeshReconstruction"
     }
   ],
   "outputs": {
@@ -79688,7 +79954,15 @@ workbench.invokeExtension: contextPolicy=revision
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "solid",
+      "compound of solids"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].reconstructionReport"
+    }
   },
   "errors": [
     {
@@ -80182,7 +80456,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1a6b395352c2c6ec98a7304eb34f279f080510a3690d536f1df4ebdee144cb17"
+  "docsHash": "sha256:1ad884de490eb642268de5699bc0e7b69077a02100033beb1a297e8c0c87915a"
 }
 ```
 
@@ -81534,7 +81808,15 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/relief-edit.test.mjs",
+    "tests/relief-edit-kernel.test.mjs",
+    "tests/pattern-machining.test.mjs",
+    "tests/agent-interface-coverage.test.mjs",
+    "tests/relief-profile.test.mjs",
+    "tests/page-api.test.mjs",
+    "tests/relief-layers.test.mjs",
+    "tests/services-routing.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -82594,7 +82876,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:d5d13de740df9fb435a2b6aecfad33cd71b3a412549258fbf2e334a664517b7b"
+  "docsHash": "sha256:b198b4da7ffffcf6721fa971582a6d6664a6999444a88d48b157a2e79151939f"
 }
 ```
 
@@ -82884,7 +83166,12 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/relief-edit.test.mjs",
+    "tests/relief-edit-kernel.test.mjs",
+    "tests/pattern-machining.test.mjs",
+    "tests/agent-interface-coverage.test.mjs",
+    "tests/services-routing.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -83546,7 +83833,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:e5a799988b9d177b0c3b5b753b897dcf9dea8d60811d8b5ad8ffab15c5de0c6b"
+  "docsHash": "sha256:ef31e1364fccfaa3d26c738b3ca2b057e31dd7a4a44aa63657bbb45c3e1e2885"
 }
 ```
 
@@ -84540,7 +84827,7 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "resultShapeTypes": [
     "edge",
-    "wire"
+    "compound of edges"
   ],
   "consumesInputs": false,
   "preservesInputs": true,
@@ -84598,7 +84885,8 @@ workbench.invokeExtension: contextPolicy=revision
       "branch": 0
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "normalExample": {
@@ -84625,7 +84913,8 @@ workbench.invokeExtension: contextPolicy=revision
       "branch": 0
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "invalidExamples": [
@@ -84667,7 +84956,8 @@ workbench.invokeExtension: contextPolicy=revision
     "SIZE_LIMIT",
     "FREEFORM_REFERENCE",
     "FREEFORM_PROJECTION",
-    "FREEFORM_TOLERANCE"
+    "FREEFORM_TOLERANCE",
+    "FREEFORM_CURVE"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -84684,7 +84974,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/curve-construction.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -84756,7 +85047,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -84776,15 +85067,22 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
-        "area",
-        "volume (when available)"
-      ]
+        "edgeCount",
+        "length"
+      ],
+      "resultShapeTypes": [
+        "edge",
+        "compound of edges"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -84829,18 +85127,23 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_CURVE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -84868,7 +85171,8 @@ workbench.invokeExtension: contextPolicy=revision
           "branch": 0
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "normal": {
@@ -84895,7 +85199,8 @@ workbench.invokeExtension: contextPolicy=revision
           "branch": 0
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "invalid": [
@@ -84932,11 +85237,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "mixedCurve",
@@ -84945,7 +85251,11 @@ workbench.invokeExtension: contextPolicy=revision
       "mixed Curve operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/mixed-curve.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "双视图空间曲线 / Intersect two directional projections of exact edges",
   "whenToUse": [
@@ -84961,15 +85271,22 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
-      "area",
-      "volume (when available)"
-    ]
+      "edgeCount",
+      "length"
+    ],
+    "resultShapeTypes": [
+      "edge",
+      "compound of edges"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -85014,18 +85331,23 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_CURVE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -85451,7 +85773,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:157b4008d07c0f442ac7cfd8858e2396e6ceb99ae5f8285575e6533f245d38e1"
+  "docsHash": "sha256:e9a0c1fc616baa0c8e914708d168babd9e718d980c11a0a632d7cc2725e23eb4"
 }
 ```
 
@@ -88637,7 +88959,8 @@ workbench.invokeExtension: contextPolicy=revision
     "SIZE_LIMIT",
     "FREEFORM_REFERENCE",
     "FREEFORM_NETWORK",
-    "FREEFORM_TOLERANCE"
+    "FREEFORM_TOLERANCE",
+    "FREEFORM_CURVE"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -88654,7 +88977,9 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/freeform-tools.test.mjs",
+    "tests/curve-construction.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -88712,7 +89037,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -88732,15 +89057,21 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "face"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -88785,18 +89116,23 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_CURVE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -88894,11 +89230,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "networkSurface",
@@ -88907,7 +89244,11 @@ workbench.invokeExtension: contextPolicy=revision
       "network Surface operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/network-surface.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "双向曲线网格曲面 / B-spline surface constrained by two crossing families of exact curves",
   "whenToUse": [
@@ -88923,15 +89264,21 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "face"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -88976,18 +89323,23 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_CURVE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -89413,7 +89765,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:83ae6db5d56e8135c9fbfa9d77e7f7ddb0be5b2538f2aa1d596ad834ff9b9ac9"
+  "docsHash": "sha256:1cb8c4cb88edea030b831bc4f28839b4e69cc6851b965f3445cb5605dc593c5e"
 }
 ```
 
@@ -92912,7 +93264,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "resultShapeTypes": [
     "solid",
-    "compound (operation-dependent)"
+    "shell",
+    "face"
   ],
   "consumesInputs": true,
   "preservesInputs": false,
@@ -93085,7 +93438,9 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/precise-details.test.mjs",
+    "tests/page-api.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -93399,7 +93754,16 @@ workbench.invokeExtension: contextPolicy=revision
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "solid",
+        "shell",
+        "face"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].detailReport"
+      }
     },
     "errors": [
       {
@@ -93682,7 +94046,16 @@ workbench.invokeExtension: contextPolicy=revision
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "solid",
+      "shell",
+      "face"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].detailReport"
+    }
   },
   "errors": [
     {
@@ -94240,7 +94613,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:50a831adb4f09e5de77551da23b0a5cd81d030178ccbf6228430e2ec2892a3dd"
+  "docsHash": "sha256:59b0af8933d8d92d9d1be791e06ee46853840246f46faba7ad8d45a2b09e1f2e"
 }
 ```
 
@@ -101744,7 +102117,8 @@ workbench.invokeExtension: contextPolicy=revision
     "GEOMETRY_INVALID",
     "SIZE_LIMIT",
     "FREEFORM_REFERENCE",
-    "FREEFORM_PROJECTION"
+    "FREEFORM_PROJECTION",
+    "FREEFORM_CURVE"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -101761,7 +102135,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/freeform-tools.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -101823,7 +102198,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -101843,15 +102218,22 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "wire",
+        "face"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -101896,13 +102278,18 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_CURVE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -101988,11 +102375,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "projectCurveOnFace",
@@ -102001,7 +102389,11 @@ workbench.invokeExtension: contextPolicy=revision
       "project Curve On Face operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/project-curve.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "曲线投影与分面 / Directional projection onto a selected exact face",
   "whenToUse": [
@@ -102017,15 +102409,22 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "wire",
+      "face"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -102070,13 +102469,18 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_CURVE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -102502,7 +102906,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3c9d11233a83c854cd17ea7a3813c52e54688df9de0dcfb80f175480d5661b1c"
+  "docsHash": "sha256:d1b051122874b61b41a2148274ae6df36469b1ca02725f734f55772a0e4ddd46"
 }
 ```
 
@@ -115929,7 +116333,9 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/precise-details.test.mjs",
+    "tests/page-api.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -116900,7 +117306,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:941e750bfd7ee377771d5489c0c3455ce485109339b5cf3b5b084d12c12ce8a0"
+  "docsHash": "sha256:7ac470aebcc8f3808ce183ffe08c3d6aacb8e8bbd49550a20377d778683e8d3a"
 }
 ```
 
@@ -119191,7 +119597,8 @@ workbench.invokeExtension: contextPolicy=revision
     "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
   ],
   "resultShapeTypes": [
-    "wire"
+    "edge",
+    "compound of edges"
   ],
   "consumesInputs": false,
   "preservesInputs": true,
@@ -119311,7 +119718,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/transition-analysis.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -119357,7 +119765,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -119377,15 +119785,22 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
-        "area",
-        "volume (when available)"
-      ]
+        "edgeCount",
+        "length"
+      ],
+      "resultShapeTypes": [
+        "edge",
+        "compound of edges"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -119430,23 +119845,23 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
@@ -119455,8 +119870,8 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_BRIDGE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -119521,11 +119936,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "reflectLines",
@@ -119534,7 +119950,14 @@ workbench.invokeExtension: contextPolicy=revision
       "reflect Lines operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/solid-transition.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/variable-bridge.js",
+      "src/modeling/freeform/surface-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "提取视向轮廓 / reflect lines",
   "whenToUse": [
@@ -119550,15 +119973,22 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
-      "area",
-      "volume (when available)"
-    ]
+      "edgeCount",
+      "length"
+    ],
+    "resultShapeTypes": [
+      "edge",
+      "compound of edges"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -119603,23 +120033,23 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
@@ -119628,8 +120058,8 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_BRIDGE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -120055,7 +120485,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8550e9a0f22bc86396d939929c835ecf41c302492474780b5245223ddd4c31a4"
+  "docsHash": "sha256:3e9b3f96e1f7d5fd7bcb97b48614dd08680de350843cdc8a45d24c1528a22a69"
 }
 ```
 
@@ -121605,7 +122035,15 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/relief-contract.test.mjs",
+    "tests/relief-kernel.test.mjs",
+    "tests/relief-sculpt.test.mjs",
+    "tests/relief-sculpt-kernel.test.mjs",
+    "tests/services-relief.test.mjs",
+    "tests/geometry-cache.test.mjs",
+    "tests/relief-local-patch.test.mjs",
+    "tests/services-support-intent.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -122796,7 +123234,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:4881960fa74efd6f0997c1aa862811e04200e35cc77c0c8b6606d6d88d326950"
+  "docsHash": "sha256:193bb3c6fc01d8ffd49e6e7a1b57aaeb46f49129d1f8218bf7539af54d3bc2b0"
 }
 ```
 
@@ -124664,7 +125102,8 @@ workbench.invokeExtension: contextPolicy=revision
     "SIZE_LIMIT",
     "FREEFORM_REFERENCE",
     "FREEFORM_REPLACE",
-    "FREEFORM_TOLERANCE"
+    "FREEFORM_TOLERANCE",
+    "FREEFORM_CURVE"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -124681,7 +125120,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/freeform-tools.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -124728,7 +125168,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 2,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -124751,12 +125191,19 @@ workbench.invokeExtension: contextPolicy=revision
         "brep",
         "stl"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "solid"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -124801,18 +125248,23 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_REPLACE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_CURVE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -124876,11 +125328,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "replaceSurfacePatch",
@@ -124889,7 +125342,11 @@ workbench.invokeExtension: contextPolicy=revision
       "replace Surface Patch operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/replace-patch.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "局部换面并缝回实体 / Replace selected solid faces with exact compatible patches",
   "whenToUse": [
@@ -124908,12 +125365,19 @@ workbench.invokeExtension: contextPolicy=revision
       "brep",
       "stl"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "solid"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -124958,18 +125422,23 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_REPLACE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_CURVE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -125395,7 +125864,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:504972f7ce5b911c248191e4cd6c76a2e926699e611f4785327d66a49e8363b5"
+  "docsHash": "sha256:682bd0c03a75c04a17899c88adaa4d8a256099d9f13bae8890dd0a02c78f5c5b"
 }
 ```
 
@@ -127309,7 +127778,8 @@ workbench.invokeExtension: contextPolicy=revision
       "toleranceMm": 0.01
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "normalExample": {
@@ -127339,7 +127809,8 @@ workbench.invokeExtension: contextPolicy=revision
       "toleranceMm": 0.01
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "invalidExamples": [
@@ -127404,7 +127875,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/advanced-curves.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -127474,7 +127946,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -127494,15 +127966,21 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "face"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -127547,23 +128025,23 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
@@ -127604,7 +128082,8 @@ workbench.invokeExtension: contextPolicy=revision
           "toleranceMm": 0.01
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "normal": {
@@ -127634,7 +128113,8 @@ workbench.invokeExtension: contextPolicy=revision
           "toleranceMm": 0.01
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "invalid": [
@@ -127674,11 +128154,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "rotationSweep",
@@ -127687,7 +128168,14 @@ workbench.invokeExtension: contextPolicy=revision
       "rotation Sweep operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/rotation-sweep.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/gordon.js",
+      "src/modeling/freeform/network-surface.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "绕心旋转扫掠 / rotation sweep",
   "whenToUse": [
@@ -127703,15 +128191,21 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "face"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -127756,23 +128250,23 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
@@ -128208,7 +128702,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:eb3be712884207992dfc9621e71ed4b82976b729021e6beb0c925b9e5d94950e"
+  "docsHash": "sha256:032a4c480d7407f6749a75b237c956cc4ab15c4a09cb8ec5a5fb2376c81cb02c"
 }
 ```
 
@@ -131531,7 +132025,9 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/sculta-reconstruction.test.mjs",
+    "tests/browser-files.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -132200,7 +132696,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8a081fa2deaf2c00e845f57be6e2296b1617a11c26051054f90fc2cbac82afa1"
+  "docsHash": "sha256:c0b72d1a54a6c5a4852f134dab53d96ea5648ad54719542a276cceb53f16de63"
 }
 ```
 
@@ -135487,7 +135983,11 @@ workbench.invokeExtension: contextPolicy=revision
     "SLOPE_HOLE_CHANGED",
     "SURFACE_FILL_BOUNDARY",
     "SURFACE_FILL_SOLVER",
-    "SURFACE_FILL_TOLERANCE"
+    "SURFACE_FILL_TOLERANCE",
+    "FREEFORM_CURVE",
+    "SURFACE_FILL_REFERENCE",
+    "SURFACE_FILL_SUPPORT",
+    "SURFACE_FILL_THICKNESS"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -135504,7 +136004,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/slope-continue.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -135611,7 +136112,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 1,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -135634,12 +136135,20 @@ workbench.invokeExtension: contextPolicy=revision
         "brep",
         "stl"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "solid",
+        "face"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -135684,38 +136193,58 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SLOPE_SEAM_NO_MATCH",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SLOPE_CONTINUE_FAILED",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SLOPE_HOLE_CHANGED",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SURFACE_FILL_BOUNDARY",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SURFACE_FILL_SOLVER",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SURFACE_FILL_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_CURVE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SURFACE_FILL_REFERENCE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SURFACE_FILL_SUPPORT",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "SURFACE_FILL_THICKNESS",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -135795,11 +136324,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "slopeContinue",
@@ -135808,7 +136338,14 @@ workbench.invokeExtension: contextPolicy=revision
       "slope Continue operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/slope-continue.js",
+      "src/modeling/freeform/slope-replace-solid.js",
+      "src/modeling/freeform/slope-sections.js",
+      "src/modeling/manufacturing/surface-fill.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "半坡续面 / Refit and close a descending seam in an exact solid",
   "whenToUse": [
@@ -135827,12 +136364,20 @@ workbench.invokeExtension: contextPolicy=revision
       "brep",
       "stl"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "solid",
+      "face"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -135877,38 +136422,58 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SLOPE_SEAM_NO_MATCH",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SLOPE_CONTINUE_FAILED",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SLOPE_HOLE_CHANGED",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SURFACE_FILL_BOUNDARY",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SURFACE_FILL_SOLVER",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SURFACE_FILL_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_CURVE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SURFACE_FILL_REFERENCE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SURFACE_FILL_SUPPORT",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "SURFACE_FILL_THICKNESS",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -136226,7 +136791,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7f660cdecf9370954e529c27e884ecb0222bdade6986e22613ade76d18afb8a6"
+  "docsHash": "sha256:0929083ef122b95b01b30c94bd9caac8c53d670a8bdcd9a5282be81445c3bfa0"
 }
 ```
 
@@ -138630,7 +139195,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/freeform-tools.test.mjs",
+    "tests/curve-construction.test.mjs",
+    "tests/advanced-curves.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -138729,7 +139297,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 0,
       "max": 16,
-      "meaning": "独立创建，不引用已有实体"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -138749,15 +139317,21 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
       "consumesRefs": false,
       "metrics": [
         "bounds",
-        "area",
-        "volume (when available)"
-      ]
+        "edgeCount",
+        "length"
+      ],
+      "resultShapeTypes": [
+        "edge"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -138802,18 +139376,18 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -138901,11 +139475,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "spatialSpline",
@@ -138914,7 +139489,12 @@ workbench.invokeExtension: contextPolicy=revision
       "spatial Spline operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/spatial-spline.js",
+      "src/modeling/freeform/controlled-spline.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance",
   "whenToUse": [
@@ -138930,15 +139510,21 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
     "consumesRefs": false,
     "metrics": [
       "bounds",
-      "area",
-      "volume (when available)"
-    ]
+      "edgeCount",
+      "length"
+    ],
+    "resultShapeTypes": [
+      "edge"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -138983,18 +139569,18 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -139420,7 +140006,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a73a00558881c068b98e84ed7e5263875e066d255ea297ba060547b97523eac0"
+  "docsHash": "sha256:71a314f21bed638c8218ddcd9ed977f8cfbd4208e5764600736ce8b7bddef680"
 }
 ```
 
@@ -140993,7 +141579,7 @@ workbench.invokeExtension: contextPolicy=revision
     "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
   ],
   "resultShapeTypes": [
-    "wire"
+    "compound of edges"
   ],
   "consumesInputs": false,
   "preservesInputs": true,
@@ -141110,7 +141696,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/space-curves.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -141167,7 +141754,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -141187,15 +141774,21 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
-        "area",
-        "volume (when available)"
-      ]
+        "edgeCount",
+        "length"
+      ],
+      "resultShapeTypes": [
+        "compound of edges"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -141240,23 +141833,23 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
@@ -141328,11 +141921,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "splitCurve",
@@ -141341,7 +141935,12 @@ workbench.invokeExtension: contextPolicy=revision
       "split Curve operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/curve-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "分割空间曲线 / split curve",
   "whenToUse": [
@@ -141357,15 +141956,21 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
-      "area",
-      "volume (when available)"
-    ]
+      "edgeCount",
+      "length"
+    ],
+    "resultShapeTypes": [
+      "compound of edges"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -141410,23 +142015,23 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
@@ -141862,7 +142467,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2a1d670b8930a747940d469f75177ae9e9e7741118547f2568da8b72261ca7da"
+  "docsHash": "sha256:c3b12938eb8053c3215f80718c3b67fd6b87f7d78a6fc7d79fd84649bb3d07b9"
 }
 ```
 
@@ -141997,7 +142602,7 @@ workbench.invokeExtension: contextPolicy=revision
     "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
   ],
   "resultShapeTypes": [
-    "face"
+    "compound of faces"
   ],
   "consumesInputs": false,
   "preservesInputs": true,
@@ -142111,7 +142716,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/surface-construction.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -142157,7 +142763,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -142177,15 +142783,21 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "compound of faces"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -142230,33 +142842,33 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_BRIDGE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -142315,11 +142927,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "splitSurface",
@@ -142328,7 +142941,14 @@ workbench.invokeExtension: contextPolicy=revision
       "split Surface operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/surface-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/face-curves.js",
+      "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "等参分面 / split surface",
   "whenToUse": [
@@ -142344,15 +142964,21 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "compound of faces"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -142397,33 +143023,33 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_BRIDGE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -142849,7 +143475,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cc7345590beb5545217f2ca55b846dff767795952a4afce81d015c97c78e11a5"
+  "docsHash": "sha256:c8fa57f9bb8b99ef53401634e5ffb44dd32b5dbb09bda0f6cac3783c9a0accd8"
 }
 ```
 
@@ -144775,7 +145401,8 @@ workbench.invokeExtension: contextPolicy=revision
     "FREEFORM_BRIDGE",
     "SURFACE_FILL_BOUNDARY",
     "SURFACE_FILL_SOLVER",
-    "SURFACE_FILL_TOLERANCE"
+    "SURFACE_FILL_TOLERANCE",
+    "FREEFORM_CURVE"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -144792,7 +145419,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/freeform-tools.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -144867,7 +145495,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -144890,12 +145518,20 @@ workbench.invokeExtension: contextPolicy=revision
         "brep",
         "stl"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "face",
+        "solid"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -144940,13 +145576,13 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_BRIDGE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SURFACE_FILL_BOUNDARY",
@@ -144962,6 +145598,11 @@ workbench.invokeExtension: contextPolicy=revision
         "code": "SURFACE_FILL_TOLERANCE",
         "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
         "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "FREEFORM_CURVE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -145035,11 +145676,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "surfaceBridge",
@@ -145048,7 +145690,12 @@ workbench.invokeExtension: contextPolicy=revision
       "surface Bridge operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/surface-bridge.js",
+      "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
   "whenToUse": [
@@ -145067,12 +145714,20 @@ workbench.invokeExtension: contextPolicy=revision
       "brep",
       "stl"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "face",
+      "solid"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -145117,13 +145772,13 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_BRIDGE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SURFACE_FILL_BOUNDARY",
@@ -145139,6 +145794,11 @@ workbench.invokeExtension: contextPolicy=revision
       "code": "SURFACE_FILL_TOLERANCE",
       "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
       "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "FREEFORM_CURVE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -145564,7 +146224,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:823e926bb7d65a65412de0258e523626f9e47585a6f8536e9d153ec2e3450636"
+  "docsHash": "sha256:5257626cddac3a507a94f51105652e773306dc0c207a9453044d6bb1d0097551"
 }
 ```
 
@@ -151519,7 +152179,11 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/tap-tool.test.mjs",
+    "tests/tap-contract.test.mjs",
+    "tests/quick-hardware.test.mjs",
+    "tests/helical-tools.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -152190,7 +152854,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:71d71b1f800ea313e6174b53eeb1e3ea45749827916ac7e24710f062a57a2d52"
+  "docsHash": "sha256:05d5c6acbffde8754d22b66b7623e6ef79e2382f76b2f4681f48378c467345b1"
 }
 ```
 
@@ -157118,7 +157782,8 @@ workbench.invokeExtension: contextPolicy=revision
       "toleranceMm": 0.01
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "normalExample": {
@@ -157157,7 +157822,8 @@ workbench.invokeExtension: contextPolicy=revision
       "toleranceMm": 0.01
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "invalidExamples": [
@@ -157231,7 +157897,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/transition-analysis.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -157341,7 +158008,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -157361,15 +158028,21 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "face"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -157414,23 +158087,23 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
@@ -157439,8 +158112,8 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_BRIDGE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -157480,7 +158153,8 @@ workbench.invokeExtension: contextPolicy=revision
           "toleranceMm": 0.01
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "normal": {
@@ -157519,7 +158193,8 @@ workbench.invokeExtension: contextPolicy=revision
           "toleranceMm": 0.01
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "invalid": [
@@ -157568,11 +158243,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "variableBridge",
@@ -157581,7 +158257,14 @@ workbench.invokeExtension: contextPolicy=revision
       "variable Bridge operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/solid-transition.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/variable-bridge.js",
+      "src/modeling/freeform/surface-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "变张力过渡面 / variable tension bridge",
   "whenToUse": [
@@ -157597,15 +158280,21 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "face"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -157650,23 +158339,23 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
@@ -157675,8 +158364,8 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_BRIDGE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -158102,7 +158791,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fda6914f0c3aca5a7dc1e2436187d3e3a874c36f54b8b5935d6560f2bfbb2815"
+  "docsHash": "sha256:b8d974dc2b59e02e2a24d2466c7f787a76935566350ccb826ec2afc39f6f18c5"
 }
 ```
 
@@ -159291,7 +159980,8 @@ workbench.invokeExtension: contextPolicy=revision
     "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
   ],
   "resultShapeTypes": [
-    "wire"
+    "edge",
+    "compound of edges"
   ],
   "consumesInputs": false,
   "preservesInputs": true,
@@ -159438,7 +160128,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/surface-construction.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -159492,7 +160183,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -159512,15 +160203,22 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
-        "area",
-        "volume (when available)"
-      ]
+        "edgeCount",
+        "length"
+      ],
+      "resultShapeTypes": [
+        "edge",
+        "compound of edges"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -159565,33 +160263,33 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_CURVE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_NETWORK",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_BRIDGE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -159683,11 +160381,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "waterlines",
@@ -159696,7 +160395,14 @@ workbench.invokeExtension: contextPolicy=revision
       "waterlines operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/surface-ops.js",
+      "src/modeling/freeform/construction.js",
+      "src/modeling/freeform/construction-specs.js",
+      "src/modeling/freeform/face-curves.js",
+      "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "等高线组 / waterlines",
   "whenToUse": [
@@ -159712,15 +160418,22 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
-      "area",
-      "volume (when available)"
-    ]
+      "edgeCount",
+      "length"
+    ],
+    "resultShapeTypes": [
+      "edge",
+      "compound of edges"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -159765,33 +160478,33 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_CURVE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_NETWORK",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_BRIDGE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -160217,7 +160930,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:25a5e68f8bba7c1dac6c8513d3b73d3b71eb3be178c8069be25471315552ce15"
+  "docsHash": "sha256:f2704e3eb5ea0060924efe3551f902fc22a8455b2049faf651998003c8695b80"
 }
 ```
 
@@ -160392,7 +161105,7 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "resultShapeTypes": [
     "edge",
-    "wire"
+    "compound of edges"
   ],
   "consumesInputs": false,
   "preservesInputs": true,
@@ -160448,7 +161161,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "normalExample": {
@@ -160473,7 +161187,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "refs": [
-      "<current-bodyId-1>"
+      "<current-bodyId-1>",
+      "<current-bodyId-2>"
     ]
   },
   "invalidExamples": [
@@ -160513,7 +161228,8 @@ workbench.invokeExtension: contextPolicy=revision
     "SIZE_LIMIT",
     "FREEFORM_REFERENCE",
     "FREEFORM_PROJECTION",
-    "FREEFORM_TOLERANCE"
+    "FREEFORM_TOLERANCE",
+    "FREEFORM_CURVE"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -160530,7 +161246,8 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/curve-construction.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -160617,7 +161334,7 @@ workbench.invokeExtension: contextPolicy=revision
     "refs": {
       "min": 1,
       "max": 16,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "meaning": "refIndex 是本次 refs 数组中的零基序号。edgeId 和 faceId 是该来源在当前修订内的拓扑编号。"
     },
     "limits": [
       {
@@ -160637,15 +161354,22 @@ workbench.invokeExtension: contextPolicy=revision
       "geometryType": "brep",
       "exportFormats": [
         "step",
-        "brep",
-        "stl"
+        "brep"
       ],
-      "consumesRefs": true,
+      "consumesRefs": false,
       "metrics": [
         "bounds",
-        "area",
-        "volume (when available)"
-      ]
+        "edgeCount",
+        "length"
+      ],
+      "resultShapeTypes": [
+        "edge",
+        "compound of edges"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].freeformReport"
+      }
     },
     "errors": [
       {
@@ -160690,18 +161414,23 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "FREEFORM_REFERENCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_PROJECTION",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "FREEFORM_TOLERANCE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_CURVE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -160727,7 +161456,8 @@ workbench.invokeExtension: contextPolicy=revision
           ]
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "normal": {
@@ -160752,7 +161482,8 @@ workbench.invokeExtension: contextPolicy=revision
           ]
         },
         "refs": [
-          "<current-bodyId-1>"
+          "<current-bodyId-1>",
+          "<current-bodyId-2>"
         ]
       },
       "invalid": [
@@ -160787,11 +161518,12 @@ workbench.invokeExtension: contextPolicy=revision
       "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
     },
     "related": [
-      "sketchProfile",
-      "profileExtrude",
       "queryGeometry",
       "measure",
-      "files.export"
+      "surfaceAnalysis",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel"
     ],
     "synonyms": [
       "wrapCurveOnFace",
@@ -160800,7 +161532,11 @@ workbench.invokeExtension: contextPolicy=revision
       "wrap Curve On Face operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/freeform/face-curves.js",
+      "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "曲面包覆线 / Map planar edges to a trimmed face in normalized UV",
   "whenToUse": [
@@ -160816,15 +161552,22 @@ workbench.invokeExtension: contextPolicy=revision
     "geometryType": "brep",
     "exportFormats": [
       "step",
-      "brep",
-      "stl"
+      "brep"
     ],
-    "consumesRefs": true,
+    "consumesRefs": false,
     "metrics": [
       "bounds",
-      "area",
-      "volume (when available)"
-    ]
+      "edgeCount",
+      "length"
+    ],
+    "resultShapeTypes": [
+      "edge",
+      "compound of edges"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].freeformReport"
+    }
   },
   "errors": [
     {
@@ -160869,18 +161612,23 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "FREEFORM_REFERENCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_PROJECTION",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "FREEFORM_TOLERANCE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_CURVE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -161306,7 +162054,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b748ea93c8ef6bd6d7def0677948e81b658200b979539bacd1c045a2b1cceedd"
+  "docsHash": "sha256:a1da0a5b6194cab2b2f47341a4c8bc276846f431334d5370e3e38701dff923ee"
 }
 ```
 
@@ -161329,6 +162077,7 @@ workbench.invokeExtension: contextPolicy=revision
     "meshHeightfieldRelief"
   ],
   "executableOperation": false,
+  "errorCodes": [],
   "usage": "execute({context,action:\"feature.edit\",args:{featureId,params:{sculpt:完整笔画数组}}})",
   "synonyms": [
     "heightfieldSculpt",
@@ -161443,7 +162192,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:d8bc5b9e25701677b1984f3465b3a61c99b2c9fe4d23f88ef6f7a53c35f95e18"
+  "docsHash": "sha256:1ba3784ce41aa1ab167a6e278ceb90a0ab58043dd98f60311721f631cea6bb5c"
 }
 ```
 
@@ -161466,6 +162215,7 @@ workbench.invokeExtension: contextPolicy=revision
     "prepareReliefSculpt"
   ],
   "executableOperation": false,
+  "errorCodes": [],
   "usage": "prepareReliefSculpt后用feature.edit提交返回params",
   "synonyms": [
     "reliefSculpt",
@@ -161580,7 +162330,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:486fd1414e534840e5644c6a6038d82ac2d4f840e9a6f02ef412bbc8686aacc8"
+  "docsHash": "sha256:f9ce554da6b33507e8f754b950110bbf4cdd12663d81ca7b9487d33c0d5f24f3"
 }
 ```
 

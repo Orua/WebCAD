@@ -26,13 +26,24 @@ const families=[['box','cylinder','sphere','cone','torus','quickModel'],['union'
 const aliases={meshHeightfieldRelief:['高度图','灰度图','照片 浮雕','heightmap','depth map','photo relief'],meshBoolean:['合并 网格','STL 布尔','mesh boolean'],meshReliefPlate:['网格底板','起伏点','relief plate'],meshReliefEdit:['网格修高','STL 精修','mesh sculpt'],relief:['圆柱 浮雕','小图案 精确 STEP','vector relief'],logo:['恒深LOGO','文字刻字','logo engraving']};
 const errors={meshHeightfieldRelief:['HEIGHTFIELD_INVALID','HEIGHTFIELD_SCULPT_INVALID','RELIEF_EDIT_CAPACITY','RELIEF_DESIGN_MASK_INVALID','RELIEF_DESIGN_DOMAIN_NONMANIFOLD','RELIEF_DESIGN_DOMAIN_EMPTY','RELIEF_DESIGN_DOMAIN_TOPOLOGY_CHANGED','RELIEF_DESIGN_BASE_INTERSECTION'],meshBoolean:['MESH_BOOLEAN_INVALID','MESH_BOOLEAN_EMPTY','MESH_BOOLEAN_UNAVAILABLE','MESH_NOT_MANIFOLD']};
 export function operationRoutingClass(id){return policy.boundedMeshOperations.includes(id)?'bounded-mesh':policy.servicesEligibleOperations.includes(id)?'services-eligible':policy.localOnlyOperations.includes(id)?'local-only':'unregistered';}
+// Topology picks may refer to more bodies than the operation's minimum.
+export function exampleReferenceCount(params,minimum=0){
+ let count=minimum;
+ const visit=value=>{
+   if(!value||typeof value!=='object')return;
+   if(Number.isInteger(value.refIndex))count=Math.max(count,value.refIndex+1);
+   for(const child of Object.values(value))visit(child);
+ };
+ visit(params);
+ return count;
+}
 export function sourceOperationContract(id,source,{defaults={},exampleParams={}}={}){
  const schema=annotateParameterSchema(source.paramsSchema||{type:'object',properties:{}}),required=new Set(schema.required||[]);
  const params=Object.fromEntries(Object.entries(schema.properties||{}).map(([name,s])=>[name,{meaning:s.description||`${name}: ${source.description}`,unit:s.unit||(/Mm$/.test(name)?'mm':s.type==='number'?'dimensionless':'none'),range:[s.minimum??s.exclusiveMinimum??s.minItems??s.minLength??null,s.maximum??s.exclusiveMaximum??s.maxItems??s.maxLength??null],...(required.has(name)?{}:{default:s.default??defaults[name]??{behavior:'omitted; retain the operation source default'}})}]));
  const refs=typeof source.refs==='number'?{min:source.refs,max:source.refs}:typeof source.refs==='object'?source.refs:{min:Number(String(source.refs).slice(2)),max:null};
  const limitGroup=id==='meshHeightfieldRelief'?'heightfield':id==='relief'||id==='reliefShoulder'?'relief':Object.hasOwn(LIMITS,id)?id:meshes.has(id)?'mesh':'document';
  const limits=Object.entries(LIMITS[limitGroup]).map(([name,value])=>({name,value,unit:/Mm$/.test(name)?'mm':'count',source:`src/limits.js#${limitGroup}.${name}`}));
- const example={op:id,params:structuredClone(exampleParams),refs:Array.from({length:refs.min||0},(_,n)=>`body-${n+1}`)};
+ const example={op:id,params:structuredClone(exampleParams),refs:Array.from({length:exampleReferenceCount(exampleParams,refs.min||0)},(_,n)=>`body-${n+1}`)};
  const errorCode=id==='meshHeightfieldRelief'?'HEIGHTFIELD_INVALID':id==='meshBoolean'?'MESH_BOOLEAN_INVALID':'PARAM_SCHEMA_INVALID';
  const relatives=family.includes(id)?family:families.find(group=>group.includes(id))||['sketchProfile','profileExtrude'];
  const contract={purpose:source.description,whenToUse:scenarios[id]?.when||[source.notes||source.description],whenNotToUse:[scenarios[id]?.avoid||{case:meshes.has(id)?'需要精确曲面和STEP交换':'输入是三角网格，需要网格加工',use:meshes.has(id)?'relief':'meshBoolean'}],params,refs:{...refs,meaning:refs.min?'引用当前工程中的来源实体；数量和选择顺序按schema':'独立创建，不引用已有实体'},limits,outputs:{geometryType:meshes.has(id)?'rawMesh':'brep',exportFormats:meshes.has(id)?['stl','step (faceted)']:['step','brep','stl'],consumesRefs:refs.min>0&&!['raisedSpan','meshReconstruct','copy','extractFaces','extractShell','planeSection','faceBoundary','referenceExtrude','referenceLoft'].includes(id),metrics:['bounds','area','volume (when available)']},errors:[...new Set([errorCode,...(errors[id]||[]),...(sourceErrors[id]?.codes||[])])].map(code=>({code,when:errorDetails[code]?.[0]||'输入违反该操作源码的校验或几何约束',recovery:errorDetails[code]?.[1]||'核对当前工具schema、来源和限制，修改参数后重试'})),examples:{minimal:example,normal:structuredClone(example),invalid:[{params:{__invalid:true},errorCode}]},routing:{class:operationRoutingClass(id),reason:'按共享 execution-routing.json 执行；Services 能力与输入规模另行校验'},related:scenarios[id]?.related||[...relatives.filter(other=>other!==id),'queryGeometry','measure','files.export'],synonyms:aliases[id]||[id,source.description.split('/')[0].trim(),source.description.split('/').at(-1).trim(),id.replace(/([a-z])([A-Z])/g,'$1 $2')+' operation'],status:'experimental',sourcePaths:sourceErrors[id]?.sourcePaths||[]};

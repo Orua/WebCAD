@@ -945,7 +945,8 @@
   ],
   "resultShapeTypes": [
     "solid",
-    "compound (operation-dependent)"
+    "shell",
+    "face"
   ],
   "consumesInputs": true,
   "preservesInputs": false,
@@ -1118,7 +1119,9 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/precise-details.test.mjs",
+    "tests/page-api.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -1432,7 +1435,16 @@
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "resultShapeTypes": [
+        "solid",
+        "shell",
+        "face"
+      ],
+      "evidence": {
+        "preview": "preview.scope",
+        "committed": "getState().bodies[].detailReport"
+      }
     },
     "errors": [
       {
@@ -1715,7 +1727,16 @@
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "resultShapeTypes": [
+      "solid",
+      "shell",
+      "face"
+    ],
+    "evidence": {
+      "preview": "preview.scope",
+      "committed": "getState().bodies[].detailReport"
+    }
   },
   "errors": [
     {
@@ -2273,5 +2294,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:50a831adb4f09e5de77551da23b0a5cd81d030178ccbf6228430e2ec2892a3dd"
+  "docsHash": "sha256:59b0af8933d8d92d9d1be791e06ee46853840246f46faba7ad8d45a2b09e1f2e"
 }
