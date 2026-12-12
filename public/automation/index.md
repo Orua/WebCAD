@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.76.0 · 操作目录 sha256:78cce5b8cd5c9388dea92c078fcc8ff9517077650ab1c6cc013a11bb2d237b52
+API 1.76.0 · 操作目录 sha256:651481155fa33182718f5ea68cc39bd797b012cfe5c98d42c5d48627e4427198
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 

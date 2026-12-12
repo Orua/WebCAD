@@ -998,7 +998,7 @@
       "preview.cancel"
     ],
     "method": "execute",
-    "usage": "标准数值圆角：查询当前实体边或面，feature.add op=fillet，refs:[当前实体ID]，params:{radius:明确半径mm,edgeIds:[当前边号]}。也可明确 faceIds；单面＝其完整边界（平面或曲面）；多面仅处理公共锐边时设置 sharedFaces:true；edgeIds 与 faceIds 可同时给出（并集）；allEdges:true 处理整个实体，不能与其它范围同用；界面只选实体时默认勾选整个实体。可先预览再提交，也可直接应用；历史 feature.edit 修改 radius 从来源重建。返回 blendReport 的 status、processedEdgeIds、failedEdgeIds、remainingSharpEdgeIds、radiusPerEdge、skippedTangentEdgeIds、expandedEdgeIds、attempts 与 maxFeasibleRadiusMm；验收要求所选边全部变圆、整件不留锐边，否则不提交（不会部分成功）。失败报告给出 failureReason 与经实际试算的 maxFeasibleRadiusMm（仅建议；radiusFallback:\"maxFeasible\" 才应用）。无锐边返回 NO_CHANGE。无需自动打磨参数或求解相关网络。"
+    "usage": "平背件凹立壁可指定 wallRadiiMm，与 edgeIds 一一对应，第一项等于 radius，返回 blendReport.wallSegments。标准数值圆角：查询当前实体边或面，feature.add op=fillet，refs:[当前实体ID]，params:{radius:明确半径mm,edgeIds:[当前边号]}。也可明确 faceIds；单面＝其完整边界（平面或曲面）；多面仅处理公共锐边时设置 sharedFaces:true；edgeIds 与 faceIds 可同时给出（并集）；allEdges:true 处理整个实体，不能与其它范围同用；界面只选实体时默认勾选整个实体。可先预览再提交，也可直接应用；历史 feature.edit 修改 radius 从来源重建。返回 blendReport 的 status、processedEdgeIds、failedEdgeIds、remainingSharpEdgeIds、radiusPerEdge、skippedTangentEdgeIds、expandedEdgeIds、attempts 与 maxFeasibleRadiusMm；验收要求所选边全部变圆、整件不留锐边，否则不提交（不会部分成功）。失败报告给出 failureReason 与经实际试算的 maxFeasibleRadiusMm（仅建议；radiusFallback:\"maxFeasible\" 才应用）。无锐边返回 NO_CHANGE。无需自动打磨参数或求解相关网络。"
   },
   "rounding": {
     "tools": [

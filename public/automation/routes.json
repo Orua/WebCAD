@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.76.0",
-  "buildId": "b50880e051bbcc0c277e156d403f7ab1cc63e6b9-src-ff191fcda6aca946",
-  "catalogHash": "sha256:78cce5b8cd5c9388dea92c078fcc8ff9517077650ab1c6cc013a11bb2d237b52",
-  "docsHash": "sha256:fc620c1e96c6152c42c9f855c45eb20e3c8d1a423673b8ad70533a3b59c73d4b",
+  "buildId": "21c61a6b0dab8f95d9517ea5aa217222d41d1f1e-src-49274176386e66a5",
+  "catalogHash": "sha256:651481155fa33182718f5ea68cc39bd797b012cfe5c98d42c5d48627e4427198",
+  "docsHash": "sha256:0c2f25b95873c676a9fff1bddda3d37f1f2ad93c651a1d29d59076597c946805",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -396,7 +396,7 @@
         "preview.cancel"
       ],
       "method": "execute",
-      "usage": "标准数值圆角：查询当前实体边或面，feature.add op=fillet，refs:[当前实体ID]，params:{radius:明确半径mm,edgeIds:[当前边号]}。也可明确 faceIds；单面＝其完整边界（平面或曲面）；多面仅处理公共锐边时设置 sharedFaces:true；edgeIds 与 faceIds 可同时给出（并集）；allEdges:true 处理整个实体，不能与其它范围同用；界面只选实体时默认勾选整个实体。可先预览再提交，也可直接应用；历史 feature.edit 修改 radius 从来源重建。返回 blendReport 的 status、processedEdgeIds、failedEdgeIds、remainingSharpEdgeIds、radiusPerEdge、skippedTangentEdgeIds、expandedEdgeIds、attempts 与 maxFeasibleRadiusMm；验收要求所选边全部变圆、整件不留锐边，否则不提交（不会部分成功）。失败报告给出 failureReason 与经实际试算的 maxFeasibleRadiusMm（仅建议；radiusFallback:\"maxFeasible\" 才应用）。无锐边返回 NO_CHANGE。无需自动打磨参数或求解相关网络。"
+      "usage": "平背件凹立壁可指定 wallRadiiMm，与 edgeIds 一一对应，第一项等于 radius，返回 blendReport.wallSegments。标准数值圆角：查询当前实体边或面，feature.add op=fillet，refs:[当前实体ID]，params:{radius:明确半径mm,edgeIds:[当前边号]}。也可明确 faceIds；单面＝其完整边界（平面或曲面）；多面仅处理公共锐边时设置 sharedFaces:true；edgeIds 与 faceIds 可同时给出（并集）；allEdges:true 处理整个实体，不能与其它范围同用；界面只选实体时默认勾选整个实体。可先预览再提交，也可直接应用；历史 feature.edit 修改 radius 从来源重建。返回 blendReport 的 status、processedEdgeIds、failedEdgeIds、remainingSharpEdgeIds、radiusPerEdge、skippedTangentEdgeIds、expandedEdgeIds、attempts 与 maxFeasibleRadiusMm；验收要求所选边全部变圆、整件不留锐边，否则不提交（不会部分成功）。失败报告给出 failureReason 与经实际试算的 maxFeasibleRadiusMm（仅建议；radiusFallback:\"maxFeasible\" 才应用）。无锐边返回 NO_CHANGE。无需自动打磨参数或求解相关网络。"
     },
     "fit": {
       "tools": [
