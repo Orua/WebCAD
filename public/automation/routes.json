@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.79.0",
-  "buildId": "53e747638d04e43633a9d84331acfa9b7868eed9-src-eb0df57f1eb2b9ee-working",
-  "catalogHash": "sha256:22ba530348b1c0ba3da2611310864037d869b46aca7055ac786e7344131e5d76",
-  "docsHash": "sha256:4502ff2c1dae32f9255666e874273cdff6cd181c5a34f0055b7fa1b9857d3d89",
+  "buildId": "3c6b3575d5a9cba11f7b82eea2113ddcbdf82ffb-src-b0e6df304c80f48b-working",
+  "catalogHash": "sha256:4bde11a61eb552224e3ac05f2b23552d0abf82dd67ab4c150f397d2696446fff",
+  "docsHash": "sha256:835a48b8d2a296330dd7de1c213164568478a893207d521adc6c72423c428966",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -657,6 +657,16 @@
       "method": "execute",
       "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
     },
+    "isoCurve": {
+      "tools": [
+        "isoCurve",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+    },
     "jsWorkbench": {
       "tools": [
         "workbench.list",
@@ -908,6 +918,16 @@
       "method": "execute",
       "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
     },
+    "mixedCurve": {
+      "tools": [
+        "mixedCurve",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+    },
     "modelLibrary": {
       "tools": [
         "getModelLibrary",
@@ -966,7 +986,7 @@
         "preview.commit"
       ],
       "method": "execute",
-      "usage": "分别提供按序选中的两组精确边，以 refs/refIndex 绑定来源。预览回读纵横偏差。"
+      "usage": "提供两组精确边，strategy=adaptive 自动排序并复核偏差。ordered 保留原顺序。"
     },
     "new": {
       "tools": [
@@ -1682,12 +1702,13 @@
     "spatialSpline": {
       "tools": [
         "spatialSpline",
+        "feature.edit",
         "queryGeometry",
         "preview.start",
         "preview.commit"
       ],
       "method": "execute",
-      "usage": "用当前精确端点或世界 XYZ 明确过点曲线，显式指定开放/闭合、插值或公差拟合。"
+      "usage": "拖动或增删的点用世界 XYZ 提交，精确顶点保留绑定。开放插值支持 endpointTangents。已有样条用 feature.edit 修改。"
     },
     "sphere": {
       "tools": [
@@ -1914,6 +1935,16 @@
       ],
       "method": "setView",
       "usage": "workspace:modeling返回画布、library打开非全屏浮动快捷模型菜单，显隐设置保持不变；兼容agent打开设置弹窗，非独立工作区；toolbar:boolean、focus:boolean、libraryMode:cards/list；getState().view.workspaceLayout 的 modelLibraryOpen/modelLibraryPresentation 与显隐读回；关闭或Esc等价workspace:modeling。活动草稿先结束，预览先取消。"
+    },
+    "wrapCurveOnFace": {
+      "tools": [
+        "wrapCurveOnFace",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
     }
   },
   "labels": {
@@ -1963,6 +1994,7 @@
     "import": "导入",
     "innerTurn": "内车",
     "intersect": "相交",
+    "isoCurve": "曲面等参线 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
     "jsWorkbenchSolid": "脚本工作台 / 读取扩展函数契约 / 列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览 / getState",
     "linearPattern": "直线阵列",
     "loft": "放样 / 轮廓放样",
@@ -1973,6 +2005,7 @@
     "meshReliefEdit": "网格局部修高 / sampleMeshRelief / 修改参数 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销 / 重做 / getState",
     "meshReliefPlate": "网格底板（起伏点） / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数 / getState",
     "mirror": "镜像",
+    "mixedCurve": "双视图空间曲线 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
     "multiBoss": "批量圆柱凸台 / 批量凸台",
     "multiHole": "多位置打孔 / 多点打孔",
     "multiPocket": "批量矩形凹槽 / 批量凹槽",
@@ -2008,7 +2041,7 @@
     "slopeContinue": "半坡续面 / analyzeSlopeContinue / 预览模型、原特征编辑或文件插入 / 应用预览",
     "slot": "长圆槽",
     "smoothTransition": "平滑过渡",
-    "spatialSpline": "空间样条曲线 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
+    "spatialSpline": "空间样条曲线 / 修改参数 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
     "sphere": "球体",
     "split": "分割",
     "subdBody": "细分曲面体",
@@ -2025,6 +2058,7 @@
     "transform": "移动 / 旋转",
     "union": "合并",
     "vectorProfile": "导入路径",
+    "wrapCurveOnFace": "曲面包覆线 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
     "heightfieldSculpt": "高度图浮雕精修 / 修改参数 / 高度图浮雕（网格） / 撤销 / 重做 / getState",
     "meshReconstructionAction": "预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 新增几何 / 空间样条曲线",
     "servicesWaitDecision": "decideServicesWait / getServicesRouting / getServicesJob",

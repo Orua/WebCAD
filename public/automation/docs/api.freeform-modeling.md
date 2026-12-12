@@ -8,8 +8,11 @@
 
 | 工作 | 工具 | 输入与实际结果 |
 | --- | --- | --- |
-| 画瓣脊、截面与空间边界 | spatialSpline | points 按曲线行进顺序输入 XYZ 或 {refIndex,edgeId,nearMm}。顶点吸附到一条精确边的端点。开放曲线可选择 interpolate 或 fit，闭合曲线使用 interpolate，首点只输入一次。回读精确边及过点偏差。 |
-| 按纵横多条线建面 | networkSurface | 各组 2–6 条开放精确边，uEdges 按横向位置排列，vEdges 亦按另一方向位置排列。跨组各有一个交点，首尾交点到达所选边端点。计算双向插值和交点修正，回读 uDeviationMm、vDeviationMm。 |
+| 画瓣脊、截面与空间边界 | spatialSpline | points 按曲线行进顺序输入 XYZ 或 {refIndex,edgeId,nearMm}。顶点吸附到一条精确边的端点。开放曲线可选择 interpolate 或 fit，闭合曲线使用 interpolate，首点只输入一次。开放插值可指定 endpointTangents，两向量都沿行进方向。回读 tangentAnglesDeg。编辑时传 [] 解除切向。 |
+| 俯视和正视合成一条空间线 | mixedCurve | a、b 分别是各视图中同一个部位的精确边。directionA=[0,0,1]、directionB=[0,1,0] 为示例。branch=0 先取全部，按 branches 的 midMm 核对交线，从 1 选单条，读取 projectionDeviationMm。来源变化时重新预览。 |
+| 提取曲面参数线 | isoCurve | target 选精确面，axis=U 或 V 表示固定的参数。positions=[0.25,0.5,0.75] 按裁剪面参数范围取线，实际距离可能不等。segments 按输入顺序给出各位置的分段数。 |
+| 图案包覆 | wrapCurveOnFace | curves 为共面精确边，plane 选 XY、XZ 或 YZ。整体外框按 uvBox=[0.1,0.1,0.9,0.9] 映射到 target。先 swapUV 后 reverseU、reverseV，长度比例看 lengths[].ratio。只输出面上曲线。碰到孔洞或边界缺失，请调整范围。 |
+| 按纵横多条线建面 | networkSurface | 各组 2–6 条开放精确边，strategy=adaptive 时自动排 uEdges 和 vEdges，排序后各边对应的原始下标见 uOrder、vOrder。省略或 ordered 时保持输入顺序，需要按位置排列。跨组各有一个交点，首尾交点到达所选边端点。计算双向插值和交点修正，回读 uDeviationMm、vDeviationMm。 |
 | 按外圈和导向建面 | surfaceFill | 单闭环由空间坐标、顶点或精确边确定。points 控制内点，guideEdges 可直接选 spatialSpline 结果。G1/G2 边绑定所属邻面。输出独立曲面或带符号厚度的实体。 |
 | 局部调整已生成的面 | surfaceSculpt | 选当前 B 样条面，指定一个点或闭合区域、方向、位移和影响范围。锁定完整剪裁边界及孔圈。读取位移回执并检查合用的后续面。 |
 | 在面上敷线和分区 | projectCurveOnFace | target 指定当前精确面，curves 指定 1–8 条精确边。direction 给世界方向，reach=forward 或 both，output=curves 或 faces。分面结果覆盖原目标面，源保留；可用 extractFaces 提取所需面片。 |

@@ -721,6 +721,18 @@
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -780,5 +792,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c22c17ce2fe750d3dddf21e2f172c56280c83c3350f7c969709b0c6ddb1cbd39"
+  "docsHash": "sha256:773f929d2384d4c6b6a1880181ceda8677283c135f666540ceb07925707d52c7"
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:22ba530348b1c0ba3da2611310864037d869b46aca7055ac786e7344131e5d76",
-  "docsHash": "sha256:4502ff2c1dae32f9255666e874273cdff6cd181c5a34f0055b7fa1b9857d3d89",
+  "catalogHash": "sha256:4bde11a61eb552224e3ac05f2b23552d0abf82dd67ab4c150f397d2696446fff",
+  "docsHash": "sha256:835a48b8d2a296330dd7de1c213164568478a893207d521adc6c72423c428966",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -299,6 +299,9 @@
       ],
       "tools": [
         "spatialSpline",
+        "mixedCurve",
+        "isoCurve",
+        "wrapCurveOnFace",
         "networkSurface",
         "surfaceFill",
         "surfaceSculpt",

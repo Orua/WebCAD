@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.79.0 · sha256:22ba530348b1c0ba3da2611310864037d869b46aca7055ac786e7344131e5d76
+API 1.79.0 · sha256:4bde11a61eb552224e3ac05f2b23552d0abf82dd67ab4c150f397d2696446fff
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -3287,8 +3287,11 @@ workbench.invokeExtension: contextPolicy=revision
 
 | 工作 | 工具 | 输入与实际结果 |
 | --- | --- | --- |
-| 画瓣脊、截面与空间边界 | spatialSpline | points 按曲线行进顺序输入 XYZ 或 {refIndex,edgeId,nearMm}。顶点吸附到一条精确边的端点。开放曲线可选择 interpolate 或 fit，闭合曲线使用 interpolate，首点只输入一次。回读精确边及过点偏差。 |
-| 按纵横多条线建面 | networkSurface | 各组 2–6 条开放精确边，uEdges 按横向位置排列，vEdges 亦按另一方向位置排列。跨组各有一个交点，首尾交点到达所选边端点。计算双向插值和交点修正，回读 uDeviationMm、vDeviationMm。 |
+| 画瓣脊、截面与空间边界 | spatialSpline | points 按曲线行进顺序输入 XYZ 或 {refIndex,edgeId,nearMm}。顶点吸附到一条精确边的端点。开放曲线可选择 interpolate 或 fit，闭合曲线使用 interpolate，首点只输入一次。开放插值可指定 endpointTangents，两向量都沿行进方向。回读 tangentAnglesDeg。编辑时传 [] 解除切向。 |
+| 俯视和正视合成一条空间线 | mixedCurve | a、b 分别是各视图中同一个部位的精确边。directionA=[0,0,1]、directionB=[0,1,0] 为示例。branch=0 先取全部，按 branches 的 midMm 核对交线，从 1 选单条，读取 projectionDeviationMm。来源变化时重新预览。 |
+| 提取曲面参数线 | isoCurve | target 选精确面，axis=U 或 V 表示固定的参数。positions=[0.25,0.5,0.75] 按裁剪面参数范围取线，实际距离可能不等。segments 按输入顺序给出各位置的分段数。 |
+| 图案包覆 | wrapCurveOnFace | curves 为共面精确边，plane 选 XY、XZ 或 YZ。整体外框按 uvBox=[0.1,0.1,0.9,0.9] 映射到 target。先 swapUV 后 reverseU、reverseV，长度比例看 lengths[].ratio。只输出面上曲线。碰到孔洞或边界缺失，请调整范围。 |
+| 按纵横多条线建面 | networkSurface | 各组 2–6 条开放精确边，strategy=adaptive 时自动排 uEdges 和 vEdges，排序后各边对应的原始下标见 uOrder、vOrder。省略或 ordered 时保持输入顺序，需要按位置排列。跨组各有一个交点，首尾交点到达所选边端点。计算双向插值和交点修正，回读 uDeviationMm、vDeviationMm。 |
 | 按外圈和导向建面 | surfaceFill | 单闭环由空间坐标、顶点或精确边确定。points 控制内点，guideEdges 可直接选 spatialSpline 结果。G1/G2 边绑定所属邻面。输出独立曲面或带符号厚度的实体。 |
 | 局部调整已生成的面 | surfaceSculpt | 选当前 B 样条面，指定一个点或闭合区域、方向、位移和影响范围。锁定完整剪裁边界及孔圈。读取位移回执并检查合用的后续面。 |
 | 在面上敷线和分区 | projectCurveOnFace | target 指定当前精确面，curves 指定 1–8 条精确边。direction 给世界方向，reach=forward 或 both，output=curves 或 faces。分面结果覆盖原目标面，源保留；可用 extractFaces 提取所需面片。 |
@@ -12538,6 +12541,9 @@ workbench.invokeExtension: contextPolicy=revision
 - surfaceFairing：用和源 STEP 绑定的高度位移场修顺现有样条面与共边，保留俯视轮廓并回读闭合实体。
 - surfaceSculpt：点选或圈定现有 STEP 样条面的局部区域，沿设定方向软推拉，并锁定面边界。
 - surfaceFill：用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。
+- mixedCurve：将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。
+- isoCurve：在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。
+- wrapCurveOnFace：将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。
 - networkSurface：用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。
 - spatialSpline：从按序给出的世界坐标或精确边端点构造独立三维样条。
 - surfaceBridge：在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。
@@ -13290,6 +13296,16 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
   },
+  "isoCurve": {
+    "tools": [
+      "isoCurve",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+  },
   "jsWorkbenchSolid": {
     "tools": [
       "workbench.getExtension",
@@ -13409,6 +13425,16 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
   },
+  "mixedCurve": {
+    "tools": [
+      "mixedCurve",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+  },
   "multiBoss": {
     "tools": [
       "multiBoss"
@@ -13438,7 +13464,7 @@ workbench.invokeExtension: contextPolicy=revision
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "分别提供按序选中的两组精确边，以 refs/refIndex 绑定来源。预览回读纵横偏差。"
+    "usage": "提供两组精确边，strategy=adaptive 自动排序并复核偏差。ordered 保留原顺序。"
   },
   "offsetSolid": {
     "tools": [
@@ -13701,12 +13727,13 @@ workbench.invokeExtension: contextPolicy=revision
   "spatialSpline": {
     "tools": [
       "spatialSpline",
+      "feature.edit",
       "queryGeometry",
       "preview.start",
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "用当前精确端点或世界 XYZ 明确过点曲线，显式指定开放/闭合、插值或公差拟合。"
+    "usage": "拖动或增删的点用世界 XYZ 提交，精确顶点保留绑定。开放插值支持 endpointTangents。已有样条用 feature.edit 修改。"
   },
   "sphere": {
     "tools": [
@@ -13850,6 +13877,16 @@ workbench.invokeExtension: contextPolicy=revision
     ],
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+  },
+  "wrapCurveOnFace": {
+    "tools": [
+      "wrapCurveOnFace",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
   },
   "heightfieldSculpt": {
     "tools": [
@@ -32507,6 +32544,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -32566,7 +32615,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:080ceeae83e67f755b1656aab5373621ca2370c3ff3ecefa5285c339fd6f2790"
+  "docsHash": "sha256:30a97332434f4dc88c634ecb0811fcb0c3e41cd963e5ae3a176ee7d972cf81d5"
 }
 ```
 
@@ -46927,6 +46976,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -46982,7 +47043,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:78af33117665108c1c4af2ef50dc271ec589ab892fa3d1ad0bacd06f666651e2"
+  "docsHash": "sha256:b13c4814eb5e4ca6643cfd29c1df34082194e011f3c85e992582e0cc1db8583a"
 }
 ```
 
@@ -47685,6 +47746,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -47740,7 +47813,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9803edc8d6b08ff12d0609ae9e8f6788180b7e48688dc0d1686d10ee7af2dac8"
+  "docsHash": "sha256:b18c9eaa69c3b99ceca15c20ee974c09b5516564ee4a906f3f3edd07a558f87f"
 }
 ```
 
@@ -54844,6 +54917,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -54903,7 +54988,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f96a24a0a6a9c1360e59cc825463482f9c6c8f489d61be72a9a6d77a6909b77c"
+  "docsHash": "sha256:ce080d569e4270f2c85c67d6b01a4105f17597eded54273cac392e915c44a748"
 }
 ```
 
@@ -56388,6 +56473,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -56447,7 +56544,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9d963020996cc882196367e80c37911aacb34fd2f3a23dba221cd44cc84683bb"
+  "docsHash": "sha256:3970947358bd2a15bb19bd580ec6f7120b4ef8b65c49016baa5161f56ade3d67"
 }
 ```
 
@@ -62866,6 +62963,917 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "readingGuide": "api.guide.boolean",
   "docsHash": "sha256:701a54b463900a4382c132e837edc96b4043325450a6a49a68dae493ddf4f1de"
+}
+```
+
+## 工具 isoCurve · 曲面等参线 / Extract U or V isocurves inside a trimmed face
+
+```json
+{
+  "id": "isoCurve",
+  "version": "1.0.0",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "target": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "refIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 15
+          },
+          "faceId": {
+            "type": "integer",
+            "minimum": 0,
+            "unit": "1",
+            "quantityKind": "index",
+            "quantizationPolicy": "none"
+          }
+        },
+        "required": [
+          "refIndex",
+          "faceId"
+        ]
+      },
+      "axis": {
+        "enum": [
+          "U",
+          "V"
+        ]
+      },
+      "positions": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "minItems": 1,
+        "maxItems": 12
+      }
+    },
+    "required": [
+      "target",
+      "axis",
+      "positions"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "refsSchema": {
+    "type": "array",
+    "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 150
+    },
+    "uniqueItems": true,
+    "minItems": 1,
+    "maxItems": 16
+  },
+  "numericInputPolicy": {
+    "explicitValues": "exact",
+    "interactiveValues": "pointer-step",
+    "quantizationPolicy": "none",
+    "displayPreferencesAffectGeometry": false,
+    "kernelTolerance": "operation-specific; independent of display and pointer steps"
+  },
+  "defaults": {},
+  "selectionTokenSupport": {
+    "supported": false
+  },
+  "editRule": "Patch merges into prior params; complete merged params are validated; generic field deletion is unsupported.",
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3",
+    "scale": "dimensionless"
+  },
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 在裁剪面的参数范围内固定 U 或 V。positions 为 1–12 个不重复的比例值，严格介于 0 与 1。按实面边界断开，孔内不留线。回读 segments、lengthMm 和 faceDeviationMm。",
+  "title": "曲面等参线 / Extract U or V isocurves inside a trimmed face",
+  "category": "reference",
+  "synonyms": [
+    "isoCurve",
+    "曲面等参线",
+    "Extract U or V isocurves inside a trimmed face",
+    "iso Curve operation",
+    "等参线",
+    "等参数线",
+    "提取UV曲线",
+    "isocurve"
+  ],
+  "description": "曲面等参线 / Extract U or V isocurves inside a trimmed face",
+  "schemaHash": "sha256:5e3685db9e06fd6e70552d146bc72927b93373aa1b2efaf83228cc310b41d265",
+  "apiCompatibility": [
+    "page-v2"
+  ],
+  "implementationStatus": "implemented",
+  "availability": "requires_browser",
+  "unavailableReason": null,
+  "strictContract": true,
+  "v2Executable": true,
+  "contractStatus": "migrated",
+  "outputSchema": {
+    "type": "object",
+    "description": "Operation runs through the shared command result envelope; see api.execute-v2. Shape geometry and history remain authoritative in the browser.",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "committed",
+          "no_change",
+          "failed",
+          "unknown"
+        ]
+      }
+    }
+  },
+  "preconditions": [
+    "Use current referenced bodies in the same document instance and revision."
+  ],
+  "postconditions": [
+    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
+  ],
+  "resultShapeTypes": [
+    "edge",
+    "wire"
+  ],
+  "consumesInputs": false,
+  "preservesInputs": true,
+  "createsResults": true,
+  "sideEffects": [
+    "Updates active document history and derived view on commit."
+  ],
+  "permissions": [
+    "Authorized local modeling session; no external upload."
+  ],
+  "undoBehavior": "One successful feature operation is one undo step. Legacy refresh is separately documented.",
+  "idempotency": "Current documentInstanceId in-memory receipts only; no cross-reload guarantee.",
+  "limits": [
+    {
+      "name": "maxFeatures",
+      "value": 2000,
+      "unit": "count",
+      "source": "src/limits.js#document.maxFeatures"
+    },
+    {
+      "name": "maxBytes",
+      "value": 20971520,
+      "unit": "count",
+      "source": "src/limits.js#document.maxBytes"
+    }
+  ],
+  "knownUnsupportedCases": [
+    "在裁剪面的参数范围内固定 U 或 V。positions 为 1–12 个不重复的比例值，严格介于 0 与 1。按实面边界断开，孔内不留线。回读 segments、lengthMm 和 faceDeviationMm。"
+  ],
+  "exampleNotes": {
+    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
+    "validation": "strict-parameter-schema"
+  },
+  "minimalExample": {
+    "op": "isoCurve",
+    "params": {
+      "target": {
+        "refIndex": 0,
+        "faceId": 0
+      },
+      "axis": "U",
+      "positions": [
+        0.25,
+        0.5,
+        0.75
+      ]
+    },
+    "refs": [
+      "<current-bodyId-1>"
+    ]
+  },
+  "normalExample": {
+    "op": "isoCurve",
+    "params": {
+      "target": {
+        "refIndex": 0,
+        "faceId": 0
+      },
+      "axis": "U",
+      "positions": [
+        0.25,
+        0.5,
+        0.75
+      ]
+    },
+    "refs": [
+      "<current-bodyId-1>"
+    ]
+  },
+  "invalidExamples": [
+    {
+      "params": {
+        "target": {
+          "refIndex": 0,
+          "faceId": 0
+        },
+        "axis": "U",
+        "positions": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "__unknownField": true
+      },
+      "errorCode": "PARAM_SCHEMA_INVALID",
+      "explanation": "Rejected before kernel execution."
+    }
+  ],
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "PARAM_RANGE_INVALID",
+    "UNKNOWN_OPERATION",
+    "OPERATION_VERSION_UNSUPPORTED",
+    "SCHEMA_MISMATCH",
+    "CAPABILITY_UNAVAILABLE",
+    "GEOMETRY_INVALID",
+    "SIZE_LIMIT",
+    "FREEFORM_REFERENCE",
+    "FREEFORM_PROJECTION",
+    "FREEFORM_TOLERANCE"
+  ],
+  "recoveryActions": [
+    "CORRECT_PARAMETERS",
+    "READ_STATE_AND_REPLAN",
+    "READ_TOOL_CONTRACT",
+    "NONE"
+  ],
+  "relatedTools": [
+    "getState",
+    "getTools",
+    "queryGeometry",
+    "run",
+    "feature.edit"
+  ],
+  "recipes": [],
+  "testIds": [
+    "tests/operation-registry.test.mjs"
+  ],
+  "verification": {
+    "contract": "covered-by-contract-tests",
+    "kernel": "See test run report; card generation is not proof of kernel execution."
+  },
+  "contract": {
+    "purpose": "曲面等参线 / Extract U or V isocurves inside a trimmed face",
+    "whenToUse": [
+      "在裁剪面的参数范围内固定 U 或 V。positions 为 1–12 个不重复的比例值，严格介于 0 与 1。按实面边界断开，孔内不留线。回读 segments、lengthMm 和 faceDeviationMm。"
+    ],
+    "whenNotToUse": [
+      {
+        "case": "输入是三角网格，需要网格加工",
+        "use": "meshBoolean"
+      }
+    ],
+    "params": {
+      "target": {
+        "meaning": "target: 曲面等参线 / Extract U or V isocurves inside a trimmed face",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ]
+      },
+      "axis": {
+        "meaning": "axis: 曲面等参线 / Extract U or V isocurves inside a trimmed face",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ]
+      },
+      "positions": {
+        "meaning": "positions: 曲面等参线 / Extract U or V isocurves inside a trimmed face",
+        "unit": "none",
+        "range": [
+          1,
+          12
+        ]
+      }
+    },
+    "refs": {
+      "min": 1,
+      "max": 16,
+      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+    },
+    "limits": [
+      {
+        "name": "maxFeatures",
+        "value": 2000,
+        "unit": "count",
+        "source": "src/limits.js#document.maxFeatures"
+      },
+      {
+        "name": "maxBytes",
+        "value": 20971520,
+        "unit": "count",
+        "source": "src/limits.js#document.maxBytes"
+      }
+    ],
+    "outputs": {
+      "geometryType": "brep",
+      "exportFormats": [
+        "step",
+        "brep",
+        "stl"
+      ],
+      "consumesRefs": true,
+      "metrics": [
+        "bounds",
+        "area",
+        "volume (when available)"
+      ]
+    },
+    "errors": [
+      {
+        "code": "PARAM_SCHEMA_INVALID",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "PARAM_RANGE_INVALID",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "UNKNOWN_OPERATION",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "OPERATION_VERSION_UNSUPPORTED",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "SCHEMA_MISMATCH",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "CAPABILITY_UNAVAILABLE",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "GEOMETRY_INVALID",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "SIZE_LIMIT",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "FREEFORM_REFERENCE",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "FREEFORM_PROJECTION",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "FREEFORM_TOLERANCE",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      }
+    ],
+    "examples": {
+      "minimal": {
+        "op": "isoCurve",
+        "params": {
+          "target": {
+            "refIndex": 0,
+            "faceId": 0
+          },
+          "axis": "U",
+          "positions": [
+            0.25,
+            0.5,
+            0.75
+          ]
+        },
+        "refs": [
+          "<current-bodyId-1>"
+        ]
+      },
+      "normal": {
+        "op": "isoCurve",
+        "params": {
+          "target": {
+            "refIndex": 0,
+            "faceId": 0
+          },
+          "axis": "U",
+          "positions": [
+            0.25,
+            0.5,
+            0.75
+          ]
+        },
+        "refs": [
+          "<current-bodyId-1>"
+        ]
+      },
+      "invalid": [
+        {
+          "params": {
+            "target": {
+              "refIndex": 0,
+              "faceId": 0
+            },
+            "axis": "U",
+            "positions": [
+              0.25,
+              0.5,
+              0.75
+            ],
+            "__unknownField": true
+          },
+          "errorCode": "PARAM_SCHEMA_INVALID",
+          "explanation": "Rejected before kernel execution."
+        }
+      ]
+    },
+    "routing": {
+      "class": "local-only",
+      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    },
+    "related": [
+      "sketchProfile",
+      "profileExtrude",
+      "queryGeometry",
+      "measure",
+      "files.export"
+    ],
+    "synonyms": [
+      "isoCurve",
+      "曲面等参线",
+      "Extract U or V isocurves inside a trimmed face",
+      "iso Curve operation"
+    ],
+    "status": "experimental",
+    "sourcePaths": []
+  },
+  "purpose": "曲面等参线 / Extract U or V isocurves inside a trimmed face",
+  "whenToUse": [
+    "在裁剪面的参数范围内固定 U 或 V。positions 为 1–12 个不重复的比例值，严格介于 0 与 1。按实面边界断开，孔内不留线。回读 segments、lengthMm 和 faceDeviationMm。"
+  ],
+  "whenNotToUse": [
+    {
+      "case": "输入是三角网格，需要网格加工",
+      "use": "meshBoolean"
+    }
+  ],
+  "outputs": {
+    "geometryType": "brep",
+    "exportFormats": [
+      "step",
+      "brep",
+      "stl"
+    ],
+    "consumesRefs": true,
+    "metrics": [
+      "bounds",
+      "area",
+      "volume (when available)"
+    ]
+  },
+  "errors": [
+    {
+      "code": "PARAM_SCHEMA_INVALID",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "PARAM_RANGE_INVALID",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "UNKNOWN_OPERATION",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "OPERATION_VERSION_UNSUPPORTED",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "SCHEMA_MISMATCH",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "CAPABILITY_UNAVAILABLE",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "GEOMETRY_INVALID",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "SIZE_LIMIT",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "FREEFORM_REFERENCE",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "FREEFORM_PROJECTION",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "FREEFORM_TOLERANCE",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    }
+  ],
+  "routing": {
+    "class": "local-only",
+    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+  },
+  "status": "experimental",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "label": "曲面等参线",
+  "validationMode": "strict-normalization",
+  "documentLimits": {
+    "maxFeatures": 2000,
+    "maxBytes": 209715200,
+    "preflightReserveBytes": 4096
+  },
+  "placementPolicy": {
+    "mode": "not-applicable",
+    "placementSupported": false,
+    "notApplicableReason": "Operation acts on existing topology without relocating it",
+    "originUsage": "target-topology-unchanged",
+    "orientationUsage": "none",
+    "omittedPlacement": "legacy-world",
+    "legacyCoordinates": "world",
+    "newCoordinates": "not-applicable",
+    "sourceAnchorRequired": false,
+    "defaultInsertionAnchor": null,
+    "automaticArrangement": false,
+    "historyBinding": "legacy",
+    "previewSupported": true
+  },
+  "placementSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "const": 1
+      },
+      "frame": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "world"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "origin": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "quaternion": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                },
+                "description": "Normalized quaternion [x,y,z,w]; runtime verifies unit length."
+              }
+            },
+            "required": [
+              "kind",
+              "origin",
+              "quaternion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "work"
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "expectedFrameVersion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "saved"
+              },
+              "frameId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "frameId",
+              "expectedFrameVersion"
+            ]
+          }
+        ]
+      },
+      "sourceAnchor": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "model-origin",
+                  "bottom-center",
+                  "bounds-center"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "point"
+              },
+              "point": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "point"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "named"
+              },
+              "anchorId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind",
+              "anchorId"
+            ]
+          }
+        ]
+      }
+    },
+    "required": [
+      "version",
+      "frame"
+    ]
+  },
+  "callSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "op": {
+        "const": "isoCurve"
+      },
+      "params": {
+        "type": "object",
+        "description": "Use this card inputSchema"
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "placement": {
+        "type": "object",
+        "description": "Use this card placementSchema"
+      }
+    },
+    "required": [
+      "op",
+      "params"
+    ]
+  },
+  "schemaRefs": {
+    "params": "inputSchema",
+    "placement": "placementSchema"
+  },
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "run",
+    "step": {
+      "method": "add",
+      "args": "Use callSchema; opVersion/schemaHash filled by run"
+    }
+  },
+  "docs": "api.freeform-modeling",
+  "relatedDocs": [
+    "api.freeform-modeling"
+  ],
+  "runtimeAvailability": "requires_ready_page",
+  "additionalDocs": [
+    "api.modeling-pitfalls",
+    "api.placement"
+  ],
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "batchCapable": false,
+  "preparation": {
+    "method": "prepareOperation",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareOperation({context,op,params})",
+    "example": {
+      "op": "isoCurve",
+      "params": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "surfaces",
+    "groupTitle": "曲面、壳与厚度",
+    "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。",
+    "alternatives": [
+      {
+        "id": "raisedSpan",
+        "chooseWhen": "建立独立悬臂。限制肩根交集，验证指定测点的前后净空，保留参照体。"
+      },
+      {
+        "id": "groupedCut",
+        "chooseWhen": "多刀减料。按空间相邻关系分组并核实每刀有效，整步提交，失败保留刀具。"
+      },
+      {
+        "id": "boundedFillet",
+        "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消与光顺收尾。"
+      },
+      {
+        "id": "patchOpening",
+        "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。"
+      },
+      {
+        "id": "meshReconstruct",
+        "chooseWhen": "从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。"
+      },
+      {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
+        "id": "fittedSurface",
+        "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
+      },
+      {
+        "id": "surfaceFairing",
+        "chooseWhen": "用和源 STEP 绑定的高度位移场修顺现有样条面与共边，保留俯视轮廓并回读闭合实体。"
+      },
+      {
+        "id": "surfaceSculpt",
+        "chooseWhen": "点选或圈定现有 STEP 样条面的局部区域，沿设定方向软推拉，并锁定面边界。"
+      },
+      {
+        "id": "surfaceFill",
+        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+      },
+      {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
+        "id": "networkSurface",
+        "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
+      },
+      {
+        "id": "spatialSpline",
+        "chooseWhen": "从按序给出的世界坐标或精确边端点构造独立三维样条。"
+      },
+      {
+        "id": "surfaceBridge",
+        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+      },
+      {
+        "id": "projectCurveOnFace",
+        "chooseWhen": "用给定方向将空间边投影到指定面，得到实际面上线或拆分后的精确面。"
+      },
+      {
+        "id": "replaceSurfacePatch",
+        "chooseWhen": "核对待替换面的边和孔圈，用新面缝回有效的单一实体。"
+      },
+      {
+        "id": "subdBody",
+        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+      },
+      {
+        "id": "extractFaces",
+        "chooseWhen": "复制明确选定面，保留孔及来源；不自动缝合或补洞。"
+      },
+      {
+        "id": "extractShell",
+        "chooseWhen": "按当前 shellIndex 复制一个壳；闭壳也不自动填为实体。"
+      },
+      {
+        "id": "sewFaces",
+        "chooseWhen": "按公差缝合已有面；makeSolid 要求闭合有效，不补缺面。"
+      },
+      {
+        "id": "thickenFace",
+        "chooseWhen": "一张来源面沿法向加厚成新实体。"
+      },
+      {
+        "id": "offsetSurface",
+        "chooseWhen": "复制一张面并做法向偏移，结果仍是面，保留源对象。"
+      },
+      {
+        "id": "offsetSolid",
+        "chooseWhen": "整体偏移一个实体的所有边界面；不是只移单面或抽空。"
+      },
+      {
+        "id": "shell",
+        "chooseWhen": "从实体移除指定面并抽壳；不是独立面的加厚。"
+      },
+      {
+        "id": "surfaceTrim",
+        "chooseWhen": "用实体刀具修剪指定面，按内部/外部保留；不是任意曲线剪面。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:f345a3d17426b0e3f6bb851da44f4f23a5084817c718a696bf3447a1a98a7102"
 }
 ```
 
@@ -70190,6 +71198,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -70249,7 +71269,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4a1e4aab371e0d72ce63e53aead0519ee664f9b549f40010471344ee4a23fc77"
+  "docsHash": "sha256:b776d2f8725ab5162a516632c73117edd5dada636bceace1bd8e7f290cf891c2"
 }
 ```
 
@@ -74433,6 +75453,1039 @@ workbench.invokeExtension: contextPolicy=revision
 }
 ```
 
+## 工具 mixedCurve · 双视图空间曲线 / Intersect two directional projections of exact edges
+
+```json
+{
+  "id": "mixedCurve",
+  "version": "1.0.0",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "a": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "refIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 15
+          },
+          "edgeId": {
+            "type": "integer",
+            "minimum": 0,
+            "unit": "1",
+            "quantityKind": "index",
+            "quantizationPolicy": "none"
+          }
+        },
+        "required": [
+          "refIndex",
+          "edgeId"
+        ]
+      },
+      "b": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "refIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 15
+          },
+          "edgeId": {
+            "type": "integer",
+            "minimum": 0,
+            "unit": "1",
+            "quantityKind": "index",
+            "quantizationPolicy": "none"
+          }
+        },
+        "required": [
+          "refIndex",
+          "edgeId"
+        ]
+      },
+      "directionA": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "directionB": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "branch": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 32,
+        "default": 0
+      },
+      "toleranceMm": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 0.05,
+        "default": 0.01,
+        "unit": "mm",
+        "quantityKind": "length",
+        "quantizationPolicy": "none"
+      }
+    },
+    "required": [
+      "a",
+      "b",
+      "directionA",
+      "directionB"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "refsSchema": {
+    "type": "array",
+    "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 150
+    },
+    "uniqueItems": true,
+    "minItems": 1,
+    "maxItems": 16
+  },
+  "numericInputPolicy": {
+    "explicitValues": "exact",
+    "interactiveValues": "pointer-step",
+    "quantizationPolicy": "none",
+    "displayPreferencesAffectGeometry": false,
+    "kernelTolerance": "operation-specific; independent of display and pointer steps"
+  },
+  "defaults": {},
+  "selectionTokenSupport": {
+    "supported": false
+  },
+  "editRule": "Patch merges into prior params; complete merged params are validated; generic field deletion is unsupported.",
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3",
+    "scale": "dimensionless"
+  },
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 两条来源边按不同的世界方向双向拉伸求交。俯视用 [0,0,1]，正视用 [0,1,0]。branch=0 输出全部交线，按中点 XYZ 排序，从 1 起可选单边。预览回读 branches 和 projectionDeviationMm。多边结果先核对分支再扫掠。",
+  "title": "双视图空间曲线 / Intersect two directional projections of exact edges",
+  "category": "reference",
+  "synonyms": [
+    "mixedCurve",
+    "双视图空间曲线",
+    "Intersect two directional projections of exact edges",
+    "mixed Curve operation",
+    "双视图",
+    "正视俯视合成",
+    "两向投影求交",
+    "mixed curve"
+  ],
+  "description": "双视图空间曲线 / Intersect two directional projections of exact edges",
+  "schemaHash": "sha256:5ff766557df811bf2998bf2a7131cb5e5a804a15e15831d7e01a20216dcef529",
+  "apiCompatibility": [
+    "page-v2"
+  ],
+  "implementationStatus": "implemented",
+  "availability": "requires_browser",
+  "unavailableReason": null,
+  "strictContract": true,
+  "v2Executable": true,
+  "contractStatus": "migrated",
+  "outputSchema": {
+    "type": "object",
+    "description": "Operation runs through the shared command result envelope; see api.execute-v2. Shape geometry and history remain authoritative in the browser.",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "committed",
+          "no_change",
+          "failed",
+          "unknown"
+        ]
+      }
+    }
+  },
+  "preconditions": [
+    "Use current referenced bodies in the same document instance and revision."
+  ],
+  "postconditions": [
+    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
+  ],
+  "resultShapeTypes": [
+    "edge",
+    "wire"
+  ],
+  "consumesInputs": false,
+  "preservesInputs": true,
+  "createsResults": true,
+  "sideEffects": [
+    "Updates active document history and derived view on commit."
+  ],
+  "permissions": [
+    "Authorized local modeling session; no external upload."
+  ],
+  "undoBehavior": "One successful feature operation is one undo step. Legacy refresh is separately documented.",
+  "idempotency": "Current documentInstanceId in-memory receipts only; no cross-reload guarantee.",
+  "limits": [
+    {
+      "name": "maxFeatures",
+      "value": 2000,
+      "unit": "count",
+      "source": "src/limits.js#document.maxFeatures"
+    },
+    {
+      "name": "maxBytes",
+      "value": 20971520,
+      "unit": "count",
+      "source": "src/limits.js#document.maxBytes"
+    }
+  ],
+  "knownUnsupportedCases": [
+    "两条来源边按不同的世界方向双向拉伸求交。俯视用 [0,0,1]，正视用 [0,1,0]。branch=0 输出全部交线，按中点 XYZ 排序，从 1 起可选单边。预览回读 branches 和 projectionDeviationMm。多边结果先核对分支再扫掠。"
+  ],
+  "exampleNotes": {
+    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
+    "validation": "strict-parameter-schema"
+  },
+  "minimalExample": {
+    "op": "mixedCurve",
+    "params": {
+      "a": {
+        "refIndex": 0,
+        "edgeId": 0
+      },
+      "b": {
+        "refIndex": 1,
+        "edgeId": 0
+      },
+      "directionA": [
+        0,
+        0,
+        1
+      ],
+      "directionB": [
+        0,
+        1,
+        0
+      ],
+      "branch": 0
+    },
+    "refs": [
+      "<current-bodyId-1>"
+    ]
+  },
+  "normalExample": {
+    "op": "mixedCurve",
+    "params": {
+      "a": {
+        "refIndex": 0,
+        "edgeId": 0
+      },
+      "b": {
+        "refIndex": 1,
+        "edgeId": 0
+      },
+      "directionA": [
+        0,
+        0,
+        1
+      ],
+      "directionB": [
+        0,
+        1,
+        0
+      ],
+      "branch": 0
+    },
+    "refs": [
+      "<current-bodyId-1>"
+    ]
+  },
+  "invalidExamples": [
+    {
+      "params": {
+        "a": {
+          "refIndex": 0,
+          "edgeId": 0
+        },
+        "b": {
+          "refIndex": 1,
+          "edgeId": 0
+        },
+        "directionA": [
+          0,
+          0,
+          1
+        ],
+        "directionB": [
+          0,
+          1,
+          0
+        ],
+        "branch": 0,
+        "__unknownField": true
+      },
+      "errorCode": "PARAM_SCHEMA_INVALID",
+      "explanation": "Rejected before kernel execution."
+    }
+  ],
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "PARAM_RANGE_INVALID",
+    "UNKNOWN_OPERATION",
+    "OPERATION_VERSION_UNSUPPORTED",
+    "SCHEMA_MISMATCH",
+    "CAPABILITY_UNAVAILABLE",
+    "GEOMETRY_INVALID",
+    "SIZE_LIMIT",
+    "FREEFORM_REFERENCE",
+    "FREEFORM_PROJECTION",
+    "FREEFORM_TOLERANCE"
+  ],
+  "recoveryActions": [
+    "CORRECT_PARAMETERS",
+    "READ_STATE_AND_REPLAN",
+    "READ_TOOL_CONTRACT",
+    "NONE"
+  ],
+  "relatedTools": [
+    "getState",
+    "getTools",
+    "queryGeometry",
+    "run",
+    "feature.edit"
+  ],
+  "recipes": [],
+  "testIds": [
+    "tests/operation-registry.test.mjs"
+  ],
+  "verification": {
+    "contract": "covered-by-contract-tests",
+    "kernel": "See test run report; card generation is not proof of kernel execution."
+  },
+  "contract": {
+    "purpose": "双视图空间曲线 / Intersect two directional projections of exact edges",
+    "whenToUse": [
+      "两条来源边按不同的世界方向双向拉伸求交。俯视用 [0,0,1]，正视用 [0,1,0]。branch=0 输出全部交线，按中点 XYZ 排序，从 1 起可选单边。预览回读 branches 和 projectionDeviationMm。多边结果先核对分支再扫掠。"
+    ],
+    "whenNotToUse": [
+      {
+        "case": "输入是三角网格，需要网格加工",
+        "use": "meshBoolean"
+      }
+    ],
+    "params": {
+      "a": {
+        "meaning": "a: 双视图空间曲线 / Intersect two directional projections of exact edges",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ]
+      },
+      "b": {
+        "meaning": "b: 双视图空间曲线 / Intersect two directional projections of exact edges",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ]
+      },
+      "directionA": {
+        "meaning": "directionA: 双视图空间曲线 / Intersect two directional projections of exact edges",
+        "unit": "none",
+        "range": [
+          3,
+          3
+        ]
+      },
+      "directionB": {
+        "meaning": "directionB: 双视图空间曲线 / Intersect two directional projections of exact edges",
+        "unit": "none",
+        "range": [
+          3,
+          3
+        ]
+      },
+      "branch": {
+        "meaning": "branch: 双视图空间曲线 / Intersect two directional projections of exact edges",
+        "unit": "none",
+        "range": [
+          0,
+          32
+        ],
+        "default": 0
+      },
+      "toleranceMm": {
+        "meaning": "toleranceMm: 双视图空间曲线 / Intersect two directional projections of exact edges",
+        "unit": "mm",
+        "range": [
+          0.001,
+          0.05
+        ],
+        "default": 0.01
+      }
+    },
+    "refs": {
+      "min": 1,
+      "max": 16,
+      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+    },
+    "limits": [
+      {
+        "name": "maxFeatures",
+        "value": 2000,
+        "unit": "count",
+        "source": "src/limits.js#document.maxFeatures"
+      },
+      {
+        "name": "maxBytes",
+        "value": 20971520,
+        "unit": "count",
+        "source": "src/limits.js#document.maxBytes"
+      }
+    ],
+    "outputs": {
+      "geometryType": "brep",
+      "exportFormats": [
+        "step",
+        "brep",
+        "stl"
+      ],
+      "consumesRefs": true,
+      "metrics": [
+        "bounds",
+        "area",
+        "volume (when available)"
+      ]
+    },
+    "errors": [
+      {
+        "code": "PARAM_SCHEMA_INVALID",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "PARAM_RANGE_INVALID",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "UNKNOWN_OPERATION",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "OPERATION_VERSION_UNSUPPORTED",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "SCHEMA_MISMATCH",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "CAPABILITY_UNAVAILABLE",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "GEOMETRY_INVALID",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "SIZE_LIMIT",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "FREEFORM_REFERENCE",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "FREEFORM_PROJECTION",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "FREEFORM_TOLERANCE",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      }
+    ],
+    "examples": {
+      "minimal": {
+        "op": "mixedCurve",
+        "params": {
+          "a": {
+            "refIndex": 0,
+            "edgeId": 0
+          },
+          "b": {
+            "refIndex": 1,
+            "edgeId": 0
+          },
+          "directionA": [
+            0,
+            0,
+            1
+          ],
+          "directionB": [
+            0,
+            1,
+            0
+          ],
+          "branch": 0
+        },
+        "refs": [
+          "<current-bodyId-1>"
+        ]
+      },
+      "normal": {
+        "op": "mixedCurve",
+        "params": {
+          "a": {
+            "refIndex": 0,
+            "edgeId": 0
+          },
+          "b": {
+            "refIndex": 1,
+            "edgeId": 0
+          },
+          "directionA": [
+            0,
+            0,
+            1
+          ],
+          "directionB": [
+            0,
+            1,
+            0
+          ],
+          "branch": 0
+        },
+        "refs": [
+          "<current-bodyId-1>"
+        ]
+      },
+      "invalid": [
+        {
+          "params": {
+            "a": {
+              "refIndex": 0,
+              "edgeId": 0
+            },
+            "b": {
+              "refIndex": 1,
+              "edgeId": 0
+            },
+            "directionA": [
+              0,
+              0,
+              1
+            ],
+            "directionB": [
+              0,
+              1,
+              0
+            ],
+            "branch": 0,
+            "__unknownField": true
+          },
+          "errorCode": "PARAM_SCHEMA_INVALID",
+          "explanation": "Rejected before kernel execution."
+        }
+      ]
+    },
+    "routing": {
+      "class": "local-only",
+      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    },
+    "related": [
+      "sketchProfile",
+      "profileExtrude",
+      "queryGeometry",
+      "measure",
+      "files.export"
+    ],
+    "synonyms": [
+      "mixedCurve",
+      "双视图空间曲线",
+      "Intersect two directional projections of exact edges",
+      "mixed Curve operation"
+    ],
+    "status": "experimental",
+    "sourcePaths": []
+  },
+  "purpose": "双视图空间曲线 / Intersect two directional projections of exact edges",
+  "whenToUse": [
+    "两条来源边按不同的世界方向双向拉伸求交。俯视用 [0,0,1]，正视用 [0,1,0]。branch=0 输出全部交线，按中点 XYZ 排序，从 1 起可选单边。预览回读 branches 和 projectionDeviationMm。多边结果先核对分支再扫掠。"
+  ],
+  "whenNotToUse": [
+    {
+      "case": "输入是三角网格，需要网格加工",
+      "use": "meshBoolean"
+    }
+  ],
+  "outputs": {
+    "geometryType": "brep",
+    "exportFormats": [
+      "step",
+      "brep",
+      "stl"
+    ],
+    "consumesRefs": true,
+    "metrics": [
+      "bounds",
+      "area",
+      "volume (when available)"
+    ]
+  },
+  "errors": [
+    {
+      "code": "PARAM_SCHEMA_INVALID",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "PARAM_RANGE_INVALID",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "UNKNOWN_OPERATION",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "OPERATION_VERSION_UNSUPPORTED",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "SCHEMA_MISMATCH",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "CAPABILITY_UNAVAILABLE",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "GEOMETRY_INVALID",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "SIZE_LIMIT",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "FREEFORM_REFERENCE",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "FREEFORM_PROJECTION",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "FREEFORM_TOLERANCE",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    }
+  ],
+  "routing": {
+    "class": "local-only",
+    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+  },
+  "status": "experimental",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "label": "双视图空间曲线",
+  "validationMode": "strict-normalization",
+  "documentLimits": {
+    "maxFeatures": 2000,
+    "maxBytes": 209715200,
+    "preflightReserveBytes": 4096
+  },
+  "placementPolicy": {
+    "mode": "not-applicable",
+    "placementSupported": false,
+    "notApplicableReason": "Operation acts on existing topology without relocating it",
+    "originUsage": "target-topology-unchanged",
+    "orientationUsage": "none",
+    "omittedPlacement": "legacy-world",
+    "legacyCoordinates": "world",
+    "newCoordinates": "not-applicable",
+    "sourceAnchorRequired": false,
+    "defaultInsertionAnchor": null,
+    "automaticArrangement": false,
+    "historyBinding": "legacy",
+    "previewSupported": true
+  },
+  "placementSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "const": 1
+      },
+      "frame": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "world"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "origin": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "quaternion": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                },
+                "description": "Normalized quaternion [x,y,z,w]; runtime verifies unit length."
+              }
+            },
+            "required": [
+              "kind",
+              "origin",
+              "quaternion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "work"
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "expectedFrameVersion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "saved"
+              },
+              "frameId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "frameId",
+              "expectedFrameVersion"
+            ]
+          }
+        ]
+      },
+      "sourceAnchor": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "model-origin",
+                  "bottom-center",
+                  "bounds-center"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "point"
+              },
+              "point": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "point"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "named"
+              },
+              "anchorId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind",
+              "anchorId"
+            ]
+          }
+        ]
+      }
+    },
+    "required": [
+      "version",
+      "frame"
+    ]
+  },
+  "callSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "op": {
+        "const": "mixedCurve"
+      },
+      "params": {
+        "type": "object",
+        "description": "Use this card inputSchema"
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "placement": {
+        "type": "object",
+        "description": "Use this card placementSchema"
+      }
+    },
+    "required": [
+      "op",
+      "params"
+    ]
+  },
+  "schemaRefs": {
+    "params": "inputSchema",
+    "placement": "placementSchema"
+  },
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "run",
+    "step": {
+      "method": "add",
+      "args": "Use callSchema; opVersion/schemaHash filled by run"
+    }
+  },
+  "docs": "api.freeform-modeling",
+  "relatedDocs": [
+    "api.freeform-modeling"
+  ],
+  "runtimeAvailability": "requires_ready_page",
+  "additionalDocs": [
+    "api.modeling-pitfalls",
+    "api.placement"
+  ],
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "batchCapable": false,
+  "preparation": {
+    "method": "prepareOperation",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareOperation({context,op,params})",
+    "example": {
+      "op": "mixedCurve",
+      "params": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "surfaces",
+    "groupTitle": "曲面、壳与厚度",
+    "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。",
+    "alternatives": [
+      {
+        "id": "raisedSpan",
+        "chooseWhen": "建立独立悬臂。限制肩根交集，验证指定测点的前后净空，保留参照体。"
+      },
+      {
+        "id": "groupedCut",
+        "chooseWhen": "多刀减料。按空间相邻关系分组并核实每刀有效，整步提交，失败保留刀具。"
+      },
+      {
+        "id": "boundedFillet",
+        "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消与光顺收尾。"
+      },
+      {
+        "id": "patchOpening",
+        "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。"
+      },
+      {
+        "id": "meshReconstruct",
+        "chooseWhen": "从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。"
+      },
+      {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
+        "id": "fittedSurface",
+        "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
+      },
+      {
+        "id": "surfaceFairing",
+        "chooseWhen": "用和源 STEP 绑定的高度位移场修顺现有样条面与共边，保留俯视轮廓并回读闭合实体。"
+      },
+      {
+        "id": "surfaceSculpt",
+        "chooseWhen": "点选或圈定现有 STEP 样条面的局部区域，沿设定方向软推拉，并锁定面边界。"
+      },
+      {
+        "id": "surfaceFill",
+        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
+        "id": "networkSurface",
+        "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
+      },
+      {
+        "id": "spatialSpline",
+        "chooseWhen": "从按序给出的世界坐标或精确边端点构造独立三维样条。"
+      },
+      {
+        "id": "surfaceBridge",
+        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+      },
+      {
+        "id": "projectCurveOnFace",
+        "chooseWhen": "用给定方向将空间边投影到指定面，得到实际面上线或拆分后的精确面。"
+      },
+      {
+        "id": "replaceSurfacePatch",
+        "chooseWhen": "核对待替换面的边和孔圈，用新面缝回有效的单一实体。"
+      },
+      {
+        "id": "subdBody",
+        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+      },
+      {
+        "id": "extractFaces",
+        "chooseWhen": "复制明确选定面，保留孔及来源；不自动缝合或补洞。"
+      },
+      {
+        "id": "extractShell",
+        "chooseWhen": "按当前 shellIndex 复制一个壳；闭壳也不自动填为实体。"
+      },
+      {
+        "id": "sewFaces",
+        "chooseWhen": "按公差缝合已有面；makeSolid 要求闭合有效，不补缺面。"
+      },
+      {
+        "id": "thickenFace",
+        "chooseWhen": "一张来源面沿法向加厚成新实体。"
+      },
+      {
+        "id": "offsetSurface",
+        "chooseWhen": "复制一张面并做法向偏移，结果仍是面，保留源对象。"
+      },
+      {
+        "id": "offsetSolid",
+        "chooseWhen": "整体偏移一个实体的所有边界面；不是只移单面或抽空。"
+      },
+      {
+        "id": "shell",
+        "chooseWhen": "从实体移除指定面并抽壳；不是独立面的加厚。"
+      },
+      {
+        "id": "surfaceTrim",
+        "chooseWhen": "用实体刀具修剪指定面，按内部/外部保留；不是任意曲线剪面。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:507419802c6adf184a976b46c825fe2d8b3419bf283bed6e019c30563abb9a73"
+}
+```
+
 ## 工具 multiBoss · Fuse multiple exact solid cylindrical bosses onto one body
 
 ```json
@@ -77384,6 +79437,12 @@ workbench.invokeExtension: contextPolicy=revision
         "minItems": 2,
         "maxItems": 6
       },
+      "strategy": {
+        "enum": [
+          "ordered",
+          "adaptive"
+        ]
+      },
       "toleranceMm": {
         "type": "number",
         "minimum": 0.001,
@@ -77429,7 +79488,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. strategy=adaptive 自动整理两组边，按实际交点分布分配参数并在需要时加密，回读 uOrder/vOrder 原始下标、grid 和采样偏差。省略或 ordered 按旧算法，两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。",
   "title": "双向曲线网格曲面 / B-spline surface constrained by two crossing families of exact curves",
   "category": "surface",
   "synonyms": [
@@ -77444,7 +79503,7 @@ workbench.invokeExtension: contextPolicy=revision
     "Gordon surface"
   ],
   "description": "双向曲线网格曲面 / B-spline surface constrained by two crossing families of exact curves",
-  "schemaHash": "sha256:dbe51e72cba0f5dbcf9acff1d00aaefa060fa272214abc54e5ccd1860b73d141",
+  "schemaHash": "sha256:3fc7e70de05448649aac84b41e0dff0a777cc86d9de3f883c85deb22387cdc89",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -77504,7 +79563,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。"
+    "strategy=adaptive 自动整理两组边，按实际交点分布分配参数并在需要时加密，回读 uOrder/vOrder 原始下标、grid 和采样偏差。省略或 ordered 按旧算法，两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -77513,6 +79572,7 @@ workbench.invokeExtension: contextPolicy=revision
   "minimalExample": {
     "op": "networkSurface",
     "params": {
+      "strategy": "adaptive",
       "uEdges": [
         {
           "refIndex": 0,
@@ -77541,6 +79601,7 @@ workbench.invokeExtension: contextPolicy=revision
   "normalExample": {
     "op": "networkSurface",
     "params": {
+      "strategy": "adaptive",
       "uEdges": [
         {
           "refIndex": 0,
@@ -77569,6 +79630,7 @@ workbench.invokeExtension: contextPolicy=revision
   "invalidExamples": [
     {
       "params": {
+        "strategy": "adaptive",
         "uEdges": [
           {
             "refIndex": 0,
@@ -77632,7 +79694,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "双向曲线网格曲面 / B-spline surface constrained by two crossing families of exact curves",
     "whenToUse": [
-      "两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。"
+      "strategy=adaptive 自动整理两组边，按实际交点分布分配参数并在需要时加密，回读 uOrder/vOrder 原始下标、grid 和采样偏差。省略或 ordered 按旧算法，两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。"
     ],
     "whenNotToUse": [
       {
@@ -77656,6 +79718,17 @@ workbench.invokeExtension: contextPolicy=revision
           2,
           6
         ]
+      },
+      "strategy": {
+        "meaning": "strategy: 双向曲线网格曲面 / B-spline surface constrained by two crossing families of exact curves",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       },
       "toleranceMm": {
         "meaning": "toleranceMm: 双向曲线网格曲面 / B-spline surface constrained by two crossing families of exact curves",
@@ -77761,6 +79834,7 @@ workbench.invokeExtension: contextPolicy=revision
       "minimal": {
         "op": "networkSurface",
         "params": {
+          "strategy": "adaptive",
           "uEdges": [
             {
               "refIndex": 0,
@@ -77789,6 +79863,7 @@ workbench.invokeExtension: contextPolicy=revision
       "normal": {
         "op": "networkSurface",
         "params": {
+          "strategy": "adaptive",
           "uEdges": [
             {
               "refIndex": 0,
@@ -77817,6 +79892,7 @@ workbench.invokeExtension: contextPolicy=revision
       "invalid": [
         {
           "params": {
+            "strategy": "adaptive",
             "uEdges": [
               {
                 "refIndex": 0,
@@ -77866,7 +79942,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "双向曲线网格曲面 / B-spline surface constrained by two crossing families of exact curves",
   "whenToUse": [
-    "两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。"
+    "strategy=adaptive 自动整理两组边，按实际交点分布分配参数并在需要时加密，回读 uOrder/vOrder 原始下标、grid 和采样偏差。省略或 ordered 按旧算法，两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。"
   ],
   "whenNotToUse": [
     {
@@ -78245,6 +80321,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "spatialSpline",
         "chooseWhen": "从按序给出的世界坐标或精确边端点构造独立三维样条。"
       },
@@ -78300,7 +80388,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bb23b29ba492a1dcbe4d6045054fb3176212344cb5140fd8b471317cc8d79417"
+  "docsHash": "sha256:3fc27e9af516c9c8cd4abcb6dc12ea1819108dd056340437e926b62ccd43e248"
 }
 ```
 
@@ -79030,6 +81118,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -79085,7 +81185,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0a0754506b697ad7f59190f85b3249d8ee367a6eee15a9beb0bce3a112d3230b"
+  "docsHash": "sha256:b57a0e8adf0013caa2bc2ddf4cbcd1498448a02ca25ca997d9b51507bcdc95c3"
 }
 ```
 
@@ -79815,6 +81915,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -79870,7 +81982,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2f45db6d9aac8b7527ae25c0adca4acfedd896df4556a3a085f238b6f50198ec"
+  "docsHash": "sha256:a180baaeb25bee0eb614f38b33098b93824642add2c9fe87b4103e134d0a4a7c"
 }
 ```
 
@@ -82303,6 +84415,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -82362,7 +84486,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d8bcb78ef872c580159e686886ddc95a7bcd703a5237bba4dd3ca1be15a1a05a"
+  "docsHash": "sha256:326b4f4abf2f22e685b2e4981b5daffbabf559a6fd2bb443170a7625bf7fcfe5"
 }
 ```
 
@@ -90501,6 +92625,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -90556,7 +92692,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:af71ed8ce60b3b92df2809362589b405efa333c370a25c351c203e3f38309e83"
+  "docsHash": "sha256:c685dc19974542c4a0613397f986d2a3d2f1e3330acd2d360218b3aa956a39ac"
 }
 ```
 
@@ -104827,6 +106963,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -104886,7 +107034,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b1db0443ecb61bccd8e6206a0c8c4d1218c95362bd166248a916e71e16f4d6ef"
+  "docsHash": "sha256:ed3bf7d87e48891e769dde137849bcb9560da45ee60854d255244e5e8af245fe"
 }
 ```
 
@@ -112253,6 +114401,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -112308,7 +114468,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fe7c187a115635c36eeb9af7c4532d39a604b9ae7f6a1cdaba812518c84216d0"
+  "docsHash": "sha256:e00b6696aa65dd654a295013e4c4f3eb5c12d97fecc392a9b74801d7112e897e"
 }
 ```
 
@@ -117843,6 +120003,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -117902,7 +120074,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c22c17ce2fe750d3dddf21e2f172c56280c83c3350f7c969709b0c6ddb1cbd39"
+  "docsHash": "sha256:773f929d2384d4c6b6a1880181ceda8677283c135f666540ceb07925707d52c7"
 }
 ```
 
@@ -118622,6 +120794,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -118677,7 +120861,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5094f46ff18e97d96cf7877c228cdc8bf6353d0ed21e1fec03cb2ebc6db62229"
+  "docsHash": "sha256:da91c4c3a972cb87f51464bc2acc741b2418408b3c3f9056ede2ed0f477e2cbb"
 }
 ```
 
@@ -119466,6 +121650,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -119529,7 +121725,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:600263b8acca288a55a71aab724121533280ab331aeedc2abd31bdc104a251cf"
+  "docsHash": "sha256:6d59d13fb610d58348ddb3c0cfcb41c943d9e6a27cc0241463ee6e0fbeb3676f"
 }
 ```
 
@@ -123827,6 +126023,40 @@ workbench.invokeExtension: contextPolicy=revision
           "fit"
         ]
       },
+      "endpointTangents": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "minItems": 0,
+            "maxItems": 0
+          }
+        ]
+      },
       "toleranceMm": {
         "type": "number",
         "minimum": 0.001,
@@ -123873,7 +126103,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。结果是一条独立精确边，供填充、曲线网格和扫掠引用。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。仅开放插值可以给 endpointTangents 两个沿行进方向的首尾非零切向，回读 tangentAnglesDeg。结果是一条独立精确边，供填充、曲线网格和扫掠引用。",
   "title": "空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance",
   "category": "reference",
   "synonyms": [
@@ -123888,7 +126118,7 @@ workbench.invokeExtension: contextPolicy=revision
     "interpolate curve"
   ],
   "description": "空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance",
-  "schemaHash": "sha256:67f5eccbed9e682f2878858a7db7b395525c2a2fb09085f05649418c020533ef",
+  "schemaHash": "sha256:3941e8b74ade256d8192c12cf17c850f962e3476acf6d1d60b2f7815197eadcc",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -123948,7 +126178,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。结果是一条独立精确边，供填充、曲线网格和扫掠引用。"
+    "世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。仅开放插值可以给 endpointTangents 两个沿行进方向的首尾非零切向，回读 tangentAnglesDeg。结果是一条独立精确边，供填充、曲线网格和扫掠引用。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -124069,7 +126299,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance",
     "whenToUse": [
-      "世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。结果是一条独立精确边，供填充、曲线网格和扫掠引用。"
+      "世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。仅开放插值可以给 endpointTangents 两个沿行进方向的首尾非零切向，回读 tangentAnglesDeg。结果是一条独立精确边，供填充、曲线网格和扫掠引用。"
     ],
     "whenNotToUse": [
       {
@@ -124101,6 +126331,17 @@ workbench.invokeExtension: contextPolicy=revision
           null,
           null
         ]
+      },
+      "endpointTangents": {
+        "meaning": "endpointTangents: 空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       },
       "toleranceMm": {
         "meaning": "toleranceMm: 空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance",
@@ -124304,7 +126545,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance",
   "whenToUse": [
-    "世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。结果是一条独立精确边，供填充、曲线网格和扫掠引用。"
+    "世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。仅开放插值可以给 endpointTangents 两个沿行进方向的首尾非零切向，回读 tangentAnglesDeg。结果是一条独立精确边，供填充、曲线网格和扫掠引用。"
   ],
   "whenNotToUse": [
     {
@@ -124683,6 +126924,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -124738,7 +126991,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7b4864b4fc7b7c3bedd16443da9923ab5c20cfe69f8ae2b49486022254053b78"
+  "docsHash": "sha256:d774f9638228297886d2e61d41658d84ca43378b80f9031f54dee89c4c021012"
 }
 ```
 
@@ -127619,6 +129872,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -127674,7 +129939,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9b8b618cd16244556316e14e2bd11ab31731a41deb5627a2585433040c837988"
+  "docsHash": "sha256:26de961aa47a6e0bcbbf043f8d2d7392740ecda655b68c44e0e0ab1e9b09e3ef"
 }
 ```
 
@@ -128671,6 +130936,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -128726,7 +131003,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:78a8bed511bb52d790a6454784acdc4e4655831ab8b13220060da4e3927d292b"
+  "docsHash": "sha256:22222d1f417526817b0b31888f03e7c8d21769ec2ad4c8223ba439e5f967d611"
 }
 ```
 
@@ -129764,6 +132041,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -129823,7 +132112,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:06d93b2de0a999c9a95a5662847c868b5278a17bf9b4d7d80f031357896eb2f1"
+  "docsHash": "sha256:c6eb1225e13a8d9e47193e6645ab86318892ddda3ecb6ff1e53f44f38aed56f0"
 }
 ```
 
@@ -131243,6 +133532,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "点选或圈定现有 STEP 样条面的局部区域，沿设定方向软推拉，并锁定面边界。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -131302,7 +133603,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:50bffb4fac00d4138b104695c9ee0b6458443be4321f968a007e0a4cb697d691"
+  "docsHash": "sha256:2b6c0fe0aab37e59ca519fb922264a4c2d83ba59d144276dccde35d3813ffa3e"
 }
 ```
 
@@ -132405,6 +134706,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -132464,7 +134777,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:796faddef37dd41b0c63b66fad4fe86fdb0ab6486da763664845aa81acca36ec"
+  "docsHash": "sha256:97fa8e579c9eeb60f37ab90837dc13d46fc5e1f85a3d2a68d81eb7aa3a2f6cc6"
 }
 ```
 
@@ -133192,6 +135505,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -133247,7 +135572,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bd175b02bf9a23cd45da11dee5fec5a02953b6f9294670785524d95b4468a042"
+  "docsHash": "sha256:756d636160c1ac61ceaeb57c7d779b4b2f4cc66e7ac8dc1775909d797011daa9"
 }
 ```
 
@@ -135803,6 +138128,18 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -135866,7 +138203,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9c2f17be65fc8200c70b2b036158293a6430f0cdbe0efc3e9119bfb17a22d6f4"
+  "docsHash": "sha256:5d8fdbb862e210441a18b0625c5d76a3280de00a18415dcd86a24ad90d6ede78"
 }
 ```
 
@@ -140645,6 +142982,1039 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "readingGuide": "api.reading-map",
   "docsHash": "sha256:ff7e56da49bc6d9fc299a70887bb774be01aa55bdc142737ecc75adc98726975"
+}
+```
+
+## 工具 wrapCurveOnFace · 曲面包覆线 / Map planar edges to a trimmed face in normalized UV
+
+```json
+{
+  "id": "wrapCurveOnFace",
+  "version": "1.0.0",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "target": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "refIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 15
+          },
+          "faceId": {
+            "type": "integer",
+            "minimum": 0,
+            "unit": "1",
+            "quantityKind": "index",
+            "quantizationPolicy": "none"
+          }
+        },
+        "required": [
+          "refIndex",
+          "faceId"
+        ]
+      },
+      "curves": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "refIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
+            "edgeId": {
+              "type": "integer",
+              "minimum": 0,
+              "unit": "1",
+              "quantityKind": "index",
+              "quantizationPolicy": "none"
+            }
+          },
+          "required": [
+            "refIndex",
+            "edgeId"
+          ]
+        },
+        "minItems": 1,
+        "maxItems": 16
+      },
+      "plane": {
+        "enum": [
+          "XY",
+          "XZ",
+          "YZ"
+        ]
+      },
+      "uvBox": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "minItems": 4,
+        "maxItems": 4
+      },
+      "reverseU": {
+        "type": "boolean"
+      },
+      "reverseV": {
+        "type": "boolean"
+      },
+      "swapUV": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "target",
+      "curves",
+      "plane",
+      "uvBox"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "refsSchema": {
+    "type": "array",
+    "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 150
+    },
+    "uniqueItems": true,
+    "minItems": 1,
+    "maxItems": 16
+  },
+  "numericInputPolicy": {
+    "explicitValues": "exact",
+    "interactiveValues": "pointer-step",
+    "quantizationPolicy": "none",
+    "displayPreferencesAffectGeometry": false,
+    "kernelTolerance": "operation-specific; independent of display and pointer steps"
+  },
+  "defaults": {},
+  "selectionTokenSupport": {
+    "supported": false
+  },
+  "editRule": "Patch merges into prior params; complete merged params are validated; generic field deletion is unsupported.",
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3",
+    "scale": "dimensionless"
+  },
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 1–16 条共面图案边的整体外框映射到目标面的 [U起,V起,U止,V止] 比例范围，先交换坐标再反向。零宽方向居中。仅输出面上线，长度可能改变，读取 lengths 中各边的源长、结果长度和比例。穿孔、超过裁剪范围时拒绝。",
+  "title": "曲面包覆线 / Map planar edges to a trimmed face in normalized UV",
+  "category": "reference",
+  "synonyms": [
+    "wrapCurveOnFace",
+    "曲面包覆线",
+    "Map planar edges to a trimmed face in normalized UV",
+    "wrap Curve On Face operation",
+    "曲面包覆",
+    "贴面图案",
+    "参数映射",
+    "wrap curve",
+    "map on face"
+  ],
+  "description": "曲面包覆线 / Map planar edges to a trimmed face in normalized UV",
+  "schemaHash": "sha256:124a646d7f657b543f16e3fdfecf3d843b34e5d1714236b15dbb32b4abae41c2",
+  "apiCompatibility": [
+    "page-v2"
+  ],
+  "implementationStatus": "implemented",
+  "availability": "requires_browser",
+  "unavailableReason": null,
+  "strictContract": true,
+  "v2Executable": true,
+  "contractStatus": "migrated",
+  "outputSchema": {
+    "type": "object",
+    "description": "Operation runs through the shared command result envelope; see api.execute-v2. Shape geometry and history remain authoritative in the browser.",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "committed",
+          "no_change",
+          "failed",
+          "unknown"
+        ]
+      }
+    }
+  },
+  "preconditions": [
+    "Use current referenced bodies in the same document instance and revision."
+  ],
+  "postconditions": [
+    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
+  ],
+  "resultShapeTypes": [
+    "edge",
+    "wire"
+  ],
+  "consumesInputs": false,
+  "preservesInputs": true,
+  "createsResults": true,
+  "sideEffects": [
+    "Updates active document history and derived view on commit."
+  ],
+  "permissions": [
+    "Authorized local modeling session; no external upload."
+  ],
+  "undoBehavior": "One successful feature operation is one undo step. Legacy refresh is separately documented.",
+  "idempotency": "Current documentInstanceId in-memory receipts only; no cross-reload guarantee.",
+  "limits": [
+    {
+      "name": "maxFeatures",
+      "value": 2000,
+      "unit": "count",
+      "source": "src/limits.js#document.maxFeatures"
+    },
+    {
+      "name": "maxBytes",
+      "value": 20971520,
+      "unit": "count",
+      "source": "src/limits.js#document.maxBytes"
+    }
+  ],
+  "knownUnsupportedCases": [
+    "1–16 条共面图案边的整体外框映射到目标面的 [U起,V起,U止,V止] 比例范围，先交换坐标再反向。零宽方向居中。仅输出面上线，长度可能改变，读取 lengths 中各边的源长、结果长度和比例。穿孔、超过裁剪范围时拒绝。"
+  ],
+  "exampleNotes": {
+    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
+    "validation": "strict-parameter-schema"
+  },
+  "minimalExample": {
+    "op": "wrapCurveOnFace",
+    "params": {
+      "target": {
+        "refIndex": 0,
+        "faceId": 0
+      },
+      "curves": [
+        {
+          "refIndex": 1,
+          "edgeId": 0
+        }
+      ],
+      "plane": "XY",
+      "uvBox": [
+        0.1,
+        0.1,
+        0.9,
+        0.9
+      ]
+    },
+    "refs": [
+      "<current-bodyId-1>"
+    ]
+  },
+  "normalExample": {
+    "op": "wrapCurveOnFace",
+    "params": {
+      "target": {
+        "refIndex": 0,
+        "faceId": 0
+      },
+      "curves": [
+        {
+          "refIndex": 1,
+          "edgeId": 0
+        }
+      ],
+      "plane": "XY",
+      "uvBox": [
+        0.1,
+        0.1,
+        0.9,
+        0.9
+      ]
+    },
+    "refs": [
+      "<current-bodyId-1>"
+    ]
+  },
+  "invalidExamples": [
+    {
+      "params": {
+        "target": {
+          "refIndex": 0,
+          "faceId": 0
+        },
+        "curves": [
+          {
+            "refIndex": 1,
+            "edgeId": 0
+          }
+        ],
+        "plane": "XY",
+        "uvBox": [
+          0.1,
+          0.1,
+          0.9,
+          0.9
+        ],
+        "__unknownField": true
+      },
+      "errorCode": "PARAM_SCHEMA_INVALID",
+      "explanation": "Rejected before kernel execution."
+    }
+  ],
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "PARAM_RANGE_INVALID",
+    "UNKNOWN_OPERATION",
+    "OPERATION_VERSION_UNSUPPORTED",
+    "SCHEMA_MISMATCH",
+    "CAPABILITY_UNAVAILABLE",
+    "GEOMETRY_INVALID",
+    "SIZE_LIMIT",
+    "FREEFORM_REFERENCE",
+    "FREEFORM_PROJECTION",
+    "FREEFORM_TOLERANCE"
+  ],
+  "recoveryActions": [
+    "CORRECT_PARAMETERS",
+    "READ_STATE_AND_REPLAN",
+    "READ_TOOL_CONTRACT",
+    "NONE"
+  ],
+  "relatedTools": [
+    "getState",
+    "getTools",
+    "queryGeometry",
+    "run",
+    "feature.edit"
+  ],
+  "recipes": [],
+  "testIds": [
+    "tests/operation-registry.test.mjs"
+  ],
+  "verification": {
+    "contract": "covered-by-contract-tests",
+    "kernel": "See test run report; card generation is not proof of kernel execution."
+  },
+  "contract": {
+    "purpose": "曲面包覆线 / Map planar edges to a trimmed face in normalized UV",
+    "whenToUse": [
+      "1–16 条共面图案边的整体外框映射到目标面的 [U起,V起,U止,V止] 比例范围，先交换坐标再反向。零宽方向居中。仅输出面上线，长度可能改变，读取 lengths 中各边的源长、结果长度和比例。穿孔、超过裁剪范围时拒绝。"
+    ],
+    "whenNotToUse": [
+      {
+        "case": "输入是三角网格，需要网格加工",
+        "use": "meshBoolean"
+      }
+    ],
+    "params": {
+      "target": {
+        "meaning": "target: 曲面包覆线 / Map planar edges to a trimmed face in normalized UV",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ]
+      },
+      "curves": {
+        "meaning": "curves: 曲面包覆线 / Map planar edges to a trimmed face in normalized UV",
+        "unit": "none",
+        "range": [
+          1,
+          16
+        ]
+      },
+      "plane": {
+        "meaning": "plane: 曲面包覆线 / Map planar edges to a trimmed face in normalized UV",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ]
+      },
+      "uvBox": {
+        "meaning": "uvBox: 曲面包覆线 / Map planar edges to a trimmed face in normalized UV",
+        "unit": "none",
+        "range": [
+          4,
+          4
+        ]
+      },
+      "reverseU": {
+        "meaning": "reverseU: 曲面包覆线 / Map planar edges to a trimmed face in normalized UV",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "reverseV": {
+        "meaning": "reverseV: 曲面包覆线 / Map planar edges to a trimmed face in normalized UV",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "swapUV": {
+        "meaning": "swapUV: 曲面包覆线 / Map planar edges to a trimmed face in normalized UV",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      }
+    },
+    "refs": {
+      "min": 1,
+      "max": 16,
+      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+    },
+    "limits": [
+      {
+        "name": "maxFeatures",
+        "value": 2000,
+        "unit": "count",
+        "source": "src/limits.js#document.maxFeatures"
+      },
+      {
+        "name": "maxBytes",
+        "value": 20971520,
+        "unit": "count",
+        "source": "src/limits.js#document.maxBytes"
+      }
+    ],
+    "outputs": {
+      "geometryType": "brep",
+      "exportFormats": [
+        "step",
+        "brep",
+        "stl"
+      ],
+      "consumesRefs": true,
+      "metrics": [
+        "bounds",
+        "area",
+        "volume (when available)"
+      ]
+    },
+    "errors": [
+      {
+        "code": "PARAM_SCHEMA_INVALID",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "PARAM_RANGE_INVALID",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "UNKNOWN_OPERATION",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "OPERATION_VERSION_UNSUPPORTED",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "SCHEMA_MISMATCH",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "CAPABILITY_UNAVAILABLE",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "GEOMETRY_INVALID",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "SIZE_LIMIT",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "FREEFORM_REFERENCE",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "FREEFORM_PROJECTION",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "FREEFORM_TOLERANCE",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      }
+    ],
+    "examples": {
+      "minimal": {
+        "op": "wrapCurveOnFace",
+        "params": {
+          "target": {
+            "refIndex": 0,
+            "faceId": 0
+          },
+          "curves": [
+            {
+              "refIndex": 1,
+              "edgeId": 0
+            }
+          ],
+          "plane": "XY",
+          "uvBox": [
+            0.1,
+            0.1,
+            0.9,
+            0.9
+          ]
+        },
+        "refs": [
+          "<current-bodyId-1>"
+        ]
+      },
+      "normal": {
+        "op": "wrapCurveOnFace",
+        "params": {
+          "target": {
+            "refIndex": 0,
+            "faceId": 0
+          },
+          "curves": [
+            {
+              "refIndex": 1,
+              "edgeId": 0
+            }
+          ],
+          "plane": "XY",
+          "uvBox": [
+            0.1,
+            0.1,
+            0.9,
+            0.9
+          ]
+        },
+        "refs": [
+          "<current-bodyId-1>"
+        ]
+      },
+      "invalid": [
+        {
+          "params": {
+            "target": {
+              "refIndex": 0,
+              "faceId": 0
+            },
+            "curves": [
+              {
+                "refIndex": 1,
+                "edgeId": 0
+              }
+            ],
+            "plane": "XY",
+            "uvBox": [
+              0.1,
+              0.1,
+              0.9,
+              0.9
+            ],
+            "__unknownField": true
+          },
+          "errorCode": "PARAM_SCHEMA_INVALID",
+          "explanation": "Rejected before kernel execution."
+        }
+      ]
+    },
+    "routing": {
+      "class": "local-only",
+      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    },
+    "related": [
+      "sketchProfile",
+      "profileExtrude",
+      "queryGeometry",
+      "measure",
+      "files.export"
+    ],
+    "synonyms": [
+      "wrapCurveOnFace",
+      "曲面包覆线",
+      "Map planar edges to a trimmed face in normalized UV",
+      "wrap Curve On Face operation"
+    ],
+    "status": "experimental",
+    "sourcePaths": []
+  },
+  "purpose": "曲面包覆线 / Map planar edges to a trimmed face in normalized UV",
+  "whenToUse": [
+    "1–16 条共面图案边的整体外框映射到目标面的 [U起,V起,U止,V止] 比例范围，先交换坐标再反向。零宽方向居中。仅输出面上线，长度可能改变，读取 lengths 中各边的源长、结果长度和比例。穿孔、超过裁剪范围时拒绝。"
+  ],
+  "whenNotToUse": [
+    {
+      "case": "输入是三角网格，需要网格加工",
+      "use": "meshBoolean"
+    }
+  ],
+  "outputs": {
+    "geometryType": "brep",
+    "exportFormats": [
+      "step",
+      "brep",
+      "stl"
+    ],
+    "consumesRefs": true,
+    "metrics": [
+      "bounds",
+      "area",
+      "volume (when available)"
+    ]
+  },
+  "errors": [
+    {
+      "code": "PARAM_SCHEMA_INVALID",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "PARAM_RANGE_INVALID",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "UNKNOWN_OPERATION",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "OPERATION_VERSION_UNSUPPORTED",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "SCHEMA_MISMATCH",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "CAPABILITY_UNAVAILABLE",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "GEOMETRY_INVALID",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "SIZE_LIMIT",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "FREEFORM_REFERENCE",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "FREEFORM_PROJECTION",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "FREEFORM_TOLERANCE",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    }
+  ],
+  "routing": {
+    "class": "local-only",
+    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+  },
+  "status": "experimental",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "label": "曲面包覆线",
+  "validationMode": "strict-normalization",
+  "documentLimits": {
+    "maxFeatures": 2000,
+    "maxBytes": 209715200,
+    "preflightReserveBytes": 4096
+  },
+  "placementPolicy": {
+    "mode": "not-applicable",
+    "placementSupported": false,
+    "notApplicableReason": "Operation acts on existing topology without relocating it",
+    "originUsage": "target-topology-unchanged",
+    "orientationUsage": "none",
+    "omittedPlacement": "legacy-world",
+    "legacyCoordinates": "world",
+    "newCoordinates": "not-applicable",
+    "sourceAnchorRequired": false,
+    "defaultInsertionAnchor": null,
+    "automaticArrangement": false,
+    "historyBinding": "legacy",
+    "previewSupported": true
+  },
+  "placementSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "const": 1
+      },
+      "frame": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "world"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "origin": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "quaternion": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                },
+                "description": "Normalized quaternion [x,y,z,w]; runtime verifies unit length."
+              }
+            },
+            "required": [
+              "kind",
+              "origin",
+              "quaternion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "work"
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "expectedFrameVersion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "saved"
+              },
+              "frameId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "frameId",
+              "expectedFrameVersion"
+            ]
+          }
+        ]
+      },
+      "sourceAnchor": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "model-origin",
+                  "bottom-center",
+                  "bounds-center"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "point"
+              },
+              "point": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "point"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "named"
+              },
+              "anchorId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind",
+              "anchorId"
+            ]
+          }
+        ]
+      }
+    },
+    "required": [
+      "version",
+      "frame"
+    ]
+  },
+  "callSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "op": {
+        "const": "wrapCurveOnFace"
+      },
+      "params": {
+        "type": "object",
+        "description": "Use this card inputSchema"
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "placement": {
+        "type": "object",
+        "description": "Use this card placementSchema"
+      }
+    },
+    "required": [
+      "op",
+      "params"
+    ]
+  },
+  "schemaRefs": {
+    "params": "inputSchema",
+    "placement": "placementSchema"
+  },
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "run",
+    "step": {
+      "method": "add",
+      "args": "Use callSchema; opVersion/schemaHash filled by run"
+    }
+  },
+  "docs": "api.freeform-modeling",
+  "relatedDocs": [
+    "api.freeform-modeling"
+  ],
+  "runtimeAvailability": "requires_ready_page",
+  "additionalDocs": [
+    "api.modeling-pitfalls",
+    "api.placement"
+  ],
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "batchCapable": false,
+  "preparation": {
+    "method": "prepareOperation",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareOperation({context,op,params})",
+    "example": {
+      "op": "wrapCurveOnFace",
+      "params": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "surfaces",
+    "groupTitle": "曲面、壳与厚度",
+    "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。",
+    "alternatives": [
+      {
+        "id": "raisedSpan",
+        "chooseWhen": "建立独立悬臂。限制肩根交集，验证指定测点的前后净空，保留参照体。"
+      },
+      {
+        "id": "groupedCut",
+        "chooseWhen": "多刀减料。按空间相邻关系分组并核实每刀有效，整步提交，失败保留刀具。"
+      },
+      {
+        "id": "boundedFillet",
+        "chooseWhen": "直边或曲锐边手动分段、自动选段、单段渐消与光顺收尾。"
+      },
+      {
+        "id": "patchOpening",
+        "chooseWhen": "平背样条外沿补口，或两张裁剪面之间 G0 直纹、G1 相切、G2 曲率分段搭桥封底，支持自适应配对和逐片建面。"
+      },
+      {
+        "id": "meshReconstruct",
+        "chooseWhen": "从同一网格来源的确认组件提取截面，生成独立精确实体，并保留原网格。"
+      },
+      {
+        "id": "scultaPart",
+        "chooseWhen": "从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。"
+      },
+      {
+        "id": "fittedSurface",
+        "chooseWhen": "由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。"
+      },
+      {
+        "id": "surfaceFairing",
+        "chooseWhen": "用和源 STEP 绑定的高度位移场修顺现有样条面与共边，保留俯视轮廓并回读闭合实体。"
+      },
+      {
+        "id": "surfaceSculpt",
+        "chooseWhen": "点选或圈定现有 STEP 样条面的局部区域，沿设定方向软推拉，并锁定面边界。"
+      },
+      {
+        "id": "surfaceFill",
+        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+      },
+      {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "networkSurface",
+        "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
+      },
+      {
+        "id": "spatialSpline",
+        "chooseWhen": "从按序给出的世界坐标或精确边端点构造独立三维样条。"
+      },
+      {
+        "id": "surfaceBridge",
+        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+      },
+      {
+        "id": "projectCurveOnFace",
+        "chooseWhen": "用给定方向将空间边投影到指定面，得到实际面上线或拆分后的精确面。"
+      },
+      {
+        "id": "replaceSurfacePatch",
+        "chooseWhen": "核对待替换面的边和孔圈，用新面缝回有效的单一实体。"
+      },
+      {
+        "id": "subdBody",
+        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+      },
+      {
+        "id": "extractFaces",
+        "chooseWhen": "复制明确选定面，保留孔及来源；不自动缝合或补洞。"
+      },
+      {
+        "id": "extractShell",
+        "chooseWhen": "按当前 shellIndex 复制一个壳；闭壳也不自动填为实体。"
+      },
+      {
+        "id": "sewFaces",
+        "chooseWhen": "按公差缝合已有面；makeSolid 要求闭合有效，不补缺面。"
+      },
+      {
+        "id": "thickenFace",
+        "chooseWhen": "一张来源面沿法向加厚成新实体。"
+      },
+      {
+        "id": "offsetSurface",
+        "chooseWhen": "复制一张面并做法向偏移，结果仍是面，保留源对象。"
+      },
+      {
+        "id": "offsetSolid",
+        "chooseWhen": "整体偏移一个实体的所有边界面；不是只移单面或抽空。"
+      },
+      {
+        "id": "shell",
+        "chooseWhen": "从实体移除指定面并抽壳；不是独立面的加厚。"
+      },
+      {
+        "id": "surfaceTrim",
+        "chooseWhen": "用实体刀具修剪指定面，按内部/外部保留；不是任意曲线剪面。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:2096e22c25fb8850ae07c207791d862727f74b9395806614e8c3601aa85ef135"
 }
 ```
 

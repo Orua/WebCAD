@@ -345,6 +345,16 @@
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
   },
+  "isoCurve": {
+    "tools": [
+      "isoCurve",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+  },
   "jsWorkbenchSolid": {
     "tools": [
       "workbench.getExtension",
@@ -464,6 +474,16 @@
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
   },
+  "mixedCurve": {
+    "tools": [
+      "mixedCurve",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+  },
   "multiBoss": {
     "tools": [
       "multiBoss"
@@ -493,7 +513,7 @@
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "分别提供按序选中的两组精确边，以 refs/refIndex 绑定来源。预览回读纵横偏差。"
+    "usage": "提供两组精确边，strategy=adaptive 自动排序并复核偏差。ordered 保留原顺序。"
   },
   "offsetSolid": {
     "tools": [
@@ -756,12 +776,13 @@
   "spatialSpline": {
     "tools": [
       "spatialSpline",
+      "feature.edit",
       "queryGeometry",
       "preview.start",
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "用当前精确端点或世界 XYZ 明确过点曲线，显式指定开放/闭合、插值或公差拟合。"
+    "usage": "拖动或增删的点用世界 XYZ 提交，精确顶点保留绑定。开放插值支持 endpointTangents。已有样条用 feature.edit 修改。"
   },
   "sphere": {
     "tools": [
@@ -905,6 +926,16 @@
     ],
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+  },
+  "wrapCurveOnFace": {
+    "tools": [
+      "wrapCurveOnFace",
+      "queryGeometry",
+      "preview.start",
+      "preview.commit"
+    ],
+    "method": "execute",
+    "usage": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
   },
   "heightfieldSculpt": {
     "tools": [

@@ -1,9 +1,9 @@
 {
   "version": "1.79.0",
-  "buildId": "53e747638d04e43633a9d84331acfa9b7868eed9-src-eb0df57f1eb2b9ee-working",
+  "buildId": "3c6b3575d5a9cba11f7b82eea2113ddcbdf82ffb-src-b0e6df304c80f48b-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:22ba530348b1c0ba3da2611310864037d869b46aca7055ac786e7344131e5d76",
-  "docsHash": "sha256:4502ff2c1dae32f9255666e874273cdff6cd181c5a34f0055b7fa1b9857d3d89",
+  "catalogHash": "sha256:4bde11a61eb552224e3ac05f2b23552d0abf82dd67ab4c150f397d2696446fff",
+  "docsHash": "sha256:835a48b8d2a296330dd7de1c213164568478a893207d521adc6c72423c428966",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -154,7 +154,7 @@
       "label": "限界圆角",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:080ceeae83e67f755b1656aab5373621ca2370c3ff3ecefa5285c339fd6f2790",
+      "docsHash": "sha256:30a97332434f4dc88c634ecb0811fcb0c3e41cd963e5ae3a176ee7d972cf81d5",
       "url": "tools/boundedFillet.json"
     },
     {
@@ -289,7 +289,7 @@
       "label": "提取指定面",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:78af33117665108c1c4af2ef50dc271ec589ab892fa3d1ad0bacd06f666651e2",
+      "docsHash": "sha256:b13c4814eb5e4ca6643cfd29c1df34082194e011f3c85e992582e0cc1db8583a",
       "url": "tools/extractFaces.json"
     },
     {
@@ -298,7 +298,7 @@
       "label": "提取壳",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:9803edc8d6b08ff12d0609ae9e8f6788180b7e48688dc0d1686d10ee7af2dac8",
+      "docsHash": "sha256:b18c9eaa69c3b99ceca15c20ee974c09b5516564ee4a906f3f3edd07a558f87f",
       "url": "tools/extractShell.json"
     },
     {
@@ -370,7 +370,7 @@
       "label": "拟合曲面",
       "category": "surface",
       "version": "legacy-1",
-      "docsHash": "sha256:f96a24a0a6a9c1360e59cc825463482f9c6c8f489d61be72a9a6d77a6909b77c",
+      "docsHash": "sha256:ce080d569e4270f2c85c67d6b01a4105f17597eded54273cac392e915c44a748",
       "url": "tools/fittedSurface.json"
     },
     {
@@ -388,7 +388,7 @@
       "label": "分组减料",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:9d963020996cc882196367e80c37911aacb34fd2f3a23dba221cd44cc84683bb",
+      "docsHash": "sha256:3970947358bd2a15bb19bd580ec6f7120b4ef8b65c49016baa5161f56ade3d67",
       "url": "tools/groupedCut.json"
     },
     {
@@ -455,6 +455,15 @@
       "url": "tools/intersect.json"
     },
     {
+      "id": "isoCurve",
+      "title": "曲面等参线 / Extract U or V isocurves inside a trimmed face",
+      "label": "曲面等参线",
+      "category": "reference",
+      "version": "1.0.0",
+      "docsHash": "sha256:f345a3d17426b0e3f6bb851da44f4f23a5084817c718a696bf3447a1a98a7102",
+      "url": "tools/isoCurve.json"
+    },
+    {
       "id": "jsWorkbenchSolid",
       "title": "脚本工作台实体 / JS workbench solid",
       "label": "脚本工作台实体 / JS workbench solid",
@@ -514,7 +523,7 @@
       "label": "网格曲面重建",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:4a1e4aab371e0d72ce63e53aead0519ee664f9b549f40010471344ee4a23fc77",
+      "docsHash": "sha256:b776d2f8725ab5162a516632c73117edd5dada636bceace1bd8e7f290cf891c2",
       "url": "tools/meshReconstruct.json"
     },
     {
@@ -543,6 +552,15 @@
       "version": "1.2.0",
       "docsHash": "sha256:9c804145a131e8136f9c3800f0354af3cba40226ff45d52a595d82e4686c08de",
       "url": "tools/mirror.json"
+    },
+    {
+      "id": "mixedCurve",
+      "title": "双视图空间曲线 / Intersect two directional projections of exact edges",
+      "label": "双视图空间曲线",
+      "category": "reference",
+      "version": "1.0.0",
+      "docsHash": "sha256:507419802c6adf184a976b46c825fe2d8b3419bf283bed6e019c30563abb9a73",
+      "url": "tools/mixedCurve.json"
     },
     {
       "id": "multiBoss",
@@ -577,7 +595,7 @@
       "label": "双向曲线网格曲面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:bb23b29ba492a1dcbe4d6045054fb3176212344cb5140fd8b471317cc8d79417",
+      "docsHash": "sha256:3fc27e9af516c9c8cd4abcb6dc12ea1819108dd056340437e926b62ccd43e248",
       "url": "tools/networkSurface.json"
     },
     {
@@ -586,7 +604,7 @@
       "label": "实体偏置",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:0a0754506b697ad7f59190f85b3249d8ee367a6eee15a9beb0bce3a112d3230b",
+      "docsHash": "sha256:b57a0e8adf0013caa2bc2ddf4cbcd1498448a02ca25ca997d9b51507bcdc95c3",
       "url": "tools/offsetSolid.json"
     },
     {
@@ -595,7 +613,7 @@
       "label": "偏置面",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:2f45db6d9aac8b7527ae25c0adca4acfedd896df4556a3a085f238b6f50198ec",
+      "docsHash": "sha256:a180baaeb25bee0eb614f38b33098b93824642add2c9fe87b4103e134d0a4a7c",
       "url": "tools/offsetSurface.json"
     },
     {
@@ -613,7 +631,7 @@
       "label": "跨面补口",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:d8bcb78ef872c580159e686886ddc95a7bcd703a5237bba4dd3ca1be15a1a05a",
+      "docsHash": "sha256:326b4f4abf2f22e685b2e4981b5daffbabf559a6fd2bb443170a7625bf7fcfe5",
       "url": "tools/patchOpening.json"
     },
     {
@@ -694,7 +712,7 @@
       "label": "曲线投影与分面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:af71ed8ce60b3b92df2809362589b405efa333c370a25c351c203e3f38309e83",
+      "docsHash": "sha256:c685dc19974542c4a0613397f986d2a3d2f1e3330acd2d360218b3aa956a39ac",
       "url": "tools/projectCurveOnFace.json"
     },
     {
@@ -721,7 +739,7 @@
       "label": "悬起搭接",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:b1db0443ecb61bccd8e6206a0c8c4d1218c95362bd166248a916e71e16f4d6ef",
+      "docsHash": "sha256:ed3bf7d87e48891e769dde137849bcb9560da45ee60854d255244e5e8af245fe",
       "url": "tools/raisedSpan.json"
     },
     {
@@ -784,7 +802,7 @@
       "label": "局部换面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:fe7c187a115635c36eeb9af7c4532d39a604b9ae7f6a1cdaba812518c84216d0",
+      "docsHash": "sha256:e00b6696aa65dd654a295013e4c4f3eb5c12d97fecc392a9b74801d7112e897e",
       "url": "tools/replaceSurfacePatch.json"
     },
     {
@@ -838,7 +856,7 @@
       "label": "Reconstruct a single Sculta part in source coordinates",
       "category": "creation",
       "version": "1.0.0",
-      "docsHash": "sha256:c22c17ce2fe750d3dddf21e2f172c56280c83c3350f7c969709b0c6ddb1cbd39",
+      "docsHash": "sha256:773f929d2384d4c6b6a1880181ceda8677283c135f666540ceb07925707d52c7",
       "url": "tools/scultaPart.json"
     },
     {
@@ -847,7 +865,7 @@
       "label": "曲面缝合",
       "category": "surface",
       "version": "legacy-1",
-      "docsHash": "sha256:5094f46ff18e97d96cf7877c228cdc8bf6353d0ed21e1fec03cb2ebc6db62229",
+      "docsHash": "sha256:da91c4c3a972cb87f51464bc2acc741b2418408b3c3f9056ede2ed0f477e2cbb",
       "url": "tools/sewFaces.json"
     },
     {
@@ -856,7 +874,7 @@
       "label": "抽壳",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:600263b8acca288a55a71aab724121533280ab331aeedc2abd31bdc104a251cf",
+      "docsHash": "sha256:6d59d13fb610d58348ddb3c0cfcb41c943d9e6a27cc0241463ee6e0fbeb3676f",
       "url": "tools/shell.json"
     },
     {
@@ -901,7 +919,7 @@
       "label": "空间样条曲线",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:7b4864b4fc7b7c3bedd16443da9923ab5c20cfe69f8ae2b49486022254053b78",
+      "docsHash": "sha256:d774f9638228297886d2e61d41658d84ca43378b80f9031f54dee89c4c021012",
       "url": "tools/spatialSpline.json"
     },
     {
@@ -928,7 +946,7 @@
       "label": "细分曲面体",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:9b8b618cd16244556316e14e2bd11ab31731a41deb5627a2585433040c837988",
+      "docsHash": "sha256:26de961aa47a6e0bcbbf043f8d2d7392740ecda655b68c44e0e0ab1e9b09e3ef",
       "url": "tools/subdBody.json"
     },
     {
@@ -937,7 +955,7 @@
       "label": "双边光顺过渡面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:78a8bed511bb52d790a6454784acdc4e4655831ab8b13220060da4e3927d292b",
+      "docsHash": "sha256:22222d1f417526817b0b31888f03e7c8d21769ec2ad4c8223ba439e5f967d611",
       "url": "tools/surfaceBridge.json"
     },
     {
@@ -946,7 +964,7 @@
       "label": "曲面保形修顺",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:06d93b2de0a999c9a95a5662847c868b5278a17bf9b4d7d80f031357896eb2f1",
+      "docsHash": "sha256:c6eb1225e13a8d9e47193e6645ab86318892ddda3ecb6ff1e53f44f38aed56f0",
       "url": "tools/surfaceFairing.json"
     },
     {
@@ -955,7 +973,7 @@
       "label": "约束填充曲面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:50bffb4fac00d4138b104695c9ee0b6458443be4321f968a007e0a4cb697d691",
+      "docsHash": "sha256:2b6c0fe0aab37e59ca519fb922264a4c2d83ba59d144276dccde35d3813ffa3e",
       "url": "tools/surfaceFill.json"
     },
     {
@@ -964,7 +982,7 @@
       "label": "局部曲面变形",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:796faddef37dd41b0c63b66fad4fe86fdb0ab6486da763664845aa81acca36ec",
+      "docsHash": "sha256:97fa8e579c9eeb60f37ab90837dc13d46fc5e1f85a3d2a68d81eb7aa3a2f6cc6",
       "url": "tools/surfaceSculpt.json"
     },
     {
@@ -973,7 +991,7 @@
       "label": "实体修剪面",
       "category": "surface",
       "version": "legacy-1",
-      "docsHash": "sha256:bd175b02bf9a23cd45da11dee5fec5a02953b6f9294670785524d95b4468a042",
+      "docsHash": "sha256:756d636160c1ac61ceaeb57c7d779b4b2f4cc66e7ac8dc1775909d797011daa9",
       "url": "tools/surfaceTrim.json"
     },
     {
@@ -1000,7 +1018,7 @@
       "label": "选面增厚",
       "category": "surface",
       "version": "legacy-1",
-      "docsHash": "sha256:9c2f17be65fc8200c70b2b036158293a6430f0cdbe0efc3e9119bfb17a22d6f4",
+      "docsHash": "sha256:5d8fdbb862e210441a18b0625c5d76a3280de00a18415dcd86a24ad90d6ede78",
       "url": "tools/thickenFace.json"
     },
     {
@@ -1047,6 +1065,15 @@
       "version": "legacy-1",
       "docsHash": "sha256:ff7e56da49bc6d9fc299a70887bb774be01aa55bdc142737ecc75adc98726975",
       "url": "tools/vectorProfile.json"
+    },
+    {
+      "id": "wrapCurveOnFace",
+      "title": "曲面包覆线 / Map planar edges to a trimmed face in normalized UV",
+      "label": "曲面包覆线",
+      "category": "reference",
+      "version": "1.0.0",
+      "docsHash": "sha256:2096e22c25fb8850ae07c207791d862727f74b9395806614e8c3601aa85ef135",
+      "url": "tools/wrapCurveOnFace.json"
     },
     {
       "id": "heightfieldSculpt",
@@ -3086,7 +3113,7 @@
     },
     {
       "id": "api.freeform-modeling",
-      "docsHash": "sha256:5ea010f15988728a3170362a8d1620114b9616d87042a385fb825bcc7684953d",
+      "docsHash": "sha256:9198633ac391e1435b4d2a2ae24becc5db77353b3da0da1cfe5391d3e25d6e8f",
       "url": "docs/api.freeform-modeling.md"
     },
     {
@@ -3586,12 +3613,12 @@
     },
     {
       "id": "api.tool-selection",
-      "docsHash": "sha256:acaefa9894be68c5ad85ed73d05fdcb4c847294a815c740c189be5ee2dea9105",
+      "docsHash": "sha256:33aafbc18b4c77d14ea2f07a677ddd3e1455fe19349af93e1e4203cf8b57558c",
       "url": "docs/api.tool-selection.md"
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:46d1ddc4cf98db9932cc32bdb2aa3c549e96ec4eddaec97aaae6debd0fa72b5b",
+      "docsHash": "sha256:610cfb83056c397230daa7e90671bcf9d23ae277c03c888f203a4e36cc6d6f2c",
       "url": "docs/api.ui-coverage.md"
     },
     {

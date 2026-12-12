@@ -1,10 +1,10 @@
 # WebCAD 页面 API 索引
 
-API 1.79.0 · 操作目录 sha256:22ba530348b1c0ba3da2611310864037d869b46aca7055ac786e7344131e5d76
+API 1.79.0 · 操作目录 sha256:4bde11a61eb552224e3ac05f2b23552d0abf82dd67ab4c150f397d2696446fff
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
-长度 mm、角度 degrees、体积 mm³。严格契约：raisedSpan、groupedCut、boundedFillet、patchOpening、meshReconstruct、scultaPart、ellipsoid、guidedLoft、subdBody、bumpSet、badge、meshHeightfieldRelief、meshBoolean、logo、union、cut、intersect、transform、copy、reliefShoulder、meshReliefPlate、meshReliefEdit、box、cylinder、sphere、cone、torus、mirror、linearPattern、circularPattern、hole、holeWizard、draftFaces、multiHole、multiPocket、multiBoss、tap、faceHole、round、roundEnd、rounding、fillet、chamfer、shell、smoothTransition、autoRound、extractFaces、extractShell、sketchProfile、profileOffset、profileRepair、profileExtrude、profileRevolve、profileSweep、profileLoft、rodJunction、offsetSolid、offsetSurface、draftByPlane、helix、coil、thread、profileConstraints、faceGroove、innerTurn、outerTurn、refineShape、surfaceFairing、surfaceSculpt、surfaceFill、spatialSpline、networkSurface、projectCurveOnFace、surfaceBridge、slopeContinue、replaceSurfacePatch、relief；其余操作为 advisory。
+长度 mm、角度 degrees、体积 mm³。严格契约：raisedSpan、groupedCut、boundedFillet、patchOpening、meshReconstruct、scultaPart、ellipsoid、guidedLoft、subdBody、bumpSet、badge、meshHeightfieldRelief、meshBoolean、logo、union、cut、intersect、transform、copy、reliefShoulder、meshReliefPlate、meshReliefEdit、box、cylinder、sphere、cone、torus、mirror、linearPattern、circularPattern、hole、holeWizard、draftFaces、multiHole、multiPocket、multiBoss、tap、faceHole、round、roundEnd、rounding、fillet、chamfer、shell、smoothTransition、autoRound、extractFaces、extractShell、sketchProfile、profileOffset、profileRepair、profileExtrude、profileRevolve、profileSweep、profileLoft、rodJunction、offsetSolid、offsetSurface、draftByPlane、helix、coil、thread、profileConstraints、faceGroove、innerTurn、outerTurn、refineShape、surfaceFairing、surfaceSculpt、surfaceFill、mixedCurve、isoCurve、wrapCurveOnFace、spatialSpline、networkSurface、projectCurveOnFace、surfaceBridge、slopeContinue、replaceSurfacePatch、relief；其余操作为 advisory。
 
 ## 页面方法
 
@@ -194,6 +194,7 @@ API 1.79.0 · 操作目录 sha256:22ba530348b1c0ba3da2611310864037d869b46aca7055
 - `import` · advisory · Open STEP/BREP through browser file picker; MCP has no arbitrary filesystem access
 - `innerTurn` · migrated · Bore inside a selected planar section
 - `intersect` · migrated · Common volume of bodies
+- `isoCurve` · migrated · 曲面等参线 / Extract U or V isocurves inside a trimmed face
 - `jsWorkbenchSolid` · advisory · 脚本工作台实体 / JS workbench solid
 - `linearPattern` · migrated · Linear copies as a compound or explicitly fused solid
 - `loft` · advisory · Ruled loft between parallel XY profiles
@@ -204,6 +205,7 @@ API 1.79.0 · 操作目录 sha256:22ba530348b1c0ba3da2611310864037d869b46aca7055
 - `meshReliefEdit` · migrated · 网格局部修高 / Local mesh relief height
 - `meshReliefPlate` · migrated · 浮雕网格底板 / Relief mesh plate
 - `mirror` · migrated · Mirror across a coordinate plane at an explicit offset
+- `mixedCurve` · migrated · 双视图空间曲线 / Intersect two directional projections of exact edges
 - `multiBoss` · migrated · Fuse multiple exact solid cylindrical bosses onto one body
 - `multiHole` · migrated · Cut cylindrical holes sequentially at multiple global start points
 - `multiPocket` · migrated · Cut multiple exact rectangular or rounded rectangular pockets
@@ -260,6 +262,7 @@ API 1.79.0 · 操作目录 sha256:22ba530348b1c0ba3da2611310864037d869b46aca7055
 - `transform` · migrated · Scale, rotate X/Y/Z about origin, then translate
 - `union` · migrated · Fuse bodies
 - `vectorProfile` · advisory · Create independent planar faces or solids from closed vector regions
+- `wrapCurveOnFace` · migrated · 曲面包覆线 / Map planar edges to a trimmed face in normalized UV
 - `heightfieldSculpt` · undefined · 发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。
 - `reliefSculpt` · undefined · 发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。
 - `template.washer` · advisory · 平面环片，外径 = 内径 + 2 × 径向宽度；无额外倒角。

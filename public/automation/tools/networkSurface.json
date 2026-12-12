@@ -59,6 +59,12 @@
         "minItems": 2,
         "maxItems": 6
       },
+      "strategy": {
+        "enum": [
+          "ordered",
+          "adaptive"
+        ]
+      },
       "toleranceMm": {
         "type": "number",
         "minimum": 0.001,
@@ -104,7 +110,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. strategy=adaptive 自动整理两组边，按实际交点分布分配参数并在需要时加密，回读 uOrder/vOrder 原始下标、grid 和采样偏差。省略或 ordered 按旧算法，两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。",
   "title": "双向曲线网格曲面 / B-spline surface constrained by two crossing families of exact curves",
   "category": "surface",
   "synonyms": [
@@ -119,7 +125,7 @@
     "Gordon surface"
   ],
   "description": "双向曲线网格曲面 / B-spline surface constrained by two crossing families of exact curves",
-  "schemaHash": "sha256:dbe51e72cba0f5dbcf9acff1d00aaefa060fa272214abc54e5ccd1860b73d141",
+  "schemaHash": "sha256:3fc7e70de05448649aac84b41e0dff0a777cc86d9de3f883c85deb22387cdc89",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -179,7 +185,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。"
+    "strategy=adaptive 自动整理两组边，按实际交点分布分配参数并在需要时加密，回读 uOrder/vOrder 原始下标、grid 和采样偏差。省略或 ordered 按旧算法，两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -188,6 +194,7 @@
   "minimalExample": {
     "op": "networkSurface",
     "params": {
+      "strategy": "adaptive",
       "uEdges": [
         {
           "refIndex": 0,
@@ -216,6 +223,7 @@
   "normalExample": {
     "op": "networkSurface",
     "params": {
+      "strategy": "adaptive",
       "uEdges": [
         {
           "refIndex": 0,
@@ -244,6 +252,7 @@
   "invalidExamples": [
     {
       "params": {
+        "strategy": "adaptive",
         "uEdges": [
           {
             "refIndex": 0,
@@ -307,7 +316,7 @@
   "contract": {
     "purpose": "双向曲线网格曲面 / B-spline surface constrained by two crossing families of exact curves",
     "whenToUse": [
-      "两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。"
+      "strategy=adaptive 自动整理两组边，按实际交点分布分配参数并在需要时加密，回读 uOrder/vOrder 原始下标、grid 和采样偏差。省略或 ordered 按旧算法，两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。"
     ],
     "whenNotToUse": [
       {
@@ -331,6 +340,17 @@
           2,
           6
         ]
+      },
+      "strategy": {
+        "meaning": "strategy: 双向曲线网格曲面 / B-spline surface constrained by two crossing families of exact curves",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       },
       "toleranceMm": {
         "meaning": "toleranceMm: 双向曲线网格曲面 / B-spline surface constrained by two crossing families of exact curves",
@@ -436,6 +456,7 @@
       "minimal": {
         "op": "networkSurface",
         "params": {
+          "strategy": "adaptive",
           "uEdges": [
             {
               "refIndex": 0,
@@ -464,6 +485,7 @@
       "normal": {
         "op": "networkSurface",
         "params": {
+          "strategy": "adaptive",
           "uEdges": [
             {
               "refIndex": 0,
@@ -492,6 +514,7 @@
       "invalid": [
         {
           "params": {
+            "strategy": "adaptive",
             "uEdges": [
               {
                 "refIndex": 0,
@@ -541,7 +564,7 @@
   },
   "purpose": "双向曲线网格曲面 / B-spline surface constrained by two crossing families of exact curves",
   "whenToUse": [
-    "两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。"
+    "strategy=adaptive 自动整理两组边，按实际交点分布分配参数并在需要时加密，回读 uOrder/vOrder 原始下标、grid 和采样偏差。省略或 ordered 按旧算法，两组边各按横向位置排序。每对纵横曲线要有唯一交点，首尾交点应在边的两端。通过两组曲线插值和交点修正生成真样条面，回读两组边的采样偏差。首版使用两端分开的开放边，并输出独立曲面。"
   ],
   "whenNotToUse": [
     {
@@ -920,6 +943,18 @@
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "spatialSpline",
         "chooseWhen": "从按序给出的世界坐标或精确边端点构造独立三维样条。"
       },
@@ -975,5 +1010,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bb23b29ba492a1dcbe4d6045054fb3176212344cb5140fd8b471317cc8d79417"
+  "docsHash": "sha256:3fc27e9af516c9c8cd4abcb6dc12ea1819108dd056340437e926b62ccd43e248"
 }

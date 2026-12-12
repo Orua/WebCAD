@@ -81,6 +81,40 @@
           "fit"
         ]
       },
+      "endpointTangents": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "minItems": 0,
+            "maxItems": 0
+          }
+        ]
+      },
       "toleranceMm": {
         "type": "number",
         "minimum": 0.001,
@@ -127,7 +161,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。结果是一条独立精确边，供填充、曲线网格和扫掠引用。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。仅开放插值可以给 endpointTangents 两个沿行进方向的首尾非零切向，回读 tangentAnglesDeg。结果是一条独立精确边，供填充、曲线网格和扫掠引用。",
   "title": "空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance",
   "category": "reference",
   "synonyms": [
@@ -142,7 +176,7 @@
     "interpolate curve"
   ],
   "description": "空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance",
-  "schemaHash": "sha256:67f5eccbed9e682f2878858a7db7b395525c2a2fb09085f05649418c020533ef",
+  "schemaHash": "sha256:3941e8b74ade256d8192c12cf17c850f962e3476acf6d1d60b2f7815197eadcc",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -202,7 +236,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。结果是一条独立精确边，供填充、曲线网格和扫掠引用。"
+    "世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。仅开放插值可以给 endpointTangents 两个沿行进方向的首尾非零切向，回读 tangentAnglesDeg。结果是一条独立精确边，供填充、曲线网格和扫掠引用。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -323,7 +357,7 @@
   "contract": {
     "purpose": "空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance",
     "whenToUse": [
-      "世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。结果是一条独立精确边，供填充、曲线网格和扫掠引用。"
+      "世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。仅开放插值可以给 endpointTangents 两个沿行进方向的首尾非零切向，回读 tangentAnglesDeg。结果是一条独立精确边，供填充、曲线网格和扫掠引用。"
     ],
     "whenNotToUse": [
       {
@@ -355,6 +389,17 @@
           null,
           null
         ]
+      },
+      "endpointTangents": {
+        "meaning": "endpointTangents: 空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       },
       "toleranceMm": {
         "meaning": "toleranceMm: 空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance",
@@ -558,7 +603,7 @@
   },
   "purpose": "空间样条曲线 / Interpolate ordered 3D points or fit them to tolerance",
   "whenToUse": [
-    "世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。结果是一条独立精确边，供填充、曲线网格和扫掠引用。"
+    "世界 XYZ 毫米，有序点可为坐标或当前精确边的端点。闭合插值至少三个不同的点，自动闭合。公差拟合用开放样条。仅开放插值可以给 endpointTangents 两个沿行进方向的首尾非零切向，回读 tangentAnglesDeg。结果是一条独立精确边，供填充、曲线网格和扫掠引用。"
   ],
   "whenNotToUse": [
     {
@@ -937,6 +982,18 @@
         "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
       },
       {
+        "id": "mixedCurve",
+        "chooseWhen": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      },
+      {
+        "id": "isoCurve",
+        "chooseWhen": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。"
+      },
+      {
+        "id": "wrapCurveOnFace",
+        "chooseWhen": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。"
+      },
+      {
         "id": "networkSurface",
         "chooseWhen": "用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。"
       },
@@ -992,5 +1049,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7b4864b4fc7b7c3bedd16443da9923ab5c20cfe69f8ae2b49486022254053b78"
+  "docsHash": "sha256:d774f9638228297886d2e61d41658d84ca43378b80f9031f54dee89c4c021012"
 }

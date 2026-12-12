@@ -85,6 +85,10 @@ Read [references/connection.md](references/connection.md) for installation/updat
 
 对照请求数、完成数、未重建位置、未采样面及 assessment.reasons。只在用户明确接受待验结果时使用 acceptCandidate。单独显示重建体检查反光，避免原网格重叠造成斑纹。files.export 的 ids 只列已核实的精确结果，省略会包含隐藏对象。重开 STEP 核对实体数、外廓、体积和关键截面。抽样达标不能证明整面误差上限。
 
+## 空间曲线与曲面建线
+
+读 `api.freeform-modeling`。mixedCurve 用两视图边求交，先预览 branch=0 再按中点选择交线。spatialSpline 开放插值支持首尾切向。networkSurface 新建时可用 strategy=adaptive，核对排序与双向偏差。isoCurve 按裁剪面取等参线。wrapCurveOnFace 用 UV 比例包覆共面边，检查长度变化，不能当作等深刻字。
+
 ## 修顺、接面与固定半径
 
 先用 queryGeometry 定位当前边和邻面。读 `api.freeform-modeling`，用 surfaceAnalysis 的 pathNormals 沿世界坐标 pathMm 检查实际裁剪面，用 seams 核对共边两侧间隙、法向差、端点和失解站位。保留设计棱，修前修后用同一条测线和视角比较。
