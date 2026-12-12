@@ -70,5 +70,8 @@ test('adjacent loft imports keep a shared smooth skin when only one member is re
     assert.equal(fair.preservedCreaseRails.length,4);
     assert.ok(fair.maxStationMoveMm>0 && fair.maxStationMoveMm<.5);
     assert.ok(cad.measureVolume(shape)>0);
+    const data = new Uint8Array([1,2,3]);
+    const saved = finalStateProject(doc,[{id:feature.id,format:'brep',data}]);
+    assert.equal(saved.features[0].reconstruction.fairingSource,feature.params.fairingSource);
   } finally { shape.delete(); }
 });

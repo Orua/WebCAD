@@ -34,9 +34,12 @@ export function finalStateProject(document,sources){
     const {id}=source,key=`final:${id}`,name=document.features.find(f=>f.id===id)?.name||id;
     store(source,key,name);
     const original=document.features.find(feature=>feature.id===id);
-    const reconstruction=original?.op==='scultaPart'
-      ? {mode:'sculta',...(original.reconstruction?.recipe===original.params.source?original.reconstruction:{}),recipe:original.params.source}
-      : original?.reconstruction;
+    let reconstruction=original?.reconstruction;
+    if(original?.op==='scultaPart'){
+      reconstruction={mode:'sculta',...(reconstruction?.recipe===original.params.source?reconstruction:{}),recipe:original.params.source};
+      if(original.params.fairingSource)reconstruction.fairingSource=original.params.fairingSource;
+      else delete reconstruction.fairingSource;
+    }
     features.push({id,name,op:'import',params:{key},refs:[],...(reconstruction?{reconstruction}:{})});
   }
   const visibleIds=new Set(features.map(f=>f.id));
