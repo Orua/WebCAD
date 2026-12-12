@@ -74,7 +74,25 @@ function makeOffsets(left,right,radius,oc,hold){
     }
     throw Error('偏置交线求解未收敛');
   }
-  return solve;
+  // Stop at the first physical trim on either support. A constant offset
+  // generally reaches the ends of the two surface charts at different times.
+  function boundary(end){
+    const outside=t=>end===0?solve(t).uv[1]<0:solve(t).uv[1]>1;
+    if(!outside(end))return end;
+    let lo=end,hi=.5;
+    check(!outside(hi),'圆心轨迹超出支撑面');
+    for(let k=0;k<36;k++){
+      const mid=(lo+hi)/2;
+      if(outside(mid))lo=mid;else hi=mid;
+    }
+    return hi;
+  }
+  const first=boundary(0),last=boundary(1);
+  check(last-first>.9,'圆角端部超出可用范围');
+  return t=>{
+    const v=first+(last-first)*t;
+    return {...solve(v),v};
+  };
 }
 
 function envelope(solve,radius) {
@@ -86,14 +104,14 @@ function envelope(solve,radius) {
   function sample(t){
     if(cache.has(t))return cache.get(t);
     check(cache.size<12000,'滚动轨迹过于复杂');
-    const {center,left,right,uv}=solve(t);
+    const {center,left,right,uv,v}=solve(t);
     check(uv[1]>=-1e-7&&uv[1]<=1+1e-7,'接触线超出支撑面裁剪范围');
     const a=unit(sub(left,center)),b=unit(sub(right,center));
     const angle=Math.acos(Math.min(1,dot(a,b)));
     check(angle>1e-4&&angle<Math.PI-.01,'两侧接触角退化');
     const points=samples(across,s=>add(center,scale(
       add(scale(a,Math.sin((1-s)*angle)),scale(b,Math.sin(s*angle))),radius/Math.sin(angle))));
-    const values=[...uv,t,...arcFit(points).flat()];
+    const values=[...uv,v,...arcFit(points).flat()];
     cache.set(t,values);
     return values;
   }
