@@ -4,6 +4,7 @@ import {fitCircularLoop, loopCorners} from './curves.js';
 import {circularSectionsSolid, extrudeLoops, loftSections, sweepProfile} from './parametric-solid.js';
 import {findPlanarPatches, orderedLoops} from './topology.js';
 
+import {buildStripSkin} from './strip-skin.js';
 import {buildThinMeshLoft} from './bounded-section-skin.js';
 import {turnDegrees} from '../../modeling/sweep-continuity.js';
 
@@ -15,6 +16,13 @@ function loopArea(loop, points, direction) {
   const origin = points[loop[0]];
   return Math.abs(loop.reduce((sum, id, i) => sum +
     dot(cross(sub(points[loop.at(i - 1)], origin), sub(points[id], origin)), direction), 0));
+}
+
+function circleResolution(circles) {
+  return {measuredSections: circles.length,
+    maxVertexResidualMm: Math.max(...circles.map(row => row.maxVertexResidualMm)),
+    maxAngularStepDeg: Math.max(...circles.map(row => row.maxAngularStepDeg)),
+    maxNominalChordSagMm: Math.max(...circles.map(row => row.nominalChordSagMm))};
 }
 
 function tryExtrusion({points}, component, patches, tolerance, cad) {
@@ -31,8 +39,10 @@ function tryExtrusion({points}, component, patches, tolerance, cad) {
       return Math.min(Math.abs(position), Math.abs(position - height)) > topologyTolerance;
     })) continue;
     const loops = baseLoops.map(loop => loop.map(id => flatten(points[id], base.origin, direction)));
+    const circles = loops.map(points => fitCircularLoop(points, tolerance)).filter(Boolean);
     return {shape: extrudeLoops(loops, direction, height, tolerance, cad),
-      construction: {method: 'extrusion', loops, direction, heightMm: height}};
+      construction: {method: 'extrusion', loops, direction, heightMm: height,
+        ...(circles.length ? {circleResolution: circleResolution(circles)} : {})}};
   }
   return null;
 }
@@ -193,6 +203,8 @@ function fitLoft(topology, component, rings, isParallel, tolerance, cad) {
   const sharp = sections.map(ring => loopCorners(ring, 30));
   const corners = sections[0].map((_, index) => index).filter(index => sharp.every(indices => indices.includes(index)));
   if (corners.length > 12) return null;
+  const strip = buildStripSkin(topology, component, rings, sections, sharp, tolerance, cad);
+  if (strip) return strip;
   if (isParallel && sharp.some(indices => indices.length !== corners.length)) {
     const aligned = matchMovingCorners(sections, sharp);
     if (aligned) {
@@ -224,7 +236,7 @@ function tryOrderedSections(topology, component, patches, tolerance, cad) {
         if (stations.some((station, i) => i && dot(station.normal, stations[i - 1].normal) <= 0.5)) continue;
         const stride = Math.ceil(stations.length / 192);
         return {shape: circularSectionsSolid(stations.filter((_, i) => i % stride === 0 || i === stations.length - 1), cad),
-          construction: {method: 'circular-sections', stations}};
+          construction: {method: 'circular-sections', stations, circleResolution: circleResolution(circles)}};
       }
       const loft = fitLoft(topology, component, rings, Math.abs(dot(start.normal, end.normal)) >= 0.999, tolerance, cad);
       if (loft) return loft;

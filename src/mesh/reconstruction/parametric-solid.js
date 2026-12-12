@@ -1,5 +1,6 @@
 import {add, cross, distance, dot, scale, scope, splineEdge, sub, unit, validShape} from '../../modeling/freeform/exact-input.js';
-import {fitCircularLoop, loopCorners, roundedLoopEdges, sectionWire} from './curves.js';
+import {buildFairSections} from './fair-section-skin.js';
+import {fitCircularLoop, loopCorners, profileCorners, roundedLoopEdges, sectionWire} from './curves.js';
 
 const axis = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 
@@ -60,9 +61,9 @@ function profileWire(points, normal, tolerance, cad, hold) {
   if (circle)
     return hold(cad.assembleWire([hold(cad.makeCircle(circle.radius, circle.center,
       dot(circle.normal, normal) < 0 ? scale(normal, -1) : normal))]));
-  const rounded = roundedLoopEdges(points, tolerance, cad, hold);
+  const rounded = roundedLoopEdges(points, Math.min(tolerance, .001), cad, hold);
   if (rounded) return hold(cad.assembleWire(rounded));
-  return sectionWire(points, loopCorners(points), tolerance, cad, hold);
+  return sectionWire(points, profileCorners(points), tolerance, cad, hold);
 }
 
 export function extrudeLoops(loops, direction, height, tolerance, cad) {
@@ -151,7 +152,7 @@ function nonuniformScale(shape, factors, cad, hold) {
   return cad.cast(builder.Shape());
 }
 
-export function buildScultaPart(part, scaleMm, cad) {
+export function buildScultaPart(part, scaleMm, cad, fairChain) {
   const {hold, close} = scope();
   const {primitive, modifiers} = part;
   const [a, b, c] = primitive.args, options = primitive.options;
@@ -178,7 +179,11 @@ export function buildScultaPart(part, scaleMm, cad) {
         const sections = a.map(([z, points]) => profile(points, z * scaleMm));
         const corners = loopCorners(sections[0]);
         construction = {sections, corners};
-        shape = hold(loftSections(sections, corners, tolerance, cad));
+        if (fairChain) {
+          const fair = buildFairSections(fairChain, cad, new Set([part.id])).get(part.id);
+          construction = {...construction, fairing:fair.construction};
+          shape = hold(fair.shape);
+        } else shape = hold(loftSections(sections, corners, tolerance, cad));
         break;
       }
       case 'sweep': {

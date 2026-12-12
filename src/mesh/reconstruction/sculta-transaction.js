@@ -1,4 +1,5 @@
 import {parseScultaSource} from './sculta-source.js';
+import {planFairSections} from './fair-section-skin.js';
 import {buildScultaPart} from './parametric-solid.js';
 import {binaryHash} from '../../contracts/operation-schema.js';
 import {assertFeatureCapacity} from '../../document-limits.js';
@@ -32,6 +33,20 @@ function sourceCall({name, args, options}) {
     ...Object.entries(options).map(([key, value]) => key + '=' + JSON.stringify(value))].join(',') + ')';
 }
 
+function recipeLine(part) {
+  return part.id + '=' + [part.primitive, ...part.modifiers].map(sourceCall).join(' | ');
+}
+
+function loftChains(source) {
+  const entries = source.parts.filter(p => p.primitive.name === 'loft').map(p => ({
+    index: p.id,
+    frame: JSON.stringify(p.modifiers.filter(m => ['scale','move','rot'].includes(m.name)).map(m => [m.name,m.args])),
+    sections: p.primitive.args[0].map(([z,points]) => points.map(([x,y]) =>
+      [x*source.scaleMm,y*source.scaleMm,z*source.scaleMm])),
+  }));
+  return planFairSections(entries);
+}
+
 export function appendScultaParts(document, bytes, sourceName, ids) {
   checkScultaPartIds(ids);
   const source = readSource(bytes), parts = source.parts.filter(part => !ids || ids.includes(part.id));
@@ -39,12 +54,18 @@ export function appendScultaParts(document, bytes, sourceName, ids) {
     throw Object.assign(new Error('选择中含源文件没有的零件。'), {code: 'SCULTA_SOURCE_INVALID'});
   assertFeatureCapacity(document.features, parts.length);
   const hash = binaryHash(bytes).slice(7), added = [];
+  const units = 'units(' + JSON.stringify(source.units) + ')\n';
+  const shared = new Map();
+  for (const chain of loftChains(source).filter(group => group.ranges.length > 1)) {
+    const ids = new Set(chain.ranges.map(row => row.index));
+    const context = units + source.parts.filter(p => ids.has(p.id)).map(recipeLine).join('\n');
+    if (context.length <= 262144) for (const id of ids) shared.set(id,context);
+  }
   for (const part of parts) {
     const id = crypto.randomUUID();
-    const recipe = 'units(' + JSON.stringify(source.units) + ')\n' + part.id + '=' +
-      [part.primitive, ...part.modifiers].map(sourceCall).join(' | ');
+    const recipe = units + recipeLine(part);
     const reconstruction = {mode: 'sculta', recipe, sourceName, sourceSha256: hash, line: part.line};
-    document.features.push({id, op: 'scultaPart', name: part.id, refs: [], params: {source: recipe}, reconstruction});
+    document.features.push({id, op: 'scultaPart', name: part.id, refs: [], params: {source: recipe, ...(shared.has(part.id) ? {fairingSource:shared.get(part.id)} : {})}, reconstruction});
     const color = part.modifiers.findLast(modifier => modifier.name === 'mat')?.options.color;
     if (color) {
       const hex = color.map(component => Math.round(255 * component).toString(16).padStart(2, '0')).join('');
@@ -61,5 +82,14 @@ export function buildScultaFeature(params, cad, provenance) {
   if (source.parts.length !== 1)
     throw Object.assign(new Error('scultaPart 需要单个零件。'), {code: 'SCULTA_SOURCE_INVALID'});
   const part = {...source.parts[0], ...(provenance ? {line: provenance.line} : {})};
-  return buildScultaPart(part, source.scaleMm, cad);
+  let chain;
+  if (params.fairingSource !== undefined) {
+    const family = parseScultaSource(params.fairingSource);
+    const member = family.parts.find(p => p.id === part.id);
+    if (family.units !== source.units || !member || recipeLine(member) !== recipeLine(part))
+      throw Object.assign(new Error('光顺参考与当前截面来源不同。'), {code:'SCULTA_SOURCE_INVALID'});
+    chain = loftChains(family).find(group => group.ranges.length > 1 && group.ranges.some(r => r.index === part.id));
+    if (!chain) throw Object.assign(new Error('光顺邻件缺少完整对应截面。'), {code:'SCULTA_SOURCE_INVALID'});
+  }
+  return buildScultaPart(part, source.scaleMm, cad, chain);
 }
