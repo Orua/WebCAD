@@ -33,3 +33,11 @@ if len(selection["bodyIds"]) == 1:
 - get_selection() 返回 bodyIds 和 topology。面边编号仅适用于当前修订。pull 导出指定完整实体，文件必须不存在。只交换 STEP/STP 和 BREP/BRP，不传 Python 源码、特征树或自动回写脚本。
 - 只在显式调用时同步。页面通过 files.register/import/export/read/release 交换字节，传输采用整件 Base64，适合中小模型。超时或没有确认回执时先读状态，勿盲目重发。正式保存工程仍由 WebCAD 完成。
 - 结束工作时按 ego-browser 技能释放控制。只关闭任务测试页并保留用户页面。
+
+## 分阶段实体复核
+
+本机宿主从 `stage-evidence.mjs` 导入 `sealStage` 和 `readStageChain`。每条链使用独立的已授权目录，按 parts、fit、sharp、trial、plain、detail 依次保存独立体、摆位、锐接对照、局部试接、整件素面和细节。锐接阶段允许记录已知不连续，试接由复核函数判断对应接界有无改善。
+
+`sealStage({root,page,caseId,stage,revision,parameters,readback,review,jobId})` 读取当前已渲染的页面修订，导出 STEP、可编辑工程和画面。可选 jobId 只核对原后台任务。parameters 仅提供可公开的参数摘要。readback 在独立页面打开目录 dir 下的 model.webcad，复核快照后返回 verified 和 projectSha256。review 读取 model.step，独立计算剖面、保护位和 SHA-256，返回 verified、stepSha256、sections、protections、unresolved。空证据或有未决项时保留临时目录，待复查。两个回调均只读，须在提交前确认画面和目标几何。
+
+`await readStageChain(root)` 校验已有文件、顺序、修订、实例和父回执摘要，返回可继续工作的阶段记录。回到原页面按当前修订继续。改用其他工程实例或从早期版本重新建模时，另建目录保留已有证据。
