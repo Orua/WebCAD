@@ -56,9 +56,7 @@ function cornerAngle(positions, indices, corner, doubleArea) {
 
 // Each smooth fan gets its own display vertex. STL triangle order, coordinates
 // and winding stay intact, even where the source has duplicate or open faces.
-export function buildStlDisplayMesh(positions, indices, {
-  displayPatches, flipReversed = true, cylinders, displacement = 0,
-} = {}) {
+export function buildStlDisplayMesh(positions, indices, {displayPatches, flipReversed = true} = {}) {
   if (!indices) ({ positions, indices } = indexCorners(positions));
   const cornerCount = indices.length;
   const vertexCount = positions.length / 3;
@@ -100,8 +98,8 @@ export function buildStlDisplayMesh(positions, indices, {
   }
 
   const mesh = { positions, indices, faceNormals, doubleAreas };
-  const cylinderFits = cylinders ?? detectStlCylinders(mesh, firstOnEdge.values(), partner);
-  const cylinderFaces = classifyCylinderFaces(mesh, cylinderFits, displacement);
+  const cylinderFits = detectStlCylinders(mesh, firstOnEdge.values(), partner);
+  const cylinderFaces = classifyCylinderFaces(mesh, cylinderFits, 0);
   const parents = Uint32Array.from(indices, (_, corner) => corner);
   for (const first of firstOnEdge.values()) {
     if (first < 0 || partner[first] < 0) continue;
@@ -197,14 +195,6 @@ export function buildStlDisplayMesh(positions, indices, {
     return { ...patch, indices: patchIndices };
   });
   faceByVertices.clear();
-  for (const patch of patches ?? []) {
-    patch.lods = patch.lods.map(lod => {
-      const split = buildStlDisplayMesh(lod.positions, lod.indices, {
-        cylinders: cylinderFits, displacement: lod.maxDisplacementMm,
-      });
-      return { ...lod, positions: split.positions, normals: split.normals, indices: split.indices };
-    });
-  }
   return {
     positions: displayPositions.slice(0, displayVertexCount * 3),
     normals: displayNormals.slice(0, displayVertexCount * 3),

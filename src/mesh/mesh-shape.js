@@ -4,7 +4,7 @@ import {decodeMesh} from './mesh-codec.js';
 import {meshError} from './mesh-contract.js';
 import {binaryHash} from '../contracts/operation-schema.js';
 import {indexedDisplayMesh} from './display-mesh.js';
-import {createDisplayPatches} from './display-lod.js';
+import {createDisplayPatches} from './display-patches.js';
 import {closedMeshVolume} from './mesh-volume.js';
 import {buildStlDisplayMesh} from './stl-display-normals.js';
 const identity=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];

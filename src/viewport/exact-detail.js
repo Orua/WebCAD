@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {EXACT_DISPLAY,requestedFaceTolerance} from './exact-display-policy.js';
+import {EXACT_DISPLAY,faceErrorBudgetPx,requestedFaceTolerance} from './exact-display-policy.js';
 
 // Disposable camera-dependent surfaces. Selection/topology and exports continue
 // to use the body's original indices and exact kernel shape respectively.
@@ -39,15 +39,15 @@ export class ExactDisplayDetail {
       const heavy=!!entry.body.adaptiveDisplay.heavyFaceIds?.includes(faceId);
       return {start,count,faceId,exactPolygon,piece,base:geometry,fine:null,visible:false,tolerance:heavy?entry.body.adaptiveDisplay.initialTolerance:EXACT_DISPLAY.initialTolerance,lastUsed:0,limited:heavy||recovered};
     });
-    entry.root.add(group);entry.exactDisplay={group,patches,surfaceBatch,coarse,coarseKey:null};
+    entry.root.add(group);entry.exactDisplay={group,patches,surfaceBatch,coarse,coarseKey:''};
   }
   release(entry){this.version++;this.cachedKey=null;for(const p of entry.exactDisplay?.patches||[]){p.base.dispose?.();p.fine?.dispose();}}
-  syncCoarse(entry,active){
-    const display=entry.exactDisplay;if(!display.surfaceBatch)return;
-    const key=active?'base':display.patches.filter(p=>p.fine).map(p=>p.faceId).join(',');
+  syncCoarse(entry){
+    const display=entry.exactDisplay;if(!display?.surfaceBatch)return;
+    const key=display.patches.filter(p=>p.fine).map(p=>p.faceId).join(',');
     if(key===display.coarseKey)return;
     const indices=display.coarse.geometry.index.array;let count=0;
-    for(const p of display.patches)if(active||!p.fine){indices.set(entry.body.indices.subarray(p.start,p.start+p.count),count);count+=p.count;}
+    for(const p of display.patches)if(!p.fine){indices.set(entry.body.indices.subarray(p.start,p.start+p.count),count);count+=p.count;}
     display.coarse.geometry.setDrawRange(0,count);display.coarse.geometry.index.needsUpdate=true;display.coarseKey=key;
   }
   update(active){
@@ -60,7 +60,8 @@ export class ExactDisplayDetail {
     const all=[];
     for(const entry of (v.drawEntries?.()??v.objects.values())){
       if(!entry.exactDisplay)continue;
-      screenErrorBudgetPx=Math.max(screenErrorBudgetPx,active?4:({draft:2,standard:1,fine:.5,ultra:.25}[entry.body.adaptiveDisplay.requestedQuality]??1));
+      const quality=entry.body.adaptiveDisplay.requestedQuality;
+      screenErrorBudgetPx=Math.max(screenErrorBudgetPx,faceErrorBudgetPx(quality));
       if(entry.exactDisplay.planarBatch){
         // Keep mesh.visible independent of camera culling: evidence capture uses
         // an isolated camera and must still see the full retained surface.
@@ -75,17 +76,21 @@ export class ExactDisplayDetail {
       for(const p of entry.exactDisplay.patches){
         totalFaces++;fullTriangles+=p.base.index.count/3;all.push(p);refinedTriangles+=p.fine?.index.count/3||0;
         const sphere=p.base.boundingSphere.clone().applyMatrix4(entry.root.matrixWorld);
-        const visible=entry.root.visible&&frustum.intersectsSphere(sphere);p.visible=visible;if(p.piece)p.piece.visible=visible&&(!batched||!active&&!!p.fine);
+        const visible=entry.root.visible&&frustum.intersectsSphere(sphere);p.visible=visible;if(p.piece)p.piece.visible=visible&&(!batched||!!p.fine);
         if(!visible){culledFaces++;continue;}visibleFaces++;p.lastUsed=now;
-        const distance=Math.max(v.camera.position.distanceTo(sphere.center)-sphere.radius,.001);
-        const mmPerPixel=v.camera.isOrthographicCamera?(v.camera.top-v.camera.bottom)/(v.camera.zoom*height):2*distance*Math.tan(THREE.MathUtils.degToRad(v.camera.fov/2))/height;
-        const wanted=requestedFaceTolerance(mmPerPixel,active,entry.body.adaptiveDisplay.requestedQuality);
-        if(!batched){p.piece.geometry=active?p.base:(p.fine||p.base);p.piece.material.wireframe=v.mode==='wire';}
-        triangles+=(active?p.base:(p.fine||p.base)).index.count/3;approximate=true;
-        if(!active&&!p.exactPolygon&&!entry.exactDisplay.blocked&&!p.limited&&p.tolerance>wanted*1.01)candidates.push({entry,p,wanted,priority:sphere.radius/mmPerPixel});
+        // Orbit changes visibility, but keeps the best mesh already available.
+        const geometry=p.fine||p.base;
+        if(!batched){p.piece.geometry=geometry;p.piece.material.wireframe=v.mode==='wire';}
+        triangles+=geometry.index.count/3;approximate=true;
+        if(!active&&!p.exactPolygon&&!entry.exactDisplay.blocked&&!p.limited){
+          const distance=Math.max(v.camera.position.distanceTo(sphere.center)-sphere.radius,.001);
+          const mmPerPixel=v.camera.isOrthographicCamera?(v.camera.top-v.camera.bottom)/(v.camera.zoom*height):2*distance*Math.tan(THREE.MathUtils.degToRad(v.camera.fov/2))/height;
+          const wanted=requestedFaceTolerance(mmPerPixel,quality);
+          if(p.tolerance>wanted*1.01)candidates.push({entry,p,wanted,priority:sphere.radius/mmPerPixel});
+        }
         budgetLimited ||= p.limited;
       }
-      this.syncCoarse(entry,active);
+      this.syncCoarse(entry);
       }
       // Suppress subpixel edge annotations, not source edges or surface silhouettes.
       entry.edges.visible=!active&&(!entry.body.indices.length||v.mode!=='solid'||v.selectionMode==='edge');
@@ -100,12 +105,12 @@ export class ExactDisplayDetail {
     }
     // Bound GPU refinement storage. Offscreen refinements are expendable and can
     // be regenerated when revisited; the original coarse surface always remains.
-    if(refinedTriangles>EXACT_DISPLAY.maxRefinedTriangles){
+    if(!active&&refinedTriangles>EXACT_DISPLAY.maxRefinedTriangles){
       for(const p of all.filter(p=>p.fine&&!p.visible).sort((a,b)=>a.lastUsed-b.lastUsed)){
         refinedTriangles-=p.fine.index.count/3;if(p.piece){p.piece.visible=false;if(p.base.isBufferGeometry)p.piece.geometry=p.base;else{p.piece.parent?.remove(p.piece);p.piece=null;}}p.fine.dispose();p.fine=null;p.tolerance=EXACT_DISPLAY.initialTolerance;
         if(refinedTriangles<EXACT_DISPLAY.maxRefinedTriangles*.8)break;
       }
-      for(const entry of (v.drawEntries?.()??v.objects.values()))this.syncCoarse(entry,active);
+      for(const entry of (v.drawEntries?.()??v.objects.values()))this.syncCoarse(entry);
     }
     candidates.sort((a,b)=>b.priority-a.priority);
     if(!active&&!v.busy&&!this.pending&&now>=this.nextRequest&&candidates.length&&v.callbacks.onRefineDisplay){

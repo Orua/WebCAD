@@ -14,7 +14,6 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { MetalMaterials, METAL_FINISHES } from './metal-materials.js';
 import { getLanguage } from './i18n.js';
 import { loadDisplayPreferences } from './display-preferences.js';
-import {chooseDisplayLevel} from './mesh/display-lod.js';
 import {floorGridZ} from './floor-grid.js';
 import {ExactDisplayDetail} from './viewport/exact-detail.js';
 import {MetalOcclusionPass,metalEdgeOpacity} from './viewport/metal-occlusion.js';
@@ -26,6 +25,7 @@ import {createTechnicalEdgeBatch} from './viewport/edge-batching.js';
 const say=(zh,en)=>getLanguage()==='en'?en:zh;
 
 const COLORS = [0xaac4d9, 0xc5b395, 0x91bdb1, 0xb3a6c8, 0x9db5c6, 0xc39e9e];
+const MOVING_OCCLUSION_TRIANGLE_LIMIT = 200_000;
 export class CADViewport {
   constructor(host, callbacks = {}) {
     this.host=host; this.callbacks=callbacks; this.objects=new Map(); this.selected=[]; this.selectionMode='view'; this.mode='edges'; this.hidden=[]; this.temporaryDisplay='normal';
@@ -144,7 +144,7 @@ export class CADViewport {
         this.modelRoot.remove(entry.root);
         for(const leaf of entry.parts||[entry]){
           this.exactDisplayDetail.release(leaf);
-          for(const patch of leaf.displayPatches||[]){patch.full.dispose();for(const lod of patch.lods)lod.geometry.dispose();}
+          for(const patch of leaf.displayPatches||[])patch.full.dispose();
           this.disposeObject(leaf.root);if(!leaf.edges.parent)this.disposeObject(leaf.edges);leaf.selectedEdgeMaterial?.dispose();
         }
         this.objects.delete(id);
@@ -180,16 +180,7 @@ export class CADViewport {
       let displayGroup=null,displayPatches=null;
       if(body.displayPatches){displayGroup=new THREE.Group();displayPatches=body.displayPatches.map(patch=>{
         const full=new THREE.BufferGeometry();full.setAttribute('position',geometry.getAttribute('position'));full.setAttribute('normal',geometry.getAttribute('normal'));full.setIndex(new THREE.BufferAttribute(patch.indices,1));full.boundingBox=new THREE.Box3(new THREE.Vector3(...patch.bounds.min),new THREE.Vector3(...patch.bounds.max));full.boundingSphere=full.boundingBox.getBoundingSphere(new THREE.Sphere());
-        const lods=patch.lods.map(level=>{
-          const g=new THREE.BufferGeometry();
-          g.setAttribute('position',new THREE.BufferAttribute(level.positions,3));
-          g.setIndex(new THREE.BufferAttribute(level.indices,1));
-          if(level.normals?.length)g.setAttribute('normal',new THREE.BufferAttribute(level.normals,3));
-          else g.computeVertexNormals();
-          g.computeBoundingSphere();
-          return {...level,geometry:g};
-        });
-        const piece=new THREE.Mesh(full,material);piece.userData={type:'display-only',bodyId:body.id};displayGroup.add(piece);return {piece,full,lods};
+        const piece=new THREE.Mesh(full,material);piece.userData={type:'display-only',bodyId:body.id};displayGroup.add(piece);return {piece,full};
       });root.add(displayGroup);}
       const edges=new THREE.Group(),edgeMaterial=new THREE.LineBasicMaterial({color:0x465b6e,transparent:true,opacity:.72}),selectedEdgeMaterial=edgeMaterial.clone();
       edgeMaterial.clippingPlanes=this.clipPlanes;selectedEdgeMaterial.clippingPlanes=this.clipPlanes;
@@ -495,21 +486,18 @@ export class CADViewport {
     this.viewInteraction=phase==='end'?'settled':'moving';this.interactionDeadline=phase==='end'?0:performance.now()+300;
   }
   updateDisplayDetail(forceFine=false){
-    const active=!forceFine&&(this.userViewActive||performance.now()<this.interactionDeadline),height=Math.max(this.host.clientHeight,1);
-    let previewTriangles=0,fullTriangles=0,approximate=false,patchCount=0;
+    const active=!forceFine&&(this.userViewActive||performance.now()<this.interactionDeadline);
+    let fullTriangles=0,patchCount=0;
     for(const entry of this.drawEntries()){
       if(!entry.displayGroup)continue;
       entry.displayGroup.visible=true;entry.mesh.visible=false;entry.mesh.material.wireframe=this.mode==='wire';if(entry.surfaceGrid)entry.surfaceGrid.visible=this.mode==='transparentEdges'&&!active;
-      for(const patch of entry.displayPatches){
-        const center=patch.full.boundingSphere.center.clone().applyMatrix4(entry.root.matrixWorld),distance=Math.max(this.camera.position.distanceTo(center)-patch.full.boundingSphere.radius,0.001);
-        const mmPerPixel=this.camera.isOrthographicCamera?(this.camera.top-this.camera.bottom)/(this.camera.zoom*height):2*distance*Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2))/height;
-        const level=chooseDisplayLevel(patch.lods,mmPerPixel,active);patch.piece.geometry=level<0?patch.full:patch.lods[level].geometry;
-        approximate ||= level>=0;fullTriangles+=patch.full.index.count/3;previewTriangles+=patch.piece.geometry.index.count/3;patchCount++;
-      }
-      if(active)entry.edges.visible=false;
+      for(const patch of entry.displayPatches)fullTriangles+=patch.full.index.count/3;
+      patchCount+=entry.displayPatches.length;
     }
-    this.displayDetail={phase:active?'interactive-preview':'fine',approximate,previewTriangles,fullTriangles,patchCount,screenErrorBudgetPx:active?8:0,sourceChanged:false,selectionSource:'full-original-display-mesh',culling:'spatial-patch frustum; occlusion not implemented'};
-    const exactDetail=this.exactDisplayDetail.update(active);if(exactDetail)this.displayDetail={...this.displayDetail,...exactDetail};
+    this.displayDetail={phase:active?'interactive-preview':'fine',approximate:false,previewTriangles:fullTriangles,fullTriangles,patchCount,screenErrorBudgetPx:0,sourceChanged:false,selectionSource:'full-original-display-mesh',culling:'spatial-patch frustum; occlusion not implemented'};
+    const exactDetail=this.exactDisplayDetail.update(active);
+    if(exactDetail)this.displayDetail={...this.displayDetail,...exactDetail,
+      previewTriangles:fullTriangles+exactDetail.previewTriangles,fullTriangles:fullTriangles+exactDetail.fullTriangles,patchCount:patchCount+exactDetail.patchCount};
     if(!active)this.viewInteraction='settled';
   }
   resetPerformanceSamples(){this.performanceSampler.reset();}
@@ -535,10 +523,14 @@ export class CADViewport {
     if(near!==camera.near||far!==camera.far){camera.near=near;camera.far=far;camera.updateProjectionMatrix();}
   }
   renderFrame(forceFine=false,frame={}){this.roundGuide?.render();this.controls.update();this.scene.updateMatrixWorld();this.camera.updateMatrixWorld();this.updateDepthRange();this.logoGuide?.render();this.reliefGuide?.render();this.updateDisplayDetail(forceFine);for(const entry of this.drawEntries())entry.edgeBatch?.sync();this.updateLocationMarkers();
-    const stamp=[this.camera.matrixWorld.elements,this.camera.projectionMatrix.elements,this.scene.background?.getHex(),this.clipPlanes.map(p=>[p.normal.toArray(),p.constant]),this.renderer.toneMappingExposure,this.modelContext,this.scene.environment?.id,this.displayPreferences,this.finishKey,this.partFinishes,this.selected,this.topology];
+    // Keep the surface and the already presented canvas intact. For dense views,
+    // defer the extra cavity depth pass until the camera settles.
+    const useOcclusion=this.mode!=='wire'&&this.mode!=='transparentEdges'&&
+      !(this.displayDetail.phase==='interactive-preview'&&this.displayDetail.previewTriangles>=MOVING_OCCLUSION_TRIANGLE_LIMIT);
+    const stamp=[this.camera.matrixWorld.elements,this.camera.projectionMatrix.elements,this.scene.background?.getHex(),this.clipPlanes.map(p=>[p.normal.toArray(),p.constant]),this.renderer.toneMappingExposure,this.modelContext,this.scene.environment?.id,this.displayPreferences,this.finishKey,this.partFinishes,this.selected,this.topology,useOcclusion];
     this.scene.traverse(o=>{if(o.geometry||o.isLight)stamp.push([o.id,o.visible,o.matrixWorld.elements,o.geometry?.id,o.intensity,o.material?.color?.getHex(),o.material?.emissive?.getHex(),o.material?.opacity,o.material?.wireframe,o.material?.version,o.material?.map?.id,o.material?.envMap?.id,o.material?.roughness,o.material?.metalness]);});
     const key=JSON.stringify(stamp),submitStart=performance.now(),autoReset=this.renderer.info.autoReset;let submittedTriangles=0,drawCalls=0;
-    try{this.renderer.info.autoReset=false;this.renderer.info.reset();if(forceFine||key!==this.lastFrameKey){this.metalOcclusion.render(this.scene,this.camera,{enabled:this.mode!=='wire'&&this.mode!=='transparentEdges',clippingPlanes:this.clipPlanes});this.renderer.render(this.scene,this.camera);this.lastFrameKey=key;this.cachedFrameReused=false;submittedTriangles=this.renderer.info.render.triangles;drawCalls=this.renderer.info.render.calls;this.lastRenderedTriangles=submittedTriangles;}else this.cachedFrameReused=true;}finally{this.renderer.info.autoReset=autoReset;}
+    try{this.renderer.info.autoReset=false;this.renderer.info.reset();if(forceFine||key!==this.lastFrameKey){this.metalOcclusion.render(this.scene,this.camera,{enabled:useOcclusion,clippingPlanes:this.clipPlanes});this.renderer.render(this.scene,this.camera);this.lastFrameKey=key;this.cachedFrameReused=false;submittedTriangles=this.renderer.info.render.triangles;drawCalls=this.renderer.info.render.calls;this.lastRenderedTriangles=submittedTriangles;}else this.cachedFrameReused=true;}finally{this.renderer.info.autoReset=autoReset;}
     const cpuSubmitMs=performance.now()-submitStart;this.displayDetail.actualRenderedTriangles=this.lastRenderedTriangles;const position=this.anchorProxy.position.clone().project(this.camera),width=this.host.clientWidth,height=this.host.clientHeight;this.anchorMarker.style.transform=`translate(${(position.x+1)*width/2}px,${(1-position.y)*height/2}px)`;this.anchorMarker.hidden=!this.anchorVisible||position.z>1;this.renderedContext=this.modelContext?{...this.modelContext}:null;this.frameSequence++;this.displayError=null;
     const context=this.callbacks.performanceContext?.()??{};
     this.performanceSampler.record({...context,...this.performanceCounts,timestampMs:frame.timestampMs??performance.now(),frameSource:frame.frameSource??'synchronous',

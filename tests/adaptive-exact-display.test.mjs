@@ -8,13 +8,66 @@ import {requestedFaceTolerance} from '../src/viewport/exact-display-policy.js';
 import * as THREE from 'three';
 import {ExactDisplayDetail} from '../src/viewport/exact-detail.js';
 
-test('pixel budget refines zoomed views; movement coarsens without changing model units',()=>{
+test('pixel budget refines zoomed views at the selected display quality',()=>{
   assert.equal(requestedFaceTolerance(.1),.06);
   assert.equal(requestedFaceTolerance(.01),.0075);
-  assert.equal(requestedFaceTolerance(.04,true),.12);
-  assert.equal(requestedFaceTolerance(.04,false,'draft'),.06);
-  assert.equal(requestedFaceTolerance(.04,false,'fine'),.015);
+  assert.equal(requestedFaceTolerance(.04,'draft'),.06);
+  assert.equal(requestedFaceTolerance(.04,'fine'),.015);
 });
+for(const batched of [true,false]){
+  test(`orbit retains refined surfaces in ${batched?'batched':'per-face'} display`,async()=>{
+    const camera=new THREE.PerspectiveCamera(35,1,.1,100);
+    camera.position.set(0,0,10);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+    const positions=new Float32Array([0,0,0,1,0,0,0,1,1,1,1,0]);
+    const indices=new Uint32Array([0,1,2,1,3,2]);
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+    geometry.setIndex(new THREE.BufferAttribute(indices,1));
+    geometry.computeVertexNormals();
+    if(!batched)geometry.addGroup(0,indices.length,0);
+    const entry={
+      root:new THREE.Group(),mesh:new THREE.Mesh(geometry,new THREE.MeshBasicMaterial()),edges:new THREE.Group(),
+      body:{id:'test',renderVersion:'first',indices,adaptiveDisplay:{requestedQuality:'fine'},
+        faceGroups:[{start:0,count:3,faceId:0},{start:3,count:3,faceId:1,exactPolygon:true}]},
+    };
+    const refinedIndices=new Uint32Array([0,1,2,1,3,2,0,2,3]);
+    let requests=0;
+    const viewport={camera,host:{clientHeight:500},objects:new Map([['test',entry]]),mode:'solid',callbacks:{
+      onRefineDisplay:async request=>{
+        requests++;
+        assert.deepEqual(request.faceIds,[0]);
+        return {...request,patches:[{faceId:0,positions,normals:geometry.attributes.normal.array,indices:refinedIndices}]};
+      },
+    }};
+    const detail=new ExactDisplayDetail(viewport);
+    try{
+      detail.attach(entry);
+      assert.equal(detail.update(false).previewTriangles,2);
+      await new Promise(setImmediate);
+      assert.equal(detail.update(false).previewTriangles,4);
+      const {patches,coarse}=entry.exactDisplay, refined=patches[0].fine;
+      const indexVersion=coarse?.geometry.index.version;
+      camera.position.x=1;camera.lookAt(0,0,0);camera.updateMatrixWorld();
+      const moving=detail.update(true);
+      assert.equal(moving.previewTriangles,4);
+      assert.equal(moving.refinedTriangles,3);
+      assert.equal(moving.screenErrorBudgetPx,.5);
+      assert.equal(patches[0].piece.geometry,refined);
+      assert.equal(patches[0].piece.visible,true);
+      if(coarse){
+        assert.equal(coarse.geometry.index.version,indexVersion);
+        assert.equal(coarse.geometry.drawRange.count,3);
+        assert.deepEqual(coarse.geometry.index.array.subarray(0,3),indices.subarray(3));
+      }
+      assert.equal(requests,1);
+    }finally{
+      detail.release(entry);
+      entry.exactDisplay?.coarse?.geometry.dispose();
+      geometry.dispose();
+      entry.mesh.material.dispose();
+    }
+  });
+}
 test('exact display readback counts base faces and reports the selected quality budget',()=>{
   const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,0,10);camera.lookAt(0,0,0);camera.updateMatrixWorld();
   const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,1,0,0,0,1,0],3));geometry.computeVertexNormals();

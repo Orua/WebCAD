@@ -86,7 +86,7 @@ export function applyBodyTexture(entry,texture,assets,{onChange=()=>{},onError=(
  if(!material.userData.surfaceDisposalInstalled){material.userData.surfaceDisposalInstalled=true;material.addEventListener('dispose',()=>{entry.surfaceTextureKey=null;entry.surfaceTexture?.dispose();entry.surfaceTexture=null;});}
  if(!texture){if(entry.surfaceTextureKey){entry.surfaceTextureKey=null;entry.surfaceTexture?.dispose();entry.surfaceTexture=null;material.map=null;material.userData.surfaceTextureAlpha=false;material.needsUpdate=true;}return;}
  const uvKey=JSON.stringify([texture.mapping,texture.sizeMm,texture.offsetMm,texture.rotationDeg,entry.body.renderVersion]);
- if(entry.surfaceUVKey!==uvKey){entry.surfaceUVKey=uvKey;const geometries=new Set([entry.mesh.geometry,...(entry.displayPatches||[]).flatMap(p=>[p.full,...p.lods.map(l=>l.geometry)])]);for(const geometry of geometries)projectedTextureUV(geometry,texture,entry.body.bounds,entry.body.previewOrigin);material.needsUpdate=true;}
+ if(entry.surfaceUVKey!==uvKey){entry.surfaceUVKey=uvKey;const geometries=new Set([entry.mesh.geometry,...(entry.displayPatches||[]).map(p=>p.full)]);for(const geometry of geometries)projectedTextureUV(geometry,texture,entry.body.bounds,entry.body.previewOrigin);material.needsUpdate=true;}
  if(entry.surfaceTextureKey===texture.assetHash)return;
  entry.surfaceTexture?.dispose();entry.surfaceTexture=null;entry.surfaceTextureKey=texture.assetHash;material.map=null;
  const bytes=assets?.[texture.assetHash];

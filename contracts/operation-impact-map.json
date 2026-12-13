@@ -305,6 +305,20 @@
       "Coordinator candidate build and targeted browser contrast; not run by the source task"
     ]
   },
+  "retainedSurfaceDetailDuringNavigation": {
+    "localImpact": "Render the same STL/mesh positions and normals during orbit, pan and zoom. Keep installed BRep refinements visible through motion and suspend the additional metal cavity depth pass for dense interactive views.",
+    "servicesImpact": "Browser renderer only. No Services calls or routing changes.",
+    "logoImpact": "No Logo processing changes.",
+    "nativeImpact": "No native kernel changes.",
+    "contractImpact": "Existing display readback reports installed triangles and the selected refinement budget. No new input, operation or schema.",
+    "documentImpact": "Source mesh, BRep, selection topology, saved projects and export precision are unchanged.",
+    "cacheImpact": "Rebuild the WebCAD frontend and the content-addressed CadViewer preview runtime from the same renderer revision.",
+    "requiredTests": [
+      "Spatial patches retain source triangles and bounds",
+      "Batched and per-face BRep refinements stay installed during orbit",
+      "Local touch orbit, zoom and settling of a dense curved mesh in both applications"
+    ]
+  },
   "adaptivePerformance1630": {
     "localImpact": "Bounded foreground interaction sampling, logical-frame multipass counters, serialized display-only quality policy and read-only compound advisories. Compatible non-adaptive technical edges share render batches while original topology/picking objects remain unchanged.",
     "servicesImpact": "None: no service protocol or routing changes; busy/preview periods are excluded.",
