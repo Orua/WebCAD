@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "buildId": "374d5925ce5ab53e684c321ded2fea35766b5cc3-src-1f3759014f82c5c9",
-  "knowledgeVersion": "sha256:4b60f86c744f243f794c069961550612ff86364fb83b900c599ddf2bd99b9def",
+  "buildId": "3a4049a38470705e5a825ea822cdbcbecc1de031-src-c97bf1c3821f5f3b",
+  "knowledgeVersion": "sha256:aa933850570e68fac88f99796d62fccaa58ef431756aab5898dc75894fb90bf6",
   "pageApiVersion": "1.85.0",
   "catalogHash": "sha256:21c6c78fb61714116acd9b1c0766bac88415543b6334aa71da899f07179cc619",
   "docsHash": "sha256:7e459379f38b60dadff975bd4aa63c0e34ee378ad6d7b9bc4dbdcf5b9244656f",
   "archive": {
     "url": "agent-bundle.zip",
     "format": "zip",
-    "sizeBytes": 972939,
-    "sha256": "sha256:265c254ec0d2c92189c637cca9f61e4408ce39f11e22e7217a538741c7b1150f",
+    "sizeBytes": 972948,
+    "sha256": "sha256:914132383c60293dc7130440de4f734ff9d268daac7186f4d87772ee66f35ce2",
     "files": [
       {
         "name": "index.json",
         "sizeBytes": 6515728,
-        "sha256": "sha256:9061ef3d4f42f67ec4fec1e31b18a52292e4bd6a5dab3cc2498c12f415a28983"
+        "sha256": "sha256:a70b08cfdbbd699db0af964d1b2603ec1fef30dba8994698bc33fc39d58452a8"
       },
       {
         "name": "agent-routing.json",
@@ -24,7 +24,7 @@
       {
         "name": "routes.json",
         "sizeBytes": 100835,
-        "sha256": "sha256:7efd7b01d85c5d367e290ce3b9c5e4478c76f7b9dc22c2c9bd6786ff06c4384d"
+        "sha256": "sha256:14b317aafc9d0de7f9f3a76f92428c047c5f2323536b99cd68dd7cda8064d83b"
       },
       {
         "name": "webcad-page-api/SKILL.md",
@@ -39,7 +39,7 @@
       {
         "name": "agent-kit.json",
         "sizeBytes": 2801,
-        "sha256": "sha256:ed46734027b3d39f044059f70474e52efd86d969d4b367b97c6987c9a7ec3f36"
+        "sha256": "sha256:cb120fce84f30386f6a6ec8eed7943f44597f76f6ea13bbb1311be57f4233339"
       },
       {
         "name": "webcad-page-api/scripts/page-client.mjs",
@@ -59,7 +59,7 @@
       {
         "name": "remote-agent.json",
         "sizeBytes": 1307,
-        "sha256": "sha256:23b29a52095aa49f49015ef15ae26373947be1427968185e4fdef272d52a58e7"
+        "sha256": "sha256:0b95127e3363569994600b1cb59c2ba2d1e174c9ec77d57981fe651580c8dfbc"
       },
       {
         "name": "remote-agent/host-adapter.js",
@@ -90,7 +90,7 @@
       "name": "index.json",
       "url": "index.json",
       "sizeBytes": 6515728,
-      "sha256": "sha256:9061ef3d4f42f67ec4fec1e31b18a52292e4bd6a5dab3cc2498c12f415a28983"
+      "sha256": "sha256:a70b08cfdbbd699db0af964d1b2603ec1fef30dba8994698bc33fc39d58452a8"
     },
     {
       "name": "agent-routing.json",
@@ -102,7 +102,7 @@
       "name": "routes.json",
       "url": "routes.json",
       "sizeBytes": 100835,
-      "sha256": "sha256:7efd7b01d85c5d367e290ce3b9c5e4478c76f7b9dc22c2c9bd6786ff06c4384d"
+      "sha256": "sha256:14b317aafc9d0de7f9f3a76f92428c047c5f2323536b99cd68dd7cda8064d83b"
     }
   ],
   "totalBytes": 6690857,
