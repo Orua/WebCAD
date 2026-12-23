@@ -1,5 +1,5 @@
 import * as cad from 'replicad';
-import {EXACT_DISPLAY} from '../../viewport/exact-display-policy.js';
+import {EXACT_DISPLAY,minimumRefinementTolerance,refinementAngularTolerance} from '../../viewport/exact-display-policy.js';
 const dispose=v=>{try{v?.delete?.();}catch{}};
 export function isPlanarPolygon(face){
   if(face.geomType!=='PLANE')return false;
@@ -71,8 +71,9 @@ export function refineExactDisplay(engine,{bodyId,renderVersion,faceIds,toleranc
   const cached=engine.renderCache.get(bodyId)?.body,shape=engine.shapes.get(bodyId);
   if(!shape||!cached?.adaptiveDisplay||cached.renderVersion!==renderVersion)
     throw Object.assign(new Error('Display source changed'),{code:'STALE_DISPLAY'});
+  const quality=cached.adaptiveDisplay.requestedQuality;
   if(!Array.isArray(faceIds)||faceIds.length>EXACT_DISPLAY.maxFacesPerRequest||!faceIds.length||
-    !Number.isFinite(tolerance)||tolerance<EXACT_DISPLAY.minTolerance||tolerance>EXACT_DISPLAY.initialTolerance)
+    !Number.isFinite(tolerance)||tolerance<minimumRefinementTolerance(quality)||tolerance>EXACT_DISPLAY.initialTolerance)
     throw new Error('Invalid display refinement request');
   const faces=shape.faces;
   try{return {bodyId,renderVersion,tolerance,patches:faceIds.map(faceId=>{
@@ -81,7 +82,7 @@ export function refineExactDisplay(engine,{bodyId,renderVersion,faceIds,toleranc
     // passes on them are what exhausted the wasm heap.
     if(cached.adaptiveDisplay.heavyFaceIds?.includes(faceId))return {faceId,limited:true};
     try{
-      const mesh=faces[faceId].mesh({tolerance,angularTolerance:.45});
+      const mesh=faces[faceId].mesh({tolerance,angularTolerance:refinementAngularTolerance(quality)});
       if(mesh.triangles.length/3>250000)return {faceId,limited:true};
       return {faceId,positions:new Float32Array(mesh.vertices),normals:new Float32Array(mesh.normals),indices:new Uint32Array(mesh.triangles)};
     }finally{engine.oc.BRepTools.Clean(faces[faceId].wrapped,false);}

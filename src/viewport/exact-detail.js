@@ -86,7 +86,7 @@ export class ExactDisplayDetail {
           const distance=Math.max(v.camera.position.distanceTo(sphere.center)-sphere.radius,.001);
           const mmPerPixel=v.camera.isOrthographicCamera?(v.camera.top-v.camera.bottom)/(v.camera.zoom*height):2*distance*Math.tan(THREE.MathUtils.degToRad(v.camera.fov/2))/height;
           const wanted=requestedFaceTolerance(mmPerPixel,quality);
-          if(p.tolerance>wanted*1.01)candidates.push({entry,p,wanted,priority:sphere.radius/mmPerPixel});
+          if((quality==='ultra'&&!p.fine)||p.tolerance>wanted*1.01)candidates.push({entry,p,wanted,priority:sphere.radius/mmPerPixel});
         }
         budgetLimited ||= p.limited;
       }

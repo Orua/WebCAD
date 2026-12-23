@@ -305,6 +305,16 @@
       "Coordinator candidate build and targeted browser contrast; not run by the source task"
     ]
   },
+  "ultraExactDisplay": {
+    "localImpact": "The existing ultra quality uses a finer chord and normal-angle tolerance. Visible exact faces refine after camera motion under existing per-face and viewport budgets.",
+    "servicesImpact": "None.",
+    "logoImpact": "None.",
+    "nativeImpact": "None. Browser display tessellation only.",
+    "contractImpact": "The existing ultra setting and readback keep the same API schema.",
+    "documentImpact": "BRep, topology, saved geometry and export tolerances are unaffected.",
+    "cacheImpact": "Rebuild the WebCAD frontend and shared CadViewer runtime from the same source revision.",
+    "requiredTests": ["Exact-face refinement uses ultra chord and angle tolerances", "Local P745 STEP close-up and orbit in both viewers"]
+  },
   "retainedSurfaceDetailDuringNavigation": {
     "localImpact": "Render the same STL/mesh positions and normals during orbit, pan and zoom. Keep installed BRep refinements visible through motion and suspend the additional metal cavity depth pass for dense interactive views.",
     "servicesImpact": "Browser renderer only. No Services calls or routing changes.",

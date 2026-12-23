@@ -21,15 +21,15 @@ test('adaptive surfaces and edges batch without changing original indices or tra
  v.clipPlanes=[new THREE.Plane(new THREE.Vector3(1,0,0),0)];v.applyClipping();assert.equal(entry.edgeMaterial.clippingPlanes,v.clipPlanes);assert.equal(entry.selectedEdgeMaterial.clippingPlanes,v.clipPlanes);
  assert.deepEqual([...body.indices],original);v.setBodies([]);
 });
-test('refinement replaces only its original face and moving restores the full original draw',async()=>{
+test('refinement replaces only its original face and orbit and evidence retain that refinement',async()=>{
  let calls=0;const {v,body,entry}=fixture({onRefineDisplay:async input=>{calls++;return {...input,patches:[{faceId:10,positions:new Float32Array([0,0,0,.5,0,0,1,0,0,0,1,0]),normals:new Float32Array([0,0,1,0,0,1,0,0,1,0,0,1]),indices:new Uint32Array([0,1,3,1,2,3])}]};}});
  const indices=body.indices;v.exactDisplayDetail.update(false);await new Promise(setImmediate);v.exactDisplayDetail.update(false);
  const coarse=entry.exactDisplay.coarse.geometry,buffer=coarse.index.array;assert.equal(coarse.drawRange.count,3);assert.deepEqual([...buffer.subarray(0,3)],[3,4,5]);assert.equal(entry.exactDisplay.group.children.length,2);assert.equal(entry.exactDisplay.patches[0].fine.index.count,6);
- v.exactDisplayDetail.update(true);assert.equal(coarse.index.array,buffer);assert.equal(coarse.drawRange.count,6);assert.deepEqual([...buffer],[...indices]);assert.equal(entry.exactDisplay.patches[0].piece.visible,false);assert.equal(body.indices,indices);
+ v.exactDisplayDetail.update(true);assert.equal(coarse.index.array,buffer);assert.equal(coarse.drawRange.count,3);assert.deepEqual([...buffer.subarray(0,3)],[3,4,5]);assert.equal(entry.exactDisplay.patches[0].piece.visible,true);assert.equal(body.indices,indices);
  v.exactDisplayDetail.update(false);assert.equal(coarse.drawRange.count,3);assert.equal(calls,1);
  v.exactDisplayDetail.update(true);let target='original',renders=0;const occlusion={value:1};v.metals.getOcclusionUniforms=()=>({webcadOcclusionEnabled:occlusion});
  v.renderer={autoClear:false,outputColorSpace:THREE.SRGBColorSpace,getContext:()=>({isContextLost:()=>false}),getRenderTarget:()=>target,setRenderTarget:x=>target=x,getViewport:x=>x.set(0,0,100,100),setViewport(){},getScissor:x=>x.set(0,0,100,100),setScissor(){},getScissorTest:()=>true,setScissorTest(){},clear(){},render(scene){let triangles=0;scene.traverseVisible(o=>{if(o.isMesh)triangles+=Math.min(o.geometry.drawRange.count,o.geometry.index.count)/3;});assert.equal(triangles,3,'capture must not draw the refined face twice');renders++;},readRenderTargetPixels(){throw Error('controlled readback failure');}};
- assert.throws(()=>captureEvidence(v,{maxWidth:64,viewId:'front',format:'png'}),/controlled readback failure/);assert.equal(renders,1);assert.equal(target,'original');assert.equal(coarse.drawRange.count,6);assert.equal(entry.exactDisplay.patches[0].piece.visible,false);assert.equal(occlusion.value,1);v.setBodies([]);
+ assert.throws(()=>captureEvidence(v,{maxWidth:64,viewId:'front',format:'png'}),/controlled readback failure/);assert.equal(renders,1);assert.equal(target,'original');assert.equal(coarse.drawRange.count,3);assert.equal(entry.exactDisplay.patches[0].piece.visible,true);assert.equal(occlusion.value,1);v.setBodies([]);
 });
 test('stationary views reuse visibility and busy geometry does not schedule display refinement',()=>{
  const {v,entry}=fixture();const detail=v.exactDisplayDetail;detail.update(false);

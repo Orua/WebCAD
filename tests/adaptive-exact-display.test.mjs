@@ -13,6 +13,7 @@ test('pixel budget refines zoomed views at the selected display quality',()=>{
   assert.equal(requestedFaceTolerance(.01),.0075);
   assert.equal(requestedFaceTolerance(.04,'draft'),.06);
   assert.equal(requestedFaceTolerance(.04,'fine'),.015);
+  assert.equal(requestedFaceTolerance(.04,'ultra'),.003);
 });
 for(const batched of [true,false]){
   test(`orbit retains refined surfaces in ${batched?'batched':'per-face'} display`,async()=>{
@@ -94,4 +95,24 @@ test('display metadata and face refinement preserve exact geometry and reject st
     assert(refined.patches[0].indices.length>=3);assert.equal(kernel.measure('body').volume,volume);
     assert.throws(()=>refineExactDisplay(kernel,{bodyId:'body',renderVersion:body.renderVersion,faceIds:[0,1,2],tolerance:.03}));
   }finally{kernel.dispose();}
+});
+
+
+test('ultra detail forwards both chord and normal-angle tolerances to the mesher',()=>{
+  let parameters;
+  const face={wrapped:{},delete(){},mesh(settings){
+    parameters=settings;
+    return {triangles:[0,1,2],vertices:[0,0,0,1,0,0,0,1,0],normals:Array(9).fill(0)};
+  }};
+  const adaptiveDisplay={requestedQuality:'ultra'};
+  const engine={
+    shapes:new Map([['body',{faces:[face]}]]),
+    renderCache:new Map([['body',{body:{adaptiveDisplay,renderVersion:1}}]]),
+    oc:{BRepTools:{Clean(){}}},
+  };
+  const request={bodyId:'body',renderVersion:1,faceIds:[0],tolerance:.003};
+  assert.equal(refineExactDisplay(engine,request).patches[0].indices.length,3);
+  assert.deepEqual(parameters,{tolerance:.003,angularTolerance:.025});
+  adaptiveDisplay.requestedQuality='standard';
+  assert.throws(()=>refineExactDisplay(engine,request),/Invalid display refinement/);
 });
