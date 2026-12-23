@@ -82,7 +82,7 @@ export function refineExactDisplay(engine,{bodyId,renderVersion,faceIds,toleranc
     // passes on them are what exhausted the wasm heap.
     if(cached.adaptiveDisplay.heavyFaceIds?.includes(faceId))return {faceId,limited:true};
     try{
-      const mesh=faces[faceId].mesh({tolerance,angularTolerance:refinementAngularTolerance(quality)});
+      const mesh=faces[faceId].mesh({tolerance,angularTolerance:refinementAngularTolerance(quality,tolerance)});
       if(mesh.triangles.length/3>250000)return {faceId,limited:true};
       return {faceId,positions:new Float32Array(mesh.vertices),normals:new Float32Array(mesh.normals),indices:new Uint32Array(mesh.triangles)};
     }finally{engine.oc.BRepTools.Clean(faces[faceId].wrapped,false);}

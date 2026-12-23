@@ -13,7 +13,8 @@ test('pixel budget refines zoomed views at the selected display quality',()=>{
   assert.equal(requestedFaceTolerance(.01),.0075);
   assert.equal(requestedFaceTolerance(.04,'draft'),.06);
   assert.equal(requestedFaceTolerance(.04,'fine'),.015);
-  assert.equal(requestedFaceTolerance(.04,'ultra'),.003);
+  assert.equal(requestedFaceTolerance(.04,'ultra'),.005);
+  assert.equal(requestedFaceTolerance(.025,'ultra'),.003);
 });
 for(const batched of [true,false]){
   test(`orbit retains refined surfaces in ${batched?'batched':'per-face'} display`,async()=>{
@@ -112,7 +113,9 @@ test('ultra detail forwards both chord and normal-angle tolerances to the mesher
   };
   const request={bodyId:'body',renderVersion:1,faceIds:[0],tolerance:.003};
   assert.equal(refineExactDisplay(engine,request).patches[0].indices.length,3);
-  assert.deepEqual(parameters,{tolerance:.003,angularTolerance:.025});
+  assert.deepEqual(parameters,{tolerance:.003,angularTolerance:.035});
+  refineExactDisplay(engine,{...request,tolerance:.015});
+  assert.deepEqual(parameters,{tolerance:.015,angularTolerance:.15});
   adaptiveDisplay.requestedQuality='standard';
   assert.throws(()=>refineExactDisplay(engine,request),/Invalid display refinement/);
 });

@@ -9,12 +9,13 @@ export function faceErrorBudgetPx(quality){
 export function requestedFaceTolerance(mmPerPixel,quality='standard'){
   const target=mmPerPixel*faceErrorBudgetPx(quality);
   const levels=[.12,.06,.03,.015,.0075];
-  if(quality==='ultra')levels.push(RENDER_QUALITIES.ultra.tolerance);
+  if(quality==='ultra')levels.push(.005,RENDER_QUALITIES.ultra.tolerance);
   return levels.find(v=>v<=target)??levels.at(-1);
 }
 export function minimumRefinementTolerance(quality){
   return quality==='ultra'?RENDER_QUALITIES.ultra.tolerance:EXACT_DISPLAY.minTolerance;
 }
-export function refinementAngularTolerance(quality){
-  return quality==='ultra'?RENDER_QUALITIES.ultra.angularTolerance:.45;
+export function refinementAngularTolerance(quality,tolerance){
+  // Coarser on-screen chords do not need the closest view's normal sampling.
+  return quality==='ultra'?Math.max(RENDER_QUALITIES.ultra.angularTolerance,Math.min(.18,10*tolerance)):.45;
 }
