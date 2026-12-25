@@ -53,6 +53,9 @@ function verify(cage) {
     assert.ok(c.tangentPlanes.maxAfterDeg < 1e-8);
     assert.ok(a.after.maxNormalDeg <= a.before.maxNormalDeg);
     assert.ok(c.seams.maxGapMm < 1e-9);
+    assert.equal(c.intersectionScreen.singleCharts.status, 'screened');
+    assert.equal(c.intersectionScreen.singleCharts.checkedCharts, topology.faces);
+    assert.equal(c.intersectionScreen.globalSelfIntersectionCertified, false);
     const contacts = c.seams.sewnTopology.incidentContacts;
     assert.equal(contacts.edgePairs, topology.edges);
     assert.equal(contacts.vertexPairs, cage.faces.length === 10 ? 10 : 0);
@@ -141,7 +144,8 @@ test('the accepted adaptive solid survives independent STEP import with its meas
   try {
     const start = performance.now(), initial = await kernel.rebuild(recipe);
     const buildMs = performance.now() - start, body = initial.bodies[0];
-    const { adaptive } = body.subdApproximation.conversion;
+    const { adaptive, intersectionScreen } = body.subdApproximation.conversion;
+    assert.equal(intersectionScreen.singleCharts.checkedCharts, 10);
     assert.equal(adaptive.status, 'accepted');
     const replayStart = performance.now(), replay = await kernel.rebuild(structuredClone(recipe));
     const repeatMs = performance.now() - replayStart;
