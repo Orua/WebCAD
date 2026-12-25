@@ -254,7 +254,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     const setbackB=field('第二侧退让（mm）',input('afterMm','number','.9',{min:.05,max:15,step:'any'}));
     const strength=field('匹配强度',input('matchStrength','number','1',{min:.01,max:1,step:'any',required:''}));
     const width=field('影响宽度（mm）',input('matchWidth','number','2',{min:.05,max:60,step:'any',required:''}));
-    const matchNote=element('p',{class:'wide'},'第一面在影响宽度内调整，参考面保留。需选独立非周期 B 样条面的完整外环等参边，权重须为正。第一面外环应为矩形，孔圈须在影响带外。');
+    const matchNote=element('p',{class:'wide'},'选择两张独立非周期 B 样条面的外边，第一面在影响宽度内调整。等参边可保留影响带外的孔圈。单边匹配还可选无孔单跨四边面上的一条单调修剪弧，其余三边须为等参边。');
     const both=field('同时匹配第一面的对边',input('matchBoth','checkbox','yes'),true);
     const other=picks('oppositeA','选第一面的对边','edge',0,1);
     const targetEdge=picks('edgeC','选第三面的边','edge',0,1);
