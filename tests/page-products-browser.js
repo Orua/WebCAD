@@ -1,18 +1,18 @@
 async (page) => {
   const context=await page.context().browser().newContext();page=await context.newPage();
-  await page.goto('http://127.0.0.1:17670/');await page.waitForFunction(()=>window.webcad?.api.getState().summary?.kernelReady);
+  await page.goto(process.env.WEBCAD_TEST_URL || 'http://127.0.0.1:17670/');await page.waitForFunction(()=>window.webcad?.api.getState().summary?.kernelReady);
   const results=await page.evaluate(async()=>{
     const a=window.webcad.api,records=[],files=[],assert=(v,m)=>{if(!v)throw new Error(m);},near=(x,y)=>assert(Math.abs(x-y)<.01,`${x} != ${y}`);
     const ctx=()=>{const{revision,...c}=a.getState().context;return{...c,expectedRevision:revision};};
     const call=async(action,args)=>{const r=await a.execute({context:ctx(),idempotencyKey:crypto.randomUUID(),action,args});assert(r.status==='committed',JSON.stringify(r));return r;};
-    const add=async(op,params,refs=[])=>{const c=a.getTool({id:op}),r=await call('feature.add',{op,opVersion:c.version,schemaHash:c.schemaHash,params,refs});return r.createdFeatureIds[0];};
+    const add=async(op,params,refs=[])=>{const c=a.getTool({id:op}),r=await call('feature.add',{op,opVersion:c.version,schemaHash:c.schemaHash,params,refs,...(!refs.length?{placement:{version:1,frame:{kind:"world"},sourceAnchor:{kind:"model-origin"}}}:{})});return r.createdFeatureIds[0];};
     const mm=value=>({value,unit:'mm'});
     const template=kind=>({kind,...a.getTool({id:'quickModel'}).templates.find(t=>t.kind===kind).defaults});
     const measure=async()=>{const m=await a.measure({context:ctx(),bodyId:a.getState().bodies[0].id});assert(m.status==='read'&&m.solidCount===1,'real single-solid measurement');return m;};
     const bytesFile=async(resource,name)=>{const b=await a.files.read({resourceId:resource.resourceId,as:'bytes'});let raw='';for(const v of b)raw+=String.fromCharCode(v);files.push({name,base64:btoa(raw),sha256:resource.sha256});return b;};
     const dir=await navigator.storage.getDirectory(),handle=await dir.getFileHandle('products.webcad',{create:true});
-    const save=async name=>{await a.setView({context:ctx(),direction:'iso',fit:true,section:{axis:'Z',position:0,enabled:false}});const cap=await a.capture({context:ctx()});files.push({name:name+'.png',base64:cap.dataUrl.split(',')[1]});const native=await a.files.save({context:ctx()});const bytes=await bytesFile(native,name+'.webcad');await a.files.write({resourceId:native.resourceId,handle});const step=await a.files.export({context:ctx(),format:'step'});await bytesFile(step,name+'.step');const input=await a.files.register({name:name+'.webcad',data:bytes});const before=await measure();await a.files.open({context:ctx(),resourceId:input.resourceId});near((await measure()).volume,before.volume);return a.getState();};
-    const reset=async()=>{const s=await a.files.save({context:ctx()});await a.files.write({resourceId:s.resourceId,handle});await a.files.new({context:ctx()});};
+    const save=async name=>{await a.setView({context:ctx(),direction:'iso',fit:true,section:{axis:'Z',position:0,enabled:false}});const cap=await a.capture({context:ctx()});files.push({name:name+'.png',base64:cap.dataUrl.split(',')[1]});const native=await a.files.save({context:ctx(),mode:'editable'});const bytes=await bytesFile(native,name+'.webcad');await a.files.write({resourceId:native.resourceId,handle});const step=await a.files.export({context:ctx(),format:'step'});await bytesFile(step,name+'.step');const input=await a.files.register({name:name+'.webcad',data:bytes});const before=await measure();await a.files.open({unsaved:'fail',context:ctx(),resourceId:input.resourceId});near((await measure()).volume,before.volume);return a.getState();};
+    const reset=async()=>{const s=await a.files.save({context:ctx(),mode:'editable'});await a.files.write({resourceId:s.resourceId,handle});await a.files.new({unsaved:'fail',context:ctx()});};
     // Frame: one binding, inner dimensions remain clear, square/round section unchanged.
     const fp=template('rectBuckle'),frame=await add('quickModel',fp);
     await call('document.parameters',{parameters:{innerWidth:mm(fp.innerWidth)},bindings:{[frame]:{innerWidth:'innerWidth'}}});

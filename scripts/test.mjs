@@ -120,6 +120,8 @@ if (group === 'local-fixtures') {
 let args;
 if(group==='reference-browser') {
   args=['scripts/run-reference-browser.mjs'];
+} else if (Object.hasOwn(browserGroups,group) && process.env.WEBCAD_PLAYWRIGHT_MODULE) {
+  args=['scripts/run-page-suite.mjs',browserGroups[group]];
 } else if (Object.hasOwn(browserGroups,group)) {
   if(!process.env.WEBCAD_PLAYWRIGHT_CLI||!fs.existsSync(process.env.WEBCAD_PLAYWRIGHT_CLI))stop('BLOCKED','Set WEBCAD_PLAYWRIGHT_CLI and open an isolated webcad-page-api Chrome session; serve dist with scripts/serve-static.mjs.',2);
   args=[process.env.WEBCAD_PLAYWRIGHT_CLI,'-s=webcad-page-api','run-code','--filename',`tests/${browserGroups[group]}.js`];
