@@ -1,4 +1,5 @@
 import {connectorJet} from './surface-bridge.js';
+import {bridgeSeamQuality} from './continuity/bridge-seams.js';
 import {interpolateStations} from '../../uniform-surface-grid.js';
 import {makeSurface} from '../../workbench/bspline-solid.js';
 import {faceOf,need,samples} from './construction.js';
@@ -41,7 +42,7 @@ export function variableBridge(p,ctx){
     need(er.refIndex===fr.refIndex&&face.edges.map(hold).some(e=>e.wrapped.IsSame(edge.wrapped)),'边必须属于同侧支撑面。');
     const reader=curveReader(edge,oc,hold);
     need(distance(reader.at(0),reader.at(1))>1e-6,'变张力过渡需要两条开放边。');
-    return {face,edge,continuity:order,reader};
+    return {face,edge,continuity:order,reader,source:{...er,faceId:fr.faceId}};
   }
   const first=rail(p.edgeA,p.faceA,p.orderA),second=rail(p.edgeB,p.faceB,p.orderB);
   function station(t){
@@ -77,5 +78,7 @@ export function variableBridge(p,ctx){
   }
   need(maxGapMm<=p.toleranceMm&&maxAngleDeg<=.1&&curvatureErrorPerMm<=.001,'接缝超差，请核对两边方向、张力与支撑面。','FREEFORM_TOLERANCE');
   const face=faceOf(surface,ctx);
-  return {shapes:[face],report:{maxGapMm,maxAngleDeg,curvatureErrorPerMm,factor,scores,samplesPerSeam:129,areaMm2:cad.measureArea(face)}};
+  const seamQuality=bridgeSeamQuality(face,[first,second],129,
+    {gapMm:p.toleranceMm,angleDeg:.1,curvatureDeltaPerMm:.001},ctx);
+  return {shapes:[face],report:{maxGapMm,maxAngleDeg,curvatureErrorPerMm,factor,scores,seamQuality,samplesPerSeam:129,areaMm2:cad.measureArea(face)}};
 }

@@ -1,5 +1,6 @@
 import {buildSharedEdgeBridge} from './shared-edge-bridge.js';
 import {matchSurface} from './continuity/surface-match.js';
+import {bridgeSeamQuality} from './continuity/bridge-seams.js';
 import {buildSurfaceFill} from '../manufacturing/surface-fill.js';
 import {add,cross,curveReader,distance,dot,fail,joinMm,readShape,scale,scope,sub,tuple,unit} from './exact-input.js';
 
@@ -56,7 +57,13 @@ export function buildSurfaceBridge(sources,params,cad) {
     const face=buildSurfaceFill(localRefs,{boundary:{kind:'edges',edges:[...bounds,
       ...connectors.map((_,i)=>({kind:'G0',refIndex:refs.length+i,edgeId:0}))]},
       toleranceMm:params.toleranceMm,output:{kind:'surface'}},cad);
-    face.freeformReport={...face.surfaceFillReport,pairing:params.pairing,tension};
-    return face;
+    try{
+      const sides=inputs.map(({edge,face,curve,continuity,refIndex,edgeId,faceId})=>
+        ({edge,face,reader:curve,continuity,source:{refIndex,faceId,edgeId}}));
+      const seamQuality=bridgeSeamQuality(face,sides,41,{gapMm:face.surfaceFillReport.toleranceMm,
+        angleDeg:.01*180/Math.PI,curvatureDeltaPerMm:.1},{oc,cad,hold});
+      face.freeformReport={...face.surfaceFillReport,pairing:params.pairing,tension,seamQuality};
+      return face;
+    }catch(error){face.delete();throw error;}
   } finally {close();}
 }
