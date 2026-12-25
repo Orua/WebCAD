@@ -8,31 +8,72 @@ const tuple = value => { try { return value.toTuple(); } finally { dispose(value
 const subtract = (a, b) => a.map((value, i) => value - b[i]);
 const point = value => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
 
-function boundsOf(shape) {
-  const box = shape.boundingBox;
-  try { return box.bounds; } finally { dispose(box); }
-}
-
-function isoAxis(direction) {
+const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
+const cross = (a, b) => a.map((_, i) => a[(i + 1) % 3] * b[(i + 2) % 3] - a[(i + 2) % 3] * b[(i + 1) % 3]);
+const unit = direction => {
   const length = Math.hypot(...direction);
-  if (!Number.isFinite(length) || length === 0) return null;
-  const axis = direction.findIndex(value => Math.abs(value / length) >= 1 - 1e-12);
-  return axis < 0 ? null : { axis, side: direction[axis] < 0 ? 'min' : 'max' };
+  return Number.isFinite(length) && length > 0 ? direction.map(value => value / length) : null;
+};
+
+function directionRole(direction) {
+  const normalized = unit(direction);
+  if (!normalized) return null;
+  const axis = normalized.findIndex(value => Math.abs(value) >= 1 - 1e-12);
+  if (axis >= 0) {
+    const vector = [0, 0, 0];
+    vector[axis] = 1;
+    return { axis, key: String(axis), vector, side: normalized[axis] < 0 ? 'min' : 'max' };
+  }
+  const sign = normalized.find(value => Math.abs(value) > 1e-9) < 0 ? -1 : 1;
+  const vector = normalized.map(value => value * sign);
+  const key = vector.map(value => Math.round(value * 1e9) / 1e9).join(',');
+  return { axis: null, key, vector, side: sign < 0 ? 'min' : 'max' };
 }
 
-function close(a, b, bounds, axis) {
-  return Math.abs(a - b) <= Math.max(2e-6, (bounds[1][axis] - bounds[0][axis]) * 1e-9);
+function optimalBounds(nativeShape, oc) {
+  let box, lower, upper;
+  try {
+    box = new oc.Bnd_Box();
+    oc.BRepBndLib.AddOptimal(nativeShape, box, false, false);
+    lower = box.CornerMin();
+    upper = box.CornerMax();
+    return [[lower.X(), lower.Y(), lower.Z()], [upper.X(), upper.Y(), upper.Z()]];
+  } finally { [upper, lower, box].forEach(dispose); }
 }
 
-function faceEvidence(face, id, bounds, cad) {
+function directionalBoundsReader(shape, cad) {
+  const oc = cad.getOC(), world = optimalBounds(shape.wrapped, oc), known = new Map();
+  return direction => {
+    if (direction.axis !== null) return world.map(point => point[direction.axis]);
+    if (known.has(direction.key)) return known.get(direction.key);
+    const z = direction.vector, seed = Math.abs(z[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+    const x = unit(cross(seed, z)), y = cross(z, x);
+    let transform, builder, transformed;
+    try {
+      transform = new oc.gp_Trsf();
+      transform.SetValues(...x, 0, ...y, 0, ...z, 0);
+      builder = new oc.BRepBuilderAPI_Transform(shape.wrapped, transform, false, false);
+      transformed = builder.Shape();
+      const range = optimalBounds(transformed, oc).map(point => point[2]);
+      known.set(direction.key, range);
+      return range;
+    } finally { [transformed, builder, transform].forEach(dispose); }
+  };
+}
+
+function close(a, b, range) {
+  return Math.abs(a - b) <= Math.max(2e-6, (range[1] - range[0]) * 1e-9);
+}
+function faceEvidence(face, id, directionalBounds, cad) {
   const center = tuple(face.center);
   const type = face.geomType;
   const normal = type === 'PLANE' ? tuple(face.normalAt()) : null;
-  const axisSide = normal ? isoAxis(normal) : null;
-  const extreme = axisSide && close(center[axisSide.axis], bounds[axisSide.side === 'min' ? 0 : 1][axisSide.axis], bounds, axisSide.axis) ? axisSide : null;
+  const direction = normal ? directionRole(normal) : null;
+  const range = direction ? directionalBounds(direction) : null;
+  const extreme = range && close(dot(center, direction.vector), range[direction.side === 'min' ? 0 : 1], range) ? direction : null;
   const wires = face.wires;
   try {
-    const role = extreme ? `plane:${extreme.axis}:${extreme.side}` : null;
+    const role = extreme ? `plane:${extreme.key}:${extreme.side}` : null;
     return {
       id, type, center, normal, extreme, role, wireCount: wires.length,
       exact: contractHash({ geometry: logoFaceSignature(face, cad), orientation: face.orientation, normal: normal?.map(quantize) ?? null }),
@@ -54,26 +95,26 @@ function circleEvidence(edge, cad) {
   } finally { [direction, axis, location, circle, adaptor].forEach(dispose); }
 }
 
-function edgeRole({ edgeType, supports, start, end, circle, length, bounds }) {
+function edgeRole({ edgeType, supports, start, end, circle, length, directionalBounds }) {
   if (supports.length !== 2) return null;
   if (edgeType === 'LINE') {
-    const axisSide = isoAxis(subtract(end, start));
-    if (!axisSide || supports.some(face => !face.extreme) ||
-        supports[0].extreme.axis === supports[1].extreme.axis) return null;
-    const axis = axisSide.axis;
-    const endpoints = [start[axis], end[axis]].sort((a, b) => a - b);
-    if (!close(endpoints[0], bounds[0][axis], bounds, axis) || !close(endpoints[1], bounds[1][axis], bounds, axis)) return null;
-    return `full-line:${axis}:${supports.map(face => face.role).sort().join('|')}`;
+    const direction = directionRole(subtract(end, start));
+    if (!direction || supports.some(face => !face.extreme) || supports[0].extreme.key === supports[1].extreme.key) return null;
+    const range = directionalBounds(direction);
+    const endpoints = [dot(start, direction.vector), dot(end, direction.vector)].sort((a, b) => a - b);
+    if (!close(endpoints[0], range[0], range) || !close(endpoints[1], range[1], range)) return null;
+    return `full-line:${direction.key}:${supports.map(face => face.role).sort().join('|')}`;
   }
 
   const plane = supports.find(face => face.extreme), bore = supports.find(face => face.type === 'CYLINDRE');
-  if (!circle || !plane || !bore || isoAxis(circle.normal)?.axis !== plane.extreme.axis ||
+  if (!circle || !plane || !bore || directionRole(circle.normal)?.key !== plane.extreme.key ||
       Math.abs(length - 2 * Math.PI * circle.radius) > 1e-5) return null;
-  const transverse = circle.center.filter((_, i) => i !== plane.extreme.axis).map(quantize);
-  return `bore-rim:${plane.role}:${transverse.join(',')}`;
+  const direction = plane.extreme, along = dot(circle.center, direction.vector);
+  const transverse = direction.axis === null ? circle.center.map((value, i) => value - along * direction.vector[i]) :
+    circle.center.filter((_, i) => i !== direction.axis);
+  return `bore-rim:${plane.role}:${transverse.map(quantize).join(',')}`;
 }
-
-function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, bounds, cad) {
+function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalBounds, cad) {
   const edgeType = edge.geomType;
   const supports = adjacentFaceIds.map(index => faces[index]);
   const start = tuple(edge.startPoint), end = tuple(edge.endPoint);
@@ -88,7 +129,7 @@ function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, bounds, cad)
       {trim: [start, tuple(edge.pointAt(0.5)), end].map(item => JSON.stringify(item.map(quantize))).sort()}),
   } : { samples: [start, tuple(edge.pointAt(0.2)), tuple(edge.pointAt(0.5)), tuple(edge.pointAt(0.8)), end]
     .map(item => JSON.stringify(item.map(quantize))).sort() };
-  const role = edgeRole({ edgeType, supports, start, end, circle, length, bounds });
+  const role = edgeRole({ edgeType, supports, start, end, circle, length, directionalBounds });
   return { id, type: edgeType, role, supportKinds, exact: contractHash({ edgeType, length: quantize(length), geom, supportKinds }) };
 }
 
@@ -96,10 +137,10 @@ function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, bounds, cad)
 export function inspectReferenceGeometry(shape, cad) {
   const nativeFaces = shape.faces, nativeEdges = shape.edges;
   try {
-    const bounds = boundsOf(shape);
-    const faces = nativeFaces.map((face, id) => faceEvidence(face, id, bounds, cad));
+    const directionalBounds = directionalBoundsReader(shape, cad);
+    const faces = nativeFaces.map((face, id) => faceEvidence(face, id, directionalBounds, cad));
     const edges = topologyDetails(shape, { connectivityOnly: true })
-      .map(entry => edgeEvidence(nativeEdges[entry.edgeId], entry, faces, bounds, cad));
+      .map(entry => edgeEvidence(nativeEdges[entry.edgeId], entry, faces, directionalBounds, cad));
     const topologyGuard = contractHash({
       faces: faces.map(face => JSON.stringify([face.type, face.role, face.wireCount])).sort(),
       edges: edges.map(edge => JSON.stringify([edge.type, edge.role, edge.supportKinds])).sort(),
@@ -154,9 +195,13 @@ export function resolveTopologySelection(geometry, snapshot, { sourceFeatureId }
     const details = { kind: snapshot.kind, id: anchor.id, sourceFeatureId };
     let method = 'exact';
     let matches = rows.filter(row => row.exact === anchor.exact);
-    if (!matches.length && anchor.role && snapshot.topologyGuard === geometry.topologyGuard) {
-      method = 'unique-role';
-      matches = rows.filter(row => row.role === anchor.role);
+    if (!matches.length && anchor.role) {
+      const roleMatches = rows.filter(row => row.role === anchor.role);
+      if (roleMatches.length > 1) throw staleTopology('ambiguous', { ...details, candidateIds: roleMatches.map(row => row.id) });
+      if (snapshot.topologyGuard === geometry.topologyGuard) {
+        method = 'unique-role';
+        matches = roleMatches;
+      }
     }
     if (!matches.length) throw staleTopology('missing', details);
     if (matches.length > 1 || used.has(matches[0].id)) throw staleTopology('ambiguous', { ...details, candidateIds: matches.map(row => row.id) });
