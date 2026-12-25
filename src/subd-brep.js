@@ -1,4 +1,5 @@
 import { makeCatmullClarkSampler, validateSubdCage } from './subd-catmark.js';
+import { measureFinalDeviation } from './geometry/freeform-core/final-deviation.js';
 import { sewFaces } from './surface-repair.js';
 
 const dispose = value => { try { value?.delete?.(); } catch {} };
@@ -82,14 +83,14 @@ export function buildSubdBRep(params, cad) {
     const reference = referenceIntegrals(sampler, cage.faces.length, referenceGrid);
     const volumeRelativeError = Math.abs(volume - reference.volume) / Math.max(reference.volume, 1e-12);
     const areaRelativeError = Math.abs(area - reference.area) / Math.max(reference.area, 1e-12);
-    const fineSampler = makeCatmullClarkSampler(cage, sampleDepth + 1);
+    const finalSurfaceDeviation = measureFinalDeviation(cad, solid, faces, sampler, fitGrid);
     let maxLimitSampleError = 0;
     for (let fi = 0; fi < cage.faces.length; fi++) for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) {
-      maxLimitSampleError = Math.max(maxLimitSampleError, distance(sampler.sample(fi, i / 4, j / 4), fineSampler.sample(fi, i / 4, j / 4)));
+      maxLimitSampleError = Math.max(maxLimitSampleError, distance(sampler.sample(fi, i / 4, j / 4), sampler.sample(fi, i / 4, j / 4, sampleDepth + 1)));
     }
     if (volumeRelativeError >= .02) throw new Error(`SubD BRep volume differs from the refined limit-surface reference by ${(volumeRelativeError * 100).toFixed(3)}% (limit 2%)`);
     const result = solid; solid = null;
-    Object.defineProperty(result, 'subdApproximation', { value: { sampleDepth, fitGrid, fittingTolerance, sewingTolerance, area, volume, referenceArea: reference.area, referenceVolume: reference.volume, areaRelativeError, volumeRelativeError, maxLimitSampleError, limitSampleGrid: 5, referenceGrid: reference.divisions, patchCount: faces.length, creaseCount: cage.sharpness.size, representation: 'sewn-occt-bspline-faces' }, enumerable: true });
+    Object.defineProperty(result, 'subdApproximation', { value: { sampleDepth, fitGrid, fittingTolerance, sewingTolerance, area, volume, referenceArea: reference.area, referenceVolume: reference.volume, areaRelativeError, volumeRelativeError, maxLimitSampleError, finalSurfaceDeviation, limitSampleGrid: 5, referenceGrid: reference.divisions, patchCount: faces.length, creaseCount: cage.sharpness.size, representation: 'sewn-occt-bspline-faces' }, enumerable: true });
     return result;
   } finally { dispose(solid); faces.forEach(dispose); }
 }

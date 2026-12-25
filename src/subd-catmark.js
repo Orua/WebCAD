@@ -133,7 +133,7 @@ export function sampleCatmullClarkLimit(cage, faceIndex, u, v, levels = 6) {
 export function makeCatmullClarkSampler(cage, levels = 5) {
   let current = validateSubdCage(cage), faceMaps = [current];
   for (let i = 0; i < levels + 1; i++) { current = subdivideCatmullClark(current); faceMaps.push(current); }
-  const sample = (fi, u, v, depth = levels) => {
+  const locate = (fi, u, v, depth) => {
     if (!Number.isInteger(fi) || fi < 0 || fi >= cage.faces.length || ![u, v].every(x => Number.isFinite(x) && x >= 0 && x <= 1)) throw new Error('invalid face sample coordinates');
     let index = fi, uu = u, vv = v;
     for (let i = 0; i < depth; i++) {
@@ -141,10 +141,30 @@ export function makeCatmullClarkSampler(cage, levels = 5) {
       index = index * 4 + (iy ? (ix ? 2 : 3) : (ix ? 1 : 0));
       [uu, vv] = childCoordinates(iy ? (ix ? 2 : 3) : (ix ? 1 : 0), uu, vv);
     }
+    return { index, uu, vv };
+  };
+  const sample = (fi, u, v, depth = levels) => {
+    const { index, uu, vv } = locate(fi, u, v, depth);
     const q = faceMaps[depth].faces[index].map(i => faceMaps[depth].vertices[i]);
     return add(add(scale(q[0], (1 - uu) * (1 - vv)), scale(q[1], uu * (1 - vv))), add(scale(q[2], uu * vv), scale(q[3], (1 - uu) * vv)));
   };
-  return { sample, levels, refinedLevels: faceMaps };
+  // Exact limit mask at a smooth dyadic vertex. The interior witnesses are
+  // smooth even on a patch bounded by persistent creases.
+  const limitVertex = (fi, u, v, depth = levels + 1) => {
+    const { index, uu, vv } = locate(fi, u, v, depth);
+    if (![uu, vv].every(t => t === 0 || t === 1)) throw new Error('expected a dyadic vertex');
+    const grid = faceMaps[depth];
+    const id = grid.faces[index][vv ? (uu ? 2 : 3) : (uu ? 1 : 0)];
+    const ring = grid.vertexFaces[id], n = ring.length;
+    if ([...grid.vertexEdges[id]].some(e => grid.sharpness.has(e))) throw new Error('expected a smooth vertex');
+    let sum = scale(grid.vertices[id], n * n);
+    for (const faceId of ring) {
+      const face = grid.faces[faceId], k = face.indexOf(id);
+      sum = add(sum, add(scale(grid.vertices[face[(k + 1) % 4]], 4), grid.vertices[face[(k + 2) % 4]]));
+    }
+    return scale(sum, 1 / (n * (n + 5)));
+  };
+  return { sample, limitVertex, levels, refinedLevels: faceMaps };
 }
 
 export { edgeKey };
