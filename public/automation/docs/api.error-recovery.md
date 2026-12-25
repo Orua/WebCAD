@@ -345,7 +345,7 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 
 读取受影响特征，重新明确真实引用；不得擅删后续步骤。撤销只用于已核对的本次提交。
 
-代码：`HISTORY_INVALID`、`PARALLEL_DEPENDENCY_MISSING`、`UNSAFE_LEGACY_REFERENCE`
+代码：`HISTORY_INVALID`、`PARALLEL_DEPENDENCY_MISSING`、`SUBD_TOPOLOGY_BINDING_PROTECTED`、`UNSAFE_LEGACY_REFERENCE`
 
 ### manual_lock
 

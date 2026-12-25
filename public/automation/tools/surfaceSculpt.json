@@ -19,6 +19,37 @@
         ],
         "description": "Default displace applies signed movement. Fair smooths local control heights and treats positive amountMm as the maximum control displacement."
       },
+      "fairing": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Optional controls for strategy=fair. Returns paired D2 quality samples and signed volume change on solids.",
+        "properties": {
+          "strength": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1,
+            "default": 0.65
+          },
+          "iterations": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32,
+            "default": 12
+          },
+          "wholeFace": {
+            "type": "boolean",
+            "default": false,
+            "description": "Requires point scope for direction. Smooth all eligible poles. influenceMm sets the refinement scale."
+          },
+          "lockRings": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8,
+            "default": 0,
+            "description": "Extra protected control-net rings around lockPointsMm. Positive values require at least one lock."
+          }
+        }
+      },
       "lockPointsMm": {
         "type": "array",
         "items": {
@@ -223,7 +254,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。",
   "title": "局部曲面变形 / Local soft deformation of an existing STEP face",
   "category": "surface",
   "synonyms": [
@@ -239,7 +270,7 @@
     "soft edit"
   ],
   "description": "局部曲面变形 / Local soft deformation of an existing STEP face",
-  "schemaHash": "sha256:91b91007708ef35396f3bdea4cca9d8b17245edca1ff2717e8ec2827378d42bd",
+  "schemaHash": "sha256:b6579381bf8bde9e542abd5daeb1fe99de6bb088d7a667f79dc7113849734691",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -300,7 +331,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+    "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -394,7 +425,9 @@
     "SCULPT_CAPACITY",
     "SCULPT_BOUNDARY_CHANGED",
     "SCULPT_FOLD",
-    "SCULPT_DISPLACEMENT_UNMET"
+    "SCULPT_DISPLACEMENT_UNMET",
+    "FREEFORM_CURVE",
+    "FREEFORM_REFERENCE"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -411,7 +444,9 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/operation-contract.test.mjs",
+    "tests/freeform-quality.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -420,7 +455,7 @@
   "contract": {
     "purpose": "局部曲面变形 / Local soft deformation of an existing STEP face",
     "whenToUse": [
-      "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+      "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
     ],
     "whenNotToUse": [
       {
@@ -431,6 +466,17 @@
     "params": {
       "strategy": {
         "meaning": "Default displace applies signed movement. Fair smooths local control heights and treats positive amountMm as the maximum control displacement.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "fairing": {
+        "meaning": "Optional controls for strategy=fair. Returns paired D2 quality samples and signed volume change on solids.",
         "unit": "none",
         "range": [
           null,
@@ -533,8 +579,8 @@
       },
       {
         "code": "PARAM_RANGE_INVALID",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "UNKNOWN_OPERATION",
@@ -568,38 +614,48 @@
       },
       {
         "code": "SCULPT_UNSUPPORTED_FACE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SCULPT_OUTSIDE_FACE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SCULPT_INVALID_REGION",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SCULPT_CAPACITY",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SCULPT_BOUNDARY_CHANGED",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SCULPT_FOLD",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SCULPT_DISPLACEMENT_UNMET",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_CURVE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_REFERENCE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -695,11 +751,17 @@
       "surface Sculpt operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/manufacturing/surface-sculpt-contract.js",
+      "src/modeling/manufacturing/surface-sculpt.js",
+      "src/modeling/freeform/quality/fairing-audit.js",
+      "src/modeling/freeform/quality/fairing-corrections.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "局部曲面变形 / Local soft deformation of an existing STEP face",
   "whenToUse": [
-    "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+    "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
   ],
   "whenNotToUse": [
     {
@@ -729,8 +791,8 @@
     },
     {
       "code": "PARAM_RANGE_INVALID",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "UNKNOWN_OPERATION",
@@ -764,38 +826,48 @@
     },
     {
       "code": "SCULPT_UNSUPPORTED_FACE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SCULPT_OUTSIDE_FACE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SCULPT_INVALID_REGION",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SCULPT_CAPACITY",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SCULPT_BOUNDARY_CHANGED",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SCULPT_FOLD",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SCULPT_DISPLACEMENT_UNMET",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_CURVE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_REFERENCE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -1221,5 +1293,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dab801c48257e3791d1971d979a6b3381739b1ca49a72deb66aa410972a15791"
+  "docsHash": "sha256:3d79054778b1c92c06f0922cd4509bfccac450aae75a06aaf4c29a35ee0ee507"
 }

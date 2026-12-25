@@ -13,7 +13,7 @@
     "method": "getHistory",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "getHistory()。会话最多20状态/512KiB，磁盘新保存文件不保留timeline。",
+  "description": "getHistory()。会话最多20状态/512KiB，默认保存只保留最终几何。files.save 的 mode=editable 同时保留配方和现有的受限时间线。",
   "synonyms": [
     "getHistory",
     "历史",
@@ -21,7 +21,7 @@
     "退回",
     "检查点"
   ],
-  "inputContract": "getHistory()。会话最多20状态/512KiB，磁盘新保存文件不保留timeline。",
+  "inputContract": "getHistory()。会话最多20状态/512KiB，默认保存只保留最终几何。files.save 的 mode=editable 同时保留配方和现有的受限时间线。",
   "outputContract": "entries:{id,label,at,featureId?}、storedSteps、prunedSteps、bytes、maxSteps、maxBytes；撤销最多20次。旧工程历史读取兼容，下一次记录收紧上限。execute action=history.restore,args:{stateId}恢复当前仍保留的状态。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
@@ -103,5 +103,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:565432d3511a5d0e7eb1c2c312c164e0aaa7d896865fe654b7833a039c8d665e"
+  "docsHash": "sha256:cee9617b9da12d59ac0f8d451acc81388d72acc873e83f41464512768c36bff8"
 }

@@ -881,7 +881,7 @@
     "thickness map"
   ],
   "inputContract": "surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。mode=clear 仅发 context 与 mode。",
-  "outputContract": "read、viewApplied、采样与最薄测点。按当前修订绑定对象与拓扑，显示层不参与几何提交。",
+  "outputContract": "read、viewApplied、采样与最薄测点。seams 的 continuity 及 edges[].continuity 返回 maxGapMm、maxAngleDeg、maxCurvatureDeltaPerMm、worst、coverage、missingSamples 和 reasons。diagnostics.regions 含高亮区域、范围与修复建议。仅为采样，缺测不可判通过。按当前修订绑定对象与拓扑，显示层不参与几何提交。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -979,5 +979,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:30176dcfd8af59d0e5969bb58cb8169d40230ffd534e841bd6e2fe2f15ba65ef"
+  "docsHash": "sha256:c15e14c643762254ad9db685749ca8035163fb1f65706c99c3ae9a7329bfaed3"
 }

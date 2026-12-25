@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.85.0",
-  "buildId": "e8de49d45a565ad7d7eddd669c66fb3086d7df71-src-3c25f521e7c97942",
-  "catalogHash": "sha256:21c6c78fb61714116acd9b1c0766bac88415543b6334aa71da899f07179cc619",
-  "docsHash": "sha256:7e459379f38b60dadff975bd4aa63c0e34ee378ad6d7b9bc4dbdcf5b9244656f",
+  "buildId": "5a65b8ae904c891c8c5d00fc8feb8f1e400f1bf9-src-6e9b1ef46c98784f-working",
+  "catalogHash": "sha256:051816f0f11fa5e32bdde33a0fbcf7cb999c7350c225e60b1b59d4c2a7937592",
+  "docsHash": "sha256:6b11b379e67902565e259e7b92bed8b50b62040e6b2802f410226a75ddb40dba",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -360,6 +360,17 @@
       ],
       "method": "execute"
     },
+    "editSubdCage": {
+      "tools": [
+        "subdBody",
+        "feature.edit",
+        "getState",
+        "getHistory",
+        "getDebugReport"
+      ],
+      "method": "execute",
+      "usage": "读取历史中 subdBody 的原始 cage，以 feature.edit 提交修改后的 cage 或追加 brushes。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getDebugReport({includeState:true}) 读取编辑选择和固定点，getState 回读实体 subdApproximation。"
+    },
     "ellipsoid": {
       "tools": [
         "ellipsoid"
@@ -694,7 +705,7 @@
         "surfaceAnalysis"
       ],
       "method": "surfaceAnalysis",
-      "usage": "通过 mode=draft/rainbow/isophote、direction 和 probe 检查拔模及倾角。mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。pathNormals 检查选面上的实际法向测线，seams 检查实面接界。mode=clear 清除视图分析。"
+      "usage": "通过 mode=draft/rainbow/isophote、direction 和 probe 检查拔模及倾角。mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。pathNormals 检查选面上的实际法向测线，seams 检查实面接界，continuity 返回采样间隙 mm、法向夹角 °、横向法曲率差 mm⁻¹、最差位置及缺测原因。mode=clear 清除视图分析。"
     },
     "inspectThickness": {
       "tools": [
@@ -1866,7 +1877,7 @@
         "preview.commit"
       ],
       "method": "execute",
-      "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读实际接界误差。"
+      "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立完整 B 样条面可单边匹配，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。"
     },
     "surfaceFairing": {
       "tools": [
@@ -2254,6 +2265,7 @@
     "downloadResource": "下载文件",
     "reliefDesign": "设计草稿 / reliefDesignFit / prepareReliefDesignRelief / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / reliefDesignReference / 登记文件资源 / 读取文件字节 / 释放文件资源 / reliefDesignField / 高度图浮雕（网格） / 浮雕设计约束草稿 / getState / 撤销 / 重做 / 保存工程 / 打开工程",
     "reliefSculpt": "精确浮雕精修 / sampleReliefHeight / prepareReliefSculpt / 修改参数 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销",
+    "editSubdCage": "细分曲面体 / 修改参数 / getState / getHistory / getDebugReport",
     "inspectSurfaceQuality": "曲面光顺检查 / surfaceAnalysis",
     "inspectWallThicknessMap": "壁厚色图 / surfaceAnalysis",
     "inspectSlopeContinue": "半坡续面 / analyzeSlopeContinue / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",

@@ -28,7 +28,7 @@
     "花瓣保形"
   ],
   "inputContract": "inspectDesign({context,requirements,requirePass?:false})；1–64项{id,bodyId,kind:bounds|solidCount|material,evidence:{kind:drawing|user|assumption,reference}}。bounds加sizeMm:[X,Y,Z]/明确toleranceMm；solidCount加count；material加points/expected:inside|outside，可选toleranceMm、sourceId、role:ridge|slope|hole|modifiable、maxSurfaceDistanceMm。总计<=128个世界XYZ材料点。回执含petalSummary（按sourceId汇总失配点与最大偏差）。完整字段见api.design-checks。",
-  "outputContract": "只读精确BRep，逐项matches、expected/actual、verdict:pass|fail|unverified；petalSummary指出哪一瓣、何处失配；假设和边界点不放行；requirePass:true在不通过时返回failed并保留原工程。",
+  "outputContract": "只读精确BRep，逐项matches、expected/actual、verdict:pass|fail|unverified；未通过项的 diagnostic 指出失败原因、超差轴或测点及修复方向，petalSummary指出哪一瓣、何处失配；假设和边界点不放行；requirePass:true在不通过时返回failed并保留原工程。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -394,5 +394,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e5f22775d709ccad6aa625b45751af62b70e5aa84b72b019469a9c15786ebb7c"
+  "docsHash": "sha256:9b80f8cd24d3712897c8787747faec58fe5be4f7b6ea328a7935e13a784c226b"
 }

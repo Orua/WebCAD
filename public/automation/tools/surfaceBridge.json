@@ -102,6 +102,26 @@
         "quantityKind": "length",
         "quantizationPolicy": "none"
       },
+      "match": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "strength": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1
+          },
+          "influenceMm": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 60
+          }
+        },
+        "required": [
+          "strength",
+          "influenceMm"
+        ]
+      },
       "sharedTrim": {
         "type": "object",
         "additionalProperties": false,
@@ -164,7 +184,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留第二张面和第一张面的对边。两张独立且完整的非周期非有理 B 样条面各选一条整等参边，连续性等级相同。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。",
   "title": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
   "category": "surface",
   "synonyms": [
@@ -178,7 +198,7 @@
     "blend surface"
   ],
   "description": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
-  "schemaHash": "sha256:85b1e286360ba046e37360fb5be980524d4a4bbe304eb2a22461b6f16ed5c293",
+  "schemaHash": "sha256:48395f8248e90e6415699d728407390dff8fb7442c674da66d5cad9934b2ffda",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -239,7 +259,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。"
+    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留第二张面和第一张面的对边。两张独立且完整的非周期非有理 B 样条面各选一条整等参边，连续性等级相同。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -320,6 +340,8 @@
     "SIZE_LIMIT",
     "FREEFORM_REFERENCE",
     "FREEFORM_BRIDGE",
+    "FREEFORM_TOLERANCE",
+    "FREEFORM_NETWORK",
     "SURFACE_FILL_BOUNDARY",
     "SURFACE_FILL_SOLVER",
     "SURFACE_FILL_TOLERANCE",
@@ -341,7 +363,8 @@
   "recipes": [],
   "testIds": [
     "tests/operation-registry.test.mjs",
-    "tests/freeform-tools.test.mjs"
+    "tests/freeform-tools.test.mjs",
+    "tests/freeform-quality.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -350,7 +373,7 @@
   "contract": {
     "purpose": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
     "whenToUse": [
-      "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。"
+      "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留第二张面和第一张面的对边。两张独立且完整的非周期非有理 B 样条面各选一条整等参边，连续性等级相同。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
     ],
     "whenNotToUse": [
       {
@@ -400,6 +423,17 @@
           0.05
         ],
         "default": 0.01
+      },
+      "match": {
+        "meaning": "match: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       },
       "sharedTrim": {
         "meaning": "sharedTrim: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
@@ -504,6 +538,16 @@
         "code": "FREEFORM_BRIDGE",
         "when": "输入违反该操作源码的校验或几何约束",
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_TOLERANCE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_NETWORK",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
       },
       {
         "code": "SURFACE_FILL_BOUNDARY",
@@ -615,12 +659,13 @@
       "src/modeling/freeform/surface-bridge.js",
       "src/modeling/freeform/shared-edge-bridge.js",
       "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/continuity/surface-match.js",
       "src/modeling/freeform/exact-input.js"
     ]
   },
   "purpose": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
   "whenToUse": [
-    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。"
+    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留第二张面和第一张面的对边。两张独立且完整的非周期非有理 B 样条面各选一条整等参边，连续性等级相同。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
   ],
   "whenNotToUse": [
     {
@@ -700,6 +745,16 @@
       "code": "FREEFORM_BRIDGE",
       "when": "输入违反该操作源码的校验或几何约束",
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_TOLERANCE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_NETWORK",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
     },
     {
       "code": "SURFACE_FILL_BOUNDARY",
@@ -1145,5 +1200,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5257626cddac3a507a94f51105652e773306dc0c207a9453044d6bb1d0097551"
+  "docsHash": "sha256:d7ba2bdbb5fdd292f3acd7f88a2887b4a91dd88350d372194987eb3b4a7dad4b"
 }

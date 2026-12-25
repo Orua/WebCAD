@@ -740,15 +740,18 @@
       "src/modeling/freeform/surface-bridge.js",
       "src/modeling/freeform/shared-edge-bridge.js",
       "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/continuity/surface-match.js",
       "src/modeling/freeform/exact-input.js"
     ],
     "testIds": [
-      "tests/freeform-tools.test.mjs"
+      "tests/freeform-tools.test.mjs",
+      "tests/freeform-quality.test.mjs"
     ],
     "codes": [
       "FREEFORM_BRIDGE",
       "FREEFORM_CURVE",
-      "FREEFORM_REFERENCE"
+      "FREEFORM_REFERENCE",
+      "FREEFORM_TOLERANCE"
     ]
   },
   "slopeContinue": {
@@ -792,6 +795,32 @@
       "FREEFORM_REFERENCE",
       "FREEFORM_REPLACE",
       "FREEFORM_TOLERANCE"
+    ]
+  },
+  "surfaceSculpt": {
+    "sourcePaths": [
+      "src/modeling/manufacturing/surface-sculpt-contract.js",
+      "src/modeling/manufacturing/surface-sculpt.js",
+      "src/modeling/freeform/quality/fairing-audit.js",
+      "src/modeling/freeform/quality/fairing-corrections.js",
+      "src/modeling/freeform/exact-input.js"
+    ],
+    "testIds": [
+      "tests/operation-contract.test.mjs",
+      "tests/freeform-quality.test.mjs"
+    ],
+    "codes": [
+      "FREEFORM_CURVE",
+      "FREEFORM_REFERENCE",
+      "PARAM_RANGE_INVALID",
+      "PARAM_SCHEMA_INVALID",
+      "SCULPT_BOUNDARY_CHANGED",
+      "SCULPT_CAPACITY",
+      "SCULPT_DISPLACEMENT_UNMET",
+      "SCULPT_FOLD",
+      "SCULPT_INVALID_REGION",
+      "SCULPT_OUTSIDE_FACE",
+      "SCULPT_UNSUPPORTED_FACE"
     ]
   }
 }

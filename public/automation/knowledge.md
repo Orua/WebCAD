@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.85.0 · sha256:21c6c78fb61714116acd9b1c0766bac88415543b6334aa71da899f07179cc619
+API 1.85.0 · sha256:051816f0f11fa5e32bdde33a0fbcf7cb999c7350c225e60b1b59d4c2a7937592
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -829,7 +829,7 @@ workbench.invokeExtension: contextPolicy=revision
 - kind:'solidCount'：count 为1–1000整数。只比较精确实体数，不声称完整BRep有效性或正确装配。
 - kind:'material'：points:[[世界x,y,z],...]，全请求总计不超过128点；expected:'inside'|'outside'。仅当前单一solid。toleranceMm 默认0.00001 mm，>0且<=0.01 mm。通过实体与点的精确common判定材料，边界距离在容差内返回boundary，matches=null、verdict=unverified；不能将模糊边界强行当材料或孔洞。
 
-返回 status:read、readOnly:true、source:exact-brep、当前context、verdict:pass|fail|unverified、summary和逐项results。每项有expected、actual、matches、evidence。bounds的actual带sizeMm/deltaMm；材料actual.samples带point/classification/boundaryDistanceMm。任何明确不匹配为fail；边界样点或匹配的assumption为unverified。scope=specified-checks-only；sourceEvidenceVerified=false，因为来源标签由调用者提供，页面未独立验证图纸。不得把这份报告称作完整产品验收。
+返回 status:read、readOnly:true、source:exact-brep、当前context、verdict:pass|fail|unverified、summary和逐项results。每项有expected、actual、matches、evidence。未通过的项可读 diagnostic.failureReason 与 recoverySuggestion。尺寸超差时按 axis、requestedValue、actualValue、tolerance 调整，材料失配时先核对 location 所在的世界坐标截面。bounds的actual带sizeMm/deltaMm；材料actual.samples带point/classification/boundaryDistanceMm。任何明确不匹配为fail；边界样点或匹配的assumption为unverified。scope=specified-checks-only；sourceEvidenceVerified=false，因为来源标签由调用者提供，页面未独立验证图纸。不得把这份报告称作完整产品验收。
 
 requirePass:true 时，只要有fail/unverified就返回status:failed及DESIGN_REQUIREMENTS_NOT_MET，并保留完整诊断。用于api.run中在导出前停止：早先建模步骤仍已提交，atomic=false，不能据此宣称整批回滚。只读失败commitState:not_committed仅指检查步骤没有修改模型。直接、invoke、run与submit入口一致；中途revision变化会拒绝结果。
 
@@ -1917,7 +1917,7 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 
 读取受影响特征，重新明确真实引用；不得擅删后续步骤。撤销只用于已核对的本次提交。
 
-代码：`HISTORY_INVALID`、`PARALLEL_DEPENDENCY_MISSING`、`UNSAFE_LEGACY_REFERENCE`
+代码：`HISTORY_INVALID`、`PARALLEL_DEPENDENCY_MISSING`、`SUBD_TOPOLOGY_BINDING_PROTECTED`、`UNSAFE_LEGACY_REFERENCE`
 
 ### manual_lock
 
@@ -12138,7 +12138,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.surface-sculpt
 
-局部曲面变形 surfaceSculpt。在曲面 → 曲面处理中打开工具，在当前 STEP 样条面上点选或依次圈出同一面内的闭环。沿法线、按倾角和方位角或用三维方向向量推压。amountMm 沿该方向计量，负数反向；strategy=fair 时 amountMm 是正的控点变化上限，lockPointsMm 标记保护点。可先局部预览再应用。influenceMm 是点模式影响半径或圈区外的过渡宽度。倾角从外法线起算，方位角从曲面 U 切向朝外法线叉 U 的方向起算。范围沿面逐渐恢复原形，外沿、孔圈、共边和邻面锁住。首版接受非周期、至少三次的 B 样条，输入为一个有效实体或一张独立面，最多 100000 个拟合控制点。可预览、撤销和导出真实 STEP。先 connect({toolIds:['surfaceSculpt','queryGeometry','getState']})，从目标工程获取当前 refs、faceId 和同一面上的世界坐标毫米点。用 feature.add 或 preview.start，scope:{kind:'point',pointMm:[x,y,z]} 或 scope:{kind:'region',pointsMm:[[x1,y1,z1],...] }。应用后 getState().bodies[].surfaceSculptReport 读取实际位移、方向、锁边偏差和采样翻折检查。失败会保留当前实体；几何采样不代表制造验收。
+局部曲面变形 surfaceSculpt。strategy=fair 可加 fairing={strength:0.65,iterations:12,wholeFace:false,lockRings:0}，强度 0.01–1，次数 1–32。整面需点选定向，保护点外扩 0–8 圈。读取 surfaceSculptReport.quality 的前后曲率、位移、法向、反射、体积与缺测数。仅代表测点，另行核查薄壁。省略 fairing 保留原算法。在曲面 → 曲面处理中打开工具，在当前 STEP 样条面上点选或依次圈出同一面内的闭环。沿法线、按倾角和方位角或用三维方向向量推压。amountMm 沿该方向计量，负数反向；strategy=fair 时 amountMm 是正的控点变化上限，lockPointsMm 标记保护点。可先局部预览再应用。influenceMm 是点模式影响半径或圈区外的过渡宽度。倾角从外法线起算，方位角从曲面 U 切向朝外法线叉 U 的方向起算。范围沿面逐渐恢复原形，外沿、孔圈、共边和邻面锁住。首版接受非周期、至少三次的 B 样条，输入为一个有效实体或一张独立面，最多 100000 个拟合控制点。可预览、撤销和导出真实 STEP。先 connect({toolIds:['surfaceSculpt','queryGeometry','getState']})，从目标工程获取当前 refs、faceId 和同一面上的世界坐标毫米点。用 feature.add 或 preview.start，scope:{kind:'point',pointMm:[x,y,z]} 或 scope:{kind:'region',pointsMm:[[x1,y1,z1],...] }。应用后 getState().bodies[].surfaceSculptReport 读取实际位移、方向、锁边偏差和采样翻折检查。失败会保留当前实体；几何采样不代表制造验收。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -13925,7 +13925,7 @@ workbench.invokeExtension: contextPolicy=revision
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读实际接界误差。"
+    "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立完整 B 样条面可单边匹配，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。"
   },
   "surfaceFairing": {
     "tools": [
@@ -14432,12 +14432,23 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "prepareReliefSculpt",
     "usage": "浮雕历史属性→浮雕精修；独立毫米域用 patch:{id,domainMm,samples,protectionMm}，域内增量独立保存，边界两排固定；实际柱面及邻层预览用 preview.start args:{featureEdit:{featureId,params}}，再 preview.commit/cancel；patchId 对应独立域吸取。prepareReliefSculpt({context,featureId,strokes,draft?})只读返回params.sculpt；检查canCommit/blockers后feature.edit提交。笔刷raise/lower/smooth/flatten/fill/scrape/sharpen/restore/mask/unmask，hardness为0–1、symmetry为none/x/y/xy，局部points为[-.5,.5]，radiusMm/amountMm/targetMm为毫米，strength为0–1。工程保存原始高度及deltaMm/mask；关闭/切层暂存草稿、应用当前层一次撤销；Alt吸取对应sampleReliefHeight({context,featureId,point,draft?})，返回targetMm可给flatten，quantity区分height/depth，与UI共用采样；轮廓外或孔内失败RELIEF_SAMPLE_OUTSIDE；预览旋转缩放不改模型。"
   },
+  "editSubdCage": {
+    "tools": [
+      "subdBody",
+      "feature.edit",
+      "getState",
+      "getHistory",
+      "getDebugReport"
+    ],
+    "method": "execute",
+    "usage": "读取历史中 subdBody 的原始 cage，以 feature.edit 提交修改后的 cage 或追加 brushes。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getDebugReport({includeState:true}) 读取编辑选择和固定点，getState 回读实体 subdApproximation。"
+  },
   "inspectSurfaceQuality": {
     "tools": [
       "surfaceAnalysis"
     ],
     "method": "surfaceAnalysis",
-    "usage": "通过 mode=draft/rainbow/isophote、direction 和 probe 检查拔模及倾角。mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。pathNormals 检查选面上的实际法向测线，seams 检查实面接界。mode=clear 清除视图分析。"
+    "usage": "通过 mode=draft/rainbow/isophote、direction 和 probe 检查拔模及倾角。mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。pathNormals 检查选面上的实际法向测线，seams 检查实面接界，continuity 返回采样间隙 mm、法向夹角 °、横向法曲率差 mm⁻¹、最差位置及缺测原因。mode=clear 清除视图分析。"
   },
   "inspectWallThicknessMap": {
     "tools": [
@@ -143493,71 +143504,657 @@ workbench.invokeExtension: contextPolicy=revision
     ],
     "properties": {
       "cage": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "vertices",
-          "faces"
-        ],
-        "properties": {
-          "vertices": {
-            "type": "array",
-            "items": {
-              "type": "array",
-              "items": {
-                "type": "number"
-              },
-              "minItems": 3,
-              "maxItems": 3
-            },
-            "minItems": 4,
-            "maxItems": 256
-          },
-          "faces": {
-            "type": "array",
-            "minItems": 4,
-            "maxItems": 64,
-            "items": {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 255
-              },
-              "minItems": 4,
-              "maxItems": 4
-            }
-          },
-          "creases": {
-            "type": "array",
-            "maxItems": 256,
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "edge",
-                "sharpness"
-              ],
-              "properties": {
-                "edge": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "vertices",
+              "faces"
+            ],
+            "properties": {
+              "vertices": {
+                "type": "array",
+                "items": {
                   "type": "array",
-                  "minItems": 2,
-                  "maxItems": 2,
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "minItems": 4,
+                "maxItems": 256
+              },
+              "faces": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 64,
+                "items": {
+                  "type": "array",
                   "items": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 255
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                }
+              },
+              "creases": {
+                "type": "array",
+                "maxItems": 256,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "edge",
+                    "sharpness"
+                  ],
+                  "properties": {
+                    "edge": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 255
+                      }
+                    },
+                    "sharpness": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
                   }
-                },
-                "sharpness": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 1
                 }
               }
             }
+          },
+          {
+            "type": "object",
+            "description": "圆润方块",
+            "additionalProperties": false,
+            "required": [
+              "template"
+            ],
+            "properties": {
+              "template": {
+                "const": "roundedBlock"
+              },
+              "widthMm": {
+                "type": "number",
+                "description": "宽 mm",
+                "default": 24,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "lengthMm": {
+                "type": "number",
+                "description": "长 mm",
+                "default": 21,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "thicknessMm": {
+                "type": "number",
+                "description": "厚 mm",
+                "default": 9,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "roundness": {
+                "type": "number",
+                "description": "圆润程度",
+                "default": 0.36,
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "扁平鹅卵石",
+            "additionalProperties": false,
+            "required": [
+              "template"
+            ],
+            "properties": {
+              "template": {
+                "const": "pebble"
+              },
+              "widthMm": {
+                "type": "number",
+                "description": "宽 mm",
+                "default": 28,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "lengthMm": {
+                "type": "number",
+                "description": "长 mm",
+                "default": 21,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "thicknessMm": {
+                "type": "number",
+                "description": "厚 mm",
+                "default": 5,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "irregularity": {
+                "type": "number",
+                "description": "非对称程度",
+                "default": 0.6,
+                "minimum": 0,
+                "maximum": 1
+              },
+              "crown": {
+                "type": "number",
+                "description": "鼓起程度",
+                "default": 0.3,
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "饱满水滴",
+            "additionalProperties": false,
+            "required": [
+              "template"
+            ],
+            "properties": {
+              "template": {
+                "const": "waterdrop"
+              },
+              "widthMm": {
+                "type": "number",
+                "description": "宽 mm",
+                "default": 18,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "lengthMm": {
+                "type": "number",
+                "description": "长 mm",
+                "default": 28,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "thicknessMm": {
+                "type": "number",
+                "description": "厚 mm",
+                "default": 8,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "taper": {
+                "type": "number",
+                "description": "端部收尖",
+                "default": 0.65,
+                "minimum": 0,
+                "maximum": 1
+              },
+              "fullness": {
+                "type": "number",
+                "description": "饱满程度",
+                "default": 0.3,
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "单片自然花瓣",
+            "additionalProperties": false,
+            "required": [
+              "template"
+            ],
+            "properties": {
+              "template": {
+                "const": "naturalPetal"
+              },
+              "widthMm": {
+                "type": "number",
+                "description": "宽 mm",
+                "default": 17,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "lengthMm": {
+                "type": "number",
+                "description": "长 mm",
+                "default": 27,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "thicknessMm": {
+                "type": "number",
+                "description": "厚 mm",
+                "default": 5.2,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "cup": {
+                "type": "number",
+                "description": "卷曲程度",
+                "default": 0.58,
+                "minimum": 0,
+                "maximum": 1
+              },
+              "grooveDepth": {
+                "type": "number",
+                "description": "局部凹槽",
+                "default": 0.28,
+                "minimum": 0,
+                "maximum": 1
+              },
+              "asymmetry": {
+                "type": "number",
+                "description": "非对称程度",
+                "default": 0.34,
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "非对称叶片",
+            "additionalProperties": false,
+            "required": [
+              "template"
+            ],
+            "properties": {
+              "template": {
+                "const": "asymmetricLeaf"
+              },
+              "widthMm": {
+                "type": "number",
+                "description": "宽 mm",
+                "default": 18,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "lengthMm": {
+                "type": "number",
+                "description": "长 mm",
+                "default": 34,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "thicknessMm": {
+                "type": "number",
+                "description": "厚 mm",
+                "default": 4,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "asymmetry": {
+                "type": "number",
+                "description": "非对称程度",
+                "default": 0.62,
+                "minimum": 0,
+                "maximum": 1
+              },
+              "tipSharpness": {
+                "type": "number",
+                "description": "叶尖收窄",
+                "default": 0.55,
+                "minimum": 0,
+                "maximum": 1
+              },
+              "rib": {
+                "type": "number",
+                "description": "中脉鼓起",
+                "default": 0.34,
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "弯曲带状装饰件",
+            "additionalProperties": false,
+            "required": [
+              "template"
+            ],
+            "properties": {
+              "template": {
+                "const": "curvedRibbon"
+              },
+              "widthMm": {
+                "type": "number",
+                "description": "宽 mm",
+                "default": 16,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "lengthMm": {
+                "type": "number",
+                "description": "长 mm",
+                "default": 36,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "thicknessMm": {
+                "type": "number",
+                "description": "厚 mm",
+                "default": 4,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "bendDeg": {
+                "type": "number",
+                "description": "弯曲角度 °",
+                "default": 70,
+                "minimum": 10,
+                "maximum": 120
+              },
+              "twistDeg": {
+                "type": "number",
+                "description": "扭转角度 °",
+                "default": 18,
+                "minimum": -50,
+                "maximum": 50
+              },
+              "rise": {
+                "type": "number",
+                "description": "端部起伏",
+                "default": 0.28,
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "圆润异形框",
+            "additionalProperties": false,
+            "required": [
+              "template"
+            ],
+            "properties": {
+              "template": {
+                "const": "irregularFrame"
+              },
+              "widthMm": {
+                "type": "number",
+                "description": "宽 mm",
+                "default": 35,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "lengthMm": {
+                "type": "number",
+                "description": "长 mm",
+                "default": 25,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "thicknessMm": {
+                "type": "number",
+                "description": "截面高 mm",
+                "default": 4,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "sectionWidthMm": {
+                "type": "number",
+                "description": "截面横宽 mm",
+                "default": 4,
+                "exclusiveMinimum": 0
+              },
+              "irregularity": {
+                "type": "number",
+                "description": "异形程度",
+                "default": 0.7,
+                "minimum": 0,
+                "maximum": 1
+              },
+              "heightVariationMm": {
+                "type": "number",
+                "description": "高度起伏 mm",
+                "default": 0.4,
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "弧形凸面装饰牌",
+            "additionalProperties": false,
+            "required": [
+              "template"
+            ],
+            "properties": {
+              "template": {
+                "const": "domedPlaque"
+              },
+              "widthMm": {
+                "type": "number",
+                "description": "宽 mm",
+                "default": 24,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "lengthMm": {
+                "type": "number",
+                "description": "长 mm",
+                "default": 17,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "thicknessMm": {
+                "type": "number",
+                "description": "厚 mm",
+                "default": 5,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "crown": {
+                "type": "number",
+                "description": "凸面鼓起",
+                "default": 0.58,
+                "minimum": 0,
+                "maximum": 1
+              },
+              "roundness": {
+                "type": "number",
+                "description": "圆润程度",
+                "default": 0.4,
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "月亮造型",
+            "additionalProperties": false,
+            "required": [
+              "template"
+            ],
+            "properties": {
+              "template": {
+                "const": "crescentMoon"
+              },
+              "widthMm": {
+                "type": "number",
+                "description": "宽 mm",
+                "default": 19,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "lengthMm": {
+                "type": "number",
+                "description": "长 mm",
+                "default": 25,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "thicknessMm": {
+                "type": "number",
+                "description": "厚 mm",
+                "default": 4.5,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "bendDeg": {
+                "type": "number",
+                "description": "弯曲角度 °",
+                "default": 225,
+                "minimum": 195,
+                "maximum": 260
+              },
+              "tipTaper": {
+                "type": "number",
+                "description": "端部收尖",
+                "default": 0.4,
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "多瓣花朵（四瓣）",
+            "additionalProperties": false,
+            "required": [
+              "template"
+            ],
+            "properties": {
+              "template": {
+                "const": "naturalFlower"
+              },
+              "widthMm": {
+                "type": "number",
+                "description": "宽 mm",
+                "default": 25,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "lengthMm": {
+                "type": "number",
+                "description": "长 mm",
+                "default": 25,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "thicknessMm": {
+                "type": "number",
+                "description": "厚 mm",
+                "default": 5.8,
+                "exclusiveMinimum": 0,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "holeRatio": {
+                "type": "number",
+                "description": "孔比例",
+                "default": 0.14,
+                "minimum": 0.05,
+                "maximum": 0.4
+              },
+              "petalSpread": {
+                "type": "number",
+                "description": "花瓣张开",
+                "default": 0.35,
+                "minimum": 0,
+                "maximum": 1
+              },
+              "heightVariation": {
+                "type": "number",
+                "description": "花瓣起伏",
+                "default": 0.43,
+                "minimum": 0,
+                "maximum": 1
+              },
+              "grooveDepth": {
+                "type": "number",
+                "description": "凹槽深度",
+                "default": 0.24,
+                "minimum": 0,
+                "maximum": 1
+              },
+              "shapeVersion": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  2
+                ],
+                "default": 2,
+                "description": "1 reproduces the prototype rim. 2 places the pierced flower at the bore center."
+              }
+            }
           }
-        }
+        ]
       },
       "brushes": {
         "type": "array",
@@ -143593,7 +144190,7 @@ workbench.invokeExtension: contextPolicy=revision
             },
             "strength": {
               "type": "number",
-              "description": "push/inflate: signed maximum displacement in mm; smooth: dimensionless factor in [0,1]."
+              "description": "push/inflate: signed maximum displacement in mm; smooth, flatten and pinch: dimensionless factor in [0,1]."
             },
             "mode": {
               "type": "string",
@@ -143601,8 +144198,52 @@ workbench.invokeExtension: contextPolicy=revision
                 "push",
                 "smooth",
                 "inflate",
-                "move"
+                "move",
+                "flatten",
+                "pinch"
               ]
+            },
+            "planeNormal": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "unit": "1",
+                "quantityKind": "direction",
+                "quantizationPolicy": "none"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Nonzero normal to a flatten plane through centerMm.",
+              "unit": "1",
+              "quantityKind": "direction",
+              "quantizationPolicy": "none"
+            },
+            "mirror": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "axis"
+              ],
+              "properties": {
+                "axis": {
+                  "enum": [
+                    "x",
+                    "y",
+                    "z"
+                  ]
+                },
+                "offsetMm": {
+                  "type": "number",
+                  "default": 0,
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                }
+              }
+            },
+            "protectCreaseVertices": {
+              "type": "boolean",
+              "description": "Exclude endpoints of all positive creases."
             },
             "deltaMm": {
               "type": "array",
@@ -143644,8 +144285,17 @@ workbench.invokeExtension: contextPolicy=revision
                 }
               },
               "not": {
-                "required": [
-                  "strength"
+                "anyOf": [
+                  {
+                    "required": [
+                      "strength"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "planeNormal"
+                    ]
+                  }
                 ]
               }
             },
@@ -143663,6 +144313,65 @@ workbench.invokeExtension: contextPolicy=revision
                 }
               },
               "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "deltaMm"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "planeNormal"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "required": [
+                "mode",
+                "strength"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "pinch"
+                },
+                "strength": {
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "deltaMm"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "planeNormal"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "required": [
+                "mode",
+                "strength",
+                "planeNormal"
+              ],
+              "properties": {
+                "mode": {
+                  "const": "flatten"
+                },
+                "strength": {
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "not": {
                 "required": [
                   "deltaMm"
                 ]
@@ -143670,6 +144379,14 @@ workbench.invokeExtension: contextPolicy=revision
             }
           ]
         }
+      },
+      "conversionMode": {
+        "type": "string",
+        "enum": [
+          "fitted",
+          "exactRegular"
+        ],
+        "description": "Omit for legacy fitting. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason."
       },
       "sampleDepth": {
         "type": "integer",
@@ -143728,7 +144445,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Replays the original closed oriented quad cage and optional spatial brushes. mode:move drags cage points by deltaMm with the selected radial falloff; it can shift a pocket or a lobe sideways without using the local normal. The other modes use strength. All brushes operate on the cage before fitting; they do not deform unrelated imported solids or meshes. Persistent crease weight 1 keeps sharp edges. Catmull-Clark limit samples are fitted to real B-spline faces and sewn into a valid solid; extraordinary regions use bounded approximation, with convergence/volume evidence in subdApproximation. subdApproximation.brushReport returns brushIndex, affectedControlPoints and maxDisplacementMm. Optional protectVertexIds pins listed original cage vertex indices for that brush only; those control points do not move, and protectedInRange counts how many of them lay inside the radius. If every in-range handle is pinned, the solid can still be created unchanged and the receipt warning is SUBD_BRUSH_PROTECTED_ONLY, not SUBD_BRUSH_NO_HIT. Pinning cage handles does not lock the fitted or Catmull-Clark limit surface: neighboring unlisted handles may still move. Zero geometric hits emits SUBD_BRUSH_NO_HIT. Refined-face budget 200000 includes the extra convergence layer: cage.faces.length * 4 ** (sampleDepth + 1) <= 200000, volume deviation from independent refined reference must be <2%. No faceted mesh substitute or universal curvature guarantee.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. A rounded frame uses cage:{template:\"irregularFrame\",widthMm:35,lengthMm:25,thicknessMm:4,sectionWidthMm:4}. Thickness is local and excludes the centerline rise. Start with cage:{template:\"naturalFlower\",widthMm:25,lengthMm:25,thicknessMm:5.8} and conversionMode:\"exactRegular\", sampleDepth:4. A template stays parametric until replaced by explicit control points. Replays the original closed oriented quad cage and optional spatial brushes. mode:move drags cage points by deltaMm with the selected radial falloff; it can shift a pocket or a lobe sideways without using the local normal. The other modes use strength. All brushes operate on the cage before fitting; they do not deform unrelated imported solids or meshes. Persistent crease weight 1 keeps sharp edges. Catmull-Clark limit samples are fitted to real B-spline faces and sewn into a valid solid; extraordinary regions use bounded approximation, with convergence/volume evidence in subdApproximation. subdApproximation.brushReport returns brushIndex, affectedControlPoints and maxDisplacementMm. Optional protectVertexIds pins listed original cage vertex indices for that brush only; those control points do not move, and protectedInRange counts how many of them lay inside the radius. If every in-range handle is pinned, the solid can still be created unchanged and the receipt warning is SUBD_BRUSH_PROTECTED_ONLY, not SUBD_BRUSH_NO_HIT. Pinning cage handles does not lock the fitted or Catmull-Clark limit surface: neighboring unlisted handles may still move. Zero geometric hits emits SUBD_BRUSH_NO_HIT. Refined-face budget 200000 includes the extra convergence layer: cage.faces.length * 4 ** (sampleDepth + 1) <= 200000, volume deviation from independent refined reference must be <2%. For exactRegular, smooth irregular patches use symmetric interpolation with shared corner tangent planes. Read conversion.seams and fallbackReason. A vertex tangent constraint is not full seam continuity. Read subdApproximation.finalSurfaceDeviation for sampled distances in mm from limit witnesses to the corresponding sewn faces (maxDeviation, meanDeviation, rmsDeviation, sampleCount, failedSamples, fitGridOverlap, worstPoint). Missing samples are unknown. maxLimitSampleError measures refinement convergence only. No faceted mesh substitute or universal curvature guarantee.",
   "title": "细分曲面体 / Catmull–Clark cage to sewn B-spline solid",
   "category": "surface",
   "synonyms": [
@@ -143747,7 +144464,7 @@ workbench.invokeExtension: contextPolicy=revision
     "organic sculpt"
   ],
   "description": "细分曲面体 / Catmull–Clark cage to sewn B-spline solid",
-  "schemaHash": "sha256:dd01e92710f95c766547d513b0f0a6e33e5e70873f9a87ef8b8f9f81c183965d",
+  "schemaHash": "sha256:8572ba4314e1180fb130ab39e869c0fc6ba7b38a7ca50acb6a2c02320a3ad71c",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -143808,7 +144525,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "Replays the original closed oriented quad cage and optional spatial brushes. mode:move drags cage points by deltaMm with the selected radial falloff; it can shift a pocket or a lobe sideways without using the local normal. The other modes use strength. All brushes operate on the cage before fitting; they do not deform unrelated imported solids or meshes. Persistent crease weight 1 keeps sharp edges. Catmull-Clark limit samples are fitted to real B-spline faces and sewn into a valid solid; extraordinary regions use bounded approximation, with convergence/volume evidence in subdApproximation. subdApproximation.brushReport returns brushIndex, affectedControlPoints and maxDisplacementMm. Optional protectVertexIds pins listed original cage vertex indices for that brush only; those control points do not move, and protectedInRange counts how many of them lay inside the radius. If every in-range handle is pinned, the solid can still be created unchanged and the receipt warning is SUBD_BRUSH_PROTECTED_ONLY, not SUBD_BRUSH_NO_HIT. Pinning cage handles does not lock the fitted or Catmull-Clark limit surface: neighboring unlisted handles may still move. Zero geometric hits emits SUBD_BRUSH_NO_HIT. Refined-face budget 200000 includes the extra convergence layer: cage.faces.length * 4 ** (sampleDepth + 1) <= 200000, volume deviation from independent refined reference must be <2%. No faceted mesh substitute or universal curvature guarantee."
+    "A rounded frame uses cage:{template:\"irregularFrame\",widthMm:35,lengthMm:25,thicknessMm:4,sectionWidthMm:4}. Thickness is local and excludes the centerline rise. Start with cage:{template:\"naturalFlower\",widthMm:25,lengthMm:25,thicknessMm:5.8} and conversionMode:\"exactRegular\", sampleDepth:4. A template stays parametric until replaced by explicit control points. Replays the original closed oriented quad cage and optional spatial brushes. mode:move drags cage points by deltaMm with the selected radial falloff; it can shift a pocket or a lobe sideways without using the local normal. The other modes use strength. All brushes operate on the cage before fitting; they do not deform unrelated imported solids or meshes. Persistent crease weight 1 keeps sharp edges. Catmull-Clark limit samples are fitted to real B-spline faces and sewn into a valid solid; extraordinary regions use bounded approximation, with convergence/volume evidence in subdApproximation. subdApproximation.brushReport returns brushIndex, affectedControlPoints and maxDisplacementMm. Optional protectVertexIds pins listed original cage vertex indices for that brush only; those control points do not move, and protectedInRange counts how many of them lay inside the radius. If every in-range handle is pinned, the solid can still be created unchanged and the receipt warning is SUBD_BRUSH_PROTECTED_ONLY, not SUBD_BRUSH_NO_HIT. Pinning cage handles does not lock the fitted or Catmull-Clark limit surface: neighboring unlisted handles may still move. Zero geometric hits emits SUBD_BRUSH_NO_HIT. Refined-face budget 200000 includes the extra convergence layer: cage.faces.length * 4 ** (sampleDepth + 1) <= 200000, volume deviation from independent refined reference must be <2%. For exactRegular, smooth irregular patches use symmetric interpolation with shared corner tangent planes. Read conversion.seams and fallbackReason. A vertex tangent constraint is not full seam continuity. Read subdApproximation.finalSurfaceDeviation for sampled distances in mm from limit witnesses to the corresponding sewn faces (maxDeviation, meanDeviation, rmsDeviation, sampleCount, failedSamples, fitGridOverlap, worstPoint). Missing samples are unknown. maxLimitSampleError measures refinement convergence only. No faceted mesh substitute or universal curvature guarantee."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -144126,7 +144843,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "细分曲面体 / Catmull–Clark cage to sewn B-spline solid",
     "whenToUse": [
-      "Replays the original closed oriented quad cage and optional spatial brushes. mode:move drags cage points by deltaMm with the selected radial falloff; it can shift a pocket or a lobe sideways without using the local normal. The other modes use strength. All brushes operate on the cage before fitting; they do not deform unrelated imported solids or meshes. Persistent crease weight 1 keeps sharp edges. Catmull-Clark limit samples are fitted to real B-spline faces and sewn into a valid solid; extraordinary regions use bounded approximation, with convergence/volume evidence in subdApproximation. subdApproximation.brushReport returns brushIndex, affectedControlPoints and maxDisplacementMm. Optional protectVertexIds pins listed original cage vertex indices for that brush only; those control points do not move, and protectedInRange counts how many of them lay inside the radius. If every in-range handle is pinned, the solid can still be created unchanged and the receipt warning is SUBD_BRUSH_PROTECTED_ONLY, not SUBD_BRUSH_NO_HIT. Pinning cage handles does not lock the fitted or Catmull-Clark limit surface: neighboring unlisted handles may still move. Zero geometric hits emits SUBD_BRUSH_NO_HIT. Refined-face budget 200000 includes the extra convergence layer: cage.faces.length * 4 ** (sampleDepth + 1) <= 200000, volume deviation from independent refined reference must be <2%. No faceted mesh substitute or universal curvature guarantee."
+      "A rounded frame uses cage:{template:\"irregularFrame\",widthMm:35,lengthMm:25,thicknessMm:4,sectionWidthMm:4}. Thickness is local and excludes the centerline rise. Start with cage:{template:\"naturalFlower\",widthMm:25,lengthMm:25,thicknessMm:5.8} and conversionMode:\"exactRegular\", sampleDepth:4. A template stays parametric until replaced by explicit control points. Replays the original closed oriented quad cage and optional spatial brushes. mode:move drags cage points by deltaMm with the selected radial falloff; it can shift a pocket or a lobe sideways without using the local normal. The other modes use strength. All brushes operate on the cage before fitting; they do not deform unrelated imported solids or meshes. Persistent crease weight 1 keeps sharp edges. Catmull-Clark limit samples are fitted to real B-spline faces and sewn into a valid solid; extraordinary regions use bounded approximation, with convergence/volume evidence in subdApproximation. subdApproximation.brushReport returns brushIndex, affectedControlPoints and maxDisplacementMm. Optional protectVertexIds pins listed original cage vertex indices for that brush only; those control points do not move, and protectedInRange counts how many of them lay inside the radius. If every in-range handle is pinned, the solid can still be created unchanged and the receipt warning is SUBD_BRUSH_PROTECTED_ONLY, not SUBD_BRUSH_NO_HIT. Pinning cage handles does not lock the fitted or Catmull-Clark limit surface: neighboring unlisted handles may still move. Zero geometric hits emits SUBD_BRUSH_NO_HIT. Refined-face budget 200000 includes the extra convergence layer: cage.faces.length * 4 ** (sampleDepth + 1) <= 200000, volume deviation from independent refined reference must be <2%. For exactRegular, smooth irregular patches use symmetric interpolation with shared corner tangent planes. Read conversion.seams and fallbackReason. A vertex tangent constraint is not full seam continuity. Read subdApproximation.finalSurfaceDeviation for sampled distances in mm from limit witnesses to the corresponding sewn faces (maxDeviation, meanDeviation, rmsDeviation, sampleCount, failedSamples, fitGridOverlap, worstPoint). Missing samples are unknown. maxLimitSampleError measures refinement convergence only. No faceted mesh substitute or universal curvature guarantee."
     ],
     "whenNotToUse": [
       {
@@ -144149,6 +144866,17 @@ workbench.invokeExtension: contextPolicy=revision
         "range": [
           null,
           64
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "conversionMode": {
+        "meaning": "Omit for legacy fitting. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason.",
+        "unit": "none",
+        "range": [
+          null,
+          null
         ],
         "default": {
           "behavior": "omitted; retain the operation source default"
@@ -144588,7 +145316,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "细分曲面体 / Catmull–Clark cage to sewn B-spline solid",
   "whenToUse": [
-    "Replays the original closed oriented quad cage and optional spatial brushes. mode:move drags cage points by deltaMm with the selected radial falloff; it can shift a pocket or a lobe sideways without using the local normal. The other modes use strength. All brushes operate on the cage before fitting; they do not deform unrelated imported solids or meshes. Persistent crease weight 1 keeps sharp edges. Catmull-Clark limit samples are fitted to real B-spline faces and sewn into a valid solid; extraordinary regions use bounded approximation, with convergence/volume evidence in subdApproximation. subdApproximation.brushReport returns brushIndex, affectedControlPoints and maxDisplacementMm. Optional protectVertexIds pins listed original cage vertex indices for that brush only; those control points do not move, and protectedInRange counts how many of them lay inside the radius. If every in-range handle is pinned, the solid can still be created unchanged and the receipt warning is SUBD_BRUSH_PROTECTED_ONLY, not SUBD_BRUSH_NO_HIT. Pinning cage handles does not lock the fitted or Catmull-Clark limit surface: neighboring unlisted handles may still move. Zero geometric hits emits SUBD_BRUSH_NO_HIT. Refined-face budget 200000 includes the extra convergence layer: cage.faces.length * 4 ** (sampleDepth + 1) <= 200000, volume deviation from independent refined reference must be <2%. No faceted mesh substitute or universal curvature guarantee."
+    "A rounded frame uses cage:{template:\"irregularFrame\",widthMm:35,lengthMm:25,thicknessMm:4,sectionWidthMm:4}. Thickness is local and excludes the centerline rise. Start with cage:{template:\"naturalFlower\",widthMm:25,lengthMm:25,thicknessMm:5.8} and conversionMode:\"exactRegular\", sampleDepth:4. A template stays parametric until replaced by explicit control points. Replays the original closed oriented quad cage and optional spatial brushes. mode:move drags cage points by deltaMm with the selected radial falloff; it can shift a pocket or a lobe sideways without using the local normal. The other modes use strength. All brushes operate on the cage before fitting; they do not deform unrelated imported solids or meshes. Persistent crease weight 1 keeps sharp edges. Catmull-Clark limit samples are fitted to real B-spline faces and sewn into a valid solid; extraordinary regions use bounded approximation, with convergence/volume evidence in subdApproximation. subdApproximation.brushReport returns brushIndex, affectedControlPoints and maxDisplacementMm. Optional protectVertexIds pins listed original cage vertex indices for that brush only; those control points do not move, and protectedInRange counts how many of them lay inside the radius. If every in-range handle is pinned, the solid can still be created unchanged and the receipt warning is SUBD_BRUSH_PROTECTED_ONLY, not SUBD_BRUSH_NO_HIT. Pinning cage handles does not lock the fitted or Catmull-Clark limit surface: neighboring unlisted handles may still move. Zero geometric hits emits SUBD_BRUSH_NO_HIT. Refined-face budget 200000 includes the extra convergence layer: cage.faces.length * 4 ** (sampleDepth + 1) <= 200000, volume deviation from independent refined reference must be <2%. For exactRegular, smooth irregular patches use symmetric interpolation with shared corner tangent planes. Read conversion.seams and fallbackReason. A vertex tangent constraint is not full seam continuity. Read subdApproximation.finalSurfaceDeviation for sampled distances in mm from limit witnesses to the corresponding sewn faces (maxDeviation, meanDeviation, rmsDeviation, sampleCount, failedSamples, fitGridOverlap, worstPoint). Missing samples are unknown. maxLimitSampleError measures refinement convergence only. No faceted mesh substitute or universal curvature guarantee."
   ],
   "whenNotToUse": [
     {
@@ -145070,7 +145798,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:234e98ecd13aa584de4961dcda8738acd236c3124517914374555ac690e21491"
+  "docsHash": "sha256:be181fc91985ba075cc56e1da3756ba5ad67e5bcb8500ece2ea0eaac8a55de2d"
 }
 ```
 
@@ -145181,6 +145909,26 @@ workbench.invokeExtension: contextPolicy=revision
         "quantityKind": "length",
         "quantizationPolicy": "none"
       },
+      "match": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "strength": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1
+          },
+          "influenceMm": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 60
+          }
+        },
+        "required": [
+          "strength",
+          "influenceMm"
+        ]
+      },
       "sharedTrim": {
         "type": "object",
         "additionalProperties": false,
@@ -145243,7 +145991,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留第二张面和第一张面的对边。两张独立且完整的非周期非有理 B 样条面各选一条整等参边，连续性等级相同。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。",
   "title": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
   "category": "surface",
   "synonyms": [
@@ -145257,7 +146005,7 @@ workbench.invokeExtension: contextPolicy=revision
     "blend surface"
   ],
   "description": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
-  "schemaHash": "sha256:85b1e286360ba046e37360fb5be980524d4a4bbe304eb2a22461b6f16ed5c293",
+  "schemaHash": "sha256:48395f8248e90e6415699d728407390dff8fb7442c674da66d5cad9934b2ffda",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -145318,7 +146066,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。"
+    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留第二张面和第一张面的对边。两张独立且完整的非周期非有理 B 样条面各选一条整等参边，连续性等级相同。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -145399,6 +146147,8 @@ workbench.invokeExtension: contextPolicy=revision
     "SIZE_LIMIT",
     "FREEFORM_REFERENCE",
     "FREEFORM_BRIDGE",
+    "FREEFORM_TOLERANCE",
+    "FREEFORM_NETWORK",
     "SURFACE_FILL_BOUNDARY",
     "SURFACE_FILL_SOLVER",
     "SURFACE_FILL_TOLERANCE",
@@ -145420,7 +146170,8 @@ workbench.invokeExtension: contextPolicy=revision
   "recipes": [],
   "testIds": [
     "tests/operation-registry.test.mjs",
-    "tests/freeform-tools.test.mjs"
+    "tests/freeform-tools.test.mjs",
+    "tests/freeform-quality.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -145429,7 +146180,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
     "whenToUse": [
-      "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。"
+      "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留第二张面和第一张面的对边。两张独立且完整的非周期非有理 B 样条面各选一条整等参边，连续性等级相同。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
     ],
     "whenNotToUse": [
       {
@@ -145479,6 +146230,17 @@ workbench.invokeExtension: contextPolicy=revision
           0.05
         ],
         "default": 0.01
+      },
+      "match": {
+        "meaning": "match: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       },
       "sharedTrim": {
         "meaning": "sharedTrim: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
@@ -145583,6 +146345,16 @@ workbench.invokeExtension: contextPolicy=revision
         "code": "FREEFORM_BRIDGE",
         "when": "输入违反该操作源码的校验或几何约束",
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_TOLERANCE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_NETWORK",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
       },
       {
         "code": "SURFACE_FILL_BOUNDARY",
@@ -145694,12 +146466,13 @@ workbench.invokeExtension: contextPolicy=revision
       "src/modeling/freeform/surface-bridge.js",
       "src/modeling/freeform/shared-edge-bridge.js",
       "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/freeform/continuity/surface-match.js",
       "src/modeling/freeform/exact-input.js"
     ]
   },
   "purpose": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
   "whenToUse": [
-    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。"
+    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留第二张面和第一张面的对边。两张独立且完整的非周期非有理 B 样条面各选一条整等参边，连续性等级相同。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
   ],
   "whenNotToUse": [
     {
@@ -145779,6 +146552,16 @@ workbench.invokeExtension: contextPolicy=revision
       "code": "FREEFORM_BRIDGE",
       "when": "输入违反该操作源码的校验或几何约束",
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_TOLERANCE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_NETWORK",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
     },
     {
       "code": "SURFACE_FILL_BOUNDARY",
@@ -146224,7 +147007,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5257626cddac3a507a94f51105652e773306dc0c207a9453044d6bb1d0097551"
+  "docsHash": "sha256:d7ba2bdbb5fdd292f3acd7f88a2887b4a91dd88350d372194987eb3b4a7dad4b"
 }
 ```
 
@@ -148964,6 +149747,37 @@ workbench.invokeExtension: contextPolicy=revision
         ],
         "description": "Default displace applies signed movement. Fair smooths local control heights and treats positive amountMm as the maximum control displacement."
       },
+      "fairing": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Optional controls for strategy=fair. Returns paired D2 quality samples and signed volume change on solids.",
+        "properties": {
+          "strength": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1,
+            "default": 0.65
+          },
+          "iterations": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32,
+            "default": 12
+          },
+          "wholeFace": {
+            "type": "boolean",
+            "default": false,
+            "description": "Requires point scope for direction. Smooth all eligible poles. influenceMm sets the refinement scale."
+          },
+          "lockRings": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8,
+            "default": 0,
+            "description": "Extra protected control-net rings around lockPointsMm. Positive values require at least one lock."
+          }
+        }
+      },
       "lockPointsMm": {
         "type": "array",
         "items": {
@@ -149168,7 +149982,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。",
   "title": "局部曲面变形 / Local soft deformation of an existing STEP face",
   "category": "surface",
   "synonyms": [
@@ -149184,7 +149998,7 @@ workbench.invokeExtension: contextPolicy=revision
     "soft edit"
   ],
   "description": "局部曲面变形 / Local soft deformation of an existing STEP face",
-  "schemaHash": "sha256:91b91007708ef35396f3bdea4cca9d8b17245edca1ff2717e8ec2827378d42bd",
+  "schemaHash": "sha256:b6579381bf8bde9e542abd5daeb1fe99de6bb088d7a667f79dc7113849734691",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -149245,7 +150059,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+    "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -149339,7 +150153,9 @@ workbench.invokeExtension: contextPolicy=revision
     "SCULPT_CAPACITY",
     "SCULPT_BOUNDARY_CHANGED",
     "SCULPT_FOLD",
-    "SCULPT_DISPLACEMENT_UNMET"
+    "SCULPT_DISPLACEMENT_UNMET",
+    "FREEFORM_CURVE",
+    "FREEFORM_REFERENCE"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -149356,7 +150172,9 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/operation-contract.test.mjs",
+    "tests/freeform-quality.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -149365,7 +150183,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "局部曲面变形 / Local soft deformation of an existing STEP face",
     "whenToUse": [
-      "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+      "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
     ],
     "whenNotToUse": [
       {
@@ -149376,6 +150194,17 @@ workbench.invokeExtension: contextPolicy=revision
     "params": {
       "strategy": {
         "meaning": "Default displace applies signed movement. Fair smooths local control heights and treats positive amountMm as the maximum control displacement.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "fairing": {
+        "meaning": "Optional controls for strategy=fair. Returns paired D2 quality samples and signed volume change on solids.",
         "unit": "none",
         "range": [
           null,
@@ -149478,8 +150307,8 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "PARAM_RANGE_INVALID",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "UNKNOWN_OPERATION",
@@ -149513,38 +150342,48 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "SCULPT_UNSUPPORTED_FACE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SCULPT_OUTSIDE_FACE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SCULPT_INVALID_REGION",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SCULPT_CAPACITY",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SCULPT_BOUNDARY_CHANGED",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SCULPT_FOLD",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
       {
         "code": "SCULPT_DISPLACEMENT_UNMET",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_CURVE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "FREEFORM_REFERENCE",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -149640,11 +150479,17 @@ workbench.invokeExtension: contextPolicy=revision
       "surface Sculpt operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/manufacturing/surface-sculpt-contract.js",
+      "src/modeling/manufacturing/surface-sculpt.js",
+      "src/modeling/freeform/quality/fairing-audit.js",
+      "src/modeling/freeform/quality/fairing-corrections.js",
+      "src/modeling/freeform/exact-input.js"
+    ]
   },
   "purpose": "局部曲面变形 / Local soft deformation of an existing STEP face",
   "whenToUse": [
-    "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+    "编辑一个有效实体或一张独立面上的 B 样条。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
   ],
   "whenNotToUse": [
     {
@@ -149674,8 +150519,8 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "PARAM_RANGE_INVALID",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "UNKNOWN_OPERATION",
@@ -149709,38 +150554,48 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "SCULPT_UNSUPPORTED_FACE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SCULPT_OUTSIDE_FACE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SCULPT_INVALID_REGION",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SCULPT_CAPACITY",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SCULPT_BOUNDARY_CHANGED",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SCULPT_FOLD",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
     {
       "code": "SCULPT_DISPLACEMENT_UNMET",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_CURVE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "FREEFORM_REFERENCE",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -150166,7 +151021,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dab801c48257e3791d1971d979a6b3381739b1ca49a72deb66aa410972a15791"
+  "docsHash": "sha256:3d79054778b1c92c06f0922cd4509bfccac450aae75a06aaf4c29a35ee0ee507"
 }
 ```
 
@@ -209922,7 +210777,7 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "getHistory",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "getHistory()。会话最多20状态/512KiB，磁盘新保存文件不保留timeline。",
+  "description": "getHistory()。会话最多20状态/512KiB，默认保存只保留最终几何。files.save 的 mode=editable 同时保留配方和现有的受限时间线。",
   "synonyms": [
     "getHistory",
     "历史",
@@ -209930,7 +210785,7 @@ workbench.invokeExtension: contextPolicy=revision
     "退回",
     "检查点"
   ],
-  "inputContract": "getHistory()。会话最多20状态/512KiB，磁盘新保存文件不保留timeline。",
+  "inputContract": "getHistory()。会话最多20状态/512KiB，默认保存只保留最终几何。files.save 的 mode=editable 同时保留配方和现有的受限时间线。",
   "outputContract": "entries:{id,label,at,featureId?}、storedSteps、prunedSteps、bytes、maxSteps、maxBytes；撤销最多20次。旧工程历史读取兼容，下一次记录收紧上限。execute action=history.restore,args:{stateId}恢复当前仍保留的状态。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
@@ -210012,7 +210867,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:565432d3511a5d0e7eb1c2c312c164e0aaa7d896865fe654b7833a039c8d665e"
+  "docsHash": "sha256:cee9617b9da12d59ac0f8d451acc81388d72acc873e83f41464512768c36bff8"
 }
 ```
 
@@ -215579,7 +216434,7 @@ workbench.invokeExtension: contextPolicy=revision
     "花瓣保形"
   ],
   "inputContract": "inspectDesign({context,requirements,requirePass?:false})；1–64项{id,bodyId,kind:bounds|solidCount|material,evidence:{kind:drawing|user|assumption,reference}}。bounds加sizeMm:[X,Y,Z]/明确toleranceMm；solidCount加count；material加points/expected:inside|outside，可选toleranceMm、sourceId、role:ridge|slope|hole|modifiable、maxSurfaceDistanceMm。总计<=128个世界XYZ材料点。回执含petalSummary（按sourceId汇总失配点与最大偏差）。完整字段见api.design-checks。",
-  "outputContract": "只读精确BRep，逐项matches、expected/actual、verdict:pass|fail|unverified；petalSummary指出哪一瓣、何处失配；假设和边界点不放行；requirePass:true在不通过时返回failed并保留原工程。",
+  "outputContract": "只读精确BRep，逐项matches、expected/actual、verdict:pass|fail|unverified；未通过项的 diagnostic 指出失败原因、超差轴或测点及修复方向，petalSummary指出哪一瓣、何处失配；假设和边界点不放行；requirePass:true在不通过时返回failed并保留原工程。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -215945,7 +216800,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e5f22775d709ccad6aa625b45751af62b70e5aa84b72b019469a9c15786ebb7c"
+  "docsHash": "sha256:9b80f8cd24d3712897c8787747faec58fe5be4f7b6ea328a7935e13a784c226b"
 }
 ```
 
@@ -218274,7 +219129,7 @@ workbench.invokeExtension: contextPolicy=revision
     "thickness map"
   ],
   "inputContract": "surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。mode=clear 仅发 context 与 mode。",
-  "outputContract": "read、viewApplied、采样与最薄测点。按当前修订绑定对象与拓扑，显示层不参与几何提交。",
+  "outputContract": "read、viewApplied、采样与最薄测点。seams 的 continuity 及 edges[].continuity 返回 maxGapMm、maxAngleDeg、maxCurvatureDeltaPerMm、worst、coverage、missingSamples 和 reasons。diagnostics.regions 含高亮区域、范围与修复建议。仅为采样，缺测不可判通过。按当前修订绑定对象与拓扑，显示层不参与几何提交。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -218372,7 +219227,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:30176dcfd8af59d0e5969bb58cb8169d40230ffd534e841bd6e2fe2f15ba65ef"
+  "docsHash": "sha256:c15e14c643762254ad9db685749ca8035163fb1f65706c99c3ae9a7329bfaed3"
 }
 ```
 
