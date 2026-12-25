@@ -4,50 +4,15 @@ import * as cad from 'replicad';
 import {createKernel,measureExact,reopenStep} from './freeform-exchange.mjs';
 import {buildSurfaceBridge} from '../src/modeling/freeform/surface-bridge.js';
 import {calculateSurfaceAnalysis} from '../src/modeling/freeform/surface-analysis.js';
-import {array} from '../src/modeling/freeform/construction.js';
+import {trimPiece} from './freeform-quality-match-fixture.mjs';
 import {distance,scope,validShape} from '../src/modeling/freeform/exact-input.js';
-import {makeSurface} from '../src/workbench/bspline-solid.js';
 import {normalizeOperationParams} from '../src/operation-registry.js';
 
 let kernel,oc;
 before(async()=>{kernel=await createKernel();oc=kernel.oc;});
 after(()=>kernel.dispose());
 
-function piece(hold,side,{weight=.92,backtrack=false}={}){
-  const x0=side?-2:-8,lower=side?.2:.8,fixed=side?1:0;
-  const poles=Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>{
-    const x=x0+10*i/3,y=2*j;
-    // Exact cubic Bernstein coefficients for .025*x², not point samples.
-    const quadratic=x0*x0+2*x0*10*i/3+100*i*(i-1)/6;
-    return [x,y,2+.02*y+(side?.025*quadratic:.05+.12*x)];
-  }));
-  const surface=hold(makeSurface(cad,{poles,uDegree:3,vDegree:3,
-    uKnotUnique:[0,1],vKnotUnique:[0,1],uMult:[4,4],vMult:[4,4]}));
-  function edge(points,weights=points.map(()=>1)){
-    const n=points.length;
-    const spline=hold(new oc.Geom2d_BSplineCurve(
-      array(oc.NCollection_Array1_gp_Pnt2d,points.map(p=>hold(new oc.gp_Pnt2d(...p))),hold),
-      array(oc.NCollection_Array1_double,weights,hold),array(oc.NCollection_Array1_double,[0,1],hold),
-      array(oc.NCollection_Array1_int,[n,n],hold),n-1,false));
-    const maker=hold(new oc.BRepBuilderAPI_MakeEdge(spline,surface,0,1));
-    assert.ok(maker.IsDone());
-    const raw=hold(cad.cast(maker.Edge()));
-    assert.ok(oc.BRepLib.BuildCurve3d(raw.wrapped,1e-9,oc.GeomAbs_Shape.GeomAbs_C1,14,512));
-    return raw;
-  }
-  const boundary=backtrack?[[lower,0],[lower+.09,.7],[lower+.04,.3],[lower,1]]:
-    [[lower,0],[lower+.08,.5],[lower,1]];
-  const rail=edge(boundary,backtrack?[1,1,1,1]:[1,weight,1]);
-  const wire=hold(cad.assembleWire([edge([[fixed,0],[lower,0]]),rail,
-    edge([[lower,1],[fixed,1]]),edge([[fixed,1],[fixed,0]])]));
-  const maker=hold(new oc.BRepBuilderAPI_MakeFace(surface,wire.wrapped,true));
-  assert.ok(maker.IsDone());
-  const face=hold(cad.cast(maker.Face()));
-  assert.ok(validShape(face,oc));
-  const edgeId=face.edges.map(hold).findIndex(e=>Math.abs(hold(e.pointAt(.5)).x)<1);
-  assert.ok(edgeId>=0);
-  return {face,edgeId,surface,ref:{refIndex:side,faceId:0,edgeId,continuity:'G2'}};
-}
+const piece=(...args)=>trimPiece(oc,...args);
 
 test('curved rational trims on two independent patches match on the actual common boundary',async t=>{
   const {hold,close}=scope();

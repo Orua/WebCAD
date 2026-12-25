@@ -1,5 +1,7 @@
 import {curveReader,fail,maxDistance,validShape} from '../exact-input.js';
 
+import {pullbackHole} from './trim-hole-pcurve.js';
+
 const need=(ok,message)=>{if(!ok)fail('FREEFORM_BRIDGE',message);};
 
 function trimSpline(edge,face,oc,hold) {
@@ -35,11 +37,11 @@ export function matchTrims(face,edge,side,oc,cad,hold) {
 }
 
 function transferHoleEdge(edge,chart,protectedU,{oc,hold,cad}) {
-  const spline=trimSpline(edge,chart.trim.face,oc,hold);
+  const spline=chart.trim.region?pullbackHole(edge,chart,protectedU,{oc,hold}):trimSpline(edge,chart.trim.face,oc,hold);
   const {U1,U2,V1,V2,exchange,reversed,surface}=chart;
   // An affine chart change preserves rational weights. Positive weights and
   // the convex hull of all poles keep the complete hole outside both bands.
-  for(let j=1;j<=spline.NbPoles();j++){
+  if(!chart.trim.region)for(let j=1;j<=spline.NbPoles();j++){
     const p=hold(spline.Pole(j));
     let [u,v]=exchange?[p.Y(),p.X()]:[p.X(),p.Y()];
     if(reversed!==exchange)u=U1+U2-u;
@@ -54,7 +56,8 @@ function transferHoleEdge(edge,chart,protectedU,{oc,hold,cad}) {
   need(oc.BRepLib.BuildCurve3d(out.wrapped,1e-9,oc.GeomAbs_Shape.GeomAbs_C1,14,512),'无法重建孔圈三维边。');
   const drift=(a,b)=>{
     const reader=curveReader(a,oc,hold);
-    return maxDistance(Array.from({length:17},(_,i)=>reader.at(i/16)),b,cad);
+    const n=chart.trim.region?64:16;
+    return maxDistance(Array.from({length:n+1},(_,i)=>reader.at(i/n)),b,cad);
   };
   const error=Math.max(drift(out,edge),drift(edge,out));
   need(error<=1e-6,'孔圈三维位置变化超过允许范围。');
@@ -65,12 +68,15 @@ export function restoreMatchHoles(chart,protectedU,ctx) {
   const {oc,cad,hold}=ctx;
   const build=hold(new oc.BRepBuilderAPI_MakeFace(chart.surface,1e-7));
   let maxHoleDriftMm=0,holeEdgeCount=0;
+  const loops=[];
   for(const hole of chart.trim.holes){
     const edges=hole.edges.map(hold);
     holeEdgeCount+=edges.length;
     need(holeEdgeCount<=64,'孔圈边数超过匹配容量。');
     const mapped=edges.map(e=>transferHoleEdge(e,chart,protectedU,ctx));
-    maxHoleDriftMm=Math.max(maxHoleDriftMm,...mapped.map(row=>row.error));
+    const drift=Math.max(...mapped.map(row=>row.error));
+    maxHoleDriftMm=Math.max(maxHoleDriftMm,drift);
+    loops.push({edgeCount:edges.length,maxDriftMm:drift,samplesPerDirection:chart.trim.region?65:17});
     const loop=hold(cad.assembleWire(mapped.map(row=>row.out)));
     need(oc.BRep_Tool.IsClosed(loop.wrapped),'转移后的内环未闭合。');
     // Orient the inner loop as the reverse of a positive disk on this chart.
@@ -83,5 +89,5 @@ export function restoreMatchHoles(chart,protectedU,ctx) {
   const face=hold(cad.cast(build.Face()));
   need(validShape(face,oc)&&face.wires.map(hold).length===1+chart.trim.holes.length&&cad.measureArea(face)>1e-8,
     '修改面未完整保留有效的裁剪孔圈。');
-  return {face,holeEdgeCount,maxHoleDriftMm};
+  return {face,holeEdgeCount,maxHoleDriftMm,loops};
 }

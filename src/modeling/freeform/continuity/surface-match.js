@@ -228,6 +228,7 @@ export function matchSurface(sources,params,cad) {
     const reached=boundaries.every(row=>row.reached);
     const report={kind:'surface-match',continuity:a.continuity,strength,rational:A.IsURational()||A.IsVRational(),
       trim:{sourceChart:left.chartReport??null,referenceChart:first.dst.chartReport??null,
+        loops:holes?.loops??[],referenceHoleCount:first.dst.trim?.holes.length??0,
         sourceHoleCount:left.trim?.holes.length??0,maxHoleDriftMm:holes?.maxHoleDriftMm??null,
         holeEdgeCount:holes?.holeEdgeCount??0,trimmedReferenceCount:pairs.filter(p=>p.dst.trim).length},
       ...boundaries[0],reached,boundaries,before:aggregate(boundaries,'before'),after:aggregate(boundaries,'after'),
