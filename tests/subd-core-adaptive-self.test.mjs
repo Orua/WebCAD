@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as cad from 'replicad';
+import { SUBD_EXAMPLE } from '../src/subd-contract.js';
+import { validateSubdCage } from '../src/subd-catmark.js';
+import { buildSubdBRep } from '../src/subd-brep.js';
 import { createKernel } from './freeform-exchange.mjs';
 import { makePatchFace } from '../src/geometry/freeform-core/regular.js';
 import { screenPatchIntersections } from '../src/geometry/freeform-core/intersections.js';
@@ -75,4 +78,35 @@ test('an unresolved native self section is inconclusive and fatal errors still p
     runtime.BRepAlgoAPI_Section = function() { throw fatal; };
     assert.throws(() => screenSingleCharts([face],adapter), error => error === fatal);
   } finally { face.delete(); }
+});
+
+test('a closed section inside two unrelated charts is rejected without JS patch metadata', () => {
+  // The paraboloid z=x²+y²-.25 meets z=0 on a radius-.5 circle. All
+  // chart boundaries are disjoint, so edge-to-edge tests alone miss it.
+  const t = [-1,0,1], square = [1,-1,1], knots = [0,0,0,1,1,1];
+  const nets = [false,true].map(curved => ({
+    uDegree:2, vDegree:2, uKnots:knots, vKnots:knots,
+    poles:t.map((x,i) => t.map((y,j) => [x,y,curved ? square[i]+square[j]-.25 : 0]))
+  }));
+  const faces = nets.map(net => makePatchFace(cad,net,1e-7));
+  const cage = { faces:[[0,1,2,3],[4,5,6,7]] };
+  try {
+    assert.throws(() => screenPatchIntersections(cage,null,faces,cad), /nonincident patches 0,1 \(edge\)/);
+  } finally { faces.forEach(f => f.delete()); }
+});
+
+test('an adaptive crease fallback still checks opposite faces, all chart interiors and shared boundaries', () => {
+  const cage = structuredClone(SUBD_EXAMPLE.cage);
+  cage.creases = [...validateSubdCage(cage).edgeFaces.keys()].map(key => ({ edge:key.split(':').map(Number), sharpness:1 }));
+  const solid = buildSubdBRep({ cage, conversionMode:'adaptive' },cad);
+  try {
+    const c = solid.subdApproximation.conversion;
+    assert.equal(c.fallbackReason,'persistent-crease');
+    assert.equal(c.intersectionScreen.nonIncidentPairs,3);
+    assert.equal(c.intersectionScreen.normalSamples,486);
+    assert.equal(c.intersectionScreen.singleCharts.checkedCharts,6);
+    assert.equal(c.seams.sewnTopology.incidentContacts.edgePairs,12);
+    assert.ok(Math.abs(solid.subdApproximation.volume - 8000) < 1e-6);
+    console.log(JSON.stringify({screen:c.intersectionScreen, volume:solid.subdApproximation.volume}));
+  } finally { solid.delete(); }
 });

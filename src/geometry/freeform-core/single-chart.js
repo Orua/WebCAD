@@ -7,7 +7,7 @@ import { isWasmMemoryError } from '../../modeling/io/display-budget.js';
 const maxDepth = 6, maxRegions = 256, maxSections = 32;
 const tolerance = 1e-7;
 
-function poles(surface) {
+export function chartPoles(surface) {
   const u = surface.NbUPoles(), v = surface.NbVPoles();
   if (u > 17 || v > 17) throw new Error('SubD chart exceeds the inspection pole budget');
   return Array.from({ length:u }, (_,i) => Array.from({ length:v }, (_,j) => {
@@ -60,7 +60,7 @@ function clip(surface, axis, first, last, oc, hold) {
 }
 
 function separatedBoxes(a,b) {
-  const aa = poles(a).flat(), bb = poles(b).flat();
+  const aa = chartPoles(a).flat(), bb = chartPoles(b).flat();
   return [0,1,2].some(k => {
     const x = aa.map(p => p[k]), y = bb.map(p => p[k]);
     return Math.max(...x) + tolerance < Math.min(...y) || Math.max(...y) + tolerance < Math.min(...x);
@@ -99,7 +99,7 @@ function checkSeparatedBands(a,b,cad,stats) {
 function inspectRegion(surface,cad,depth,stats) {
   if (stats.regions >= maxRegions) throw new Error('SubD single-chart inspection region budget exhausted');
   stats.regions++;
-  const { separated,split } = projectedDirections(poles(surface));
+  const { separated,split } = projectedDirections(chartPoles(surface));
   if (separated) { stats.separatedRegions++; return; }
   if (depth === maxDepth) throw new Error('SubD single-chart inspection unresolved at depth limit');
   const oc = cad.getOC(), {hold,close} = scope();

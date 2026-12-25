@@ -1,3 +1,4 @@
+import { chartPoles } from './single-chart.js';
 import { ownNativeBoolean } from '../../modeling/io/native-boolean-lifetime.js';
 import { cross, dot, scope, tuple, unit } from '../../modeling/freeform/exact-input.js';
 
@@ -31,10 +32,23 @@ function checkChart(oc, face, index) {
   } finally { close(); }
 }
 
-export function screenPatchIntersections(cage, patches, faces, cad) {
-  const oc = cad.getOC(), boxes = patches.map(bounds);
+// The legacy fit has no JS patch record. Use the true fitted surface rather
+// than the training lattice, whose bounding box may miss an overshoot.
+function fittedBounds(face, oc) {
+  const { hold, close } = scope();
+  try {
+    const adaptor = hold(new oc.BRepAdaptor_Surface(face.wrapped, false));
+    if (adaptor.GetType() !== oc.GeomAbs_SurfaceType.GeomAbs_BSplineSurface) throw new Error('Expected a fitted SubD spline');
+    const spline = hold(adaptor.BSpline());
+    if (spline.IsURational() || spline.IsVRational()) throw new Error('Unexpected rational SubD fit');
+    return bounds({ poles:chartPoles(spline) });
+  } finally { close(); }
+}
+
+export function screenPatchIntersections(cage, patches, faces, cad, inspectSectionEdges = !patches) {
+  const oc = cad.getOC(), boxes = patches ? patches.map(bounds) : faces.map(face => fittedBounds(face,oc));
   let nonIncidentPairs = 0, sectionChecks = 0;
-  for (let i = 0; i < patches.length; i++) {
+  for (let i = 0; i < faces.length; i++) {
     checkChart(oc, faces[i], i);
     for (let j = 0; j < i; j++) {
       if (cage.faces[i].some(v => cage.faces[j].includes(v))) continue;
@@ -49,9 +63,11 @@ export function screenPatchIntersections(cage, patches, faces, cad) {
         section.Build();
         if (!section.IsDone() || section.HasErrors()) throw new Error(`SubD section inconclusive for patches ${j},${i}`);
         const shape = hold(section.Shape());
-        for (const v of cad.iterTopo(shape, 'vertex')) {
-          hold(v);
-          throw new Error(`SubD self-intersection between nonincident patches ${j},${i}`);
+        for (const kind of inspectSectionEdges ? ['edge','vertex'] : ['vertex']) {
+          for (const contact of cad.iterTopo(shape,kind)) {
+            hold(contact);
+            throw new Error(`SubD self-intersection between nonincident patches ${j},${i} (${kind})`);
+          }
         }
       } finally { close(); }
     }
