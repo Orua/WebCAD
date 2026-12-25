@@ -146,7 +146,7 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
     });
 
     handle.camera = viewport.camera;
-    handle.enabled = canEdit() && state.visible && !state.boxPicking && state.transformMode !== 'brush';
+    handle.enabled = canEdit() && state.visible && !state.boxPicking && !['brush', 'topology'].includes(state.transformMode);
     if (moving || drawOnly) return;
     const movable = [...state.vertexIds].filter(id => !state.pins.has(id));
     const center = cagePointCenter(state.vertices, movable);
