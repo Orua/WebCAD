@@ -1,9 +1,9 @@
 {
   "version": "1.85.0",
-  "buildId": "4dd5801b33f772f1566732dbc3343831d7fcb50e-src-912f67f0cc639a65",
+  "buildId": "f3ce5c054804bfca39224b2ed5ee785f4bbbb47c-src-56b1590e205f759c",
   "searchVersion": "2",
-  "catalogHash": "sha256:df4504d6e82a2fe2f200460142a832ed277bbba81a7fe598dff508da33b62f5e",
-  "docsHash": "sha256:3fd57d064ad202d4d8030c49ce5d6fa4d248f100c6a65ed41501f651a635e5f3",
+  "catalogHash": "sha256:6c683a83f70ea470ed87d1093d2bb4994ba9d8f3aa9b6cb78f09ee62e51f8fbd",
+  "docsHash": "sha256:b1db839e23188f49ae53eb6102caa8e7842bdd5f79136856e8e362676dd23a31",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -1063,7 +1063,7 @@
       "label": "双边光顺过渡面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:edacfd0f140cd66fc1cdf636f063d91ee12fb28ea79b9a3bd6a5931d903ffafc",
+      "docsHash": "sha256:96f087c331b41f9d13ca6bdef57ea3983080aabdc9653b37132a59650beadcb1",
       "url": "tools/surfaceBridge.json"
     },
     {
@@ -3239,7 +3239,7 @@
     },
     {
       "id": "api.freeform-modeling",
-      "docsHash": "sha256:3f85f9821e19568b9a7baabec820b694bd5bee468de5b966eac2385afffd18f4",
+      "docsHash": "sha256:173f092ab3996e5ae134c79090810456b438b6dc68fb4f5b6a98e50091a88d13",
       "url": "docs/api.freeform-modeling.md"
     },
     {
@@ -3629,7 +3629,7 @@
     },
     {
       "id": "api.query-geometry",
-      "docsHash": "sha256:0f401c4310809fe04d101c6d8c8e103874e94221ec6d66b96aff7911f8e8bbcd",
+      "docsHash": "sha256:212092ea2d81ec7141f518b04ae42ff1f020d6f3f0e99265bd7f058c7a579fce",
       "url": "docs/api.query-geometry.md"
     },
     {
@@ -3744,7 +3744,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:279fefb1595b391bd9ed5a834f7cffb3ecb76b6ab8cc64a8cc52f0631d3e7a0b",
+      "docsHash": "sha256:66d08c5d94bd872d2b48c0e23200629d933d3f0686e541d6ecf465bbc607975f",
       "url": "docs/api.ui-coverage.md"
     },
     {
@@ -4154,7 +4154,7 @@
     },
     {
       "id": "recipes.source-faces",
-      "docsHash": "sha256:ef7419594cbac71e663aeb6d69bc15fc50ee06aab6f44ecd6fb18159fd504ebf",
+      "docsHash": "sha256:a552fdd1935470655271c1e127e0c52fa0b9ebc7b6ad889ac4f33acd6bb3d242",
       "url": "docs/recipes.source-faces.md"
     },
     {
