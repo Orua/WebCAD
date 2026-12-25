@@ -39,12 +39,13 @@
     "servicesImpact": "Local browser Worker and viewport; no Services capability is required.",
     "nativeImpact": "No Native service change.",
     "logoImpact": "None.",
-    "contractImpact": "Revision-bound surfaceAnalysis adds draft, rainbow, isophote, exact probes, pathNormals and seams, including selected front surfaces, intentional edges, unresolved states and actual sample metrics.",
+    "contractImpact": "Revision-bound surfaceAnalysis adds draft, rainbow, isophote, exact probes, pathNormals and seams, including selected front surfaces, intentional edges, unresolved states and actual sample metrics. Sampled D2 cross-seam curvature, coverage, diagnostic color and recovery location.",
     "documentImpact": "Temporary analysis follows the current geometry and adds no feature or saved data.",
     "cacheImpact": "Regenerate tool cards, routing and the complete knowledge bundle.",
     "requiredTests": [
       "tests/freeform-tools.test.mjs",
-      "tests/transition-analysis.test.mjs"
+      "tests/transition-analysis.test.mjs",
+      "tests/freeform-quality.test.mjs"
     ]
   },
   "buttonQuickModels": {
@@ -1873,16 +1874,19 @@
       "sourcePaths": [
         "src/modeling/freeform/surface-bridge.js",
         "src/modeling/freeform/shared-edge-bridge.js",
-        "src/modeling/freeform/freeform-contracts.js"
+        "src/modeling/freeform/freeform-contracts.js",
+        "src/modeling/freeform/continuity/surface-match.js",
+        "src/ui/forms/freeform-dialog.js"
       ],
       "localImpact": "Construct and measure a bridge between separate edges or trim and reconnect two exact supports across a shared edge.",
       "servicesImpact": "Fixed local; no Services or Native worker change.",
       "logoImpact": "None.",
-      "contractImpact": "Two explicit supports, endpoint correspondence, optional sharedTrim in mm and actual G1 report.",
+      "contractImpact": "Two explicit supports, endpoint correspondence, optional sharedTrim in mm and actual G1 report. Optional single-edge match band with measured position, normal and curvature residuals. Shared-trim solids expose sampled seam quality.",
       "documentImpact": "Add a precise face or a separate closed BRep and preserve the source bodies.",
       "cacheImpact": "Source edge and support topology participate in feature identity.",
       "requiredTests": [
-        "tests/freeform-tools.test.mjs"
+        "tests/freeform-tools.test.mjs",
+        "tests/freeform-quality.test.mjs"
       ]
     },
     {
@@ -3578,21 +3582,22 @@
         "src/ui/forms/surface-sculpt-dialog.js",
         "src/modeling/manufacturing/surface-sculpt-contract.js",
         "src/modeling/manufacturing/surface-sculpt.js",
-        "src/modeling/manufacturing/surface-sculpt-contract.js",
-        "src/ui/forms/surface-sculpt-dialog.js",
         "src/ui.js",
         "src/main.js",
         "src/viewport.js",
-        "src/cad-kernel.js"
+        "src/cad-kernel.js",
+        "src/modeling/freeform/quality/fairing-audit.js",
+        "src/modeling/freeform/quality/fairing-corrections.js"
       ],
       "localImpact": "Point or polygon soft deformation of a trimmed B-spline face, with locked shared trim and local WASM execution.",
       "servicesImpact": "Bounded local operation; no backend or Native worker algorithm change.",
       "logoImpact": "None; no logo or extrusion preparation.",
-      "contractImpact": "Strict v2 operation with explicit face, spatial samples, signed displacement and direction; UI, preview and generated tool card.",
+      "contractImpact": "Strict v2 operation with explicit face, spatial samples, signed displacement and direction; UI, preview and generated tool card. Opt-in bounded fairing and paired differential quality report with protected rings.",
       "documentImpact": "One undoable exact BRep feature; source remains readable for edit and undo, final geometry export and save use the repaired BRep.",
       "cacheImpact": "Current face and displacement are part of the feature signature; static catalog, docs and knowledge hashes are regenerated together. The local fairing strategy and protected point constraints are part of the geometry recipe.",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/freeform-quality.test.mjs"
       ],
       "manualChecks": [
         "Use a repaired STEP in localhost WebCAD, select the exact freeform face, preview and commit a directional displacement, then export and independently verify the trim and closed solid."
@@ -3714,15 +3719,56 @@
       "localImpact": "Bounded Catmull-Clark cage evaluation, B-spline fitting and exact OCCT shell sewing; explicit approximation evidence",
       "servicesImpact": "Local bounded 200000 refined-face budget; no unadvertised remote algorithm",
       "logoImpact": "none; no glyph conversion",
-      "contractImpact": "Closed quad cage, persistent crease weights and replayable spatial brushes; subdApproximation readback",
+      "contractImpact": "Closed quad cage, persistent crease weights and replayable spatial brushes; subdApproximation readback Optional exactRegular conversion, parametric cages, mirrored brushes, sampled deviation, seam and fallback evidence. Editing control vertices retains brush replay and uses feature.edit.",
       "documentImpact": "Cage/brush recipe remains editable; standard BRep export and self-contained cache",
       "cacheImpact": "Catalog/docs and local recipe hashes change",
       "requiredTests": [
         "tests/subd-body.test.mjs",
-        "tests/subd-integration.test.mjs"
+        "tests/subd-integration.test.mjs",
+        "tests/subd-core-regular.test.mjs",
+        "tests/subd-core-deviation.test.mjs",
+        "tests/subd-core-mixed.test.mjs",
+        "tests/subd-core-extraordinary.test.mjs",
+        "tests/subd-core-cache.test.mjs",
+        "tests/subd-core-history.test.mjs",
+        "tests/freeform-exchange.test.mjs",
+        "tests/freeform-flower.test.mjs",
+        "tests/freeform-frame.test.mjs",
+        "tests/freeform-editor-brushes.test.mjs",
+        "tests/freeform-editor-cage.test.mjs",
+        "tests/freeform-editor-history.test.mjs",
+        "tests/freeform-editor-irregular-frame.test.mjs",
+        "tests/freeform-editor-natural-flower.test.mjs",
+        "tests/freeform-editor-soft-selection.test.mjs",
+        "tests/freeform-editor-topology.test.mjs",
+        "tests/freeform-editor-viewport.test.mjs"
       ],
       "manualChecks": [
         "17674 source cage, brush, save/reopen, STEP export"
+      ],
+      "sourcePaths": [
+        "src/subd-contract.js",
+        "src/subd-catmark.js",
+        "src/subd-brep.js",
+        "src/subd-brushes.js",
+        "src/subd-templates.js",
+        "src/ui/subd-template-fields.js",
+        "src/geometry/freeform-core/extraordinary.js",
+        "src/geometry/freeform-core/final-deviation.js",
+        "src/geometry/freeform-core/intersections.js",
+        "src/geometry/freeform-core/patch-seams.js",
+        "src/geometry/freeform-core/regular.js",
+        "src/modeling/freeform-editor/cage-topology.js",
+        "src/modeling/freeform-editor/cage.js",
+        "src/modeling/freeform-editor/draft-history.js",
+        "src/modeling/freeform-editor/irregular-frame.js",
+        "src/modeling/freeform-editor/natural-flower.js",
+        "src/modeling/freeform-editor/periodic-quad-cage.js",
+        "src/modeling/freeform-editor/soft-selection.js",
+        "src/ui/freeform/cage-brush-panel.js",
+        "src/ui/freeform/cage-editor.js",
+        "src/ui/freeform/cage-topology-panel.js",
+        "src/ui/freeform/cage-viewport.js"
       ]
     },
     {
@@ -4465,12 +4511,12 @@
         "tests/browser-files.test.mjs",
         "tests/pattern-machining.test.mjs",
         "tests/command-service.test.mjs",
-        "tests/display-lod.test.mjs"
+        "tests/display-patches.test.mjs"
       ],
       "targetedTests": [
         "tests/mesh-assets.test.mjs",
         "tests/mesh-kernel.test.mjs",
-        "tests/display-lod.test.mjs"
+        "tests/display-patches.test.mjs"
       ],
       "publicToolIds": [
         "files.import",
