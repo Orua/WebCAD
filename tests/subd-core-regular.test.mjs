@@ -76,7 +76,10 @@ test('closed four-valent torus uses only exact patches and independently measure
     const report = solid.subdApproximation, d = report.finalSurfaceDeviation;
     const topology = diagnoseSurface(solid, cad);
     console.log(JSON.stringify({ buildMs, bounds: bounds.bounds, topology, ...report }));
-    const { seams, ...conversion } = report.conversion;
+    const { seams, intersectionScreen, ...conversion } = report.conversion;
+    assert.equal(intersectionScreen.normalSamples, 36 * 81);
+    assert.equal(intersectionScreen.nonIncidentPairs, 486);
+    assert.equal(intersectionScreen.globalSelfIntersectionCertified, false);
     assert.equal(seams.seamCount, 72);
     assert.equal(seams.mixedSeamCount, 0);
     assert.equal(seams.sampleCount, 1224);
