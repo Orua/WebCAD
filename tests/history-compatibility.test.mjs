@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import init from 'replicad-opencascadejs';
+import {validateMetalMaterials} from '../src/metal-presets.js';
+import {validateSurfaceAssets} from '../src/surface-textures.js';
+import {sanitizeSurface} from '../src/surface-overrides.js';
 import {CadKernel} from '../src/cad-kernel.js';
 import {validateMaterialSettings,defaultMaterialSettings} from '../src/material-density.js';
 import {validateReliefDesigns} from '../src/relief-design-drafts.js';
@@ -15,7 +18,7 @@ const clone=structuredClone;
 function loader(){
   const source=fs.readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
   const code=source.slice(source.indexOf('function validateDocument('),source.indexOf('function checkInputFile('));
-  const context={clone,crypto,assertDocumentCapacity,validateTimeline,recordTimeline,validateReferenceSystem,validateResolvedPlacement,createReferenceSystem,validateMaterialSettings,loadMaterialSettings:defaultMaterialSettings,validateReliefDesigns};
+  const context={clone,crypto,assertDocumentCapacity,validateTimedTimeline:validateTimeline,recordTimedTimeline:recordTimeline,validateMetalMaterials,validateSurfaceAssets,sanitizeSurface,validateReferenceSystem,validateResolvedPlacement,createReferenceSystem,validateMaterialSettings,loadMaterialSettings:defaultMaterialSettings,validateReliefDesigns};
   vm.createContext(context);vm.runInContext(code+'\nthis.load=validateDocument;',context);return context.load;
 }
 const box={id:'block',op:'box',params:{width:10,depth:8,height:6},refs:[]};
