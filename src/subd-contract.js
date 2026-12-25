@@ -1,3 +1,5 @@
+import {cageTemplates} from './subd-templates.js';
+
 const p3={type:'array',items:{type:'number'},minItems:3,maxItems:3},positive={type:'number',exclusiveMinimum:0};
 export const SUBD_EXAMPLE={cage:{vertices:[[-10,-10,-10],[10,-10,-10],[10,10,-10],[-10,10,-10],[-10,-10,10],[10,-10,10],[10,10,10],[-10,10,10]],faces:[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]},sampleDepth:4,fitGrid:9,fittingTolerance:.03,sewingTolerance:.05};
 const explicitCage={type:'object',additionalProperties:false,required:['vertices','faces'],properties:{
@@ -7,26 +9,16 @@ const explicitCage={type:'object',additionalProperties:false,required:['vertices
     edge:{type:'array',minItems:2,maxItems:2,items:{type:'integer',minimum:0,maximum:255}},sharpness:{type:'number',minimum:0,maximum:1}
   }}}
 }};
-const unitInterval={type:'number',minimum:0,maximum:1};
-const templateSize={widthMm:positive,lengthMm:positive,thicknessMm:positive};
-const templateSpec=(name,fields)=>({
-  type:'object',additionalProperties:false,required:['template'],properties:{template:{const:name},...templateSize,...fields}
+const templates=Object.values(cageTemplates).map(({id,label,defaults,ranges,fields})=>{
+  const properties={template:{const:id}};
+  for(const [name,description] of fields){
+    const {minimumExclusive,...limits}=ranges[name];
+    if(minimumExclusive!==undefined)limits.exclusiveMinimum=minimumExclusive;
+    properties[name]={type:'number',description,default:defaults[name],...limits};
+  }
+  return {type:'object',description:label,additionalProperties:false,required:['template'],properties};
 });
-const cage={oneOf:[explicitCage,
-  templateSpec('waterdrop',{taper:unitInterval,fullness:unitInterval}),
-  templateSpec('pebble',{irregularity:unitInterval,crown:unitInterval}),
-  templateSpec('crescentMoon',{bendDeg:{type:'number',minimum:195,maximum:260},tipTaper:unitInterval}),
-{
-  type:'object',additionalProperties:false,required:['template'],properties:{
-    template:{const:'irregularFrame'},...templateSize,sectionWidthMm:positive,
-    irregularity:unitInterval,heightVariationMm:{type:'number',minimum:0}
-  }
-},{
-  type:'object',additionalProperties:false,required:['template'],properties:{
-    template:{const:'naturalFlower'},...templateSize,holeRatio:{type:'number',minimum:.05,maximum:.4},
-    petalSpread:unitInterval,heightVariation:unitInterval,grooveDepth:unitInterval
-  }
-}]};
+const cage={oneOf:[explicitCage,...templates]};
 const brushes={type:'array',maxItems:64,items:{
   type:'object',additionalProperties:false,required:['centerMm','radiusMm'],properties:{
     centerMm:p3,radiusMm:positive,

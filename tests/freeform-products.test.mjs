@@ -24,7 +24,7 @@ function draftSamples(shape) {
   return {basis:'sampled',pullDirection:[0,0,1],thresholdDeg:2,...counts,fullReleaseVerified:false};
 }
 
-for(const template of ['waterdrop','pebble','crescentMoon']){
+for(const template of Object.keys(cageTemplates).filter(id=>!['irregularFrame','naturalFlower'].includes(id))){
   test(template+' builds a closed BRep, measures real seams and reopens as STEP',async()=>{
     const kernel=await createKernel(),start=performance.now();
     try{

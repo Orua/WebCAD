@@ -2,6 +2,7 @@ import {exampleReferenceCount} from './operation-contracts.js';
 import {freeformIds} from './modeling/freeform/freeform-contracts.js';
 import {spineLawKnots} from './spine-law-sampling.js';
 import {assertBodyResizeParams} from './body-resize.js';
+import {cageTemplates} from './subd-templates.js';
 import {assertSubdBrushProtection} from './subd-brushes.js';
 import {reliefPlateExample} from './mesh/relief-plate.js';
 import {heightfieldReliefExample} from './mesh/heightfield-relief.js';
@@ -351,8 +352,7 @@ export function normalizeOperationParams(op, params, { selectionToken, phase = '
     if(normalized.cage?.template){
       normalized.sampleDepth??=4;
       normalized.conversionMode??='exactRegular';
-      const ring=['naturalFlower','irregularFrame'].includes(normalized.cage.template);
-      assertSubdBrushProtection(normalized,ring?64:42);
+      assertSubdBrushProtection(normalized,cageTemplates[normalized.cage.template].topology.vertexCount);
     }else assertSubdBrushProtection(normalized);
   }
   return normalized;

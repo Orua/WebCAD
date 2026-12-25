@@ -30,6 +30,9 @@ export function mountCageTemplates(form,input,element){
     for(const [name,label] of cageTemplates[key].fields){
       const field=element('label',{class:'form-field'});
       const control=element('input',{name:'template_'+name,type:'number',step:'any',value:values[name],required:''});
+      const {minimum,maximum}=cageTemplates[key].ranges[name];
+      if(minimum!==undefined)control.min=minimum;
+      if(maximum!==undefined)control.max=maximum;
       control.addEventListener('input',()=>{values[name]=control.valueAsNumber;sync();});
       field.append(element('span',{},label),control);
       params.append(field);
