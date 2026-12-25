@@ -2,6 +2,7 @@ import {
   cageBrushPreview, cageFeaturePatch, cagePointCenter, cageSelectionElements, createCageDraft, selectedCageVertices,
   transformCageVertices, unitDirection,
 } from '../../modeling/freeform-editor/cage.js';
+import { createCageDraftHistory } from '../../modeling/freeform-editor/draft-history.js';
 import { prepareSoftCageMove, softCageWeights } from '../../modeling/freeform-editor/soft-selection.js';
 import { applySubdBrushes } from '../../subd-brushes.js';
 import { mountCageViewport } from './cage-viewport.js';
@@ -13,10 +14,11 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   const { cage, elements: originalElements, brushes } = createCageDraft(feature.params);
   const dialog = openDialog('编辑控制笼', '拖动三轴手柄，或输入数值后按「调整草稿」。Shift 可多选。', { returnToSelect: true });
   const selected = { vertex: new Set(), edge: new Set(), face: new Set() };
-  const pins = new Set();
+  const pins = new Set(), history = createCageDraftHistory();
   let draftCage = cage, elements = originalElements, baseBrushes = brushes, draftBrushes = brushes;
   let replaySource = null, replayed = null, previewKey = null, preview = null;
   let vertices = cage.vertices.map(point => [...point]), gesture = null, drawing, submitting = false, closed = false;
+  let commitController = null, phase = 'editing', lastError = null;
 
   function choose(name, label, options) {
     const labelNode = element('label', { class: 'form-field' });
@@ -68,7 +70,39 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
     };
   }
 
-  function showError(error) { message.textContent = error?.message || String(error); }
+  function showError(error) {
+    lastError = { message: error?.message || String(error), ...(error?.code ? { code: error.code } : {}) };
+    message.textContent = lastError.message;
+  }
+  function clearError() {
+    phase = 'editing';
+    lastError = null;
+    message.textContent = '';
+  }
+  function snapshot() {
+    return { draftCage, elements, vertices, baseBrushes, draftBrushes, pins: [...pins],
+      selection: Object.fromEntries(Object.entries(selected).map(([kind, ids]) => [kind, [...ids]])) };
+  }
+  function restore(direction) {
+    if (closed || submitting || gesture) return false;
+    const previous = history[direction](snapshot());
+    if (!previous) return false;
+    const remount = previous.elements !== elements;
+    ({ draftCage, elements, vertices, baseBrushes, draftBrushes } = previous);
+    pins.clear();
+    previous.pins.forEach(id => pins.add(id));
+    for (const [kind, ids] of Object.entries(previous.selection)) {
+      selected[kind].clear();
+      ids.forEach(id => selected[kind].add(id));
+    }
+    if (remount) mountView();
+    clearError();
+    update();
+    return true;
+  }
+  function sameVertices(a, b) {
+    return a.length === b.length && a.every((point, id) => point.every((value, axis) => value === b[id][axis]));
+  }
   function activeIds() { return selectedCageVertices(elements, selectionSpec()); }
   function movableIds() { return activeIds().filter(id => !pins.has(id)); }
   function cageChanged() {
@@ -85,7 +119,8 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
 
   function state() {
     return {
-      featureId: feature.id, selection: selectionSpec(), pinnedVertexIds: [...pins].sort((a, b) => a - b),
+      featureId: feature.id, phase, error: lastError ? { ...lastError } : null, ...history.state(),
+      selection: selectionSpec(), pinnedVertexIds: [...pins].sort((a, b) => a - b),
       affectedVertexIds: activeIds(), dirty: changed(), submitting, brushCount: draftBrushes.length,
       vertexCount: vertices.length, faceCount: draftCage.faces.length,
       visible: show.input.checked, translucent: translucent.input.checked, showPoints: points.input.checked,
@@ -101,13 +136,19 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
     if (closed) return;
     const dirty = changed();
     summary.textContent = `选中 ${activeIds().length} 个控制点 · 固定 ${pins.size} 个`;
-    apply.disabled = submitting || !dirty;
+    dialog.dataset.taskState = phase;
+    const { canUndo, canRedo } = history.state();
+    undo.disabled = submitting || !!gesture || !canUndo;
+    redo.disabled = submitting || !!gesture || !canRedo;
+    apply.disabled = submitting || !!gesture || !dirty;
     adjust.disabled = submitting || !movableIds().length || ['brush', 'topology'].includes(mode.input.value);
     reset.disabled = submitting || !dirty;
     pin.disabled = submitting || !movableIds().length;
     unpin.disabled = submitting || activeIds().every(id => !pins.has(id));
     for (const control of dialog.querySelectorAll('input, select')) control.disabled = submitting;
     cancel.disabled = submitting;
+    const closeButton = dialog.querySelector('.close-button');
+    if (closeButton) closeButton.disabled = submitting;
     const sculpting = mode.input.value === 'brush';
     const topology = mode.input.value === 'topology';
     topologyPanel.update({ shown: topology, submitting });
@@ -131,7 +172,7 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
       if (additive && selected[kind].has(id)) selected[kind].delete(id);
       else selected[kind].add(id);
     }
-    message.textContent = '';
+    clearError();
     update();
   }
 
@@ -188,6 +229,7 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
 
   function adjustDraft() {
     try {
+      const before = snapshot();
       const options = softOptions();
       if (!options) vertices = transformCageVertices(vertices, activeIds(), numericTransform(), pins);
       else {
@@ -198,13 +240,16 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
           vertices = move({ deltaMm });
         } else vertices = move(transform);
       }
-      message.textContent = '';
+      if (!sameVertices(before.vertices, vertices)) history.remember(before);
+      clearError();
       update();
     } catch (error) { showError(error); }
   }
 
   const adjust = button('调整草稿', adjustDraft, 'secondary');
   const reset = button('重置草稿', () => {
+    history.remember(snapshot());
+    baseBrushes = draftBrushes = brushes;
     vertices = cage.vertices.map(point => [...point]);
     if (draftCage !== cage) {
       draftCage = cage;
@@ -213,30 +258,46 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
       Object.values(selected).forEach(values => values.clear());
       mountView();
     }
-    baseBrushes = draftBrushes = brushes;
-    message.textContent = '';
+    clearError();
     update();
   }, 'secondary');
-  const pin = button('固定选点', () => { activeIds().forEach(id => pins.add(id)); update(); }, 'secondary');
-  const unpin = button('取消固定', () => { activeIds().forEach(id => pins.delete(id)); update(); }, 'secondary');
+  const undo = button('撤销草稿', () => restore('undo'), 'secondary');
+  const redo = button('重做草稿', () => restore('redo'), 'secondary');
+  const pin = button('固定选点', () => {
+    history.remember(snapshot());
+    activeIds().forEach(id => pins.add(id));
+    update();
+  }, 'secondary');
+  const unpin = button('取消固定', () => {
+    history.remember(snapshot());
+    activeIds().forEach(id => pins.delete(id));
+    update();
+  }, 'secondary');
   const clear = button('清除选择', () => setSelection(selection.input.value, [], false), 'secondary');
   const cancel = button('取消', () => closeDialog(), 'secondary');
   const apply = button('应用控制笼', async () => {
-    if (!changed() || submitting) return;
-    message.textContent = '';
+    if (!changed() || submitting || gesture) return;
+    clearError();
     submitting = true;
+    phase = 'submitting';
+    commitController = new AbortController();
     update();
     try {
       const patch = cageChanged() ? cageFeaturePatch(draftCage, vertices) : {};
       if (draftBrushes !== brushes) patch.brushes = structuredClone(draftBrushes);
-      const result = await onCommit(feature.id, patch);
-      if (result === false || ['failed', 'rejected'].includes(result?.status)) {
+      const result = await onCommit(feature.id, patch, { signal: commitController.signal });
+      if (result === false || ['failed', 'rejected', 'unknown', 'cancelled'].includes(result?.status)) {
         throw new Error(result?.error?.message || result?.message || '控制笼编辑未能提交。');
       }
+      commitController = null;
       if (!closed) closeDialog(false);
     } catch (error) {
-      if (!closed) showError(error);
+      if (!closed) {
+        phase = 'failed';
+        showError(error);
+      }
     } finally {
+      commitController = null;
       submitting = false;
       update();
     }
@@ -244,10 +305,12 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
 
   const controls = element('div', { class: 'dialog-footer' });
   controls.append(clear, pin, unpin);
+  const historyControls = element('div', { class: 'dialog-footer' });
+  historyControls.append(undo, redo);
   const footer = element('div', { class: 'dialog-footer' });
   footer.append(cancel, reset, adjust, apply);
   dialog.append(selection.row, show.row, points.row, translucent.row, box.row, brushPreview.row, summary,
-    controls, mode.row, soft.row, softPanel, direction.row, numeric, brushPanel.root, topologyPanel.root, message, footer);
+    controls, historyControls, mode.row, soft.row, softPanel, direction.row, numeric, brushPanel.root, topologyPanel.root, message, footer);
 
   for (const control of [selection, show, points, translucent, box, brushPreview]) control.input.addEventListener('change', update);
   for (const control of [mode, direction, soft, alongNormals]) control.input.addEventListener('change', () => {
@@ -292,21 +355,26 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   function addBrush() {
     const planned = brushCandidate();
     if (!(planned?.report?.maxDisplacementMm > 0) || draftBrushes.length >= 64) return;
+    history.remember(snapshot());
     draftBrushes = [...draftBrushes, planned.stroke];
-    message.textContent = '';
+    clearError();
     update();
   }
 
   function removeBrush() {
+    history.remember(snapshot());
     draftBrushes = draftBrushes.length > baseBrushes.length + 1 ? draftBrushes.slice(0, -1) : baseBrushes;
-    message.textContent = '';
+    clearError();
     update();
   }
 
   function adjustTopology(action, amount, axis, offsetMm) {
     try {
-      const result = applyCageTopology({ ...draftCage, vertices }, action, amount, axis, offsetMm, selectionSpec(), [...pins]);
+      const before = { ...draftCage, vertices };
+      const result = applyCageTopology(before, action, amount, axis, offsetMm, selectionSpec(), [...pins]);
+      if (JSON.stringify(before) === JSON.stringify(result.cage)) return;
       const next = cageSelectionElements(result.cage);
+      history.remember(snapshot());
       if (result.vertexIndexMap) {
         const indexMap = result.vertexIndexMap;
         const remap = ids => [...new Set(ids.map(id => indexMap[id]))];
@@ -326,7 +394,7 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
         Object.values(selected).forEach(values => values.clear());
         mountView();
       }
-      message.textContent = '';
+      clearError();
       update();
     } catch (error) { showError(error); }
   }
@@ -361,8 +429,18 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   }
 
   dialog._acceptSelection = true;
+  dialog._cancelPicking = () => {
+    if (submitting) return true;
+    if (drawing?.cancelGesture()) return true;
+    if (!box.input.checked) return false;
+    box.input.checked = false;
+    update();
+    return true;
+  };
   dialog._onClose = () => {
+    if (closed) return;
     closed = true;
+    commitController?.abort();
     drawing?.close();
     onDirtyChange?.(false);
     onStateChange?.(null);
@@ -377,14 +455,18 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
           const options = softOptions(), ids = activeIds();
           try {
             const softMove = options ? prepareSoftCageMove({ ...draftCage, vertices }, ids, options) : null;
-            gesture = { vertices, ids, center: cagePointCenter(vertices, movableIds()), soft: softMove };
-            message.textContent = '';
+            gesture = { vertices, ids, center: cagePointCenter(vertices, movableIds()), soft: softMove, before: snapshot() };
+            clearError();
+            update();
           } catch (error) {
             gesture = null;
             showError(error);
           }
         } else {
-          if (action === 'cancel' && gesture) vertices = gesture.vertices;
+          if (gesture) {
+            if (action === 'cancel') vertices = gesture.vertices;
+            else if (!sameVertices(gesture.vertices, vertices)) history.remember(gesture.before);
+          }
           gesture = null;
           update();
         }
@@ -392,7 +474,7 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
       onTransform(transform) {
         if (!gesture) return;
         vertices = gesture.soft ? gesture.soft.move(transform) : transformCageVertices(gesture.vertices, gesture.ids, transform, pins);
-        message.textContent = '';
+        clearError();
         update();
       },
       onError: showError,
@@ -402,7 +484,7 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   try {
     mountView();
     update();
-    return { state, close: closeDialog };
+    return { state, close() { if (!closed) closeDialog(); }, undoDraft: () => restore('undo'), redoDraft: () => restore('redo') };
   } catch (error) {
     closeDialog();
     throw error;
