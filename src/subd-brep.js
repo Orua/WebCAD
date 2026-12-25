@@ -100,7 +100,6 @@ export function buildSubdBRep(params, cad) {
         conversion.intersectionScreen = screenPatchIntersections(cage, patches, faces, cad);
       }
       solid = sewFaces({ faces, tolerance: sewingTolerance, makeSolid: true }, cad);
-      if (patches) conversion.seams.sewnTopology = verifySewnTopology(cage, solid, faces, cad);
       const area = cad.measureArea(solid), volume = cad.measureVolume(solid);
       const volumeRelativeError = Math.abs(volume - reference.volume) / Math.max(reference.volume, 1e-12);
       const areaRelativeError = Math.abs(area - reference.area) / Math.max(reference.area, 1e-12);
@@ -112,6 +111,14 @@ export function buildSubdBRep(params, cad) {
       const finalSurfaceDeviation = measureFinalDeviation(cad, solid, faces, sampler, conversion?.interpolationGrid ?? fitGrid, inspection);
       if (patches && !inspection && (finalSurfaceDeviation.failedSamples || finalSurfaceDeviation.maxDeviation > fittingTolerance)) {
         throw new Error(`SubD tensor patch measurement: ${finalSurfaceDeviation.failedSamples} failures, max ${finalSurfaceDeviation.maxDeviation} mm, limit ${fittingTolerance} mm`);
+      }
+      // An out-of-budget initial fit can only drive refinement. Run incident
+      // sections on admissible adaptive results, including a legacy fallback.
+      const checkContacts = adaptiveMode && !finalSurfaceDeviation.failedSamples &&
+        Number.isFinite(finalSurfaceDeviation.maxDeviation) && finalSurfaceDeviation.maxDeviation <= fittingTolerance;
+      if (patches || checkContacts) {
+        conversion.seams ??= {};
+        conversion.seams.sewnTopology = verifySewnTopology(cage, solid, faces, cad, checkContacts);
       }
       const report = {
         sampleDepth, fitGrid, fittingTolerance, sewingTolerance, area, volume,
@@ -154,6 +161,7 @@ export function buildSubdBRep(params, cad) {
       return build(patches, accepted, patches);
     } catch (error) {
       if (isWasmMemoryError(error) || error instanceof RangeError || error?.code) throw error;
+      if (error?.incidentContacts && adaptiveMode) conversion.adaptive.rejectedContacts = error.incidentContacts;
       conversion.fallbackReason = String(error?.message ?? error);
     }
   }
@@ -175,7 +183,7 @@ export function buildSubdBRep(params, cad) {
     dispose(fallback);
     if (isWasmMemoryError(error) || error instanceof RangeError || error?.code) throw error;
     throw Object.assign(new Error(`SubD adaptive fit failed (${conversion.fallbackReason}), fallback failed (${error?.message ?? error})`),
-      { code: 'GEOMETRY_INVALID', report: { conversion, finalSurfaceDeviation } });
+      { code: 'GEOMETRY_INVALID', report: { conversion, finalSurfaceDeviation, fallbackContacts: error?.incidentContacts } });
   }
 }
 
