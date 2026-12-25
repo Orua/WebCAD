@@ -201,6 +201,7 @@ export function buildSharedEdgeBridge(sources,params,cad) {
       requireGeometry(result.edges.every(e=>e.measurementComplete&&e.worst.angleDeg<=.3&&e.maxGapMm<=Math.min(.002,params.toleranceMm??.002)),
         '实面接界未通过 G1 或间隙验收。');
       shape.freeformReport={kind:'shared-edge-bridge',continuity:'G1',originalEdgeId:a.edgeId,setbacks,
+        seamQuality:{...result.continuity,edgeIds:indices},
         retainedFaceCount:rest.length+2,maxAngleDeg:Math.max(...result.edges.map(e=>e.worst.angleDeg)),
         maxGapMm:Math.max(...result.edges.map(e=>e.maxGapMm))};
       return shape;
