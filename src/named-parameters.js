@@ -129,12 +129,30 @@ function pathTarget(feature, expressionPath, path) {
   }
 }
 
+// In the original schema all three selectors were numeric leaves with an
+// implicit length unit. Only replay a binding already in the committed recipe,
+// and never allow its expression to retarget the protected topology.
+const subdIndex = /^(?:cage\.faces\.\d+\.\d+|cage\.creases\.\d+\.edge\.\d+|brushes\.\d+\.protectVertexIds\.\d+)$/;
+function protectedSubdIndex(previousDocument, feature, expressionPath, text, path) {
+  if (feature.op !== 'subdBody' || !subdIndex.test(expressionPath)) return null;
+  const prior = previousDocument?.features?.find(f => f.id === feature.id && f.op === feature.op);
+  if (!prior || prior.expressions?.[expressionPath] !== text) {
+    const error = new NamedParameterError('PARAM_PATH_INVALID', path, '控制笼面、折痕端点和笔刷保护点的顶点编号不能绑定尺寸表达式。请直接选择控制点。');
+    throw Object.assign(error, { featureId: feature.id });
+  }
+  const saved = pathTarget(prior, expressionPath, path);
+  return { index: saved.parent[saved.key], featureId: feature.id, path };
+}
+
 /** Pure pre-rebuild transformation. The caller owns atomic rebuild/commit and undo. */
-export function evaluateDocumentParameters(document, { previousDocument } = {}) {
+export function evaluateDocumentParameters(document, { previousDocument, onWarning } = {}) {
   object(document, 'document');
   if (!Array.isArray(document.features)) fail('PARAM_SCHEMA_INVALID', 'features', 'Document features must be an array.');
+  const prior = previousDocument ?? document;
+  if (!Array.isArray(prior.features)) fail('PARAM_SCHEMA_INVALID', 'previousDocument.features', 'Previous document features must be an array.');
   const output = cloneAssetDocument(document);
   const values = evaluateNamedParameters(document.parameters === undefined ? {} : document.parameters);
+  const warnings = [];
   let expressionCount = 0;
   for (let index = 0; index < output.features.length; index++) {
     const feature = output.features[index];
@@ -150,19 +168,28 @@ export function evaluateDocumentParameters(document, { previousDocument } = {}) 
       const path = `${expressionRoot}.${expressionPath}`;
       if (typeof text !== 'string') fail('PARAM_SCHEMA_INVALID', path, 'Feature expression must be a string.');
       const target = pathTarget(feature, expressionPath, path);
+      const protectedIndex = protectedSubdIndex(previousDocument, feature, expressionPath, text, path);
       const result = calculate(text, name => {
         if (!Object.hasOwn(values, name)) fail('PARAM_UNDEFINED', path, `Undefined parameter: ${name}.`);
         return values[name];
       }, path);
       if (result.unit !== target.unit) fail('PARAM_UNIT_MISMATCH', path, `Expression yields ${result.unit}; target requires ${target.unit}.`);
+      if (protectedIndex) {
+        const message = `旧工程的细分曲面绑定 ${expressionPath} 已锁定为顶点 ${protectedIndex.index}。修改尺寸不能更换顶点，请保留原参数值或重新选择控制点。`;
+        if (target.parent[target.key] !== protectedIndex.index ||
+            (previousDocument !== document && result.value !== protectedIndex.index)) {
+          throw Object.assign(new NamedParameterError('UNSAFE_LEGACY_REFERENCE', path, message), { featureId: feature.id });
+        }
+        warnings.push({ code: 'SUBD_TOPOLOGY_BINDING_PROTECTED', ...protectedIndex, message });
+        continue;
+      }
       validateSchema(target.schema, result.value, path);
       target.parent[target.key] = result.value;
     }
     if (entries.length && migratedOperationIds.includes(feature.op)) normalizeOperationParams(feature.op, feature.params);
     else if (entries.length) validateSchema(getOperation(feature.op).inputSchema, feature.params, `features.${index}.params`);
   }
-  const prior = previousDocument ?? document;
-  if (!Array.isArray(prior.features)) fail('PARAM_SCHEMA_INVALID', 'previousDocument.features', 'Previous document features must be an array.');
   assertHistoryEditSafe(prior,output);
+  for (const warning of warnings) onWarning?.(warning);
   return output;
 }

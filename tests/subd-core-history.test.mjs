@@ -157,3 +157,43 @@ if (isMainThread) test('editable V4 cage history replays the bore, reuses a sepa
     console.log(JSON.stringify({ before, after, v4Bytes: bytes.byteLength, steps: timelineList(redo).storedSteps }));
   } finally { engine.dispose(); }
 });
+
+if (isMainThread) test('SubD selector expressions cannot retarget a crease, cage face or protected brush vertex', async () => {
+  const doc = { version:4, documentId:'legacy-subd-selectors', imports:{}, parameters:{
+    height:{ value:1, unit:'mm' }, crown:{ value:10, unit:'mm' }
+  }, features:[{ id:'form', op:'subdBody', refs:[], params:structuredClone(SUBD_EXAMPLE) }] };
+  const feature = doc.features[0];
+  feature.params.cage.creases = [{ edge:[0,1], sharpness:.5 }];
+  feature.params.brushes = [{ mode:'inflate', centerMm:[0,0,10], radiusMm:20, strength:.2, protectVertexIds:[1] }];
+  const paths = ['cage.faces.0.3','cage.creases.0.edge.1','brushes.0.protectVertexIds.0'];
+  for (const path of paths) {
+    const changed = structuredClone(doc);
+    changed.features[0].expressions = { [path]:'height' };
+    assert.throws(() => evaluateDocumentParameters(changed, { previousDocument:doc }), {
+      code:'PARAM_PATH_INVALID', featureId:'form', path:'features.0.expressions.' + path
+    });
+    changed.parameters.height.value = 3;
+    assert.throws(() => evaluateDocumentParameters(changed), { code:'PARAM_PATH_INVALID' });
+  }
+
+  feature.expressions = Object.fromEntries(paths.map(path => [path,'height']));
+  feature.expressions['cage.vertices.6.2'] = 'crown';
+  const { reopened } = await editable(doc);
+  const warnings = [];
+  const loaded = evaluateDocumentParameters(reopened, { previousDocument:reopened, onWarning: w => warnings.push(w) });
+  assert.deepEqual(loaded, reopened);
+  assert.deepEqual(warnings.map(w => w.path), paths.map(path => 'features.0.expressions.' + path));
+  assert.ok(warnings.every(w => w.code === 'SUBD_TOPOLOGY_BINDING_PROTECTED' && w.featureId === 'form' && w.index === 1));
+  const edit = structuredClone(loaded);
+  edit.parameters.crown.value = 11;
+  const safe = evaluateDocumentParameters(edit, { previousDocument:loaded });
+  assert.equal(safe.features[0].params.cage.vertices[6][2], 11);
+  assert.deepEqual(safe.features[0].params.cage.creases[0].edge, [0,1]);
+  edit.parameters.height.value = 3;
+  assert.throws(() => evaluateDocumentParameters(edit, { previousDocument:loaded }), {
+    code:'UNSAFE_LEGACY_REFERENCE', featureId:'form', recoveryAction:'RESELECT_TOPOLOGY'
+  });
+  edit.features[0].expressions[paths[0]] = 'crown';
+  assert.throws(() => evaluateDocumentParameters(edit, { previousDocument:loaded }), {code:'PARAM_PATH_INVALID'});
+  assert.deepEqual(loaded, reopened);
+});
