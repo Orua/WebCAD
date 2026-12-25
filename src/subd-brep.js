@@ -1,7 +1,7 @@
 import { createRebuildSamplerCache, validateSubdCage } from './subd-catmark.js';
 import { measureFinalDeviation } from './geometry/freeform-core/final-deviation.js';
 import { screenPatchIntersections } from './geometry/freeform-core/intersections.js';
-import { inspectPatchSeams } from './geometry/freeform-core/patch-seams.js';
+import { inspectPatchSeams, verifySewnTopology } from './geometry/freeform-core/patch-seams.js';
 import { buildAdaptive } from './geometry/freeform-core/adaptive.js';
 import { fitExtraordinary } from './geometry/freeform-core/extraordinary.js';
 import { regularPatch, makePatchFace } from './geometry/freeform-core/regular.js';
@@ -100,12 +100,7 @@ export function buildSubdBRep(params, cad) {
         conversion.intersectionScreen = screenPatchIntersections(cage, patches, faces, cad);
       }
       solid = sewFaces({ faces, tolerance: sewingTolerance, makeSolid: true }, cad);
-      if (patches) {
-        const sewn = solid.faces;
-        try {
-          if (sewn.length !== patches.length) throw new Error('Sewing changed SubD patch count');
-        } finally { sewn.forEach(dispose); }
-      }
+      if (patches) conversion.seams.sewnTopology = verifySewnTopology(cage, solid, faces, cad);
       const area = cad.measureArea(solid), volume = cad.measureVolume(solid);
       const volumeRelativeError = Math.abs(volume - reference.volume) / Math.max(reference.volume, 1e-12);
       const areaRelativeError = Math.abs(area - reference.area) / Math.max(reference.area, 1e-12);
