@@ -1778,9 +1778,11 @@
   },
   "parameters": {
     "tools": [
-      "document.parameters"
+      "document.parameters",
+      "getState"
     ],
-    "method": "execute"
+    "method": "execute",
+    "usage": "命名参数支持添加、修改、删除和字段表达式。parameters[name]=null 删除定义，bindings[featureId][path]=null 解除绑定并保留当前值。尚有引用时拒绝删除。"
   },
   "undo": {
     "tools": [

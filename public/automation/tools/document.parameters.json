@@ -72,10 +72,10 @@
         ],
         "properties": {
           "parameters": {
-            "description": "Name -> {value:number|string,unit:\"mm\"|\"scalar\"}; merged with current definitions."
+            "description": "Name -> {value:number|string,unit:\"mm\"|\"scalar\"}; merged with current definitions. Use null to delete a definition without remaining references."
           },
           "bindings": {
-            "description": "Feature ID -> numeric params dot path -> expression; merged with existing bindings."
+            "description": "Feature ID -> numeric params dot path -> expression; merged with existing bindings. Use null to detach one field and keep its previous value."
           }
         }
       }
@@ -134,10 +134,10 @@
     ],
     "properties": {
       "parameters": {
-        "description": "Name -> {value:number|string,unit:\"mm\"|\"scalar\"}; merged with current definitions."
+        "description": "Name -> {value:number|string,unit:\"mm\"|\"scalar\"}; merged with current definitions. Use null to delete a definition without remaining references."
       },
       "bindings": {
-        "description": "Feature ID -> numeric params dot path -> expression; merged with existing bindings."
+        "description": "Feature ID -> numeric params dot path -> expression; merged with existing bindings. Use null to detach one field and keep its previous value."
       }
     }
   },
@@ -192,10 +192,10 @@
         ],
         "properties": {
           "parameters": {
-            "description": "Name -> {value:number|string,unit:\"mm\"|\"scalar\"}; merged with current definitions."
+            "description": "Name -> {value:number|string,unit:\"mm\"|\"scalar\"}; merged with current definitions. Use null to delete a definition without remaining references."
           },
           "bindings": {
-            "description": "Feature ID -> numeric params dot path -> expression; merged with existing bindings."
+            "description": "Feature ID -> numeric params dot path -> expression; merged with existing bindings. Use null to detach one field and keep its previous value."
           }
         }
       }
@@ -278,5 +278,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b33255abc4b5e2989b34d5e7bb8f32e458319340042a4387802db691221fa0c2"
+  "docsHash": "sha256:138d751075185aaca0513ebf1ca47ca585b30aeabb0c74d014bb7cf02ed81319"
 }
