@@ -1,3 +1,4 @@
+import {supportedReferencePaths} from './modeling/feature-references/contract.js';
 import {effectiveDocument} from './feature-suppression.js';
 import {RebuildPool} from './rebuild-pool.js';
 import {geometryFeatureSignature} from './services/geometry-signature.js';
@@ -11,7 +12,7 @@ export async function rebuildWithPool(kernel,document,{workers,headless=false,di
   const assembly=Object.values(document.imports||{}).some(item=>item.format==='assembly'||item.importTransform);
   // Parallel branch checkpoints currently do not transport topology evidence.
   const needsReferences=document.features.some(f=>f.topologyReferences!==undefined||
-    (captureReferences&&['chamfer','fillet','faceHole'].includes(f.op)));
+    (captureReferences&&supportedReferencePaths(f)!==null));
   const eligible=!needsReferences&&workers!==0&&cold&&!assembly&&!isLegacyTopologyProject(document.features)&&!document.features.some(row=>row.compiledCheckpoint)&&roots>1&&(workers!==undefined||document.features.length>=8);
   if(!eligible)return kernel.rebuild(document,{headless,displayCoarsen,deferMassProperties,captureReferences});
   const pool=new RebuildPool(workers===undefined?{}:{workers}),started=performance.now();
