@@ -1038,6 +1038,13 @@ export function createUI(root,callbacks={}) {
  }
  if(f?.op==='profileConstraints'){renderConstraintProperties({area,feature:f,body,element,addField,onEdit:callbacks.onEditFeature,onError:message=>api.showError(message)});return;}
  if(f?.op==='relief'){const compileButton=button('后台精确计算',()=>showServicesFeatureCompile({feature:f,getState:()=>state,openDialog,element,button,onCompile:callbacks.onCompileServicesFeature,prepareUpgrade:callbacks.onPrepareReliefTopologyUpgrade,applyUpgrade:callbacks.onApplyReliefTopologyUpgrade,close:closeDialog}),'secondary');compileButton.disabled=state.busy;area.append(compileButton);}
+ if(body?.surfaceSculptReport?.quality){
+   const q=body.surfaceSculptReport.quality;
+   const panel=element('details',{class:'property-details'});
+   panel.append(element('summary',{},'光顺前后对照 · 采样最大偏差 '+q.maxDeviationMm.toPrecision(4)+' mm'),
+     element('p',{class:'property-callout'},'峰值曲率 '+q.before.maxAbsCurvaturePerMm.toPrecision(4)+' → '+q.after.maxAbsCurvaturePerMm.toPrecision(4)+' mm⁻¹，法向最大变化 '+q.maxNormalChangeDeg.toPrecision(4)+'°，有效 '+q.validSamples+' 点，缺测 '+q.missingSamples+' 点。'));
+   area.append(panel);
+ }
  if(body?.detailReport){const panel=element('details',{class:'property-details'});panel.append(element('summary',{},'精确造型 · 验证与耗时'),element('pre',{class:'info-content'},JSON.stringify(body.detailReport,null,2)));area.append(panel);}
  if(body?.chainReport)area.append(element('p',{class:'property-callout'},`${body.chainReport.linkCount} 节链条 · 实际总长 ${Number(body.chainReport.lengthMm.toFixed(3))} mm · 节距 ${Number(body.chainReport.pitchMm.toFixed(3))} mm`));
  if(body?.threadReport)area.append(element('p',{class:'property-callout'},`实际 V 槽螺纹 · 螺距 ${body.threadReport.pitchMm} mm · 径向牙深 ${body.threadReport.depthMm} mm · 轴向长度 ${body.threadReport.lengthMm} mm。未使用标准规格或配合公差库。`));

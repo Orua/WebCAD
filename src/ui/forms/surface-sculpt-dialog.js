@@ -16,10 +16,24 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
   const components=vector.map((input,i)=>label('方向 '+['X','Y','Z'][i],input));
   const range=label('影响半径（mm）',influence);
   const amountRow=label('位移（mm，负数反向）',amount);
+  const enableFairing=element('input',{type:'checkbox',name:'boundedFairing'});
+  const wholeFace=element('input',{type:'checkbox',name:'wholeFace'});
+  const strength=number('fairStrength',.65,.01,1),iterations=number('fairIterations',12,1,32);
+  const rings=number('lockRings',0,0,8);
+  iterations.step=rings.step='1';
+  const fairRows=[label('启用限幅光顺与质量对照',enableFairing),label('整面修顺（点选定向）',wholeFace),
+    label('光顺强度',strength),label('迭代次数',iterations),label('保护点外扩圈数',rings)];
   const controls=element('div',{class:'dialog-footer wide'});
   let source=null,points=[],locks=[],pickingLock=false;
 
   function refresh(message){
+    const fair=strategy.value==='fair';
+    for(const [index,row] of fairRows.entries()){
+      row.hidden=!fair||(index>0&&!enableFairing.checked);
+      row.querySelector('input').disabled=row.hidden;
+    }
+    if(mode.value!=='point'){wholeFace.disabled=true;wholeFace.checked=false;}
+    if(!locks.length){rings.disabled=true;rings.value='0';}
     const name=getState().bodies.find(body=>body.id===source?.bodyId)?.name;
     const ready=!!name&&(mode.value==='point'?points.length===1:points.length>=3);
     target.dataset.ready=String(ready);
@@ -52,7 +66,8 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
     if(fair&&Number(amount.value)<=0)amount.value='.8';
     changed();
   });
-  form.append(target,label('操作',strategy),label('选区方式',mode),label('方向',direction),amountRow,range,...angles,...components,controls);
+  enableFairing.addEventListener('change',()=>refresh());
+  form.append(target,label('操作',strategy),label('选区方式',mode),label('方向',direction),amountRow,range,...angles,...components,...fairRows,controls);
 
   d._surfaceSculptPick=hit=>{
     if(hit?.type!=='face'||!hit.point)return false;
@@ -79,7 +94,10 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
       kind==='vector'?{kind,vector:vector.map(input=>Number(input.value))}:{kind};
     const scope=mode.value==='point'?{kind:'point',pointMm:points[0]}:{kind:'region',pointsMm:points};
     setGuide(null);
-    return {faceId:source.faceId,scope,direction:motion,strategy:strategy.value,...(locks.length?{lockPointsMm:locks}:{}),amountMm:Number(amount.value),influenceMm:Number(influence.value),_targetRefs:[source.bodyId]};
+    const fairing=strategy.value==='fair'&&enableFairing.checked?{
+      strength:Number(strength.value),iterations:Number(iterations.value),wholeFace:wholeFace.checked,lockRings:Number(rings.value)
+    }:null;
+    return {...(fairing?{fairing}:{}),faceId:source.faceId,scope,direction:motion,strategy:strategy.value,...(locks.length?{lockPointsMm:locks}:{}),amountMm:Number(amount.value),influenceMm:Number(influence.value),_targetRefs:[source.bodyId]};
   });
   d.append(form);refresh();
   const selected=getState().selectedTopology;
