@@ -1,5 +1,6 @@
 import { createRebuildSamplerCache, validateSubdCage } from './subd-catmark.js';
 import { measureFinalDeviation } from './geometry/freeform-core/final-deviation.js';
+import { screenPatchIntersections } from './geometry/freeform-core/intersections.js';
 import { inspectPatchSeams } from './geometry/freeform-core/patch-seams.js';
 import { fitExtraordinary } from './geometry/freeform-core/extraordinary.js';
 import { regularPatch, makePatchFace } from './geometry/freeform-core/regular.js';
@@ -93,7 +94,10 @@ export function buildSubdBRep(params, cad) {
           faces.push(fitFaceSamples(points, cad, fittingTolerance));
         }
       }
-      if (patches) conversion.seams = inspectPatchSeams(cage, faces, regular, cad, sewingTolerance);
+      if (patches) {
+        conversion.seams = inspectPatchSeams(cage, faces, regular, cad, sewingTolerance);
+        conversion.intersectionScreen = screenPatchIntersections(cage, patches, faces, cad);
+      }
       solid = sewFaces({ faces, tolerance: sewingTolerance, makeSolid: true }, cad);
       if (patches) {
         const sewn = solid.faces;

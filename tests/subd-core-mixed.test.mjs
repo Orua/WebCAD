@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
+import { screenPatchIntersections } from '../src/geometry/freeform-core/intersections.js';
+import { makePatchFace } from '../src/geometry/freeform-core/regular.js';
 import { buildSubdBRep } from '../src/subd-brep.js';
 import { SUBD_EXAMPLE } from '../src/subd-contract.js';
 import { diagnoseSurface } from '../src/surface-repair.js';
@@ -98,4 +100,15 @@ test('a failed OCCT sewing candidate reverts to the original cage at unchanged t
     assert.equal(conversion.fallbackPatchCount, 6);
     assert.deepEqual(rest, original.subdApproximation);
   } finally { original.delete(); result.delete(); }
+});
+
+test('nonincident crossing surfaces are rejected by a real OCCT section', () => {
+  const cage = { faces: [[0,1,2,3], [4,5,6,7]] };
+  const plane = xyz => ({ uKnots: [0,0,1,1], vKnots: [0,0,1,1], uDegree: 1, vDegree: 1,
+    poles: [-1,1].map(u => [-1,1].map(v => xyz(u,v))) });
+  const patches = [plane((u,v) => [u,v,0]), plane((u,v) => [0,u,v])];
+  const faces = patches.map(patch => makePatchFace(cad, patch, 1e-7));
+  try {
+    assert.throws(() => screenPatchIntersections(cage, patches, faces, cad), /self-intersection between nonincident patches 0,1/);
+  } finally { faces.forEach(face => face.delete()); }
 });
