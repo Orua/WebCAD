@@ -1372,7 +1372,13 @@ export class CadKernel {
     const features = document.features;
     const referenced=new Set(features.flatMap(feature=>feature.refs||[]));
     const deferred=new Set((document.hidden||[]).filter(id=>!referenced.has(id)));
-    const displayCached=id=>{const entry=this.renderCache.get(id);return entry?.body.displayDeferred&&!deferred.has(id)?null:entry;};
+    const displayCached=id=>{
+      const entry=this.renderCache.get(id);
+      if(entry?.body.displayDeferred&&!deferred.has(id))return null;
+      // A deferred first paint cannot satisfy a later request for exact mass.
+      if(entry?.deferredMassRequest&&!deferMassProperties&&entry.body.metricsDeferred)return null;
+      return entry;
+    };
     const signatures = features.map(geometryFeatureSignature);
     const fingerprints=rebuildFingerprints(document),reusable=new Set(features.filter(f=>this.featureFingerprints?.get(f.id)===fingerprints.get(f.id)&&(this.shapes.has(f.id)||f.op==='remove')).map(f=>f.id));
     let prefix = 0;
@@ -1509,7 +1515,7 @@ export class CadKernel {
         if(cached&&feature.op==='relief'&&body.reliefReport?.layers&&feature.params.layers)body.reliefReport={...body.reliefReport,layers:body.reliefReport.layers.map((layer,i)=>({...layer,name:feature.params.layers[layer.index??i]?.name??layer.name}))};
         body.name=displayNames.get(id)??body.name;
         if (!cached) body.renderVersion = String(++this.renderVersion);
-        nextRenderCache.set(id, { body });
+        nextRenderCache.set(id, { body, deferredMassRequest:deferMassProperties });
         return body;
       });
       this.displayFeatureId=null;

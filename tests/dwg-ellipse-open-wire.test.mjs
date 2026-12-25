@@ -10,9 +10,9 @@ const model=QUICK_MODELS.ellipseOpenWire;
 assert.ok(quickModelIconKinds.includes('ellipseOpenWire'));
 assert.ok(model.label&&model.labelEn&&model.description&&model.descriptionEn);
 for(const field of model.fields)assert.ok(Object.hasOwn(model.defaults,field.key));
-const run=params=>kernel.rebuild({version:1,features:[{id:'open',op:'quickModel',params,refs:[],name:'open'}],imports:{},hidden:[]});
+const run=(params,options)=>kernel.rebuild({version:1,features:[{id:'open',op:'quickModel',params,refs:[],name:'open'}],imports:{},hidden:[]},options);
 const input={kind:'ellipseOpenWire',innerWidth:15,innerHeight:20,sectionSize:3.5,gapWidth:0.2};
-const result=await run(input);
+const result=await run(input,{deferMassProperties:true});
 assert.equal(result.stats.solids,1);
 assert.equal(result.bodies[0].metricsDeferred,true);assert.equal(result.stats.volume,null);
 // Independent text-to-cad STEP used adaptive integration and read 635.5139
@@ -34,6 +34,9 @@ for(const face of faces){
 caps.sort((a,b)=>a-b);
 assert.equal(caps.length,2,`bottom flat cap count ${caps.length}`);
 assert.ok(Math.abs(caps[0]+0.1)<1e-5&&Math.abs(caps[1]-0.1)<1e-5,`gap caps ${caps}`);
+const eager=await run(input);
+assert.equal(eager.bodies[0].metricsDeferred,false);
+assert.ok(Math.abs(eager.stats.volume-measured.volume)<1e-5);
 const before=(await kernel.export('brep')).data;
 for(const bad of [{innerWidth:0},{innerHeight:15},{sectionSize:4},{gapWidth:0},{gapWidth:3.5},{gapWidth:NaN}]){
   await assert.rejects(run({...input,...bad}));
