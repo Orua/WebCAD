@@ -1,5 +1,6 @@
 import { createRebuildSamplerCache, validateSubdCage } from './subd-catmark.js';
 import { measureFinalDeviation } from './geometry/freeform-core/final-deviation.js';
+import { screenSingleCharts } from './geometry/freeform-core/single-chart.js';
 import { screenPatchIntersections } from './geometry/freeform-core/intersections.js';
 import { inspectPatchSeams, verifySewnTopology } from './geometry/freeform-core/patch-seams.js';
 import { buildAdaptive } from './geometry/freeform-core/adaptive.js';
@@ -116,6 +117,10 @@ export function buildSubdBRep(params, cad) {
       // sections on admissible adaptive results, including a legacy fallback.
       const checkContacts = adaptiveMode && !finalSurfaceDeviation.failedSamples &&
         Number.isFinite(finalSurfaceDeviation.maxDeviation) && finalSurfaceDeviation.maxDeviation <= fittingTolerance;
+      if (checkContacts) {
+        conversion.intersectionScreen ??= { globalSelfIntersectionCertified: false };
+        conversion.intersectionScreen.singleCharts = screenSingleCharts(faces, cad);
+      }
       if (patches || checkContacts) {
         conversion.seams ??= {};
         conversion.seams.sewnTopology = verifySewnTopology(cage, solid, faces, cad, checkContacts);
@@ -162,6 +167,7 @@ export function buildSubdBRep(params, cad) {
     } catch (error) {
       if (isWasmMemoryError(error) || error instanceof RangeError || error?.code) throw error;
       if (error?.incidentContacts && adaptiveMode) conversion.adaptive.rejectedContacts = error.incidentContacts;
+      if (error?.singleCharts && adaptiveMode) conversion.adaptive.rejectedSingleCharts = error.singleCharts;
       conversion.fallbackReason = String(error?.message ?? error);
     }
   }
@@ -183,7 +189,8 @@ export function buildSubdBRep(params, cad) {
     dispose(fallback);
     if (isWasmMemoryError(error) || error instanceof RangeError || error?.code) throw error;
     throw Object.assign(new Error(`SubD adaptive fit failed (${conversion.fallbackReason}), fallback failed (${error?.message ?? error})`),
-      { code: 'GEOMETRY_INVALID', report: { conversion, finalSurfaceDeviation, fallbackContacts: error?.incidentContacts } });
+      { code: 'GEOMETRY_INVALID', report: { conversion, finalSurfaceDeviation, fallbackContacts: error?.incidentContacts,
+        fallbackSingleCharts: error?.singleCharts } });
   }
 }
 
