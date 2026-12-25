@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import {CadKernel} from '../src/cad-kernel.js';
+import {signedVolume} from '../src/modeling/precise-volume.js';
 import {solveReliefDesign} from '../src/relief-design-field.js';
 import {fitReliefDesignField} from '../src/relief-design-fit.js';
 import {prepareReliefDesignRelief} from '../src/relief-design-brep.js';
@@ -46,8 +47,14 @@ test('fit-bound relief builds one valid closed exact BRep solid with the expecte
   const shape=kernel.activeShape('relief'),bb=shape.boundingBox;
   try{assert.ok(bb.bounds[1][2]<=4+plan.previewArgs.params.depthMm+1e-6);assert.ok(bb.bounds[1][2]>4+.01);}finally{bb.delete?.();}
   // STEP export of the resulting solid re-imports as one solid with the same volume.
+  // Match the kernel's adaptive B-spline volume integral and keep the STEP orientation sign.
   const step=await kernel.export('step',['relief']),round=(await cad.importSTEP(new Blob([step.data]))).asShape3D();
-  try{assert.equal(round.solids.length,1);assert.ok(Math.abs(cad.measureVolume(round)-body.volume)<1e-3);}finally{round.delete();}
+  const solids=round.solids;
+  try{
+    assert.equal(solids.length,1);
+    const volume=signedVolume(round,oc);
+    assert.ok(Math.abs(volume-body.volume)<1e-3,'step '+volume+' vs '+body.volume);
+  }finally{solids.forEach(s=>s.delete());round.delete();}
   assert.ok(fit.fit.report.metrics.protection.maxMm<=1e-9);
  }finally{kernel.dispose();}
 });

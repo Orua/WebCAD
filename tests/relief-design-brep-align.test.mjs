@@ -6,6 +6,7 @@ import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import {createPageAPI} from '../src/page-api.js';
 import {CadKernel} from '../src/cad-kernel.js';
+import {signedVolume} from '../src/modeling/precise-volume.js';
 import {selectedPlanarTarget,brepRequestFields,defaultFaceXDirection} from '../src/ui/forms/relief-design-brep-panel.js';
 const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});cad.setOC(oc);
 class BrowserWorker{
@@ -43,7 +44,14 @@ test('engraveDepth: a real authored raised design is fitted as engrave and cut i
   const body=(await kernel.rebuild(doc)).bodies[0];
   assert.equal(body.solidCount,1);assert.ok(body.reliefReport.removedMm3>1);assert.equal(body.reliefReport.addedMm3,0);assert.ok(Math.abs(3600-body.volume-body.reliefReport.removedMm3)<1e-6);
   const v=cad.makeVertex([s.centerMm[0]+1,s.centerMm[1]+1,4]);try{const d=cad.measureDistanceBetween(kernel.activeShape('relief'),v);assert.ok(d>.1&&d<=.4+1e-6,'cavity depth ~ authored height '+d);}finally{v.delete();}
-  const step=await kernel.export('step',['relief']),round=(await cad.importSTEP(new Blob([step.data]))).asShape3D();try{assert.ok(Math.abs(cad.measureVolume(round)-body.volume)<5e-3,'step '+cad.measureVolume(round)+' vs '+body.volume+' solids '+round.solids.length);}finally{round.delete();}
+  // Match the kernel's adaptive B-spline volume integral and keep the STEP orientation sign.
+  const step=await kernel.export('step',['relief']),round=(await cad.importSTEP(new Blob([step.data]))).asShape3D();
+  const solids=round.solids;
+  try{
+    assert.equal(solids.length,1);
+    const volume=signedVolume(round,oc);
+    assert.ok(Math.abs(volume-body.volume)<5e-3,'step '+volume+' vs '+body.volume);
+  }finally{solids.forEach(s=>s.delete());round.delete();}
  }finally{globalThis.Worker=old;kernel.dispose();}
 });
 
