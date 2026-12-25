@@ -172,6 +172,21 @@
 .right-panel .cad-dialog .form-field{min-width:0;font-size:13px}
 .right-panel .cad-dialog input:not([type="checkbox"]),.right-panel .cad-dialog select{width:100%;min-width:0;min-height:34px;font-size:14px}
 .right-panel .cad-dialog .dialog-footer{position:sticky;bottom:-12px;z-index:3;margin-top:auto;padding:10px 0 12px;background:#fff;display:flex;flex-wrap:wrap}
+.cad-dialog:has(>.parameter-editor){width:min(670px,94vw);max-height:90dvh;overflow:auto}
+.cad-dialog .parameter-editor,.parameter-editor .property-form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+.parameter-editor fieldset{margin:0;padding:12px;border:1px solid var(--ui-border,#cfd8e3);border-radius:8px}
+.parameter-editor legend{padding:0 6px;font-weight:600}
+.parameter-editor .parameter-row{display:grid;align-items:end;grid-template-columns:minmax(100px,1fr) minmax(120px,1.25fr) 96px auto;gap:8px;min-width:0}
+.parameter-editor .parameter-row .property-footnote{grid-column:1/-1}
+.parameter-editor .parameter-binding-row{grid-template-columns:minmax(0,1fr) auto}
+.parameter-editor .parameter-row-removed label{opacity:.55}
+.parameter-editor :is(label,select,input){min-width:0;max-width:100%}
+.parameter-editor .form-field :is(select,input){width:100%}
+.parameter-editor .dialog-footer{position:sticky;bottom:0;background:var(--ui-surface,#fff);padding:10px 0}
+@media(max-width:560px){
+ .parameter-editor .parameter-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .parameter-editor .parameter-binding-row{grid-template-columns:minmax(0,1fr) auto}
+}
 .right-panel .cad-dialog .cage-actions{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0}
 .right-panel .cad-dialog .cage-actions button,.right-panel .cad-dialog .dialog-footer button{min-height:36px;flex:1}
 .task-target{padding:8px 10px;border:1px solid #c8d0dc;background:#f4f6fa;border-radius:6px;font-size:13px;line-height:1.4}

@@ -68,7 +68,7 @@ import { inspectProfileModel } from './profile-inspection.js';
 import { prepareAnalyticProfileEdit } from './profile-editing.js';
 import {projectEdgeToProfile,projectPointToProfile} from './profile-projection.js';
 import { FINISH_KEYS,EDITOR_ACTIONS } from './editor-actions.js';
-import { evaluateDocumentParameters, evaluateNamedParameters } from './named-parameters.js';
+import { evaluateDocumentParameters, evaluateNamedParameters, patchDocumentParameters } from './named-parameters.js';
 import { t, getLanguage, setLanguage } from './i18n.js';
 import { referenceNames } from './reference-tool-fields.js';
 
@@ -260,6 +260,7 @@ const ui=createUI(document.getElementById('app'),{
   onPickCandidate:hit=>pick(hit,false),
   onEditFeature:(id,params,name)=>{assertHumanEditing();const feature=documentModel.features.find(f=>f.id===id);params=intentForUIParameterEdit(feature?.op,{...feature?.params,...params});return editFeature(id,params,name).then(result=>{ui.clearPropertyDraft();return result;});},
   onPreviewFeatureEdit:(featureId,params)=>{const feature=documentModel.features.find(f=>f.id===featureId);params=intentForUIParameterEdit(feature?.op,{...feature?.params,...params});return runEditorAction('preview.start',{featureEdit:{featureId,params}},{fromUI:true});},
+  onPatchParameters:args=>runEditorAction('document.parameters',args,{fromUI:true}),
   onSetSuppressed:(featureId,suppressed)=>runEditorAction('feature.edit',{featureId,params:{},suppressed},{fromUI:true}),
   onCompileServicesFeature:featureId=>runEditorAction('feature.compileServices',{featureId,allowUpload:true},{fromUI:true}),
   onPrepareReliefTopologyUpgrade:(featureId,maskStrategy)=>pageAPI.prepareReliefTopologyUpgrade({context:pageAPI.createRequestContext(),featureId,...(maskStrategy?{maskStrategy}:{})}),
@@ -501,7 +502,7 @@ async function routeChangedFeature(next,{signal,expectedRevision,featureId,expli
   error.routingDecision=decision;throw error;}
 }
 
-async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,expectedRevision,newInstance=false,restoring=false,restoredFrom=null,historyLabel,hardTimeoutMs,deferMassProperties=false,origin='user',preserveWorkFrame=false}={}){
+async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,expectedRevision,parameterPatch,newInstance=false,restoring=false,restoredFrom=null,historyLabel,hardTimeoutMs,deferMassProperties=false,origin='user',preserveWorkFrame=false}={}){
   if(busy)throw new Error('当前操作尚未完成，请稍候。');
   if(!kernelReady)throw new Error('建模内核尚未就绪。');
   const operationBegan=performance.now();historyPerformance={};setBusy(true,'正在计算精确实体…');
@@ -517,7 +518,8 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     const intent=!newInstance&&!restoring?createViewportSelectionIntent(selectedTopology,selectionContext):null;
     const selectionRequest=previewNext?{selectionTicket:previewKernelCache?.result?.selectionTicket}:{selectionIntent:intent};
     const parameterWarnings=[];
-    if(next.parameters!==undefined||next.features.some(f=>f.expressions))
+    if(parameterPatch)next=patchDocumentParameters(previousDocument,parameterPatch,{onWarning:w=>parameterWarnings.push(w)});
+    else if(next.parameters!==undefined||next.features.some(f=>f.expressions))
       next=evaluateDocumentParameters(next,{previousDocument,onWarning:w=>parameterWarnings.push(w)});
     assertHistoryEditSafe(previousDocument,next);
     // Keep every committed project saveable through the bounded browser file API.
@@ -1191,7 +1193,7 @@ async function performAction(action,params={}){
   params=params||{};
   if(action==='parameters'){
     const {revision:r,...c}=pageAPI.getState().context;
-    const result=await pageAPI.execute({context:{...c,expectedRevision:r},idempotencyKey:crypto.randomUUID(),action:'document.parameters',args:{parameters:params.parameters}});
+    const result=await pageAPI.execute({context:{...c,expectedRevision:r},idempotencyKey:crypto.randomUUID(),action:'document.parameters',args:{parameters:params.parameters,...(params.bindings?{bindings:params.bindings}:{})}});
     if(result.status==='failed')throw Object.assign(new Error(result.error.message),result.error);return result;
   }
   if(action==='reference.snapNearest'){
@@ -1581,12 +1583,7 @@ async function executeAI(command,args={},options={}){
     void autosave();return aiState();
   }
   if(command==='set_parameters'){
-    const next=clone(documentModel);next.parameters={...(next.parameters||{}),...args.parameters};
-    for(const [id,expressions] of Object.entries(args.bindings||{})){
-      const f=next.features.find(f=>f.id===id);if(!f)throw Object.assign(new Error('Unknown feature for expression binding'),{code:'STALE_REFERENCE'});
-      f.expressions={...(f.expressions||{}),...expressions};
-    }
-    await rebuild(next,options);return aiState();
+    await rebuild(documentModel,{...options,parameterPatch:args,historyLabel:'命名参数与字段绑定'});return aiState();
   }
   if(command==='file_new'){
     assertNewAllowed({unsaved:args?.unsaved??'fail',dirty});

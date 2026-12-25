@@ -118,7 +118,7 @@ export const UI_API_ROUTES = Object.freeze({
   perPartMetal:{tools:['body.appearance'],method:'execute'},bodyColor:{tools:['body.appearance'],method:'execute'},metalFinish:{tools:['document.appearance'],method:'execute'},
   materialSettings:{tools:['getMaterials','document.materials','measureMass'],method:'execute',usage:'配置参考密度和默认/对象重量材料；重量g=mm³×g/cm³÷1000，未知体积返回null。'},
   camera:{tools:['setView','getState'],method:'setView',usage:'相机用 position、target、up。正交视口使用 orthographicHeightMm 指定可见高度，getState().view.camera 回读滚轮缩放后的有效高度。'},
-  parameters:{tools:['document.parameters'],method:'execute'},undo:{tools:['history.undo'],method:'execute'},redo:{tools:['history.redo'],method:'execute'},
+  parameters:{tools:['document.parameters','getState'],method:'execute',usage:'命名参数支持添加、修改、删除和字段表达式。parameters[name]=null 删除定义，bindings[featureId][path]=null 解除绑定并保留当前值。尚有引用时拒绝删除。'},undo:{tools:['history.undo'],method:'execute'},redo:{tools:['history.redo'],method:'execute'},
   preview:{tools:['preview.start','convertLogoPdf'],method:'execute',usage:'PDF 字节可用 convertLogoPdf 取得待复核 regions，再用 preview.start 放置。'},commitPreview:{tools:['preview.commit'],method:'execute'},cancelPreview:{tools:['preview.cancel'],method:'execute'},
   sketch:{tools:['extrude'],method:'execute',usage:'兼容的轮廓并拉伸入口对应 extrude，传 profile/points/plane 等显式参数。主绘制轮廓入口用 sketchProfile，再单独 profileExtrude；不需要模拟逐点点击。'},
   measure:{tools:['measure','queryGeometry','getState'],method:'measure',usage:'实体/面/边精确测量；属性区“计算精确尺寸、面积与体积”调用 measure(kind:body)，完成后读 getState().bodies[].area，单位mm²。局部材料用 kind:region 加轴对齐 minMm/maxMm，只读交集体积，不回填整体度量。两点距离用 points:[XYZ,XYZ]，来源标为输入坐标。'},

@@ -1,3 +1,4 @@
+import {showParameterEditor} from './ui/freeform/parameter-editor.js';
 import {showBodyResizeDialog,renderBodyResizeProperties} from './ui/body-resize.js';
 import {renderBodySurfaceProperties} from './ui/body-surface-properties.js';
 import {PUBLIC_EDITION,requireIntegratedCapability} from './edition.js';
@@ -811,20 +812,16 @@ export function createUI(root,callbacks={}) {
  const header=q('.header-actions');for(const item of UI_LAYOUT.header){const b=button(item.label,()=>run(item.action),item.style||'');b.replaceChildren(actionIcon(item.action));b.setAttribute('aria-label',item.label);b.title=item.label;b.dataset.action=item.action;header.append(b);}
  const languageSelect=element('select',{class:'language-select','aria-label':'Language / 语言','data-no-translate':''});languageSelect.append(element('option',{value:'zh'},'中文'),element('option',{value:'en'},'English'));languageSelect.value=getLanguage();languageSelect.addEventListener('change',()=>{setLanguage(languageSelect.value);translator.translate();emit('language',{language:getLanguage()});});// Language is accessed from the Settings tab.;
  function parametersDialog(){
-  const values=window.webcad.api.getState(),d=openDialog('命名参数','给常用尺寸起名，例如 壁厚=2，让多个尺寸引用同一数值。数值使用所选单位；表达式直接引用参数名，例如 length-edgeMargin。一次应用是一个可撤销动作。');
-  const form=element('form',{'data-parameter-form':''}),table=element('div',{class:'property-grid'}),rows=[];
-  function row(name='',definition={value:'',unit:'mm'}){
-    const line=element('div',{class:'parameter-row'}),n=element('input',{placeholder:'参数名',value:name,'aria-label':'参数名'}),v=element('input',{value:String(definition.value),name:name||'newParameter','aria-label':name||'参数值'}),u=element('select',{'aria-label':'单位'});
-    for(const unit of ['mm','scalar'])u.append(element('option',{value:unit},unit));u.value=definition.unit;
-    line.append(n,v,u);table.append(line);rows.push({n,v,u});
-  }
-  for(const[name,definition]of Object.entries(values.parameters))row(name,definition);
-  row();const error=element('p',{role:'alert'}),apply=button('应用参数',null,'primary');apply.type='submit';
-  form.append(table,error,apply);form.onsubmit=async event=>{event.preventDefault();const parameters={};for(const{n,v,u}of rows){if(!n.value.trim())continue;const text=v.value.trim();parameters[n.value.trim()]={value:/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)?Number(text):text,unit:u.value};}
-    apply.disabled=true;try{const result=await callbacks.onAction('parameters',{parameters});if(result!==false)closeDialog();else api.showError('参数更新失败，原工程保留。');error.textContent='';}catch(e){api.showError(e);error.textContent='';}finally{apply.disabled=false;}};
-  d.append(form);const bindings=element('pre',{},values.features.filter(f=>f.expressions).map(f=>f.name+': '+JSON.stringify(f.expressions)).join('\n'));d.append(bindings);
+  requireUIRoute('parameters');
+  const read=()=>window.webcad.api.getState({include:['features','summary']});
+  const snapshot=read();
+  return showParameterEditor({state:snapshot,openDialog,closeDialog,element,button,onApply:patch=>{
+    const {documentInstanceId,revision}=read().context;
+    if(snapshot.context.documentInstanceId!==documentInstanceId||snapshot.context.revision!==revision)
+      throw new Error('工程已变化，请重新打开参数表。');
+    return callbacks.onPatchParameters(patch);
+  }});
  }
- q('.statusbar').insertBefore(button('参数表',parametersDialog,'secondary'),q('.kernel-state'));
  const aiBadge=element('span',{class:'ai-status'},'页面 API · 启动中');q('.statusbar').insertBefore(aiBadge,q('.kernel-state'));
  const aiDocs=element('a',{href:'./automation/quickstart.md',target:'_blank',rel:'noopener noreferrer',class:'ai-status',title:'后台调用公开 API；连接说明含宿主通道发现。JSON 调试仅供手工使用。'},'AI 接口文档');q('.statusbar').insertBefore(aiDocs,q('.kernel-state'));
  const buildBadge=element('span',{'data-build-id':__WEBCAD_BUILD__,title:__WEBCAD_BUILD__},'构建 '+__WEBCAD_BUILD__.slice(0,8)+(__WEBCAD_BUILD__.endsWith('-working')?' · working':''));q('.statusbar').insertBefore(buildBadge,q('.kernel-state'));
