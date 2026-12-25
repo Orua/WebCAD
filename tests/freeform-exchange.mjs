@@ -46,9 +46,39 @@ export function surfaceEvidence(shape,edgeCount) {
     angle:max('maxAngleDeg'),curvature:max('maxCurvatureDeltaPerMm')};
 }
 
-export function reopenStep(bytes,{inspectSeams=false}={}) {
+// For trimmed sheets the total area and edge count cannot establish which
+// boundaries survived. Measure each wire on the reimported BRep.
+export function measureFaceLoops(shape, oc) {
+  const faces = shape.faces;
+  try {
+    return faces.map(face => {
+      const outer = oc.BRepTools.OuterWire(face.wrapped);
+      let wires = [];
+      try {
+        wires = face.wires;
+        if (outer.IsNull()) throw new Error('Face has no measurable outer boundary');
+        return wires.map(wire => {
+          const box = wire.boundingBox;
+          try {
+            return {
+              outer: outer.IsSame(wire.wrapped),
+              closed: oc.BRep_Tool.IsClosed(wire.wrapped),
+              lengthMm: cad.measureLength(wire),
+              bounds: box.bounds
+            };
+          } finally { box.delete(); }
+        });
+      } finally {
+        wires.forEach(wire => wire.delete());
+        outer.delete();
+      }
+    });
+  } finally { faces.forEach(face => face.delete()); }
+}
+
+export function reopenStep(bytes,{inspectSeams=false,inspectLoops=false}={}) {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL(import.meta.url), {workerData:{bytes,inspectSeams}});
+    const worker = new Worker(new URL(import.meta.url), {workerData:{bytes,inspectSeams,inspectLoops}});
     worker.once('error', reject);
     worker.once('message', resolve);
     worker.once('exit', code => reject(new Error('STEP reader exited without measurements, code ' + code)));
@@ -62,6 +92,7 @@ if (!isMainThread) {
     shape = await cad.importSTEP(new Blob([workerData.bytes]));
     const evidence=measureExact(kernel, shape);
     if(workerData.inspectSeams)evidence.seams=surfaceEvidence(shape,evidence.edgeCount);
+    if(workerData.inspectLoops)evidence.faceLoops=measureFaceLoops(shape,kernel.oc);
     parentPort.postMessage(evidence);
   } finally {
     shape?.delete();

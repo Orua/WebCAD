@@ -111,7 +111,17 @@ function faceSummary(face, id, oc) {
   const item = { kind: 'face', topologyId: id, faceId: id, geomType: face.geomType, surfaceType: face.geomType.toLowerCase(), surfaceClass: canonicalSurfaceType(face.geomType) || 'other', areaMm2: cad.measureArea(face), center: vectorTuple(face.center) };
   Object.assign(item, faceAnchor(face, item.center, oc));
   const wires=face.wires;
-  try { item.wireCount=wires.length; } finally { wires.forEach(dispose); }
+  let outer;
+  try {
+    item.wireCount = wires.length;
+    outer = oc.BRepTools.OuterWire(face.wrapped);
+    const index = outer.IsNull() ? -1 : wires.findIndex(wire => outer.IsSame(wire.wrapped));
+    item.outerLoopIndex = index >= 0 ? index : null;
+    item.innerLoopCount = index >= 0 ? wires.length - 1 : null;
+  } finally {
+    dispose(outer);
+    wires.forEach(dispose);
+  }
   // IGES commonly stores exact planes as BSpline patches. Keep the encoding
   // visible while making geometric plane filters useful for those references.
   item.planar = planarFace(face, cad);

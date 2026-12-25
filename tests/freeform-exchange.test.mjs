@@ -1,4 +1,6 @@
 import test from 'node:test';
+import * as cad from 'replicad';
+import {queryShapeGeometry} from '../src/geometry-query.js';
 import assert from 'node:assert/strict';
 import { normalizeOperationParams } from '../src/operation-registry.js';
 import { SUBD_EXAMPLE } from '../src/subd-contract.js';
@@ -57,6 +59,42 @@ test('a brushed SubD survives STEP in a fresh OC instance as a closed curved sol
     assert.ok(volumeRelativeError < 1e-5);
     assert.ok(Math.abs(after.area/before.area-1) < 1e-5);
   } finally {
+    kernel.dispose();
+  }
+});
+
+test('two unequal inner boundaries retain their perimeter and position through STEP', async () => {
+  const kernel = await createKernel();
+  const owned = [];
+  const hold = item => (owned.push(item), item);
+  try {
+    const wire = (drawing, origin) => hold(hold(drawing).sketchOnPlane('XY', origin)).wire;
+    const outer = wire(cad.drawRectangle(30, 20), [0, 0, 0]);
+    const a = hold(wire(cad.drawCircle(2), [-7, 2, 0]).clone().flipOrientation());
+    const b = hold(wire(cad.drawCircle(3), [5, -1, 0]).clone().flipOrientation());
+    const face = hold(cad.makeFace(outer, [a,b]));
+    const query = queryShapeGeometry(face, kernel.oc, 'face').items[0];
+    assert.equal(query.wireCount, 3);
+    assert.equal(query.innerLoopCount, 2);
+    const rim = queryShapeGeometry(face, kernel.oc, 'edge', {onFaceId:0,loopIndex:query.outerLoopIndex});
+    assert.equal(rim.matchCount, 4);
+    assert.ok(rim.items.every(edge => edge.curveType === 'line'));
+    const bytes = new Uint8Array(await cad.exportSTEP([{shape:face}]).arrayBuffer());
+    const reopened = await reopenStep(bytes, {inspectLoops:true});
+    assert.ok(reopened.valid && Math.abs(reopened.area - (600-13*Math.PI)) < 1e-6);
+    assert.equal(reopened.faceLoops.length, 1);
+    const loops = reopened.faceLoops[0];
+    assert.ok(loops.every(loop => loop.closed));
+    assert.equal(loops.filter(loop => loop.outer).length, 1);
+    const holes = loops.filter(loop => !loop.outer).sort((l,r) => l.lengthMm-r.lengthMm);
+    assert.equal(holes.length, 2);
+    for (const [i,x,y,radius] of [[0,-7,2,2],[1,5,-1,3]]) {
+      const {lengthMm,bounds:[min,max]} = holes[i];
+      assert.ok(Math.abs(lengthMm - 2*Math.PI*radius) < 1e-6);
+      assert.ok(Math.abs((min[0]+max[0])/2-x)<1e-6 && Math.abs((min[1]+max[1])/2-y)<1e-6);
+    }
+  } finally {
+    owned.reverse().forEach(item => item.delete?.());
     kernel.dispose();
   }
 });
