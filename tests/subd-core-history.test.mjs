@@ -165,6 +165,10 @@ if (isMainThread) test('SubD selector expressions cannot retarget a crease, cage
   const feature = doc.features[0];
   feature.params.cage.creases = [{ edge:[0,1], sharpness:.5 }];
   feature.params.brushes = [{ mode:'inflate', centerMm:[0,0,10], radiusMm:20, strength:.2, protectVertexIds:[1] }];
+  const parametric=structuredClone(doc);
+  parametric.features[0].params.cage={template:'naturalFlower',widthMm:25};
+  parametric.features[0].expressions={'cage.widthMm':'crown'};
+  assert.equal(evaluateDocumentParameters(parametric).features[0].params.cage.widthMm,10);
   const paths = ['cage.faces.0.3','cage.creases.0.edge.1','brushes.0.protectVertexIds.0'];
   for (const path of paths) {
     const changed = structuredClone(doc);

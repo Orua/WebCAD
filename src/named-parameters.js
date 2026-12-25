@@ -119,11 +119,16 @@ function pathTarget(feature, expressionPath, path) {
     const key = parts[i];
     if (!parent || typeof parent !== 'object' || !Object.hasOwn(parent, key)
       || (Array.isArray(parent) && !/^(0|[1-9]\d*)$/.test(key))) fail('PARAM_PATH_INVALID', path, 'Expression path must already exist in feature.params.');
+    if(feature.op==='subdBody'&&i===1&&parts[0]==='cage'&&schema?.oneOf){
+      schema=schema.oneOf.find(option=>option.properties?.template?.const===parent.template);
+      if(parent.template&&key.endsWith('Deg'))fail('PARAM_UNIT_MISMATCH',path,'Angle bindings are not supported.');
+    }
     schema = Array.isArray(parent) ? schema?.items : schema?.properties?.[key];
     if (!schema) fail('PARAM_PATH_INVALID', path, 'This parameter path has no registered numeric contract.');
     if (i === parts.length - 1) {
       if (!['number', 'integer'].includes(schema.type) || typeof parent[key] !== 'number' || !Number.isFinite(parent[key])) fail('PARAM_PATH_INVALID', path, 'Expression target must be an existing finite numeric leaf.');
-      return { parent, key, schema, unit: scalarFields.has(parts[0]) ? 'scalar' : 'mm' };
+      const templateRatio=feature.op==='subdBody'&&parts[0]==='cage'&&feature.params.cage.template&&!key.endsWith('Mm');
+      return { parent, key, schema, unit: scalarFields.has(parts[0])||templateRatio ? 'scalar' : 'mm' };
     }
     parent = parent[key];
   }
