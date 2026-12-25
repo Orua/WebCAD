@@ -887,7 +887,21 @@ export class CadKernel {
   geometrySourceSnapshot(shape){
     if(shape?.geometryType==='mesh')throw meshError('MESH_BREP_UNAVAILABLE','A raw mesh is not a BRep source; no implicit faceted conversion.');
     let snapshot=this.geometrySourceSnapshots.get(shape);
-    if(snapshot===undefined){snapshot=shape.serialize();this.geometrySourceSnapshots.set(shape,snapshot);}
+    if(snapshot===undefined){
+      // Located imports share their source's TShape. After display, serializing
+      // that shared topology would bind a checkpoint to display triangles.
+      const instance=this.rigidInstances?.get(shape);
+      const frozen=instance&&this.geometrySourceSnapshots.get(instance.source);
+      if(frozen===undefined)snapshot=shape.serialize();
+      else if(isIdentityLocation(instance.matrix))snapshot=frozen;
+      else{
+        // Materialize only requested instances, in their actual model frame.
+        const base=cad.deserializeShape(frozen);let located;
+        try{located=locateBrep(base,instance.matrix,this.oc);snapshot=located.serialize();}
+        finally{dispose(located);dispose(base);}
+      }
+      this.geometrySourceSnapshots.set(shape,snapshot);
+    }
     return snapshot;
   }
   serializeFeatureShape(featureId){
