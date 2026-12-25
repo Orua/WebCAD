@@ -1,11 +1,11 @@
 async (page) => {
   const context=await page.context().browser().newContext();page=await context.newPage();
-  await page.goto('http://127.0.0.1:17670/');await page.waitForFunction(()=>window.webcad?.api.getState().summary?.kernelReady);
+  await page.goto(process.env.WEBCAD_TEST_URL || 'http://127.0.0.1:17670/');await page.waitForFunction(()=>window.webcad?.api.getState().summary?.kernelReady);
   const report=await page.evaluate(async()=>{
     const a=window.webcad.api,records=[],assert=(v,m)=>{if(!v)throw new Error(m);};
     const ctx=()=>{const{revision,...c}=a.getState().context;return{...c,expectedRevision:revision};};
     const card=op=>a.getTool({id:op});
-    const command=(op,params,refs=[])=>({context:ctx(),idempotencyKey:crypto.randomUUID(),action:'feature.add',args:{op,opVersion:card(op).version,schemaHash:card(op).schemaHash,params,refs}});
+    const command=(op,params,refs=[])=>({context:ctx(),idempotencyKey:crypto.randomUUID(),action:'feature.add',args:{op,opVersion:card(op).version,schemaHash:card(op).schemaHash,params,refs,...(!refs.length?{placement:{version:1,frame:{kind:"world"},sourceAnchor:{kind:"model-origin"}}}:{})}});
     const accept=async req=>{const r=await a.execute(req);assert(r.status==='committed',JSON.stringify(r));return r;};
     const unchanged=async(name,fn,code)=>{const before=a.getState();let r;try{r=await fn();}catch(e){r={error:{code:e.code,message:e.message}};}assert(r.error,`${name} no error`);if(code)assert(r.error.code===code,`${name}: ${JSON.stringify(r)}`);const after=a.getState();assert(after.context.revision===before.context.revision&&JSON.stringify(after.features)===JSON.stringify(before.features)&&after.summary.dirty===before.summary.dirty,`${name} mutated model`);records.push({name,result:r});};
     const req=command('box',{width:20,depth:20,height:5}),first=await accept(req),A=first.createdBodyIds[0];
@@ -23,12 +23,12 @@ async (page) => {
     await accept(command('box',{width:3,depth:3,height:3}));const stale=command('faceHole',{radius:1,through:true,point:[10,10,5]},[A]);stale.args.selectionToken=token.selectionToken;
     await unchanged('old-token',()=>a.execute(stale),'STALE_REFERENCE');
     for(const name of ['../bad.step','C:\\secret.step','https://x/file.step'])await unchanged('invalid-file-name',()=>a.files.register({name,data:new Blob(['x'])}),'NAME_INVALID');
-    await unchanged('oversized-file',()=>a.files.register({name:'large.step',data:new Blob([new Uint8Array(20*1024*1024+1)])}),'SIZE_LIMIT');
+    await unchanged('oversized-file',()=>a.files.register({name:'large.step',data:new Blob([...Array(256).fill(new Blob([new Uint8Array(1024*1024)])),new Uint8Array(1)])}),'SIZE_LIMIT');
     const iges=await a.files.register({name:'part.igs',data:new Blob(['x'])});await unchanged('IGES-unavailable',()=>a.files.import({context:ctx(),resourceId:iges.resourceId}),'CAPABILITY_UNAVAILABLE');
     const artifact=await a.files.save({context:ctx()});await unchanged('fake-handle',()=>a.files.write({resourceId:artifact.resourceId,handle:{kind:'file'}}),'HANDLE_REQUIRED');
     await accept(command('box',{width:4,depth:4,height:4}));const dir=await navigator.storage.getDirectory(),handle=await dir.getFileHandle('race.webcad',{create:true});const written=await a.files.write({resourceId:artifact.resourceId,handle});assert(a.getState().summary.dirty,'old snapshot cleared new edits');records.push({name:'save-race',written,state:a.getState()});
     const current=await a.files.save({context:ctx()});await a.files.write({resourceId:current.resourceId,handle});assert(!a.getState().summary.dirty,'current saved');
-    const bad=await a.files.register({name:'broken.webcad',data:new Blob(['{'])});await unchanged('corrupt-clean-project',()=>a.files.open({context:ctx(),resourceId:bad.resourceId}));
+    const bad=await a.files.register({name:'broken.webcad',data:new Blob(['{'])});await unchanged('corrupt-clean-project',()=>a.files.open({unsaved:'fail',context:ctx(),resourceId:bad.resourceId}));
     const badStep=await a.files.register({name:'broken.step',data:new Blob(['not STEP'])});await unchanged('bad-step-rebuild',()=>a.files.import({context:ctx(),resourceId:badStep.resourceId}));
     const before=a.getState(),proto=WebGL2RenderingContext.prototype,original=proto.drawElements;
     try{

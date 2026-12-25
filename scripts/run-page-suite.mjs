@@ -11,7 +11,7 @@ const output = path.resolve(process.env.WEBCAD_TEST_OUTPUT || 'agent/temp/browse
 await fs.mkdir(output, { recursive: true });
 process.env.WEBCAD_TEST_OUTPUT = output;
 const source = await fs.readFile(new URL('../tests/' + suite + '.js', import.meta.url), 'utf8');
-const suiteModule = 'data:text/javascript;base64,' + Buffer.from('export default ' + source).toString('base64');
+const suiteModule = 'data:text/javascript;base64,' + Buffer.from('export default ' + source + '\n//# sourceURL=' + new URL('../tests/' + suite + '.js', import.meta.url).href).toString('base64');
 const run = (await import(suiteModule)).default;
 const browser = await chromium.launch({headless:true});
 try {
