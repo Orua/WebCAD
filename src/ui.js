@@ -77,6 +77,7 @@ import { mountProfileEditor } from './profile-editor-ui.js';
 import { mountPositionTable } from './position-table.js';
 import { inspectProfileModel } from './profile-inspection.js';
 import { usesDiameter, displayDimension, geometryDimensions } from './dimension-adapter.js';
+import {mountCageTemplates} from './ui/subd-template-fields.js';
 import { advancedFields, advancedNotes } from './advanced-tool-fields.js';
 import { referenceFields, referenceNotes } from './reference-tool-fields.js';
 import { addAdvancedField, readAdvancedJson } from './advanced-form-fields.js';
@@ -369,7 +370,9 @@ export function createUI(root,callbacks={}) {
    wrap.append(element('span',{},label),input,element('small',{},'每行一组 X,Y,Z，共 1 至 64 个凸台底面中心'));
    form.append(wrap);return input;
   }
-  return addAdvancedField(form,spec,value,element)||addBasicField(form,spec,value);
+  const control=addAdvancedField(form,spec,value,element)||addBasicField(form,spec,value);
+  if(spec[0]==='cage'&&spec[3]==='jsonObject')mountCageTemplates(form,control,element);
+  return control;
  }
  function readParams(form,specs,base={}){
   const params=readBasicParams(form,specs.filter(spec=>!['json','jsonObject','jsonObjectOptional','bossPoints3','edgeIds','stationRows'].includes(spec[3])),base);

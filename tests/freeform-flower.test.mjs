@@ -4,12 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as cad from 'replicad';
 import {createKernel, measureExact, reopenStep, surfaceEvidence} from './freeform-exchange.mjs';
-import {createNaturalFlowerCage} from '../src/modeling/freeform-editor/natural-flower.js';
 import {normalizeOperationParams} from '../src/operation-registry.js';
 
 test('the four-petal ring is an editable, pierced, smooth STEP solid',async()=>{
   const kernel=await createKernel(),start=performance.now();
-  const params=normalizeOperationParams('subdBody',{cage:createNaturalFlowerCage(),sampleDepth:4,conversionMode:'exactRegular'});
+  const params=normalizeOperationParams('subdBody',{cage:{template:'naturalFlower'}});
   const document={version:2,features:[{id:'flower',op:'subdBody',params,refs:[]}],imports:{}};
   try{
     const {bodies}=await kernel.rebuild(document);

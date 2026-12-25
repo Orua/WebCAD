@@ -13,8 +13,7 @@ function protectIds(ids, vertexCount, brushIndex) {
   return ids;
 }
 
-export function assertSubdBrushProtection(params) {
-  const count = params?.cage?.vertices?.length;
+export function assertSubdBrushProtection(params, count = params?.cage?.vertices?.length) {
   if (!Number.isInteger(count) || !Array.isArray(params.brushes)) return params;
   for (const [i, brush] of params.brushes.entries()) protectIds(brush?.protectVertexIds, count, i);
   return params;

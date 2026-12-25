@@ -43,6 +43,7 @@ import {probeBlendRadius} from './blend-radius-search.js';
 import {rangedBlend} from './blend-radius-range.js';
 import {finishBooleanBlend} from './modeling/boolean-blend.js';
 import {buildBumpSet} from './bump-set.js';
+import {resolveCage} from './subd-templates.js';
 import {buildSubdBRep} from './subd-brep.js';
 import {applySubdBrushes} from './subd-brushes.js';
 import {buildBoundGuidedLoft} from './guided-loft-binding.js';
@@ -332,7 +333,7 @@ export class CadKernel {
       case 'ellipsoid': return buildEllipsoid(p,cad);
       case 'guidedLoft': return buildBoundGuidedLoft(feature,shapes,historyFeatures,cad);
       case 'subdBody': {
-        const brushed=applySubdBrushes(p.cage,p.brushes),shape=buildSubdBRep({...p,cage:brushed},cad);
+        const brushed=applySubdBrushes(resolveCage(p.cage),p.brushes),shape=buildSubdBRep({...p,cage:brushed},cad);
         shape.subdApproximation.brushReport=brushed.brushReport;
         shape.warnings=brushed.brushReport.flatMap(item=>item.warning?[item.warning]:[]);
         return shape;

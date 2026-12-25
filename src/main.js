@@ -1,3 +1,4 @@
+import {resolveCage} from './subd-templates.js';
 import {showSubdCageEditor} from './ui/freeform/cage-editor.js';
 import {mountSplineHandles} from './ui/forms/spline-handles.js';
 import {prepareSurfaceTexture,loadSurfaceImage,validateSurfaceAssets} from './surface-textures.js';
@@ -220,12 +221,14 @@ const ui=createUI(document.getElementById('app'),{
   onSubdCageEditor(options){
     assertHumanEditing();
     const instance=documentInstanceId,baseRevision=revision;
-    return showSubdCageEditor({...options,viewport,onCommit:async(id,patch)=>{
+    const original=options.feature;
+    const feature={...original,params:{...original.params,cage:resolveCage(original.params.cage)}};
+    return showSubdCageEditor({...options,feature,viewport,onCommit:async(id,patch,{signal}={})=>{
       assertHumanEditing();
       if(busy||previewNext||previewComputing)throw new Error('请等待运算结束并关闭其他预览。');
       if(instance!==documentInstanceId||revision!==baseRevision||!documentModel.features.some(f=>f.id===id&&f.op==='subdBody'))
         throw new Error('工程已变化，请取消草稿并重新打开控制笼。');
-      await editFeature(id,patch);
+      await editFeature(id,patch,undefined,{signal});
       return true;
     }});
   },
