@@ -1,12 +1,13 @@
 import {ACESFilmicToneMapping, Color} from 'three';
 import {createContactShadow} from './contact-shadow.js';
+import {applyProductCalibration, productLighting} from './metal-calibration.js';
 import {applyLightStrip, installLightStrip} from '../studio/light-strip.js';
 
 const inspection = {
   environmentMode: 'studio', exposure: .95, environmentIntensity: .82, lightAzimuth: -45, lightElevation: 22,
   keyIntensity: 1.45, fillIntensity: .34, ambientIntensity: .32, roughnessOffset: .17,
 };
-const defaults = {mode: 'modeling', background: '#eceff1', showGuides: false, contactShadow: true};
+const defaults = {mode: 'modeling', background: '#eceff1', showGuides: false, contactShadow: true, calibrateMetal: true};
 
 export function createRenderModes(viewport) {
   let state = {...defaults};
@@ -38,7 +39,8 @@ export function createRenderModes(viewport) {
   function set(patch) {
     const next = {...state, ...patch};
     if (!['modeling', 'inspect', 'product'].includes(next.mode) || !/^#[a-f\d]{6}$/i.test(next.background)
-      || typeof next.showGuides !== 'boolean' || typeof next.contactShadow !== 'boolean') {
+      || typeof next.showGuides !== 'boolean' || typeof next.contactShadow !== 'boolean'
+      || typeof next.calibrateMetal !== 'boolean') {
       throw new Error('无效的渲染工作模式');
     }
     if (next.mode !== state.mode) resetTemporary();
@@ -57,7 +59,8 @@ export function createRenderModes(viewport) {
     const prefs = viewport.displayPreferences;
     const bounds = entry.body.bounds;
     const finish = effectiveMode() === 'inspect' ? 'nickel' : original.userData.metalFinish || 'design';
-    const token = JSON.stringify([finish, original.version, original.color, original.roughness, original.metalness,
+    const calibrated = productLighting(finish, prefs, state.calibrateMetal && effectiveMode() === 'product');
+    const token = JSON.stringify([calibrated.profile, finish, original.version, original.color, original.roughness, original.metalness,
       original.opacity, original.transparent, original.transmission, original.map?.id, original.envMap?.id,
       original.vertexColors, original.side, bounds, prefs]);
     const old = materials.get(original);
@@ -67,7 +70,7 @@ export function createRenderModes(viewport) {
     const focused = effectiveMode() === 'inspect';
     viewport.metals.apply(material, finish, {bounds,
       baseColor: entry.mesh.userData.baseColor,
-      displayPreferences: focused ? {...prefs, ...inspection} : prefs,
+      displayPreferences: focused ? {...prefs, ...inspection} : calibrated.preferences,
     });
     if (focused) {
       material.map = null;
@@ -84,6 +87,7 @@ export function createRenderModes(viewport) {
     }
     material.wireframe = false;
     material.clippingPlanes = viewport.clipPlanes;
+    applyProductCalibration(material, viewport.metals.materials?.get(material)?.uniforms, calibrated.profile);
     const ready = {token, material, width: focused ? installLightStrip(material) : null};
     materials.set(original, ready);
     return ready;

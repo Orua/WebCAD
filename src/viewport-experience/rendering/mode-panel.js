@@ -30,22 +30,27 @@ export function mountRenderModes(viewport, {getContext, comparison} = {}) {
   shadow.checked = modes.read().contactShadow;
   const shadowLabel = document.createElement('label');
   shadowLabel.append(shadow, '接触阴影');
+  const calibration = document.createElement('input');
+  calibration.type = 'checkbox';
+  calibration.checked = modes.read().calibrateMetal;
+  const calibratedLabel = document.createElement('label');
+  calibratedLabel.append(calibration, '金属调校');
   const status = document.createElement('output');
-  colorLabel.hidden = visibility.hidden = shadowLabel.hidden = true;
-  panel.append(mode, colorLabel, visibility, shadowLabel, status);
+  colorLabel.hidden = visibility.hidden = shadowLabel.hidden = calibratedLabel.hidden = true;
+  panel.append(mode, colorLabel, visibility, shadowLabel, calibratedLabel, status);
   const sweepPanel = getContext && comparison ? mountSweepPanel(panel, {viewport, modes, getContext, comparison}) : null;
   root.append(panel);
   viewport.host.append(root);
 
   function apply() {
-    modes.set({mode: mode.value, background: background.value, showGuides: guides.checked, contactShadow: shadow.checked});
-    colorLabel.hidden = shadowLabel.hidden = mode.value !== 'product';
+    modes.set({mode: mode.value, background: background.value, showGuides: guides.checked, contactShadow: shadow.checked, calibrateMetal: calibration.checked});
+    colorLabel.hidden = shadowLabel.hidden = calibratedLabel.hidden = mode.value !== 'product';
     visibility.hidden = mode.value === 'modeling';
     viewport.renderFrame();
     status.textContent = mode.value === 'inspect' ? '反射检查' : '';
   }
   mode.addEventListener('change', () => { sweepPanel?.sweep.stop(); apply(); });
-  for (const input of [background, guides, shadow]) input.addEventListener('input', apply);
+  for (const input of [background, guides, shadow, calibration]) input.addEventListener('input', apply);
   root.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     event.stopPropagation();

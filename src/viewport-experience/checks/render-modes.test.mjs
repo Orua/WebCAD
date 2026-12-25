@@ -35,5 +35,5 @@ test('render-only state is restored even with selection and original material st
   assert.equal(scene.getObjectByName('viewport-e-contact-shadow'), undefined);
   render.set({mode: 'modeling'});
   assert.deepEqual(render.read(), {mode: 'modeling', background: '#eceff1', contactShadow: true,
-    showGuides: false, temporaryMaterials: 0, shadow: false});
+    showGuides: false, calibrateMetal: true, temporaryMaterials: 0, shadow: false});
 });
