@@ -1038,6 +1038,12 @@ export function createUI(root,callbacks={}) {
  }
  if(f?.op==='profileConstraints'){renderConstraintProperties({area,feature:f,body,element,addField,onEdit:callbacks.onEditFeature,onError:message=>api.showError(message)});return;}
  if(f?.op==='relief'){const compileButton=button('后台精确计算',()=>showServicesFeatureCompile({feature:f,getState:()=>state,openDialog,element,button,onCompile:callbacks.onCompileServicesFeature,prepareUpgrade:callbacks.onPrepareReliefTopologyUpgrade,applyUpgrade:callbacks.onApplyReliefTopologyUpgrade,close:closeDialog}),'secondary');compileButton.disabled=state.busy;area.append(compileButton);}
+ if(body?.freeformReport?.kind==='surface-match'||body?.freeformReport?.seamQuality){
+   const r=body.freeformReport,c=r.seamQuality||r.after;
+   const fmt=v=>Number.isFinite(v)?Number(v.toPrecision(4)):'未测';
+   area.append(element('p',{class:'property-callout'},'接界采样 · 间隙 '+fmt(c.maxGapMm)+' mm，法向夹角 '+fmt(c.maxAngleDeg)+'°，横向法曲率差 '+fmt(c.maxCurvatureDeltaPerMm)+' mm⁻¹'+
+     (c.missingSamples?'，缺测 '+c.missingSamples+' 点':'')));
+ }
  if(body?.surfaceSculptReport?.quality){
    const q=body.surfaceSculptReport.quality;
    const panel=element('details',{class:'property-details'});

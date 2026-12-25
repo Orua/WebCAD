@@ -237,7 +237,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
   }
   const continuity=(name,label)=>field(label,select(name,[['G1','G1 相切'],['G2','G2 曲率'],['G0','G0 贴边']]));
   if(action==='surfaceBridge'){
-    const shared=field('接合类型',select('bridgeMode',[['separate','分离边过渡面'],['shared','共边退让并闭合平背']]));
+    const shared=field('接合类型',select('bridgeMode',[['separate','分离边过渡面'],['shared','共边退让并闭合平背'],['match','匹配第一面至第二面']]));
     const edgeA=picks('edgeA','选第一条边','edge',1,1),edgeB=picks('edgeB','选第二条边','edge',1,1);
     controls(edgeA,picks('faceA','选第一侧邻面','face',1,1));
     const continuityA=continuity('continuityA','第一侧接续');
@@ -248,8 +248,20 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     const tol=tolerance();
     const setbackA=field('第一侧退让（mm）',input('beforeMm','number','.65',{min:.05,max:15,step:'any'}));
     const setbackB=field('第二侧退让（mm）',input('afterMm','number','.9',{min:.05,max:15,step:'any'}));
+    const strength=field('匹配强度',input('matchStrength','number','1',{min:.01,max:1,step:'any',required:''}));
+    const width=field('影响宽度（mm）',input('matchWidth','number','2',{min:.05,max:60,step:'any',required:''}));
+    const matchNote=element('p',{class:'wide'},'匹配两张独立、完整、非周期且非有理的 B 样条面。选整条等参边，第一面在影响宽度内调整，第二面保留。');
+    form.append(matchNote);
     function sharedFields(){
-      const sharedEdge=shared.value==='shared';
+      const sharedEdge=shared.value==='shared',match=shared.value==='match';
+      matchNote.hidden=!match;
+      for(const control of [strength,width]){
+        control.disabled=!match;
+        control.parentElement.hidden=!match;
+      }
+      tension.parentElement.hidden=match;
+      tension.disabled=match;
+      continuityB.parentElement.hidden=match;
       const nextLabel=sharedEdge?'选取共边':'选第一条边';
       edgeA.textContent=nextLabel;groups.get('edgeA').label=nextLabel;
       edgeB.hidden=sharedEdge;groups.get('edgeB').min=sharedEdge?0:1;
@@ -259,7 +271,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
         control.disabled=!sharedEdge;
       }
       for(const control of [continuityA,continuityB]){
-        control.disabled=sharedEdge;
+        control.disabled=sharedEdge||(match&&control===continuityB);
         if(sharedEdge)control.value='G1';
       }
       changed();
@@ -270,8 +282,9 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
       if(edgeItem.id!==faceItem.id)throw new Error('一侧的边和邻面须选自同一对象。');
       return {...pack(edgeItem),faceId:faceItem.faceId,continuity:condition.value};
     }
-    read=()=>({a:seam('A',continuityA),b:seam('B',continuityB),pairing:pairing.value,
-      tension:Number(tension.value),toleranceMm:Number(tol.value),...(shared.value==='shared'?{sharedTrim:{beforeMm:Number(setbackA.value),afterMm:Number(setbackB.value)}}:{})});
+    read=()=>({a:seam('A',continuityA),b:seam('B',shared.value==='match'?continuityA:continuityB),pairing:pairing.value,
+      ...(shared.value==='match'?{match:{strength:Number(strength.value),influenceMm:Number(width.value)}}:{tension:Number(tension.value)}),
+      toleranceMm:Number(tol.value),...(shared.value==='shared'?{sharedTrim:{beforeMm:Number(setbackA.value),afterMm:Number(setbackB.value)}}:{})});
   }
   if(action==='replaceSurfacePatch'){
     controls(picks('old','选待换的原面','face',1,12,true),picks('new','选独立替换面','face',1,12));
