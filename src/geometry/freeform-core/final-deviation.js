@@ -1,14 +1,31 @@
+import { regularControlIndices } from './regular.js';
 import { isWasmMemoryError } from '../../modeling/io/display-budget.js';
 
 const dispose = value => value?.delete?.();
 const rethrowFatal = error => { if (isWasmMemoryError(error) || error instanceof RangeError) throw error; };
+
+// A 17x17 grid at depth 3 fills the entire depth-4 dyadic lattice.
+// Probe the centers of interior smooth cells by evaluating the uniform cubic
+// basis at 1/2. No extra subdivision layer or sampled approximation is needed.
+function limitCellCenter(sampler, fi, u, v) {
+  const grid = sampler.refinedLevels.at(-1);
+  const indices = regularControlIndices(grid, sampler.cellIndex(fi, u, v));
+  if (!indices) throw new Error('Independent SubD witness requires a regular interior cell');
+  const weights = [1, 23, 23, 1], point = [0, 0, 0];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    const control = grid.vertices[indices[i][j]];
+    for (let k = 0; k < 3; k++) point[k] += control[k] * weights[i] * weights[j] / 2304;
+  }
+  return point;
+}
 
 // The fitter reparameterizes the input lattice. Compare distances to the actual
 // corresponding sewn face, never to a point evaluated at the input (u,v).
 export function measureFinalDeviation(cad, solid, patches, sampler, fitGrid) {
   const oc = cad.getOC();
   const depth = sampler.levels + 1;
-  const steps = fitGrid === 17 && depth >= 5 ? [3, 11, 21, 29].map(i => i / 32) : [1, 5, 11, 15].map(i => i / 16);
+  const useCenters = fitGrid === 17 && depth === 4;
+  const steps = fitGrid === 17 ? [3, 11, 21, 29].map(i => i / 32) : [1, 5, 11, 15].map(i => i / 16);
   const planned = patches.length * steps.length ** 2;
   const fitOverlap = patches.length * steps.filter(x => Number.isInteger(x * (fitGrid - 1))).length ** 2;
   let sampleCount = 0, sum = 0, squares = 0, worstPoint = null;
@@ -31,7 +48,7 @@ export function measureFinalDeviation(cad, solid, patches, sampler, fitGrid) {
         for (const u of steps) for (const v of steps) {
           let vertex, point;
           try {
-            const reference = sampler.limitVertex(fi, u, v);
+            const reference = useCenters ? limitCellCenter(sampler, fi, u, v) : sampler.limitVertex(fi, u, v);
             vertex = cad.makeVertex(reference);
             query.LoadS1(vertex.wrapped);
             query.Perform();
@@ -55,7 +72,7 @@ export function measureFinalDeviation(cad, solid, patches, sampler, fitGrid) {
     }
   } finally { supports.forEach(dispose); faces.forEach(dispose); }
   return {
-    version: 1, method: 'smooth-limit-vertex-to-sewn-face', unit: 'mm', referenceDepth: depth,
+    version: 1, method: useCenters ? 'regular-cell-center-to-sewn-face' : 'smooth-limit-vertex-to-sewn-face', unit: 'mm', referenceDepth: depth,
     gridCoordinates: steps, fitGridOverlap: fitOverlap,
     sampleCount, failedSamples: planned - sampleCount, failures,
     maxDeviation: worstPoint?.distance ?? null, meanDeviation: sampleCount ? sum / sampleCount : null,
