@@ -33,6 +33,21 @@ test('exact design checks catch missing material and blocked openings despite un
     assert.equal(boundary.verdict,'unverified');assert.equal(boundary.results[0].matches,null);
     const guessed=kernel.inspectDesign({requirements:[{...requirements[3],evidence:{kind:'assumption',reference:'Unconfirmed seam width'}}]});
     assert.equal(guessed.verdict,'unverified');assert.equal(guessed.results[0].matches,true);
+    assert.equal(checked.results[0].diagnostic,undefined);
+    const failed=kernel.inspectDesign({requirements:[
+      {...requirements[0],sizeMm:[9,6,4]}, {...requirements[1],count:2}, {...requirements[3],expected:'inside'}
+    ]});
+    const [size,count,hole]=failed.results.map(r=>r.diagnostic);
+    assert.equal(size.axis,'Y');
+    assert.equal(size.requestedValue,6);
+    assert.ok(Math.abs(size.actualValue-8)<1e-5);
+    assert.equal(size.tolerance,.001);
+    assert.equal(count.actualValue,1);
+    assert.equal(count.failureReason,'SOLID_COUNT_MISMATCH');
+    assert.deepEqual(hole.location,[5,4,1]);
+    assert.equal(hole.actualValue,'outside');
+    assert.equal(boundary.results[0].diagnostic.failureReason,'BOUNDARY_AMBIGUOUS');
+    assert.equal(guessed.results[0].diagnostic.failureReason,'UNCONFIRMED_REQUIREMENT');
     const repeated=kernel.inspectDesign({requirements:[{...requirements[2],points:[[2,2,2],[2,2,2]]},{...requirements[3],points:[[5,4,1],[5,4,1]]}]});
     assert.equal(repeated.verdict,'pass');assert.equal(repeated.results[0].actual.samples.length,2);
     const near=kernel.inspectDesign({requirements:[{...requirements[2],id:'fine',points:[[1e-4,2,2]],toleranceMm:1e-5},{...requirements[2],id:'coarse',points:[[1e-4,2,2]],toleranceMm:1e-3}]});

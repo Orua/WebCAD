@@ -49,6 +49,30 @@ export function validateDesignRequirements(requirements){
   return requirements;
 }
 
+function diagnoseRequirement(r,actual,matches){
+  const base={operation:'inspectDesign',stage:r.kind,bodyId:r.bodyId,requirementId:r.id};
+  if(matches===true)return {...base,failureReason:'UNCONFIRMED_REQUIREMENT',
+    recoverySuggestion:'确认假设的来源和目标值，再以用户或图纸要求复核。'};
+  if(r.kind==='bounds'){
+    const index=actual.deltaMm.reduce((best,d,i)=>Math.abs(d)>Math.abs(actual.deltaMm[best])?i:best,0);
+    return {...base,failureReason:'SIZE_OUT_OF_TOLERANCE',axis:'XYZ'[index],unit:'mm',
+      requestedValue:r.sizeMm[index],actualValue:actual.sizeMm[index],tolerance:r.toleranceMm,
+      recoverySuggestion:'检查世界坐标方向与上游尺寸，按偏差调整对应轴，重建后复测。'};
+  }
+  if(r.kind==='solidCount')return {...base,failureReason:'SOLID_COUNT_MISMATCH',
+    requestedValue:r.count,actualValue:actual.count,tolerance:0,
+    recoverySuggestion:actual.count>r.count?'检查未连接的体块和布尔合并结果。':'检查被合并或被切除的体块，以及未闭合的面壳。'};
+  const mismatch=actual.mismatches[0];
+  const sample=mismatch?actual.samples.find(s=>s.point===mismatch.point):actual.samples.find(s=>s.classification==='boundary');
+  if(mismatch?.reason==='SURFACE_TOO_FAR')return {...base,failureReason:mismatch.reason,location:mismatch.point,
+    unit:'mm',requestedValue:r.maxSurfaceDistanceMm,actualValue:mismatch.boundaryDistanceMm,
+    recoverySuggestion:'对照该点的局部截面，复核脊线或坡面的高度与修顺范围。'};
+  return {...base,failureReason:mismatch?.reason??'BOUNDARY_AMBIGUOUS',location:sample?.point,
+    requestedValue:r.expected,actualValue:sample?.classification,tolerance:actual.toleranceMm,
+    recoverySuggestion:!mismatch?'选取远离边界、能明确判断材料的位置复测。':
+      r.expected==='outside'?'检查开孔工具的方向、深度和切除结果。':'检查该处是否漏建材料或被过度切除。'};
+}
+
 export function inspectDesignRequirements(requirements,kernel,cad,oc){
   validateDesignRequirements(requirements);
   // Resolve all references before doing any kernel work, including on direct calls.
@@ -145,6 +169,7 @@ export function inspectDesignRequirements(requirements,kernel,cad,oc){
       }
       const verdict=matches===false?'fail':matches===null||r.evidence.kind==='assumption'?'unverified':'pass';
       return {id:r.id,bodyId:r.bodyId,kind:r.kind,evidence:{...r.evidence},matches,verdict,
+        ...(verdict==='pass'?{}:{diagnostic:diagnoseRequirement(r,actual,matches)}),
         sourceId:r.sourceId||null,role:r.role||null,
         expected:r.kind==='bounds'?{sizeMm:[...r.sizeMm],toleranceMm:r.toleranceMm}:r.kind==='solidCount'?{count:r.count}:{classification:r.expected,sourceId:r.sourceId||null,role:r.role||null},actual};
     });
