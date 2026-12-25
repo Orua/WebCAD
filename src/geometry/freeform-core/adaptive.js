@@ -56,6 +56,7 @@ export function buildAdaptive({ cage, sampler, regular, fitGrid, tolerance, buil
       } catch (error) {
         if (!usable || isWasmMemoryError(error) || error instanceof RangeError || error?.code) throw error;
         adaptive.status = 'fallback';
+        if (error?.incidentContacts) adaptive.rejectedContacts = error.incidentContacts;
         initial.subdApproximation.conversion.fallbackPatchCount = adaptive.refinedPatchCount;
         initial.subdApproximation.conversion.fallbackReason = String(error?.message ?? error);
       }

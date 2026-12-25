@@ -53,6 +53,9 @@ function verify(cage) {
     assert.ok(c.tangentPlanes.maxAfterDeg < 1e-8);
     assert.ok(a.after.maxNormalDeg <= a.before.maxNormalDeg);
     assert.ok(c.seams.maxGapMm < 1e-9);
+    const contacts = c.seams.sewnTopology.incidentContacts;
+    assert.equal(contacts.edgePairs, topology.edges);
+    assert.equal(contacts.vertexPairs, cage.faces.length === 10 ? 10 : 0);
   } finally { check.delete(); solid.delete(); }
 }
 
