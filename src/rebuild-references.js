@@ -21,7 +21,7 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture){
       const geometries=inspectSurfaceBridgeReferences(feature,id=>{
         const shape=inputs.get(id);
         if(!shape?.wrapped)throw staleTopology('unsupported',{sourceFeatureId:id});
-        return inspectReferenceGeometry(shape,cad);
+        return inspectReferenceGeometry(shape,cad,{bridgeCurves:true});
       });
       const {params,bindings}=record?rebindSurfaceBridgeReferences(feature,geometries):{params:feature.params,bindings:[]};
       const topologyReferences=captureSurfaceBridgeReferences({...feature,params},geometries);

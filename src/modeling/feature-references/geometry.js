@@ -1,6 +1,7 @@
 import { contractHash } from '../../contracts/operation-schema.js';
 import { logoFaceSignature } from '../../logo-face-signature.js';
 import { topologyDetails } from '../rounding/topology.js';
+import { readBridgeCurve } from './bridge-curve.js';
 
 const dispose = value => { try { value?.delete?.(); } catch {} };
 const quantize = value => Math.round(value * 1e5) / 1e5;
@@ -75,7 +76,7 @@ function faceEvidence(face, id, directionalBounds, cad) {
   try {
     const role = extreme ? `plane:${extreme.key}:${extreme.side}` : null;
     return {
-      id, type, center, normal, extreme, role, wireCount: wires.length,
+      id, type, center, normal, extreme, role, wireCount: wires.length, orientation: face.orientation,
       exact: contractHash({ geometry: logoFaceSignature(face, cad), orientation: face.orientation, normal: normal?.map(quantize) ?? null }),
     };
   } finally { wires.forEach(dispose); }
@@ -129,7 +130,7 @@ function sheetBoundaryRole(edgeType, supports, start, end, directionalBounds) {
   return JSON.stringify(['sheet-boundary', support.role, along.key, lateral.key, sides[0]]);
 }
 
-function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalBounds, cad) {
+function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalBounds, cad, bridgeCurves) {
   const edgeType = edge.geomType;
   const supports = adjacentFaceIds.map(index => faces[index]);
   const start = tuple(edge.startPoint), end = tuple(edge.endPoint);
@@ -148,26 +149,28 @@ function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalB
   return { id, type: edgeType, role, supportKinds, adjacentFaceIds,
     bridgeRole: faces.length === 1 ? sheetBoundaryRole(edgeType, supports, start, end, directionalBounds) : null,
     parameterDirection: edgeType === 'LINE' ? unit(subtract(end, start)) : null,
-    exact: contractHash({ edgeType, length: quantize(length), geom, supportKinds }) };
+    exact: contractHash({ edgeType, length: quantize(length), geom, supportKinds }),
+    ...(bridgeCurves ? { bridgeCurve: readBridgeCurve(edge, cad) } : {}) };
 }
 
 /** Read current OpenCascade topology in the same face/edge index convention as kernel operations. */
-export function inspectReferenceGeometry(shape, cad) {
+export function inspectReferenceGeometry(shape, cad, { bridgeCurves = false } = {}) {
   const nativeFaces = shape.faces, nativeEdges = shape.edges;
   try {
     // Viewport recovery and persistent history share the same inspection cap.
     if (nativeFaces.length > 512 || nativeEdges.length > 2048) throw staleTopology('unsupported', {
       faceCount: nativeFaces.length, edgeCount: nativeEdges.length,
     });
-    const directionalBounds = directionalBoundsReader(shape, cad);
+    const bounds = optimalBounds(shape.wrapped, cad.getOC());
+    const directionalBounds = directionalBoundsReader(shape, cad, bounds);
     const faces = nativeFaces.map((face, id) => faceEvidence(face, id, directionalBounds, cad));
     const edges = topologyDetails(shape, { connectivityOnly: true })
-      .map(entry => edgeEvidence(nativeEdges[entry.edgeId], entry, faces, directionalBounds, cad));
+      .map(entry => edgeEvidence(nativeEdges[entry.edgeId], entry, faces, directionalBounds, cad, bridgeCurves));
     const topologyGuard = contractHash({
       faces: faces.map(face => JSON.stringify([face.type, face.role, face.wireCount])).sort(),
       edges: edges.map(edge => JSON.stringify([edge.type, edge.role, edge.supportKinds])).sort(),
     });
-    return { faces, edges, topologyGuard };
+    return { faces, edges, topologyGuard, ...(bridgeCurves ? { bounds } : {}) };
   } finally { [...nativeFaces, ...nativeEdges].forEach(dispose); }
 }
 
