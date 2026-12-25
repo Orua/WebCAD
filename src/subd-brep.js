@@ -1,5 +1,6 @@
 import { makeCatmullClarkSampler, validateSubdCage } from './subd-catmark.js';
 import { measureFinalDeviation } from './geometry/freeform-core/final-deviation.js';
+import { fitExtraordinary } from './geometry/freeform-core/extraordinary.js';
 import { regularPatch, makePatchFace } from './geometry/freeform-core/regular.js';
 import { isWasmMemoryError } from './modeling/io/display-budget.js';
 import { sewFaces } from './surface-repair.js';
@@ -97,7 +98,7 @@ export function buildSubdBRep(params, cad) {
       if (volumeRelativeError >= .02) throw new Error(`SubD BRep volume differs from the refined limit-surface reference by ${(volumeRelativeError * 100).toFixed(3)}% (limit 2%)`);
       const finalSurfaceDeviation = measureFinalDeviation(cad, solid, faces, sampler, fitGrid);
       if (patches && (finalSurfaceDeviation.failedSamples || finalSurfaceDeviation.maxDeviation > fittingTolerance)) {
-        throw new Error('SubD tensor patch measurement incomplete or exceeds fitting tolerance');
+        throw new Error(`SubD tensor patch measurement: ${finalSurfaceDeviation.failedSamples} failures, max ${finalSurfaceDeviation.maxDeviation} mm, limit ${fittingTolerance} mm`);
       }
       const report = {
         sampleDepth, fitGrid, fittingTolerance, sewingTolerance, area, volume,
@@ -119,15 +120,21 @@ export function buildSubdBRep(params, cad) {
     version: 1, mode: params.conversionMode, regularPatchCount, exactPatchCount: 0,
     fittedPatchCount: patches.length, fallbackPatchCount: 0, fallbackReason: null
   };
-  if (regularPatchCount === patches.length) {
+  if (cage.sharpness.size) conversion.fallbackReason = 'persistent-crease';
+  else if (regularPatchCount && regularPatchCount < patches.length) conversion.fallbackReason = 'mixed-neighborhood';
+  else {
     try {
+      if (!regularPatchCount) {
+        const fitted = fitExtraordinary(cage, sampler, patches, fitGrid);
+        return build(fitted.patches, { ...conversion, tangentPlanes: fitted.tangentPlanes, interpolationGrid: fitted.interpolationGrid });
+      }
       return build(patches, { ...conversion, exactPatchCount: patches.length, fittedPatchCount: 0 });
     } catch (error) {
       if (isWasmMemoryError(error) || error instanceof RangeError || error?.code) throw error;
       conversion.fallbackReason = String(error?.message ?? error);
     }
-  } else conversion.fallbackReason = regularPatchCount ? 'mixed-neighborhood' : 'no-regular-patch';
-  conversion.fallbackPatchCount = regularPatchCount;
+  }
+  conversion.fallbackPatchCount = patches.length;
   return build(null, conversion);
 }
 
