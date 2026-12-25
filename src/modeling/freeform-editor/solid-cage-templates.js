@@ -12,7 +12,7 @@ function sphericalQuadCage(deform) {
       const cube = grid.map((value, axis) => 2 * value / divisions[axis] - 1);
       const length = Math.hypot(...cube);
       indices.set(key, vertices.length);
-      vertices.push(deform(cube.map(value => value / length)));
+      vertices.push(deform(cube.map(value => value / length), cube));
     }
     return indices.get(key);
   }
@@ -57,11 +57,11 @@ export function smoothCageLimitBounds(cage, depth = 4) {
   return { min, max };
 }
 
-function requireUnit(values) {
+export function requireUnit(values) {
   if (values.some(value => !Number.isFinite(value) || value < 0 || value > 1)) throw new RangeError('造型参数须在 0–1。');
 }
 
-function createSolidCage({ widthMm, lengthMm, thicknessMm }, deform) {
+export function createSolidCage({ widthMm, lengthMm, thicknessMm }, deform) {
   const control = sphericalQuadCage(deform);
   const cage = scaleCageToEnvelope(control, smoothCageLimitBounds(control), [widthMm, lengthMm, thicknessMm]);
   validateEditableCage(cage);
