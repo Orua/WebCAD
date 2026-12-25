@@ -93,3 +93,13 @@ test('explicit welding closes an unwelded seam while rejecting a collapsed quad'
   assert.deepEqual(vertexIndexMap.slice(8), [4, 5, 6, 7]);
   assert.throws(() => weldCageVertices(cage, [[0, 1]], { toleranceMm: 25 }), /四边面退化/);
 });
+
+test('topology rejects opposite cage edges that really cross in three dimensions', () => {
+  const cage = structuredClone(SUBD_EXAMPLE.cage);
+  cage.vertices[5] = [10, 10, 10];
+  cage.vertices[6] = [12, -8, 10];
+  assert.throws(() => validateEditableCage(cage), /交叉四边面/);
+
+  cage.vertices[5][2] = 14;
+  assert.doesNotThrow(() => validateEditableCage(cage), 'opposite boundaries only cross after flattening the skew face');
+});
