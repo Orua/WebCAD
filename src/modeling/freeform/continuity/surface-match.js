@@ -176,8 +176,8 @@ export function matchSurface(sources,params,cad) {
       const source=sources[ref.refIndex],boundaries=face.edges.map(hold);
       need(source.faces.map(hold).length===1&&!source.solids.map(hold).length&&
         source.edges.map(hold).length===boundaries.length&&boundaries.some(e=>e.isSame(edge)),
-        '请选择两张独立 B 样条面的完整等参边。');
-      const data=chart(face,edge,side,cad,oc,hold,{allowRational:true,allowTrim:true});
+        '请选择独立 B 样条面的完整外环边。');
+      const data=chart(face,edge,side,cad,oc,hold,{allowRational:true,allowTrim:true,allowTrimChart:!opposite});
       const s=data.surface;
       need(s.NbVPoles()<=512&&s.NbUPoles()<=512&&s.UDegree()<=12&&s.VDegree()<=12,
         '单边匹配控制网或次数超出容量。');
@@ -227,7 +227,8 @@ export function matchSurface(sources,params,cad) {
     });
     const reached=boundaries.every(row=>row.reached);
     const report={kind:'surface-match',continuity:a.continuity,strength,rational:A.IsURational()||A.IsVRational(),
-      trim:{sourceHoleCount:left.trim?.holes.length??0,maxHoleDriftMm:holes?.maxHoleDriftMm??null,
+      trim:{sourceChart:left.chartReport??null,referenceChart:first.dst.chartReport??null,
+        sourceHoleCount:left.trim?.holes.length??0,maxHoleDriftMm:holes?.maxHoleDriftMm??null,
         holeEdgeCount:holes?.holeEdgeCount??0,trimmedReferenceCount:pairs.filter(p=>p.dst.trim).length},
       ...boundaries[0],reached,boundaries,before:aggregate(boundaries,'before'),after:aggregate(boundaries,'after'),
       maxControlShiftMm:Math.max(...boundaries.map(row=>row.maxControlShiftMm)),

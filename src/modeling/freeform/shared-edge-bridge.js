@@ -2,6 +2,7 @@ import {makeSurface} from '../../workbench/bspline-solid.js';
 import {sewFaces} from '../../surface-repair.js';
 import {inspectSeams} from './exact-surface-diagnostics.js';
 import {matchTrims} from './continuity/match-trims.js';
+import {trimChart} from './continuity/trim-chart.js';
 import {distance,fail,scope,tuple} from './exact-input.js';
 
 const closedTol=1e-6;
@@ -17,20 +18,22 @@ function faceFromSurface(surface,cad,oc,hold){
   requireGeometry(make.IsDone(),'不能构建精确的裁界面。');
   return hold(cad.cast(make.Face()));
 }
-export function chart(face,edge,side,cad,oc,hold,{allowRational=false,allowTrim=false}={}){
+export function chart(face,edge,side,cad,oc,hold,{allowRational=false,allowTrim=false,allowTrimChart=false}={}){
   const adaptor=hold(new oc.BRepAdaptor_Surface(face.wrapped,true));
   requireGeometry(adaptor.GetType()===oc.GeomAbs_SurfaceType.GeomAbs_BSplineSurface,'同边退让需要 B 样条支撑面。');
   const basis=hold(adaptor.BSpline());
   requireGeometry(!basis.IsUPeriodic()&&!basis.IsVPeriodic(),'请选择非周期 B 样条支撑面。');
   requireGeometry(allowRational||!basis.IsURational()&&!basis.IsVRational(),'同边退让只支持非有理 B 样条支撑面。');
-  const surface=hold(new oc.Geom_BSplineSurface(basis));
-  surface.Segment(adaptor.FirstUParameter(),adaptor.LastUParameter(),adaptor.FirstVParameter(),adaptor.LastVParameter(),1e-9,1e-9);
   const pcurve=hold(new oc.BRepAdaptor_Curve2d(edge.wrapped,face.wrapped));
   let trail=along.map(t=>{
     const uv=pcurve.Value(lerp(pcurve.FirstParameter(),pcurve.LastParameter(),t));
     try{return [uv.X(),uv.Y()];}finally{uv.delete();}
   });
   const span=i=>Math.max(...trail.map(x=>x[i]))-Math.min(...trail.map(x=>x[i]));
+  if(allowTrimChart&&span(0)>1e-8&&span(1)>1e-8)
+    return trimChart(face,edge,basis,side,{cad,oc,hold});
+  const surface=hold(new oc.Geom_BSplineSurface(basis));
+  surface.Segment(adaptor.FirstUParameter(),adaptor.LastUParameter(),adaptor.FirstVParameter(),adaptor.LastVParameter(),1e-9,1e-9);
   const exchange=span(1)<1e-8&&span(0)>1e-8;
   if(exchange){surface.ExchangeUV();trail=trail.map(([u,v])=>[v,u]);}
   requireGeometry(span(0)<1e-8&&span(1)>1e-8,'所选共边不是当前支撑面的等参边。');
