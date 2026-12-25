@@ -1,3 +1,4 @@
+import {effectiveDocument} from './feature-suppression.js';
 import {assertDocumentCapacity} from './document-limits.js';
 import {validateMaterialSettings} from './material-density.js';
 import {validateTimeline} from './document-timeline.js';
@@ -18,6 +19,7 @@ export function validateProject(document){
       validateOperationExample(feature.op,feature.params);ids.add(feature.id);
     }catch(error){throw Object.assign(error,{featureId:feature.id,checks});}
   }
+  effectiveDocument(document);
   checks.idsRefsPlacement=checks.paramSchemas=true;
   if(document.timeline)validateTimeline(document);checks.timeline=true;
   if(document.referenceSystem)validateReferenceSystem(document.referenceSystem);checks.referenceSystem=true;

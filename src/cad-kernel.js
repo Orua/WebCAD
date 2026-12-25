@@ -43,6 +43,7 @@ import {probeBlendRadius} from './blend-radius-search.js';
 import {rangedBlend} from './blend-radius-range.js';
 import {finishBooleanBlend} from './modeling/boolean-blend.js';
 import {buildBumpSet} from './bump-set.js';
+import {effectiveDocument} from './feature-suppression.js';
 import {resolveCage} from './subd-templates.js';
 import {buildSubdBRep} from './subd-brep.js';
 import {applySubdBrushes} from './subd-brushes.js';
@@ -1144,6 +1145,7 @@ export class CadKernel {
   }
   adoptHistorySignature(document){
     if(!document||!Array.isArray(document.features))throw new Error('无效的 WebCAD 工程');
+    document=effectiveDocument(document);
     this.historySignature=document.features.map(geometryFeatureSignature);
     this.importsSignature=JSON.stringify(document.imports||{});
     this.featureFingerprints=rebuildFingerprints(document);
@@ -1369,6 +1371,7 @@ export class CadKernel {
     this.binaryAssets=document.binaryAssets||{};
     const next = new Map(), active = new Map(), ids = new Set(); let current;
     const importsSignature = JSON.stringify(document.imports || {});
+    document=effectiveDocument(document);
     const features = document.features;
     const referenced=new Set(features.flatMap(feature=>feature.refs||[]));
     const deferred=new Set((document.hidden||[]).filter(id=>!referenced.has(id)));

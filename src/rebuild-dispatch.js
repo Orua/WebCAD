@@ -1,9 +1,11 @@
+import {effectiveDocument} from './feature-suppression.js';
 import {RebuildPool} from './rebuild-pool.js';
 import {geometryFeatureSignature} from './services/geometry-signature.js';
 import {isLegacyTopologyProject} from './legacy-topology-policy.js';
 
 export async function rebuildWithPool(kernel,document,{workers,headless=false,displayCoarsen=1,deferMassProperties=false}={}){
   if(workers!==undefined&&(!Number.isInteger(workers)||workers<0||workers>4))throw new RangeError('workers 必须是0–4；0为串行');
+  document=effectiveDocument(document);
   const cold=kernel.historySignature[0]!==geometryFeatureSignature(document.features[0]||{});
   const roots=document.features.filter(row=>!row.refs?.length).length;
   const assembly=Object.values(document.imports||{}).some(item=>item.format==='assembly'||item.importTransform);
