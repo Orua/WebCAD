@@ -254,7 +254,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     const setbackB=field('第二侧退让（mm）',input('afterMm','number','.9',{min:.05,max:15,step:'any'}));
     const strength=field('匹配强度',input('matchStrength','number','1',{min:.01,max:1,step:'any',required:''}));
     const width=field('影响宽度（mm）',input('matchWidth','number','2',{min:.05,max:60,step:'any',required:''}));
-    const matchNote=element('p',{class:'wide'},'匹配两张独立、完整、非周期且非有理的 B 样条面。选整条等参边，第一面在影响宽度内调整，第二面保留。');
+    const matchNote=element('p',{class:'wide'},'匹配两张独立、完整的非周期 B 样条面。有理曲面权重须为正。选整条等参边，第一面在影响宽度内调整，第二面保留。');
     form.append(matchNote);
     function sharedFields(){
       const sharedEdge=shared.value==='shared',match=shared.value==='match';
