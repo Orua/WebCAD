@@ -1001,7 +1001,7 @@ export function createUI(root,callbacks={}) {
    area.append(wbBox);
  }
  if(['transform','copy'].includes(f?.op)&&f.params.sizeMm){renderBodyResizeProperties(area,{feature:f,body,state,element,button,onEdit:callbacks.onEditFeature,onDraftChange:value=>{propertyDraftDirty=value;if(!value){lastPropKey='';renderProperties();}}});renderAppearance(area,body);return;}
- if(f?.op==='subdBody'&&body?.id===f.id){
+ if(f?.op==='subdBody'){
    const editCage=button('编辑控制笼',()=>{
      requireUIRoute('editSubdCage');
      if(propertyDraftDirty){api.showWarning('请先应用或取消属性修改。','存在未提交的修改');return;}
@@ -1012,11 +1012,12 @@ export function createUI(root,callbacks={}) {
    },'secondary');
    editCage.disabled=state.busy;
    area.append(editCage);
-   const conversion=body.subdApproximation?.conversion;
+   const approximation=body?.id===f.id?body.subdApproximation:null;
+   const conversion=approximation?.conversion;
    if(conversion)area.append(element('p',{class:'property-callout'},
      '精确 '+conversion.exactPatchCount+' 面，拟合 '+conversion.fittedPatchCount+' 面'+
      (conversion.fallbackReason?'。回退原因 '+conversion.fallbackReason:'')));
-   const d=body.subdApproximation?.finalSurfaceDeviation;
+   const d=approximation?.finalSurfaceDeviation;
    if(d){
      const fmt=n=>Number.isFinite(n)?Number(n.toPrecision(4)):'未测';
      const panel=element('details',{class:'property-details'});

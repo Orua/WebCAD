@@ -503,7 +503,9 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     const rebuildBaseline=record?null:clone(next);
     const previousDocument=record&&!newInstance&&!restoring&&next.documentId===documentModel.documentId?documentModel:next;
     const retainedSelection=origin==='agent'?{ids:[...selectedIds]}:null;
-    if(next.parameters!==undefined||next.features.some(f=>f.expressions))next=evaluateDocumentParameters(next,{previousDocument});
+    const parameterWarnings=[];
+    if(next.parameters!==undefined||next.features.some(f=>f.expressions))
+      next=evaluateDocumentParameters(next,{previousDocument,onWarning:w=>parameterWarnings.push(w)});
     assertHistoryEditSafe(previousDocument,next);
     // Keep every committed project saveable through the bounded browser file API.
     // Reserve a small margin for subsequent UI name/appearance metadata changes.
@@ -579,7 +581,7 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     const commitAt=performance.now(),workerMs=result.workerTiming?.totalMs||0,queueMs=result.workerTiming?.queueMs||0;
     kernelPerformance={totalMs:commitAt-localBegan,operationWallMs:commitAt-operationBegan,operationStartedAt:operationBegan,commitAt,preflightMs:localBegan-operationBegan,mainTimings:{preflightMs:localBegan-operationBegan,dispatchPreparationMs:kernelResponseAt-localBegan-(kernelRoundTripMs||0),kernelRoundTripMs,workerMs,queueMs,messageAndDispatchMs:kernelRoundTripMs===null?null:Math.max(0,kernelRoundTripMs-workerMs-queueMs),finalizationMs:commitAt-kernelResponseAt},cacheHit:result.cacheHit||null,workerTiming:result.workerTiming,phaseTimings:result.phaseTimings,snapshotStats:result.snapshotStats,requestTiming:result.requestTiming,history:historyPerformance,...(result.parallelRebuild?{parallelRebuild:result.parallelRebuild}:{}),perFeatureMs:result.perFeatureMs||[],compiledReuse:result.compiledReuse||[],compiledInvalidated:result.compiledInvalidated||[],slowest:(result.perFeatureMs||[]).slice().sort((a,b)=>b.ms-a.ms).slice(0,10)};
     for(const feature of newQuickModels){try{recordQuickModelUse(feature.params.kind);}catch(error){debugJournal.record('runtime','quick-model-usage-skipped',{kind:feature.params?.kind,message:error?.message},'warn');}}
-    lastWarnings=bodyWarnings(bodies);dirty=true;if(save)void autosave(); // selection-origin
+    lastWarnings=[...bodyWarnings(bodies),...parameterWarnings];dirty=true;if(save)void autosave(); // selection-origin
     // Agent writes never replace the user's selection. Only ids that no longer
     // exist are dropped; the user's own insert/edit path keeps its old select
     // behaviour (including clearing after an independent insertion).
