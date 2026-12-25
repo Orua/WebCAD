@@ -73,7 +73,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     row.append(element('span',{},title),control);form.append(row);return control;
   }
   function controls(...buttons){
-    const row=element('div',{class:'dialog-footer wide'});
+    const row=element('div',{class:action==='surfaceBridge'?'cage-actions wide':'dialog-footer wide'});
     row.append(...buttons);form.append(row);
   }
   function stop(){active=null;setVertexPicking(false);}
@@ -254,11 +254,28 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     const setbackB=field('第二侧退让（mm）',input('afterMm','number','.9',{min:.05,max:15,step:'any'}));
     const strength=field('匹配强度',input('matchStrength','number','1',{min:.01,max:1,step:'any',required:''}));
     const width=field('影响宽度（mm）',input('matchWidth','number','2',{min:.05,max:60,step:'any',required:''}));
-    const matchNote=element('p',{class:'wide'},'匹配两张独立、完整的非周期 B 样条面。有理曲面权重须为正。选整条等参边，第一面在影响宽度内调整，第二面保留。');
+    const matchNote=element('p',{class:'wide'},'第一面在影响宽度内调整，参考面保留。需选独立非周期 B 样条面的完整外环等参边，权重须为正。第一面外环应为矩形，孔圈须在影响带外。');
+    const both=field('同时匹配第一面的对边',input('matchBoth','checkbox','yes'),true);
+    const other=picks('oppositeA','选第一面的对边','edge',0,1);
+    const targetEdge=picks('edgeC','选第三面的边','edge',0,1);
+    const targetFace=picks('faceC','选第三面','face',0,1);
+    controls(other,targetEdge,targetFace);
+    const oppositePair=field('对边端点对应',select('oppositePairing',[['direct','同向'],['reverse','反向']]));
+    both.addEventListener('change',sharedFields);
     form.append(matchNote);
     function sharedFields(){
       const sharedEdge=shared.value==='shared',match=shared.value==='match';
       matchNote.hidden=!match;
+      both.parentElement.hidden=!match;
+      both.disabled=!match;
+      const dual=match&&both.checked;
+      other.parentElement.hidden=oppositePair.parentElement.hidden=!dual;
+      oppositePair.disabled=!dual;
+      for(const key of ['oppositeA','edgeC','faceC']){
+        const group=groups.get(key);
+        group.min=dual?1:0;
+        if(!dual&&active===group)stop();
+      }
       for(const control of [strength,width]){
         control.disabled=!match;
         control.parentElement.hidden=!match;
@@ -286,8 +303,17 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
       if(edgeItem.id!==faceItem.id)throw new Error('一侧的边和邻面须选自同一对象。');
       return {...pack(edgeItem),faceId:faceItem.faceId,continuity:condition.value};
     }
+    function matchOptions(){
+      const match={strength:Number(strength.value),influenceMm:Number(width.value)};
+      if(both.checked){
+        const side=groups.get('oppositeA').items[0];
+        if(side.id!==groups.get('edgeA').items[0].id)throw new Error('对边须来自第一张面。');
+        match.opposite={edgeId:side.edgeId,target:seam('C',continuityA),pairing:oppositePair.value};
+      }
+      return match;
+    }
     read=()=>({a:seam('A',continuityA),b:seam('B',shared.value==='match'?continuityA:continuityB),pairing:pairing.value,
-      ...(shared.value==='match'?{match:{strength:Number(strength.value),influenceMm:Number(width.value)}}:{tension:Number(tension.value)}),
+      ...(shared.value==='match'?{match:matchOptions()}:{tension:Number(tension.value)}),
       toleranceMm:Number(tol.value),...(shared.value==='shared'?{sharedTrim:{beforeMm:Number(setbackA.value),afterMm:Number(setbackB.value)}}:{})});
   }
   if(action==='replaceSurfacePatch'){
