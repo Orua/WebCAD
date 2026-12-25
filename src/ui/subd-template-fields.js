@@ -26,6 +26,16 @@ export function mountCageTemplates(form,input,element){
     row.hidden=!!key;
     if(!key){input.value=custom;return;}
     const values={...cageTemplates[key].defaults,...saved.get(key),template:key};
+    if(key==='naturalFlower'){
+      const version=element('select',{name:'flowerVersion'});
+      version.append(element('option',{value:'2'},'深瓣谷 · 孔心定位'),element('option',{value:'1'},'浅瓣谷 · 外廓居中'));
+      values.shapeVersion??=2;
+      version.value=String(values.shapeVersion);
+      version.addEventListener('change',()=>{values.shapeVersion=Number(version.value);sync();});
+      const field=element('label',{class:'form-field'});
+      field.append(element('span',{},'花瓣样式'),version);
+      params.append(field);
+    }
     const sync=()=>{saved.set(key,values);input.value=JSON.stringify(values);};
     for(const [name,label] of cageTemplates[key].fields){
       const field=element('label',{class:'form-field'});

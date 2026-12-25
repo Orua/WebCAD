@@ -12,10 +12,9 @@ const explicitCage={type:'object',additionalProperties:false,required:['vertices
 const templates=Object.values(cageTemplates).map(({id,label,defaults,ranges,fields})=>{
   const properties={template:{const:id}};
   for(const [name,description] of fields){
-    const {minimumExclusive,...limits}=ranges[name];
-    if(minimumExclusive!==undefined)limits.exclusiveMinimum=minimumExclusive;
-    properties[name]={type:'number',description,default:defaults[name],...limits};
+    properties[name]={type:'number',description,default:defaults[name],...ranges[name]};
   }
+  if(id==='naturalFlower')properties.shapeVersion={type:'integer',enum:[1,2],default:2,description:'1 reproduces the prototype rim. 2 places the pierced flower at the bore center.'};
   return {type:'object',description:label,additionalProperties:false,required:['template'],properties};
 });
 const cage={oneOf:[explicitCage,...templates]};
