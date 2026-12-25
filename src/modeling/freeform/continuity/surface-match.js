@@ -8,6 +8,18 @@ function pole(surface,i,j){
   try{return tuple(point);}finally{point.delete();}
 }
 
+// Elevation, refinement and Hermite matching are linear operations on
+// [w*x,w*y,w*z,w]. Never differentiate unweighted NURBS control points.
+function homogeneous(surface,i,j) {
+  const weight=surface.Weight(i,j);
+  need(Number.isFinite(weight)&&weight>0,'匹配面的有理权重无效。');
+  return [...scale(pole(surface,i,j),weight),weight];
+}
+
+function euclidean(point) {
+  return scale(point.slice(0,3),1/point[3]);
+}
+
 function knots(surface) {
   const values=[];
   for(let i=1;i<=surface.NbUKnots();i++)
@@ -24,7 +36,7 @@ function endJets(surface,end) {
   const span=end?k[n]-k[n-2]:k[p+2]-k[p];
   need(p>=2&&h>1e-10&&span>1e-10,'边界附近的结点间距不足。');
   return samples(surface.NbVPoles(),j=>{
-    const a=pole(surface,start,j+1),b=pole(surface,start+step,j+1),c=pole(surface,start+2*step,j+1);
+    const a=homogeneous(surface,start,j+1),b=homogeneous(surface,start+step,j+1),c=homogeneous(surface,start+2*step,j+1);
     const d=scale(sub(b,a),step*p/h),next=scale(sub(c,b),step*p/span);
     return {point:a,d,dd:scale(sub(next,d),step*(p-1)/h)};
   });
@@ -50,23 +62,33 @@ function adjust(surface,target,cut,order,strength,oc,hold) {
   const k=knots(surface),width=k.at(-1)-cut,n=surface.NbUPoles();
   need(width>1e-9&&n*surface.NbVPoles()<=50000,'匹配区域过窄或控制网超出容量。');
   const a=endJets(surface,true),b=endJets(target,false);
-  const speed=rows=>rows.reduce((sum,row)=>sum+norm(row.d),0);
+  // Use spatial velocities for the reparameterization, independent of
+  // arbitrary global scales on the two nets of projective weights.
+  const speed=rows=>rows.reduce((sum,{point,d})=>
+    sum+norm(sub(d.slice(0,3),scale(euclidean(point),d[3])))/point[3],0);
+  const mass=rows=>rows.reduce((sum,row)=>sum+row.point[3],0);
+  const factor=mass(a)/mass(b);
   const ratio=speed(a)/speed(b);
   need(Number.isFinite(ratio)&&ratio>0,'支撑面横向导数退化。');
-  const jets=a.map((row,j)=>[sub(b[j].point,row.point),sub(scale(b[j].d,ratio),row.d),
-    sub(scale(b[j].dd,ratio*ratio),row.dd)]);
+  const jets=a.map((row,j)=>[sub(scale(b[j].point,factor),row.point),sub(scale(b[j].d,factor*ratio),row.d),
+    sub(scale(b[j].dd,factor*ratio*ratio),row.dd)]);
   const point=hold(new oc.gp_Pnt());
   let maxControlShiftMm=0;
   for(let i=0;i<n;i++){
     const weights=hermiteWeights(i,k,p,cut,width);
     if(weights.every(w=>w===0))continue;
     for(let j=0;j<jets.length;j++){
-      let delta=[0,0,0];
+      let delta=[0,0,0,0];
       for(let r=0;r<=order;r++)delta=add(delta,scale(jets[j][r],strength*weights[r]));
       need(delta.every(Number.isFinite),'匹配修正量无效。');
-      maxControlShiftMm=Math.max(maxControlShiftMm,norm(delta));
-      point.SetCoord(...add(pole(surface,i+1,j+1),delta));
-      surface.SetPole(i+1,j+1,point);
+      const original=homogeneous(surface,i+1,j+1),shifted=add(original,delta);
+      need(Number.isFinite(shifted[3])&&shifted[3]>1e-12,'匹配导致控制点权重无效，请检查参考边与影响宽度。');
+      const xyz=euclidean(shifted);
+      need(xyz.every(Number.isFinite),'匹配产生无效控制点。');
+      maxControlShiftMm=Math.max(maxControlShiftMm,distance(xyz,euclidean(original)));
+      point.SetCoord(...xyz);
+      if(shifted[3]!==original[3])surface.SetPole(i+1,j+1,point,shifted[3]);
+      else surface.SetPole(i+1,j+1,point);
     }
   }
   return maxControlShiftMm;
@@ -133,7 +155,7 @@ export function matchSurface(sources,params,cad) {
       need(source.faces.map(hold).length===1&&!source.solids.map(hold).length&&
         source.edges.map(hold).length===boundaries.length&&boundaries.some(e=>e.isSame(edge)),
         '请选择两张独立 B 样条面的完整等参边。');
-      const data=chart(face,edge,side,cad,oc,hold);
+      const data=chart(face,edge,side,cad,oc,hold,{allowRational:true});
       const s=data.surface;
       need(s.NbVPoles()<=512&&s.NbUPoles()<=512&&s.UDegree()<=12&&s.VDegree()<=12,
         '单边匹配控制网或次数超出容量。');
@@ -159,7 +181,7 @@ export function matchSurface(sources,params,cad) {
     const reached=after.maxGapMm<=toleranceMm&&(order<1||after.maxAngleDeg<=.1)&&
       (order<2||after.maxCurvatureDeltaPerMm<=.001)&&protectedDriftMm<=1e-6&&minOrientationRatio>.04;
     const report={kind:'surface-match',continuity:a.continuity,pairing,strength,influence,maxControlShiftMm,
-      source:a,reference:b,reached,...measured};
+      source:a,reference:b,rational:A.IsURational()||A.IsVRational(),reached,...measured};
     if(!reached)
       throw Object.assign(new Error('匹配未通过接缝、保护边或翻折检查，保留原面。'),{code:'FREEFORM_TOLERANCE',report});
     const output=face.clone();

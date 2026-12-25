@@ -16,11 +16,12 @@ function faceFromSurface(surface,cad,oc,hold){
   requireGeometry(make.IsDone(),'不能构建精确的裁界面。');
   return hold(cad.cast(make.Face()));
 }
-export function chart(face,edge,side,cad,oc,hold){
+export function chart(face,edge,side,cad,oc,hold,{allowRational=false}={}){
   const adaptor=hold(new oc.BRepAdaptor_Surface(face.wrapped,true));
   requireGeometry(adaptor.GetType()===oc.GeomAbs_SurfaceType.GeomAbs_BSplineSurface,'同边退让需要 B 样条支撑面。');
   const basis=hold(adaptor.BSpline());
-  requireGeometry(!basis.IsURational()&&!basis.IsVRational()&&!basis.IsUPeriodic()&&!basis.IsVPeriodic(),'这组同边退让只支持非周期、非有理 B 样条支撑面。');
+  requireGeometry(!basis.IsUPeriodic()&&!basis.IsVPeriodic(),'请选择非周期 B 样条支撑面。');
+  requireGeometry(allowRational||!basis.IsURational()&&!basis.IsVRational(),'同边退让只支持非有理 B 样条支撑面。');
   const surface=hold(new oc.Geom_BSplineSurface(basis));
   surface.Segment(adaptor.FirstUParameter(),adaptor.LastUParameter(),adaptor.FirstVParameter(),adaptor.LastVParameter(),1e-9,1e-9);
   const pcurve=hold(new oc.BRepAdaptor_Curve2d(edge.wrapped,face.wrapped));
