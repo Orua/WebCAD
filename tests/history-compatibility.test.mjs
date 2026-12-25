@@ -78,3 +78,26 @@ test('genuinely inconsistent history and missing source bytes remain explicit fa
   assert.throws(()=>load(imported),{code:'HISTORY_INVALID'});
   const invalidFrame={...clone(empty),referenceSystem:{version:1}};assert.throws(()=>load(invalidFrame),{code:'FRAME_INVALID'});
 });
+
+test('first editable reopen of a new document preserves every slot in a full timeline',async()=>{
+  const source=fs.readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
+  const factory=source.slice(source.indexOf('const emptyDocument ='),source.indexOf('const pageSessionId='));
+  const fresh=vm.runInNewContext(factory+'\nemptyDocument()',{
+    crypto,createReferenceSystem,loadMaterialSettings:defaultMaterialSettings,nextProjectName:()=>'Plate'
+  });
+  let doc={...clone(fresh),version:4,binaryAssets:{}};
+  for(let index=1;index<=19;index++){
+    const next=clone(doc);
+    next.features=[clone(box)];
+    next.features[0].params.width=index+10;
+    recordTimeline(doc,next,{label:'Width '+index});
+    doc=next;
+  }
+  const before=timelineList(doc);
+  assert.equal(before.storedSteps,20);
+  const opened=loader()(await decodeProject(encodeProjectV4(doc)));
+  validateTimeline(opened);
+  assert.deepEqual(timelineList(opened).entries,before.entries);
+  assert.equal(timelineList(opened).prunedSteps,0);
+  assert.equal(restoreTimeline(opened,before.entries[0].id).features.length,0);
+});

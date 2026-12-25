@@ -97,7 +97,7 @@ import {appendScultaParts,inspectSculta} from './mesh/reconstruction/sculta-tran
 import {createWorkbenchHost} from './workbench/host.js';
 
 
-const emptyDocument = () => ({version:2,documentId:crypto.randomUUID(),name:nextProjectName(),features:[],imports:{},hidden:[],materialSettings:loadMaterialSettings(),referenceSystem:createReferenceSystem(),workbenches:{},workbenchDefinitions:{}});
+const emptyDocument = () => ({version:2,documentId:crypto.randomUUID(),name:nextProjectName(),features:[],imports:{},hidden:[],appearance:{},colors:{},renderFinish:null,materialSettings:loadMaterialSettings(),referenceSystem:createReferenceSystem(),workbenches:{},workbenchDefinitions:{}});
 const pageSessionId=crypto.randomUUID();
 // Read before the first refresh() rewrites ?document= to the starter blank id.
 const startupRequestedDocumentId=requestedDocumentId(location.search);let requestedDocumentHold=startupRequestedDocumentId?{documentId:startupRequestedDocumentId,blankDocumentId:null}:null;
