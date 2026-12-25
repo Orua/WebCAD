@@ -68,7 +68,14 @@ test('sketch, extrusion, drilling and chamfer rebind automatically through suppr
     assert.ok(read.valid&&read.closed&&Math.abs(read.volume-actual.volume)<1e-5);
     const invalid=structuredClone(doc);
     invalid.features[0].params=rectangle(5);
-    await assert.rejects(commit(invalid),e=>e.featureId==='hole');
+    await assert.rejects(commit(invalid),e=>{
+      assert.equal(e.featureId,'hole');
+      assert.equal(e.featureFailure.operation,'faceHole');
+      assert.deepEqual(e.featureFailure.sourceIds,['plate']);
+      assert.deepEqual(e.featureFailure.affectedFeatureIds,['chamfer']);
+      assert.ok(e.featureFailure.recoverySuggestion.length);
+      return true;
+    });
     assert.ok(Math.abs(k.measure('chamfer').volume-mass(46))<1e-5);
     console.log({edge,restoredEdge,volume:actual.volume,stepVolume:read.volume,history:doc.timeline.entries.length});
   }finally{k.dispose();}

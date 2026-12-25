@@ -77,6 +77,7 @@ import { mountProfileEditor } from './profile-editor-ui.js';
 import { mountPositionTable } from './position-table.js';
 import { inspectProfileModel } from './profile-inspection.js';
 import { usesDiameter, displayDimension, geometryDimensions } from './dimension-adapter.js';
+import {featureImpact} from './feature-dependencies.js';
 import {suppressionPlan} from './feature-suppression.js';
 import {mountCageTemplates} from './ui/subd-template-fields.js';
 import { advancedFields, advancedNotes } from './advanced-tool-fields.js';
@@ -941,6 +942,23 @@ export function createUI(root,callbacks={}) {
    requireUIRoute('suppressFeature');
    const history=state.document.features;
    const reason=suppressionPlan(history).disabled.get(f.id);
+   const impact=featureImpact(history,f.id);
+   if(impact&&(impact.inputs.length||impact.direct.length)){
+     const trace=element('details',{class:'property-details'});
+     trace.append(element('summary',{},'特征依赖 · 上游 '+impact.inputs.length+'，影响下游 '+impact.dependents.length));
+     for(const [label,ids] of [['输入',impact.inputs],['直接使用本步骤',impact.direct]]){
+       if(!ids.length)continue;
+       trace.append(element('p',{class:'property-footnote'},label));
+       for(const id of ids){
+         const dependency=history.find(row=>row.id===id);
+         trace.append(button(dependency?.name||id,()=>{
+           if(propertyDraftDirty){api.showWarning('请先应用或取消属性修改。','存在未提交的修改');return;}
+           propertyId=id;lastPropKey='';renderProperties();
+         },'secondary'));
+       }
+     }
+     area.append(trace);
+   }
    const toggle=button(f.suppression?'恢复特征':'抑制特征',async()=>{
      if(propertyDraftDirty){api.showWarning('请先应用或取消属性修改。','存在未提交的修改');return;}
      toggle.disabled=true;

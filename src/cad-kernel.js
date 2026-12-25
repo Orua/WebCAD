@@ -43,6 +43,7 @@ import {probeBlendRadius} from './blend-radius-search.js';
 import {rangedBlend} from './blend-radius-range.js';
 import {finishBooleanBlend} from './modeling/boolean-blend.js';
 import {buildBumpSet} from './bump-set.js';
+import {failureContext} from './feature-dependencies.js';
 import {resolveRebuildFeature} from './rebuild-references.js';
 import {effectiveDocument} from './feature-suppression.js';
 import {resolveCage} from './subd-templates.js';
@@ -1549,7 +1550,7 @@ export class CadKernel {
       const raw=String(error?.message||error||'');
       const descriptive=raw.replace(/\s*\[object WebAssembly\.Exception\]\s*$/,'').trim();
       const message=descriptive||'几何内核未能生成有效实体；请核对当前操作的输入几何与参数。原模型保持。';
-      throw Object.assign(new Error(message,{cause:error}), { featureId: current, code:error?.code||'GEOMETRY_INVALID', path:error?.path, recoveryAction:error?.recoveryAction||'CORRECT_PARAMETERS',report:error?.report,details:error?.details });
+      throw Object.assign(new Error(message,{cause:error}), { featureId: current, featureFailure:failureContext(features,current,this.phaseClock?.phase,error), code:error?.code||'GEOMETRY_INVALID', path:error?.path, recoveryAction:error?.recoveryAction||'CORRECT_PARAMETERS',report:error?.report,details:error?.details });
     } finally {this.rebuildStarted=undefined;}
   }
   technicalDrawing(input){return createTechnicalDrawing(input.bodyIds.map(id=>this.activeShape(id)),input);}
