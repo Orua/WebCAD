@@ -69,6 +69,12 @@ function calculate(text, lookup, path) {
   }
 }
 
+function validateParameterName(name, path) {
+  if (!/^[A-Za-z_][A-Za-z0-9_]{0,59}$/.test(name) || forbidden.has(name) || reserved.has(name)) {
+    fail('PARAM_SCHEMA_INVALID', path, 'Use a nonreserved ASCII identifier of at most 60 characters.');
+  }
+}
+
 /** Resolve an explicit parameter DAG without rewriting its saved expressions. */
 export function evaluateNamedParameters(parameters = {}) {
   object(parameters, 'parameters');
@@ -77,9 +83,7 @@ export function evaluateNamedParameters(parameters = {}) {
   if (names.length > NAMED_PARAMETER_LIMITS.parameters) fail('RESOURCE_LIMIT', 'parameters', 'At most 128 named parameters are supported.');
   for (const name of names) {
     const path = `parameters.${name}`;
-    if (!/^[A-Za-z_][A-Za-z0-9_]{0,59}$/.test(name) || forbidden.has(name) || reserved.has(name)) {
-      fail('PARAM_SCHEMA_INVALID', path, 'Use a nonreserved ASCII identifier of at most 60 characters.');
-    }
+    validateParameterName(name, path);
     const definition = parameters[name]; object(definition, path);
     if (Object.keys(definition).some(key => !['value', 'unit'].includes(key)) || !Object.hasOwn(definition, 'value') || !units.has(definition.unit)) {
       fail('PARAM_SCHEMA_INVALID', path, 'Parameter requires only value:number|string and unit:mm|scalar.');
@@ -149,6 +153,15 @@ function protectedSubdIndex(previousDocument, feature, expressionPath, text, pat
   return { index: saved.parent[saved.key], featureId: feature.id, path };
 }
 
+function evaluateBinding(text, target, values, path) {
+  const result = calculate(text, name => {
+    if (!Object.hasOwn(values, name)) fail('PARAM_UNDEFINED', path, `Undefined parameter: ${name}.`);
+    return values[name];
+  }, path);
+  if (result.unit !== target.unit) fail('PARAM_UNIT_MISMATCH', path, `Expression yields ${result.unit}; target requires ${target.unit}.`);
+  return result;
+}
+
 /** Pure pre-rebuild transformation. The caller owns atomic rebuild/commit and undo. */
 export function evaluateDocumentParameters(document, { previousDocument, onWarning } = {}) {
   object(document, 'document');
@@ -174,11 +187,7 @@ export function evaluateDocumentParameters(document, { previousDocument, onWarni
       if (typeof text !== 'string') fail('PARAM_SCHEMA_INVALID', path, 'Feature expression must be a string.');
       const target = pathTarget(feature, expressionPath, path);
       const protectedIndex = protectedSubdIndex(previousDocument, feature, expressionPath, text, path);
-      const result = calculate(text, name => {
-        if (!Object.hasOwn(values, name)) fail('PARAM_UNDEFINED', path, `Undefined parameter: ${name}.`);
-        return values[name];
-      }, path);
-      if (result.unit !== target.unit) fail('PARAM_UNIT_MISMATCH', path, `Expression yields ${result.unit}; target requires ${target.unit}.`);
+      const result = evaluateBinding(text, target, values, path);
       if (protectedIndex) {
         const message = `旧工程的细分曲面绑定 ${expressionPath} 已锁定为顶点 ${protectedIndex.index}。修改尺寸不能更换顶点，请保留原参数值或重新选择控制点。`;
         if (target.parent[target.key] !== protectedIndex.index ||
@@ -197,4 +206,69 @@ export function evaluateDocumentParameters(document, { previousDocument, onWarni
   assertHistoryEditSafe(prior,output);
   for (const warning of warnings) onWarning?.(warning);
   return output;
+}
+
+/**
+ * Apply one parameter-table transaction. Resolve detached values against the
+ * original definitions, then validate the final graph once. The returned
+ * candidate still requires a successful geometry rebuild before commit.
+ */
+export function patchDocumentParameters(document, patch, { onWarning } = {}) {
+  object(document, 'document');
+  if (!Array.isArray(document.features)) fail('PARAM_SCHEMA_INVALID', 'features', 'Document features must be an array.');
+  if (document.parameters !== undefined) object(document.parameters, 'parameters');
+  object(patch, 'args');
+  assertJsonValue(patch, 'args');
+  if (Object.keys(patch).some(key => key !== 'parameters' && key !== 'bindings')) {
+    fail('PARAM_SCHEMA_INVALID', 'args', 'Expected only parameters and bindings.');
+  }
+  const { parameters = {}, bindings = {} } = patch;
+  object(parameters, 'args.parameters');
+  object(bindings, 'args.bindings');
+  const next = { ...document, features: document.features.slice() };
+  if (Object.keys(parameters).length) next.parameters = { ...document.parameters };
+  for (const [name, definition] of Object.entries(parameters)) {
+    const path = 'args.parameters.' + name;
+    validateParameterName(name, path);
+    if (definition === null) {
+      if (!Object.hasOwn(next.parameters, name)) fail('PARAM_UNDEFINED', path, 'Unknown parameter to remove.');
+      delete next.parameters[name];
+    } else next.parameters[name] = definition;
+  }
+
+  let originalValues;
+  const indices = new Map(document.features.map((f,i) => [f.id, i]));
+  for (const [id, changes] of Object.entries(bindings)) {
+    const root = 'args.bindings.' + id;
+    if (forbidden.has(id)) fail('PARAM_PATH_INVALID', root, 'Unsafe feature identifier.');
+    if (!indices.has(id)) fail('STALE_REFERENCE', root, 'Unknown feature for expression binding.');
+    object(changes, root);
+    const index = indices.get(id), original = document.features[index];
+    if (original.expressions !== undefined) object(original.expressions, 'features.' + index + '.expressions');
+    const feature = { ...original, expressions: { ...original.expressions } };
+    for (const [key, text] of Object.entries(changes)) {
+      const path = root + '.' + key;
+      if (key.split('.').some(part => forbidden.has(part))) fail('PARAM_PATH_INVALID', path, 'Unsafe binding path.');
+      if (text !== null) {
+        if (typeof text !== 'string') fail('PARAM_SCHEMA_INVALID', path, 'Expected an expression or null.');
+        feature.expressions[key] = text;
+        continue;
+      }
+      if (!Object.hasOwn(feature.expressions, key)) fail('PARAM_PATH_INVALID', path, 'No existing binding to remove.');
+      if (feature.params === original.params) feature.params = structuredClone(original.params);
+      const target = pathTarget(feature, key, path);
+      // A historical selector is locked to the saved index even if the
+      // original dimension evaluates to a different vertex number today.
+      if (!(feature.op === 'subdBody' && subdIndex.test(key))) {
+        originalValues ??= evaluateNamedParameters(document.parameters);
+        const result = evaluateBinding(feature.expressions[key], target, originalValues, path);
+        validateSchema(target.schema, result.value, path);
+        target.parent[target.key] = result.value;
+      }
+      delete feature.expressions[key];
+    }
+    if (!Object.keys(feature.expressions).length) delete feature.expressions;
+    next.features[index] = feature;
+  }
+  return evaluateDocumentParameters(next, { previousDocument: document, onWarning });
 }
