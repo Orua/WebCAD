@@ -1,3 +1,4 @@
+import {createViewportSelectionIntent,applyViewportSelectionRecovery} from './ui/freeform/reference-selection.js';
 import {applyReferenceUpdates} from './apply-reference-updates.js';
 import {featureReferencesCover} from './modeling/feature-references/contract.js';
 import {suppressionPlan,setFeatureSuppression} from './feature-suppression.js';
@@ -512,6 +513,9 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     const rebuildBaseline=record?null:clone(next);
     const previousDocument=record&&!newInstance&&!restoring&&next.documentId===documentModel.documentId?documentModel:next;
     const retainedSelection=origin==='agent'?{ids:[...selectedIds]}:null;
+    const selectionContext={documentInstanceId,revision};
+    const intent=!newInstance&&!restoring?createViewportSelectionIntent(selectedTopology,selectionContext):null;
+    const selectionRequest=previewNext?{selectionTicket:previewKernelCache?.result?.selectionTicket}:{selectionIntent:intent};
     const parameterWarnings=[];
     if(next.parameters!==undefined||next.features.some(f=>f.expressions))
       next=evaluateDocumentParameters(next,{previousDocument,onWarning:w=>parameterWarnings.push(w)});
@@ -524,7 +528,7 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     const previewSignature=JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)});
     let result,kernelRoundTripMs=null;
     if(!newInstance&&previewKernelCache&&previewKernelCache.signature===previewSignature&&!previewKernelCache.result.bodies.some(b=>b.displayDeferred&&!next.hidden?.includes(b.id)))result=previewKernelCache.result;
-    else {const sentAt=performance.now();result=await request('rebuild',{document:next,deferMassProperties},{hardTimeoutMs:hardTimeoutMs??rebuildHardTimeoutMs(getServicesConfig().localTimeoutMs)});kernelRoundTripMs=performance.now()-sentAt;}
+    else {const sentAt=performance.now();result=await request('rebuild',{document:next,deferMassProperties,...selectionRequest},{hardTimeoutMs:hardTimeoutMs??rebuildHardTimeoutMs(getServicesConfig().localTimeoutMs)});kernelRoundTripMs=performance.now()-sentAt;}
     const kernelResponseAt=performance.now();
     previewKernelCache=null;
     if(result.referenceUpdates?.length){
@@ -592,6 +596,7 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     // the starter blank document must not mint a new identity over it.
     if(!restoredFrom&&(newInstance||documentModel.documentId!==next.documentId)){documentInstanceId=crypto.randomUUID();projectFileHandle=null;restoredIdentity=null;}
     if(restoredFrom?.instanceId)documentInstanceId=restoredFrom.instanceId;
+    const previousSelection=selectedTopology;
     documentModel=next;bodies=result.bodies;committedFinalSources=result.finalSources;selectedTopology=null;previewNext=null;previewIdentity=null;previewScopeReport=null;revision=restoredFrom&&Number.isSafeInteger(restoredFrom.revision)&&restoredFrom.revision>revision?restoredFrom.revision:revision+1;if(restoredFrom)restoredIdentity={instanceId:restoredFrom.instanceId,revision:restoredFrom.revision,savedAt:restoredFrom.savedAt,source:restoredFrom.source};committed=true;
     debugJournal.record('runtime','geometry-committed',{revision,origin,historyLabel,featureCount:next.features.length,bodyCount:bodies.length,bodies:bodies.slice(-12).map(b=>({id:b.id,volume:b.volume,bounds:b.bounds,solidCount:b.solidCount,shellCount:b.shellCount})),displayConfirmation:'separate',fileWriteConfirmation:'separate'});
     const commitAt=performance.now(),workerMs=result.workerTiming?.totalMs||0,queueMs=result.workerTiming?.queueMs||0;
@@ -604,6 +609,14 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     selectedIds=origin==='agent'?retainedSelection.ids.filter(id=>bodies.some(b=>b.id===id)):insertedObject?[]:select&&bodies.some(b=>b.id===select)?[select]:selectedIds.filter(id=>bodies.some(b=>b.id===id));
     // Numeric face/edge indices belong to the old body revision even if its bodyId survives.
     selectedTopology=null;
+    if(intent){
+      const recovery=applyViewportSelectionRecovery(result.selectionRecovery,{
+        ...selectionContext,intent,previousSelection,selectedIds,bodyIds:bodies.map(body=>body.id),hiddenIds:next.hidden
+      });
+      kernelPerformance.selectionRecovery=recovery;
+      if(recovery.status==='restored')selectedTopology=recovery.selection;
+      if(recovery.status==='cleared')lastWarnings.push({code:'STALE_REFERENCE',message:recovery.message});
+    }
     // Agent batches upload the display once at the end of the batch (see beginDisplayBatch).
     if(displayBatchDepth)deferredDisplay={fit:fit||deferredDisplay?.fit===true};else showCommittedModel(fit);
     // Commit is synchronous. Persistence follows without yielding between commit
@@ -830,7 +843,9 @@ async function previewFeature(op,params,explicitRefs,name,placement,identity=nul
   else ({next}=featureDocument(op,resolved,refs,name,placement));attachPendingHeightmap(next,resolved);assertDocumentCapacity(next,{includeTimeline:false,reserveBytes:DOCUMENT_LIMITS.preflightReserveBytes});
   if(!identity||identity.owner==='ui')assertHumanEditing();
   const generation=++previewGeneration;previewComputing=true;previewComputingOwner=identity?.owner??'ui';setBusy(true,'预览 / Preview…');
-  try{const routed=await routeChangedFeature(next,{expectedRevision:revision});next=routed.next;const result=await request('rebuild',{document:next});
+  const selectionRequest=previousPreview?{selectionTicket:previewKernelCache?.result?.selectionTicket}:
+    {selectionIntent:createViewportSelectionIntent(selectedTopology,{documentInstanceId,revision})};
+  try{const routed=await routeChangedFeature(next,{expectedRevision:revision});next=routed.next;const result=await request('rebuild',{document:next,...selectionRequest});
     if(generation!==previewGeneration){await request('rebuild',{document:documentModel});previewNext=null;viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);return false;}
     previewNext=next;previewIdentity=identity;previewKernelCache={signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};const previewBody=result.bodies.find(body=>body.id===(editId??next.features.at(-1)?.id));previewScopeReport=op==='meshReliefEdit'?previewBody?.meshReport?.edit||null:['relief','reliefShoulder'].includes(op)?previewBody?.reliefReport||null:op==='refineShape'?previewBody?.refineReport||null:op==='round'?previewBody?.roundReport||null:op==='rounding'?previewBody?.roundingReport||null:op==='roundEnd'?previewBody?.endRoundingReport||null:null;
     if(previewBody?.detailReport)previewScopeReport=previewBody.detailReport;

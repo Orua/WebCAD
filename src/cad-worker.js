@@ -15,6 +15,7 @@ import {snapshotDelta} from './geometry-snapshot.js';
 import {unpackWorkerDocument} from './worker-assets.js';
 import {finalStateProject} from './project-final-state.js';
 import * as cadlib from 'replicad';
+import {captureViewportSelectionReferences,resolveViewportSelectionReferences} from './modeling/feature-references/selection.js';
 
 const kernel = initOpenCascade({ locateFile: () => wasmURL }).then(oc => { cadlib.setOC(oc); return new CadKernel(oc); });
 // Serialize requests: imports await file reads, so onmessage alone is not a lock.
@@ -46,7 +47,14 @@ self.onmessage = ({ data }) => {
       }
       else if(type==='projectSourceBounds')result={bounds:await engine.sourceProjectBounds(data.document)};
       else if(type==='rebuild'){
+        const selectedShape=id=>engine.active.has(id)?engine.activeShape(id):null;
+        const ticket=data.selectionTicket??(data.selectionIntent?
+          captureViewportSelectionReferences(selectedShape(data.selectionIntent.bodyId),cadlib,data.selectionIntent):null);
         result=await rebuildWithPool(engine,data.document,{captureReferences:true,displayCoarsen:data.displayCoarsen||1,deferMassProperties:data.deferMassProperties===true});
+        if(ticket){
+          result.selectionTicket=ticket;
+          result.selectionRecovery=resolveViewportSelectionReferences(selectedShape(ticket.intent.bodyId),cadlib,ticket);
+        }
         if(data.workbenchOutputIds)result.workbenchOutputs=engine.workbenchOutputMeasurements(data.workbenchOutputIds);
         const snapshotStart=performance.now(),before=engine.snapshotEncodeCount||0;
         engine.rebuildStarted=startedAt;engine.reportRebuildProgress('save-snapshot','准备保存快照');
