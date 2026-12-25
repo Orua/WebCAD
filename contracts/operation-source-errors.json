@@ -619,10 +619,12 @@
       "src/modeling/freeform/construction-specs.js",
       "src/modeling/freeform/variable-bridge.js",
       "src/modeling/freeform/surface-bridge.js",
+      "src/modeling/freeform/continuity/bridge-seams.js",
       "src/modeling/freeform/exact-input.js"
     ],
     "testIds": [
-      "tests/transition-analysis.test.mjs"
+      "tests/transition-analysis.test.mjs",
+      "tests/freeform-quality-blend.test.mjs"
     ],
     "codes": [
       "FREEFORM_BRIDGE",
@@ -639,10 +641,12 @@
       "src/modeling/freeform/construction-specs.js",
       "src/modeling/freeform/variable-bridge.js",
       "src/modeling/freeform/surface-bridge.js",
+      "src/modeling/freeform/continuity/bridge-seams.js",
       "src/modeling/freeform/exact-input.js"
     ],
     "testIds": [
-      "tests/transition-analysis.test.mjs"
+      "tests/transition-analysis.test.mjs",
+      "tests/freeform-quality-blend.test.mjs"
     ],
     "codes": [
       "FREEFORM_BRIDGE",
@@ -741,11 +745,15 @@
       "src/modeling/freeform/shared-edge-bridge.js",
       "src/modeling/freeform/freeform-contracts.js",
       "src/modeling/freeform/continuity/surface-match.js",
+      "src/modeling/freeform/continuity/match-trims.js",
+      "src/modeling/freeform/continuity/bridge-seams.js",
       "src/modeling/freeform/exact-input.js"
     ],
     "testIds": [
       "tests/freeform-tools.test.mjs",
-      "tests/freeform-quality.test.mjs"
+      "tests/freeform-quality.test.mjs",
+      "tests/freeform-quality-match.test.mjs",
+      "tests/freeform-quality-blend.test.mjs"
     ],
     "codes": [
       "FREEFORM_BRIDGE",

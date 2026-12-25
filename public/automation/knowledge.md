@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.85.0 · sha256:051816f0f11fa5e32bdde33a0fbcf7cb999c7350c225e60b1b59d4c2a7937592
+API 1.85.0 · sha256:50cfa2271f6fcc1b09581ef0a1839ed45a2fc5ba4b235e0067581155dec3f0e9
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -1426,6 +1426,8 @@ workbench.getExtension: contextPolicy=identity
 workbench.invokeExtension: contextPolicy=revision
 
 ## api.editor
+
+抑制与恢复通过 feature.edit 执行。先调用 getState({include:["features","bodies"]}) 核实 featureId 和 refs，再提交 {featureId,params:{},suppressed:true}。暂停会保留配方并使下游暂停，suppressed:false 只释放自己的开关。恢复前先读 suppressionState.blockedBy。需要保留配方请用 files.save 的 mode=editable。上游参数变化时，带 topologyReferences 的受支持面钻孔或指定棱倒角、圆角按几何证据重建。对应不唯一会失败，按 error.featureFailure 核查受影响步骤并重新选取。视口按同一修订恢复选择，几何位置变化时请重新点取操作点。
 
 纯图像浮雕（无人工点、无局部编辑）默认在 Services 使用 fit.quality v1：document.reliefDesign 的 draft.fieldSettings.servicesQuality={mode:"adaptive"|"off",maxControlSide:16–1025}，默认 adaptive/513（高级配置可提高到1025）。原始 u16 高度来源参与自适应控制网，report.fit.report.quality.ladder 回读实际控制网和采样误差；浏览器独立复核哈希、锁点和目标高度；65×65默认浏览器控制网在预算到达时保留当前候选，数值/图像技术参数折叠显示。该采样误差不是制造公差；默认 candidate：超出用户精度目标仍可预览、应用、保存和撤销，报告实际偏差；仅显式 strict 请求才按接受误差拒绝。图像导入网格长边留空时按实际像素、毫米尺寸与加工精度取129–1025且不放大；手动数字显式覆盖，模糊默认0。1025草稿高度网格随工程保存。 浮雕设计约束草稿使用document.reliefDesign，面加工→设计草稿有同等编辑入口。新建expectedDraftRevision:0，修改传当前草稿revision；getState({include:["reliefDesigns"]})读取。保存人工毫米点、支撑、孔和保护区，随工程撤销/历史/保存恢复；不从参考图亮度推断高度。reliefDesignFit在已解当前场上提供fit/get/cancel受保护数值B样条拟合与误差回读，不等于真实BRep加工。reliefDesignField solve/get/cancel/candidate提供可取消数值场、真实残差和保留圆形/矩形支撑、孔和保护基线的采样闭网格候选；返回边界近似界，无法保留孔拓扑时明确阻断。 动态落地用 transform 的 params:{align:{axis:"z",to:"min",valueMm:0}}，省略placement、mode和其他平移字段；每次重建按当前精确BRep包围盒重新计算位移，getState().bodies[].alignmentReport读回实际deltaMm。第一次feature.edit切换到align时移除旧定位/平移字段，保留未覆盖的旋转和比例；显式混入新平移字段仍报错。页面bodies.bounds可能是保守显示范围，精确最低点通过measure读取。所有编辑动作均使用 execute({context,idempotencyKey,action,args}) 或 run 的 execute 步骤。先 getTool({id:动作名称})，不要猜字段。document.rename 修改工程名称；feature.rename 可改导入件名称；body.visibility 指定 bodyIds/visible；body.appearance 设置 color/finish；document.appearance 设置工程默认 finish；body.explode 拆多实体组合；body.align 平移对齐；history.restore 回到保留的工程状态。后三者成功提交后的 validation.geometry=passed 表示经过重建，no_change 为 unchanged；外观/显隐/改名的几何保持 unchanged。该字段不证明当前画面已渲染或工程已保存。颜色 #RRGGBB，null 重置；finish:null 跟随工程，design 显示原色，金属材质暂时盖住原色但保留其数值。getState().colors/appearance/renderFinish/hidden 可读回。外观/显隐/改名不重算几何，保存到 .webcad 且支持撤销。preview.start 的普通特征 args 同 feature.add；文件来源用 fileImport:{resourceId,placement}。回执返回 previewId/generation，更新用 preview.update 的 expectedGeneration，提交或取消也必须带当前预览身份；旧 UI 预览继续接受空 args。草稿不改工程 revision。
 
@@ -3287,8 +3289,8 @@ workbench.invokeExtension: contextPolicy=revision
 
 | 工作 | 工具 | 输入与实际结果 |
 | --- | --- | --- |
-| 实体光顺连接 | blendSolid | 在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。 |
-| 变张力过渡面 | variableBridge | 两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。 |
+| 实体光顺连接 | blendSolid | 在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。 |
+| 变张力过渡面 | variableBridge | 两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。 |
 | 提取视向轮廓 | reflectLines | 选一张面，按世界视向提取所选面或所在对象的可见光滑轮廓线，保留三维坐标。仅返回视向相切轮廓，不包含全部锐边或镜面光带。 |
 | Gordon 控制网曲面 | gordonSurface | 依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。 |
 | 绕心旋转扫掠 | rotationSweep | 路径沿底层参数方向，第一截面端点须在路径起点，可加第二截面在终点。由中心、参考轴与当前路径点建立局部标架。保持径向长度或随半径缩放。路径不能触轴。输出独立面。 |
@@ -6666,6 +6668,7 @@ WebCAD的addMany仅用于其当前允许的操作：读api.feature-plan和featur
 
 先做一个容易辨认的小样，冻结尺寸、主方向、两个关键轮廓和要保持的位置。验收先看正、侧和三分之四视图，再读有效实体数、包围盒与局部测量。
 
+- 自适应细分体使用 subdBody 的 conversionMode="adaptive"。fitGrid 为起始网格，fittingTolerance 是最终采样限值（mm）。读取 subdApproximation.conversion.adaptive 的 before/after 和 fallbackReason，另核对 finalSurfaceDeviation 和实际缝合结果。初始拟合未达目标时最多加密一次，回退仍超限将拒绝该次提交。曲面匹配可选择两条相对边，影响带须分开，孔圈须在带外。过渡按 freeformReport.seamQuality 的覆盖率和端点实测复核。
 - 不对称体块或凹果窝：用 subdBody 的封闭四边控制笼先定宽扁与凹凸。push/inflate 沿法向增减，move 配 deltaMm 按明确方向拖动控制点，smooth 小步平均。需要保住相邻体块时，在该笔填写 protectVertexIds（原始控制笼顶点序号）。看 brushReport 的 affectedControlPoints、protectedInRange 和警告；实际移动后才能判定笔刷生效。钉住控制点并不锁定拟合曲面。面预算含额外一层收敛检查。
 - 连续弯曲、沿程变粗细：用 curveSweep 的 spine、widthLaw 与 depthLaw。新特征默认绝对滚转。全椭圆截面保持标架对应，避免截面被重新对接造成折颈。固定一个角度后改变站数，截面不应随站数越扭越多。检查 loftReport.ratio 与多视角连续外轮廓，实测后再提高采样。
 - 设计明确的肩峰、鬃片展开或爪根收束时，可显式设 lawSampling:"preserveKnots"，把 widthLaw/depthLaw/rollLawDeg 的每个 sample 参数落在真实截面上。stations.count 仍是硬预算，关键点并集超过预算就增加 count（最多64）或拆段，不会静默丢点。读取 loftReport.spineFrames 的 t、centerMm、widthMm、depthMm 和 spineSampling；这些中心/方向是 placement/sourceAnchor 应用前的操作局部坐标，排布到世界坐标时须应用该特征冻结的 placement；显式 world + model-origin 才可直接使用。缺省 stations 保留旧配方仅按站分布采样。它不保证截面之间无外鼓，也不把 profileLaw 的最近项变成连续混合。
@@ -12568,8 +12571,8 @@ workbench.invokeExtension: contextPolicy=revision
 - surfaceFairing：用和源 STEP 绑定的高度位移场修顺现有样条面与共边，保留俯视轮廓并回读闭合实体。
 - surfaceSculpt：点选或圈定现有 STEP 样条面的局部区域，沿设定方向软推拉，并锁定面边界。
 - surfaceFill：用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。
-- blendSolid：在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。
-- variableBridge：两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。
+- blendSolid：在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。
+- variableBridge：两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。
 - reflectLines：选一张面，按世界视向提取所选面或所在对象的可见光滑轮廓线，保留三维坐标。仅返回视向相切轮廓，不包含全部锐边或镜面光带。
 - gordonSurface：依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。
 - rotationSweep：路径沿底层参数方向，第一截面端点须在路径起点，可加第二截面在终点。由中心、参考轴与当前路径点建立局部标架。保持径向长度或随半径缩放。路径不能触轴。输出独立面。
@@ -13114,7 +13117,7 @@ workbench.invokeExtension: contextPolicy=revision
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+    "usage": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
   },
   "boundedFillet": {
     "tools": [
@@ -13925,7 +13928,7 @@ workbench.invokeExtension: contextPolicy=revision
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立完整 B 样条面可单边匹配，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。"
+    "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立完整 B 样条面可单边匹配，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。双边增加 match.opposite={edgeId,target,pairing}，两侧不重叠，检查 boundaries 与 trim。"
   },
   "surfaceFairing": {
     "tools": [
@@ -14040,7 +14043,7 @@ workbench.invokeExtension: contextPolicy=revision
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+    "usage": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
   },
   "vectorProfile": {
     "tools": [
@@ -14432,6 +14435,16 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "prepareReliefSculpt",
     "usage": "浮雕历史属性→浮雕精修；独立毫米域用 patch:{id,domainMm,samples,protectionMm}，域内增量独立保存，边界两排固定；实际柱面及邻层预览用 preview.start args:{featureEdit:{featureId,params}}，再 preview.commit/cancel；patchId 对应独立域吸取。prepareReliefSculpt({context,featureId,strokes,draft?})只读返回params.sculpt；检查canCommit/blockers后feature.edit提交。笔刷raise/lower/smooth/flatten/fill/scrape/sharpen/restore/mask/unmask，hardness为0–1、symmetry为none/x/y/xy，局部points为[-.5,.5]，radiusMm/amountMm/targetMm为毫米，strength为0–1。工程保存原始高度及deltaMm/mask；关闭/切层暂存草稿、应用当前层一次撤销；Alt吸取对应sampleReliefHeight({context,featureId,point,draft?})，返回targetMm可给flatten，quantity区分height/depth，与UI共用采样；轮廓外或孔内失败RELIEF_SAMPLE_OUTSIDE；预览旋转缩放不改模型。"
   },
+  "suppressFeature": {
+    "tools": [
+      "feature.edit",
+      "getState",
+      "history.undo",
+      "history.redo"
+    ],
+    "method": "execute",
+    "usage": "feature.edit 传 featureId、params:{} 和 suppressed 布尔值。按依赖暂停与恢复，保留参数。读取 features[].suppressionState.blockedBy 和回执 suppression。"
+  },
   "editSubdCage": {
     "tools": [
       "subdBody",
@@ -14441,7 +14454,7 @@ workbench.invokeExtension: contextPolicy=revision
       "getDebugReport"
     ],
     "method": "execute",
-    "usage": "读取历史中 subdBody 的原始 cage，以 feature.edit 提交修改后的 cage 或追加 brushes。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getDebugReport({includeState:true}) 读取编辑选择和固定点，getState 回读实体 subdApproximation。"
+    "usage": "subdBody 可选 conversionMode=adaptive，按 fittingTolerance 检查最终采样偏差，读取 conversion.adaptive。读取历史中 subdBody 的原始 cage，以 feature.edit 提交修改后的 cage 或追加 brushes。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getDebugReport({includeState:true}) 读取编辑选择和固定点，getState 回读实体 subdApproximation。"
   },
   "inspectSurfaceQuality": {
     "tools": [
@@ -32132,11 +32145,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -32254,7 +32267,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6a20f42ce5ba6943c5ee86f893cf5b3a865b3f98e7ecca6b3a1e8eded2d73457"
+  "docsHash": "sha256:6eceadcbd2c3dd41b2308717ee8f1c8ce5a2e01cfa6e9755515f8eb116b2006d"
 }
 ```
 
@@ -32364,7 +32377,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。",
   "title": "实体光顺连接 / blend solid",
   "category": "surface",
   "synonyms": [
@@ -32375,7 +32388,7 @@ workbench.invokeExtension: contextPolicy=revision
     "两体过渡"
   ],
   "description": "实体光顺连接 / blend solid",
-  "schemaHash": "sha256:5a34dd0a19345df29cfff7248fa7616acd873a67314491d5d519bca9f2c1cb83",
+  "schemaHash": "sha256:c65274b40e0aa8718c19b85909a096f1ddb247be2bc4f279caf28b0b305c435e",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -32435,7 +32448,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+    "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -32530,7 +32543,8 @@ workbench.invokeExtension: contextPolicy=revision
   "recipes": [],
   "testIds": [
     "tests/operation-registry.test.mjs",
-    "tests/transition-analysis.test.mjs"
+    "tests/transition-analysis.test.mjs",
+    "tests/freeform-quality-blend.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -32539,7 +32553,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "实体光顺连接 / blend solid",
     "whenToUse": [
-      "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+      "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
     ],
     "whenNotToUse": [
       {
@@ -32777,12 +32791,13 @@ workbench.invokeExtension: contextPolicy=revision
       "src/modeling/freeform/construction-specs.js",
       "src/modeling/freeform/variable-bridge.js",
       "src/modeling/freeform/surface-bridge.js",
+      "src/modeling/freeform/continuity/bridge-seams.js",
       "src/modeling/freeform/exact-input.js"
     ]
   },
   "purpose": "实体光顺连接 / blend solid",
   "whenToUse": [
-    "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+    "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
   ],
   "whenNotToUse": [
     {
@@ -33140,7 +33155,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。",
+    "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -33184,7 +33199,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -33306,7 +33321,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a86de6c08a5b994b0390b55e0464e554ee31c41779e7fdf4720d51a1cd45b037"
+  "docsHash": "sha256:9d51d61899d80fc8dd7728d5cc28f03d06d3632dd0831f36f74b4375058c4507"
 }
 ```
 
@@ -35077,11 +35092,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -35203,7 +35218,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8ef2e377d13cdd64817baac79d712a5cb621045fef1fb69209c796d9c171d209"
+  "docsHash": "sha256:00f5b8b423659321486d0f6140d8bf23c567a5f5ee9e28a7858b5ec02935a6aa"
 }
 ```
 
@@ -42394,11 +42409,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -42516,7 +42531,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e257be6018e2e9fe4ee9cfb50ed5a77f7a493d180b71074719627ac8afd90263"
+  "docsHash": "sha256:2a1d1db580460fa926b9d953a29a62810d2ace3a9fcc5a0779936e0bf8dd3d3d"
 }
 ```
 
@@ -50832,11 +50847,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -50954,7 +50969,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:81543e3b19db29cc91d82bac4fb38538167451fb4c81005574fce82b31259861"
+  "docsHash": "sha256:bc255d208d8750790648dbf145c38b1af87a919fe23ed7114b7b70372eadbe9b"
 }
 ```
 
@@ -51679,11 +51694,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -51801,7 +51816,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:17a4fe1d3135d75f11fd3050a7494926d79970f7b53a6958369c43170a00090c"
+  "docsHash": "sha256:16f1b92118ef0487d9ad05d4f4bbbab67a1bd13a15fc86e366042e143d8c9a2f"
 }
 ```
 
@@ -52505,11 +52520,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -52627,7 +52642,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2fec6624f45a953f0960ea4e0a828a32cef38ab5a0300fc17ca27b356634e0fe"
+  "docsHash": "sha256:c4ae719125ba605b72eea7981fd424f3813be28ee4ae2946d97315542c2f3d7f"
 }
 ```
 
@@ -59732,11 +59747,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -59858,7 +59873,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1c852c542cce59e1eb9d71912d45f6bfd7c285d1162b94b414dc8c6d78b01510"
+  "docsHash": "sha256:af75a51d1f0c0fbf98846942ed628a1c58436d1f555b528182608c8514f46df9"
 }
 ```
 
@@ -60685,11 +60700,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -60807,7 +60822,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:26277fb9800d59c824af77e051eb6e2301b29b46c36bc77e35235c5d45c825ba"
+  "docsHash": "sha256:276790f2de53e98c56193d7f600230d079364dee51cca24cded25a54526e6190"
 }
 ```
 
@@ -61846,11 +61861,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -61968,7 +61983,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2c53b62f72c449ba45b342c2acb4f85ab75f0efb2599bd74dce0e0004ca5a77b"
+  "docsHash": "sha256:3f484c7a0f91e62aa47aabf9fcff310dbd7d9acf9115d571b808b485dbfbf218"
 }
 ```
 
@@ -63456,11 +63471,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -63582,7 +63597,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:905220a5c6c04d9b339651c190a0853f9323af30dab54d83e5c5fc0ad0e5dbd8"
+  "docsHash": "sha256:b1acce9b753e28774d2b89af93ba02272273b9f5d32204b02325136023032e93"
 }
 ```
 
@@ -70876,11 +70891,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -70998,7 +71013,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2c55fce2842d3dddd5d951bb521d3202d8a54bd30da8835e28f8fb59f49e7d33"
+  "docsHash": "sha256:18d3f67f7b03358d39c9070ce518d1a26331f074133f3a9df9ada3fbcdb28046"
 }
 ```
 
@@ -71867,11 +71882,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -71989,7 +72004,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:db10ff9ae6a6cd78e8aa94b986d07814ef94cbacf67e2c34bd7f82184ae7b025"
+  "docsHash": "sha256:bce662412f14885a98a432ba42c69f96123c2fc9320f744101c341513c00ca80"
 }
 ```
 
@@ -72860,11 +72875,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -72982,7 +72997,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:267a1b57ec80dac030477bbde828d67dc2bc6985bd32cb8b4c8343068e2dad07"
+  "docsHash": "sha256:0f17d5bf1c7d69c401000efcfc1b78e8d5b7d3161e2348a61251aff05aac247d"
 }
 ```
 
@@ -80341,11 +80356,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -80467,7 +80482,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1ad884de490eb642268de5699bc0e7b69077a02100033beb1a297e8c0c87915a"
+  "docsHash": "sha256:94b77e1551b99f2497bc10e48e20779d1bd32e081c519bbdd7acc704f05b76f7"
 }
 ```
 
@@ -85662,11 +85677,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -85784,7 +85799,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e9a0c1fc616baa0c8e914708d168babd9e718d980c11a0a632d7cc2725e23eb4"
+  "docsHash": "sha256:9c19c945124bdfa868782355e18170db999a23f38ccbf20caf42fe7ab613d65f"
 }
 ```
 
@@ -89654,11 +89669,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -89776,7 +89791,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1cb8c4cb88edea030b831bc4f28839b4e69cc6851b965f3445cb5605dc593c5e"
+  "docsHash": "sha256:4d5bb43b155d629bb55f2c2cf805f6601c758c5a29229536dd7d25a852a2a0f3"
 }
 ```
 
@@ -90507,11 +90522,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -90629,7 +90644,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:847bbbfaf28885718d059778e197b7e3e22535a463c9df08be63d0182d445651"
+  "docsHash": "sha256:7ddb05f51052eed6e99a817658242abddbe07e34b3c3531898d5bac6cf13f96b"
 }
 ```
 
@@ -91360,11 +91375,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -91482,7 +91497,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9220f40ea838e59b2c7fa83e3d74bdac5bb1c9d4a6a081ea3febbfc8687506f3"
+  "docsHash": "sha256:dfdea92d6398d02106878023609b0e8ba30ca7b1d2982a321afe561709128090"
 }
 ```
 
@@ -94498,11 +94513,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -94624,7 +94639,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:59b0af8933d8d92d9d1be791e06ee46853840246f46faba7ad8d45a2b09e1f2e"
+  "docsHash": "sha256:545cfd45566c433727dc0cce73e9c78b1660f80d06e056fb1cb17f7e07a11ec9"
 }
 ```
 
@@ -102795,11 +102810,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -102917,7 +102932,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d1b051122874b61b41a2148274ae6df36469b1ca02725f734f55772a0e4ddd46"
+  "docsHash": "sha256:08118aec0c23245ede615343cd1c228faeb6b152f51a8ddd907281af05a8e791"
 }
 ```
 
@@ -117191,11 +117206,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -117317,7 +117332,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7ac470aebcc8f3808ce183ffe08c3d6aacb8e8bbd49550a20377d778683e8d3a"
+  "docsHash": "sha256:727c76b252eb44816e246352d11b2c9cfe61371389bc7c7d04f513d0d2008b60"
 }
 ```
 
@@ -120374,11 +120389,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "gordonSurface",
@@ -120496,7 +120511,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3e9b3f96e1f7d5fd7bcb97b48614dd08680de350843cdc8a45d24c1528a22a69"
+  "docsHash": "sha256:7c487af5be835e89a3d66303a28a7a7f3b605b9ab84829a03f75414ac78babc8"
 }
 ```
 
@@ -125753,11 +125768,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -125875,7 +125890,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:682bd0c03a75c04a17899c88adaa4d8a256099d9f13bae8890dd0a02c78f5c5b"
+  "docsHash": "sha256:60922e3a7d398f6a006dd2963d6bcb71e1c89175328c50d51210fa802558ea36"
 }
 ```
 
@@ -128591,11 +128606,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -128713,7 +128728,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:032a4c480d7407f6749a75b237c956cc4ab15c4a09cb8ec5a5fb2376c81cb02c"
+  "docsHash": "sha256:dd8f94d2e1088e1e3f52ba443734bc9556b1ad0dc1be0ed6f065461878de2034"
 }
 ```
 
@@ -132581,11 +132596,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -132707,7 +132722,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c0b72d1a54a6c5a4852f134dab53d96ea5648ad54719542a276cceb53f16de63"
+  "docsHash": "sha256:013ba3082f18054747185a4c7c41c7bffe59e5ea5ac15d18fb081302b0702e04"
 }
 ```
 
@@ -133428,11 +133443,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -133550,7 +133565,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:311542da7525bbec7a2e92c4ac83f5bf1be5778dcdd692f0e591a540c806814c"
+  "docsHash": "sha256:ca23d280ad7159ababf5c2fe273689b20adc905303207be849a7297042dbd22d"
 }
 ```
 
@@ -134340,11 +134355,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -134470,7 +134485,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:66a487ed483a03b01a46967d97e16fcd7da38b672f6c5b6ffc0817664bcd3690"
+  "docsHash": "sha256:15f5e203aa486edc104f568ed2880be036fced48ea95e13c2d898da17ddec92c"
 }
 ```
 
@@ -139895,11 +139910,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -140017,7 +140032,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:71a314f21bed638c8218ddcd9ed977f8cfbd4208e5764600736ce8b7bddef680"
+  "docsHash": "sha256:2161a98a92104c51008039d5ec599336f00604981067476e4997e694abe96d04"
 }
 ```
 
@@ -142356,11 +142371,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -142478,7 +142493,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c3b12938eb8053c3215f80718c3b67fd6b87f7d78a6fc7d79fd84649bb3d07b9"
+  "docsHash": "sha256:8328618d194c9a8c431f49d63d92e9bf42e42cead6311043af34361966f32d72"
 }
 ```
 
@@ -143364,11 +143379,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -143486,7 +143501,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c8fa57f9bb8b99ef53401634e5ffb44dd32b5dbb09bda0f6cac3783c9a0accd8"
+  "docsHash": "sha256:1e3d5af4849256bcbd48c109121be3547abdf534493cffb27a316094c88f8245"
 }
 ```
 
@@ -144384,9 +144399,10 @@ workbench.invokeExtension: contextPolicy=revision
         "type": "string",
         "enum": [
           "fitted",
-          "exactRegular"
+          "exactRegular",
+          "adaptive"
         ],
-        "description": "Omit for legacy fitting. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason."
+        "description": "Omit for legacy fitting. adaptive refines high-error spans once (up to 17 stations per axis) and requires the sampled final error to meet fittingTolerance even on fallback. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason."
       },
       "sampleDepth": {
         "type": "integer",
@@ -144453,6 +144469,10 @@ workbench.invokeExtension: contextPolicy=revision
     "细分曲面体",
     "Catmull–Clark cage to sewn B-spline solid",
     "subd Body operation",
+    "误差加密",
+    "自适应拟合",
+    "特殊顶点",
+    "adaptive subdivision",
     "有机造型",
     "有机体块",
     "立体雕刻",
@@ -144464,7 +144484,7 @@ workbench.invokeExtension: contextPolicy=revision
     "organic sculpt"
   ],
   "description": "细分曲面体 / Catmull–Clark cage to sewn B-spline solid",
-  "schemaHash": "sha256:8572ba4314e1180fb130ab39e869c0fc6ba7b38a7ca50acb6a2c02320a3ad71c",
+  "schemaHash": "sha256:35406bd33fa6a80b39193085d649d354f57430ba890b6e63c200b80390f909b9",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -144872,7 +144892,7 @@ workbench.invokeExtension: contextPolicy=revision
         }
       },
       "conversionMode": {
-        "meaning": "Omit for legacy fitting. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason.",
+        "meaning": "Omit for legacy fitting. adaptive refines high-error spans once (up to 17 stations per axis) and requires the sampled final error to meet fittingTolerance even on fallback. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason.",
         "unit": "none",
         "range": [
           null,
@@ -145676,11 +145696,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -145798,7 +145818,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:be181fc91985ba075cc56e1da3756ba5ad67e5bcb8500ece2ea0eaac8a55de2d"
+  "docsHash": "sha256:9c2474023f464d4081efe23e5de6e0cfa4c42411dacf0ed0507548607b396947"
 }
 ```
 
@@ -145922,6 +145942,68 @@ workbench.invokeExtension: contextPolicy=revision
             "type": "number",
             "minimum": 0.05,
             "maximum": 60
+          },
+          "opposite": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "edgeId": {
+                "type": "integer",
+                "minimum": 0,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "target": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "refIndex": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 15
+                  },
+                  "edgeId": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "unit": "1",
+                    "quantityKind": "index",
+                    "quantizationPolicy": "none"
+                  },
+                  "faceId": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "unit": "1",
+                    "quantityKind": "index",
+                    "quantizationPolicy": "none"
+                  },
+                  "continuity": {
+                    "enum": [
+                      "G0",
+                      "G1",
+                      "G2"
+                    ]
+                  }
+                },
+                "required": [
+                  "refIndex",
+                  "edgeId",
+                  "faceId",
+                  "continuity"
+                ]
+              },
+              "pairing": {
+                "enum": [
+                  "direct",
+                  "reverse"
+                ]
+              }
+            },
+            "required": [
+              "edgeId",
+              "target",
+              "pairing"
+            ]
           }
         },
         "required": [
@@ -145991,7 +146073,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留第二张面和第一张面的对边。两张独立且完整的非周期非有理 B 样条面各选一条整等参边，连续性等级相同。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环等参边，连续性等级相同。允许裁剪参考面。修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带，孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。",
   "title": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
   "category": "surface",
   "synonyms": [
@@ -145999,13 +146081,17 @@ workbench.invokeExtension: contextPolicy=revision
     "双边光顺过渡面",
     "Bridge two separate supported edges with positional, tangent or curvature constraints",
     "surface Bridge operation",
+    "曲面匹配",
+    "双边界匹配",
+    "有理曲面",
+    "match surface",
     "光顺桥接",
     "两边过渡",
     "双边曲面过渡",
     "blend surface"
   ],
   "description": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
-  "schemaHash": "sha256:48395f8248e90e6415699d728407390dff8fb7442c674da66d5cad9934b2ffda",
+  "schemaHash": "sha256:2b08d7c042fc1ad9acadc00abfd6a23a3d044156a8376600de4a36aca625c2d2",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -146066,7 +146152,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留第二张面和第一张面的对边。两张独立且完整的非周期非有理 B 样条面各选一条整等参边，连续性等级相同。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
+    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环等参边，连续性等级相同。允许裁剪参考面。修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带，孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -146171,7 +146257,9 @@ workbench.invokeExtension: contextPolicy=revision
   "testIds": [
     "tests/operation-registry.test.mjs",
     "tests/freeform-tools.test.mjs",
-    "tests/freeform-quality.test.mjs"
+    "tests/freeform-quality.test.mjs",
+    "tests/freeform-quality-match.test.mjs",
+    "tests/freeform-quality-blend.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -146180,7 +146268,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
     "whenToUse": [
-      "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留第二张面和第一张面的对边。两张独立且完整的非周期非有理 B 样条面各选一条整等参边，连续性等级相同。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
+      "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环等参边，连续性等级相同。允许裁剪参考面。修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带，孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
     ],
     "whenNotToUse": [
       {
@@ -146467,12 +146555,14 @@ workbench.invokeExtension: contextPolicy=revision
       "src/modeling/freeform/shared-edge-bridge.js",
       "src/modeling/freeform/freeform-contracts.js",
       "src/modeling/freeform/continuity/surface-match.js",
+      "src/modeling/freeform/continuity/match-trims.js",
+      "src/modeling/freeform/continuity/bridge-seams.js",
       "src/modeling/freeform/exact-input.js"
     ]
   },
   "purpose": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
   "whenToUse": [
-    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留第二张面和第一张面的对边。两张独立且完整的非周期非有理 B 样条面各选一条整等参边，连续性等级相同。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
+    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环等参边，连续性等级相同。允许裁剪参考面。修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带，孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
   ],
   "whenNotToUse": [
     {
@@ -146885,11 +146975,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -147007,7 +147097,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d7ba2bdbb5fdd292f3acd7f88a2887b4a91dd88350d372194987eb3b4a7dad4b"
+  "docsHash": "sha256:5a050ae3efb7862729d906692e904890bb574f3ca9bd520dc43e83622b27ef94"
 }
 ```
 
@@ -148046,11 +148136,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -148172,7 +148262,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e351fde1107cb9cc6479bbb361f6a529474876b77cf75e985b1f1535cfb8c7e4"
+  "docsHash": "sha256:4c17cd310e6b998664775c277be97a86754ccf5c3f6853a3e79d3ad12dde5a2f"
 }
 ```
 
@@ -149593,11 +149683,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -149719,7 +149809,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fda5c92942718c5ffa4347a3084fa6160347fad4e6d95db6824fce48f0fde214"
+  "docsHash": "sha256:29d632da4ef6c03b6e119692fa4d4fa83e7ab8a7cc55572ee9612a2508f4465e"
 }
 ```
 
@@ -150895,11 +150985,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -151021,7 +151111,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3d79054778b1c92c06f0922cd4509bfccac450aae75a06aaf4c29a35ee0ee507"
+  "docsHash": "sha256:e48f20e44b0ed7187c6de45fd92fdf924f65bb7eff12fb25e053aa6e34158e2a"
 }
 ```
 
@@ -151750,11 +151840,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -151872,7 +151962,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b9fa1962737c7d320678e228605def4a35ec541703d503e73da698bff51e0365"
+  "docsHash": "sha256:bb6f173ea9f4fdd1eb7babfebf7ec6b59c81d8fb20762371984267284cc04c23"
 }
 ```
 
@@ -154433,11 +154523,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -154563,7 +154653,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:44be3cb040052790a148e3732b40a6882260924cc624bfda04fed3d685dcbdc2"
+  "docsHash": "sha256:e3ba51363685c27923a7fbc05b40ab14706082d70b9e0de2cdf8f21a2a101eb8"
 }
 ```
 
@@ -158462,6 +158552,72 @@ workbench.invokeExtension: contextPolicy=revision
         "maxItems": 9,
         "description": "第二侧张力，逗号分隔"
       },
+      "localWeights": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "minItems": 0,
+        "maxItems": 8,
+        "description": "局部权重（可选，每行填中心、半宽、两侧倍率）"
+      },
+      "startGuideMm": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "minItems": 0,
+            "maxItems": 0
+          }
+        ],
+        "description": "起点截面中点 XYZ（可选，mm）"
+      },
+      "endGuideMm": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "minItems": 0,
+            "maxItems": 0
+          }
+        ],
+        "description": "终点截面中点 XYZ（可选，mm）"
+      },
       "optimize": {
         "enum": [
           "manual",
@@ -158524,7 +158680,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。",
   "title": "变张力过渡面 / variable tension bridge",
   "category": "surface",
   "synonyms": [
@@ -158535,7 +158691,7 @@ workbench.invokeExtension: contextPolicy=revision
     "分段控制过渡"
   ],
   "description": "变张力过渡面 / variable tension bridge",
-  "schemaHash": "sha256:b3ab8dcb3963b01f03516a52616d2bb5ceb507c89fc745b7fe462bec7905c4b2",
+  "schemaHash": "sha256:671dd13d5473fa5789a7b01ad6e8835eccd94b3f7c0b03d395861093f1350157",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -158595,7 +158751,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+    "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -158633,6 +158789,9 @@ workbench.invokeExtension: contextPolicy=revision
         0.8,
         0.8
       ],
+      "localWeights": [],
+      "startGuideMm": [],
+      "endGuideMm": [],
       "optimize": "manual",
       "toleranceMm": 0.01
     },
@@ -158673,6 +158832,9 @@ workbench.invokeExtension: contextPolicy=revision
         0.8,
         0.8
       ],
+      "localWeights": [],
+      "startGuideMm": [],
+      "endGuideMm": [],
       "optimize": "manual",
       "toleranceMm": 0.01
     },
@@ -158713,6 +158875,9 @@ workbench.invokeExtension: contextPolicy=revision
           0.8,
           0.8
         ],
+        "localWeights": [],
+        "startGuideMm": [],
+        "endGuideMm": [],
         "optimize": "manual",
         "toleranceMm": 0.01,
         "__unknownField": true
@@ -158753,7 +158918,8 @@ workbench.invokeExtension: contextPolicy=revision
   "recipes": [],
   "testIds": [
     "tests/operation-registry.test.mjs",
-    "tests/transition-analysis.test.mjs"
+    "tests/transition-analysis.test.mjs",
+    "tests/freeform-quality-blend.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -158762,7 +158928,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "变张力过渡面 / variable tension bridge",
     "whenToUse": [
-      "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+      "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
     ],
     "whenNotToUse": [
       {
@@ -158842,6 +159008,39 @@ workbench.invokeExtension: contextPolicy=revision
           1,
           9
         ]
+      },
+      "localWeights": {
+        "meaning": "局部权重（可选，每行填中心、半宽、两侧倍率）",
+        "unit": "none",
+        "range": [
+          0,
+          8
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "startGuideMm": {
+        "meaning": "起点截面中点 XYZ（可选，mm）",
+        "unit": "mm",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "endGuideMm": {
+        "meaning": "终点截面中点 XYZ（可选，mm）",
+        "unit": "mm",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       },
       "optimize": {
         "meaning": "优化方式",
@@ -159004,6 +159203,9 @@ workbench.invokeExtension: contextPolicy=revision
             0.8,
             0.8
           ],
+          "localWeights": [],
+          "startGuideMm": [],
+          "endGuideMm": [],
           "optimize": "manual",
           "toleranceMm": 0.01
         },
@@ -159044,6 +159246,9 @@ workbench.invokeExtension: contextPolicy=revision
             0.8,
             0.8
           ],
+          "localWeights": [],
+          "startGuideMm": [],
+          "endGuideMm": [],
           "optimize": "manual",
           "toleranceMm": 0.01
         },
@@ -159084,6 +159289,9 @@ workbench.invokeExtension: contextPolicy=revision
               0.8,
               0.8
             ],
+            "localWeights": [],
+            "startGuideMm": [],
+            "endGuideMm": [],
             "optimize": "manual",
             "toleranceMm": 0.01,
             "__unknownField": true
@@ -159118,12 +159326,13 @@ workbench.invokeExtension: contextPolicy=revision
       "src/modeling/freeform/construction-specs.js",
       "src/modeling/freeform/variable-bridge.js",
       "src/modeling/freeform/surface-bridge.js",
+      "src/modeling/freeform/continuity/bridge-seams.js",
       "src/modeling/freeform/exact-input.js"
     ]
   },
   "purpose": "变张力过渡面 / variable tension bridge",
   "whenToUse": [
-    "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+    "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
   ],
   "whenNotToUse": [
     {
@@ -159480,7 +159689,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。",
+    "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -159524,7 +159733,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "reflectLines",
@@ -159646,7 +159855,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b8d974dc2b59e02e2a24d2466c7f787a76935566350ccb826ec2afc39f6f18c5"
+  "docsHash": "sha256:57f33d280e23ff24281ff9b590dcdde962ea57402d17cad75fd4d18937549d49"
 }
 ```
 
@@ -161663,11 +161872,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -161785,7 +161994,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f2704e3eb5ea0060924efe3551f902fc22a8455b2049faf651998003c8695b80"
+  "docsHash": "sha256:b45bba8e426844d66e85d88931ac7676a136e3b3f43a58437792854681f8e57d"
 }
 ```
 
@@ -162787,11 +162996,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -162909,7 +163118,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a1da0a5b6194cab2b2f47341a4c8bc276846f431334d5370e3e38701dff923ee"
+  "docsHash": "sha256:bc5475baca7032ca18dabdf7f5845e2c7b1a4e80042f7b44f89f96d803e77c45"
 }
 ```
 
@@ -233445,7 +233654,7 @@ workbench.invokeExtension: contextPolicy=revision
 }
 ```
 
-## 工具 feature.edit · 修改参数
+## 工具 feature.edit · 修改参数或抑制特征
 
 ```json
 {
@@ -233455,14 +233664,14 @@ workbench.invokeExtension: contextPolicy=revision
     "action": "feature.edit"
   },
   "id": "feature.edit",
-  "title": "修改参数",
-  "description": "args:{featureId,params,name?,placement?,opVersion?,schemaHash?}；省略 opVersion/schemaHash 时按被编辑特征的 op 当前工具卡自动补齐，显式传入且不一致才报错。params 为补丁，placement 提供时完整替换。",
+  "title": "修改参数或抑制特征",
+  "description": "args:{featureId,params,name?,placement?,opVersion?,schemaHash?,suppressed?}；省略 opVersion/schemaHash 时按被编辑特征的 op 当前工具卡自动补齐，显式传入且不一致才报错。params 为补丁，placement 提供时完整替换。单独发送 params:{} 和 suppressed:true 暂停该步骤及依赖项，false 恢复自己的开关。回执 suppression 提供 paused、resumed、blockedBy。getState({include:[\"features\"]}) 中 suppressionState 给出 explicit 和 blockedBy。保存配方使用 mode=editable。features[].refs 是上游依赖，topologyReferences 为受支持选择保存定位依据。重建失败时可读 error.featureFailure 的 operation、sourceIds、affectedFeatureIds、stage 和 recoverySuggestion。",
   "category": "command",
   "version": "1.85.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"feature.edit\",args}); args:{featureId,params,name?,placement?,opVersion?,schemaHash?}；省略 opVersion/schemaHash 时按被编辑特征的 op 当前工具卡自动补齐，显式传入且不一致才报错。params 为补丁，placement 提供时完整替换。",
+  "inputContract": "execute({context,idempotencyKey,action:\"feature.edit\",args}); args:{featureId,params,name?,placement?,opVersion?,schemaHash?,suppressed?}；省略 opVersion/schemaHash 时按被编辑特征的 op 当前工具卡自动补齐，显式传入且不一致才报错。params 为补丁，placement 提供时完整替换。单独发送 params:{} 和 suppressed:true 暂停该步骤及依赖项，false 恢复自己的开关。回执 suppression 提供 paused、resumed、blockedBy。getState({include:[\"features\"]}) 中 suppressionState 给出 explicit 和 blockedBy。保存配方使用 mode=editable。features[].refs 是上游依赖，topologyReferences 为受支持选择保存定位依据。重建失败时可读 error.featureFailure 的 operation、sourceIds、affectedFeatureIds、stage 和 recoverySuggestion。",
   "documentLimits": {
     "maxFeatures": 2000,
     "maxBytes": 209715200,
@@ -233542,7 +233751,11 @@ workbench.invokeExtension: contextPolicy=revision
           "schemaHash": {},
           "params": {},
           "name": {},
-          "placement": {}
+          "placement": {},
+          "suppressed": {
+            "type": "boolean",
+            "description": "Send with params:{} only. Suppress a feature and its dependents or release its own switch."
+          }
         },
         "required": [
           "featureId",
@@ -233566,7 +233779,11 @@ workbench.invokeExtension: contextPolicy=revision
       "schemaHash": {},
       "params": {},
       "name": {},
-      "placement": {}
+      "placement": {},
+      "suppressed": {
+        "type": "boolean",
+        "description": "Send with params:{} only. Suppress a feature and its dependents or release its own switch."
+      }
     },
     "required": [
       "featureId",
@@ -233626,7 +233843,11 @@ workbench.invokeExtension: contextPolicy=revision
           "schemaHash": {},
           "params": {},
           "name": {},
-          "placement": {}
+          "placement": {},
+          "suppressed": {
+            "type": "boolean",
+            "description": "Send with params:{} only. Suppress a feature and its dependents or release its own switch."
+          }
         },
         "required": [
           "featureId",
@@ -233650,7 +233871,11 @@ workbench.invokeExtension: contextPolicy=revision
       "schemaHash": {},
       "params": {},
       "name": {},
-      "placement": {}
+      "placement": {},
+      "suppressed": {
+        "type": "boolean",
+        "description": "Send with params:{} only. Suppress a feature and its dependents or release its own switch."
+      }
     },
     "required": [
       "featureId",
@@ -233720,7 +233945,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ef50bb3fcfeac780c99a4b66b24d646659e0ef1b46003b471ced84c34e3bee68"
+  "docsHash": "sha256:0fe76b5c007a8f86f771b76fe0050e9dfa0a29f63d37ab8cba25a8908a99390c"
 }
 ```
 

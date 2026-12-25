@@ -889,9 +889,10 @@
         "type": "string",
         "enum": [
           "fitted",
-          "exactRegular"
+          "exactRegular",
+          "adaptive"
         ],
-        "description": "Omit for legacy fitting. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason."
+        "description": "Omit for legacy fitting. adaptive refines high-error spans once (up to 17 stations per axis) and requires the sampled final error to meet fittingTolerance even on fallback. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason."
       },
       "sampleDepth": {
         "type": "integer",
@@ -958,6 +959,10 @@
     "细分曲面体",
     "Catmull–Clark cage to sewn B-spline solid",
     "subd Body operation",
+    "误差加密",
+    "自适应拟合",
+    "特殊顶点",
+    "adaptive subdivision",
     "有机造型",
     "有机体块",
     "立体雕刻",
@@ -969,7 +974,7 @@
     "organic sculpt"
   ],
   "description": "细分曲面体 / Catmull–Clark cage to sewn B-spline solid",
-  "schemaHash": "sha256:8572ba4314e1180fb130ab39e869c0fc6ba7b38a7ca50acb6a2c02320a3ad71c",
+  "schemaHash": "sha256:35406bd33fa6a80b39193085d649d354f57430ba890b6e63c200b80390f909b9",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -1377,7 +1382,7 @@
         }
       },
       "conversionMode": {
-        "meaning": "Omit for legacy fitting. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason.",
+        "meaning": "Omit for legacy fitting. adaptive refines high-error spans once (up to 17 stations per axis) and requires the sampled final error to meet fittingTolerance even on fallback. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason.",
         "unit": "none",
         "range": [
           null,
@@ -2181,11 +2186,11 @@
       },
       {
         "id": "blendSolid",
-        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+        "chooseWhen": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -2303,5 +2308,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:be181fc91985ba075cc56e1da3756ba5ad67e5bcb8500ece2ea0eaac8a55de2d"
+  "docsHash": "sha256:9c2474023f464d4081efe23e5de6e0cfa4c42411dacf0ed0507548607b396947"
 }

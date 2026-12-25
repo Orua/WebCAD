@@ -122,7 +122,7 @@
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+    "usage": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
   },
   "boundedFillet": {
     "tools": [
@@ -933,7 +933,7 @@
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立完整 B 样条面可单边匹配，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。"
+    "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立完整 B 样条面可单边匹配，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。双边增加 match.opposite={edgeId,target,pairing}，两侧不重叠，检查 boundaries 与 trim。"
   },
   "surfaceFairing": {
     "tools": [
@@ -1048,7 +1048,7 @@
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+    "usage": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
   },
   "vectorProfile": {
     "tools": [
@@ -1440,6 +1440,16 @@
     "method": "prepareReliefSculpt",
     "usage": "浮雕历史属性→浮雕精修；独立毫米域用 patch:{id,domainMm,samples,protectionMm}，域内增量独立保存，边界两排固定；实际柱面及邻层预览用 preview.start args:{featureEdit:{featureId,params}}，再 preview.commit/cancel；patchId 对应独立域吸取。prepareReliefSculpt({context,featureId,strokes,draft?})只读返回params.sculpt；检查canCommit/blockers后feature.edit提交。笔刷raise/lower/smooth/flatten/fill/scrape/sharpen/restore/mask/unmask，hardness为0–1、symmetry为none/x/y/xy，局部points为[-.5,.5]，radiusMm/amountMm/targetMm为毫米，strength为0–1。工程保存原始高度及deltaMm/mask；关闭/切层暂存草稿、应用当前层一次撤销；Alt吸取对应sampleReliefHeight({context,featureId,point,draft?})，返回targetMm可给flatten，quantity区分height/depth，与UI共用采样；轮廓外或孔内失败RELIEF_SAMPLE_OUTSIDE；预览旋转缩放不改模型。"
   },
+  "suppressFeature": {
+    "tools": [
+      "feature.edit",
+      "getState",
+      "history.undo",
+      "history.redo"
+    ],
+    "method": "execute",
+    "usage": "feature.edit 传 featureId、params:{} 和 suppressed 布尔值。按依赖暂停与恢复，保留参数。读取 features[].suppressionState.blockedBy 和回执 suppression。"
+  },
   "editSubdCage": {
     "tools": [
       "subdBody",
@@ -1449,7 +1459,7 @@
       "getDebugReport"
     ],
     "method": "execute",
-    "usage": "读取历史中 subdBody 的原始 cage，以 feature.edit 提交修改后的 cage 或追加 brushes。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getDebugReport({includeState:true}) 读取编辑选择和固定点，getState 回读实体 subdApproximation。"
+    "usage": "subdBody 可选 conversionMode=adaptive，按 fittingTolerance 检查最终采样偏差，读取 conversion.adaptive。读取历史中 subdBody 的原始 cage，以 feature.edit 提交修改后的 cage 或追加 brushes。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getDebugReport({includeState:true}) 读取编辑选择和固定点，getState 回读实体 subdApproximation。"
   },
   "inspectSurfaceQuality": {
     "tools": [

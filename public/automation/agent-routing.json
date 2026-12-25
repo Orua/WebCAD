@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:051816f0f11fa5e32bdde33a0fbcf7cb999c7350c225e60b1b59d4c2a7937592",
-  "docsHash": "sha256:6b11b379e67902565e259e7b92bed8b50b62040e6b2802f410226a75ddb40dba",
+  "catalogHash": "sha256:50cfa2271f6fcc1b09581ef0a1839ed45a2fc5ba4b235e0067581155dec3f0e9",
+  "docsHash": "sha256:00c4b0e31e5a9f31f6e2dfb525706eda7c6832ca69609509cb0daa60f375859a",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -1047,6 +1047,11 @@
       "id": "editing",
       "title": "定位与历史编辑",
       "keywords": [
+        "抑制特征",
+        "恢复特征",
+        "特征依赖",
+        "几何重绑定",
+        "suppress feature",
         "移动",
         "旋转",
         "位置",

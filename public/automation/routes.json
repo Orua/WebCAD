@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.85.0",
-  "buildId": "5a65b8ae904c891c8c5d00fc8feb8f1e400f1bf9-src-6e9b1ef46c98784f-working",
-  "catalogHash": "sha256:051816f0f11fa5e32bdde33a0fbcf7cb999c7350c225e60b1b59d4c2a7937592",
-  "docsHash": "sha256:6b11b379e67902565e259e7b92bed8b50b62040e6b2802f410226a75ddb40dba",
+  "buildId": "c4d51852a9d6f544444150d9b3727ad856bcdcdb-src-df2909eb6540af81-working",
+  "catalogHash": "sha256:50cfa2271f6fcc1b09581ef0a1839ed45a2fc5ba4b235e0067581155dec3f0e9",
+  "docsHash": "sha256:00c4b0e31e5a9f31f6e2dfb525706eda7c6832ca69609509cb0daa60f375859a",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -132,7 +132,7 @@
         "preview.commit"
       ],
       "method": "execute",
-      "usage": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。"
+      "usage": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。"
     },
     "bodyColor": {
       "tools": [
@@ -369,7 +369,7 @@
         "getDebugReport"
       ],
       "method": "execute",
-      "usage": "读取历史中 subdBody 的原始 cage，以 feature.edit 提交修改后的 cage 或追加 brushes。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getDebugReport({includeState:true}) 读取编辑选择和固定点，getState 回读实体 subdApproximation。"
+      "usage": "subdBody 可选 conversionMode=adaptive，按 fittingTolerance 检查最终采样偏差，读取 conversion.adaptive。读取历史中 subdBody 的原始 cage，以 feature.edit 提交修改后的 cage 或追加 brushes。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getDebugReport({includeState:true}) 读取编辑选择和固定点，getState 回读实体 subdApproximation。"
     },
     "ellipsoid": {
       "tools": [
@@ -1862,6 +1862,16 @@
       "method": "execute",
       "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
     },
+    "suppressFeature": {
+      "tools": [
+        "feature.edit",
+        "getState",
+        "history.undo",
+        "history.redo"
+      ],
+      "method": "execute",
+      "usage": "feature.edit 传 featureId、params:{} 和 suppressed 布尔值。按依赖暂停与恢复，保留参数。读取 features[].suppressionState.blockedBy 和回执 suppression。"
+    },
     "surfaceAnalysis": {
       "tools": [
         "surfaceAnalysis"
@@ -1877,7 +1887,7 @@
         "preview.commit"
       ],
       "method": "execute",
-      "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立完整 B 样条面可单边匹配，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。"
+      "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立完整 B 样条面可单边匹配，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。双边增加 match.opposite={edgeId,target,pairing}，两侧不重叠，检查 boundaries 与 trim。"
     },
     "surfaceFairing": {
       "tools": [
@@ -2019,7 +2029,7 @@
         "preview.commit"
       ],
       "method": "execute",
-      "usage": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。"
+      "usage": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
     },
     "vectorImport": {
       "tools": [
@@ -2159,10 +2169,10 @@
     "loft": "放样 / 轮廓放样",
     "logo": "LOGO / readLogo / reviewLogo / logoWizard / getServices / getServicesCapabilities / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",
     "meshBoolean": "网格布尔（STL） / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / getState / 导出文件",
-    "meshHeightfieldRelief": "高度图浮雕（网格） / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数 / getState",
+    "meshHeightfieldRelief": "高度图浮雕（网格） / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数或抑制特征 / getState",
     "meshReconstruct": "网格曲面重建 / inspectMeshReconstruction / 空间样条曲线 / 新增几何 / getState / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销 / 重做",
-    "meshReliefEdit": "网格局部修高 / sampleMeshRelief / 修改参数 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销 / 重做 / getState",
-    "meshReliefPlate": "网格底板（起伏点） / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数 / getState",
+    "meshReliefEdit": "网格局部修高 / sampleMeshRelief / 修改参数或抑制特征 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销 / 重做 / getState",
+    "meshReliefPlate": "网格底板（起伏点） / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数或抑制特征 / getState",
     "mirror": "镜像",
     "mixedCurve": "双视图空间曲线 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
     "multiBoss": "批量圆柱凸台 / 批量凸台",
@@ -2189,7 +2199,7 @@
     "referenceLoft": "参考截面放样 / 截面放样",
     "refineShape": "清理分割线 / getState / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销",
     "reflectLines": "提取视向轮廓 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
-    "relief": "精确浮雕（矢量/小图） / reliefWizard / planPatternMachining / readRelief / 登记文件资源 / getState / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数 / 撤销",
+    "relief": "精确浮雕（矢量/小图） / reliefWizard / planPatternMachining / readRelief / 登记文件资源 / getState / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数或抑制特征 / 撤销",
     "reliefShoulder": "浮雕层肩部",
     "remove": "删除 / 删除实体",
     "replaceSurfacePatch": "局部换面 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
@@ -2202,7 +2212,7 @@
     "slopeContinue": "半坡续面 / analyzeSlopeContinue / 预览模型、原特征编辑或文件插入 / 应用预览",
     "slot": "长圆槽",
     "smoothTransition": "平滑过渡",
-    "spatialSpline": "空间样条曲线 / 修改参数 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
+    "spatialSpline": "空间样条曲线 / 修改参数或抑制特征 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
     "sphere": "球体",
     "split": "分割",
     "splitCurve": "分割空间曲线 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
@@ -2214,7 +2224,7 @@
     "surfaceSculpt": "局部曲面变形 / getState / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销 / 导出文件",
     "surfaceTrim": "实体修剪面 / 曲面修剪",
     "sweep": "扫掠 / 轮廓扫掠",
-    "tap": "攻牙 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数 / 撤销 / 重做 / getState",
+    "tap": "攻牙 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数或抑制特征 / 撤销 / 重做 / getState",
     "thickenFace": "选面增厚",
     "thread": "螺纹 V 槽",
     "torus": "圆环",
@@ -2224,10 +2234,10 @@
     "vectorProfile": "导入路径",
     "waterlines": "等高线组 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
     "wrapCurveOnFace": "曲面包覆线 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
-    "heightfieldSculpt": "高度图浮雕精修 / 修改参数 / 高度图浮雕（网格） / 撤销 / 重做 / getState",
+    "heightfieldSculpt": "高度图浮雕精修 / 修改参数或抑制特征 / 高度图浮雕（网格） / 撤销 / 重做 / getState",
     "meshReconstructionAction": "预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 新增几何 / 空间样条曲线",
     "servicesWaitDecision": "decideServicesWait / getServicesRouting / getServicesJob",
-    "reliefTopologyUpgrade": "prepareReliefTopologyUpgrade / 修改参数 / getState",
+    "reliefTopologyUpgrade": "prepareReliefTopologyUpgrade / 修改参数或抑制特征 / getState",
     "servicesJobRecovery": "getServicesJob / recoverServicesJob",
     "selectTool": "选择 / setView / selectRectangle / 取消预览",
     "quickDrawing": "快速出图 / createDrawing / exportDrawing / 下载文件",
@@ -2238,18 +2248,18 @@
     "alignBodies": "快速对齐",
     "alignmentPlan": "planAlignment",
     "restoreHistory": "getHistory / 退回工程状态",
-    "round": "圆润 / 预览模型、原特征编辑或文件插入 / 更新预览 / 取消预览 / 应用预览 / 修改参数",
-    "fillet": "圆角 / 修改参数 / 预览模型、原特征编辑或文件插入 / 更新预览 / 应用预览 / 取消预览",
-    "rounding": "自动打磨 / 修改参数 / 预览模型、原特征编辑或文件插入 / 更新预览 / 应用预览 / 取消预览",
-    "roundEnd": "端头圆润 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数",
-    "pathEdit": "编辑路径 / inspectProfile / 修改参数",
-    "pathTrim": "修剪 / prepareProfileEdit / 修改参数",
-    "pathExtend": "延伸 / prepareProfileEdit / 修改参数",
-    "pathFillet": "二维圆角 / prepareProfileEdit / 修改参数",
-    "pathTrimCircle": "整圆裁剪 / prepareProfileEdit / 修改参数",
+    "round": "圆润 / 预览模型、原特征编辑或文件插入 / 更新预览 / 取消预览 / 应用预览 / 修改参数或抑制特征",
+    "fillet": "圆角 / 修改参数或抑制特征 / 预览模型、原特征编辑或文件插入 / 更新预览 / 应用预览 / 取消预览",
+    "rounding": "自动打磨 / 修改参数或抑制特征 / 预览模型、原特征编辑或文件插入 / 更新预览 / 应用预览 / 取消预览",
+    "roundEnd": "端头圆润 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数或抑制特征",
+    "pathEdit": "编辑路径 / inspectProfile / 修改参数或抑制特征",
+    "pathTrim": "修剪 / prepareProfileEdit / 修改参数或抑制特征",
+    "pathExtend": "延伸 / prepareProfileEdit / 修改参数或抑制特征",
+    "pathFillet": "二维圆角 / prepareProfileEdit / 修改参数或抑制特征",
+    "pathTrimCircle": "整圆裁剪 / prepareProfileEdit / 修改参数或抑制特征",
     "vectorImport": "矢量取线成面 / readVector / connectVector / 绘制轮廓",
     "modelLibraryEdit": "getModelLibrary / updateModelLibrary",
-    "rectBadge": "牌仔（牌子／方牌） / 快捷模型 / run / 修改参数 / measure",
+    "rectBadge": "牌仔（牌子／方牌） / 快捷模型 / run / 修改参数或抑制特征 / measure",
     "quickModelFavorites": "快捷模型 / setView / getQuickModelUsage",
     "reference.setWorkFrame": "设置参考锚点（工作基准）",
     "reference.resetWorkFrame": "重置参考锚点（工作基准）",
@@ -2264,8 +2274,9 @@
     "renderQuality": "setRenderQuality",
     "downloadResource": "下载文件",
     "reliefDesign": "设计草稿 / reliefDesignFit / prepareReliefDesignRelief / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / reliefDesignReference / 登记文件资源 / 读取文件字节 / 释放文件资源 / reliefDesignField / 高度图浮雕（网格） / 浮雕设计约束草稿 / getState / 撤销 / 重做 / 保存工程 / 打开工程",
-    "reliefSculpt": "精确浮雕精修 / sampleReliefHeight / prepareReliefSculpt / 修改参数 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销",
-    "editSubdCage": "细分曲面体 / 修改参数 / getState / getHistory / getDebugReport",
+    "reliefSculpt": "精确浮雕精修 / sampleReliefHeight / prepareReliefSculpt / 修改参数或抑制特征 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销",
+    "suppressFeature": "修改参数或抑制特征 / getState / 撤销 / 重做",
+    "editSubdCage": "细分曲面体 / 修改参数或抑制特征 / getState / getHistory / getDebugReport",
     "inspectSurfaceQuality": "曲面光顺检查 / surfaceAnalysis",
     "inspectWallThicknessMap": "壁厚色图 / surfaceAnalysis",
     "inspectSlopeContinue": "半坡续面 / analyzeSlopeContinue / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",
@@ -2296,10 +2307,10 @@
     "save": "保存工程 / 下载文件 / 写入文件",
     "export": "导出文件 / measure",
     "rename": "工程改名",
-    "editFeature": "修改参数 / 特征改名 实体名称",
+    "editFeature": "修改参数或抑制特征 / 特征改名 实体名称",
     "visibility": "显示 隐藏实体",
     "explode": "拆散 / 组合拆散 多实体分解",
-    "resizeBody": "移动 / 旋转 / 修改参数 / getState / measure",
+    "resizeBody": "移动 / 旋转 / 修改参数或抑制特征 / getState / measure",
     "bodySurface": "实体原色 颜色 金属 材质",
     "perPartMetal": "实体原色 颜色 金属 材质",
     "bodyColor": "实体原色 颜色 金属 材质",
