@@ -3,6 +3,20 @@ import {serializeBoundedDocument} from './document-limits.js';
 import {finalStateProject} from './project-final-state.js';
 import {assertWorkbenchRecipes} from './workbench/service.js';
 
+// Rendering defaults belong to the saved file. Seed the same defaults in
+// the history base so replay still ends at exactly the saved document.
+export function snapshotForSave(document,renderMaterials,mode){
+  const snapshot=structuredClone(document);
+  if(mode!=='editable'||!snapshot.timeline){
+    snapshot.renderMaterials=renderMaterials;
+    delete snapshot.timeline;
+  }else if(!snapshot.timeline.entries.some(e=>e.patch.some(change=>change.path[0]==='renderMaterials'))){
+    snapshot.renderMaterials=renderMaterials;
+    snapshot.timeline.base.renderMaterials=renderMaterials;
+  }
+  return snapshot;
+}
+
 // A missing final BRep checkpoint must never prevent keeping the committed
 // recipe and its original embedded assets. Recovery files use the same reader.
 export async function saveCommittedProject(document,sources,options={}){
@@ -18,7 +32,7 @@ export async function saveCommittedProject(document,sources,options={}){
     catch(error){
       // Codec startup, messaging and timeout failures do not lose the snapshot.
       if(!String(error.code||'').startsWith('PROJECT_ENCODING')&&error.code!=='WORKER_UNAVAILABLE')throw error;
-      return serializeBoundedDocument(value,{includeTimeline:false});
+      return serializeBoundedDocument(value,{includeTimeline:editable});
     }
   };
   try{return {snapshot,bytes:await encode(snapshot),...(editable?{report:{saveMode:'editable'}}:reason?{report:{saveMode:'recovery',reason}}:{})};}

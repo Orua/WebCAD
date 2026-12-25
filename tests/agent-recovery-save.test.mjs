@@ -1,9 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createCommandService} from '../src/command-service.js';
-import {encodeCommittedProject,saveCommittedProject} from '../src/project-save.js';
+import {recordTimeline,validateTimeline,restoreTimeline} from '../src/document-timeline.js';
+import {decodeProject} from '../src/project-container.js';
+import {SUBD_EXAMPLE} from '../src/subd-contract.js';
+import {encodeCommittedProject,saveCommittedProject,snapshotForSave} from '../src/project-save.js';
 import {getTool,infoMetadata} from '../src/page-api-docs.js';
 import {AGENT_CONTRACT} from '../src/agent/protocol.js';
+test('editable V4 retains the cage timeline and render defaults even without a codec worker',async()=>{
+ const base={version:4,documentId:'test',features:[],imports:{},binaryAssets:{}};
+ const doc={...base,features:[{id:'cage',op:'subdBody',refs:[],params:{...SUBD_EXAMPLE,conversionMode:'exactRegular'}}]};
+ recordTimeline(base,doc);
+ const snapshot=snapshotForSave(doc,{},'editable');
+ assert.equal(doc.timeline.base.renderMaterials,undefined);
+ assert.equal(snapshotForSave(doc,{},'final').timeline,undefined);
+ const saved=await saveCommittedProject(snapshot,[],{mode:'editable',createWorker(){throw new Error('offline');}});
+ const reopened=await decodeProject(saved.bytes);
+ validateTimeline(reopened);
+ assert.deepEqual(reopened.features,doc.features);
+ assert.equal(reopened.timeline.entries.length,1);
+ assert.equal(restoreTimeline(reopened,reopened.timeline.baseId).features.length,0);
+ assert.deepEqual(reopened.renderMaterials,{});
+});
 const state={sessionId:'s',documentId:'d',documentInstanceId:'i',revision:9,documentName:'retained',features:[],bodies:[],kernelReady:false,busy:true,preview:true,previewComputing:true};
 const context={sessionId:'s',documentId:'d',documentInstanceId:'i',expectedRevision:9};
 test('save is available on an unavailable/busy kernel and active preview, without mutating the revision',async()=>{

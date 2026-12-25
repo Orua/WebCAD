@@ -17,7 +17,7 @@ import {legacyReliefParams} from './relief-param-migration.js';
 import {markTopologySemantics} from './legacy-topology-policy.js';
 import {intentForUIParameterEdit} from './machining-intent.js';
 import {sameSurfaceType} from './surface-type.js';
-import {saveCommittedProject} from './project-save.js';
+import {saveCommittedProject,snapshotForSave} from './project-save.js';
 import {loadMaterialSettings,validateMaterialSettings,rememberMaterialSettings,inheritBodyMaterials} from './material-density.js';
 import {errorRecovery,errorAuditSnapshot} from './error-recovery.js';
 import {debugJournal,traceDebug,makeDebugReport} from './debug-journal.js';
@@ -1451,9 +1451,7 @@ function aiState(){return {sessionId:pageSessionId,revision,dirty,...(restoredId
 async function executeAI(command,args={},options={}){
   const origin=options.origin==='agent'?'agent':'user';
   if(command==='file_save'){
-    const retained={...clone(documentModel),renderMaterials:getMetalMaterials()},savedRevision=revision,instance=documentInstanceId,docId=retained.documentId;
-    // Render snapshots are file metadata, outside the live modelling timeline.
-    delete retained.timeline;
+    const retained=snapshotForSave(documentModel,getMetalMaterials(),args.mode),savedRevision=revision,instance=documentInstanceId,docId=retained.documentId;
     const {snapshot,bytes,report}=await saveCommittedProject(retained,committedFinalSources,{mode:args.mode});
     if(options.signal?.aborted)throw Object.assign(new Error('保存已取消；原工程保留'),{code:'JOB_CANCELED'});
     return {revision:savedRevision,documentId:docId,documentInstanceId:instance,encoding:'bytes',data:bytes,extension:'webcad',mime:snapshot.version>=3?'application/zip':'application/json',...(report?{report}:{})};
