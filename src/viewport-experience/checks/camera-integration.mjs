@@ -10,13 +10,19 @@ export function cameraIntegration() {
       if (code.split(anchor).length !== 2) throw new Error('Review the WebCAD camera integration anchor');
       return {code: `
 import {mountCameraBookmarks} from './viewport-experience/navigation/bookmark-panel.js';
+import {mountFrameComparison} from './viewport-experience/comparison/comparison-panel.js';
 ` + code.replace(anchor, `
 const eBookmarks = mountCameraBookmarks(viewport.host, {
   viewport,
   getContext: () => ({documentId: documentModel.documentId, documentInstanceId, revision}),
   storage: window.localStorage,
 });
-window.webcadViewportExperience = {bookmarks: eBookmarks.bookmarks};
+const eComparison = mountFrameComparison(viewport.host, {
+  viewport,
+  getContext: () => ({documentId: documentModel.documentId, documentInstanceId, revision}),
+  restoreCamera: eBookmarks.bookmarks.restoreState,
+});
+window.webcadViewportExperience = {bookmarks: eBookmarks.bookmarks, comparison: eComparison.comparison};
 ${anchor}`), map: null};
     },
   };
