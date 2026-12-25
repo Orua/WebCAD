@@ -114,6 +114,8 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
           '最大间隙 '+fmt(c.maxGapMm)+' mm',
           '最大法向夹角 '+fmt(c.maxAngleDeg)+'°',
           '最大横向法曲率差 '+fmt(c.maxCurvatureDeltaPerMm)+' mm⁻¹',
+          '红色为间隙，橙色为法向，黄色为曲率，紫色未测，灰色排除，蓝色未见超限',
+          result.diagnostics?.worst?.suggestion,
           '有效 '+c.validSamples+'/'+c.requestedSamples,
           c.missingSamples?'未解 '+c.missingSamples+' 点（'+c.reasons.map(r=>r.reason+' × '+r.count).join('，')+'）':'',
           c.worst?.pointMm?'最差点 XYZ ['+c.worst.pointMm.map(fmt).join(', ')+'] mm':'',

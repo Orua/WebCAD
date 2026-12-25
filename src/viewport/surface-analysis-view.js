@@ -97,11 +97,12 @@ function buildThickness(report,span,clip) {
 function diagnosticPoints(report,clip) {
   const rows=report.samples.filter(sample=>sample.pointMm&&(report.mode!=='pathNormals'||sample.normal));
   const points=rows.map(sample=>sample.pointMm);
-  const colors=[],hot=new THREE.Color(0xd5361e),cold=new THREE.Color(0x007190),neutral=new THREE.Color(0x8091a4);
+  const pointColor=new THREE.Color(),colors=[],hot=new THREE.Color(0xd5361e),cold=new THREE.Color(0x007190),neutral=new THREE.Color(0x8091a4);
   for(const sample of rows) {
     const inFocus=['selectedFrontJoin','unspecifiedJoin'].includes(sample.classification);
     const worstPoint=report.mode==='pathNormals'&&sample.pointMm===report.worst?.pointMm;
-    const color=report.mode==='seams'&&!inFocus?neutral:
+    const color=report.mode==='seams'&&sample.heatColor?pointColor.set(sample.heatColor):
+      report.mode==='seams'&&!inFocus?neutral:
       worstPoint||sample.status==='unresolved'||sample.angleDeg>report.angularScreenDeg?hot:cold;
     colors.push(color.r,color.g,color.b);
   }
