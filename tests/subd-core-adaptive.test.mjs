@@ -116,3 +116,15 @@ test('sufficient resolution skips refinement and the original subdivision budget
   assert.throws(() => buildSubdBRep({ ...params, cage:refineCatmullClark(params.cage,1), sampleDepth:6 }, cad),
     { code:'SIZE_LIMIT' });
 });
+
+test('adaptive mode rejects nonfinite OCCT area in both passes with the original reason', () => {
+  const adapter = { ...cad, measureArea: () => Number.NaN };
+  const params = { cage:SUBD_EXAMPLE.cage, conversionMode:'adaptive' };
+  assert.throws(() => buildSubdBRep(params, adapter), error => {
+    assert.equal(error.code, 'GEOMETRY_INVALID');
+    assert.equal(error.report.conversion.adaptive.status, 'fallback');
+    assert.match(error.report.conversion.fallbackReason, /invalid SubD mass properties/);
+    assert.match(error.message, /fallback failed/);
+    return true;
+  });
+});

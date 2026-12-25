@@ -104,6 +104,10 @@ export function buildSubdBRep(params, cad) {
       const area = cad.measureArea(solid), volume = cad.measureVolume(solid);
       const volumeRelativeError = Math.abs(volume - reference.volume) / Math.max(reference.volume, 1e-12);
       const areaRelativeError = Math.abs(area - reference.area) / Math.max(reference.area, 1e-12);
+      if (adaptiveMode && (![area, volume, reference.area, reference.volume].every(n => Number.isFinite(n) && n > 0) ||
+          ![areaRelativeError, volumeRelativeError].every(Number.isFinite))) {
+        throw new Error('Non-finite or invalid SubD mass properties');
+      }
       if (volumeRelativeError >= .02) throw new Error(`SubD BRep volume differs from the refined limit-surface reference by ${(volumeRelativeError * 100).toFixed(3)}% (limit 2%)`);
       const finalSurfaceDeviation = measureFinalDeviation(cad, solid, faces, sampler, conversion?.interpolationGrid ?? fitGrid, inspection);
       if (patches && !inspection && (finalSurfaceDeviation.failedSamples || finalSurfaceDeviation.maxDeviation > fittingTolerance)) {
@@ -157,16 +161,22 @@ export function buildSubdBRep(params, cad) {
   if (adaptiveMode) conversion.adaptive.status = 'fallback';
   // Adaptive fallback must pass the same independent witnesses, not a
   // sparser legacy grid that could overlook the original failure.
-  const fallback = build(null, conversion, null, adaptiveMode ? {} : undefined);
-  if (adaptiveMode) {
+  if (!adaptiveMode) return build(null, conversion);
+  let fallback;
+  try {
+    fallback = build(null, conversion, null, {});
     const d = fallback.subdApproximation.finalSurfaceDeviation;
-    if (d.failedSamples || !(d.maxDeviation <= fittingTolerance)) {
-      fallback.delete();
-      throw Object.assign(new Error(`SubD adaptive fallback failed its tolerance check: ${conversion.fallbackReason}`),
-        { code: 'GEOMETRY_INVALID', report: { conversion, finalSurfaceDeviation: d } });
+    if (d.failedSamples || !d.sampleCount || !Number.isFinite(d.maxDeviation) || d.maxDeviation > fittingTolerance) {
+      throw new Error('Incomplete or out-of-tolerance final surface measurement');
     }
+    return fallback;
+  } catch (error) {
+    const finalSurfaceDeviation = fallback?.subdApproximation.finalSurfaceDeviation;
+    dispose(fallback);
+    if (isWasmMemoryError(error) || error instanceof RangeError || error?.code) throw error;
+    throw Object.assign(new Error(`SubD adaptive fit failed (${conversion.fallbackReason}), fallback failed (${error?.message ?? error})`),
+      { code: 'GEOMETRY_INVALID', report: { conversion, finalSurfaceDeviation } });
   }
-  return fallback;
 }
 
 export { referenceIntegrals as integrateSubdLimitReference };
