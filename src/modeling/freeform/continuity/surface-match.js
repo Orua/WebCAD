@@ -2,6 +2,7 @@ import {add,cross,distance,dot,fail,norm,readShape,scale,scope,sub,tuple,unit} f
 import {chart,locateSetback,mergeBasis} from '../shared-edge-bridge.js';
 import {faceOf,samples} from '../construction.js';
 import {restoreMatchHoles} from './match-trims.js';
+import {oppositeTrimChart,verifyOppositeLaw} from './trim-chart.js';
 
 const need=(ok,message)=>{if(!ok)fail('FREEFORM_BRIDGE',message);};
 function pole(surface,i,j){
@@ -170,22 +171,25 @@ export function matchSurface(sources,params,cad) {
     '匹配强度须为 0.01–1，作用宽度须为 0.05–60 mm。');
   const {hold,close}=scope(),oc=cad.getOC(),cache=new Map();
   try{
-    function readChart(ref,side){
+    function readChart(ref,side,allowTrimChart){
       const face=readShape(sources,ref,'faces',hold,cache),edge=readShape(sources,ref,'edges',hold,cache);
       // fittedSurface deliberately wraps its single face in a compound.
       const source=sources[ref.refIndex],boundaries=face.edges.map(hold);
       need(source.faces.map(hold).length===1&&!source.solids.map(hold).length&&
         source.edges.map(hold).length===boundaries.length&&boundaries.some(e=>e.isSame(edge)),
         '请选择独立 B 样条面的完整外环边。');
-      const data=chart(face,edge,side,cad,oc,hold,{allowRational:true,allowTrim:true,allowTrimChart:!opposite});
+      const data=chart(face,edge,side,cad,oc,hold,{allowRational:true,allowTrim:true,allowTrimChart});
       const s=data.surface;
       need(s.NbVPoles()<=512&&s.NbUPoles()<=512&&s.UDegree()<=12&&s.VDegree()<=12,
         '单边匹配控制网或次数超出容量。');
       return {...data,flip:(face.orientation==='backward')!==data.reversed};
     }
-    function pair(source,reference,direction){
-      const src=readChart(source,0),dst=readChart(reference,1);
+    function pair(source,reference,direction,primary){
+      const src=primary?.trim?.region?
+        oppositeTrimChart(primary,readShape(sources,source,'edges',hold,cache),{cad,oc,hold}):readChart(source,0,!primary);
+      const dst=readChart(reference,1,!opposite||Boolean(src.trim?.region));
       if((src.edgeForward!==dst.edgeForward)!==(direction==='reverse'))dst.surface.VReverse();
+      if(primary?.trim?.region)src.chartReport=verifyOppositeLaw(src,dst,hold);
       const {cut,...influence}=locateSetback(src,influenceMm,0,1);
       return {src,dst,source,reference,pairing:direction,cut,influence};
     }
@@ -193,7 +197,7 @@ export function matchSurface(sources,params,cad) {
     const pairs=[first];
     let protectedU=[left.U1,first.cut];
     if(opposite){
-      const other=pair({...a,edgeId:opposite.edgeId},opposite.target,opposite.pairing);
+      const other=pair({...a,edgeId:opposite.edgeId},opposite.target,opposite.pairing,left);
       need(other.src.exchange===left.exchange&&other.src.reversed!==left.reversed,
         '第二条匹配边须与第一条边相对，不能共用端点。');
       const secondCut=left.U1+left.U2-other.cut;
@@ -228,6 +232,7 @@ export function matchSurface(sources,params,cad) {
     const reached=boundaries.every(row=>row.reached);
     const report={kind:'surface-match',continuity:a.continuity,strength,rational:A.IsURational()||A.IsVRational(),
       trim:{sourceChart:left.chartReport??null,referenceChart:first.dst.chartReport??null,
+        oppositeChart:pairs[1]?.src.chartReport??null,
         loops:holes?.loops??[],referenceHoleCount:first.dst.trim?.holes.length??0,
         sourceHoleCount:left.trim?.holes.length??0,maxHoleDriftMm:holes?.maxHoleDriftMm??null,
         holeEdgeCount:holes?.holeEdgeCount??0,trimmedReferenceCount:pairs.filter(p=>p.dst.trim).length},

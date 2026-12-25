@@ -1,4 +1,4 @@
-import {distance,fail,maxDistance,tuple,validShape} from '../exact-input.js';
+import {curveReader,distance,fail,maxDistance,norm,sub,tuple,validShape} from '../exact-input.js';
 import {array,samples} from '../construction.js';
 
 const need=(ok,message)=>{if(!ok)fail('FREEFORM_BRIDGE',message);};
@@ -23,7 +23,7 @@ function domain(face,edge,ctx) {
   const holes=face.wires.map(hold).filter(w=>!w.isSame(outer));
   need(edges.length===4&&holes.length<=16&&edges.some(e=>e.isSame(edge))&&validShape(face,oc),
     '非等参接边要求独立四边面，内孔最多 16 个。');
-  const sides=[[],[]];
+  const sides=[[],[]],rails=[[],[]];
   for(const other of edges){
     if(other.isSame(edge))continue;
     const {points}=trim(other,face,ctx);
@@ -31,6 +31,7 @@ function domain(face,edge,ctx) {
     need(constant.length===1,'非等参接边的另外三条边必须为等参边。');
     const k=constant[0];
     sides[k].push(points[0][k]);
+    rails[k].push(other);
   }
   const exchange=sides[1].length===1;
   const [across,along]=exchange?[sides[1],sides[0]]:sides;
@@ -47,7 +48,8 @@ function domain(face,edge,ctx) {
   const decreasing=profile[0][0]<fixed;
   need(profile.every(p=>(decreasing?fixed-p[0]:p[0]-fixed)>tol),'裁剪边不能触及或跨越固定对边。');
   const far=profile.reduce((x,p)=>decreasing?Math.min(x,p[0]):Math.max(x,p[0]),fixed);
-  return {profile,curve,start,end,fixed,far,decreasing,edgeForward,exchange,holes};
+  return {profile,curve,start,end,fixed,far,decreasing,edgeForward,exchange,holes,
+    opposite:rails[exchange?1:0][0]};
 }
 
 function choose(n,r){
@@ -142,4 +144,50 @@ export function trimChart(face,edge,basis,side,ctx){
     reversed:(exchange!==decreasing)!==(side===1),trim:{holes:region.holes,region,face},
     chartReport:{method:'bernstein-composition',profileDegree:curve.Degree(),uDegree:surface.UDegree(),
       vDegree:surface.VDegree(),sampleCount:rail.length*9,maxDeviationMm,maxEdgeGapMm}};
+}
+
+// The composed chart has a nonlinear V law even on its straight opposite
+// edge. Reuse that chart and verify the exact edge identity, not just the
+// nearest corner of a rectangular support.
+export function oppositeTrimChart(primary,edge,ctx){
+  const {hold,cad,oc}=ctx;
+  const surface=hold(new oc.Geom_BSplineSurface(primary.surface));
+  const rail=samples(41,i=>tuple(hold(surface.Value(0,i/40))));
+  const reader=curveReader(edge,oc,hold);
+  const direct=Math.max(distance(rail[0],reader.at(0)),distance(rail.at(-1),reader.at(1)));
+  const reverse=Math.max(distance(rail[0],reader.at(1)),distance(rail.at(-1),reader.at(0)));
+  const maxEdgeGapMm=maxDistance(rail,edge,cad);
+  if(!edge.isSame(primary.trim.region.opposite)||Math.min(direct,reverse)>1e-6||!(maxEdgeGapMm<=1e-6)){
+    throw Object.assign(new Error('第二条边不属于同一裁剪域的固定对边。'),{code:'FREEFORM_BRIDGE',
+      report:{directEndpointGapMm:direct,reverseEndpointGapMm:reverse,maxEdgeGapMm}});
+  }
+  surface.UReverse();
+  return {...primary,surface,reversed:!primary.reversed,edgeForward:direct<reverse,
+    chartReport:{method:'shared-trim-domain',maxEdgeGapMm,sampleCount:rail.length}};
+}
+
+// Compare corresponding rational boundary functions modulo translation.
+// For positive weights, the Cartesian difference lies in the convex hull
+// of the Bernstein controls with common denominator W_A * W_B. This also
+// handles equivalent rational laws at different degrees and weight scales.
+export function verifyOppositeLaw(src,dst,hold){
+  const left=src.surface,right=dst.surface;
+  const row=(s,i)=>{
+    need(s.NbVKnots()===2&&s.VDegree()+1===s.NbVPoles(),'非等参面的第二侧参考边须为单跨。');
+    return samples(s.NbVPoles(),j=>({p:tuple(hold(s.Pole(i,j+1))),w:s.Weight(i,j+1)}));
+  };
+  const a=row(left,left.NbUPoles()),b=row(right,1);
+  const n=a.length-1,m=b.length-1,translationMm=sub(b[0].p,a[0].p);
+  const coeff=samples(n+m+1,()=>[0,0,0,0]);
+  for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
+    const w=choose(n,i)*choose(m,j)*a[i].w*b[j].w;
+    need(Number.isFinite(w)&&w>0,'对边的有理权重必须为正。');
+    for(let k=0;k<3;k++)coeff[i+j][k]+=w*(b[j].p[k]-a[i].p[k]-translationMm[k]);
+    coeff[i+j][3]+=w;
+  }
+  const parameterBoundMm=Math.max(...coeff.map(c=>norm(c.slice(0,3))/c[3]));
+  const report={...src.chartReport,translationMm,parameterBoundMm};
+  if(!(parameterBoundMm<=1e-6))throw Object.assign(new Error('对边及参考边不能按相同参数平移对应，请核对端点配对与参考边。'),
+    {code:'FREEFORM_TOLERANCE',report});
+  return report;
 }

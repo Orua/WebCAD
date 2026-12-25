@@ -48,3 +48,21 @@ export function trimPiece(oc,hold,side,{weight=.92,backtrack=false,holes=[]}={})
   assert.ok(edgeId>=0);
   return {face,edgeId,surface,ref:{refIndex:side,faceId:0,edgeId,continuity:'G2'}};
 }
+
+export function oppositeReference(oc,hold,weights=[1,.92,1]){
+  const poles=hold(new oc.NCollection_Array2_gp_Pnt(1,4,1,3));
+  const data=hold(new oc.NCollection_Array2_double(1,4,1,3));
+  for(let i=0;i<=3;i++)for(let j=0;j<=2;j++){
+    const dx=-8+8*i/3,y=3*j,square=64-128*i/3+64*i*(i-1)/6;
+    poles.SetValue(i+1,j+1,hold(new oc.gp_Pnt(dx-8,y,1.14+.04*dx+.008*square+.02*y)));
+    data.SetValue(i+1,j+1,weights[j]);
+  }
+  const knots=array(oc.NCollection_Array1_double,[0,1],hold);
+  const mult=d=>array(oc.NCollection_Array1_int,[d+1,d+1],hold);
+  const support=hold(new oc.Geom_BSplineSurface(poles,data,knots,knots,mult(3),mult(2),3,2,false,false));
+  const maker=hold(new oc.BRepBuilderAPI_MakeFace(support,1e-7));
+  assert.ok(maker.IsDone());
+  const face=hold(cad.cast(maker.Face()));
+  assert.ok(validShape(face,oc));
+  return face;
+}
