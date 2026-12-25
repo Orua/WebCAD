@@ -42,7 +42,7 @@ export function showParameterEditor({ state, openDialog, closeDialog, element, b
       action.textContent = item.removed ? '保留参数' : '删除参数';
     }, 'secondary');
 
-    row.append(field(element, '参数名', name), field(element, originalName || '值或表达式', value), field(element, '单位', unit), action);
+    row.append(field(element, '参数名', name), field(element, '值或表达式', value), field(element, '单位', unit), action);
     const evaluated = state.parameterValues?.[originalName];
     if (Number.isFinite(evaluated?.value) && typeof definition.value === 'string') {
       row.append(element('span', { class: 'property-footnote' }, `当前值 ${evaluated.value}${evaluated.unit === 'mm' ? ' mm' : ''}`));
@@ -152,7 +152,11 @@ export function showParameterEditor({ state, openDialog, closeDialog, element, b
       }
       if (dialog.isConnected) closeDialog();
     } catch (failure) {
-      error.textContent = failure.message || String(failure);
+      const missing = failure.message?.match(/^Undefined parameter: (.+)\.$/);
+      error.textContent = missing ? '参数 '+missing[1]+' 尚未定义或仍被引用，请保留定义或先解除对应绑定。' :
+        failure.code==='PARAM_CYCLE' ? '参数之间存在循环引用，请检查表达式。' :
+        failure.code==='PARAM_UNIT_MISMATCH' ? '表达式的单位与目标字段不一致，请核对毫米与无单位数值。' :
+        failure.message || String(failure);
     } finally {
       submitting = definitions.disabled = bindings.disabled = apply.disabled = cancel.disabled = false;
     }

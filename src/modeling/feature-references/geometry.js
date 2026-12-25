@@ -137,6 +137,10 @@ function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalB
 export function inspectReferenceGeometry(shape, cad) {
   const nativeFaces = shape.faces, nativeEdges = shape.edges;
   try {
+    // Viewport recovery and persistent history share the same inspection cap.
+    if (nativeFaces.length > 512 || nativeEdges.length > 2048) throw staleTopology('unsupported', {
+      faceCount: nativeFaces.length, edgeCount: nativeEdges.length,
+    });
     const directionalBounds = directionalBoundsReader(shape, cad);
     const faces = nativeFaces.map((face, id) => faceEvidence(face, id, directionalBounds, cad));
     const edges = topologyDetails(shape, { connectivityOnly: true })

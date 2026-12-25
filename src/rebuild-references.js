@@ -22,12 +22,6 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture){
   }
   try{
     // A failed optional capture must leave the original history guard in force.
-    const faces=shape.faces;
-    try{if(faces.length>512)throw staleTopology('unsupported',{sourceFeatureId});}
-    finally{faces.forEach(face=>face.delete());}
-    const edges=shape.edges;
-    try{if(edges.length>2048)throw staleTopology('unsupported',{sourceFeatureId});}
-    finally{edges.forEach(edge=>edge.delete());}
     const geometry=inspectReferenceGeometry(shape,cad);
     const {params,bindings}=record?rebindFeatureReferences(geometry,record,{sourceFeatureId,params:feature.params}):
       {params:feature.params,bindings:[]};

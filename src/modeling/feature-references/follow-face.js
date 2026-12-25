@@ -72,7 +72,7 @@ export function captureHolePointSupport(feature, geometry, record) {
   return { version: 1, role: plane.role, normal: plane.direction, planePoint: [...plane.center], point: [...point], frame };
 }
 
-/** Rebase only the kernel's candidate point. The saved point and its original witness remain unchanged. */
+/** Resolve a candidate only. The caller installs the new point and its witness together after a successful rebuild. */
 export function followHolePoint(feature, resolvedParams, geometry) {
   const record = feature.topologyReferences, support = record?.holePointSupport;
   const binding = faceBinding(feature, record), frame = frameOf(feature), point = resolvedParams?.point;
