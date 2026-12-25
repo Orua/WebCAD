@@ -43,7 +43,9 @@ export function coplanarScreen(cad) {
       if (result.IsNull()) throw new Error('Missing SubD coplanar Common result');
       let areaMm2 = 0, commonFaces = 0;
       for (const raw of cad.iterTopo(result,'face')) {
-        const face = cad.cast(raw);
+        // iterTopo already yields a typed TopoDS_Face. Let the wrapper
+        // release that handle when the area measurement finishes.
+        const face = new cad.Face(raw);
         try {
           const area = cad.measureArea(face);
           if (!(area > 0 && Number.isFinite(area))) throw new Error('Invalid SubD common face area');
