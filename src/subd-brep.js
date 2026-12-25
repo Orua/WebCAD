@@ -98,7 +98,7 @@ export function buildSubdBRep(params, cad) {
       }
       if (patches) {
         conversion.seams = inspectPatchSeams(cage, faces, regular, cad, sewingTolerance);
-        conversion.intersectionScreen = screenPatchIntersections(cage, patches, faces, cad);
+        conversion.intersectionScreen = screenPatchIntersections(cage, patches, faces, cad, adaptiveMode);
       }
       solid = sewFaces({ faces, tolerance: sewingTolerance, makeSolid: true }, cad);
       const area = cad.measureArea(solid), volume = cad.measureVolume(solid);
@@ -118,7 +118,7 @@ export function buildSubdBRep(params, cad) {
       const checkContacts = adaptiveMode && !finalSurfaceDeviation.failedSamples &&
         Number.isFinite(finalSurfaceDeviation.maxDeviation) && finalSurfaceDeviation.maxDeviation <= fittingTolerance;
       if (checkContacts) {
-        conversion.intersectionScreen ??= { globalSelfIntersectionCertified: false };
+        conversion.intersectionScreen ??= screenPatchIntersections(cage, null, faces, cad);
         conversion.intersectionScreen.singleCharts = screenSingleCharts(faces, cad);
       }
       if (patches || checkContacts) {
