@@ -63,6 +63,7 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
   const box = add('rect', { fill: '#2563eb20', stroke: '#2563eb', visibility: 'hidden' });
 
   const proxy = new Vector3();
+  const xAxis = new Vector3(1, 0, 0);
   const previousTouchAction = canvas.style.touchAction;
   const previousSelectionMode = viewport.selectionMode;
   const previousGizmo = viewport.gizmoMode;
@@ -116,12 +117,14 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
     });
     vertexMarks.forEach((node, id) => {
       const hit = projected[id], active = state.vertexIds.has(id), pinned = state.pins.has(id);
-      if (!hit || !state.showPoints && !active && !pinned) {
+      const weight = state.weights?.[id] ?? 0;
+      if (!hit || !state.showPoints && !active && !pinned && !weight) {
         node.setAttribute('visibility', 'hidden');
         return;
       }
-      setAttrs(node, { cx: hit[0], cy: hit[1], r: active || pinned ? 5.5 : 4,
-        fill: pinned ? '#475569' : active ? '#c2410c' : '#0e7490', visibility: 'visible' });
+      setAttrs(node, { cx: hit[0], cy: hit[1], r: active || pinned ? 5.5 : 4 + 1.5 * weight,
+        fill: pinned ? '#475569' : active ? '#c2410c' : weight > 0 ? '#2563eb' : '#0e7490',
+        opacity: active || pinned || !weight ? 1 : 0.35 + 0.65 * weight, visibility: 'visible' });
     });
     brushMarks.forEach((node, id) => {
       const hit = state.brushVertices?.[id] && project(state.brushVertices[id]);
@@ -143,7 +146,10 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
       return;
     }
     pivot.position.fromArray(center);
-    pivot.quaternion.identity();
+    if (state.normalDirection) pivot.quaternion.setFromUnitVectors(xAxis, proxy.fromArray(state.normalDirection));
+    else pivot.quaternion.identity();
+    handle.setSpace(state.normalDirection ? 'local' : 'world');
+    handle.showY = handle.showZ = !state.normalDirection;
     pivot.scale.set(1, 1, 1);
     pivot.updateMatrixWorld();
     handle.setMode(state.transformMode === 'move' ? 'translate' : state.transformMode);
