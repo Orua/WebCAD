@@ -1748,16 +1748,18 @@
         "src/ui/forms/construction-fields.js",
         "src/modeling/freeform/variable-bridge.js",
         "src/modeling/freeform/surface-bridge.js",
-        "src/uniform-surface-grid.js"
+        "src/uniform-surface-grid.js",
+        "src/modeling/freeform/continuity/bridge-seams.js"
       ],
       "localImpact": "Build a single solid between two opposed caps and verify resulting joins.",
       "servicesImpact": "Fixed local WASM. No native service change.",
       "logoImpact": "None.",
-      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport. Sample completed contact edges and both endpoints.",
       "documentImpact": "New independent result. Preserve sources and references.",
       "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
       "requiredTests": [
-        "tests/transition-analysis.test.mjs"
+        "tests/transition-analysis.test.mjs",
+        "tests/freeform-quality-blend.test.mjs"
       ]
     },
     {
@@ -1769,16 +1771,18 @@
         "src/ui/forms/construction-fields.js",
         "src/modeling/freeform/variable-bridge.js",
         "src/modeling/freeform/surface-bridge.js",
-        "src/uniform-surface-grid.js"
+        "src/uniform-surface-grid.js",
+        "src/modeling/freeform/continuity/bridge-seams.js"
       ],
       "localImpact": "Interpolate quintic jets with independent tension laws and sampled contact verification.",
       "servicesImpact": "Fixed local WASM. No native service change.",
       "logoImpact": "None.",
-      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport. Optional local tension, start/end guide points and sampled fold checks.",
       "documentImpact": "New independent result. Preserve sources and references.",
       "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
       "requiredTests": [
-        "tests/transition-analysis.test.mjs"
+        "tests/transition-analysis.test.mjs",
+        "tests/freeform-quality-blend.test.mjs"
       ]
     },
     {
@@ -1876,17 +1880,21 @@
         "src/modeling/freeform/shared-edge-bridge.js",
         "src/modeling/freeform/freeform-contracts.js",
         "src/modeling/freeform/continuity/surface-match.js",
-        "src/ui/forms/freeform-dialog.js"
+        "src/ui/forms/freeform-dialog.js",
+        "src/modeling/freeform/continuity/match-trims.js",
+        "src/modeling/freeform/continuity/bridge-seams.js"
       ],
       "localImpact": "Construct and measure a bridge between separate edges or trim and reconnect two exact supports across a shared edge.",
       "servicesImpact": "Fixed local; no Services or Native worker change.",
       "logoImpact": "None.",
-      "contractImpact": "Two explicit supports, endpoint correspondence, optional sharedTrim in mm and actual G1 report. Optional single-edge match band with measured position, normal and curvature residuals. Shared-trim solids expose sampled seam quality.",
+      "contractImpact": "Two explicit supports, endpoint correspondence, optional sharedTrim in mm and actual G1 report. Optional single-edge match band with measured position, normal and curvature residuals. Shared-trim solids expose sampled seam quality. Rational contact jets, disjoint opposite bands and protected interior loops use the same bridge operation.",
       "documentImpact": "Add a precise face or a separate closed BRep and preserve the source bodies.",
       "cacheImpact": "Source edge and support topology participate in feature identity.",
       "requiredTests": [
         "tests/freeform-tools.test.mjs",
-        "tests/freeform-quality.test.mjs"
+        "tests/freeform-quality.test.mjs",
+        "tests/freeform-quality-match.test.mjs",
+        "tests/freeform-quality-blend.test.mjs"
       ]
     },
     {
@@ -3719,7 +3727,7 @@
       "localImpact": "Bounded Catmull-Clark cage evaluation, B-spline fitting and exact OCCT shell sewing; explicit approximation evidence",
       "servicesImpact": "Local bounded 200000 refined-face budget; no unadvertised remote algorithm",
       "logoImpact": "none; no glyph conversion",
-      "contractImpact": "Closed quad cage, persistent crease weights and replayable spatial brushes; subdApproximation readback Optional exactRegular conversion, parametric cages, mirrored brushes, sampled deviation, seam and fallback evidence. Editing control vertices retains brush replay and uses feature.edit.",
+      "contractImpact": "Closed quad cage, persistent crease weights and replayable spatial brushes; subdApproximation readback Optional exactRegular conversion, parametric cages, mirrored brushes, sampled deviation, seam and fallback evidence. Editing control vertices retains brush replay and uses feature.edit. Optional adaptive mode verifies the final sampled tolerance, checks incident faces and reports bounded refinement.",
       "documentImpact": "Cage/brush recipe remains editable; standard BRep export and self-contained cache",
       "cacheImpact": "Catalog/docs and local recipe hashes change",
       "requiredTests": [
@@ -3743,7 +3751,10 @@
         "tests/freeform-editor-natural-flower.test.mjs",
         "tests/freeform-editor-soft-selection.test.mjs",
         "tests/freeform-editor-topology.test.mjs",
-        "tests/freeform-editor-viewport.test.mjs"
+        "tests/freeform-editor-viewport.test.mjs",
+        "tests/subd-core-adaptive.test.mjs",
+        "tests/subd-core-adaptive-contacts.test.mjs",
+        "tests/subd-core-adaptive-topology.test.mjs"
       ],
       "manualChecks": [
         "17674 source cage, brush, save/reopen, STEP export"
@@ -3773,7 +3784,10 @@
         "src/ui/freeform/cage-brush-panel.js",
         "src/ui/freeform/cage-editor.js",
         "src/ui/freeform/cage-topology-panel.js",
-        "src/ui/freeform/cage-viewport.js"
+        "src/ui/freeform/cage-viewport.js",
+        "src/geometry/freeform-core/adaptive-grid.js",
+        "src/geometry/freeform-core/adaptive.js",
+        "src/geometry/freeform-core/incident-contacts.js"
       ]
     },
     {
@@ -4015,6 +4029,39 @@
     "deployment": "local development/isolated acceptance only; no formal endpoint updated"
   },
   "changes": [
+    {
+      "operation": "parametricFeatureHistory",
+      "sourcePaths": [
+        "src/feature-suppression.js",
+        "src/feature-dependencies.js",
+        "src/history-edit-safety.js",
+        "src/rebuild-references.js",
+        "src/apply-reference-updates.js",
+        "src/cad-worker.js",
+        "src/cad-kernel.js",
+        "src/main.js",
+        "src/command-service.js",
+        "src/ui.js",
+        "src/ui/freeform/reference-selection.js",
+        "src/modeling/feature-references/contract.js",
+        "src/modeling/feature-references/feature.js",
+        "src/modeling/feature-references/geometry.js",
+        "src/modeling/feature-references/selection.js"
+      ],
+      "localImpact": "Resolve selected faces and edges on exact inputs. Exclude paused branches from the execution graph.",
+      "servicesImpact": "No new service operations. Existing service gates and source identity checks remain authoritative.",
+      "logoImpact": "No conversion change.",
+      "contractImpact": "feature.edit accepts an isolated suppression switch. getState exposes explicit and inherited blockers and stored geometry evidence.",
+      "documentImpact": "Optional version 1 switch and reference records in existing editable recipes. Absence preserves original behavior.",
+      "cacheImpact": "Reference updates adopt the committed geometry signature. Suppressed steps retain parameters but are not executed.",
+      "requiredTests": [
+        "tests/feature-suppression.test.mjs",
+        "tests/parametric-feature-chain.test.mjs",
+        "tests/freeform-editor-references.test.mjs",
+        "tests/freeform-editor-references-selection.test.mjs",
+        "tests/history-edit-safety.test.mjs"
+      ]
+    },
     {
       "operation": "stageReviewAndLayout",
       "sourcePaths": [

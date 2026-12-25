@@ -84,6 +84,7 @@ pattern 首版必须给恒定 widthMm/depthMm，不与 widthLaw/depthLaw 混用�
 
 先做一个容易辨认的小样，冻结尺寸、主方向、两个关键轮廓和要保持的位置。验收先看正、侧和三分之四视图，再读有效实体数、包围盒与局部测量。
 
+- 自适应细分体使用 subdBody 的 conversionMode="adaptive"。fitGrid 为起始网格，fittingTolerance 是最终采样限值（mm）。读取 subdApproximation.conversion.adaptive 的 before/after 和 fallbackReason，另核对 finalSurfaceDeviation 和实际缝合结果。初始拟合未达目标时最多加密一次，回退仍超限将拒绝该次提交。曲面匹配可选择两条相对边，影响带须分开，孔圈须在带外。过渡按 freeformReport.seamQuality 的覆盖率和端点实测复核。
 - 不对称体块或凹果窝：用 subdBody 的封闭四边控制笼先定宽扁与凹凸。push/inflate 沿法向增减，move 配 deltaMm 按明确方向拖动控制点，smooth 小步平均。需要保住相邻体块时，在该笔填写 protectVertexIds（原始控制笼顶点序号）。看 brushReport 的 affectedControlPoints、protectedInRange 和警告；实际移动后才能判定笔刷生效。钉住控制点并不锁定拟合曲面。面预算含额外一层收敛检查。
 - 连续弯曲、沿程变粗细：用 curveSweep 的 spine、widthLaw 与 depthLaw。新特征默认绝对滚转。全椭圆截面保持标架对应，避免截面被重新对接造成折颈。固定一个角度后改变站数，截面不应随站数越扭越多。检查 loftReport.ratio 与多视角连续外轮廓，实测后再提高采样。
 - 设计明确的肩峰、鬃片展开或爪根收束时，可显式设 lawSampling:"preserveKnots"，把 widthLaw/depthLaw/rollLawDeg 的每个 sample 参数落在真实截面上。stations.count 仍是硬预算，关键点并集超过预算就增加 count（最多64）或拆段，不会静默丢点。读取 loftReport.spineFrames 的 t、centerMm、widthMm、depthMm 和 spineSampling；这些中心/方向是 placement/sourceAnchor 应用前的操作局部坐标，排布到世界坐标时须应用该特征冻结的 placement；显式 world + model-origin 才可直接使用。缺省 stations 保留旧配方仅按站分布采样。它不保证截面之间无外鼓，也不把 profileLaw 的最近项变成连续混合。
