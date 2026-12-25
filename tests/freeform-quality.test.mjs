@@ -189,3 +189,60 @@ test('legacy sculpting has no extra settings and invalid fairing combinations fa
   assert.throws(()=>readFairingOptions({...input,strategy:'displace',fairing:{}}),{code:'PARAM_SCHEMA_INVALID'});
   assert.throws(()=>readFairingOptions({...input,scope:{kind:'region'},fairing:{wholeFace:true}}),{code:'PARAM_SCHEMA_INVALID'});
 });
+
+import {closePlanarBack} from '../src/modeling/freeform/shared-edge-bridge.js';
+import {buildSurfaceBridge} from '../src/modeling/freeform/surface-bridge.js';
+import {transitionOps} from '../src/modeling/freeform/solid-transition.js';
+import {construct,faceOf} from '../src/modeling/freeform/construction.js';
+import {makeSurface} from '../src/workbench/bspline-solid.js';
+
+function patch(hold,x0,x1,z,reverse=false) {
+  const poles=Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>{
+    const x=x0+(x1-x0)*i/3,y=2*(reverse?3-j:j);
+    return [x,y,z(x,y,i)];
+  }));
+  const surface=hold(makeSurface(cad,{poles,uDegree:3,vDegree:3,
+    uKnotUnique:[0,1],uMult:[4,4],vKnotUnique:[0,1],vMult:[4,4]}));
+  return faceOf(surface,{hold,cad,oc});
+}
+
+test('solid bridge reports both actual blend seams and their measured transverse curvature',()=>{
+  const {hold,close}=scope();
+  try {
+    const a=hold(cad.makeCylinder(3,4)),b=hold(cad.makeCylinder(2,4,[0,0,10]));
+    const cap=(body,z)=>body.faces.map(hold).findIndex(f=>Math.abs(hold(f.center).z-z)<1e-7);
+    const params={a:{refIndex:0,faceId:cap(a,4)},b:{refIndex:1,faceId:cap(b,10)},tensionA:.8,tensionB:1};
+    const solid=hold(construct('blendSolid',transitionOps.blendSolid,[a,b],params,cad));
+    assert.ok(validShape(solid,oc));
+    const q=solid.freeformReport.seamQuality;
+    assert.equal(q.validSamples,66);
+    assert.equal(q.coverage,1);
+    assert.equal(new Set(q.edgeIds).size,2);
+    near(q.maxCurvatureDeltaPerMm,0);
+    near(q.maxGapMm,0);
+    near(q.maxAngleDeg,0);
+  }finally{close();}
+});
+
+test('G1 shared edge setback exposes the G2 jump of the finished flat-back solid',()=>{
+  const {hold,close}=scope();
+  try {
+    const front=[patch(hold,-8,0,x=>2+x*.1),patch(hold,0,8,x=>2-x*.1)];
+    const body=hold(closePlanarBack(front,0,cad,oc,hold));
+    const edges=body.edges.map(hold);
+    const edgeId=edges.findIndex(e=>Math.abs(hold(e.pointAt(.5)).z-2)<1e-7);
+    const {faceIds}=inspect(body,[edgeId]).edges[0];
+    const side=faceId=>({refIndex:0,edgeId,faceId,continuity:'G1'});
+    const shape=hold(buildSurfaceBridge([body],{a:side(faceIds[0]),b:side(faceIds[1]),
+      pairing:'direct',sharedTrim:{beforeMm:.65,afterMm:.9}},cad));
+    assert.ok(validShape(shape,oc));
+    assert.equal(shape.solids.map(hold).length,1);
+    const q=shape.freeformReport.seamQuality;
+    assert.equal(q.coverage,1);
+    assert.equal(q.validSamples,166);
+    assert.ok(q.maxGapMm<1e-6&&q.maxAngleDeg<.3);
+    assert.ok(q.maxCurvatureDeltaPerMm>.01);
+    const measured=inspect(shape,q.edgeIds).continuity;
+    near(q.maxCurvatureDeltaPerMm,measured.maxCurvatureDeltaPerMm);
+  }finally{close();}
+});

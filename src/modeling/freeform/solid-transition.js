@@ -1,6 +1,7 @@
 import {sewFaces} from '../../surface-repair.js';
 import {makeSurface} from '../../workbench/bspline-solid.js';
 import {inspectSeams} from './exact-surface-diagnostics.js';
+import {seamContinuity} from './continuity/cross-seam.js';
 import {distance,curveReader,dot,sub,cross,norm,scale,unit,maxDistance,tuple} from './exact-input.js';
 import {faceOf,need,samples} from './construction.js';
 import {quintic,variableBridge} from './variable-bridge.js';
@@ -68,14 +69,14 @@ function blendSolid(p,ctx){
     }
   }
   const shape=hold(sewFaces({faces:[...a.faces,...walls,...b.faces],makeSolid:true,tolerance:1e-6},cad));
-  const edges=shape.edges.map(hold),seams=[];
+  const edges=shape.edges.map(hold),seams=[],samplesPerSeam=33;
   for(const part of [a,b]){
     const ids=part.starts.map(r=>{
       const probes=[.15,.5,.85].map(t=>r.at(t));
       const id=edges.findIndex(e=>maxDistance(probes,e,cad)<1e-5);
       need(id>=0,'无法在闭合实体中确认接缝。');return id;
     });
-    seams.push(...inspectSeams(shape,{edgeIds:ids,samples:33},cad,oc,hold).edges);
+    seams.push(...inspectSeams(shape,{edgeIds:ids,samples:samplesPerSeam},cad,oc,hold).edges);
   }
   need(seams.every(e=>e.measurementComplete&&e.worst.angleDeg<=.1&&e.maxGapMm<=.0001),'接缝法向或间隙复核失败。','FREEFORM_TOLERANCE');
   function volume(body){
@@ -86,6 +87,7 @@ function blendSolid(p,ctx){
   const volumeMm3=volume(shape),addedMm3=volumeMm3-volume(a.body)-volume(b.body);
   need(addedMm3>1e-8,'过渡段未增加材料。');
   return {shapes:[shape],report:{solidCount:1,volumeMm3,addedMm3,wallCount:walls.length,seamCount:seams.length,
+    seamQuality:{...seamContinuity(seams,samplesPerSeam),edgeIds:seams.map(s=>s.edgeId)},
     maxAngleDeg:Math.max(...seams.map(s=>s.worst.angleDeg)),maxGapMm:Math.max(...seams.map(s=>s.maxGapMm))}};
 }
 
