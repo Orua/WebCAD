@@ -164,7 +164,8 @@ export function makeCatmullClarkSampler(cage, levels = 5) {
     }
     return scale(sum, 1 / (n * (n + 5)));
   };
-  return { sample, limitVertex, levels, refinedLevels: faceMaps };
+  const cellIndex = (fi, u, v) => locate(fi, u, v, levels + 1).index;
+  return { sample, limitVertex, cellIndex, levels, refinedLevels: faceMaps };
 }
 
 export { edgeKey };

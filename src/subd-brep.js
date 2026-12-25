@@ -1,5 +1,6 @@
 import { makeCatmullClarkSampler, validateSubdCage } from './subd-catmark.js';
 import { measureFinalDeviation } from './geometry/freeform-core/final-deviation.js';
+import { inspectPatchSeams } from './geometry/freeform-core/patch-seams.js';
 import { fitExtraordinary } from './geometry/freeform-core/extraordinary.js';
 import { regularPatch, makePatchFace } from './geometry/freeform-core/regular.js';
 import { isWasmMemoryError } from './modeling/io/display-budget.js';
@@ -80,7 +81,7 @@ export function buildSubdBRep(params, cad) {
     maxLimitSampleError = Math.max(maxLimitSampleError, distance(sampler.sample(fi, i / 4, j / 4), sampler.sample(fi, i / 4, j / 4, sampleDepth + 1)));
   }
 
-  function build(patches, conversion) {
+  function build(patches, conversion, regular) {
     const faces = [];
     let solid;
     try {
@@ -91,12 +92,19 @@ export function buildSubdBRep(params, cad) {
           faces.push(fitFaceSamples(points, cad, fittingTolerance));
         }
       }
+      if (patches) conversion.seams = inspectPatchSeams(cage, faces, regular, cad, sewingTolerance);
       solid = sewFaces({ faces, tolerance: sewingTolerance, makeSolid: true }, cad);
+      if (patches) {
+        const sewn = solid.faces;
+        try {
+          if (sewn.length !== patches.length) throw new Error('Sewing changed SubD patch count');
+        } finally { sewn.forEach(dispose); }
+      }
       const area = cad.measureArea(solid), volume = cad.measureVolume(solid);
       const volumeRelativeError = Math.abs(volume - reference.volume) / Math.max(reference.volume, 1e-12);
       const areaRelativeError = Math.abs(area - reference.area) / Math.max(reference.area, 1e-12);
       if (volumeRelativeError >= .02) throw new Error(`SubD BRep volume differs from the refined limit-surface reference by ${(volumeRelativeError * 100).toFixed(3)}% (limit 2%)`);
-      const finalSurfaceDeviation = measureFinalDeviation(cad, solid, faces, sampler, fitGrid);
+      const finalSurfaceDeviation = measureFinalDeviation(cad, solid, faces, sampler, conversion?.interpolationGrid ?? fitGrid);
       if (patches && (finalSurfaceDeviation.failedSamples || finalSurfaceDeviation.maxDeviation > fittingTolerance)) {
         throw new Error(`SubD tensor patch measurement: ${finalSurfaceDeviation.failedSamples} failures, max ${finalSurfaceDeviation.maxDeviation} mm, limit ${fittingTolerance} mm`);
       }
@@ -121,14 +129,14 @@ export function buildSubdBRep(params, cad) {
     fittedPatchCount: patches.length, fallbackPatchCount: 0, fallbackReason: null
   };
   if (cage.sharpness.size) conversion.fallbackReason = 'persistent-crease';
-  else if (regularPatchCount && regularPatchCount < patches.length) conversion.fallbackReason = 'mixed-neighborhood';
   else {
     try {
-      if (!regularPatchCount) {
+      const accepted = { ...conversion, exactPatchCount: regularPatchCount, fittedPatchCount: patches.length - regularPatchCount };
+      if (accepted.fittedPatchCount) {
         const fitted = fitExtraordinary(cage, sampler, patches, fitGrid);
-        return build(fitted.patches, { ...conversion, tangentPlanes: fitted.tangentPlanes, interpolationGrid: fitted.interpolationGrid });
+        return build(fitted.patches, { ...accepted, tangentPlanes: fitted.tangentPlanes, interpolationGrid: fitted.interpolationGrid }, patches);
       }
-      return build(patches, { ...conversion, exactPatchCount: patches.length, fittedPatchCount: 0 });
+      return build(patches, accepted, patches);
     } catch (error) {
       if (isWasmMemoryError(error) || error instanceof RangeError || error?.code) throw error;
       conversion.fallbackReason = String(error?.message ?? error);
