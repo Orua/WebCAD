@@ -1511,7 +1511,10 @@ export class CadKernel {
         if(cached)body={...cached.body,name:feature.name||feature.id};
         else if((headless||deferred.has(id))&&!isAssembly(next.get(id))&&next.get(id).geometryType!=='mesh'){
           const shape=next.get(id),faces=shape.faces,edges=shape.edges;
-          try{body={id,name:feature.name||id,...displayMetadata(shape,faces,edges,this.oc),...(headless?{volume:preciseVolume(shape,this.oc),metricsDeferred:false}:{displayDeferred:true}),positions:new Float32Array(),normals:new Float32Array(),indices:new Uint32Array(),faceGroups:[],edges:[],loftReport:shape.loftReport,logoProjectionReport:shape.logoProjectionReport,projectedGrooveReport:shape.projectedGrooveReport,transitionReport:shape.transitionReport,alignmentReport:shape.alignmentReport,resizeReport:shape.resizeReport};}
+          try{
+            const metadata=displayMetadata(shape,faces,edges,this.oc);
+            const metrics=headless?{volume:metadata.solidCount?preciseVolume(shape,this.oc):null,metricsDeferred:false}:{displayDeferred:true};
+            body={id,name:feature.name||id,...metadata,...metrics,positions:new Float32Array(),normals:new Float32Array(),indices:new Uint32Array(),faceGroups:[],edges:[],loftReport:shape.loftReport,logoProjectionReport:shape.logoProjectionReport,projectedGrooveReport:shape.projectedGrooveReport,transitionReport:shape.transitionReport,alignmentReport:shape.alignmentReport,resizeReport:shape.resizeReport};}
           finally{faces.forEach(dispose);edges.forEach(dispose);}
         }else body=this.describe(next.get(id), feature,deferMassProperties);
         if(!isAssembly(next.get(id))&&!body.displayDeferred&&(feature.op==='group'||document.surface?.[id]?.solidColors)){
