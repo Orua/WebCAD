@@ -18,6 +18,9 @@ const modules=[
   'polygon-clipping/dist/polygon-clipping.esm.js','robust-predicates/index.js','splaytree/dist/splaytree.js',
   'flatbush/index.js','flatqueue/index.js','opentype.js/dist/opentype.module.js','tiny-inflate/index.js',
   'string.prototype.codepointat/codepointat.js',
+  'quickjs-emscripten-core/dist/index.mjs','@jitl/quickjs-ffi-types/dist/index.mjs',
+  '@jitl/quickjs-wasmfile-release-sync/dist/index.mjs','@jitl/quickjs-wasmfile-release-sync/dist/emscripten-module.browser.mjs',
+  '@jitl/quickjs-wasmfile-release-sync/dist/emscripten-module.wasm?url',
 ].map(path=>resolve(root,'node_modules',path));
 
 test('源码白名单拒绝历史 agent、数据、配置、缓存和二进制',()=>{
@@ -40,12 +43,15 @@ test('真实安装包生成、ZIP 与哈希、HTML 链接、版本范围及破�
   const outputDirectory=await mkdtemp(temporary+'/open-source-test-');
   await mkdir(resolve(outputDirectory,'assets'),{recursive:true});
   await writeFile(resolve(outputDirectory,'index.html'),'<a href="./open-source-notices.html">开源许可</a>');
+  await mkdir(resolve(outputDirectory,'docs'),{recursive:true});
+  await copyFile(resolve(root,'public/docs/USER-GUIDE.zh-CN.md'),resolve(outputDirectory,'docs/USER-GUIDE.zh-CN.md'));
   const runtimePaths=[
     ['cad-viewer/bindings/libredwg-web.js','cad-viewer/bindings/libredwg-web.js'],
     ['cad-viewer/wasm/libredwg-web.js','cad-viewer/wasm/libredwg-web.js'],
     ['cad-viewer/wasm/libredwg-web.wasm','cad-viewer/wasm/libredwg-web.wasm'],
     ['node_modules/replicad-opencascadejs/dist/replicad_single.wasm','assets/replicad.wasm'],
     ['node_modules/manifold-3d/manifold.wasm','assets/manifold.wasm'],
+    ['node_modules/@jitl/quickjs-wasmfile-release-sync/dist/emscripten-module.wasm','assets/quickjs.wasm'],
   ];
   for(const [source,target] of runtimePaths){
     await mkdir(resolve(outputDirectory,target,'..'),{recursive:true});
@@ -62,7 +68,12 @@ test('真实安装包生成、ZIP 与哈希、HTML 链接、版本范围及破�
   assert.equal(inventory.packages.find(p=>p.name==='manifold-3d').declaredLicense,'Apache-2.0');
   assert.equal(inventory.packages.find(p=>p.name==='@modelcontextprotocol/sdk').scope.includes('browser-bundled'),false);
   assert.equal(inventory.packages.find(p=>p.name==='splaytree').licenseFiles.some(f=>f.path.endsWith('/Readme.md')),true);
-  assert.equal(inventory.runtimes.length,5);
+  assert.equal(inventory.runtimes.length,6);
+  for(const [path,target] of runtimePaths){
+    const runtime=inventory.runtimes.find(item=>item.input.path===path);
+    assert.ok(runtime?.outputs.includes(target),path);
+    assert.equal(runtime.input.sha256,sha256(await readFile(resolve(root,path))));
+  }
   const earcut=inventory.components.find(item=>item.name==='Earcut (three embedded)');
   assert.equal(earcut.version,'3.0.1');
   assert.equal(earcut.browserDistributed,true);
@@ -107,7 +118,7 @@ test('真实安装包生成、ZIP 与哈希、HTML 链接、版本范围及破�
   });
   await t.test('拒绝 manifest 冒称其他 build',async()=>{
     const stale=JSON.parse(before);stale.identity.buildId='HEAD';
-    await corrupt('open-source/manifest.json',JSON.stringify(stale),/build identity 过期/);
+    await corrupt('open-source/manifest.json',JSON.stringify(stale),/Build source fingerprint or recorded identity differs from current source/);
   });
   await t.test('首页必须有真实链接而不只是文案',async()=>{
     const home=await readFile(resolve(outputDirectory,'index.html'));
@@ -120,7 +131,7 @@ test('真实安装包生成、ZIP 与哈希、HTML 链接、版本范围及破�
     const bytes=Buffer.from(JSON.stringify(inv));await writeFile(invPath,bytes);
     Object.assign(manifest.files.find(f=>f.path==='open-source/inventory.json'),{sha256:sha256(bytes),sizeBytes:bytes.length});
     await writeFile(resolve(outputDirectory,'open-source/manifest.json'),JSON.stringify(manifest));
-    try{await assert.rejects(verifyOpenSource({root,outputDirectory}),/首页缺少/);}
+    try{await assert.rejects(verifyOpenSource({root,outputDirectory}),/使用指南缺少可发现的开源许可入口/);}
     finally{await writeFile(resolve(outputDirectory,'index.html'),home);await writeFile(invPath,saved);await writeFile(resolve(outputDirectory,'open-source/manifest.json'),before);}
   });
   const report={outputDirectory,...result,scope:'仅针对开源生成器；测试输出模拟 dist，不是全项目构建或发布包',identity};
