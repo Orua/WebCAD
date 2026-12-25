@@ -1,3 +1,4 @@
+import {captureSurfaceBridgeReferences,inspectSurfaceBridgeReferences,rebindSurfaceBridgeReferences} from './modeling/feature-references/bridge.js';
 import {inspectReferenceGeometry,staleTopology} from './modeling/feature-references/geometry.js';
 import {captureFeatureReferences,featureReferencesCover,rebindFeatureReferences,supportedReferencePaths} from './modeling/feature-references/feature.js';
 import {captureHolePointSupport,followHolePoint} from './modeling/feature-references/follow-face.js';
@@ -14,6 +15,22 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture){
   if(!paths){
     if(follow)throw staleTopology('unsupported',{featureId:feature.id});
     return feature;
+  }
+  if(feature.op==='surfaceBridge'){
+    try{
+      const geometries=inspectSurfaceBridgeReferences(feature,id=>{
+        const shape=inputs.get(id);
+        if(!shape?.wrapped)throw staleTopology('unsupported',{sourceFeatureId:id});
+        return inspectReferenceGeometry(shape,cad);
+      });
+      const {params,bindings}=record?rebindSurfaceBridgeReferences(feature,geometries):{params:feature.params,bindings:[]};
+      const topologyReferences=captureSurfaceBridgeReferences({...feature,params},geometries);
+      if(!record||JSON.stringify(record)!==JSON.stringify(topologyReferences))updates.push({featureId:feature.id,topologyReferences,bindings});
+      return record?{...feature,params}:feature;
+    }catch(error){
+      if(record||isWasmMemoryError(error)||error instanceof RangeError)throw error;
+      return feature;
+    }
   }
   const sourceFeatureId=feature.refs[0],shape=inputs.get(sourceFeatureId);
   if(!shape?.wrapped||paths.length>128){

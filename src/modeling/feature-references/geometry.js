@@ -114,6 +114,21 @@ function edgeRole({ edgeType, supports, start, end, circle, length, directionalB
     circle.center.filter((_, i) => i !== direction.axis);
   return `bore-rim:${plane.role}:${transverse.map(quantize).join(',')}`;
 }
+function sheetBoundaryRole(edgeType, supports, start, end, directionalBounds) {
+  if (edgeType !== 'LINE' || supports.length !== 1 || !supports[0].extreme) return null;
+  const support = supports[0], along = directionRole(subtract(end, start));
+  if (!along) return null;
+  const lateral = directionRole(cross(support.normal, along.vector));
+  if (!lateral) return null;
+  const span = directionalBounds(along), crossSpan = directionalBounds(lateral);
+  const endpoints = [dot(start, along.vector), dot(end, along.vector)].sort((a, b) => a - b);
+  if (!close(endpoints[0], span[0], span) || !close(endpoints[1], span[1], span)) return null;
+  const coordinate = dot(start, lateral.vector);
+  const sides = crossSpan.flatMap((value, index) => close(coordinate, value, crossSpan) ? [index === 0 ? 'min' : 'max'] : []);
+  if (sides.length !== 1 || !close(dot(end, lateral.vector), coordinate, crossSpan)) return null;
+  return JSON.stringify(['sheet-boundary', support.role, along.key, lateral.key, sides[0]]);
+}
+
 function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalBounds, cad) {
   const edgeType = edge.geomType;
   const supports = adjacentFaceIds.map(index => faces[index]);
@@ -130,7 +145,10 @@ function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalB
   } : { samples: [start, tuple(edge.pointAt(0.2)), tuple(edge.pointAt(0.5)), tuple(edge.pointAt(0.8)), end]
     .map(item => JSON.stringify(item.map(quantize))).sort() };
   const role = edgeRole({ edgeType, supports, start, end, circle, length, directionalBounds });
-  return { id, type: edgeType, role, supportKinds, exact: contractHash({ edgeType, length: quantize(length), geom, supportKinds }) };
+  return { id, type: edgeType, role, supportKinds, adjacentFaceIds,
+    bridgeRole: faces.length === 1 ? sheetBoundaryRole(edgeType, supports, start, end, directionalBounds) : null,
+    parameterDirection: edgeType === 'LINE' ? unit(subtract(end, start)) : null,
+    exact: contractHash({ edgeType, length: quantize(length), geom, supportKinds }) };
 }
 
 /** Read current OpenCascade topology in the same face/edge index convention as kernel operations. */

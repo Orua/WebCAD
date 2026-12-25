@@ -41,9 +41,42 @@ function supportedFeature(feature) {
   return selected.every(item => item.path.length === 2 && item.path[0] === 'edgeIds') ? selected : null;
 }
 
+export function surfaceBridgeReferenceSlots(feature) {
+  const { op, refs, params } = feature ?? {};
+  if (op !== 'surfaceBridge' || !Array.isArray(refs) || refs.length !== 2 || refs[0] === refs[1] ||
+      refs.some(id => typeof id !== 'string' || !id) || !params || params.match !== undefined ||
+      params.sharedTrim !== undefined) return null;
+  const { a, b } = params;
+  if (![a, b].every(item => [0, 1].includes(item?.refIndex) && ['G0', 'G1', 'G2'].includes(item.continuity)) ||
+      a.refIndex === b.refIndex) return null;
+  const expected = ['a', 'b'].flatMap(side => ['faceId', 'edgeId'].map(key => [side, key]));
+  const selected = readReferenceSelectors(params);
+  if (selected?.length !== expected.length || expected.some(path => !selected.some(item => pathKey(item.path) === pathKey(path)))) return null;
+  return expected.map(path => ({
+    path, id: params[path[0]][path[1]], kind: scalarKinds.get(path[1]), sourceFeatureId: refs[params[path[0]].refIndex],
+  }));
+}
+
+export function surfaceBridgeReferencesCover(feature, record) {
+  const slots = surfaceBridgeReferenceSlots(feature);
+  if (!slots || record?.version !== 2 || !Array.isArray(record.sourceFeatureIds) ||
+      record.sourceFeatureIds.length !== feature.refs.length ||
+      !feature.refs.every((id, i) => record.sourceFeatureIds[i] === id) ||
+      !Array.isArray(record.bindings) || record.bindings.length !== slots.length) return false;
+  return slots.every((slot, i) => {
+    const item = record.bindings[i], snapshot = item?.selection, anchor = snapshot?.anchors?.[0];
+    return Array.isArray(item?.path) && pathKey(item.path) === pathKey(slot.path) &&
+      snapshot?.version === 1 && snapshot.sourceFeatureId === slot.sourceFeatureId && snapshot.kind === slot.kind &&
+      Array.isArray(snapshot.anchors) && snapshot.anchors.length === 1 && anchor?.id === slot.id &&
+      typeof anchor.exact === 'string' && !!anchor.exact &&
+      (slot.kind !== 'edge' || (Array.isArray(item.direction) && item.direction.length === 3 &&
+        Array.from(item.direction).every(Number.isFinite) && Math.abs(Math.hypot(...item.direction) - 1) <= 1e-7));
+  });
+}
+
 /** Null keeps the legacy topology guard active for every unsupported feature. */
 export function supportedReferencePaths(feature) {
-  return supportedFeature(feature)?.map(item => item.path) ?? null;
+  return (surfaceBridgeReferenceSlots(feature) ?? supportedFeature(feature))?.map(item => item.path) ?? null;
 }
 
 export function validFeatureReferenceRecord(params, record, sourceFeatureId) {
@@ -64,5 +97,6 @@ export function validFeatureReferenceRecord(params, record, sourceFeatureId) {
 }
 
 export function featureReferencesCover(feature, record) {
+  if (feature?.op === 'surfaceBridge') return surfaceBridgeReferencesCover(feature, record);
   return supportedFeature(feature) !== null && validFeatureReferenceRecord(feature.params, record, feature.refs[0]);
 }
