@@ -1,6 +1,6 @@
 import {cageTemplates} from '../subd-templates.js';
 
-const labels={widthMm:'宽度 mm',lengthMm:'长度 mm',thicknessMm:'厚度 mm',holeRatio:'中心孔比例',
+const labels={sectionWidthMm:'截面宽 mm',irregularity:'异形程度',heightVariationMm:'高度起伏 mm',widthMm:'宽度 mm',lengthMm:'长度 mm',thicknessMm:'厚度 mm',holeRatio:'中心孔比例',
   petalSpread:'花瓣张开',heightVariation:'高度起伏',grooveDepth:'沟槽深度'};
 
 // Keep a single authoritative cage field for creation, preview and feature edits.
