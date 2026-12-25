@@ -21,11 +21,14 @@ function limitCellCenter(sampler, fi, u, v) {
 
 // The fitter reparameterizes the input lattice. Compare distances to the actual
 // corresponding sewn face, never to a point evaluated at the input (u,v).
-export function measureFinalDeviation(cad, solid, patches, sampler, fitGrid) {
+export function measureFinalDeviation(cad, solid, patches, sampler, fitGrid, adaptive) {
   const oc = cad.getOC();
   const depth = sampler.levels + 1;
-  const useCenters = fitGrid === 17 && depth === 4;
-  const steps = fitGrid === 17 ? [3, 11, 21, 29].map(i => i / 32) : [1, 5, 11, 15].map(i => i / 16);
+  const useCenters = (adaptive || fitGrid === 17) && depth === 4;
+  // Both adaptive passes share the same witnesses. Odd 32nds are excluded
+  // from the entire admissible dyadic interpolation grid, including inserts.
+  const steps = adaptive ? (useCenters ? [3,7,13,19,25,29] : [1,3,7,13,19,25,29,31]).map(i => i / 32)
+    : fitGrid === 17 ? [3, 11, 21, 29].map(i => i / 32) : [1, 5, 11, 15].map(i => i / 16);
   const planned = patches.length * steps.length ** 2;
   const fitOverlap = patches.length * steps.filter(x => Number.isInteger(x * (fitGrid - 1))).length ** 2;
   let sampleCount = 0, sum = 0, squares = 0, worstPoint = null;
@@ -61,6 +64,7 @@ export function measureFinalDeviation(cad, solid, patches, sampler, fitGrid) {
               if (!nearest.every(Number.isFinite)) { fail('invalidPoint'); continue; }
               worstPoint = { patchIndex: fi, faceIndex, u, v, reference, nearest, distance };
             }
+            adaptive?.mark?.(fi, u, v, distance);
             sampleCount++;
             sum += distance;
             squares += distance * distance;
