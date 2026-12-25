@@ -2,7 +2,9 @@ import {
   cageBrushPreview, cageFeaturePatch, cagePointCenter, createCageDraft, selectedCageVertices, transformCageVertices, unitDirection,
 } from '../../modeling/freeform-editor/cage.js';
 import { prepareSoftCageMove, softCageWeights } from '../../modeling/freeform-editor/soft-selection.js';
+import { applySubdBrushes } from '../../subd-brushes.js';
 import { mountCageViewport } from './cage-viewport.js';
+import { createCageBrushPanel } from './cage-brush-panel.js';
 
 /** onCommit edits the existing feature and may reject. A closed task discards its entire local draft. */
 export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog, element, button, onCommit, onDirtyChange, onStateChange }) {
@@ -10,6 +12,7 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   const dialog = openDialog('编辑控制笼', '拖动三轴手柄，或输入数值后按「调整草稿」。Shift 可多选。', { returnToSelect: true });
   const selected = { vertex: new Set(), edge: new Set(), face: new Set() };
   const pins = new Set();
+  let draftBrushes = brushes, replaySource = null, replayed = null, previewKey = null, preview = null;
   let vertices = cage.vertices.map(point => [...point]), gesture = null, drawing, submitting = false, closed = false;
 
   function choose(name, label, options) {
@@ -29,13 +32,12 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   }
 
   const selection = choose('cageSelectionMode', '选择对象', [['vertex', '控制点'], ['edge', '控制边'], ['face', '控制面']]);
-  const mode = choose('cageTransformMode', '变换', [['move', '平移'], ['scale', '缩放'], ['rotate', '旋转']]);
+  const mode = choose('cageTransformMode', '变换', [['move', '平移'], ['scale', '缩放'], ['rotate', '旋转'], ['brush', '雕刻笔刷']]);
   const show = checkbox('cageVisible', '显示控制笼', true);
   const points = checkbox('cagePoints', '显示控制点', true);
   const translucent = checkbox('cageTranslucent', '半透明显示', true);
   const box = checkbox('cageBoxSelection', '框选');
   const brushPreview = checkbox('cageBrushPreview', '叠加笔刷回放点');
-  brushPreview.row.hidden = brushes.length === 0;
   const direction = checkbox('cageDirectionalMove', '沿指定方向平移');
   const soft = checkbox('cageSoftSelection', '软选择');
   const alongNormals = checkbox('cageSoftNormals', '沿各点局部法向');
@@ -52,6 +54,7 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   const summary = element('p', { class: 'property-footnote', role: 'status' });
   const message = element('p', { class: 'form-error', role: 'alert' });
   const numeric = element('div', { class: 'property-form' });
+  const brushPanel = createCageBrushPanel({ element, button, onChange: update, onAdd: addBrush, onRemove: removeBrush });
 
   function selectionSpec() {
     return {
@@ -64,7 +67,8 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   function showError(error) { message.textContent = error?.message || String(error); }
   function activeIds() { return selectedCageVertices(elements, selectionSpec()); }
   function movableIds() { return activeIds().filter(id => !pins.has(id)); }
-  function changed() { return vertices.some((p, id) => p.some((v, axis) => v !== cage.vertices[id][axis])); }
+  function cageChanged() { return vertices.some((p, id) => p.some((v, axis) => v !== cage.vertices[id][axis])); }
+  function changed() { return cageChanged() || draftBrushes !== brushes; }
 
   function softOptions() {
     return soft.input.checked && mode.input.value === 'move' ? {
@@ -76,7 +80,7 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   function state() {
     return {
       featureId: feature.id, selection: selectionSpec(), pinnedVertexIds: [...pins].sort((a, b) => a - b),
-      affectedVertexIds: activeIds(), dirty: changed(), submitting,
+      affectedVertexIds: activeIds(), dirty: changed(), submitting, brushCount: draftBrushes.length,
       visible: show.input.checked, translucent: translucent.input.checked, showPoints: points.input.checked,
       boxPicking: box.input.checked, selectionMode: selection.input.value, transformMode: mode.input.value,
       softSelection: soft.input.checked && mode.input.value === 'move' ? {
@@ -91,12 +95,21 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
     const dirty = changed();
     summary.textContent = `选中 ${activeIds().length} 个控制点 · 固定 ${pins.size} 个`;
     apply.disabled = submitting || !dirty;
-    adjust.disabled = submitting || !movableIds().length;
+    adjust.disabled = submitting || !movableIds().length || mode.input.value === 'brush';
     reset.disabled = submitting || !dirty;
     pin.disabled = submitting || !movableIds().length;
     unpin.disabled = submitting || activeIds().every(id => !pins.has(id));
     for (const control of dialog.querySelectorAll('input, select')) control.disabled = submitting;
     cancel.disabled = submitting;
+    const sculpting = mode.input.value === 'brush';
+    adjust.hidden = sculpting;
+    numeric.hidden = sculpting;
+    brushPreview.row.hidden = sculpting || draftBrushes.length === 0;
+    const planned = sculpting ? brushCandidate() : null;
+    brushPanel.update({ shown: sculpting, canAdd: planned?.report?.maxDisplacementMm > 0 && draftBrushes.length < 64,
+      added: draftBrushes.length - brushes.length, submitting, summaryText: planned?.problem ??
+        (planned?.report ? `本笔影响 ${planned.report.affectedControlPoints} 个控制点 · 草稿新增 ${draftBrushes.length - brushes.length} 笔` :
+          draftBrushes.length >= 64 ? '已达到 64 笔上限。' : '选择控制点、控制边或控制面定位笔刷中心。') });
     drawing?.update();
     onDirtyChange?.(dirty);
     onStateChange?.(state());
@@ -121,6 +134,7 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
     direction.row.hidden = mode.input.value !== 'move' || !!options?.alongNormals;
     numeric.replaceChildren();
     fields = {};
+    if (mode.input.value === 'brush') return;
     if (options?.alongNormals) {
       numberField('amount', '法向位移 mm', 0);
       return;
@@ -177,6 +191,7 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   const adjust = button('调整草稿', adjustDraft, 'secondary');
   const reset = button('重置草稿', () => {
     vertices = cage.vertices.map(point => [...point]);
+    draftBrushes = brushes;
     message.textContent = '';
     update();
   }, 'secondary');
@@ -190,7 +205,9 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
     submitting = true;
     update();
     try {
-      const result = await onCommit(feature.id, cageFeaturePatch(cage, vertices));
+      const patch = cageChanged() ? cageFeaturePatch(cage, vertices) : {};
+      if (draftBrushes !== brushes) patch.brushes = structuredClone(draftBrushes);
+      const result = await onCommit(feature.id, patch);
       if (result === false || ['failed', 'rejected'].includes(result?.status)) {
         throw new Error(result?.error?.message || result?.message || '控制笼编辑未能提交。');
       }
@@ -208,28 +225,72 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   const footer = element('div', { class: 'dialog-footer' });
   footer.append(cancel, reset, adjust, apply);
   dialog.append(selection.row, show.row, points.row, translucent.row, box.row, brushPreview.row, summary,
-    controls, mode.row, soft.row, softPanel, direction.row, numeric, message, footer);
+    controls, mode.row, soft.row, softPanel, direction.row, numeric, brushPanel.root, message, footer);
 
   for (const control of [selection, show, points, translucent, box, brushPreview]) control.input.addEventListener('change', update);
   for (const control of [mode, direction, soft, alongNormals]) control.input.addEventListener('change', () => { drawInputs(); update(); });
   for (const input of [radius, strength, falloff.input]) input.addEventListener('input', update);
   drawInputs();
 
-  let brushSources, brushVertices;
-  function brushOverlay() {
-    if (!brushPreview.input.checked) return null;
-    if (brushSources !== vertices) {
-      brushSources = vertices;
-      try {
-        brushVertices = cageBrushPreview({ ...cage, vertices }, brushes).vertices;
-      } catch (error) {
-        brushVertices = null;
-        showError(error);
-      }
+  function replayCage() {
+    if (replaySource?.vertices === vertices && replaySource?.brushes === draftBrushes) return replayed;
+    replaySource = { vertices, brushes: draftBrushes };
+    try {
+      replayed = cageBrushPreview({ ...cage, vertices }, draftBrushes);
+    } catch (error) {
+      replayed = null;
+      showError(error);
     }
-    return brushVertices;
+    return replayed;
   }
 
+  function brushCandidate() {
+    const base = replayCage();
+    if (!base) return null;
+    try {
+      const stroke = brushPanel.read(base.vertices, activeIds(), pins);
+      if (!stroke) return null;
+      const key = JSON.stringify([base.vertices, stroke]);
+      if (key !== previewKey) {
+        const result = applySubdBrushes(base, [stroke]);
+        const [report] = result.brushReport;
+        previewKey = key;
+        preview = { stroke, report, vertices: result.vertices, problem: report.warning?.message };
+      }
+      return preview;
+    } catch (error) {
+      return { problem: error.message };
+    }
+  }
+
+  function addBrush() {
+    const planned = brushCandidate();
+    if (!(planned?.report?.maxDisplacementMm > 0) || draftBrushes.length >= 64) return;
+    draftBrushes = [...draftBrushes, planned.stroke];
+    message.textContent = '';
+    update();
+  }
+
+  function removeBrush() {
+    draftBrushes = draftBrushes.length > brushes.length + 1 ? draftBrushes.slice(0, -1) : brushes;
+    message.textContent = '';
+    update();
+  }
+
+  function viewportState() {
+    const sculpting = mode.input.value === 'brush';
+    const planned = sculpting ? brushCandidate() : null;
+    return {
+      ...state(), selected, pins, vertexIds: new Set(activeIds()), dragCenter: gesture?.center,
+      vertices: sculpting ? replayCage()?.vertices ?? vertices : vertices,
+      brushVertices: sculpting ? planned?.vertices : brushPreview.input.checked ? replayCage()?.vertices : null,
+      brushPreview: planned?.stroke ? {
+        radiusMm: planned.stroke.radiusMm,
+        centers: [planned.stroke.centerMm, planned.report.mirroredCenterMm].filter(Boolean),
+      } : null,
+      ...softOverlay(),
+    };
+  }
   function softOverlay() {
     const options = softOptions();
     if (!options) return {};
@@ -254,8 +315,7 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   };
   try {
     drawing = mountCageViewport(viewport, elements, {
-      read: () => ({ ...state(), selected, pins, vertices, vertexIds: new Set(activeIds()),
-        dragCenter: gesture?.center, brushVertices: brushOverlay(), ...softOverlay() }),
+      read: viewportState,
       select: setSelection,
       onGesture(action) {
         if (action === 'start') {

@@ -56,6 +56,7 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
     return node;
   }
 
+  const brushRings = [0, 1].map(() => add('circle', { fill: '#7c3aed18', stroke: '#7c3aed', 'stroke-dasharray': '5 4', 'stroke-width': 1.5 }));
   const faceMarks = elements.face.map(() => add('polygon', {}));
   const edgeMarks = elements.edge.map(() => add('line', { 'stroke-linecap': 'round' }));
   const vertexMarks = elements.vertex.map(() => add('circle', { stroke: '#fff', 'stroke-width': 1.4 }));
@@ -64,6 +65,7 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
 
   const proxy = new Vector3();
   const xAxis = new Vector3(1, 0, 0);
+  const screenRight = new Vector3();
   const previousTouchAction = canvas.style.touchAction;
   const previousSelectionMode = viewport.selectionMode;
   const previousGizmo = viewport.gizmoMode;
@@ -92,6 +94,14 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
       return [(proxy.x + 1) * width / 2, (1 - proxy.y) * height / 2, proxy.z];
     };
     projected = state.vertices.map(project);
+    screenRight.copy(xAxis).applyQuaternion(camera.quaternion);
+    brushRings.forEach((ring, i) => {
+      const center = state.brushPreview?.centers[i];
+      const hit = center && project(center);
+      const rim = hit && project(center.map((value, axis) => value + state.brushPreview.radiusMm * screenRight.getComponent(axis)));
+      if (!hit || !rim) ring.setAttribute('visibility', 'hidden');
+      else setAttrs(ring, { cx: hit[0], cy: hit[1], r: Math.hypot(hit[0] - rim[0], hit[1] - rim[1]), visibility: 'visible' });
+    });
     layer.style.display = state.visible ? '' : 'none';
     layer.style.opacity = state.translucent ? '0.63' : '1';
 
@@ -136,7 +146,7 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
     });
 
     handle.camera = viewport.camera;
-    handle.enabled = canEdit() && state.visible && !state.boxPicking;
+    handle.enabled = canEdit() && state.visible && !state.boxPicking && state.transformMode !== 'brush';
     if (moving || drawOnly) return;
     const movable = [...state.vertexIds].filter(id => !state.pins.has(id));
     const center = cagePointCenter(state.vertices, movable);
