@@ -68,3 +68,35 @@ test('suppressed dependencies rebuild incrementally, survive V4, resume with new
     assert.equal(kernel.activeShape('other'),other);
   }finally{kernel.dispose();}
 });
+
+test('feature.edit toggles through the shared command contract with revision and dependency receipts',async()=>{
+  const {createCommandService}=await import('../src/command-service.js');
+  const {getTool}=await import('../src/page-api-docs.js');
+  const card=getTool({id:'feature.edit'});
+  assert.match(card.inputContract,/suppressed/);
+  let doc=sample(),revision=1;
+  const base={sessionId:'s',documentId:'plate',documentInstanceId:'inst'};
+  const service=createCommandService({
+    snapshot:()=>({...base,revision,features:doc.features,bodies:[],kernelReady:true,busy:false,preview:false,selectedIds:[]}),
+    execute:async(command,args)=>{
+      assert.equal(command,'set_feature_suppression');
+      doc=setFeatureSuppression(doc,args.featureId,args.suppressed);
+      revision++;
+    }
+  });
+  const input=(key,suppressed,params={})=>({action:'feature.edit',idempotencyKey:key,
+    context:{...base,expectedRevision:revision},args:{featureId:'drill',params,suppressed}});
+  for(const bad of [input('type','true'),input('mixed',true,{radius:1})]){
+    assert.equal((await service.execute(bad)).status,'failed');
+    assert.equal(revision,1);
+  }
+  const pause=input('pause',true);
+  const result=await service.execute(pause);
+  assert.equal(result.status,'committed',result.error?.message);
+  assert.deepEqual(result.suppression.paused,['drill','position','bore']);
+  const read=service.getState({sessionId:'s',include:['features']});
+  assert.deepEqual(read.features[3].suppressionState,{explicit:false,blockedBy:['position']});
+  await service.execute(pause);
+  assert.equal(revision,2);
+  assert.deepEqual((await service.execute(input('undo-switch',false))).suppression.resumed,['drill','position','bore']);
+});

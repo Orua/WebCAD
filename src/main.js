@@ -1,3 +1,4 @@
+import {suppressionPlan,setFeatureSuppression} from './feature-suppression.js';
 import {resolveCage} from './subd-templates.js';
 import {showSubdCageEditor} from './ui/freeform/cage-editor.js';
 import {mountSplineHandles} from './ui/forms/spline-handles.js';
@@ -256,6 +257,7 @@ const ui=createUI(document.getElementById('app'),{
   onPickCandidate:hit=>pick(hit,false),
   onEditFeature:(id,params,name)=>{assertHumanEditing();const feature=documentModel.features.find(f=>f.id===id);params=intentForUIParameterEdit(feature?.op,{...feature?.params,...params});return editFeature(id,params,name).then(result=>{ui.clearPropertyDraft();return result;});},
   onPreviewFeatureEdit:(featureId,params)=>{const feature=documentModel.features.find(f=>f.id===featureId);params=intentForUIParameterEdit(feature?.op,{...feature?.params,...params});return runEditorAction('preview.start',{featureEdit:{featureId,params}},{fromUI:true});},
+  onSetSuppressed:(featureId,suppressed)=>runEditorAction('feature.edit',{featureId,params:{},suppressed},{fromUI:true}),
   onCompileServicesFeature:featureId=>runEditorAction('feature.compileServices',{featureId,allowUpload:true},{fromUI:true}),
   onPrepareReliefTopologyUpgrade:(featureId,maskStrategy)=>pageAPI.prepareReliefTopologyUpgrade({context:pageAPI.createRequestContext(),featureId,...(maskStrategy?{maskStrategy}:{})}),
   onApplyReliefTopologyUpgrade:async candidate=>{
@@ -427,7 +429,9 @@ async function routeChangedFeature(next,{signal,expectedRevision,featureId,expli
  const records=new Map(documentModel.features.map(feature=>[feature.id,JSON.stringify(geometryFeatureRecord(feature))]));
  const affected=new Set(next.features.filter(feature=>records.get(feature.id)!==JSON.stringify(geometryFeatureRecord(feature))).map(feature=>feature.id));if(featureId)affected.add(featureId);
  for(const row of next.features)if(row.refs?.some(id=>affected.has(id)))affected.add(row.id);
- const changed=next.features.filter(feature=>affected.has(feature.id));
+ const plan=suppressionPlan(next.features);
+ if(featureId&&plan.disabled.has(featureId))throw Object.assign(new Error('请先恢复特征及其上游步骤。'),{code:'STALE_REFERENCE',featureId});
+ const changed=plan.active.filter(feature=>affected.has(feature.id));
  const authoritative=servicesAvailable?await collectRoutingSources(changed,{hasSource:id=>records.has(id),changedSourceIds:affected,readSource:async id=>{const source=await request('sourceComplexity',{featureId:id});checkTransaction(signal,expectedRevision);return source;}}):new Map();
  const sourceSummary=feature=>authoritative.get(feature?.id)??aggregateSourceComplexity((feature?.refs??[]).map(id=>{const body=bodies.find(row=>row.id===id);return {faces:body?.faceGroups?.length,edges:body?.edges?.length,solids:body?.solidCount};}));
  const feature=featureId?next.features.find(row=>row.id===featureId):changed.length===1?changed[0]:null;
@@ -1631,6 +1635,9 @@ async function executeAI(command,args={},options={}){
   }else if(command==='apply_template'){
     const template=QUICK_MODELS[args.templateId];if(!template)throw new Error('Unknown template');
     await addFeature('quickModel',{...template.defaults,...args.params,kind:args.templateId},{...options,refs:[]});
+  }else if(command==='set_feature_suppression'){
+    const next=setFeatureSuppression(documentModel,args.featureId,args.suppressed);
+    if(next!==documentModel)await rebuild(clone(next),{...options,preserveWorkFrame:true,historyLabel:args.suppressed?'抑制特征':'恢复特征'});
   }else if(command==='edit_feature')await editFeature(args.featureId,args.params||{},args.name,{...options,placement:args.placement});
   else if(command==='remove')await addFeature('remove',{},{...options,refs:args.ids});
   else if(command==='undo'||command==='redo')await navigateHistory(command,options);

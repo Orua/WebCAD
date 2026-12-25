@@ -3,6 +3,7 @@ import { assertOperationContract, normalizeOperationParams, normalizeOperationPa
 import { EDITOR_ACTIONS, INTERNAL_EDITOR_ACTIONS, validateEditorAction } from './editor-actions.js';
 import {REFERENCE_ACTIONS,applyReferenceAction} from './reference-contracts.js';
 import {resolvePlacement,describeResolvedPlacement,newFeaturePlacement,SPATIAL_MODE_PLACEMENT_MESSAGE} from './work-frame.js';
+import {describeSuppression,suppressionPlan} from './feature-suppression.js';
 import { assertHistoryEditSafe } from './history-edit-safety.js';
 import {assertFeatureCapacity} from './document-limits.js';
 import {compileFeaturePlan} from './feature-plan.js';
@@ -138,7 +139,7 @@ export function createCommandService(adapter) {
       if(include.includes('summary'))r.summary={name:s.documentName,featureCount:s.features.length,bodyCount:s.bodies.length,busy:s.busy,kernelReady:s.kernelReady,dirty:!!s.dirty,...(s.restoredFrom?{restoredFrom:clone(s.restoredFrom)}:{})};
       if(include.includes('reliefDesigns'))r.reliefDesigns=clone(s.reliefDesigns||[]);
       validateStateProjection(input);
-      if(include.includes('features'))r.features=projectStateRows(s.features,input.featureIds,input.featureFields);
+      if(include.includes('features'))r.features=projectStateRows(describeSuppression(s.features),input.featureIds,input.featureFields);
       if(include.includes('bodies'))r.bodies=projectStateRows(s.bodies,input.bodyIds,input.bodyFields);
       if(include.includes('bodiesLite'))r.bodies=(s.bodies||[]).map(({id,name,kind,bounds,metricsDeferred})=>({id,...(name?{name}:{}),...(kind?{kind}:{}),...(bounds?{bounds:clone(bounds)}:{}),...(metricsDeferred===true?{metricsDeferred:true}:{})}));
       r.coverageDetails={
@@ -252,13 +253,21 @@ export function createCommandService(adapter) {
           command=s.previewInfo.featureId?'preview_feature_edit_update':'preview_update';args={op,params,refs:draft.refs,name:draft.name,placement,...(s.previewInfo.featureId?{featureId:s.previewInfo.featureId}:{}),previewIdentity:{...s.previewInfo,generation:s.previewInfo.generation+1}};break;
         }
         case 'feature.edit':{
-          object(a,['featureId','opVersion','schemaHash','params','name','placement'],'args');string(a.featureId,'args.featureId');
+          object(a,['featureId','opVersion','schemaHash','params','name','placement','suppressed'],'args');string(a.featureId,'args.featureId');
           const index=s.features.findIndex(f=>f.id===a.featureId);if(index<0)fail('STALE_REFERENCE','args.featureId','Unknown feature');
           const feature=s.features[index];op=feature.op;
           // Same as run/add: omit opVersion/schemaHash and the edited operation's current card fills them.
           // An explicit mismatch is still rejected.
           if(a.opVersion===undefined||a.schemaHash===undefined){const card=getOperation(op);if(a.opVersion===undefined)a.opVersion=card.version;if(a.schemaHash===undefined)a.schemaHash=card.schemaHash;}
           try{contract(op,a);}catch(e){if(['SCHEMA_MISMATCH','OPERATION_VERSION_UNSUPPORTED'].includes(e.code))throw Object.assign(e,{message:`feature.edit 需要被编辑特征的 ${op} 工具卡的 opVersion/schemaHash（不是 feature.edit 卡）；请 getTool({id:'${op}'}) 后重试。`,details:{featureId:a.featureId,op,toolId:op,field:e.path}});throw e;}
+          if(Object.hasOwn(a,'suppressed')){
+            if(typeof a.suppressed!=='boolean'||a.name!==undefined||a.placement!==undefined)
+              fail('PARAM_SCHEMA_INVALID','args.suppressed','Set a boolean switch separately from parameter, placement and name edits.');
+            object(a.params,[],'args.params');
+            command='set_feature_suppression';
+            args={featureId:a.featureId,suppressed:a.suppressed};
+            break;
+          }
           const merged=['transform','copy'].includes(op)&&a.params?.mode&&!feature.params.mode?a.params:{...feature.params,...a.params};
           const params=migratedOperationIds.includes(op)?normalizeOperationPatch(op,feature.params,a.params):parameters(op,merged,{creation:false});if(['transform','copy'].includes(op)&&params.mode&&a.placement===undefined&&!feature.placement)fail('FRAME_INVALID','args.placement',SPATIAL_MODE_PLACEMENT_MESSAGE);if(a.name!==undefined)string(a.name,'args.name',120);await verifyNamedPlacement(a.placement,s,feature.refs||[]);
           command='edit_feature';args={featureId:a.featureId,params,name:a.name,...(Object.hasOwn(a,'placement')?{placement:resolvePlacement(a.placement,s.referenceSystem,op,params)}:{})};break;
@@ -292,6 +301,13 @@ export function createCommandService(adapter) {
         const afterCtx=contextOf(after);result={status:'committed',requestId,transactionId:uid(),documentId:after.documentId,documentInstanceId:after.documentInstanceId,revisionBefore,revisionAfter:after.revision,context:afterCtx,requestContext:{sessionId:afterCtx.sessionId,documentId:afterCtx.documentId,documentInstanceId:afterCtx.documentInstanceId,expectedRevision:after.revision},createdFeatureIds,createdBodyIds,replacements,validation:{geometry:'passed',...(args?.placement?{placement:'passed'}:{}),...(['hole','multiHole','multiPocket','tap','faceHole'].includes(op)?{materialRemoved:true}:{}),...(op==='multiBoss'?{materialAdded:true}:{})},persistence:after.persistence,warnings:scopeOperationWarnings(after.warnings,{createdBodyIds,replacements,deletedBodyIds:[...removedIds],refs,editedBodyIds:command==='edit_feature'&&args.featureId?[args.featureId]:[]})};
       }
       if(result.status==='committed')result.deletedBodyIds=s.bodies.filter(body=>!after.bodies.some(next=>next.id===body.id)).map(body=>body.id);
+      if(command==='set_feature_suppression'){
+        const before=suppressionPlan(s.features).disabled,now=suppressionPlan(after.features).disabled;
+        result.suppression={featureId:args.featureId,suppressed:args.suppressed,
+          blockedBy:now.get(args.featureId)?.blockedBy??[],
+          paused:[...now.keys()].filter(id=>!before.has(id)),
+          resumed:[...before.keys()].filter(id=>!now.has(id))};
+      }
       if(command==='editor_action')result.validation={geometry:result.status==='committed'&&['body.explode','body.align','history.restore','feature.compileServices'].includes(input.action)?'passed':'unchanged',editor:'passed'};
       if(command==='add_features')result.featurePlan={atomic:true,featureCount:args.features.length,featureIds:clone(args.featureIds)};
       if(command==='reference_action'){result.validation={geometry:'unchanged',reference:'passed'};result.referenceSystem=clone(after.referenceSystem);}

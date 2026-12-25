@@ -75,13 +75,14 @@ const commandDefinitions={
  'reference.setBodyAnchor':['bodyId name referenceId quaternion anchorId expectedAnchorVersion','bodyId name referenceId quaternion'],
  'reference.deleteBodyAnchor':['bodyId anchorId expectedAnchorVersion','bodyId anchorId expectedAnchorVersion'],
  'feature.add':['op opVersion schemaHash params refs name selectionToken placement','op params refs'],
- 'feature.edit':['featureId opVersion schemaHash params name placement','featureId params'],
+ 'feature.edit':['featureId opVersion schemaHash params name placement suppressed','featureId params'],
  'feature.remove':['bodyIds','bodyIds'],'history.undo':['',''],'history.redo':['',''],'document.refresh':['',''],
  'preview.start':['op opVersion schemaHash params refs name selectionToken placement featureEdit fileImport',''],
  'preview.update':['previewId expectedGeneration patch','previewId expectedGeneration patch'],
  'preview.commit':['previewId expectedGeneration','previewId expectedGeneration'],'preview.cancel':['previewId expectedGeneration','previewId expectedGeneration'],
 };
 export const COMMAND_PREPARATION_SCHEMAS=Object.fromEntries(Object.entries(commandDefinitions).map(([id,[keys,required]])=>[id,shape(keys,required)]));
+COMMAND_PREPARATION_SCHEMAS['feature.edit'].properties.suppressed={type:'boolean',description:'Send with params:{} only. Suppress a feature and its dependents or release its own switch.'};
 Object.assign(COMMAND_PREPARATION_SCHEMAS['body.appearance'].properties,{texture:TEXTURE_SCHEMA,opacity:{type:['number','null'],minimum:0,maximum:1},transmission:{type:['number','null'],minimum:0,maximum:1},ior:{type:['number','null'],minimum:1,maximum:2.5},thicknessMm:{type:['number','null'],minimum:0,maximum:10000}});
 Object.assign(COMMAND_PREPARATION_SCHEMAS['body.align'],METHOD_PREPARATION_SCHEMAS.planAlignment,{properties:{...METHOD_PREPARATION_SCHEMAS.planAlignment.properties},required:['bodyIds','target']});delete COMMAND_PREPARATION_SCHEMAS['body.align'].properties.context;
 const fileRequired={capabilities:[],register:['name','data'],new:['context'],open:['context','resourceId','unsaved'],import:['context','resourceId'],save:['context'],export:['context','format'],reattach:['context','resourceId'],read:['resourceId','as'],download:['resourceId'],write:['resourceId','handle'],confirmWritten:['resourceId','size','sha256'],release:['resourceId']};
