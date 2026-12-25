@@ -1,3 +1,4 @@
+import {showSubdCageEditor} from './ui/freeform/cage-editor.js';
 import {mountSplineHandles} from './ui/forms/spline-handles.js';
 import {prepareSurfaceTexture,loadSurfaceImage,validateSurfaceAssets} from './surface-textures.js';
 import {createRecoverySaveQueue} from './recovery-save-queue.js';
@@ -216,6 +217,18 @@ const ui=createUI(document.getElementById('app'),{
   onAction:(action,params)=>traceDebug('ui',action,params,()=>performAction(action,params)).catch(error=>{reportError(error);return false;}),
   onRoundGuide:(report,handlers)=>viewport.setRoundGuide(report,handlers),
   onSurfaceSculptGuide:guide=>viewport.setSurfaceSculptGuide(guide),
+  onSubdCageEditor(options){
+    assertHumanEditing();
+    const instance=documentInstanceId,baseRevision=revision;
+    return showSubdCageEditor({...options,viewport,onCommit:async(id,{cage})=>{
+      assertHumanEditing();
+      if(busy||previewNext||previewComputing)throw new Error('请等待运算结束并关闭其他预览。');
+      if(instance!==documentInstanceId||revision!==baseRevision||!documentModel.features.some(f=>f.id===id&&f.op==='subdBody'))
+        throw new Error('工程已变化，请取消草稿并重新打开控制笼。');
+      await editFeature(id,{cage});
+      return true;
+    }});
+  },
   onSplineHandles:options=>mountSplineHandles(viewport,options),
   onSurfaceFillVertexPicking:active=>{viewport.surfaceFillVertexPicking=active;},
   onReliefPlacement:async(input,handlers)=>{
