@@ -50,3 +50,12 @@ test('unmatched support never silently measures a different face or reports zero
     assert.equal(d.rmsDeviation, null);
   } finally { faces.forEach(f => f.delete()); other.delete(); solid.delete(); }
 });
+
+test('fatal WASM failures propagate instead of producing a partial measurement report', () => {
+  const solid = cad.makeBox([0, 0, 0], [1, 1, 1]), patches = solid.faces;
+  const failure = new WebAssembly.RuntimeError('memory access out of bounds');
+  const sampler = { levels: 3, limitVertex() { throw failure; } };
+  try {
+    assert.throws(() => measureFinalDeviation(cad, solid, patches, sampler, 9), error => error === failure);
+  } finally { patches.forEach(f => f.delete()); solid.delete(); }
+});

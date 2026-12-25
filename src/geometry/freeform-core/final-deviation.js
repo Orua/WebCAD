@@ -1,4 +1,7 @@
-const dispose = value => { try { value?.delete?.(); } catch {} };
+import { isWasmMemoryError } from '../../modeling/io/display-budget.js';
+
+const dispose = value => value?.delete?.();
+const rethrowFatal = error => { if (isWasmMemoryError(error) || error instanceof RangeError) throw error; };
 
 // The fitter reparameterizes the input lattice. Compare distances to the actual
 // corresponding sewn face, never to a point evaluated at the input (u,v).
@@ -14,7 +17,7 @@ export function measureFinalDeviation(cad, solid, patches, sampler, fitGrid) {
   try {
     for (const face of faces) {
       try { supports.push(oc.BRep_Tool.Surface(face.wrapped)); }
-      catch { supports.push(null); }
+      catch (error) { rethrowFatal(error); supports.push(null); }
     }
     for (let fi = 0; fi < patches.length; fi++) {
       let source, query;
@@ -44,10 +47,10 @@ export function measureFinalDeviation(cad, solid, patches, sampler, fitGrid) {
             sampleCount++;
             sum += distance;
             squares += distance * distance;
-          } catch { fail('sampleError'); }
+          } catch (error) { rethrowFatal(error); fail('sampleError'); }
           finally { dispose(point); dispose(vertex); }
         }
-      } catch { fail('patchError', steps.length ** 2); }
+      } catch (error) { rethrowFatal(error); fail('patchError', steps.length ** 2); }
       finally { dispose(query); dispose(source); }
     }
   } finally { supports.forEach(dispose); faces.forEach(dispose); }
