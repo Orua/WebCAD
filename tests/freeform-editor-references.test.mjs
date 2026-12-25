@@ -1,0 +1,153 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+import * as cad from 'replicad';
+import init from 'replicad-opencascadejs';
+import { CadKernel } from '../src/cad-kernel.js';
+import {
+  captureFeatureReferences, featureReferencesCover, rebindFeatureReferences, supportedReferencePaths,
+} from '../src/modeling/feature-references/feature.js';
+import {
+  captureTopologySelection, inspectReferenceGeometry, resolveTopologySelection,
+} from '../src/modeling/feature-references/geometry.js';
+import { SUBD_EXAMPLE } from '../src/subd-contract.js';
+
+const oc = await init({ wasmBinary: fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm', import.meta.url)) });
+const documentFor = features => ({ version: 2, features, imports: {} });
+const feature = (id, op, params, refs = []) => ({ id, op, params, refs });
+const near = (a, b, tolerance = 1e-5) => Math.abs(a - b) <= tolerance;
+const topFront = 'full-line:0:plane:1:min|plane:2:max';
+const getRole = (geometry, table, role) => {
+  const items = geometry[table].filter(item => item.role === role);
+  assert.equal(items.length, 1, role);
+  return items[0];
+};
+const capture = (geometry, operation) => captureFeatureReferences(geometry, {
+  sourceFeatureId: operation.refs[0], params: operation.params, paths: supportedReferencePaths(operation),
+});
+const bind = (geometry, operation, references) => rebindFeatureReferences(geometry, references, {
+  sourceFeatureId: operation.refs[0], params: operation.params,
+});
+
+function rectangularSketch(width, start = 0) {
+  const order = ['bottom', 'right', 'top', 'left'];
+  const corners = [[0, 0], [width, 0], [width, 28], [0, 28]];
+  return feature('sketch', 'sketchProfile', {
+    profileVersion: 1,
+    entities: order.map((id, i) => ({ id, type: 'line', startMm: corners[i], endMm: corners[(i + 1) % 4] })),
+    loops: [{ id: 'outer', edges: [...order.slice(start), ...order.slice(0, start)].map(entityId => ({ entityId, reversed: false })) }],
+    regions: [{ id: 'region', outerLoopId: 'outer', holeLoopIds: [] }],
+    output: 'face',
+  });
+}
+
+test('a real rectangular sketch edit remaps its indexed drilling face and selected upper chamfer edge', async () => {
+  const kernel = new CadKernel(oc);
+  try {
+    const extrusion = feature('plate', 'profileExtrude', { operation: 'newBody', extent: 'distance', direction: 1, distanceMm: 8 }, ['sketch']);
+    const original = [rectangularSketch(40), extrusion];
+    await kernel.rebuild(documentFor(original));
+    const plate = inspectReferenceGeometry(kernel.shapes.get('plate'), cad);
+    const top = getRole(plate, 'faces', 'plane:2:max');
+    const drilling = feature('drilled', 'faceHole', { faceId: top.id, point: [8, 8, 8], radius: 2, through: true }, ['plate']);
+    const faceReferences = capture(plate, drilling);
+    await kernel.rebuild(documentFor([...original, drilling]));
+
+    const drilled = inspectReferenceGeometry(kernel.shapes.get('drilled'), cad);
+    const selected = getRole(drilled, 'edges', topFront);
+    const bore = getRole(drilled, 'edges', 'bore-rim:plane:2:max:8,8');
+    const chamfer = feature('beveled', 'chamfer', { edgeIds: [selected.id], distance: 0.8 }, ['drilled']);
+    const edgeReferences = JSON.parse(JSON.stringify(capture(drilled, chamfer)));
+    assert.ok(featureReferencesCover(chamfer, edgeReferences));
+    const selection = captureTopologySelection(drilled, { sourceFeatureId: 'drilled', kind: 'edge', ids: [selected.id] });
+    const boreSelection = captureTopologySelection(drilled, { sourceFeatureId: 'drilled', kind: 'edge', ids: [bore.id] });
+    const baseline = (await kernel.rebuild(documentFor([...original, drilling, chamfer]))).bodies.find(body => body.id === 'beveled');
+    assert.equal(baseline.solidCount, 1);
+
+    const updated = [rectangularSketch(46, 2), extrusion];
+    await kernel.rebuild(documentFor(updated));
+    const changedPlate = inspectReferenceGeometry(kernel.shapes.get('plate'), cad);
+    const reboundDrilling = bind(changedPlate, drilling, faceReferences);
+    assert.equal(reboundDrilling.params.faceId, getRole(changedPlate, 'faces', 'plane:2:max').id);
+    assert.equal(reboundDrilling.bindings[0].method, 'unique-role');
+    assert.deepEqual(reboundDrilling.params.point, drilling.params.point);
+    const editedDrilling = { ...drilling, params: { ...reboundDrilling.params, radius: 2.5 } };
+    const updatedFeatures = [...updated, editedDrilling];
+    const beforeChamfer = (await kernel.rebuild(documentFor(updatedFeatures))).bodies.find(body => body.id === 'drilled');
+    const changedDrill = inspectReferenceGeometry(kernel.shapes.get('drilled'), cad);
+    const reboundChamfer = bind(changedDrill, chamfer, edgeReferences);
+    const newEdgeId = reboundChamfer.params.edgeIds[0];
+    assert.equal(newEdgeId, getRole(changedDrill, 'edges', topFront).id);
+    assert.notEqual(newEdgeId, selected.id, 'real OC changed the enumeration after rotating the closed sketch loop');
+    assert.equal(reboundChamfer.bindings[0].method, 'unique-role');
+    assert.deepEqual(resolveTopologySelection(changedDrill, selection, { sourceFeatureId: 'drilled' }).ids, [newEdgeId]);
+    assert.equal(resolveTopologySelection(changedDrill, boreSelection, { sourceFeatureId: 'drilled' }).bindings[0].method, 'unique-role');
+    assert.deepEqual(chamfer.params.edgeIds, [selected.id], 'persisted source selectors stay immutable');
+
+    const result = await kernel.rebuild(documentFor([...updatedFeatures, { ...chamfer, params: reboundChamfer.params }]));
+    const body = result.bodies.find(item => item.id === 'beveled');
+    assert.equal(body.solidCount, 1);
+    assert.ok(near(beforeChamfer.volume - body.volume, 0.5 * 0.8 ** 2 * 46, 1e-4));
+    const planes = (await kernel.queryGeometry('beveled', 'face', { surfaceType: 'plane' })).items;
+    const sloped = planes.filter(row => near(row.center[1], 0.4) && near(row.center[2], 7.6)
+      && near(row.normal[1], -Math.SQRT1_2) && near(row.normal[2], Math.SQRT1_2));
+    assert.equal(sloped.length, 1, 'actual bevel remains at the selected front upper edge');
+
+    const clippingHole = { ...editedDrilling, params: { ...editedDrilling.params, point: [8, 1, 8] } };
+    await kernel.rebuild(documentFor([...updated, clippingHole]));
+    const clipped = inspectReferenceGeometry(kernel.shapes.get('drilled'), cad);
+    assert.throws(() => bind(clipped, chamfer, edgeReferences), error =>
+      error.code === 'STALE_REFERENCE' && error.details.reason === 'missing' && error.recoveryAction === 'RESELECT_TOPOLOGY');
+    console.log(JSON.stringify({ solidCount: body.solidCount, oldEdge: selected.id, newEdge: newEdgeId,
+      originalVolumeMm3: baseline.volume, editedVolumeMm3: body.volume, bevelRemovedMm3: beforeChamfer.volume - body.volume }));
+  } finally { kernel.dispose(); }
+});
+
+test('real BRep duplicate geometry remains ambiguous regardless of saved index', () => {
+  const kernel = new CadKernel(oc);
+  const source = cad.makeBox([0, 0, 0], [16, 10, 6]);
+  const left = cad.makeBox([0, 0, 0], [16, 10, 6]);
+  const right = cad.makeBox([0, 0, 0], [16, 10, 6]);
+  const coincident = cad.makeCompound([left, right]);
+  const restored = cad.deserializeShape(source.serialize());
+  try {
+    const before = inspectReferenceGeometry(source, cad), after = inspectReferenceGeometry(coincident, cad);
+    const edge = getRole(before, 'edges', topFront);
+    const record = captureTopologySelection(before, { sourceFeatureId: 'source', kind: 'edge', ids: [edge.id] });
+    assert.equal(resolveTopologySelection(inspectReferenceGeometry(restored, cad), record, { sourceFeatureId: 'source' }).bindings[0].method, 'exact');
+    assert.throws(() => resolveTopologySelection(after, record, { sourceFeatureId: 'source' }), error =>
+      error.code === 'STALE_REFERENCE' && error.details.reason === 'ambiguous' && error.details.candidateIds.length === 2);
+    assert.throws(() => resolveTopologySelection(before, record, { sourceFeatureId: 'other' }), error =>
+      error.code === 'STALE_REFERENCE' && error.details.reason === 'source');
+  } finally {
+    [restored, coincident, left, right, source].forEach(shape => shape.delete());
+    kernel.dispose();
+  }
+});
+
+test('feature selector coverage rejects unsupported scopes, sources and incomplete records', () => {
+  const operation = feature('bevel', 'chamfer', { edgeIds: [4, 9], distance: 0.8 }, ['hole']);
+  assert.deepEqual(supportedReferencePaths(operation), [['edgeIds', 0], ['edgeIds', 1]]);
+  assert.equal(supportedReferencePaths({ ...operation, refs: ['hole', 'another'] }), null);
+  assert.equal(supportedReferencePaths({ ...operation, params: { ...operation.params, faceIds: [1] } }), null);
+  assert.equal(supportedReferencePaths({ ...operation, params: { ...operation.params, selector: { edgeIds: [2] } } }), null);
+  assert.equal(supportedReferencePaths({ ...operation, params: { ...operation.params, nested: { neutralFaceId: 4 } } }), null);
+  assert.equal(featureReferencesCover(operation, { version: 1, sourceFeatureId: 'hole', bindings: [] }), false);
+});
+
+test('a SubD cage can be edited upstream of a coordinate-defined bore without an invented face binding', async () => {
+  const kernel = new CadKernel(oc);
+  try {
+    const subd = feature('cage', 'subdBody', structuredClone(SUBD_EXAMPLE));
+    const hole = feature('bore', 'hole', { x: 0, y: 0, z: -15, radius: 1, depth: 30, axis: 'Z', direction: 1 }, ['cage']);
+    assert.equal(supportedReferencePaths(hole), null);
+    const original = (await kernel.rebuild(documentFor([subd, hole]))).bodies.find(body => body.id === 'bore');
+    const edited = structuredClone(subd);
+    edited.params.cage.vertices[6][2] += 0.4;
+    const rebuilt = (await kernel.rebuild(documentFor([edited, hole]))).bodies.find(body => body.id === 'bore');
+    assert.equal(rebuilt.solidCount, 1);
+    assert.ok(rebuilt.volume > original.volume);
+    const bores = (await kernel.queryGeometry('bore', 'face', { surfaceType: 'cylinder' })).items;
+    assert.ok(bores.some(item => near(item.cylinder.radiusMm, 1) && near(item.cylinder.origin[0], 0) && near(item.cylinder.origin[1], 0)));
+  } finally { kernel.dispose(); }
+});
