@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import {calculateSurfaceAnalysis} from '../src/modeling/freeform/surface-analysis.js';
 import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import { CadKernel } from '../src/cad-kernel.js';
@@ -32,9 +33,22 @@ export function measureExact(kernel, shape) {
 
 // Pass only serialized STEP data across the boundary. A second CadKernel in the
 // same JS context would still share Replicad's global OC instance.
-export function reopenStep(bytes) {
+export function surfaceEvidence(shape,edgeCount) {
+  const results = [];
+  for(let start=0;start<edgeCount;start+=12){
+    const edgeIds=Array.from({length:Math.min(12,edgeCount-start)},(_,i)=>i+start);
+    const report=calculateSurfaceAnalysis(shape,{mode:'seams',edgeIds,samples:11},cad);
+    results.push(report.continuity);
+  }
+  const max=key=>Math.max(...results.map(c=>c[key]??-Infinity));
+  const sum=key=>results.reduce((n,c)=>n+c[key],0);
+  return {valid:sum('validSamples'),missing:sum('missingSamples'),gap:max('maxGapMm'),
+    angle:max('maxAngleDeg'),curvature:max('maxCurvatureDeltaPerMm')};
+}
+
+export function reopenStep(bytes,{inspectSeams=false}={}) {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL(import.meta.url), {workerData:bytes});
+    const worker = new Worker(new URL(import.meta.url), {workerData:{bytes,inspectSeams}});
     worker.once('error', reject);
     worker.once('message', resolve);
     worker.once('exit', code => reject(new Error('STEP reader exited without measurements, code ' + code)));
@@ -45,8 +59,10 @@ if (!isMainThread) {
   const kernel = await createKernel();
   let shape;
   try {
-    shape = await cad.importSTEP(new Blob([workerData]));
-    parentPort.postMessage(measureExact(kernel, shape));
+    shape = await cad.importSTEP(new Blob([workerData.bytes]));
+    const evidence=measureExact(kernel, shape);
+    if(workerData.inspectSeams)evidence.seams=surfaceEvidence(shape,evidence.edgeCount);
+    parentPort.postMessage(evidence);
   } finally {
     shape?.delete();
     kernel.dispose();
