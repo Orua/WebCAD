@@ -114,3 +114,51 @@ test('two rational boundary bands match simultaneously and preserve the middle o
     assert.deepEqual(sources.map(f=>f.serialize()),saved);
   }finally{close();}
 });
+
+function withHole(face,hold){
+  const surface=hold(oc.BRep_Tool.Surface(face.wrapped));
+  const axis=hold(new oc.gp_Ax2d(hold(new oc.gp_Pnt2d(.5,.5)),hold(new oc.gp_Dir2d(1,0))));
+  const circle=hold(new oc.Geom2d_Circle(axis,.07,false));
+  const edge=hold(new oc.BRepBuilderAPI_MakeEdge(circle,surface,0,2*Math.PI));
+  assert.ok(edge.IsDone());
+  const raw=hold(cad.cast(edge.Edge()));
+  assert.ok(oc.BRepLib.BuildCurve3d(raw.wrapped,1e-9,oc.GeomAbs_Shape.GeomAbs_C1,14,512));
+  const wire=hold(cad.assembleWire([raw]));
+  const builder=hold(new oc.BRepBuilderAPI_MakeFace(surface,1e-7));
+  builder.Add(wire.wrapped);
+  assert.ok(builder.IsDone());
+  const out=hold(cad.cast(builder.Face()));
+  assert.ok(validShape(out,oc));
+  assert.equal(out.wires.map(hold).length,2);
+  return out;
+}
+
+test('protected hole survives a rational boundary match and an intersecting band is rejected',t=>{
+  const {hold,close}=scope();
+  try{
+    const full=rationalPatch(hold,-8,0,(x,y)=>2.05+.15*x+.02*y);
+    const a=withHole(full,hold),b=withHole(rationalPatch(hold,0,8,(x,y)=>2+.03*x*x+.02*y,{factor:2}),hold);
+    const sources=[a,b],saved=sources.map(f=>f.serialize());
+    const params=paramsFor(hold,a,b);
+    const output=hold(buildSurfaceBridge(sources,params,cad));
+    const {trim,after}=output.freeformReport;
+    checkG2(after);
+    assert.ok(validShape(output,oc));
+    assert.equal(trim.sourceHoleCount,1);
+    assert.equal(trim.trimmedReferenceCount,1);
+    assert.equal(trim.holeEdgeCount,1);
+    assert.ok(trim.maxHoleDriftMm<1e-6);
+    assert.equal(output.wires.map(hold).length,2);
+    const center=hold(cad.makeVertex(hold(full.pointOnSurface(.5,.5)).toTuple()));
+    const clearance=cad.measureDistanceBetween(a,center);
+    assert.ok(clearance>.3);
+    assert.ok(Math.abs(clearance-cad.measureDistanceBetween(output,center))<1e-6);
+    const seams=sewnSeams(hold,[output,b]);
+    assert.equal(seams.length,1);
+    checkG2(seams[0].continuity);
+    t.diagnostic(JSON.stringify({trim,after,clearance}));
+    assert.throws(()=>buildSurfaceBridge(sources,{...params,match:{...params.match,influenceMm:6}},cad),
+      e=>e.code==='FREEFORM_BRIDGE'&&e.message.includes('孔圈的控制范围'));
+    assert.deepEqual(sources.map(f=>f.serialize()),saved);
+  }finally{close();}
+});

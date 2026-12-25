@@ -1,6 +1,7 @@
 import {makeSurface} from '../../workbench/bspline-solid.js';
 import {sewFaces} from '../../surface-repair.js';
 import {inspectSeams} from './exact-surface-diagnostics.js';
+import {matchTrims} from './continuity/match-trims.js';
 import {distance,fail,scope,tuple} from './exact-input.js';
 
 const closedTol=1e-6;
@@ -16,7 +17,7 @@ function faceFromSurface(surface,cad,oc,hold){
   requireGeometry(make.IsDone(),'不能构建精确的裁界面。');
   return hold(cad.cast(make.Face()));
 }
-export function chart(face,edge,side,cad,oc,hold,{allowRational=false}={}){
+export function chart(face,edge,side,cad,oc,hold,{allowRational=false,allowTrim=false}={}){
   const adaptor=hold(new oc.BRepAdaptor_Surface(face.wrapped,true));
   requireGeometry(adaptor.GetType()===oc.GeomAbs_SurfaceType.GeomAbs_BSplineSurface,'同边退让需要 B 样条支撑面。');
   const basis=hold(adaptor.BSpline());
@@ -43,8 +44,10 @@ export function chart(face,edge,side,cad,oc,hold,{allowRational=false}={}){
   ({U1,U2,V1,V2}=surface.Bounds(0,0,0,0));
   const actualArea=cad.measureArea(face);
   const fullArea=cad.measureArea(faceFromSurface(surface,cad,oc,hold));
-  requireGeometry(Math.abs(actualArea-fullArea)<=Math.max(1e-6,actualArea*1e-6),'支撑面含其他裁剪边或内孔，局部带无法安全裁切。');
-  return {surface,U1,U2,V1,V2,at:side===0?U2:U1,exchange,reversed:exchange!==reverse,edgeForward:trail[0][1]<trail.at(-1)[1]};
+  const trimmed=Math.abs(actualArea-fullArea)>Math.max(1e-6,actualArea*1e-6)||face.wires.map(hold).length>1;
+  requireGeometry(!trimmed||allowTrim,'支撑面含其他裁剪边或内孔，局部带无法安全裁切。');
+  const trim=trimmed?matchTrims(face,edge,side,oc,cad,hold):null;
+  return {surface,trim,U1,U2,V1,V2,at:side===0?U2:U1,exchange,reversed:exchange!==reverse,edgeForward:trail[0][1]<trail.at(-1)[1]};
 }
 function lineLength(surface,u0,u1,v){
   let prev=point(surface.Value(u0,v)), length=0;
