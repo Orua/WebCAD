@@ -1,0 +1,26 @@
+.viewport-e-precision {
+  position: fixed;
+  z-index: 24;
+  display: grid;
+  gap: 5px;
+  box-sizing: border-box;
+  width: min(250px, calc(100vw - 12px));
+  padding: 7px;
+  border: 1px solid #94a3b8;
+  border-radius: 7px;
+  background: white;
+  color: #172d38;
+  box-shadow: 0 5px 16px #14213326;
+  font: 12px system-ui, sans-serif;
+}
+.viewport-e-precision[hidden] { display: none; }
+.viewport-e-precision > div { display: flex; gap: 4px; }
+.right-panel .viewport-e-precision input[type="text"],
+.viewport-e-precision input[type="text"] { box-sizing: border-box; flex: 1 1 0; width: 0; min-width: 0; }
+.viewport-e-precision input:focus-visible,
+.viewport-e-precision select:focus-visible { outline: 2px solid #176c58; outline-offset: 1px; }
+.viewport-e-precision-value { max-width: 270px; }
+.viewport-e-precision-overlay path { fill: none; vector-effect: non-scaling-stroke; }
+.viewport-e-precision-overlay path:first-child { stroke: #7d918b; stroke-width: 1px; stroke-dasharray: 3 3; }
+.viewport-e-precision-overlay path:nth-child(2) { stroke: #ad6421; stroke-width: 2px; }
+.viewport-e-precision-overlay circle { fill: #ad6421; }
