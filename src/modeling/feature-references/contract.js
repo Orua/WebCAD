@@ -57,6 +57,19 @@ export function surfaceBridgeReferenceSlots(feature) {
   }));
 }
 
+function points(value, count) {
+  return Array.isArray(value) && value.length === count && Array.from(value).every(point =>
+    Array.isArray(point) && point.length === 3 && Array.from(point).every(Number.isFinite));
+}
+
+function curveWitness(value) {
+  return value === undefined || (!!value && ['CIRCLE', 'BSPLINE_CURVE'].includes(value.type) &&
+    typeof value.basis === 'string' && value.basis.startsWith('sha256:') && points(value.points, 7) && points(value.bounds, 2) &&
+    typeof value.singleFace === 'boolean' && typeof value.support?.type === 'string' &&
+    ['forward', 'backward'].includes(value.support.orientation) &&
+    Number.isSafeInteger(value.support.wireCount) && value.support.wireCount >= 1);
+}
+
 export function surfaceBridgeReferencesCover(feature, record) {
   const slots = surfaceBridgeReferenceSlots(feature);
   if (!slots || record?.version !== 2 || !Array.isArray(record.sourceFeatureIds) ||
@@ -69,8 +82,9 @@ export function surfaceBridgeReferencesCover(feature, record) {
       snapshot?.version === 1 && snapshot.sourceFeatureId === slot.sourceFeatureId && snapshot.kind === slot.kind &&
       Array.isArray(snapshot.anchors) && snapshot.anchors.length === 1 && anchor?.id === slot.id &&
       typeof anchor.exact === 'string' && !!anchor.exact &&
-      (slot.kind !== 'edge' || (Array.isArray(item.direction) && item.direction.length === 3 &&
-        Array.from(item.direction).every(Number.isFinite) && Math.abs(Math.hypot(...item.direction) - 1) <= 1e-7));
+      (slot.kind === 'face' ? (item.direction === undefined && item.curve === undefined) :
+        (Array.isArray(item.direction) && item.direction.length === 3 &&
+        Array.from(item.direction).every(Number.isFinite) && Math.abs(Math.hypot(...item.direction) - 1) <= 1e-7 && curveWitness(item.curve)));
   });
 }
 
