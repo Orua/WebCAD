@@ -51,3 +51,12 @@ export function scaleCageToEnvelope(cage, bounds, dimensions) {
   const factor = dimensions.map((dimension, i) => dimension / (bounds.max[i] - bounds.min[i]));
   return { ...cage, vertices: cage.vertices.map(point => point.map((value, i) => (value - origin[i]) * factor[i])) };
 }
+
+/** Samples a periodic quad cage by fractional angular sector and cross-section ring. */
+export function samplePeriodicQuadLimit(cage, sector, ring, sectors = 16, rings = 4) {
+  const sectorStart = Math.floor(sector), ringStart = Math.floor(ring);
+  const azimuth = cubicWeights(sector - sectorStart), crossSection = cubicWeights(ring - ringStart);
+  return blend(crossSection.map((_, j) =>
+    blend(azimuth.map((_, i) => cage.vertices[index(ringStart + j - 1, sectorStart + i - 1, rings, sectors)]), azimuth)),
+  crossSection);
+}
