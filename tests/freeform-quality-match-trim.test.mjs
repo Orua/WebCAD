@@ -116,3 +116,39 @@ test('nonmonotone parameter control polygons are rejected before the existing ma
     assert.deepEqual(sources.map(f=>f.serialize()),saved);
   }finally{close();}
 });
+
+test('native STEP inputs retain their rational trimming curves through query and match history',async()=>{
+  const {hold,close}=scope();
+  try{
+    const imports={},features=[],refs=['source','support'];
+    for(const [i,key] of refs.entries()){
+      const {face}=piece(hold,i),blob=cad.exportSTEP([{shape:face}]);
+      imports[key]={format:'step',data:Buffer.from(await blob.arrayBuffer()).toString('base64')};
+      features.push({op:'import',id:key,params:{key},refs:[]});
+    }
+    const run=()=>kernel.rebuild({version:2,imports,features});
+    await run();
+    const edges=[];
+    for(const id of refs){
+      const {items}=await kernel.queryGeometry(id,'edge');
+      const rails=items.filter(e=>Math.abs(e.startPoint[0])<1e-6&&Math.abs(e.endPoint[0])<1e-6);
+      assert.equal(rails.length,1);
+      assert.ok(rails[0].lengthMidpoint[0]>.35);
+      edges.push(rails[0]);
+    }
+    const side=i=>({refIndex:i,faceId:0,edgeId:edges[i].edgeId,continuity:'G2'});
+    const ascending=edges.map(e=>e.startPoint[1]<e.endPoint[1]);
+    const params=normalizeOperationParams('surfaceBridge',{a:side(0),b:side(1),
+      pairing:ascending[0]===ascending[1]?'direct':'reverse',toleranceMm:.001,match:{strength:1,influenceMm:2}});
+    features.push({id:'finished',op:'surfaceBridge',refs,params});
+    const {bodies}=await run();
+    const report=bodies.find(b=>b.id==='finished').freeformReport;
+    assert.ok(report.reached&&report.rational);
+    assert.equal(report.after.validSamples,41);
+    assert.ok(report.after.maxGapMm<1e-8&&report.after.maxAngleDeg<1e-8&&report.after.maxCurvatureDeltaPerMm<1e-8);
+    const saved=kernel.activeShape('finished').serialize();
+    features[2]={...features[2],params:{...params,match:{...params.match,strength:.5}}};
+    await assert.rejects(run(),e=>e.code==='FREEFORM_TOLERANCE'&&!e.report.reached);
+    assert.equal(kernel.activeShape('finished').serialize(),saved);
+  }finally{close();}
+});
