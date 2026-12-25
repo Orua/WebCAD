@@ -89,3 +89,45 @@ test('closed blend report identifies both periodic end stations without counting
     }
   }finally{close();}
 });
+
+import {normalizeOperationParams} from '../src/operation-registry.js';
+import {constructionSummary} from '../src/ui/forms/construction-fields.js';
+
+test('local tension weights and two independent midpoint guides preserve the real G2 rails',t=>{
+  const {hold,close}=scope();
+  try{
+    const {sources,params}=inputs(hold);
+    params.tensionsA=[.8];
+    const saved=sources.map(f=>f.serialize());
+    const original=hold(run('variableBridge',sources,params));
+    const point=(shape,u,v)=>hold(shape.pointOnSurface(u,v)).toTuple();
+    const startGuideMm=point(original,0,.5),endGuideMm=point(original,1,.5);
+    startGuideMm[2]+=.25;endGuideMm[2]-=.25;
+    const settings=normalizeOperationParams('variableBridge',{...params,localWeights:[[.5,.25,1.4,.8]],startGuideMm,endGuideMm});
+    const result=hold(run('variableBridge',sources,settings)),report=result.freeformReport;
+    assert.ok(validShape(result,oc));
+    assert.equal(report.seamQuality.validSamples,258);
+    assert.ok(report.seamQuality.reached);
+    near(report.seamQuality.maxCurvatureDeltaPerMm,0);
+    near(report.seamQuality.maxAngleDeg,0);
+    near(report.seamQuality.maxGapMm,0);
+    assert.equal(report.controls.guides.length,2);
+    for(const [u,expected] of [[0,startGuideMm],[1,endGuideMm]]){
+      point(result,u,.5).forEach((v,i)=>near(v,expected[i]));
+      near(report.controls.guides[u].errorMm,0);
+    }
+    for(const v of [0,1])for(let i=0;i<=32;i++){
+      const old=point(original,i/32,v);
+      point(result,i/32,v).forEach((x,k)=>near(x,old[k]));
+    }
+    const midShiftMm=point(result,.5,.5)[1]-point(original,.5,.5)[1];
+    assert.ok(midShiftMm>.1);
+    assert.match(constructionSummary(report),/实面采样 258\/258.*终点截面定位误差/);
+    t.diagnostic(JSON.stringify({controls:report.controls,midShiftMm}));
+    const folded={...settings,startGuideMm:[startGuideMm[0],-1,.3]};
+    assert.throws(()=>run('variableBridge',sources,folded),e=>
+      e.code==='FREEFORM_TOLERANCE'&&e.report.controls.minProgress<0);
+    assert.throws(()=>run('variableBridge',sources,{...params,localWeights:[[.5,.25,1,3]]}),/局部倍率/);
+    assert.deepEqual(sources.map(f=>f.serialize()),saved);
+  }finally{close();}
+});
