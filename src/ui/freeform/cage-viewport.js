@@ -79,7 +79,7 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
   handle.setTranslationSnap(viewport.displayPreferences?.dimensionPrecisionMm ?? 0.01);
   handle.setRotationSnap((viewport.displayPreferences?.anglePrecisionDeg ?? 0.1) * Math.PI / 180);
 
-  let projected = [], pointer = null, moving = false, controlsEnabled = true, closed = false;
+  let projected = [], pointer = null, handlePointer = null, moving = false, controlsEnabled = true, closed = false;
   const canEdit = () => !viewport.busy && !viewport.interactionLocked && !read().submitting;
 
   function update(drawOnly = false) {
@@ -180,6 +180,7 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
     try {
       if (mode === 'translate') {
         const center = read().dragCenter;
+        if (!center) return;
         onTransform({ kind: 'move', deltaMm: pivot.position.toArray().map((value, i) => value - center[i]) });
       } else if (mode === 'scale') {
         onTransform({ kind: 'scale', factors: pivot.scale.toArray() });
@@ -212,7 +213,10 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
     if (handle.enabled && handle.object && !state.boxPicking) {
       const [x, y] = position(event), r = canvas.getBoundingClientRect();
       handle.pointerHover({ x: 2 * x / r.width - 1, y: 1 - 2 * y / r.height });
-      if (handle.axis) return;
+      if (handle.axis) {
+        handlePointer = event.pointerId;
+        return;
+      }
     }
     const xy = position(event);
     const id = state.selectionMode === 'vertex' && !state.showPoints ? null :
@@ -232,6 +236,7 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
   }
 
   function release(event) {
+    if (event.pointerId === handlePointer) handlePointer = null;
     if (!pointer || pointer.id !== event.pointerId) return;
     const recorded = pointer;
     pointer = null;
@@ -244,17 +249,20 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
     event.stopImmediatePropagation();
   }
 
-  function cancel(event) {
-    if (pointer?.id === event.pointerId) {
-      pointer = null;
-      box.setAttribute('visibility', 'hidden');
-    }
-    if (moving && event.type === 'pointercancel') {
-      finishGesture(true);
-      handle.pointerUp({ button: 0 });
-    }
+  function cancelGesture() {
+    if (!moving && !pointer && handlePointer === null) return false;
+    const pointerId = pointer?.id ?? handlePointer;
+    pointer = handlePointer = null;
+    box.setAttribute('visibility', 'hidden');
+    finishGesture(true);
+    handle.pointerUp({ button: 0 });
+    if (pointerId !== null && canvas.hasPointerCapture(pointerId)) canvas.releasePointerCapture(pointerId);
+    return true;
   }
 
+  function cancel(event) {
+    if (event.pointerId === pointer?.id || event.pointerId === handlePointer) cancelGesture();
+  }
   const listeners = { pointerdown: down, pointermove: move, pointerup: release, pointercancel: cancel, lostpointercapture: cancel };
   for (const [event, listener] of Object.entries(listeners)) host.addEventListener(event, listener, true);
   controls.addEventListener('change', adjustForCamera);
@@ -267,11 +275,11 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
 
   return {
     update,
+    cancelGesture,
     close() {
       if (closed) return;
       closed = true;
-      finishGesture(true);
-      if (pointer && canvas.hasPointerCapture(pointer.id)) canvas.releasePointerCapture(pointer.id);
+      cancelGesture();
       for (const [event, listener] of Object.entries(listeners)) host.removeEventListener(event, listener, true);
       controls.removeEventListener('change', adjustForCamera);
       observer.disconnect();
