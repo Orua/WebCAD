@@ -1,3 +1,4 @@
+import { adaptivePatch } from './adaptive-grid.js';
 import { uniformSurfaceGrid } from '../../uniform-surface-grid.js';
 
 const delta = (a, b) => a.map((x, k) => x - b[k]);
@@ -22,8 +23,9 @@ function tensorPatch(sampler, fi, divisions) {
 // Clamped cubic endpoint derivatives are positive multiples of the adjacent
 // pole differences. Only the two boundary handles at this corner may move.
 function cornerHandles(poles, corner) {
-  const n = poles.length - 1, u = corner === 1 || corner === 2 ? n : 0, v = corner >= 2 ? n : 0;
-  const origin = poles[u][v], a = poles[u ? n - 1 : 1][v], b = poles[u][v ? n - 1 : 1];
+  const u = corner === 1 || corner === 2 ? poles.length - 1 : 0;
+  const v = corner >= 2 ? poles[0].length - 1 : 0;
+  const origin = poles[u][v], a = poles[u ? u - 1 : 1][v], b = poles[u][v ? v - 1 : 1];
   const [next, prev] = corner % 2 ? [b, a] : [a, b];
   return { origin, next, prev, normal: () => unit(cross(delta(next, origin), delta(prev, origin))) };
 }
@@ -39,9 +41,11 @@ function spread(normals) {
 
 // Fit all nonregular charts on the same symmetric stations. A smooth
 // extraordinary vertex belongs only to fitted charts, never an exact patch.
-export function fitExtraordinary(cage, sampler, regular, fitGrid) {
+export function fitExtraordinary(cage, sampler, regular, fitGrid, stations) {
   const divisions = 2 ** Math.floor(Math.log2(fitGrid - 1));
-  const patches = regular.map((patch, fi) => patch ?? tensorPatch(sampler, fi, divisions));
+  const cache = new Map();
+  const patches = regular.map((patch, fi) => patch ?? (stations?.[fi]
+    ? adaptivePatch(sampler, fi, stations[fi], cache) : tensorPatch(sampler, fi, divisions)));
   const tangentPlanes = { vertexCount: 0, valences: {}, maxBeforeDeg: 0, maxAfterDeg: 0 };
   cage.vertexFaces.forEach((ring, vertex) => {
     if (ring.length === 4) return;

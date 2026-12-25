@@ -2,6 +2,7 @@ import { createRebuildSamplerCache, validateSubdCage } from './subd-catmark.js';
 import { measureFinalDeviation } from './geometry/freeform-core/final-deviation.js';
 import { screenPatchIntersections } from './geometry/freeform-core/intersections.js';
 import { inspectPatchSeams } from './geometry/freeform-core/patch-seams.js';
+import { buildAdaptive } from './geometry/freeform-core/adaptive.js';
 import { fitExtraordinary } from './geometry/freeform-core/extraordinary.js';
 import { regularPatch, makePatchFace } from './geometry/freeform-core/regular.js';
 import { isWasmMemoryError } from './modeling/io/display-budget.js';
@@ -83,7 +84,7 @@ export function buildSubdBRep(params, cad) {
     maxLimitSampleError = Math.max(maxLimitSampleError, distance(sampler.sample(fi, i / 4, j / 4), sampler.sample(fi, i / 4, j / 4, sampleDepth + 1)));
   }
 
-  function build(patches, conversion, regular) {
+  function build(patches, conversion, regular, inspection) {
     const faces = [];
     let solid;
     try {
@@ -109,8 +110,8 @@ export function buildSubdBRep(params, cad) {
       const volumeRelativeError = Math.abs(volume - reference.volume) / Math.max(reference.volume, 1e-12);
       const areaRelativeError = Math.abs(area - reference.area) / Math.max(reference.area, 1e-12);
       if (volumeRelativeError >= .02) throw new Error(`SubD BRep volume differs from the refined limit-surface reference by ${(volumeRelativeError * 100).toFixed(3)}% (limit 2%)`);
-      const finalSurfaceDeviation = measureFinalDeviation(cad, solid, faces, sampler, conversion?.interpolationGrid ?? fitGrid);
-      if (patches && (finalSurfaceDeviation.failedSamples || finalSurfaceDeviation.maxDeviation > fittingTolerance)) {
+      const finalSurfaceDeviation = measureFinalDeviation(cad, solid, faces, sampler, conversion?.interpolationGrid ?? fitGrid, inspection);
+      if (patches && !inspection && (finalSurfaceDeviation.failedSamples || finalSurfaceDeviation.maxDeviation > fittingTolerance)) {
         throw new Error(`SubD tensor patch measurement: ${finalSurfaceDeviation.failedSamples} failures, max ${finalSurfaceDeviation.maxDeviation} mm, limit ${fittingTolerance} mm`);
       }
       const report = {
@@ -126,18 +127,28 @@ export function buildSubdBRep(params, cad) {
     } finally { dispose(solid); faces.forEach(dispose); }
   }
 
-  if (params?.conversionMode !== 'exactRegular') return build();
+  const adaptiveMode = params?.conversionMode === 'adaptive';
+  if (!adaptiveMode && params?.conversionMode !== 'exactRegular') return build();
   const patches = cage.faces.map((_, fi) => regularPatch(cage, fi));
   const regularPatchCount = patches.filter(Boolean).length;
   const conversion = {
     version: 1, mode: params.conversionMode, regularPatchCount, exactPatchCount: 0,
     fittedPatchCount: patches.length, fallbackPatchCount: 0, fallbackReason: null
   };
+  if (adaptiveMode) {
+    const initialGrid = 2 ** Math.floor(Math.log2(fitGrid - 1)) + 1;
+    conversion.adaptive = {
+      status: 'not-applicable', initialGrid, maxGrid: initialGrid, refinedPatchCount: 0, addedStations: 0,
+      triggerMm: fittingTolerance / 2, before: null, after: null
+    };
+  }
   if (cage.sharpness.size) conversion.fallbackReason = 'persistent-crease';
   else {
     try {
       const accepted = { ...conversion, exactPatchCount: regularPatchCount, fittedPatchCount: patches.length - regularPatchCount };
       if (accepted.fittedPatchCount) {
+        if (adaptiveMode) return buildAdaptive({ cage, sampler, regular: patches, fitGrid, tolerance: fittingTolerance,
+          build, conversion: accepted, adaptive: conversion.adaptive });
         const fitted = fitExtraordinary(cage, sampler, patches, fitGrid);
         return build(fitted.patches, { ...accepted, tangentPlanes: fitted.tangentPlanes, interpolationGrid: fitted.interpolationGrid }, patches);
       }
@@ -148,7 +159,17 @@ export function buildSubdBRep(params, cad) {
     }
   }
   conversion.fallbackPatchCount = patches.length;
-  return build(null, conversion);
+  if (adaptiveMode) conversion.adaptive.status = 'fallback';
+  const fallback = build(null, conversion);
+  if (adaptiveMode) {
+    const d = fallback.subdApproximation.finalSurfaceDeviation;
+    if (d.failedSamples || !(d.maxDeviation <= fittingTolerance)) {
+      fallback.delete();
+      throw Object.assign(new Error(`SubD adaptive fallback failed its tolerance check: ${conversion.fallbackReason}`),
+        { code: 'GEOMETRY_INVALID', report: { conversion, finalSurfaceDeviation: d } });
+    }
+  }
+  return fallback;
 }
 
 export { referenceIntegrals as integrateSubdLimitReference };
