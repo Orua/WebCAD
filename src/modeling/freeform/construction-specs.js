@@ -24,19 +24,22 @@ const values=(label,value,min=0,max=32)=>({label,kind:'values',value,schema:list
 const xyz=(label,value)=>({label,kind:'xyz',value,schema:vector});
 const points=(label,value,min=2,max=64)=>({label,kind:'points',value,schema:list(vector,min,max)});
 const tolerance=()=>number('允许偏差（mm）',.01,.0001,.1);
+const guide=label=>({kind:'values',label,min:0,value:[],schema:{oneOf:[vector,list(scalar,0,0)]}});
 export const specs={
   blendSolid:{
     name:'实体光顺连接',result:'solid',aliases:['两体过渡','blend solid'],minRefs:2,
-    notes:'在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。',
+    notes:'在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。',
     fields:{a:face('选第一端面'),b:face('选第二端面',1),tensionA:number('第一端张力',.8,.1,1.2),tensionB:number('第二端张力',.8,.1,1.2)}
   },
   variableBridge:{
     name:'变张力过渡面',result:'face',aliases:['分段控制过渡','variable tension bridge'],
-    notes:'两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。回读接缝偏差、角差和曲率误差。',
+    notes:'两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。',
     fields:{edgeA:edge('第一侧边'),faceA:face('第一支撑面'),edgeB:edge('第二侧边',1),faceB:face('第二支撑面',1),
       reverse:{kind:'choice',label:'端点对应',options:{false:'同向',true:'反向'},value:false,schema:{type:'boolean'}},
       orderA:order('第一侧连续性'),orderB:order('第二侧连续性'),tensionsA:values('第一侧张力，逗号分隔',[.8,1,.8],1,9),
       tensionsB:values('第二侧张力，逗号分隔',[.8,.8,.8],1,9),
+      localWeights:{kind:'points',label:'局部权重（可选，每行填中心、半宽、两侧倍率）',min:0,value:[],schema:list(list(scalar,4,4),0,8)},
+      startGuideMm:guide('起点截面中点 XYZ（可选，mm）'),endGuideMm:guide('终点截面中点 XYZ（可选，mm）'),
       optimize:choice('优化方式',{manual:'按给定张力',regular:'均匀控制点间距',curvature:'减小曲率变化'}),toleranceMm:tolerance()}
   },
   reflectLines:{

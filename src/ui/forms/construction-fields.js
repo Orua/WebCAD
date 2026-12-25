@@ -31,6 +31,14 @@ export function constructionSummary(r){
   for(const [k,[label,unit]] of Object.entries(fields)){
     if(Number.isFinite(r[k]))values.push(label+' '+Number(r[k].toFixed(6))+unit);
   }
+  if(r.kind==='variableBridge'&&r.seamQuality){
+    const q=r.seamQuality;
+    values.push('实面采样 '+q.validSamples+'/'+q.requestedSamples);
+    if(Number.isFinite(q.maxCurvatureDeltaPerMm))values.push('横向曲率差 '+q.maxCurvatureDeltaPerMm.toPrecision(4)+' mm⁻¹');
+    if(!q.reached)values.push('实面接续需复核');
+    for(const guide of r.controls?.guides??[])if(guide.targetMm)
+      values.push((guide.t?'终点':'起点')+'截面定位误差 '+guide.errorMm.toPrecision(3)+' mm');
+  }
   if(r.lengthsMm)values.push('各段长度 '+r.lengthsMm.map(x=>x.toFixed(3)).join('、')+' mm');
   if(r.anglesDeg)values.push('两端角差 '+r.anglesDeg.map(x=>x.toFixed(4)+'°').join('、'));
   return values.join('，')||'已生成，应用前请核对形状。';
