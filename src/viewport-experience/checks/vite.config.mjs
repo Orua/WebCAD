@@ -3,9 +3,10 @@ import application from '../../../vite.config.mjs';
 import {precisionIntegration} from './precision-integration.mjs';
 import {cameraIntegration} from './camera-integration.mjs';
 import {selectionIntegration} from './selection-integration.mjs';
+import {measureIntegration} from './measure-integration.mjs';
 
 export default defineConfig(mergeConfig(application, {
-  plugins: [precisionIntegration(), cameraIntegration(), selectionIntegration()],
+  plugins: [precisionIntegration(), cameraIntegration(), selectionIntegration(), measureIntegration()],
   cacheDir: 'node_modules/.vite-viewport-e',
   server: {host: '127.0.0.1', port: 16768, strictPort: true},
 }));
