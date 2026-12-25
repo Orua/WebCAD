@@ -24,3 +24,15 @@
 }
 [data-e-render-mode]:not([data-e-render-mode="modeling"])[data-e-guides="false"]
   :is(.location-labels, .cad-anchor-orb, .viewport-entity-status, .viewport-e-instant-measure) { visibility: hidden; }
+.viewport-e-render-modes section:has(.viewport-e-sweep[open]) { width: min(227px, calc(100vw - 146px)); }
+.viewport-e-render-modes .viewport-e-sweep summary { padding: 2px 5px; }
+.viewport-e-sweep fieldset { padding: 4px; margin: 3px 0 0; border: 1px solid #b4c4d2; }
+.viewport-e-sweep fieldset > label {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 64px) 44px;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.viewport-e-sweep input { min-width: 0; width: 100%; box-sizing: border-box; }
+.viewport-e-sweep output { display: block; }

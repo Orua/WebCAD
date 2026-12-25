@@ -103,6 +103,7 @@ export function mountFrameComparison(host, dependencies) {
     }
   }
 
+  root.addEventListener('toggle', () => { if (root.open) render(); });
   a.addEventListener('click', () => void perform(() => comparison.capture('A'), '已保存画面 A'));
   b.addEventListener('click', () => void perform(() => comparison.capture('B'), '已保存同机位画面 B'));
   restore.addEventListener('click', () => void perform(() => comparison.restore(), '已恢复 A 机位'));

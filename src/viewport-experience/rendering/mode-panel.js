@@ -1,7 +1,8 @@
 import {createRenderModes} from './render-modes.js';
+import {mountSweepPanel} from '../studio/sweep-panel.js';
 import './mode-panel.css';
 
-export function mountRenderModes(viewport) {
+export function mountRenderModes(viewport, {getContext, comparison} = {}) {
   const modes = createRenderModes(viewport);
   const root = document.createElement('details');
   root.className = 'viewport-e-render-modes';
@@ -32,6 +33,7 @@ export function mountRenderModes(viewport) {
   const status = document.createElement('output');
   colorLabel.hidden = visibility.hidden = shadowLabel.hidden = true;
   panel.append(mode, colorLabel, visibility, shadowLabel, status);
+  const sweepPanel = getContext && comparison ? mountSweepPanel(panel, {viewport, modes, getContext, comparison}) : null;
   root.append(panel);
   viewport.host.append(root);
 
@@ -42,7 +44,7 @@ export function mountRenderModes(viewport) {
     viewport.renderFrame();
     status.textContent = mode.value === 'inspect' ? '反射检查' : '';
   }
-  mode.addEventListener('change', apply);
+  mode.addEventListener('change', () => { sweepPanel?.sweep.stop(); apply(); });
   for (const input of [background, guides, shadow]) input.addEventListener('input', apply);
   root.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
@@ -50,7 +52,11 @@ export function mountRenderModes(viewport) {
     root.open = false;
     summary.focus();
   });
-  return {modes, dispose() {
+  return {modes, sweep: sweepPanel?.sweep, beforeFrame() {
+    sweepPanel?.sweep.guard();
+    return modes.beforeFrame();
+  }, dispose() {
+    sweepPanel?.dispose();
     modes.dispose();
     root.remove();
   }};

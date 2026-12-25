@@ -12,9 +12,13 @@ export function renderModesIntegration() {
 let eRenderModes;
 ` + source;
         replace('const viewport=new CADViewport(document.getElementById(\'viewport\'),{',
-          "const viewport=new CADViewport(document.getElementById('viewport'),{onExperienceFrame:()=>eRenderModes?.modes.beforeFrame(),");
+          "const viewport=new CADViewport(document.getElementById('viewport'),{onExperienceFrame:()=>eRenderModes?.beforeFrame(),");
         replace('installHostInteractionGuard(document,', `
-eRenderModes = mountRenderModes(viewport);
+eRenderModes = mountRenderModes(viewport, {
+  getContext: () => ({documentInstanceId, revision}),
+  comparison: window.webcadViewportExperience.comparison,
+});
+window.webcadViewportExperience.sweep = eRenderModes.sweep;
 window.webcadViewportExperience.renderModes = eRenderModes.modes;
 installHostInteractionGuard(document,`);
       } else if (file.endsWith('/src/viewport.js')) {

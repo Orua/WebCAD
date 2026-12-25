@@ -1,4 +1,5 @@
 import {ACESFilmicToneMapping, Color, Mesh, PlaneGeometry, ShaderMaterial, Vector2} from 'three';
+import {applyLightStrip, installLightStrip} from '../studio/light-strip.js';
 
 const inspection = {
   environmentMode: 'studio', exposure: .95, environmentIntensity: .82, lightAzimuth: -45, lightElevation: 22,
@@ -30,6 +31,8 @@ void main(){
 export function createRenderModes(viewport) {
   let state = {...defaults};
   let shadow;
+  let sweep;
+  const effectiveMode = () => sweep ? 'inspect' : state.mode;
   const colors = {product: new Color(), inspect: new Color('#dde1e5')};
   const materials = new Map();
 
@@ -43,6 +46,18 @@ export function createRenderModes(viewport) {
     }
   }
 
+  function updateHost() {
+    viewport.host.dataset.eRenderMode = effectiveMode();
+    viewport.host.dataset.eGuides = String(!sweep && state.showGuides);
+    viewport.lastFrameKey = null;
+  }
+
+  function setSweep(patch) {
+    if (Boolean(patch) !== Boolean(sweep)) resetTemporary();
+    sweep = patch && {...patch};
+    updateHost();
+  }
+
   function set(patch) {
     const next = {...state, ...patch};
     if (!['modeling', 'inspect', 'product'].includes(next.mode) || !/^#[a-f\d]{6}$/i.test(next.background)
@@ -51,8 +66,7 @@ export function createRenderModes(viewport) {
     }
     if (next.mode !== state.mode) resetTemporary();
     state = next;
-    viewport.host.dataset.eRenderMode = state.mode;
-    viewport.host.dataset.eGuides = String(state.showGuides);
+    updateHost();
     colors.product.set(state.background);
     viewport.lastFrameKey = null;
     return {...state};
@@ -61,15 +75,15 @@ export function createRenderModes(viewport) {
   function prepareMaterial(entry, original) {
     const prefs = viewport.displayPreferences;
     const bounds = entry.body.bounds;
-    const finish = state.mode === 'inspect' ? 'nickel' : original.userData.metalFinish || 'design';
+    const finish = effectiveMode() === 'inspect' ? 'nickel' : original.userData.metalFinish || 'design';
     const token = JSON.stringify([finish, original.version, original.color, original.roughness, original.metalness,
       original.opacity, original.transparent, original.transmission, original.map?.id, original.envMap?.id,
       original.vertexColors, original.side, bounds, prefs]);
     const old = materials.get(original);
-    if (old?.token === token) return old.material;
+    if (old?.token === token) return old;
     old?.material.dispose();
     const material = original.clone();
-    const focused = state.mode === 'inspect';
+    const focused = effectiveMode() === 'inspect';
     viewport.metals.apply(material, finish, {bounds,
       baseColor: entry.mesh.userData.baseColor,
       displayPreferences: focused ? {...prefs, ...inspection} : prefs,
@@ -89,12 +103,15 @@ export function createRenderModes(viewport) {
     }
     material.wireframe = false;
     material.clippingPlanes = viewport.clipPlanes;
-    materials.set(original, {token, material});
-    return material;
+    const ready = {token, material, width: focused ? installLightStrip(material) : null};
+    materials.set(original, ready);
+    return ready;
   }
 
   function beforeFrame() {
-    if (state.mode === 'modeling') return;
+    const mode = effectiveMode();
+    if (mode === 'modeling') return;
+    const showGuides = !sweep && state.showGuides;
     const saved = [];
     const set = (object, property, value) => {
       if (!object || object[property] === value) return;
@@ -111,13 +128,14 @@ export function createRenderModes(viewport) {
 
     try {
       const used = new Set();
-      set(viewport.scene, 'background', colors[state.mode]);
+      set(viewport.scene, 'background', colors[mode]);
       set(viewport.renderer, 'toneMapping', ACESFilmicToneMapping);
       for (const entry of viewport.drawEntries()) {
         if (!entry.root.visible || !entry.body.indices?.length) continue;
         const original = entry.mesh.material;
         used.add(original);
-        const temporary = prepareMaterial(entry, original);
+        const {material: temporary, width} = prepareMaterial(entry, original);
+        if (width) applyLightStrip(temporary, width, viewport.metals.materials?.get(temporary)?.uniforms, sweep ?? undefined);
         temporary.clippingPlanes = viewport.clipPlanes;
         set(entry.mesh, 'material', temporary);
         for (const patch of [...(entry.displayPatches ?? []), ...(entry.exactDisplay?.patches ?? [])]) {
@@ -126,7 +144,7 @@ export function createRenderModes(viewport) {
         if (viewport.mode === 'wire' && !entry.displayPatches?.length && !entry.exactDisplay?.patches?.length) {
           set(entry.mesh, 'visible', true);
         }
-        if (!state.showGuides) {
+        if (!showGuides) {
           set(entry.edges, 'visible', false);
           set(entry.edgeBatch?.root, 'visible', false);
           set(entry.surfaceGrid, 'visible', false);
@@ -138,13 +156,13 @@ export function createRenderModes(viewport) {
           materials.delete(original);
         }
       }
-      if (!state.showGuides) {
+      if (!showGuides) {
         for (const helper of [viewport.grid, viewport.axes, viewport.anchorVisual, viewport.anchorGizmoHelper,
           viewport.gizmo?.getHelper(), viewport.guideRoot, viewport.errorRoot, viewport.faceOverlay]) {
           set(helper, 'visible', false);
         }
       }
-      if (state.mode === 'product' && state.contactShadow && viewport.objects.size && !viewport.sectionState?.enabled) {
+      if (mode === 'product' && state.contactShadow && viewport.objects.size && !viewport.sectionState?.enabled) {
         const bounds = viewport.bounds();
         const {min, max} = bounds;
         shadow ??= contactShadow();
@@ -165,8 +183,9 @@ export function createRenderModes(viewport) {
   }
 
   return {
-    set, beforeFrame, read: () => ({...state, temporaryMaterials: materials.size, shadow: Boolean(shadow)}),
+    set, setSweep, beforeFrame, read: () => ({...state, temporaryMaterials: materials.size, shadow: Boolean(shadow)}),
     dispose() {
+      sweep = null;
       set(defaults);
       resetTemporary();
       delete viewport.host.dataset.eRenderMode;
