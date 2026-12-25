@@ -1,8 +1,5 @@
 import {cageTemplates} from '../subd-templates.js';
 
-const labels={sectionWidthMm:'截面宽 mm',irregularity:'异形程度',heightVariationMm:'高度起伏 mm',widthMm:'宽度 mm',lengthMm:'长度 mm',thicknessMm:'厚度 mm',holeRatio:'中心孔比例',
-  petalSpread:'花瓣张开',heightVariation:'高度起伏',grooveDepth:'沟槽深度'};
-
 // Keep a single authoritative cage field for creation, preview and feature edits.
 export function mountCageTemplates(form,input,element){
   const row=input.closest('label');
@@ -30,11 +27,11 @@ export function mountCageTemplates(form,input,element){
     if(!key){input.value=custom;return;}
     const values={...cageTemplates[key].defaults,...saved.get(key),template:key};
     const sync=()=>{saved.set(key,values);input.value=JSON.stringify(values);};
-    for(const name of Object.keys(cageTemplates[key].defaults)){
+    for(const [name,label] of cageTemplates[key].fields){
       const field=element('label',{class:'form-field'});
       const control=element('input',{name:'template_'+name,type:'number',step:'any',value:values[name],required:''});
       control.addEventListener('input',()=>{values[name]=control.valueAsNumber;sync();});
-      field.append(element('span',{},labels[name]??name),control);
+      field.append(element('span',{},label),control);
       params.append(field);
     }
     params.append(element('small',{class:'wide'},'编辑控制点后，模板将转换为自定义控制笼。撤销可恢复模板参数。'));

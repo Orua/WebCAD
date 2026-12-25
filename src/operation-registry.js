@@ -351,7 +351,8 @@ export function normalizeOperationParams(op, params, { selectionToken, phase = '
     if(normalized.cage?.template){
       normalized.sampleDepth??=4;
       normalized.conversionMode??='exactRegular';
-      assertSubdBrushProtection(normalized,64);
+      const ring=['naturalFlower','irregularFrame'].includes(normalized.cage.template);
+      assertSubdBrushProtection(normalized,ring?64:42);
     }else assertSubdBrushProtection(normalized);
   }
   return normalized;

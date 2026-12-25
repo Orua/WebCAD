@@ -9,7 +9,14 @@ const explicitCage={type:'object',additionalProperties:false,required:['vertices
 }};
 const unitInterval={type:'number',minimum:0,maximum:1};
 const templateSize={widthMm:positive,lengthMm:positive,thicknessMm:positive};
-const cage={oneOf:[explicitCage,{
+const templateSpec=(name,fields)=>({
+  type:'object',additionalProperties:false,required:['template'],properties:{template:{const:name},...templateSize,...fields}
+});
+const cage={oneOf:[explicitCage,
+  templateSpec('waterdrop',{taper:unitInterval,fullness:unitInterval}),
+  templateSpec('pebble',{irregularity:unitInterval,crown:unitInterval}),
+  templateSpec('crescentMoon',{bendDeg:{type:'number',minimum:195,maximum:260},tipTaper:unitInterval}),
+{
   type:'object',additionalProperties:false,required:['template'],properties:{
     template:{const:'irregularFrame'},...templateSize,sectionWidthMm:positive,
     irregularity:unitInterval,heightVariationMm:{type:'number',minimum:0}
