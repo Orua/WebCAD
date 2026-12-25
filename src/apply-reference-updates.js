@@ -6,7 +6,7 @@ export function applyReferenceUpdates(document,updates){
   const features=document.features.map(feature=>{
     const update=rows.get(feature.id);
     if(!update)return feature;
-    const {topologyReferences,bindings}=update;
+    const {topologyReferences,bindings,holePoint}=update;
     if(topologyReferences.sourceFeatureId!==feature.refs[0])throw new Error('引用来源已变化。');
     const params=structuredClone(feature.params);
     for(const {path,oldId,id} of bindings){
@@ -15,6 +15,11 @@ export function applyReferenceUpdates(document,updates){
       else if(path.length===2&&path[0]==='edgeIds'&&Number.isInteger(path[1])&&params.edgeIds?.[path[1]]===oldId)
         params.edgeIds[path[1]]=id;
       else throw new Error('当前引用与重建请求不一致。');
+    }
+    if(holePoint){
+      if(feature.op!=='faceHole'||!params.followFace||!Array.isArray(holePoint)||
+        holePoint.length!==3||!holePoint.every(Number.isFinite))throw new Error('无效的孔心更新。');
+      params.point=[...holePoint];
     }
     return {...feature,params,topologyReferences};
   });

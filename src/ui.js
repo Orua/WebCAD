@@ -113,7 +113,7 @@ const fields = {
  multiPocket:[['depth','统一切入深度',0.5,'positive'],['axis','切入轴','Z',['X','Y','Z']],['direction','切入方向','-1',['1','-1']],['pockets','凹槽列表 JSON','[{"x":10,"y":10,"z":3,"width":6,"height":4},{"x":25,"y":10,"z":3,"width":6,"height":4,"cornerRadius":0.5}]','json']],
  multiBoss:[['radius','凸台半径',2,'positive'],['height','凸台高度',3,'positive'],['axis','凸台轴','Z',['X','Y','Z']],['direction','生成方向','1',['1','-1']],['points','底面中心列表','10,10,3\n30,10,3','bossPoints3']],
  tap:[['pointX','孔中心 X（全局）',''],['pointY','孔中心 Y（全局）',''],['pointZ','孔中心 Z（全局）',''],['threadSize','螺牙规格','M3',['M2','M2.5','M3']],['depthMm','攻牙深度 mm',4,'positive']],
- faceHole:[['pointX','孔中心 X（全局）',''],['pointY','孔中心 Y（全局）',''],['pointZ','孔中心 Z（全局）',''],['radius','孔半径',2.5,'positive'],['depth','孔深',10,'positive'],['through','贯穿实体',false,'boolean']],
+ faceHole:[['pointX','孔中心 X（全局）',''],['pointY','孔中心 Y（全局）',''],['pointZ','孔中心 Z（全局）',''],['radius','孔半径',2.5,'positive'],['depth','孔深',10,'positive'],['through','贯穿实体',false,'boolean'],['followFace','孔心跟随外平面（沿法向）',false,'boolean']],
  faceExtrude:[['height','拉伸高度（负数反向）',5,'nonzero']],
  sweep:[['profile','轮廓','circle',['circle','rectangle']],['radius','轮廓半径',2,'positive'],['width','轮廓宽度',4,'positive'],['depth','轮廓深度',4,'positive'],['points','折线路径','0,0,0\n0,0,20\n15,0,30','points3']],
  loft:[['profile','轮廓','circle',['circle','rectangle']],['radius','轮廓半径',10,'positive'],['width','轮廓宽度',20,'positive'],['depth','轮廓深度',15,'positive'],['endRadius','末截面半径',5,'positive'],['endWidth','末截面宽度',10,'positive'],['endDepth','末截面深度',8,'positive'],['height','截面距离',30,'positive'],['offsetX','末截面 X 偏移',0],['offsetY','末截面 Y 偏移',0]],

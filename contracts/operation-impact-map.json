@@ -2587,11 +2587,13 @@
     {
       "operation": "faceHole",
       "sourcePaths": [
+        "src/modeling/feature-references/follow-face.js",
+        "src/rebuild-references.js",
         "src/cad-kernel.js",
         "src/operation-catalog.js",
         "src/operation-registry.js"
       ],
-      "localImpact": "Drill inward from a planar face",
+      "localImpact": "Drill inward from a planar face. Optional followFace is limited to verified parallel support planes with a recorded point.",
       "servicesImpact": "Local execution; no Services algorithm change",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card",
@@ -4063,6 +4065,7 @@
         "tests/freeform-editor-parameters.test.mjs",
         "tests/parametric-feature-chain.test.mjs",
         "tests/freeform-editor-references.test.mjs",
+        "tests/freeform-editor-follow-face.test.mjs",
         "tests/freeform-editor-references-selection.test.mjs",
         "tests/history-edit-safety.test.mjs"
       ]
