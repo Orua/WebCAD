@@ -8,7 +8,7 @@ import {
   createAsymmetricLeafCage, createCurvedRibbonCage, createDomedPlaqueCage, createNaturalPetalCage, createRoundedBlockCage,
 } from './ornament-cage-templates.js';
 
-const dimension = Object.freeze({ minimumExclusive: 0 });
+const dimension = Object.freeze({ exclusiveMinimum: 0 });
 const unit = Object.freeze({ minimum: 0, maximum: 1 });
 const dims = [['widthMm', '宽 mm', dimension], ['lengthMm', '长 mm', dimension], ['thicknessMm', '厚 mm', dimension]];
 const solid = Object.freeze({ vertexCount: 42, faceCount: 40, extraordinaryVertexCount: 8 });
