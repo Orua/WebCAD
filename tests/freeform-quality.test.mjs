@@ -246,3 +246,98 @@ test('G1 shared edge setback exposes the G2 jump of the finished flat-back solid
     near(q.maxCurvatureDeltaPerMm,measured.maxCurvatureDeltaPerMm);
   }finally{close();}
 });
+
+function matchParams(hold,faces,continuity){
+  const [a,b]=faces.map((face,refIndex)=>{
+    const edgeId=face.edges.map(hold).findIndex(edge=>Math.abs(hold(edge.pointAt(.5)).x)<1e-7);
+    assert.ok(edgeId>=0);
+    return {refIndex,edgeId,faceId:0,continuity};
+  });
+  return {a,b,pairing:'direct',toleranceMm:.001,match:{influenceMm:2,strength:1}};
+}
+
+test('single-sided matching preserves both inputs and keeps the inactive band fixed for G0, G1 and G2',()=>{
+  const {hold,close}=scope();
+  try{
+    const a=patch(hold,-8,0,x=>2.05+.15*x),b=patch(hold,0,8,x=>2+.03*x*x);
+    const sources=[a,b],saved=sources.map(f=>f.serialize());
+    for(const continuity of ['G0','G1','G2']){
+      const result=hold(buildSurfaceBridge(sources,matchParams(hold,sources,continuity),cad));
+      const {before,after,reached,protectedDriftMm}=result.freeformReport;
+      assert.ok(validShape(result,oc)&&reached);
+      near(before.maxGapMm,.05);
+      assert.ok(before.maxAngleDeg>1&&before.maxCurvatureDeltaPerMm>.01);
+      near(after.maxGapMm,0);
+      if(continuity==='G0')near(after.maxAngleDeg,before.maxAngleDeg);
+      else near(after.maxAngleDeg,0);
+      if(continuity==='G2')near(after.maxCurvatureDeltaPerMm,0);
+      near(protectedDriftMm,0);
+      const previous=hold(a.pointOnSurface(.5,.25)).toTuple();
+      hold(result.pointOnSurface(.5,.25)).toTuple().forEach((v,i)=>near(v,previous[i]));
+      assert.deepEqual(sources.map(f=>f.serialize()),saved);
+    }
+  }finally{close();}
+});
+
+test('reversed B-spline edge pairs pass an independent G2 check after sewing, partial strength fails with evidence',()=>{
+  const {hold,close}=scope();
+  try{
+    const a=patch(hold,-8,0,x=>2.05+.15*x),b=patch(hold,0,8,x=>2+.03*x*x,true);
+    const sources=[a,b],saved=sources.map(f=>f.serialize());
+    const params={...matchParams(hold,sources,'G2'),pairing:'reverse'};
+    assert.throws(()=>buildSurfaceBridge(sources,{...params,match:{...params.match,strength:.5}},cad),error=>{
+      assert.equal(error.code,'FREEFORM_TOLERANCE');
+      assert.equal(error.report.reached,false);
+      near(error.report.after.maxGapMm,.025);
+      return true;
+    });
+    assert.deepEqual(sources.map(f=>f.serialize()),saved);
+    const result=hold(buildSurfaceBridge(sources,params,cad));
+    const sewing=hold(new oc.BRepBuilderAPI_Sewing(1e-6,true,true,true,false));
+    for(const face of [result,b])sewing.Add(face.wrapped);
+    sewing.Perform();
+    const joined=hold(cad.cast(sewing.SewedShape()));
+    assert.ok(validShape(joined,oc));
+    const joint=inspect(joined,joined.edges.map(hold).map((_,i)=>i)).edges.filter(e=>e.faceIds.length===2);
+    assert.equal(joint.length,1);
+    const q=joint[0].continuity;
+    assert.equal(q.coverage,1);
+    near(q.maxGapMm,0);near(q.maxAngleDeg,0);near(q.maxCurvatureDeltaPerMm,0);
+  }finally{close();}
+});
+
+import {normalizeOperationParams} from '../src/operation-registry.js';
+test('surfaceBridge match runs through normalized feature history on fitted B-spline faces',async()=>{
+  const kernel=new CadKernel(oc),{hold,close}=scope();
+  try{
+    const features=[-1,1].map((side,index)=>({id:'face'+index,op:'fittedSurface',refs:[],params:{
+      points:Array.from({length:5},(_,i)=>Array.from({length:5},(_,j)=>{
+        const x=2*i+(side===1?0:-8);
+        return [x,2*j,(side===1?.01*x*x:.03+.08*x)+.001*j*j];
+      })),tolerance:.001}}));
+    const run=()=>kernel.rebuild({version:2,imports:{},features});
+    await run();
+    const refs=features.map(f=>f.id),sources=refs.map(id=>kernel.shapes.get(id));
+    const input=matchParams(hold,sources,'G2');
+    const params=normalizeOperationParams('surfaceBridge',input);
+    features.push({id:'matched',op:'surfaceBridge',params,refs});
+    const {bodies}=await run();
+    const report=bodies.find(b=>b.id==='matched').freeformReport;
+    assert.ok(report.reached);
+    assert.equal(report.after.validSamples,41);
+    near(report.after.maxGapMm,0);
+    near(report.after.maxAngleDeg,0);
+    near(report.after.maxCurvatureDeltaPerMm,0);
+    near(report.protectedDriftMm,0);
+    const previous=kernel.shapes.get('matched').serialize();
+    const rejected=structuredClone(features);
+    rejected.at(-1).params.match.strength=.5;
+    await assert.rejects(kernel.rebuild({version:2,imports:{},features:rejected}),error=>{
+      assert.equal(error.code,'FREEFORM_TOLERANCE');
+      assert.equal(error.report.reached,false);
+      assert.ok(error.report.after.maxGapMm>params.toleranceMm);
+      return true;
+    });
+    assert.equal(kernel.shapes.get('matched').serialize(),previous);
+  }finally{close();kernel.dispose();}
+});
