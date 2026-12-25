@@ -5,6 +5,8 @@ import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import { buildSubdBRep } from '../src/subd-brep.js';
 import { SUBD_EXAMPLE } from '../src/subd-contract.js';
+import { CadKernel } from '../src/cad-kernel.js';
+import { measureExact, reopenStep, surfaceEvidence } from './freeform-exchange.mjs';
 import { diagnoseSurface } from '../src/surface-repair.js';
 
 const oc = await init({ wasmBinary: fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm', import.meta.url)) });
@@ -127,4 +129,47 @@ test('adaptive mode rejects nonfinite OCCT area in both passes with the original
     assert.match(error.message, /fallback failed/);
     return true;
   });
+});
+
+test('the accepted adaptive solid survives independent STEP import with its measured seam quality', async () => {
+  const kernel = new CadKernel(oc);
+  const recipe = { version:2, imports:{}, features:[{ id:'stars', op:'subdBody', refs:[],
+    params:{ cage:fiveValent(), conversionMode:'adaptive', fittingTolerance:.004 } }] };
+  try {
+    const start = performance.now(), initial = await kernel.rebuild(recipe);
+    const buildMs = performance.now() - start, body = initial.bodies[0];
+    const { adaptive } = body.subdApproximation.conversion;
+    assert.equal(adaptive.status, 'accepted');
+    const replayStart = performance.now(), replay = await kernel.rebuild(structuredClone(recipe));
+    const repeatMs = performance.now() - replayStart;
+    assert.equal(replay.perFeatureMs[0].reused, true);
+    assert.equal(replay.bodies[0].positions, body.positions);
+    const shape = kernel.activeShape('stars');
+    const before = measureExact(kernel, shape);
+    before.seams = surfaceEvidence(shape, before.edgeCount);
+    const exportStart = performance.now(), bytes = (await kernel.export('step')).data;
+    const writeMs = performance.now() - exportStart, readStart = performance.now();
+    const after = await reopenStep(bytes, { inspectSeams:true });
+    const readMs = performance.now() - readStart;
+    const boundsDeltaMm = Math.max(...['min','max'].flatMap(side =>
+      before.bounds[side].map((value, i) => Math.abs(value - after.bounds[side][i]))));
+    const volumeDelta = Math.abs(after.volume / before.volume - 1), areaDelta = Math.abs(after.area / before.area - 1);
+    console.log(JSON.stringify({ before, after, volumeDelta, areaDelta, boundsDeltaMm, buildMs, repeatMs, writeMs, readMs,
+      bytes:bytes.length, adaptive }));
+    for (const model of [before,after]) {
+      assert.ok(model.valid && model.closed);
+      assert.equal(model.solidCount, 1);
+      assert.equal(model.shellCount, 1);
+      assert.equal(model.faceCount, 10);
+      assert.equal(model.edgeCount, 20);
+      assert.ok(model.surfaces.every(t => /BSPLINE/.test(t)));
+      assert.equal(model.seams.missing, 0);
+      assert.equal(model.seams.valid, model.edgeCount * 11);
+      assert.ok(model.seams.gap < 1e-6);
+    }
+    assert.deepEqual(after.surfaces, before.surfaces);
+    assert.ok(volumeDelta < 1e-5 && areaDelta < 1e-5 && boundsDeltaMm < .01);
+    assert.ok(Math.abs(after.seams.angle - before.seams.angle) < 1e-4);
+    assert.ok(Math.abs(after.seams.curvature - before.seams.curvature) < 1e-5);
+  } finally { kernel.dispose(); }
 });
