@@ -60,3 +60,16 @@ export function samplePeriodicQuadLimit(cage, sector, ring, sectors = 16, rings 
     blend(azimuth.map((_, i) => cage.vertices[index(ringStart + j - 1, sectorStart + i - 1, rings, sectors)]), azimuth)),
   crossSection);
 }
+
+/** Inverts the periodic cubic knot stencil [1,4,1]/6 for vector-valued samples. */
+export function invertPeriodicCubicKnots(samples) {
+  const count = samples.length;
+  let poles = samples;
+  // The Jacobi operator contracts by at most 1/2, so 24 fixed steps bound the residual.
+  for (let iteration = 0; iteration < 24; iteration++) {
+    const old = poles;
+    poles = samples.map((point, i) => point.map((value, axis) =>
+      1.5 * value - 0.25 * (old[(i + count - 1) % count][axis] + old[(i + 1) % count][axis])));
+  }
+  return poles;
+}

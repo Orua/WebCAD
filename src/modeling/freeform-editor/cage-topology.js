@@ -30,8 +30,15 @@ export function validateEditableCage(cage) {
     }
     const unit = unitDirection(faceNormal);
     const orientation = (p, q, r) => dot(cross(difference(q, p), difference(r, p)), unit);
-    const crosses = (p, q, r, s) => orientation(p, q, r) * orientation(p, q, s) < 0 &&
-      orientation(r, s, p) * orientation(r, s, q) < 0;
+    function crosses(p, q, r, s) {
+      const fromPQ = orientation(p, q, r), toPQ = orientation(p, q, s);
+      const fromRS = orientation(r, s, p), toRS = orientation(r, s, q);
+      if (fromPQ * toPQ >= 0 || fromRS * toRS >= 0) return false;
+      const hitPQ = mix(p, q, fromRS / (fromRS - toRS));
+      const hitRS = mix(r, s, fromPQ / (fromPQ - toPQ));
+      // Projected segments can cross even when opposite edges are skew in space.
+      return Math.hypot(...difference(hitPQ, hitRS)) <= size * 1e-10;
+    }
     if (crosses(a, b, c, d) || crosses(b, c, d, a)) throw new Error('控制笼存在交叉四边面。');
   }
 

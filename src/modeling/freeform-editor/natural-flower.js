@@ -1,5 +1,5 @@
 import { validateEditableCage } from './cage-topology.js';
-import { makePeriodicQuadCage, periodicQuadLimitBounds, scaleCageToEnvelope } from './periodic-quad-cage.js';
+import { invertPeriodicCubicKnots, makePeriodicQuadCage, periodicQuadLimitBounds, scaleCageToEnvelope } from './periodic-quad-cage.js';
 
 export const NATURAL_FLOWER_DEFAULTS = Object.freeze({
   widthMm: 25, lengthMm: 25, thicknessMm: 5.8, holeRatio: 0.14,
@@ -26,11 +26,7 @@ function checkOptions(options) {
   }
 }
 
-/** A 16-sector, four-ring closed quad cage. Shape options are regenerated into editable vertices. */
-export function createNaturalFlowerCage(input = {}) {
-  const options = { ...NATURAL_FLOWER_DEFAULTS, ...input };
-  const { widthMm, lengthMm, thicknessMm, holeRatio, petalSpread, heightVariation, grooveDepth } = options;
-  checkOptions(options);
+function legacyFlower({ widthMm, lengthMm, thicknessMm, holeRatio, petalSpread, heightVariation, grooveDepth }) {
   const sectorData = Array.from({ length: sectors }, (_, i) => {
     const theta = tau * i / sectors;
     const angle = theta + 0.055 * Math.sin(theta + 0.48) + 0.025 * Math.sin(3 * theta + 0.31);
@@ -55,4 +51,44 @@ export function createNaturalFlowerCage(input = {}) {
   const cage = scaleCageToEnvelope(control, naturalFlowerLimitBounds(control), [widthMm, lengthMm, thicknessMm]);
   validateEditableCage(cage);
   return cage;
+}
+
+function lobedFlower({ widthMm, lengthMm, thicknessMm, holeRatio, petalSpread, heightVariation, grooveDepth }) {
+  const sections = Array.from({ length: sectors }, (_, i) => {
+    const theta = tau * i / sectors;
+    const angle = theta + 0.075 * Math.sin(theta + 0.5) + 0.028 * Math.sin(3 * theta + 0.35);
+    const cosine = Math.cos(angle), sine = Math.sin(angle);
+    const lobe = (1 + Math.cos(4 * theta)) / 2;
+    const uneven = 0.52 * Math.cos(theta - 0.38) + 0.33 * Math.sin(2 * theta + 0.72) + 0.15 * Math.sin(3 * theta - 0.23);
+    const valley = 0.57 - 0.23 * petalSpread + 0.046 * Math.sin(2 * theta + 0.3);
+    const rim = valley + (1 - valley + 0.085 * uneven) * lobe ** 0.82;
+    const hole = holeRatio * (1 + 0.024 * Math.cos(theta + 0.4));
+    const crown = heightVariation * (0.30 + 0.64 * uneven) * lobe;
+    const dimple = 1.45 * grooveDepth * Math.exp(-0.5 * (angularDistance(theta, 0.07) / 0.205) ** 2);
+    const fromHole = fraction => hole + fraction * (rim - hole);
+
+    // These values are nodes on the limit surface. The control rings are recovered below.
+    return [
+      [fromHole(0.46) * cosine, fromHole(0.46) * sine, 0.60 + crown - dimple],
+      [rim * cosine, rim * sine, 0.03 + 0.26 * crown],
+      [fromHole(0.22) * cosine, fromHole(0.22) * sine, -0.57 + 0.065 * lobe + 0.12 * crown],
+      [hole * cosine, hole * sine, -0.025 + 0.12 * crown],
+    ];
+  });
+  const rings = [0, 1, 2, 3].map(ring => invertPeriodicCubicKnots(sections.map(section => section[ring])));
+  const spokes = sections.map((_, sector) => invertPeriodicCubicKnots(rings.map(poles => poles[sector])));
+  const control = makePeriodicQuadCage((ring, sector) => spokes[sector][ring], sectors);
+  const cage = scaleCageToEnvelope(control, naturalFlowerLimitBounds(control), [widthMm, lengthMm, thicknessMm]);
+  validateEditableCage(cage);
+  return cage;
+}
+
+/** A closed ring of four-valent controls. Existing features retain their saved coordinates. */
+export function createNaturalFlowerCage(input = {}) {
+  const { shapeVersion = 2, ...shapeOptions } = input;
+  const options = { ...NATURAL_FLOWER_DEFAULTS, ...shapeOptions };
+  checkOptions(options);
+  if (shapeVersion === 1) return legacyFlower(options);
+  if (shapeVersion !== 2) throw new RangeError('未知自然花瓣样式版本。');
+  return lobedFlower(options);
 }

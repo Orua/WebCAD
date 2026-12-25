@@ -1,5 +1,5 @@
 import { validateEditableCage } from './cage-topology.js';
-import { makePeriodicQuadCage, periodicQuadLimitBounds, scaleCageToEnvelope } from './periodic-quad-cage.js';
+import { invertPeriodicCubicKnots, makePeriodicQuadCage, periodicQuadLimitBounds, scaleCageToEnvelope } from './periodic-quad-cage.js';
 
 export const IRREGULAR_FRAME_DEFAULTS = Object.freeze({
   widthMm: 35, lengthMm: 25, thicknessMm: 4, sectionWidthMm: 4, irregularity: 0.7, heightVariationMm: 0.4,
@@ -7,18 +7,6 @@ export const IRREGULAR_FRAME_DEFAULTS = Object.freeze({
 
 const sectors = 16;
 const next = (i, step) => (i + step + sectors) % sectors;
-
-function solvePeriodicOffsets(wanted) {
-  // Cubic b-spline values at the periodic knots use weights [1,4,1]/6.
-  // The diagonally dominant solve restores physical cross-section size after angular smoothing.
-  let poles = wanted;
-  for (let iteration = 0; iteration < 24; iteration++) {
-    const old = poles;
-    poles = wanted.map((point, i) => point.map((value, axis) =>
-      1.5 * value - 0.25 * (old[next(i, -1)][axis] + old[next(i, 1)][axis])));
-  }
-  return poles;
-}
 
 export function createIrregularFrameCage(input = {}) {
   const { widthMm, lengthMm, thicknessMm, sectionWidthMm, irregularity, heightVariationMm } = {
@@ -47,7 +35,7 @@ export function createIrregularFrameCage(input = {}) {
   // The four-point diamond in this ring cross-section has a limit diameter of 4/3 of its control radius.
   const horizontalRadius = 0.75 * sectionWidthMm;
   const verticalRadius = 0.75 * thicknessMm;
-  const offsets = solvePeriodicOffsets(centerline.map((_, i) => {
+  const offsets = invertPeriodicCubicKnots(centerline.map((_, i) => {
     const [xa, ya] = centerline[next(i, -1)], [xb, yb] = centerline[next(i, 1)];
     const tx = xb - xa, ty = yb - ya, length = Math.hypot(tx, ty);
     return [horizontalRadius * ty / length, -horizontalRadius * tx / length];
