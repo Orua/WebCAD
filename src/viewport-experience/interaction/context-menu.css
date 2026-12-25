@@ -1,0 +1,21 @@
+.viewport-e-quick-menu {
+  position: absolute;
+  z-index: 14;
+  display: grid;
+  gap: 6px;
+  width: min(245px, calc(100% - 8px));
+  max-height: calc(100% - 8px);
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid #9cafbf;
+  border-radius: 6px;
+  color: #213c50;
+  background: white;
+  box-shadow: 0 5px 18px #14213324;
+  font: 12px system-ui, sans-serif;
+}
+.viewport-e-quick-menu > div:first-child { display: flex; gap: 4px; }
+.viewport-e-quick-menu input { flex: 1; min-width: 0; }
+.viewport-e-quick-list { display: grid; gap: 3px; overflow: auto; max-height: min(300px, 45vh); }
+.viewport-e-quick-list > div { display: grid; grid-template-columns: 1fr auto; gap: 3px; }
+.viewport-e-quick-list button { text-align: left; }
