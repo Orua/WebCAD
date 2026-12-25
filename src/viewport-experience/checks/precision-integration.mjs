@@ -29,6 +29,11 @@ export function precisionIntegration() {
     },
   });
   const drawPreview=`);
+        replace('const at=event=>', 'const at=(event,gridOnly=false)=>');
+        replace('let best=box[2]*.025;',
+          "if(gridOnly)return point;if(mode.value==='circle'&&!points.length){const center=precision.circleCenter(event);if(center)return center;}let best=box[2]*.025;");
+        replace('entities=new Map(profile.entities.map(entity=>[entity.id,entity]));',
+          'entities=new Map(profile.entities.map(entity=>[entity.id,entity]));precision.setEntities(profile.entities);');
         replace('const clear=()=>{points=[];', 'const clear=()=>{precision.reset();points=[];');
       } else if (file.endsWith('/src/ui/profiles/profile-editor-ui.js')) {
         replace('mountProfileEditor(form, initial)', 'mountProfileEditor(form, initial, {getFrame} = {})');

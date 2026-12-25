@@ -1,4 +1,6 @@
-import {resolveLine} from './resolve-line.js';
+import {lineMetrics, resolveLine} from './resolve-line.js';
+import {createSketchSnap} from './sketch-snap.js';
+import {createSnapMarker} from './snap-marker.js';
 import './precision-line.css';
 
 const fields = {
@@ -21,6 +23,7 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
   panel.className = 'viewport-e-precision';
   panel.hidden = true;
   panel.setAttribute('aria-label', '精确连线');
+  panel.setAttribute('aria-description', '空格切换捕捉候选，按住 Ctrl 暂停捕捉');
   const row = document.createElement('div');
   const mode = document.createElement('select');
   mode.setAttribute('aria-label', '尺寸输入方式');
@@ -40,12 +43,16 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
   marker.setAttribute('r', '.45');
   overlay.append(aid, preview, marker);
   surface.append(overlay);
+  const engine = createSketchSnap();
+  const indicator = createSnapMarker(surface);
 
   const listeners = new AbortController();
   const options = {capture: true, signal: listeners.signal};
-  let start, pointer, snapped, previousAngle, cursor;
+  let start, pointer, gridPoint, previousAngle, cursor;
   let inputs = [];
   let shift = false;
+  let suppress = false;
+  let nearby;
   let committing = false;
 
   function buildFields() {
@@ -69,19 +76,43 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
     panel.style.top = `${Math.max(6, Math.min(y, window.innerHeight - height - 6))}px`;
   }
 
+  function project(point) {
+    const matrix = surface.getScreenCTM();
+    if (!matrix) return null;
+    const screen = new DOMPoint(point[0], -point[1]).matrixTransform(matrix);
+    return [screen.x, screen.y];
+  }
+
+  function refreshSnap() {
+    if (!pointer) return;
+    if (shift || suppress) nearby = engine.update({point: pointer, disabled: true});
+    else nearby = engine.update({point: pointer, start, project});
+  }
+
+  function candidate() {
+    return shift || suppress || inputs.some(input => input.value.trim()) ? null : nearby;
+  }
+
   function solution(forPointer = false) {
     const values = inputs.map(input => input.value);
     const typed = values.some(value => value.trim());
+    const snap = candidate();
+    if (snap && (forPointer || mode.value === 'polar')) {
+      const endMm = [...snap.position];
+      return {startMm: [...start], endMm, ...lineMetrics(start, endMm, getFrame?.())};
+    }
+    const fallback = suppress ? pointer : gridPoint;
     if (forPointer && !typed) {
-      return resolveLine({start, pointer: shift ? pointer : snapped, restrict: shift});
+      return resolveLine({start, pointer: shift ? pointer : fallback, restrict: shift});
     }
     return resolveLine({
-      start, pointer: shift || typed ? pointer : snapped, previousAngleDeg: previousAngle,
+      start, pointer: shift || typed ? pointer : fallback, previousAngleDeg: previousAngle,
       restrict: shift, frame: getFrame?.(), mode: mode.value, values,
     });
   }
 
   function draw() {
+    indicator.draw(candidate());
     if (!start || !pointer) {
       overlay.style.display = 'none';
       return;
@@ -104,7 +135,9 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
   }
 
   function reset() {
-    start = pointer = snapped = previousAngle = cursor = undefined;
+    start = pointer = gridPoint = previousAngle = cursor = nearby = undefined;
+    engine.reset();
+    suppress = false;
     shift = false;
     mode.value = 'polar';
     buildFields();
@@ -124,6 +157,7 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
       } else {
         previousAngle = angleDeg;
         start = endMm;
+        nearby = undefined;
         mode.value = 'polar';
         buildFields();
         if (!fromPointer) inputs[0].focus({preventScroll: true});
@@ -139,12 +173,14 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
 
   function readPointer(event) {
     pointer = pointerPoint(event);
-    snapped = snapPoint(event);
+    gridPoint = snapPoint(event, true);
     shift = event.shiftKey;
+    suppress = event.ctrlKey;
+    refreshSnap();
   }
 
   surface.addEventListener('pointermove', event => {
-    if (!active() || !start) return;
+    if (!active()) return;
     event.stopImmediatePropagation();
     if (inputs.some(input => input === document.activeElement && input.value.trim())) return;
     readPointer(event);
@@ -160,20 +196,30 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
       commit(true);
       return;
     }
-    start = [...snapped];
+    start = [...(candidate()?.position ?? (suppress ? pointer : gridPoint))];
+    refreshSnap();
     panel.hidden = false;
     draw();
     inputs[0].focus({preventScroll: true});
   }, options);
 
   function keyDown(event) {
-    if (!active() || !start) return;
-    if (!['Enter', 'Escape', 'Tab', 'Shift'].includes(event.key)) return;
-    if (event.key === 'Shift') {
-      shift = true;
+    if (!active()) return;
+    if ((event.key === 'Shift' || event.key === 'Control') && pointer) {
+      shift = event.shiftKey;
+      suppress = event.ctrlKey;
+      refreshSnap();
       draw();
       return;
     }
+    if (event.key === ' ' && candidate() && event.target !== mode) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat) nearby = engine.cycle();
+      draw();
+      return;
+    }
+    if (!start || !['Enter', 'Escape', 'Tab'].includes(event.key)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (event.repeat) return;
@@ -211,17 +257,27 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
   });
   for (const target of [surface, panel]) {
     target.addEventListener('keyup', event => {
-      if (event.key === 'Shift') {
-        shift = false;
+      if (event.key === 'Shift' || event.key === 'Control') {
+        shift = event.shiftKey;
+        suppress = event.ctrlKey;
+        refreshSnap();
         draw();
       }
     }, options);
   }
 
+  surface.addEventListener('pointerleave', () => indicator.draw(null), options);
   reset();
-  return {reset, dispose() {
+  return {reset, setEntities: engine.setEntities, circleCenter(event) {
+    const raw = pointerPoint(event);
+    const snap = engine.update({point: raw, project, disabled: event.ctrlKey, preferCenter: true});
+    const center = snap?.kind === 'center' ? {...snap, kind: 'concentric', label: '同心'} : snap;
+    indicator.draw(center);
+    return center?.position ?? (event.ctrlKey ? raw : null);
+  }, dispose() {
     listeners.abort();
     panel.remove();
     overlay.remove();
+    indicator.dispose();
   }};
 }
