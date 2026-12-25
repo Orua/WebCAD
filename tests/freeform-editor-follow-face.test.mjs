@@ -104,6 +104,9 @@ test('manual moves, opt-out, missing evidence and normal-axis expressions never 
     const noOptIn = { ...feature, params: { ...feature.params, followFace: false } };
     assert.equal(followHolePoint(noOptIn, rebound, after), null);
     assert.equal(followHolePoint(feature, { ...rebound, faceId: after.faces.find(face => face.role === 'plane:2:min').id }, after), null);
+    const missingAxis = [7, 9, 8];
+    delete missingAxis[1];
+    assert.equal(captured(makeHole(missingAxis, top.id), before).topologyReferences.holePointSupport, undefined);
     const initiallyInvalid = captured(makeHole([7, 9, 7.99], top.id), before);
     assert.equal(initiallyInvalid.topologyReferences.holePointSupport, undefined);
     assert.equal(followHolePoint(initiallyInvalid, resolve(initiallyInvalid, after), after), null);
