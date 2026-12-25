@@ -8,21 +8,26 @@ export function cameraIntegration() {
       if (!file.endsWith('/src/main.js')) return;
       const anchor = 'installHostInteractionGuard(document,';
       if (code.split(anchor).length !== 2) throw new Error('Review the WebCAD camera integration anchor');
+      if (code.split('function refresh(){').length !== 2) throw new Error('Review viewport navigation refresh hook');
+      code = code.replace('function refresh(){', 'function refresh(){eBookmarks?.navigation?.check();');
       return {code: `
 import {mountCameraBookmarks} from './viewport-experience/navigation/bookmark-panel.js';
 import {mountFrameComparison} from './viewport-experience/comparison/comparison-panel.js';
+let eBookmarks;
 ` + code.replace(anchor, `
-const eBookmarks = mountCameraBookmarks(viewport.host, {
+eBookmarks = mountCameraBookmarks(viewport.host, {
   viewport,
   getContext: () => ({documentId: documentModel.documentId, documentInstanceId, revision}),
   storage: window.localStorage,
+  getSelection: () => ({bodyIds: selectedIds, point: selectedTopology?.point}),
+  onDisplayChange: () => refresh(),
 });
 const eComparison = mountFrameComparison(viewport.host, {
   viewport,
   getContext: () => ({documentId: documentModel.documentId, documentInstanceId, revision}),
   restoreCamera: eBookmarks.bookmarks.restoreState,
 });
-window.webcadViewportExperience = {bookmarks: eBookmarks.bookmarks, comparison: eComparison.comparison};
+window.webcadViewportExperience = {bookmarks: eBookmarks.bookmarks, comparison: eComparison.comparison, navigation: eBookmarks.navigation};
 ${anchor}`), map: null};
     },
   };

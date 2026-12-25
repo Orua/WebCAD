@@ -1,4 +1,6 @@
 import {createCameraBookmarks} from './camera-bookmarks.js';
+import {createViewNavigation} from './view-navigation.js';
+import {mountNavigationActions} from './navigation-actions.js';
 import './bookmark-panel.css';
 
 function element(tag, {text = '', label, type} = {}) {
@@ -11,6 +13,7 @@ function element(tag, {text = '', label, type} = {}) {
 
 export function mountCameraBookmarks(host, dependencies) {
   const bookmarks = createCameraBookmarks(dependencies);
+  const navigation = dependencies.getSelection ? createViewNavigation({...dependencies, bookmarks}) : null;
   const details = element('details');
   details.className = 'viewport-e-bookmarks';
   const summary = element('summary', {text: '机位'});
@@ -48,6 +51,8 @@ export function mountCameraBookmarks(host, dependencies) {
     }
   }
 
+  if (navigation) mountNavigationActions(panel, navigation, {report, animate: () => animation.checked});
+
   details.addEventListener('toggle', () => {
     if (details.open) void report(() => render());
   });
@@ -79,7 +84,8 @@ export function mountCameraBookmarks(host, dependencies) {
     details.open = false;
     summary.focus();
   });
-  return {bookmarks, dispose() {
+  return {bookmarks, navigation, dispose() {
+    navigation?.dispose();
     bookmarks.dispose();
     details.remove();
   }};

@@ -1,0 +1,8 @@
+.viewport-e-nav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 3px 5px;
+  padding-top: 5px;
+  border-top: 1px solid #d6dee6;
+}
