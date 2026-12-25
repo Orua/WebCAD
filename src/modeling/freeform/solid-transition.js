@@ -87,7 +87,9 @@ function blendSolid(p,ctx){
   const volumeMm3=volume(shape),addedMm3=volumeMm3-volume(a.body)-volume(b.body);
   need(addedMm3>1e-8,'过渡段未增加材料。');
   return {shapes:[shape],report:{solidCount:1,volumeMm3,addedMm3,wallCount:walls.length,seamCount:seams.length,
-    seamQuality:{...seamContinuity(seams,samplesPerSeam),edgeIds:seams.map(s=>s.edgeId)},
+    seamQuality:{...seamContinuity(seams,samplesPerSeam),edgeIds:seams.map(s=>s.edgeId),
+      edges:seams.map(({edgeId,faceIds,samples})=>({edgeId,faceIds,closed:a.circle,
+        endpoints:[samples[0],samples.at(-1)]}))},
     maxAngleDeg:Math.max(...seams.map(s=>s.worst.angleDeg)),maxGapMm:Math.max(...seams.map(s=>s.maxGapMm))}};
 }
 
