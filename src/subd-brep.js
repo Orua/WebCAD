@@ -1,5 +1,7 @@
 import { makeCatmullClarkSampler, validateSubdCage } from './subd-catmark.js';
 import { measureFinalDeviation } from './geometry/freeform-core/final-deviation.js';
+import { regularPatch, makePatchFace } from './geometry/freeform-core/regular.js';
+import { isWasmMemoryError } from './modeling/io/display-budget.js';
 import { sewFaces } from './surface-repair.js';
 
 const dispose = value => { try { value?.delete?.(); } catch {} };
@@ -71,28 +73,62 @@ export function buildSubdBRep(params, cad) {
   if (!Number.isInteger(fitGrid) || fitGrid < 5 || fitGrid > 17) throw new Error('fitGrid must be an integer in [5,17]');
   if (!(sewingTolerance > 0 && sewingTolerance <= .5) || !(fittingTolerance > 0 && fittingTolerance <= .5)) throw new Error('BRep tolerances must be in (0,0.5] mm');
   const sampler = makeCatmullClarkSampler(cage, sampleDepth);
-  const faces = [];
-  let solid;
-  try {
-    for (let fi = 0; fi < cage.faces.length; fi++) {
-      const points = Array.from({ length: fitGrid }, (_, i) => Array.from({ length: fitGrid }, (_, j) => sampler.sample(fi, i / (fitGrid - 1), j / (fitGrid - 1))));
-      faces.push(fitFaceSamples(points, cad, fittingTolerance));
+  const reference = referenceIntegrals(sampler, cage.faces.length, referenceGrid);
+  let maxLimitSampleError = 0;
+  for (let fi = 0; fi < cage.faces.length; fi++) for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) {
+    maxLimitSampleError = Math.max(maxLimitSampleError, distance(sampler.sample(fi, i / 4, j / 4), sampler.sample(fi, i / 4, j / 4, sampleDepth + 1)));
+  }
+
+  function build(patches, conversion) {
+    const faces = [];
+    let solid;
+    try {
+      for (let fi = 0; fi < cage.faces.length; fi++) {
+        if (patches) faces.push(makePatchFace(cad, patches[fi], fittingTolerance));
+        else {
+          const points = Array.from({ length: fitGrid }, (_, i) => Array.from({ length: fitGrid }, (_, j) => sampler.sample(fi, i / (fitGrid - 1), j / (fitGrid - 1))));
+          faces.push(fitFaceSamples(points, cad, fittingTolerance));
+        }
+      }
+      solid = sewFaces({ faces, tolerance: sewingTolerance, makeSolid: true }, cad);
+      const area = cad.measureArea(solid), volume = cad.measureVolume(solid);
+      const volumeRelativeError = Math.abs(volume - reference.volume) / Math.max(reference.volume, 1e-12);
+      const areaRelativeError = Math.abs(area - reference.area) / Math.max(reference.area, 1e-12);
+      if (volumeRelativeError >= .02) throw new Error(`SubD BRep volume differs from the refined limit-surface reference by ${(volumeRelativeError * 100).toFixed(3)}% (limit 2%)`);
+      const finalSurfaceDeviation = measureFinalDeviation(cad, solid, faces, sampler, fitGrid);
+      if (patches && (finalSurfaceDeviation.failedSamples || finalSurfaceDeviation.maxDeviation > fittingTolerance)) {
+        throw new Error('SubD tensor patch measurement incomplete or exceeds fitting tolerance');
+      }
+      const report = {
+        sampleDepth, fitGrid, fittingTolerance, sewingTolerance, area, volume,
+        referenceArea: reference.area, referenceVolume: reference.volume, areaRelativeError, volumeRelativeError,
+        maxLimitSampleError, finalSurfaceDeviation, limitSampleGrid: 5, referenceGrid: reference.divisions,
+        patchCount: faces.length, creaseCount: cage.sharpness.size, representation: 'sewn-occt-bspline-faces'
+      };
+      if (conversion) report.conversion = conversion;
+      Object.defineProperty(solid, 'subdApproximation', { value: report, enumerable: true });
+      const result = solid; solid = null;
+      return result;
+    } finally { dispose(solid); faces.forEach(dispose); }
+  }
+
+  if (params?.conversionMode !== 'exactRegular') return build();
+  const patches = cage.faces.map((_, fi) => regularPatch(cage, fi));
+  const regularPatchCount = patches.filter(Boolean).length;
+  const conversion = {
+    version: 1, mode: params.conversionMode, regularPatchCount, exactPatchCount: 0,
+    fittedPatchCount: patches.length, fallbackPatchCount: 0, fallbackReason: null
+  };
+  if (regularPatchCount === patches.length) {
+    try {
+      return build(patches, { ...conversion, exactPatchCount: patches.length, fittedPatchCount: 0 });
+    } catch (error) {
+      if (isWasmMemoryError(error) || error instanceof RangeError || error?.code) throw error;
+      conversion.fallbackReason = String(error?.message ?? error);
     }
-    solid = sewFaces({ faces, tolerance: sewingTolerance, makeSolid: true }, cad);
-    const area = cad.measureArea(solid), volume = cad.measureVolume(solid);
-    const reference = referenceIntegrals(sampler, cage.faces.length, referenceGrid);
-    const volumeRelativeError = Math.abs(volume - reference.volume) / Math.max(reference.volume, 1e-12);
-    const areaRelativeError = Math.abs(area - reference.area) / Math.max(reference.area, 1e-12);
-    const finalSurfaceDeviation = measureFinalDeviation(cad, solid, faces, sampler, fitGrid);
-    let maxLimitSampleError = 0;
-    for (let fi = 0; fi < cage.faces.length; fi++) for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) {
-      maxLimitSampleError = Math.max(maxLimitSampleError, distance(sampler.sample(fi, i / 4, j / 4), sampler.sample(fi, i / 4, j / 4, sampleDepth + 1)));
-    }
-    if (volumeRelativeError >= .02) throw new Error(`SubD BRep volume differs from the refined limit-surface reference by ${(volumeRelativeError * 100).toFixed(3)}% (limit 2%)`);
-    const result = solid; solid = null;
-    Object.defineProperty(result, 'subdApproximation', { value: { sampleDepth, fitGrid, fittingTolerance, sewingTolerance, area, volume, referenceArea: reference.area, referenceVolume: reference.volume, areaRelativeError, volumeRelativeError, maxLimitSampleError, finalSurfaceDeviation, limitSampleGrid: 5, referenceGrid: reference.divisions, patchCount: faces.length, creaseCount: cage.sharpness.size, representation: 'sewn-occt-bspline-faces' }, enumerable: true });
-    return result;
-  } finally { dispose(solid); faces.forEach(dispose); }
+  } else conversion.fallbackReason = regularPatchCount ? 'mixed-neighborhood' : 'no-regular-patch';
+  conversion.fallbackPatchCount = regularPatchCount;
+  return build(null, conversion);
 }
 
 export { referenceIntegrals as integrateSubdLimitReference };
