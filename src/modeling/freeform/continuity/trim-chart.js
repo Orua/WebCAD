@@ -20,8 +20,9 @@ function trim(edge,face,{hold,oc}) {
 function domain(face,edge,ctx) {
   const {hold,oc,cad}=ctx;
   const outer=hold(cad.cast(oc.BRepTools.OuterWire(face.wrapped))),edges=outer.edges.map(hold);
-  need(edges.length===4&&face.wires.map(hold).length===1&&edges.some(e=>e.isSame(edge))&&validShape(face,oc),
-    '非等参接边要求无孔的独立四边面。');
+  const holes=face.wires.map(hold).filter(w=>!w.isSame(outer));
+  need(edges.length===4&&holes.length<=16&&edges.some(e=>e.isSame(edge))&&validShape(face,oc),
+    '非等参接边要求独立四边面，内孔最多 16 个。');
   const sides=[[],[]];
   for(const other of edges){
     if(other.isSame(edge))continue;
@@ -46,7 +47,7 @@ function domain(face,edge,ctx) {
   const decreasing=profile[0][0]<fixed;
   need(profile.every(p=>(decreasing?fixed-p[0]:p[0]-fixed)>tol),'裁剪边不能触及或跨越固定对边。');
   const far=profile.reduce((x,p)=>decreasing?Math.min(x,p[0]):Math.max(x,p[0]),fixed);
-  return {profile,curve,start,end,fixed,far,decreasing,edgeForward,exchange};
+  return {profile,curve,start,end,fixed,far,decreasing,edgeForward,exchange,holes};
 }
 
 function choose(n,r){
@@ -138,7 +139,7 @@ export function trimChart(face,edge,basis,side,ctx){
   need(maxDeviationMm<=1e-7&&maxEdgeGapMm<=1e-6,'裁剪域复核偏离原曲面或原边，已保留输入。');
   if(side===1)surface.UReverse();
   return {surface,U1:0,U2:1,V1:0,V2:1,at:side===0?1:0,exchange,edgeForward,
-    reversed:(exchange!==decreasing)!==(side===1),trim:{holes:[]},
+    reversed:(exchange!==decreasing)!==(side===1),trim:{holes:region.holes,region,face},
     chartReport:{method:'bernstein-composition',profileDegree:curve.Degree(),uDegree:surface.UDegree(),
       vDegree:surface.VDegree(),sampleCount:rail.length*9,maxDeviationMm,maxEdgeGapMm}};
 }
