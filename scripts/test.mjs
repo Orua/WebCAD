@@ -132,6 +132,8 @@ if(group==='reference-browser') {
 } else if (group === 'ui-m2a') {
   if (!process.env.WEBCAD_PLAYWRIGHT_CLI || !fs.existsSync(process.env.WEBCAD_PLAYWRIGHT_CLI)) stop('BLOCKED', 'Set WEBCAD_PLAYWRIGHT_CLI to the installed Playwright CLI JavaScript entrypoint; open the isolated webcad-m2a session first.', 2);
   args = [process.env.WEBCAD_PLAYWRIGHT_CLI, '-s=webcad-m2a', 'run-code', '--filename', 'tests/m2a-ui.js'];
+} else if (group === 'e2e' && process.env.WEBCAD_TEST_DIST) {
+  args=['scripts/m1-isolated.mjs'];
 } else if (group === 'e2e') {
   console.log('[e2e] Requires a task-owned isolated service and exactly one empty ready WebCAD test page. The test refuses an existing design. WEBCAD_TEST_URL defaults to http://127.0.0.1:17667/mcp.');
   args = ['tests/m1-e2e.mjs'];
