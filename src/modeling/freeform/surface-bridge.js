@@ -1,4 +1,5 @@
 import {buildSharedEdgeBridge} from './shared-edge-bridge.js';
+import {matchSurface} from './continuity/surface-match.js';
 import {buildSurfaceFill} from '../manufacturing/surface-fill.js';
 import {add,cross,curveReader,distance,dot,fail,joinMm,readShape,scale,scope,sub,tuple,unit} from './exact-input.js';
 
@@ -26,6 +27,7 @@ export function connectorJet(item,fraction,chord,tension,oc,hold) {
 }
 
 export function buildSurfaceBridge(sources,params,cad) {
+  if(params.match!==undefined)return matchSurface(sources,params,cad);
   if(params.sharedTrim)return buildSharedEdgeBridge(sources,params,cad);
   const {hold,close}=scope(), oc=cad.getOC(), cache=new Map();
   try {

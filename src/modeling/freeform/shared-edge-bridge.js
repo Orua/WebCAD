@@ -29,19 +29,21 @@ export function chart(face,edge,side,cad,oc,hold){
     try{return [uv.X(),uv.Y()];}finally{uv.delete();}
   });
   const span=i=>Math.max(...trail.map(x=>x[i]))-Math.min(...trail.map(x=>x[i]));
-  if(span(1)<1e-8&&span(0)>1e-8){surface.ExchangeUV();trail=trail.map(([u,v])=>[v,u]);}
+  const exchange=span(1)<1e-8&&span(0)>1e-8;
+  if(exchange){surface.ExchangeUV();trail=trail.map(([u,v])=>[v,u]);}
   requireGeometry(span(0)<1e-8&&span(1)>1e-8,'所选共边不是当前支撑面的等参边。');
   let {U1,U2,V1,V2}=surface.Bounds(0,0,0,0);
   const u=trail[0][0], vlo=Math.min(...trail.map(x=>x[1])),vhi=Math.max(...trail.map(x=>x[1]));
   const minSide=Math.abs(u-U1)<1e-8,maxSide=Math.abs(u-U2)<1e-8;
   requireGeometry((minSide||maxSide)&&Math.abs(vlo-V1)<1e-8&&Math.abs(vhi-V2)<1e-8,
     '共边没有覆盖支撑面的完整边界；当前不能重建该裁剪面。');
-  if((side===0&&minSide)||(side===1&&maxSide))surface.UReverse();
+  const reverse=(side===0&&minSide)||(side===1&&maxSide);
+  if(reverse)surface.UReverse();
   ({U1,U2,V1,V2}=surface.Bounds(0,0,0,0));
   const actualArea=cad.measureArea(face);
   const fullArea=cad.measureArea(faceFromSurface(surface,cad,oc,hold));
   requireGeometry(Math.abs(actualArea-fullArea)<=Math.max(1e-6,actualArea*1e-6),'支撑面含其他裁剪边或内孔，局部带无法安全裁切。');
-  return {surface,U1,U2,V1,V2,at:side===0?U2:U1};
+  return {surface,U1,U2,V1,V2,at:side===0?U2:U1,reversed:exchange!==reverse,edgeForward:trail[0][1]<trail.at(-1)[1]};
 }
 function lineLength(surface,u0,u1,v){
   let prev=point(surface.Value(u0,v)), length=0;
@@ -51,9 +53,9 @@ function lineLength(surface,u0,u1,v){
   }
   return length;
 }
-function trim(chart,amount,side){
+export function locateSetback(chart,amount,side,minWidthFactor=2.2){
   const {surface,U1,U2,V1,V2,at}=chart, middle=(V1+V2)/2,end=side===0?U1:U2;
-  requireGeometry(lineLength(surface,at,end,middle)>amount*2.2,'退让超出主面的可用带宽。');
+  requireGeometry(lineLength(surface,at,end,middle)>amount*minWidthFactor,'退让超出主面的可用带宽。');
   let near=0,far=1;
   for(let i=0;i<32;i++){
     const t=(near+far)/2;
@@ -63,8 +65,12 @@ function trim(chart,amount,side){
   const cut=lerp(at,end,(near+far)/2);
   const lengths=along.map(t=>lineLength(surface,at,cut,lerp(V1,V2,t)));
   requireGeometry(Math.min(...lengths)>.2*amount&&Math.max(...lengths)<2*amount,'两侧退让沿接界变化过大，无法使用等参裁界。');
+  return {cut,nominalMm:amount,minMm:Math.min(...lengths),maxMm:Math.max(...lengths)};
+}
+function trim(chart,amount,side){
+  const {surface,U1,U2,V1,V2}=chart,{cut,...width}=locateSetback(chart,amount,side);
   surface.Segment(side===0?U1:cut,side===0?cut:U2,V1,V2,1e-9,1e-9);
-  return {nominalMm:amount,minMm:Math.min(...lengths),maxMm:Math.max(...lengths)};
+  return width;
 }
 function normalizeV(surface,oc,hold){
   const last=surface.NbVKnots(),firstV=surface.VKnot(1),scale=surface.VKnot(last)-firstV;
