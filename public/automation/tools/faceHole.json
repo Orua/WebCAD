@@ -47,6 +47,10 @@
         "type": "boolean",
         "description": "Through body",
         "default": false
+      },
+      "followFace": {
+        "type": "boolean",
+        "description": "Keep the original in-plane hole position on a uniquely identified, parallel extreme face during subsequent rebuilds"
       }
     },
     "required": [
@@ -115,7 +119,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "World XYZ point on a planar face. Drill inward along the negative outward face normal. through computes depth from body bounds.",
+  "coordinateConvention": "World XYZ point on a planar face. Drill inward along the negative outward face normal. through computes depth from body bounds. Optional followFace:true repositions only the normal coordinate on a uniquely identified parallel extreme face. The original point must lie on the selected face. Bound coordinates cannot be overridden.",
   "title": "Drill inward from a planar face",
   "category": "modification",
   "synonyms": [
@@ -127,7 +131,7 @@
     "面上打孔"
   ],
   "description": "Drill inward from a planar face",
-  "schemaHash": "sha256:aa975e9221b391957785a7ea13adf280c034ab9a2c06d405340435601ac34fd8",
+  "schemaHash": "sha256:63784db51a178b0a37b05eadce13e0f990c27310dc67c6542f378fb96659f1f0",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -333,6 +337,17 @@
           null
         ],
         "default": false
+      },
+      "followFace": {
+        "meaning": "Keep the original in-plane hole position on a uniquely identified, parallel extreme face during subsequent rebuilds",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       }
     },
     "refs": {
@@ -844,7 +859,7 @@
   "selectionGuide": {
     "groupId": "holes",
     "groupTitle": "孔、槽、凸台与车削",
-    "chooseWhen": "从指定平面面向内打孔，定位依据当前面。",
+    "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。",
     "alternatives": [
       {
         "id": "hole",
@@ -914,5 +929,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f6564c7001f439753d513e90a415d797011a4cf99eef4e4964cbb4abc13523f2"
+  "docsHash": "sha256:83485dc7f71070d88a98930431bd81c0dee043e3feaf9ac6e35323979389f66e"
 }

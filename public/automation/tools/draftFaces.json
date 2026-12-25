@@ -793,7 +793,7 @@
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -859,5 +859,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a0b1366184ab56d3cd7743e1bed6a5e4e52961c7c5d4460be2da3185e9964314"
+  "docsHash": "sha256:cecea365ccd97ebaac747b735be58f74031b27e49ad24796f9fe9b1d2566ffb5"
 }

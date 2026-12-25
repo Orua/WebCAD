@@ -1,9 +1,9 @@
 {
   "version": "1.85.0",
-  "buildId": "63465c1ea4a6cd3a30570d926a06fa5cc2f6acaa-src-c82af3bb9fb371f1",
+  "buildId": "d64e8e8387997c6f4d58aa5f96fcb2aceef9d33f-src-71882ccc18ea97ce",
   "searchVersion": "2",
-  "catalogHash": "sha256:2a020a20085bbe3eed37fd79764e95288d7bcccdaee4849e62fadc9e36218800",
-  "docsHash": "sha256:8ecf1092a40d970b11cd873677d90ea1e56f70c08e279cd35b4c9347e2367eb9",
+  "catalogHash": "sha256:0c21681bed66136ba9ff88607b81e76d4eae27bb45e3edc4a236b66aa8506f3e",
+  "docsHash": "sha256:f12ba8c6287a9287e3e72843598c3428745bfbacaf8648da85781d17d96e3487",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -217,7 +217,7 @@
       "label": "圆线弹簧",
       "category": "creation",
       "version": "1.0.0",
-      "docsHash": "sha256:4286d8dfc0c5d7f7a9ef9d21d7159e2cd21b35b83d23685c3e6145ac772a2bb1",
+      "docsHash": "sha256:7854a6b831a594802b60d273652a7f8008f05735a5ed20aa6dbc4da70d0e9dfd",
       "url": "tools/coil.json"
     },
     {
@@ -289,7 +289,7 @@
       "label": "平面拔模",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:81376308d1ab9d5524af68ac165e94899634b1b1e678e25f2a8a1720f253f1f8",
+      "docsHash": "sha256:6a57dc41e903607d713727d1630a82fef4ea7256dbc32aa93806e1ad3e05fa89",
       "url": "tools/draftByPlane.json"
     },
     {
@@ -298,7 +298,7 @@
       "label": "受限拔模",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:a0b1366184ab56d3cd7743e1bed6a5e4e52961c7c5d4460be2da3185e9964314",
+      "docsHash": "sha256:cecea365ccd97ebaac747b735be58f74031b27e49ad24796f9fe9b1d2566ffb5",
       "url": "tools/draftFaces.json"
     },
     {
@@ -379,7 +379,7 @@
       "label": "锣槽",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:db12e58c6f147dffca35175a481745e94b74dba42df72348401732bb423bd3da",
+      "docsHash": "sha256:af8d9432e2d307d1efa1ed1f214737a42d65f59b41ea9d2243dac363c2118589",
       "url": "tools/faceGroove.json"
     },
     {
@@ -388,7 +388,7 @@
       "label": "面上打孔",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:f6564c7001f439753d513e90a415d797011a4cf99eef4e4964cbb4abc13523f2",
+      "docsHash": "sha256:83485dc7f71070d88a98930431bd81c0dee043e3feaf9ac6e35323979389f66e",
       "url": "tools/faceHole.json"
     },
     {
@@ -460,7 +460,7 @@
       "label": "螺旋线",
       "category": "creation",
       "version": "1.0.0",
-      "docsHash": "sha256:86d19861e8bf1d3ef59c366028e6574a7d0bad0b9bd14b440d799b5ea6d66d6a",
+      "docsHash": "sha256:504ab4e5637e3e7f6c72bfced9ef695b0aec4e6929620b880199c4834622eea9",
       "url": "tools/helix.json"
     },
     {
@@ -469,7 +469,7 @@
       "label": "打孔",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:93928fdd53be28e1c4e59b7be77a29b105445696d6d5b817a6c985f929333072",
+      "docsHash": "sha256:c7849fd5f679db923d1051d7a23f17b5982e07ec237177e53b50be78f782b454",
       "url": "tools/hole.json"
     },
     {
@@ -478,7 +478,7 @@
       "label": "孔向导",
       "category": "modification",
       "version": "1.1.0",
-      "docsHash": "sha256:4a3d7f4568fa4fbb14dc8cdd0d9ccf8e93a4eb7b9afa7b9af2c1e3b2ae511058",
+      "docsHash": "sha256:673e4a0965ae10099e6dcd5309849b3ddb76c37181e2c5f6dd2ce963c349742f",
       "url": "tools/holeWizard.json"
     },
     {
@@ -496,7 +496,7 @@
       "label": "内车",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:69c024b6ef058bc7af2b839feabb42f6ec89c8437eeede0843d1eee6ede554de",
+      "docsHash": "sha256:b4767e80003b99ed3775309791d7be040acac20e3a72b4a8c026fbb1df6e880c",
       "url": "tools/innerTurn.json"
     },
     {
@@ -640,7 +640,7 @@
       "label": "批量圆柱凸台",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:6a9ae6b125e2f84d44fbf2a21b9b5c8c1f87fe928eee6c36b276ea7c4597f736",
+      "docsHash": "sha256:d18552b381c83cefe033be17ad223795f53736d9812a7b84ade39bc732e99fef",
       "url": "tools/multiBoss.json"
     },
     {
@@ -649,7 +649,7 @@
       "label": "多位置打孔",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:dd84f87b59a178a301591140cf50127a27c70f6cb0cbd8367c50301b310762c7",
+      "docsHash": "sha256:fd10b88c7f9eaa4cd0d17f2a1b440af7c28d75a8114c267e42ef1716cd0d372b",
       "url": "tools/multiHole.json"
     },
     {
@@ -658,7 +658,7 @@
       "label": "批量矩形凹槽",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:848cce2d3a70b17de62ecffc8d76330f88798f450b19c8aca39e74ec31a07445",
+      "docsHash": "sha256:4f9e7fc22237365376ed566112a57c5d350478a5b6e3d3f4e391aef3b9bbdbdd",
       "url": "tools/multiPocket.json"
     },
     {
@@ -694,7 +694,7 @@
       "label": "外车",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:50ef7cb57b47a2d44801185a04990362ce022ec3488686fffe24020dcb6183bf",
+      "docsHash": "sha256:fb4d83f00d0b1f180b7c15aa054b28e28e6b1ca61f88ac03576e071c876df25a",
       "url": "tools/outerTurn.json"
     },
     {
@@ -793,7 +793,7 @@
       "label": "沿面法向的投影刻槽 / Surface-normal projected groove",
       "category": "modification",
       "version": "legacy-1",
-      "docsHash": "sha256:27f46019d8bfa6d58f2b3c6da2af10b724ddaf0a1a7c46fb98df4dd93ba379f8",
+      "docsHash": "sha256:90172a588eb5640a0965860fafb4f708a2bfd837d658c8a235f008f46b0e36e3",
       "url": "tools/projectedGroove.json"
     },
     {
@@ -991,7 +991,7 @@
       "label": "长圆槽",
       "category": "modification",
       "version": "legacy-1",
-      "docsHash": "sha256:1100920a295345e2013ba3e903694525a0991f9ccb2291d0c6a138063a3435c1",
+      "docsHash": "sha256:c78755bdaf1a6530a4db9dc41d19a0bc0efb1d4d4a3511e227d7ae0148715d28",
       "url": "tools/slot.json"
     },
     {
@@ -1117,7 +1117,7 @@
       "label": "攻牙",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:05d5c6acbffde8754d22b66b7623e6ef79e2382f76b2f4681f48378c467345b1",
+      "docsHash": "sha256:a010288e620559462f5c567b420b428e9964819f0872e2cf4ed332df7915b92c",
       "url": "tools/tap.json"
     },
     {
@@ -1135,7 +1135,7 @@
       "label": "螺纹 V 槽",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:fd316c71937ccf61bdc67a4a08ca28ccead7d9d72fb9eaa650d4fbaf14ee17aa",
+      "docsHash": "sha256:b4183b9dc42d9b284adc0bd625b46825dd0d294f4cc857b25524db41d8c229c1",
       "url": "tools/thread.json"
     },
     {
@@ -3739,12 +3739,12 @@
     },
     {
       "id": "api.tool-selection",
-      "docsHash": "sha256:33986ea98a7017cf55e123bad2fc39590c3c4a98896c1e50c0031e3dfa6319f1",
+      "docsHash": "sha256:6daebfd70c5af2c2ff567e398a5dbebeb64164679c42b99d7ffa882e586e20e4",
       "url": "docs/api.tool-selection.md"
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:e0191202da7db2298e1569d1a79f6f4c5dc3458ab4e2c5835efd7fdb903c847e",
+      "docsHash": "sha256:79f451174ae88c53221f44e736fb34f671898091060e4b1bf9d84339b26e2929",
       "url": "docs/api.ui-coverage.md"
     },
     {

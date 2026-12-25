@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "adapterVersion": 2,
-  "buildId": "63465c1ea4a6cd3a30570d926a06fa5cc2f6acaa-src-c82af3bb9fb371f1",
-  "catalogHash": "sha256:2a020a20085bbe3eed37fd79764e95288d7bcccdaee4849e62fadc9e36218800",
-  "docsHash": "sha256:8ecf1092a40d970b11cd873677d90ea1e56f70c08e279cd35b4c9347e2367eb9",
+  "buildId": "d64e8e8387997c6f4d58aa5f96fcb2aceef9d33f-src-71882ccc18ea97ce",
+  "catalogHash": "sha256:0c21681bed66136ba9ff88607b81e76d4eae27bb45e3edc4a236b66aa8506f3e",
+  "docsHash": "sha256:f12ba8c6287a9287e3e72843598c3428745bfbacaf8648da85781d17d96e3487",
   "contractHash": "sha256:ff3a9f577c6ac2f65633a9f97d322f16adc35e27cd4d92921e31399766702297",
   "protocol": "goldenluck.webcad/1",
   "files": [

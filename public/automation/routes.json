@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.85.0",
-  "buildId": "63465c1ea4a6cd3a30570d926a06fa5cc2f6acaa-src-c82af3bb9fb371f1",
-  "catalogHash": "sha256:2a020a20085bbe3eed37fd79764e95288d7bcccdaee4849e62fadc9e36218800",
-  "docsHash": "sha256:8ecf1092a40d970b11cd873677d90ea1e56f70c08e279cd35b4c9347e2367eb9",
+  "buildId": "d64e8e8387997c6f4d58aa5f96fcb2aceef9d33f-src-71882ccc18ea97ce",
+  "catalogHash": "sha256:0c21681bed66136ba9ff88607b81e76d4eae27bb45e3edc4a236b66aa8506f3e",
+  "docsHash": "sha256:f12ba8c6287a9287e3e72843598c3428745bfbacaf8648da85781d17d96e3487",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -453,10 +453,13 @@
     },
     "faceHole": {
       "tools": [
-        "faceHole"
+        "faceHole",
+        "feature.edit",
+        "queryGeometry",
+        "getState"
       ],
       "method": "execute",
-      "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+      "usage": "孔中心必须落在所选平面内。followFace:true 可随唯一的平行外平面沿法向更新孔心，默认关闭。若移动会改写已绑定坐标则拒绝。读取特征的 point 和 topologyReferences.holePointSupport。"
     },
     "fillet": {
       "tools": [
@@ -2150,7 +2153,7 @@
     "faceBoundary": "提取面边界 / 提取边界",
     "faceExtrude": "面上拉伸",
     "faceGroove": "锣槽",
-    "faceHole": "面上打孔",
+    "faceHole": "面上打孔 / 修改参数或抑制特征 / queryGeometry / getState",
     "fittedSurface": "拟合曲面",
     "flattenFace": "柱锥面展开 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
     "gordonSurface": "Gordon 控制网曲面 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",

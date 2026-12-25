@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.85.0 · sha256:2a020a20085bbe3eed37fd79764e95288d7bcccdaee4849e62fadc9e36218800
+API 1.85.0 · sha256:0c21681bed66136ba9ff88607b81e76d4eae27bb45e3edc4a236b66aa8506f3e
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -12631,7 +12631,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## 孔、槽、凸台与车削
 - hole：从世界坐标起点沿方向切圆孔。
-- faceHole：从指定平面面向内打孔，定位依据当前面。
+- faceHole：从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。
 - holeWizard：直接生成普通孔、圆柱沉孔或锥形沉头孔，支持指定盲孔钻尖。
 - multiHole：在多个世界起点依次切圆孔；不是孔向导的孔型选择。
 - slot：切两半圆加两直边的胶囊形槽。
@@ -13300,10 +13300,13 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "faceHole": {
     "tools": [
-      "faceHole"
+      "faceHole",
+      "feature.edit",
+      "queryGeometry",
+      "getState"
     ],
     "method": "execute",
-    "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+    "usage": "孔中心必须落在所选平面内。followFace:true 可随唯一的平行外平面沿法向更新孔心，默认关闭。若移动会改写已绑定坐标则拒绝。读取特征的 point 和 topologyReferences.holePointSupport。"
   },
   "fittedSurface": {
     "tools": [
@@ -39427,7 +39430,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -39493,7 +39496,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4286d8dfc0c5d7f7a9ef9d21d7159e2cd21b35b83d23685c3e6145ac772a2bb1"
+  "docsHash": "sha256:7854a6b831a594802b60d273652a7f8008f05735a5ed20aa6dbc4da70d0e9dfd"
 }
 ```
 
@@ -48270,7 +48273,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -48336,7 +48339,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:81376308d1ab9d5524af68ac165e94899634b1b1e678e25f2a8a1720f253f1f8"
+  "docsHash": "sha256:6a57dc41e903607d713727d1630a82fef4ea7256dbc32aa93806e1ad3e05fa89"
 }
 ```
 
@@ -49138,7 +49141,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -49204,7 +49207,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a0b1366184ab56d3cd7743e1bed6a5e4e52961c7c5d4460be2da3185e9964314"
+  "docsHash": "sha256:cecea365ccd97ebaac747b735be58f74031b27e49ad24796f9fe9b1d2566ffb5"
 }
 ```
 
@@ -56625,7 +56628,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -56687,7 +56690,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:db12e58c6f147dffca35175a481745e94b74dba42df72348401732bb423bd3da"
+  "docsHash": "sha256:af8d9432e2d307d1efa1ed1f214737a42d65f59b41ea9d2243dac363c2118589"
 }
 ```
 
@@ -56743,6 +56746,10 @@ workbench.invokeExtension: contextPolicy=revision
         "type": "boolean",
         "description": "Through body",
         "default": false
+      },
+      "followFace": {
+        "type": "boolean",
+        "description": "Keep the original in-plane hole position on a uniquely identified, parallel extreme face during subsequent rebuilds"
       }
     },
     "required": [
@@ -56811,7 +56818,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "World XYZ point on a planar face. Drill inward along the negative outward face normal. through computes depth from body bounds.",
+  "coordinateConvention": "World XYZ point on a planar face. Drill inward along the negative outward face normal. through computes depth from body bounds. Optional followFace:true repositions only the normal coordinate on a uniquely identified parallel extreme face. The original point must lie on the selected face. Bound coordinates cannot be overridden.",
   "title": "Drill inward from a planar face",
   "category": "modification",
   "synonyms": [
@@ -56823,7 +56830,7 @@ workbench.invokeExtension: contextPolicy=revision
     "面上打孔"
   ],
   "description": "Drill inward from a planar face",
-  "schemaHash": "sha256:aa975e9221b391957785a7ea13adf280c034ab9a2c06d405340435601ac34fd8",
+  "schemaHash": "sha256:63784db51a178b0a37b05eadce13e0f990c27310dc67c6542f378fb96659f1f0",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -57029,6 +57036,17 @@ workbench.invokeExtension: contextPolicy=revision
           null
         ],
         "default": false
+      },
+      "followFace": {
+        "meaning": "Keep the original in-plane hole position on a uniquely identified, parallel extreme face during subsequent rebuilds",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       }
     },
     "refs": {
@@ -57540,7 +57558,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "holes",
     "groupTitle": "孔、槽、凸台与车削",
-    "chooseWhen": "从指定平面面向内打孔，定位依据当前面。",
+    "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。",
     "alternatives": [
       {
         "id": "hole",
@@ -57610,7 +57628,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f6564c7001f439753d513e90a415d797011a4cf99eef4e4964cbb4abc13523f2"
+  "docsHash": "sha256:83485dc7f71070d88a98930431bd81c0dee043e3feaf9ac6e35323979389f66e"
 }
 ```
 
@@ -65785,7 +65803,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -65851,7 +65869,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:86d19861e8bf1d3ef59c366028e6574a7d0bad0b9bd14b440d799b5ea6d66d6a"
+  "docsHash": "sha256:504ab4e5637e3e7f6c72bfced9ef695b0aec4e6929620b880199c4834622eea9"
 }
 ```
 
@@ -66681,7 +66699,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -66747,7 +66765,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:93928fdd53be28e1c4e59b7be77a29b105445696d6d5b817a6c985f929333072"
+  "docsHash": "sha256:c7849fd5f679db923d1051d7a23f17b5982e07ec237177e53b50be78f782b454"
 }
 ```
 
@@ -67735,7 +67753,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "multiHole",
@@ -67805,7 +67823,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4a3d7f4568fa4fbb14dc8cdd0d9ccf8e93a4eb7b9afa7b9af2c1e3b2ae511058"
+  "docsHash": "sha256:673e4a0965ae10099e6dcd5309849b3ddb76c37181e2c5f6dd2ce963c349742f"
 }
 ```
 
@@ -69237,7 +69255,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -69299,7 +69317,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:69c024b6ef058bc7af2b839feabb42f6ec89c8437eeede0843d1eee6ede554de"
+  "docsHash": "sha256:b4767e80003b99ed3775309791d7be040acac20e3a72b4a8c026fbb1df6e880c"
 }
 ```
 
@@ -86664,7 +86682,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -86726,7 +86744,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6a9ae6b125e2f84d44fbf2a21b9b5c8c1f87fe928eee6c36b276ea7c4597f736"
+  "docsHash": "sha256:d18552b381c83cefe033be17ad223795f53736d9812a7b84ade39bc732e99fef"
 }
 ```
 
@@ -87652,7 +87670,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -87714,7 +87732,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dd84f87b59a178a301591140cf50127a27c70f6cb0cbd8367c50301b310762c7"
+  "docsHash": "sha256:fd10b88c7f9eaa4cd0d17f2a1b440af7c28d75a8114c267e42ef1716cd0d372b"
 }
 ```
 
@@ -88626,7 +88644,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -88688,7 +88706,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:848cce2d3a70b17de62ecffc8d76330f88798f450b19c8aca39e74ec31a07445"
+  "docsHash": "sha256:4f9e7fc22237365376ed566112a57c5d350478a5b6e3d3f4e391aef3b9bbdbdd"
 }
 ```
 
@@ -92276,7 +92294,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -92338,7 +92356,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:50ef7cb57b47a2d44801185a04990362ce022ec3488686fffe24020dcb6183bf"
+  "docsHash": "sha256:fb4d83f00d0b1f180b7c15aa054b28e28e6b1ca61f88ac03576e071c876df25a"
 }
 ```
 
@@ -104053,7 +104071,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -104115,7 +104133,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:27f46019d8bfa6d58f2b3c6da2af10b724ddaf0a1a7c46fb98df4dd93ba379f8"
+  "docsHash": "sha256:90172a588eb5640a0965860fafb4f708a2bfd837d658c8a235f008f46b0e36e3"
 }
 ```
 
@@ -137656,7 +137674,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -137718,7 +137736,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1100920a295345e2013ba3e903694525a0991f9ccb2291d0c6a138063a3435c1"
+  "docsHash": "sha256:c78755bdaf1a6530a4db9dc41d19a0bc0efb1d4d4a3511e227d7ae0148715d28"
 }
 ```
 
@@ -153731,7 +153749,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -153801,7 +153819,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:05d5c6acbffde8754d22b66b7623e6ef79e2382f76b2f4681f48378c467345b1"
+  "docsHash": "sha256:a010288e620559462f5c567b420b428e9964819f0872e2cf4ed332df7915b92c"
 }
 ```
 
@@ -155480,7 +155498,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "faceHole",
-        "chooseWhen": "从指定平面面向内打孔，定位依据当前面。"
+        "chooseWhen": "从指定平面向内打孔。followFace 仅沿法向跟随唯一的平行外平面，默认保持世界坐标。"
       },
       {
         "id": "holeWizard",
@@ -155550,7 +155568,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fd316c71937ccf61bdc67a4a08ca28ccead7d9d72fb9eaa650d4fbaf14ee17aa"
+  "docsHash": "sha256:b4183b9dc42d9b284adc0bd625b46825dd0d294f4cc857b25524db41d8c229c1"
 }
 ```
 
