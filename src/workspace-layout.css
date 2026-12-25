@@ -172,7 +172,8 @@
 .right-panel .cad-dialog .form-field{min-width:0;font-size:13px}
 .right-panel .cad-dialog input:not([type="checkbox"]),.right-panel .cad-dialog select{width:100%;min-width:0;min-height:34px;font-size:14px}
 .right-panel .cad-dialog .dialog-footer{position:sticky;bottom:-12px;z-index:3;margin-top:auto;padding:10px 0 12px;background:#fff;display:flex;flex-wrap:wrap}
-.right-panel .cad-dialog .dialog-footer button{min-height:36px;flex:1}
+.right-panel .cad-dialog .cage-actions{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0}
+.right-panel .cad-dialog .cage-actions button,.right-panel .cad-dialog .dialog-footer button{min-height:36px;flex:1}
 .task-target{padding:8px 10px;border:1px solid #c8d0dc;background:#f4f6fa;border-radius:6px;font-size:13px;line-height:1.4}
 .task-target[data-ready="false"]{border-color:#e0d3b0;background:#fffaf0;color:#785c28}
 .frame-orientation-draft{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding-top:10px;border-top:1px solid #dcdfe4}

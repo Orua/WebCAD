@@ -32,7 +32,7 @@ export function createCageBrushPanel({ element, button, onChange, onAdd, onRemov
     name: 'cageBrushProtectCreases', type: 'checkbox',
   }));
   const summary = element('p', { class: 'property-footnote', role: 'status' });
-  const actions = element('div', { class: 'dialog-footer' });
+  const actions = element('div', { class: 'cage-actions' });
   const add = button('添加笔刷到草稿', onAdd, 'secondary');
   const remove = button('撤回草稿末笔', onRemove, 'secondary');
   actions.append(remove, add);

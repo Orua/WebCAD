@@ -303,9 +303,9 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
     }
   }, 'primary');
 
-  const controls = element('div', { class: 'dialog-footer' });
+  const controls = element('div', { class: 'cage-actions' });
   controls.append(clear, pin, unpin);
-  const historyControls = element('div', { class: 'dialog-footer' });
+  const historyControls = element('div', { class: 'cage-actions' });
   historyControls.append(undo, redo);
   const footer = element('div', { class: 'dialog-footer' });
   footer.append(cancel, reset, adjust, apply);
