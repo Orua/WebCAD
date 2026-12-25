@@ -44,7 +44,7 @@ export function chart(face,edge,side,cad,oc,hold,{allowRational=false}={}){
   const actualArea=cad.measureArea(face);
   const fullArea=cad.measureArea(faceFromSurface(surface,cad,oc,hold));
   requireGeometry(Math.abs(actualArea-fullArea)<=Math.max(1e-6,actualArea*1e-6),'支撑面含其他裁剪边或内孔，局部带无法安全裁切。');
-  return {surface,U1,U2,V1,V2,at:side===0?U2:U1,reversed:exchange!==reverse,edgeForward:trail[0][1]<trail.at(-1)[1]};
+  return {surface,U1,U2,V1,V2,at:side===0?U2:U1,exchange,reversed:exchange!==reverse,edgeForward:trail[0][1]<trail.at(-1)[1]};
 }
 function lineLength(surface,u0,u1,v){
   let prev=point(surface.Value(u0,v)), length=0;

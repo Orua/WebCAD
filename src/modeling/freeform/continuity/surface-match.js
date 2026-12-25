@@ -94,12 +94,12 @@ function adjust(surface,target,cut,order,strength,oc,hold) {
   return maxControlShiftMm;
 }
 
-function measure(before,after,target,{U1,U2},targetU,cut,oc,hold) {
+function measure(before,after,target,{end,sign,cut,targetU,protectedU},oc,hold) {
   const p=hold(new oc.gp_Pnt()),vectors=samples(5,()=>hold(new oc.gp_Vec()));
-  function jet(surface,u,v) {
+  function jet(surface,u,v,orientation=1) {
     surface.D2(u,v,p,...vectors);
     const [du,dv,duu,dvv,duv]=vectors.map(tuple);
-    const normal=unit(cross(du,dv));
+    const normal=unit(scale(cross(du,dv),orientation));
     need(normal&&dot(dv,dv)>0,'匹配接缝含无法确定法向的奇点。');
     // Remove the along-edge component before evaluating normal curvature.
     const a=-dot(du,dv)/dot(dv,dv),across=add(du,scale(dv,a));
@@ -119,9 +119,9 @@ function measure(before,after,target,{U1,U2},targetU,cut,oc,hold) {
   let protectedDriftMm=0,minOrientationRatio=Infinity;
   for(let i=0;i<=40;i++){
     const v=i/40,reference=jet(target,targetU,v);
-    update(original,jet(before,U2,v),reference);
-    update(result,jet(after,U2,v),reference);
-    for(const u of [U1,cut]){
+    update(original,jet(before,end,v,sign),reference);
+    update(result,jet(after,end,v,sign),reference);
+    for(const u of protectedU){
       before.D0(u,v,p);const position=tuple(p);
       after.D0(u,v,p);
       protectedDriftMm=Math.max(protectedDriftMm,distance(position,tuple(p)));
@@ -131,11 +131,29 @@ function measure(before,after,target,{U1,U2},targetU,cut,oc,hold) {
       return cross(tuple(vectors[0]),tuple(vectors[1]));
     };
     for(let j=0;j<=16;j++){
-      const u=cut+(U2-cut)*j/16,a=jacobian(before,u),b=jacobian(after,u);
+      const u=cut+(end-cut)*j/16,a=jacobian(before,u),b=jacobian(after,u);
       minOrientationRatio=Math.min(minOrientationRatio,dot(a,b)/dot(a,a));
     }
   }
   return {before:original,after:result,protectedDriftMm,minOrientationRatio};
+}
+
+// Bound the elevated net and V knot union before native allocation.
+function alignBasis(A,B,oc,hold){
+  const degree=Math.max(A.VDegree(),B.VDegree());
+  const count=(s,axis,d)=>s['Nb'+axis+'Poles']()+(d-s[axis+'Degree']())*(s['Nb'+axis+'Knots']()-1);
+  const columns=count(A,'V',degree)+count(B,'V',degree)-degree-1;
+  const rows=Math.max(count(A,'U',Math.max(5,A.UDegree()))+Math.max(3,A.UDegree()-2),
+    count(B,'U',Math.max(2,B.UDegree())));
+  need(rows*columns<=50000,'统一曲面基函数后控制网超出匹配容量。');
+  mergeBasis(A,B,oc,hold);
+}
+
+function aggregate(boundaries,key){
+  const records=boundaries.map(row=>row[key]);
+  const max=field=>Math.max(...records.map(row=>row[field]));
+  return {basis:'sampled',validSamples:records.reduce((sum,row)=>sum+row.validSamples,0),
+    maxGapMm:max('maxGapMm'),maxAngleDeg:max('maxAngleDeg'),maxCurvatureDeltaPerMm:max('maxCurvatureDeltaPerMm')};
 }
 
 export function matchSurface(sources,params,cad) {
@@ -143,12 +161,15 @@ export function matchSurface(sources,params,cad) {
   const order=['G0','G1','G2'].indexOf(a.continuity);
   need(match&&!params.sharedTrim&&params.tension===undefined&&order>=0&&a.continuity===b.continuity&&
     a.refIndex!==b.refIndex&&['direct','reverse'].includes(pairing),'匹配须选择两张独立面、相同接续级别，不使用退让或过渡张力。');
-  const {strength,influenceMm}=match;
+  const {strength,influenceMm,opposite}=match;
+  if(opposite!==undefined)need(opposite?.target&&opposite.edgeId!==a.edgeId&&
+    ![a.refIndex,b.refIndex].includes(opposite.target.refIndex)&&opposite.target.continuity===a.continuity&&
+    ['direct','reverse'].includes(opposite.pairing),'对边须选取第三张独立参考面，且两侧的接续级别须一致。');
   need(Number.isFinite(strength)&&strength>=.01&&strength<=1&&Number.isFinite(influenceMm)&&influenceMm>=.05&&influenceMm<=60,
     '匹配强度须为 0.01–1，作用宽度须为 0.05–60 mm。');
   const {hold,close}=scope(),oc=cad.getOC(),cache=new Map();
   try{
-    const [left,right]=[a,b].map((ref,side)=>{
+    function readChart(ref,side){
       const face=readShape(sources,ref,'faces',hold,cache),edge=readShape(sources,ref,'edges',hold,cache);
       // fittedSurface deliberately wraps its single face in a compound.
       const source=sources[ref.refIndex],boundaries=face.edges.map(hold);
@@ -160,28 +181,53 @@ export function matchSurface(sources,params,cad) {
       need(s.NbVPoles()<=512&&s.NbUPoles()<=512&&s.UDegree()<=12&&s.VDegree()<=12,
         '单边匹配控制网或次数超出容量。');
       return {...data,flip:(face.orientation==='backward')!==data.reversed};
-    });
-    const A=left.surface,B=right.surface;
-    if((left.edgeForward!==right.edgeForward)!==(pairing==='reverse'))B.VReverse();
-    // Bound the elevated net and V knot union before native allocation.
-    const degree=Math.max(A.VDegree(),B.VDegree());
-    const count=(s,axis,d)=>s['Nb'+axis+'Poles']()+(d-s[axis+'Degree']())*(s['Nb'+axis+'Knots']()-1);
-    const columns=count(A,'V',degree)+count(B,'V',degree)-degree-1;
-    const rows=Math.max(count(A,'U',Math.max(5,A.UDegree()))+Math.max(3,A.UDegree()-2),
-      count(B,'U',Math.max(2,B.UDegree())));
-    need(rows*columns<=50000,'统一曲面基函数后控制网超出匹配容量。');
-    mergeBasis(A,B,oc,hold);
+    }
+    function pair(source,reference,direction){
+      const src=readChart(source,0),dst=readChart(reference,1);
+      if((src.edgeForward!==dst.edgeForward)!==(direction==='reverse'))dst.surface.VReverse();
+      const {cut,...influence}=locateSetback(src,influenceMm,0,1);
+      return {src,dst,source,reference,pairing:direction,cut,influence};
+    }
+    const first=pair(a,b,pairing),left=first.src,A=left.surface;
+    const pairs=[first];
+    let protectedU=[left.U1,first.cut];
+    if(opposite){
+      const other=pair({...a,edgeId:opposite.edgeId},opposite.target,opposite.pairing);
+      need(other.src.exchange===left.exchange&&other.src.reversed!==left.reversed,
+        '第二条匹配边须与第一条边相对，不能共用端点。');
+      const secondCut=left.U1+left.U2-other.cut;
+      need(secondCut+1e-9<first.cut,'两侧匹配带重叠，请减小影响宽度。');
+      protectedU=[secondCut,(secondCut+first.cut)/2,first.cut];
+      pairs.push(other);
+    }
+    // Reverse only a detached working surface. The two compact correction
+    // bands do not meet. Both are checked on the final face, in its own UV.
+    alignBasis(A,first.dst.surface,oc,hold);
     const before=hold(new oc.Geom_BSplineSurface(A));
-    const {cut,...influence}=locateSetback(left,influenceMm,0,1);
-    const maxControlShiftMm=adjust(A,B,cut,order,strength,oc,hold);
+    first.shift=adjust(A,first.dst.surface,first.cut,order,strength,oc,hold);
+    if(opposite){
+      const other=pairs[1];
+      A.UReverse();
+      alignBasis(A,other.dst.surface,oc,hold);
+      other.shift=adjust(A,other.dst.surface,other.cut,order,strength,oc,hold);
+      A.UReverse();
+    }
     const built=faceOf(A,{cad,oc,hold});
     const face=left.flip?hold(cad.cast(built.wrapped.Reversed())):built;
-    const measured=measure(before,hold(new oc.BRepAdaptor_Surface(face.wrapped,true)),B,left,right.U1,cut,oc,hold);
-    const {after,protectedDriftMm,minOrientationRatio}=measured;
-    const reached=after.maxGapMm<=toleranceMm&&(order<1||after.maxAngleDeg<=.1)&&
-      (order<2||after.maxCurvatureDeltaPerMm<=.001)&&protectedDriftMm<=1e-6&&minOrientationRatio>.04;
-    const report={kind:'surface-match',continuity:a.continuity,pairing,strength,influence,maxControlShiftMm,
-      source:a,reference:b,rational:A.IsURational()||A.IsVRational(),reached,...measured};
+    const finalSurface=hold(new oc.BRepAdaptor_Surface(face.wrapped,true));
+    const boundaries=pairs.map(({source,reference,pairing,dst,cut,influence,shift},index)=>{
+      const measured=measure(before,finalSurface,dst.surface,{end:index?left.U1:left.U2,sign:index?-1:1,
+        cut:index?protectedU[0]:cut,targetU:dst.U1,protectedU},oc,hold);
+      const {after,protectedDriftMm,minOrientationRatio}=measured;
+      const reached=after.maxGapMm<=toleranceMm&&(order<1||after.maxAngleDeg<=.1)&&
+        (order<2||after.maxCurvatureDeltaPerMm<=.001)&&protectedDriftMm<=1e-6&&minOrientationRatio>.04;
+      return {source,reference,pairing,influence,maxControlShiftMm:shift,reached,...measured};
+    });
+    const reached=boundaries.every(row=>row.reached);
+    const report={kind:'surface-match',continuity:a.continuity,strength,rational:A.IsURational()||A.IsVRational(),
+      ...boundaries[0],reached,boundaries,before:aggregate(boundaries,'before'),after:aggregate(boundaries,'after'),
+      maxControlShiftMm:Math.max(...boundaries.map(row=>row.maxControlShiftMm)),
+      minOrientationRatio:Math.min(...boundaries.map(row=>row.minOrientationRatio))};
     if(!reached)
       throw Object.assign(new Error('匹配未通过接缝、保护边或翻折检查，保留原面。'),{code:'FREEFORM_TOLERANCE',report});
     const output=face.clone();

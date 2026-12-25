@@ -79,3 +79,38 @@ test('rational boundary matching uses homogeneous jets and verifies G2 on the se
     assert.deepEqual(sources.map(f=>f.serialize()),saved);
   }finally{close();}
 });
+
+test('two rational boundary bands match simultaneously and preserve the middle of the source face',t=>{
+  const {hold,close}=scope();
+  try{
+    const a=rationalPatch(hold,-8,0,(x,y)=>2.05+.01*x+.02*y);
+    const b=rationalPatch(hold,0,8,(x,y)=>2+.03*x*x+.02*y,{v:[1,1.04,.95,1],factor:3});
+    const c=rationalPatch(hold,-16,-8,(x,y)=>2+.018*(x+8)**2+.02*y,{u:[1,1.07,1.09,1],factor:.8});
+    const sources=[a,b,c],saved=sources.map(f=>f.serialize());
+    const input=paramsFor(hold,a,b);
+    input.match.opposite={edgeId:edgeAt(a,-8,hold),pairing:'direct',
+      target:{refIndex:2,faceId:0,edgeId:edgeAt(c,-8,hold),continuity:'G2'}};
+    const params=normalizeOperationParams('surfaceBridge',input);
+    const matched=hold(buildSurfaceBridge(sources,params,cad));
+    const {boundaries,before,after,protectedDriftMm}=matched.freeformReport;
+    assert.ok(validShape(matched,oc));
+    assert.equal(boundaries.length,2);
+    assert.equal(after.validSamples,82);
+    assert.ok(boundaries.every(row=>row.reached&&row.before.maxGapMm>.02&&row.before.maxAngleDeg>1));
+    checkG2(after);
+    assert.ok(protectedDriftMm<1e-8);
+    const mid=hold(a.pointOnSurface(.5,.23)).toTuple();
+    hold(matched.pointOnSurface(.5,.23)).toTuple().forEach((x,i)=>assert.ok(Math.abs(x-mid[i])<1e-8));
+    const seams=sewnSeams(hold,[b,matched,c]);
+    assert.equal(seams.length,2);
+    for(const {continuity:q} of seams){assert.equal(q.validSamples,23);checkG2(q);}
+    t.diagnostic(JSON.stringify({before,after,protectedDriftMm}));
+    assert.throws(()=>buildSurfaceBridge(sources,{...params,match:{...params.match,influenceMm:6}},cad),
+      e=>e.code==='FREEFORM_BRIDGE'&&e.message.includes('重叠'));
+    const adjacent=a.edges.map(hold).findIndex(e=>Math.abs(hold(e.startPoint).x-hold(e.endPoint).x)>1);
+    const invalid=structuredClone(params);
+    invalid.match.opposite.edgeId=adjacent;
+    assert.throws(()=>buildSurfaceBridge(sources,invalid,cad),e=>e.code==='FREEFORM_BRIDGE'&&e.message.includes('相对'));
+    assert.deepEqual(sources.map(f=>f.serialize()),saved);
+  }finally{close();}
+});
