@@ -1,4 +1,4 @@
-import { makeCatmullClarkSampler, validateSubdCage } from './subd-catmark.js';
+import { createRebuildSamplerCache, validateSubdCage } from './subd-catmark.js';
 import { measureFinalDeviation } from './geometry/freeform-core/final-deviation.js';
 import { inspectPatchSeams } from './geometry/freeform-core/patch-seams.js';
 import { fitExtraordinary } from './geometry/freeform-core/extraordinary.js';
@@ -6,6 +6,7 @@ import { regularPatch, makePatchFace } from './geometry/freeform-core/regular.js
 import { isWasmMemoryError } from './modeling/io/display-budget.js';
 import { sewFaces } from './surface-repair.js';
 
+const rebuildSampler = createRebuildSamplerCache();
 const dispose = value => { try { value?.delete?.(); } catch {} };
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -74,7 +75,7 @@ export function buildSubdBRep(params, cad) {
   if (!Number.isInteger(sampleDepth) || sampleDepth < 3 || sampleDepth > 6) throw new Error('sampleDepth must be an integer in [3,6]');
   if (!Number.isInteger(fitGrid) || fitGrid < 5 || fitGrid > 17) throw new Error('fitGrid must be an integer in [5,17]');
   if (!(sewingTolerance > 0 && sewingTolerance <= .5) || !(fittingTolerance > 0 && fittingTolerance <= .5)) throw new Error('BRep tolerances must be in (0,0.5] mm');
-  const sampler = makeCatmullClarkSampler(cage, sampleDepth);
+  const sampler = rebuildSampler(cage, sampleDepth);
   const reference = referenceIntegrals(sampler, cage.faces.length, referenceGrid);
   let maxLimitSampleError = 0;
   for (let fi = 0; fi < cage.faces.length; fi++) for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) {

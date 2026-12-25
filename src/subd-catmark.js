@@ -52,31 +52,50 @@ export function validateSubdCage(cage) {
 
 /** One Catmull–Clark step with a persistent [0,1] crease weight. */
 export function subdivideCatmullClark(input) {
-  const cage = input.edgeFaces instanceof Map ? input : validateSubdCage(input);
+  return subdivisionStep(input.edgeFaces instanceof Map ? input : validateSubdCage(input));
+}
+
+// A changed control affects only incident face points, their edges, and their
+// corners. The output numbering of a level depends on topology alone.
+function subdivisionStep(cage, oldGrid, changed) {
   const { vertices, faces, edgeFaces, vertexFaces, vertexEdges, sharpness } = cage;
-  const facePoints = faces.map(f => avg(f.map(i => vertices[i])));
-  const edges = [...edgeFaces.keys()].map(k => k.split(':').map(Number));
-  const edgeIndex = new Map(edges.map(([a, b], i) => [key(a, b), vertices.length + faces.length + i]));
-  const points = [...vertices.map(p => [...p]), ...facePoints];
-  for (const [i, [a, b]] of edges.entries()) {
-    const adjacent = edgeFaces.get(key(a, b));
+  const offset = vertices.length, edgeOffset = offset + faces.length;
+  const points = oldGrid ? oldGrid.vertices.slice() : new Array(edgeOffset + edgeFaces.size);
+  const dirtyCorners = oldGrid ? new Set() : null;
+  const updateFace = fi => {
+    const f = faces[fi];
+    points[offset + fi] = avg(f.map(i => vertices[i]));
+    if (dirtyCorners) for (const v of f) dirtyCorners.add(v);
+  };
+  if (oldGrid) {
+    const dirtyFaces = new Set();
+    for (const v of changed) for (const fi of vertexFaces[v]) dirtyFaces.add(fi);
+    changed.clear();
+    for (const fi of dirtyFaces) {
+      updateFace(fi);
+      changed.add(offset + fi);
+    }
+  } else faces.forEach((_, fi) => updateFace(fi));
+
+  const edgeIndex = oldGrid ? null : new Map(), nextCreases = [];
+  let id = edgeOffset;
+  for (const [edge, [left, right]] of edgeFaces) {
+    const ei = id++;
+    if (oldGrid && !changed.has(offset + left) && !changed.has(offset + right)) continue;
+    edgeIndex?.set(edge, ei);
+    const [a, b] = edge.split(':').map(Number);
     const midpoint = mix(vertices[a], vertices[b], 0.5);
-    const smooth = scale(add(add(vertices[a], vertices[b]), add(facePoints[adjacent[0]], facePoints[adjacent[1]])), 0.25);
-    const s = sharpness.get(key(a, b)) ?? 0;
-    points.push(mix(smooth, midpoint, s));
+    const smooth = scale(add(add(vertices[a], vertices[b]), add(points[offset + left], points[offset + right])), 0.25);
+    const s = sharpness.get(edge) ?? 0;
+    points[ei] = mix(smooth, midpoint, s);
+    changed?.add(ei);
+    if (!oldGrid && s > 0) nextCreases.push({ edge: [a, ei], sharpness: s }, { edge: [ei, b], sharpness: s });
   }
-  // The public weight is a persistent [0,1] crease strength. A value of 1
-  // therefore stays a true sharp edge through every refinement level.
-  const nextCreases = [];
-  edges.forEach(([a, b], i) => {
-    const s = sharpness.get(key(a, b)) ?? 0;
-    if (s > 0) { const ei = edgeIndex.get(key(a, b)); nextCreases.push({ edge: [a, ei], sharpness: s }, { edge: [ei, b], sharpness: s }); }
-  });
-  const edgePointIndex = new Map(edges.map(([a, b], i) => [key(a, b), vertices.length + faces.length + i]));
-  for (let v = 0; v < vertices.length; v++) {
+  for (const v of dirtyCorners ?? vertices.keys()) {
+    changed?.add(v);
     const incidentFaces = vertexFaces[v], incidentEdges = [...vertexEdges[v]];
     const n = incidentFaces.length;
-    const f = avg(incidentFaces.map(fi => facePoints[fi]));
+    const f = avg(incidentFaces.map(fi => points[offset + fi]));
     const r = avg(incidentEdges.map(k => {
       const [a, b] = k.split(':').map(Number); return mix(vertices[a], vertices[b], 0.5);
     }));
@@ -93,11 +112,12 @@ export function subdivideCatmullClark(input) {
     const blend = Math.min(1, creaseWeight);
     points[v] = mix(smooth, creasePoint, blend);
   }
+  if (oldGrid) return { ...oldGrid, vertices: points };
   const nextFaces = [];
   faces.forEach((face, fi) => {
     for (let corner = 0; corner < 4; corner++) {
       const prev = face[(corner + 3) % 4], cur = face[corner], next = face[(corner + 1) % 4];
-      nextFaces.push([cur, edgePointIndex.get(key(cur, next)), vertices.length + fi, edgePointIndex.get(key(prev, cur))]);
+      nextFaces.push([cur, edgeIndex.get(key(cur, next)), vertices.length + fi, edgeIndex.get(key(prev, cur))]);
     }
   });
   const refined = { vertices: points, faces: nextFaces, creases: nextCreases };
@@ -131,8 +151,40 @@ export function sampleCatmullClarkLimit(cage, faceIndex, u, v, levels = 6) {
 }
 
 export function makeCatmullClarkSampler(cage, levels = 5) {
-  let current = validateSubdCage(cage), faceMaps = [current];
-  for (let i = 0; i < levels + 1; i++) { current = subdivideCatmullClark(current); faceMaps.push(current); }
+  return createSampler(validateSubdCage(cage), levels);
+}
+
+// One worker-local entry. Keep no OCCT resources and no UI-owned references.
+// Large cages remain uncached so a previous build cannot pin a large grid.
+export function createRebuildSamplerCache() {
+  let entry;
+  return (input, levels) => {
+    const cage = validateSubdCage(input);
+    if (cage.faces.length * 4 ** (levels + 1) > 24576) {
+      entry = undefined;
+      return createSampler(cage, levels);
+    }
+    const topology = JSON.stringify([levels, cage.vertices.length, cage.faces, [...cage.sharpness]]);
+    if (topology !== entry?.topology) entry = undefined;
+    const sampler = createSampler(cage, levels, entry?.sampler.refinedLevels);
+    entry = { topology, sampler };
+    return sampler;
+  };
+}
+
+function createSampler(cage, levels, previous) {
+  const faceMaps = [cage];
+  let changed;
+  if (previous) {
+    changed = new Set();
+    cage.vertices.forEach((point, i) => {
+      if (point.some((x, k) => x !== previous[0].vertices[i][k])) changed.add(i);
+    });
+  }
+  for (let i = 0; i <= levels; i++) {
+    const next = previous && changed.size === 0 ? previous[i + 1] : subdivisionStep(faceMaps[i], previous?.[i + 1], changed);
+    faceMaps.push(next);
+  }
   const locate = (fi, u, v, depth) => {
     if (!Number.isInteger(fi) || fi < 0 || fi >= cage.faces.length || ![u, v].every(x => Number.isFinite(x) && x >= 0 && x <= 1)) throw new Error('invalid face sample coordinates');
     let index = fi, uu = u, vv = v;
