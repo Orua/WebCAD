@@ -19,7 +19,7 @@ const groups = {
     'agent-knowledge', 'modeling-knowledge', 'services-settings', 'services-routing', 'services-wait-policy', 'services-boolean-contract', 'services-seam-contract', 'project-container', 'project-final-state', 'material-density', 'geometry-cache',
     'design-inspection-contract',
     'agent-interface-coverage', 'relief-layers', 'relief-profile', 'relief-edit', 'mesh-assets', 'heightfield-relief', 'exact-source-assets', 'display-patches', 'display-budget', 'section-slim', 'kernel-timeout', 'pattern-machining', 'relief-contract', 'relief-sculpt',
-    'document-capacity', 'limits', 'chunked-upload', 'page-wait', 'speed-round3', 'loading-ui', 'open-import', 'i18n-incremental',
+    'document-validation-import', 'document-capacity', 'limits', 'chunked-upload', 'page-wait', 'speed-round3', 'loading-ui', 'open-import', 'i18n-incremental',
     'generated-file-write',
     'rectangle-selection',
     'build-identity',
