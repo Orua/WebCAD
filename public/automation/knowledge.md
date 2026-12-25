@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.85.0 · sha256:0c21681bed66136ba9ff88607b81e76d4eae27bb45e3edc4a236b66aa8506f3e
+API 1.85.0 · sha256:df4504d6e82a2fe2f200460142a832ed277bbba81a7fe598dff508da33b62f5e
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -3311,7 +3311,7 @@ workbench.invokeExtension: contextPolicy=revision
 | 按外圈和导向建面 | surfaceFill | 单闭环由空间坐标、顶点或精确边确定。points 控制内点，guideEdges 可直接选 spatialSpline 结果。G1/G2 边绑定所属邻面。输出独立曲面或带符号厚度的实体。 |
 | 局部调整已生成的面 | surfaceSculpt | 选当前 B 样条面，指定一个点或闭合区域、方向、位移和影响范围。锁定完整剪裁边界及孔圈。读取位移回执并检查合用的后续面。 |
 | 在面上敷线和分区 | projectCurveOnFace | target 指定当前精确面，curves 指定 1–8 条精确边。direction 给世界方向，reach=forward 或 both，output=curves 或 faces。分面结果覆盖原目标面，源保留；可用 extractFaces 提取所需面片。 |
-| 接顺两张面 | surfaceBridge | a/b 指定开放边及其同对象邻面，给定 G0、G1 或 G2。pairing=direct 连接同参数端点，reverse 连接相反端点。tension 控制侧边接入尺度。回读最终接缝的法向和曲率采样误差。平背直壁件可选 sharedTrim，在同一体的同一共边处绑定两张完整等参 B 样条面并指定 G1。beforeMm/afterMm 以实面中站弧长标定，回执含沿轨范围及实际接界误差。共边方式输出独立闭合体，保留来源。穿越孔、周期面、超宽或不完整边界明确拒绝。 |
+| 接顺两张面 | surfaceBridge | a/b 指定开放边及其同对象邻面，给定 G0、G1 或 G2。pairing=direct 连接同参数端点，reverse 连接相反端点。tension 控制侧边接入尺度。回读最终接缝的法向和曲率采样误差。普通双来源直边桥按来源和方向恢复边引用。match 可匹配无孔单跨四边面上的一条单调参数裁剪弧，其余三边须为等参边，复合次数最多 12。平背直壁件可选 sharedTrim，在同一体的同一共边处绑定两张完整等参 B 样条面并指定 G1。beforeMm/afterMm 以实面中站弧长标定，回执含沿轨范围及实际接界误差。共边方式输出独立闭合体，保留来源。穿越孔、周期面、超宽或不完整边界明确拒绝。 |
 | 单独修回旧件 | replaceSurfacePatch | refs[0] 是要换面的单一实体，其余 refs 是已做好的新面来源。removeFaceIds 与 patches 分别指定旧面和新面，核对外缘和全部自由边界后缝合为一个闭合 BRep。结果单独生成，原实体可用于比较。 |
 | 修顺原 STEP 的高频起伏 | surfaceFairing | 使用原坐标导入且身份匹配的 STEP 和绑定的高度位移场。保留外轮廓、共边、孔圈与来源的附属结构。 |
 | 成体 | thickenFace / sewFaces | 已有一张有效面时可沿法向增厚。有完整封闭外壳时用 sewFaces 且 makeSolid=true。检查实际 solidCount、封闭结果与版本。 |
@@ -13931,7 +13931,7 @@ workbench.invokeExtension: contextPolicy=revision
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立完整 B 样条面可单边匹配，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。双边增加 match.opposite={edgeId,target,pairing}，两侧不重叠，检查 boundaries 与 trim。"
+    "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立 B 样条面可沿等参边单边匹配，无孔单跨四边面还支持一条单调修剪弧，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。双边增加 match.opposite={edgeId,target,pairing}，两侧不重叠，检查 boundaries 与 trim。"
   },
   "surfaceFairing": {
     "tools": [
@@ -146093,7 +146093,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环等参边，连续性等级相同。允许裁剪参考面。修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带，孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。单边匹配还支持无孔单跨四边面的一条非等参裁剪弧，另三边须为等参边。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。",
   "title": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
   "category": "surface",
   "synonyms": [
@@ -146111,7 +146111,7 @@ workbench.invokeExtension: contextPolicy=revision
     "blend surface"
   ],
   "description": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
-  "schemaHash": "sha256:2b08d7c042fc1ad9acadc00abfd6a23a3d044156a8376600de4a36aca625c2d2",
+  "schemaHash": "sha256:542e85dd989e00f6f73f8381650406c262c7a74cadf97c9a544048b5e787b7ca",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -146172,7 +146172,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环等参边，连续性等级相同。允许裁剪参考面。修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带，孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
+    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。单边匹配还支持无孔单跨四边面的一条非等参裁剪弧，另三边须为等参边。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -146288,7 +146288,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
     "whenToUse": [
-      "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环等参边，连续性等级相同。允许裁剪参考面。修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带，孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
+      "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。单边匹配还支持无孔单跨四边面的一条非等参裁剪弧，另三边须为等参边。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
     ],
     "whenNotToUse": [
       {
@@ -146582,7 +146582,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
   "whenToUse": [
-    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环等参边，连续性等级相同。允许裁剪参考面。修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带，孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
+    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。对最后生成的面核对接缝偏差、法向和曲率。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。单边匹配还支持无孔单跨四边面的一条非等参裁剪弧，另三边须为等参边。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
   ],
   "whenNotToUse": [
     {
@@ -147117,7 +147117,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5a050ae3efb7862729d906692e904890bb574f3ca9bd520dc43e83622b27ef94"
+  "docsHash": "sha256:edacfd0f140cd66fc1cdf636f063d91ee12fb28ea79b9a3bd6a5931d903ffafc"
 }
 ```
 
