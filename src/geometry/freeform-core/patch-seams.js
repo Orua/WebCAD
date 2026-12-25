@@ -1,3 +1,4 @@
+import { edgeKey } from '../../subd-catmark.js';
 import { cross, distance, dot, norm, scope, tuple, unit } from '../../modeling/freeform/exact-input.js';
 
 // Input charts use a common [0,1] x [0,1] orientation. Sample both supports
@@ -17,10 +18,7 @@ export function inspectPatchSeams(cage, faces, regular, cad, tolerance) {
     };
     const result = { seamCount: 0, mixedSeamCount: 0, sampleCount: 0, maxGapMm: 0, maxNormalDeg: 0, maxMixedNormalDeg: null };
     for (const [key, [a, b]] of cage.edgeFaces) {
-      const edge = fi => cage.faces[fi].findIndex((v, i, f) => {
-        const w = f[(i+1)%4];
-        return key === (v < w ? `${v}:${w}` : `${w}:${v}`);
-      });
+      const edge = fi => cage.faces[fi].findIndex((v, i, f) => key === edgeKey(v, f[(i+1)%4]));
       const ea = edge(a), eb = edge(b), mixed = Boolean(regular[a]) !== Boolean(regular[b]);
       result.seamCount++;
       if (mixed) result.mixedSeamCount++;
@@ -36,5 +34,43 @@ export function inspectPatchSeams(cage, faces, regular, cad, tolerance) {
       }
     }
     return result;
+  } finally { close(); }
+}
+
+// A watertight shell with the right number of faces can still have the wrong
+// seams. Identify each chart by its support, then each side by its p-curve.
+// Shared topology is checked by OCCT identity, never by proximity or hash.
+export function verifySewnTopology(cage, solid, patches, cad) {
+  const oc = cad.getOC(), { hold, close } = scope();
+  try {
+    const sewn = solid.faces.map(hold);
+    if (sewn.length !== cage.faces.length) throw new Error('Sewing changed SubD patch count');
+    const vertices = Array.from(cad.iterTopo(solid.wrapped,'vertex'), hold);
+    if (vertices.length !== cage.vertices.length) throw new Error('Sewing changed SubD vertex count');
+    const sources = patches.map(face => hold(oc.BRep_Tool.Surface(face.wrapped)));
+    const seen = new Set(), seams = new Map(), uv = hold(new oc.gp_Pnt2d());
+    for (const face of sewn) {
+      const surface = hold(oc.BRep_Tool.Surface(face.wrapped));
+      const fi = sources.findIndex(s => s.isAliasOf(surface));
+      if (fi < 0 || seen.has(fi)) throw new Error('Sewing changed SubD support correspondence');
+      seen.add(fi);
+      const quad = cage.faces[fi], edges = face.edges.map(hold), sides = new Set();
+      if (edges.length !== 4) throw new Error(`Sewing split or removed a side of SubD patch ${fi}`);
+      for (const edge of edges) {
+        const curve = hold(new oc.BRepAdaptor_Curve2d(edge.wrapped, face.wrapped));
+        curve.D0((curve.FirstParameter() + curve.LastParameter()) / 2, uv);
+        const distances = [uv.Y(), 1 - uv.X(), 1 - uv.Y(), uv.X()].map(Math.abs);
+        const side = distances.findIndex(d => d < 1e-7);
+        if (side < 0 || sides.has(side)) throw new Error(`Sewing changed SubD chart sides on patch ${fi}`);
+        sides.add(side);
+        const key = edgeKey(quad[side], quad[(side + 1) % 4]), previous = seams.get(key);
+        if (!previous) seams.set(key, edge);
+        else if (!edge.isSame(previous)) throw new Error(`Mismatched sewn SubD adjacency at edge ${key}`);
+      }
+    }
+    if (seams.size !== cage.edgeFaces.size || solid.edges.map(hold).length !== seams.size) {
+      throw new Error('Sewing changed SubD edge count');
+    }
+    return { faceCount: sewn.length, vertexCount: vertices.length, matchedEdges: seams.size };
   } finally { close(); }
 }
