@@ -8,8 +8,11 @@ import {
   extrudeCageFace,
   insertCageEdgeRing,
   setCageCreaseWeight,
+  slideCageEdgeRing,
   subdivideCageFace,
+  symmetrizeCage,
   validateEditableCage,
+  weldCageVertices,
 } from '../src/modeling/freeform-editor/cage-topology.js';
 
 test('edge ring adds a closed four-edge loop and splits existing crease weights without reindexing old vertices', () => {
@@ -57,4 +60,36 @@ test('extruded control face rebuilds as a precise solid through the real kernel'
   } finally {
     kernel.dispose();
   }
+});
+test('closed ring slides on continuous side rails with pins and immutable source topology', () => {
+  const { cage, addedEdges } = insertCageEdgeRing(SUBD_EXAMPLE.cage, [0, 4]);
+  const first = addedEdges[0][0];
+  const left = slideCageEdgeRing(cage, addedEdges[0], -0.2, [first]);
+  const right = slideCageEdgeRing(cage, addedEdges[0], 0.2);
+  assert.deepEqual(left.vertices[first], cage.vertices[first]);
+  assert.equal(new Set(right.vertices.slice(8).map(p => p[2])).size, 1);
+  assert.deepEqual(right.vertices.slice(8).map(p => p[2]), [2, 2, 2, 2]);
+  assert.deepEqual(left.vertices.filter((_, id) => id >= 8 && id !== first).map(p => p[2]), [-2, -2, -2]);
+  assert.deepEqual(left.faces, cage.faces);
+  assert.throws(() => slideCageEdgeRing(SUBD_EXAMPLE.cage, [0, 1], 0.1), /四价/);
+});
+
+test('symmetry reconciles paired controls and crease weights; unmatched topology is rejected', () => {
+  const cage = setCageCreaseWeight(SUBD_EXAMPLE.cage, [[0, 4]], 0.4);
+  cage.vertices[0][1] += 0.001;
+  const mirrored = symmetrizeCage(cage, { axis: 'x', toleranceMm: 0.002 });
+  assert.equal(mirrored.vertices[0][1], mirrored.vertices[1][1]);
+  assert.equal(mirrored.creases.find(c => c.edge.includes(1) && c.edge.includes(5)).sharpness, 0.4);
+  assert.notDeepEqual(mirrored.vertices, cage.vertices);
+  assert.throws(() => symmetrizeCage(cage, { axis: 'x', toleranceMm: 0.0005 }), /镜像配对/);
+});
+
+test('explicit welding closes an unwelded seam while rejecting a collapsed quad', () => {
+  const open = structuredClone(SUBD_EXAMPLE.cage);
+  open.vertices.push(...open.vertices.slice(4).map(point => [...point]));
+  open.faces[1] = [8, 9, 10, 11];
+  const { cage, vertexIndexMap } = weldCageVertices(open, [[4, 8], [5, 9], [6, 10], [7, 11]]);
+  assert.deepEqual(cage, SUBD_EXAMPLE.cage);
+  assert.deepEqual(vertexIndexMap.slice(8), [4, 5, 6, 7]);
+  assert.throws(() => weldCageVertices(cage, [[0, 1]], { toleranceMm: 25 }), /四边面退化/);
 });

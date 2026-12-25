@@ -158,3 +158,153 @@ export function setCageCreaseWeight(cage, edges, sharpness) {
   candidate.creases = [...creases.values()];
   return checked(candidate);
 }
+
+function cageNeighbors(topology, id) {
+  return [...topology.vertexEdges[id]].map(edge => edge.split(':').map(Number).find(vertex => vertex !== id));
+}
+
+function oppositeVertex(topology, prev, current) {
+  const neighbors = cageNeighbors(topology, current);
+  if (neighbors.length !== 4) throw new Error('环滑动需要经过四价控制点。');
+  const adjacent = new Set([prev]);
+  for (const id of topology.edgeFaces.get(key([prev, current]))) {
+    const face = topology.faces[id], corner = face.indexOf(current);
+    adjacent.add(face[(corner + 1) % 4]);
+    adjacent.add(face[(corner + 3) % 4]);
+  }
+  const opposite = neighbors.filter(id => !adjacent.has(id));
+  if (opposite.length !== 1) throw new Error('控制边在该顶点处不存在唯一连续边环。');
+  return opposite[0];
+}
+
+export function slideCageEdgeRing(cage, edge, fraction, pinIds = []) {
+  const topology = validateEditableCage(cage);
+  if (!Array.isArray(edge) || edge.length !== 2 || !topology.edgeFaces.has(key(edge))) throw new Error('请选择边环上的一条现有控制边。');
+  if (!Number.isFinite(fraction) || Math.abs(fraction) >= 1) throw new RangeError('环滑动比例须在 -1 和 1 之间。');
+  const [first, second] = edge;
+  const loop = [first], visited = new Set(loop), pins = new Set(pinIds);
+  let previous = first, current = second;
+  while (current !== first) {
+    if (visited.has(current)) throw new Error('边环滑动仅支持没有自交的闭合控制边环。');
+    visited.add(current);
+    loop.push(current);
+    [previous, current] = [current, oppositeVertex(topology, previous, current)];
+  }
+  if (oppositeVertex(topology, previous, first) !== second) throw new Error('边环在闭合处跨越不同方向。');
+
+  const firstRails = cageNeighbors(topology, first).filter(id => id !== second && id !== loop.at(-1)).sort((a, b) => a - b);
+  const rails = [firstRails];
+  for (const [i, vertex] of loop.entries()) {
+    const next = loop[(i + 1) % loop.length];
+    const faces = topology.edgeFaces.get(key([vertex, next])).map(id => topology.faces[id]);
+    const nextRails = rails[i].map(rail => {
+      const face = faces.find(row => row.includes(rail));
+      if (!face) throw new Error('找不到边环一侧的连续滑动方向。');
+      const corner = face.indexOf(next);
+      return [face[(corner + 1) % 4], face[(corner + 3) % 4]].find(id => id !== vertex);
+    });
+    if (nextRails[0] === nextRails[1]) throw new Error('边环两侧重合，无法滑动。');
+    rails.push(nextRails);
+  }
+  if (firstRails.some((id, side) => id !== rails.at(-1)[side])) throw new Error('边环两侧滑动方向在闭合处不一致。');
+
+  const result = structuredClone(cage);
+  loop.forEach((id, i) => {
+    if (!pins.has(id)) result.vertices[id] = mix(cage.vertices[id], cage.vertices[rails[i][fraction < 0 ? 0 : 1]], Math.abs(fraction));
+  });
+  return checked(result);
+}
+
+export function symmetrizeCage(cage, { axis, offsetMm = 0, toleranceMm = 0.01, protectVertexIds = [] }) {
+  validateEditableCage(cage);
+  const index = ['x', 'y', 'z'].indexOf(axis);
+  if (index < 0 || !Number.isFinite(offsetMm) || !Number.isFinite(toleranceMm) || toleranceMm <= 0) {
+    throw new RangeError('对称调整需要有效坐标轴、镜像偏移及正配对容差。');
+  }
+  const candidate = structuredClone(cage);
+  const mirrorIds = new Map(), pins = new Set(protectVertexIds);
+  const reflect = point => point.map((value, i) => i === index ? 2 * offsetMm - value : value);
+
+  for (const [id, point] of cage.vertices.entries()) {
+    if (mirrorIds.has(id)) continue;
+    if (Math.abs(point[index] - offsetMm) <= toleranceMm) {
+      if (pins.has(id) && point[index] !== offsetMm) throw new Error('镜像平面上的固定点无法吸附到平面。');
+      candidate.vertices[id][index] = offsetMm;
+      mirrorIds.set(id, id);
+      continue;
+    }
+    const reflected = reflect(point);
+    const matches = cage.vertices.flatMap((other, partner) =>
+      partner !== id && !mirrorIds.has(partner) && Math.sign(other[index] - offsetMm) !== Math.sign(point[index] - offsetMm) &&
+      Math.abs(other[index] - offsetMm) > toleranceMm && Math.hypot(...difference(other, reflected)) <= toleranceMm ? [partner] : []);
+    if (matches.length !== 1) throw new Error(`控制点 ${id} 缺少唯一镜像配对。`);
+    const [partner] = matches, other = cage.vertices[partner];
+    if (pins.has(id) && pins.has(partner) && other.some((value, i) => value !== reflected[i])) {
+      throw new Error('两个固定控制点不满足镜像关系。');
+    }
+    const average = pins.has(id) ? point : pins.has(partner) ? reflect(other) : mix(point, reflect(other), 0.5);
+    candidate.vertices[id] = [...average];
+    candidate.vertices[partner] = pins.has(partner) ? [...other] : reflect(average);
+    mirrorIds.set(id, partner);
+    mirrorIds.set(partner, id);
+  }
+
+  const faceKeys = new Set(cage.faces.map(face => [...face].sort((a, b) => a - b).join(':')));
+  if (cage.faces.some(face => !faceKeys.has(face.map(id => mirrorIds.get(id)).sort((a, b) => a - b).join(':')))) {
+    throw new Error('控制笼的四边面连接关系不满足镜像配对。');
+  }
+  if (candidate.creases) {
+    const adjusted = new Map(candidate.creases.map(crease => [key(crease.edge), crease]));
+    for (const { edge, sharpness } of cage.creases) {
+      const mirrorEdge = edge.map(id => mirrorIds.get(id)), mirrorKey = key(mirrorEdge);
+      const value = Math.max(sharpness, adjusted.get(mirrorKey)?.sharpness ?? 0);
+      adjusted.set(key(edge), { edge, sharpness: value });
+      adjusted.set(mirrorKey, { edge: mirrorEdge, sharpness: value });
+    }
+    candidate.creases = [...adjusted.values()];
+  }
+  return checked(candidate);
+}
+
+/** Repairs closed seam candidates after merging explicitly provided coincident pairs. */
+export function weldCageVertices(cage, pairs, { toleranceMm = 0.01, protectVertexIds = [] } = {}) {
+  if (!Number.isFinite(toleranceMm) || toleranceMm <= 0 || !Array.isArray(pairs) || !pairs.length) {
+    throw new RangeError('焊接须指定控制点对和正距离容差。');
+  }
+  const candidate = structuredClone(cage), protectedIds = new Set(protectVertexIds);
+  const map = cage.vertices.map((_, id) => id);
+  const representative = id => {
+    while (map[id] !== id) id = map[id];
+    return id;
+  };
+  for (const pair of pairs) {
+    if (!Array.isArray(pair) || pair.length !== 2 || pair.some(id => !Number.isInteger(id) || !cage.vertices[id])) {
+      throw new Error('焊接点须为现有控制点。');
+    }
+    const [keep, drop] = pair.map(representative);
+    if (keep === drop) continue;
+    if (protectedIds.has(drop)) throw new Error('无法移除用于保护的固定控制点。');
+    if (Math.hypot(...difference(cage.vertices[keep], cage.vertices[drop])) > toleranceMm) throw new Error('控制点间距超过焊接容差。');
+    map[drop] = keep;
+  }
+  const vertexIndex = new Map();
+  candidate.vertices = candidate.vertices.filter((_, id) => {
+    if (map[id] !== id) return false;
+    vertexIndex.set(id, vertexIndex.size);
+    return true;
+  });
+  const vertexIndexMap = map.map((_, id) => vertexIndex.get(representative(id)));
+  candidate.faces = cage.faces.map(face => face.map(id => vertexIndexMap[id]));
+  if (candidate.faces.some(face => new Set(face).size !== 4)) throw new Error('焊接会使四边面退化，请保留当前控制笼。');
+  if (candidate.creases) {
+    const creases = new Map();
+    for (const { edge, sharpness } of cage.creases) {
+      const remapped = edge.map(id => vertexIndexMap[id]);
+      if (remapped[0] === remapped[1]) continue;
+      const creaseKey = key(remapped);
+      creases.set(creaseKey, { edge: remapped, sharpness: Math.max(sharpness, creases.get(creaseKey)?.sharpness ?? 0) });
+    }
+    candidate.creases = [...creases.values()];
+  }
+  return { cage: checked(candidate), vertexIndexMap };
+}
