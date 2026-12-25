@@ -160,7 +160,9 @@ export function buildSubdBRep(params, cad) {
   }
   conversion.fallbackPatchCount = patches.length;
   if (adaptiveMode) conversion.adaptive.status = 'fallback';
-  const fallback = build(null, conversion);
+  // Adaptive fallback must pass the same independent witnesses, not a
+  // sparser legacy grid that could overlook the original failure.
+  const fallback = build(null, conversion, null, adaptiveMode ? {} : undefined);
   if (adaptiveMode) {
     const d = fallback.subdApproximation.finalSurfaceDeviation;
     if (d.failedSamples || !(d.maxDeviation <= fittingTolerance)) {
