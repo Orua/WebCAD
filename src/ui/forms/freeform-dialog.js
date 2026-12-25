@@ -38,6 +38,10 @@ export function freeformPreviewSummary(report) {
     const ratios=report.lengths.map(r=>r.ratio);
     return '包覆 '+report.edgeCount+' 条边，长度变化至原来的 '+Math.min(...ratios).toFixed(3)+'–'+Math.max(...ratios).toFixed(3)+' 倍。';
   }
+  if(report.kind==='surface-match'){
+    const {maxGapMm,maxAngleDeg,maxCurvatureDeltaPerMm}=report.after;
+    return '匹配 '+report.continuity+' · 采样最大间隙 '+maxGapMm.toPrecision(4)+' mm，法向夹角 '+maxAngleDeg.toPrecision(4)+'°，横向法曲率差 '+maxCurvatureDeltaPerMm.toPrecision(4)+' mm⁻¹。';
+  }
   if(report.kind==='shared-edge-bridge')return `已闭合实体，接界法向差最大 ${report.maxAngleDeg.toFixed(3)}°，间隙最大 ${report.maxGapMm.toFixed(5)} mm。`;
   if('uDeviationMm' in report)return `曲面已生成，纵边偏差 ${report.uDeviationMm.toFixed(4)} mm，横边偏差 ${report.vDeviationMm.toFixed(4)} mm。`;
   if('maxNormalAngleDeg' in report)return `过渡面已生成，接缝法向夹角最大 ${report.maxNormalAngleDeg.toFixed(3)}°。`;
