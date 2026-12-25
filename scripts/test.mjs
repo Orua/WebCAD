@@ -47,7 +47,7 @@ const groups = {
     'flat-back-workbench', 'guided-loft-kernel', 'headless-cli', 'local-checkpoint', 'loft-caps',
     'loft-guides', 'loft-profiles', 'loft-spine', 'region-volume', 'native-boolean-lifetime', 'projected-groove', 'mirror-variation', 'rebuild-pool', 'legacy-topology-marker',
     'robust-union', 'semantic-blend-integration', 'smooth-transition-semantic',
-    'stl-watertight', 'subd-body', 'subd-integration', 'freeform-exchange', 'subd-core-deviation', 'freeform-editor-cage',
+    'stl-watertight', 'subd-body', 'subd-integration', 'freeform-exchange', 'freeform-quality', 'subd-core-deviation', 'freeform-editor-cage',
     'quick-chain-foot', 'tap-tool', 'badge-tool', 'eyelet-faces', 'quick-chain-assembly', 'square-arched-bridge', 'rect-badge',
     'relief-edit-kernel', 'mesh-kernel', 'mesh-boolean', 'sculta-reconstruction', 'mesh-reconstruction', 'precise-details', 'adaptive-exact-display', 'relief-param-migration',
     'services-round-plan', 'services-seam-native',

@@ -2,6 +2,7 @@ import {cross,curveReader,distance,dot,fail,lerp,norm,scale,scope,sub,tuple,unit
 import {projectPointToFace} from '../../surface-projection.js';
 import {topologyDetails} from '../rounding/topology.js';
 import {measureKernelEdgeFaceNormal} from '../rounding/kernel-normal.js';
+import {angularScreenDeg,crossSeamReader,seamContinuity} from './continuity/cross-seam.js';
 
 const deg = 180 / Math.PI;
 const angle = (a, b) => Math.atan2(norm(cross(a,b)),dot(a,b))*deg;
@@ -143,18 +144,33 @@ export function inspectSeams(shape,input,cad,oc,hold) {
     if(oc.BRep_Tool.Degenerated(edge.wrapped))return {...row,classification:'degenerate',measurementComplete:false,samples:[]};
     const seam=faceIds.length===1&&oc.BRep_Tool.IsClosed(edge.wrapped,faces[faceIds[0]].wrapped);
     if(!seam&&faceIds.length!==2)return {...row,classification:faceIds.length>2?'nonManifold':'openBoundary',measurementComplete:false,samples:[]};
-    const reader=curveReader(edge,oc,hold);
+    let reader,stations;
+    try{
+      reader=curveReader(edge,oc,hold);
+      stations=edgeStations(reader,count);
+      if(!Number.isFinite(stations.at(-1).distanceMm)||stations.at(-1).distanceMm<=0)
+        throw new Error('invalid-edge-length');
+    }catch(error){
+      if(error instanceof WebAssembly.RuntimeError)throw error;
+      return {...row,classification:'unresolved',measurementComplete:false,samples:[],reason:error?.message||'edge-unavailable'};
+    }
     const alternate=seam?hold(cad.cast(edge.wrapped.Reversed())):edge;
     const supports=[faces[faceIds[0]],faces[faceIds.at(-1)]];
-    const samples=edgeStations(reader,count).map(({t,distanceMm})=>{
-      const pointMm=reader.at(t);
+    const curvature=crossSeamReader(reader,supports,oc,hold);
+    const samples=stations.map(({t,distanceMm})=>{
+      let pointMm=null;
       try{
+        const point=reader.at(t);
+        if(!point3(point))throw new Error('nonfinite-edge-point');
+        pointMm=point;
         const a=measureKernelEdgeFaceNormal(edge,supports[0],t,oc);
         const b=measureKernelEdgeFaceNormal(alternate,supports[1],t,oc);
-        return {t,distanceMm,pointMm,angleDeg:angle(a.normal,b.normal),gapMm:Math.max(a.gapMm,b.gapMm),normalA:a.normal,normalB:b.normal};
+        const gapMm=Math.max(a.gapMm,b.gapMm);
+        return {t,distanceMm,pointMm,angleDeg:angle(a.normal,b.normal),gapMm,normalA:a.normal,normalB:b.normal,
+          positionGapMm:Math.max(gapMm,distance(a.point,b.point)),...curvature(t,a,b)};
       }catch(error){
         if(error instanceof WebAssembly.RuntimeError)throw error;
-        return {t,distanceMm,pointMm,status:'unresolved',reason:error.message};
+        return {t,distanceMm,pointMm,status:'unresolved',reason:error?.message||'D1-unavailable'};
       }
     });
     const measured=samples.filter(s=>Number.isFinite(s.angleDeg));
@@ -167,7 +183,10 @@ export function inspectSeams(shape,input,cad,oc,hold) {
     return {...row,classification,samples,worst,measurementComplete:measured.length===samples.length,
       maxGapMm:measured.length?Math.max(...measured.map(s=>s.gapMm)):null};
   });
-  return {edges:rows,samples:rows.flatMap(row=>row.samples.map(sample=>({...sample,classification:row.classification}))),sampleBasis:'actual-pcurve-D1',
-    angularScreenDeg:.3,reviewEdges:rows.filter(row=>['selectedFrontJoin','unspecifiedJoin'].includes(row.classification)&&
-    (!row.measurementComplete||row.worst?.angleDeg>.3)).map(row=>row.edgeId)};
+  for(const row of rows)row.continuity=seamContinuity([row],count);
+  return {edges:rows,continuity:seamContinuity(rows,count),
+    samples:rows.flatMap(row=>row.samples.map(sample=>({...sample,edgeId:row.edgeId,classification:row.classification}))),
+    sampleBasis:'actual-pcurve-D1',curvatureBasis:'actual-pcurve-D2-cross-seam',angularScreenDeg,
+    reviewEdges:rows.filter(row=>['selectedFrontJoin','unspecifiedJoin'].includes(row.classification)&&
+    (!row.measurementComplete||row.worst?.angleDeg>angularScreenDeg)).map(row=>row.edgeId)};
 }
