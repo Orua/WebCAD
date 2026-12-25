@@ -1,0 +1,109 @@
+import test,{before} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import init from 'replicad-opencascadejs';
+import * as cad from 'replicad';
+import {calculateSurfaceAnalysis} from '../src/modeling/freeform/surface-analysis.js';
+import {scope,validShape} from '../src/modeling/freeform/exact-input.js';
+
+let oc;
+before(async()=>{
+  const wasmBinary=await fs.readFile(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url));
+  oc=await init({wasmBinary});cad.setOC(oc);
+});
+const inspect=(shape,edgeIds,options={})=>calculateSurfaceAnalysis(shape,{mode:'seams',edgeIds,samples:11,...options},cad);
+const near=(value,target)=>assert.ok(Number.isFinite(value)&&Math.abs(value-target)<1e-8,value+' vs '+target);
+
+test('R2 fillets are tangent but have a 0.5/mm curvature jump across the true shared edges',()=>{
+  const {hold,close}=scope();
+  try {
+    const box=hold(cad.makeBox([0,0,0],[12,10,6]));
+    const solid=hold(box.fillet(2,finder=>finder.inDirection('Z')));
+    assert.ok(validShape(solid,oc));
+    near(cad.measureVolume(solid),(120-4*(4-Math.PI))*6);
+    const vertical=solid.edges.map(hold).flatMap((edge,id)=>
+      Math.abs(hold(edge.startPoint).z-hold(edge.endPoint).z)>5?[id]:[]);
+    assert.equal(vertical.length,8);
+    const {continuity:c,edges,reviewEdges}=inspect(solid,vertical);
+    assert.equal(c.basis,'sampled');
+    assert.equal(c.validSamples,88);
+    assert.equal(c.coverage,1);
+    assert.deepEqual(c.reasons,[]);
+    near(c.maxGapMm,0);near(c.maxAngleDeg,0);near(c.maxCurvatureDeltaPerMm,.5);
+    assert.deepEqual(c.worst,c.worstCurvature);
+    assert.ok(vertical.includes(c.worst.edgeId));
+    assert.equal(c.worst.faceIds.length,2);
+    assert.ok(c.worst.pointMm.every(Number.isFinite));
+    assert.deepEqual(reviewEdges,[]);
+    for(const edge of edges)for(const sample of edge.samples){
+      near(sample.curvatureDeltaPerMm,.5);
+      near(sample.curvatureAPerMm+sample.curvatureBPerMm,-.5);
+    }
+  }finally{close();}
+});
+
+test('periodic cylinder uses opposite pcurves and keeps signed curvature when orientation reverses',()=>{
+  const {hold,close}=scope();
+  try {
+    const cylinder=hold(cad.makeCylinder(4,7));
+    for(const [body,sign] of [[cylinder,-1],[hold(cad.cast(cylinder.wrapped.Reversed())),1]]){
+      const {edges}=inspect(body,[0,1,2]);
+      const seam=edges.find(row=>row.classification==='periodicSeam');
+      assert.equal(seam.continuity.coverage,1);
+      near(seam.continuity.maxAngleDeg,0);
+      for(const s of seam.samples){
+        near(s.curvatureAPerMm,sign*.25);near(s.curvatureBPerMm,sign*.25);near(s.curvatureDeltaPerMm,0);
+      }
+    }
+  }finally{close();}
+});
+
+test('sharp design edges retain measured G1 values without entering the legacy review list',()=>{
+  const box=cad.makeBox([0,0,0],[2,3,4]);
+  try {
+    const report=inspect(box,[0,1],{intentionalEdgeIds:[0]});
+    assert.deepEqual(report.reviewEdges,[1]);
+    near(report.edges[0].continuity.maxAngleDeg,90);
+    near(report.continuity.worst.angleDeg,90);
+    assert.deepEqual(JSON.parse(JSON.stringify(report.continuity)),report.continuity);
+  }finally{box.delete();}
+});
+
+test('open boundaries and degenerate pole edges count as missing, not zero deviation',()=>{
+  const {hold,close}=scope();
+  try {
+    const face=hold(cad.makePolygon([[0,0,0],[3,0,0],[0,2,0]]));
+    const open=inspect(face,[0,1]).continuity;
+    assert.equal(open.coverage,0);
+    assert.equal(open.worst,null);
+    assert.deepEqual(open.reasons,[{reason:'openBoundary',count:22}]);
+    assert.equal(open.maxCurvatureDeltaPerMm,null);
+    const sphere=hold(cad.makeSphere(3));
+    const {edges,continuity}=inspect(sphere,[0,1,2]);
+    const poles=edges.filter(row=>row.classification==='degenerate');
+    assert.equal(poles.length,2);
+    assert.ok(poles.every(row=>row.continuity.coverage===0));
+    assert.equal(continuity.requestedSamples,33);
+    assert.equal(continuity.normalSamples,11);
+    assert.equal(continuity.validSamples,9);
+    assert.equal(continuity.missingSamples,24);
+    assert.equal(continuity.reasons.reduce((n,r)=>n+r.count,0),24);
+    near(continuity.coverage,9/33);
+  }finally{close();}
+});
+
+test('a sewn non-manifold edge cannot be reduced to an arbitrary pair of supports',()=>{
+  const {hold,close}=scope();
+  try {
+    const sewing=hold(new oc.BRepBuilderAPI_Sewing(1e-6,true,true,true,true));
+    for(const tip of [[0,1,0],[0,-1,0],[0,0,1]])
+      sewing.Add(hold(cad.makePolygon([[0,0,0],[2,0,0],tip])).wrapped);
+    sewing.Perform();
+    const shape=hold(cad.cast(sewing.SewedShape()));
+    const {edges,continuity}=inspect(shape,shape.edges.map(hold).map((_,id)=>id));
+    const joint=edges.find(e=>e.classification==='nonManifold');
+    assert.equal(joint.faceIds.length,3);
+    assert.deepEqual(joint.continuity.reasons,[{reason:'nonManifold',count:11}]);
+    assert.equal(continuity.coverage,0);
+  }finally{close();}
+});
