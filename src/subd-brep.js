@@ -168,6 +168,7 @@ export function buildSubdBRep(params, cad) {
       if (isWasmMemoryError(error) || error instanceof RangeError || error?.code) throw error;
       if (error?.incidentContacts && adaptiveMode) conversion.adaptive.rejectedContacts = error.incidentContacts;
       if (error?.singleCharts && adaptiveMode) conversion.adaptive.rejectedSingleCharts = error.singleCharts;
+      if (error?.overlap && adaptiveMode) conversion.adaptive.rejectedOverlap = error.overlap;
       conversion.fallbackReason = String(error?.message ?? error);
     }
   }
@@ -190,7 +191,7 @@ export function buildSubdBRep(params, cad) {
     if (isWasmMemoryError(error) || error instanceof RangeError || error?.code) throw error;
     throw Object.assign(new Error(`SubD adaptive fit failed (${conversion.fallbackReason}), fallback failed (${error?.message ?? error})`),
       { code: 'GEOMETRY_INVALID', report: { conversion, finalSurfaceDeviation, fallbackContacts: error?.incidentContacts,
-        fallbackSingleCharts: error?.singleCharts } });
+        fallbackSingleCharts: error?.singleCharts, fallbackOverlap: error?.overlap } });
   }
 }
 

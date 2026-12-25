@@ -58,6 +58,7 @@ export function buildAdaptive({ cage, sampler, regular, fitGrid, tolerance, buil
         adaptive.status = 'fallback';
         if (error?.incidentContacts) adaptive.rejectedContacts = error.incidentContacts;
         if (error?.singleCharts) adaptive.rejectedSingleCharts = error.singleCharts;
+        if (error?.overlap) adaptive.rejectedOverlap = error.overlap;
         initial.subdApproximation.conversion.fallbackPatchCount = adaptive.refinedPatchCount;
         initial.subdApproximation.conversion.fallbackReason = String(error?.message ?? error);
       }
