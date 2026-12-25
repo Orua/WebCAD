@@ -1,6 +1,7 @@
 import {
-  cageBrushPreview, cageFeaturePatch, cagePointCenter, createCageDraft, selectedCageVertices, transformCageVertices,
+  cageBrushPreview, cageFeaturePatch, cagePointCenter, createCageDraft, selectedCageVertices, transformCageVertices, unitDirection,
 } from '../../modeling/freeform-editor/cage.js';
+import { prepareSoftCageMove, softCageWeights } from '../../modeling/freeform-editor/soft-selection.js';
 import { mountCageViewport } from './cage-viewport.js';
 
 /** onCommit edits the existing feature and may reject. A closed task discards its entire local draft. */
@@ -36,6 +37,18 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   const brushPreview = checkbox('cageBrushPreview', '叠加笔刷回放点');
   brushPreview.row.hidden = brushes.length === 0;
   const direction = checkbox('cageDirectionalMove', '沿指定方向平移');
+  const soft = checkbox('cageSoftSelection', '软选择');
+  const alongNormals = checkbox('cageSoftNormals', '沿各点局部法向');
+  const falloff = choose('cageSoftFalloff', '距离衰减', [['smooth', '平滑'], ['linear', '线性']]);
+  const radius = element('input', { type: 'number', name: 'cageSoftRadius', min: '0.01', step: 'any', value: 12 });
+  const strength = element('input', { type: 'number', name: 'cageSoftStrength', min: '0', max: '1', step: 'any', value: 1 });
+  const softPanel = element('div', { class: 'property-form' });
+  for (const [text, input] of [['影响半径 mm', radius], ['跟随强度 0–1', strength]]) {
+    const row = element('label', { class: 'form-field' });
+    row.append(element('span', {}, text), input);
+    softPanel.append(row);
+  }
+  softPanel.append(falloff.row, alongNormals.row);
   const summary = element('p', { class: 'property-footnote', role: 'status' });
   const message = element('p', { class: 'form-error', role: 'alert' });
   const numeric = element('div', { class: 'property-form' });
@@ -53,12 +66,23 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   function movableIds() { return activeIds().filter(id => !pins.has(id)); }
   function changed() { return vertices.some((p, id) => p.some((v, axis) => v !== cage.vertices[id][axis])); }
 
+  function softOptions() {
+    return soft.input.checked && mode.input.value === 'move' ? {
+      radiusMm: radius.valueAsNumber, strength: strength.valueAsNumber, falloff: falloff.input.value,
+      alongNormals: alongNormals.input.checked, protectVertexIds: [...pins],
+    } : null;
+  }
+
   function state() {
     return {
       featureId: feature.id, selection: selectionSpec(), pinnedVertexIds: [...pins].sort((a, b) => a - b),
       affectedVertexIds: activeIds(), dirty: changed(), submitting,
       visible: show.input.checked, translucent: translucent.input.checked, showPoints: points.input.checked,
       boxPicking: box.input.checked, selectionMode: selection.input.value, transformMode: mode.input.value,
+      softSelection: soft.input.checked && mode.input.value === 'move' ? {
+        ...softOptions(), radiusMm: radius.valueAsNumber || null,
+        strength: Number.isFinite(strength.valueAsNumber) ? strength.valueAsNumber : null,
+      } : null,
     };
   }
 
@@ -91,9 +115,16 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
 
   let fields = {};
   function drawInputs() {
-    direction.row.hidden = mode.input.value !== 'move';
+    const options = softOptions();
+    soft.row.hidden = mode.input.value !== 'move';
+    softPanel.hidden = !options;
+    direction.row.hidden = mode.input.value !== 'move' || !!options?.alongNormals;
     numeric.replaceChildren();
     fields = {};
+    if (options?.alongNormals) {
+      numberField('amount', '法向位移 mm', 0);
+      return;
+    }
     const isScale = mode.input.value === 'scale';
     const axisKind = mode.input.value === 'rotate' || direction.input.checked && !isScale;
     const labels = isScale ? ['X 倍数', 'Y 倍数', 'Z 倍数'] :
@@ -128,7 +159,16 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
 
   function adjustDraft() {
     try {
-      vertices = transformCageVertices(vertices, activeIds(), numericTransform(), pins);
+      const options = softOptions();
+      if (!options) vertices = transformCageVertices(vertices, activeIds(), numericTransform(), pins);
+      else {
+        const move = prepareSoftCageMove({ ...cage, vertices }, activeIds(), options).move;
+        const transform = options.alongNormals ? { distanceMm: numericValue('amount') } : numericTransform();
+        if (transform.direction) {
+          const deltaMm = unitDirection(transform.direction).map(value => value * transform.distanceMm);
+          vertices = move({ deltaMm });
+        } else vertices = move(transform);
+      }
       message.textContent = '';
       update();
     } catch (error) { showError(error); }
@@ -168,10 +208,11 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   const footer = element('div', { class: 'dialog-footer' });
   footer.append(cancel, reset, adjust, apply);
   dialog.append(selection.row, show.row, points.row, translucent.row, box.row, brushPreview.row, summary,
-    controls, mode.row, direction.row, numeric, message, footer);
+    controls, mode.row, soft.row, softPanel, direction.row, numeric, message, footer);
 
   for (const control of [selection, show, points, translucent, box, brushPreview]) control.input.addEventListener('change', update);
-  for (const control of [mode, direction]) control.input.addEventListener('change', () => { drawInputs(); update(); });
+  for (const control of [mode, direction, soft, alongNormals]) control.input.addEventListener('change', () => { drawInputs(); update(); });
+  for (const input of [radius, strength, falloff.input]) input.addEventListener('input', update);
   drawInputs();
 
   let brushSources, brushVertices;
@@ -189,6 +230,21 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
     return brushVertices;
   }
 
+  function softOverlay() {
+    const options = softOptions();
+    if (!options) return {};
+    try {
+      if (gesture) return { weights: gesture.soft?.weights, normalDirection: gesture.soft?.primaryDirection };
+      if (options.alongNormals) {
+        const prepared = prepareSoftCageMove({ ...cage, vertices }, activeIds(), options);
+        return { weights: prepared.weights, normalDirection: prepared.primaryDirection };
+      }
+      return { weights: softCageWeights(vertices, activeIds(), options) };
+    } catch {
+      return {};
+    }
+  }
+
   dialog._acceptSelection = true;
   dialog._onClose = () => {
     closed = true;
@@ -199,12 +255,19 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   try {
     drawing = mountCageViewport(viewport, elements, {
       read: () => ({ ...state(), selected, pins, vertices, vertexIds: new Set(activeIds()),
-        dragCenter: gesture?.center, brushVertices: brushOverlay() }),
+        dragCenter: gesture?.center, brushVertices: brushOverlay(), ...softOverlay() }),
       select: setSelection,
       onGesture(action) {
         if (action === 'start') {
-          gesture = { vertices, ids: activeIds(), center: cagePointCenter(vertices, movableIds()) };
-          message.textContent = '';
+          const options = softOptions(), ids = activeIds();
+          try {
+            const softMove = options ? prepareSoftCageMove({ ...cage, vertices }, ids, options) : null;
+            gesture = { vertices, ids, center: cagePointCenter(vertices, movableIds()), soft: softMove };
+            message.textContent = '';
+          } catch (error) {
+            gesture = null;
+            showError(error);
+          }
         } else {
           if (action === 'cancel' && gesture) vertices = gesture.vertices;
           gesture = null;
@@ -213,7 +276,7 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
       },
       onTransform(transform) {
         if (!gesture) return;
-        vertices = transformCageVertices(gesture.vertices, gesture.ids, transform, pins);
+        vertices = gesture.soft ? gesture.soft.move(transform) : transformCageVertices(gesture.vertices, gesture.ids, transform, pins);
         message.textContent = '';
         update();
       },
