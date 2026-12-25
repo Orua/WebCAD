@@ -4,22 +4,24 @@ import { resolveTopologySelection } from './geometry.js';
 
 const planeToleranceMm = 1e-4;
 const noiseMm = 1e-10;
-const coordinates = value => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
+const finiteVector = (value, size) => Array.isArray(value) && value.length === size && Array.from(value).every(Number.isFinite);
+const coordinates = value => finiteVector(value, 3);
 const same = (a, b) => a.every((value, i) => value === b[i]);
 const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
 const minus = (a, b) => a.map((value, i) => value - b[i]);
 const normalClose = (a, b) => Math.hypot(...minus(a, b)) <= 1e-7;
 
 function frameOf(feature) {
-  if (!feature.placement?.frameSnapshot) return null;
-  try { return validateFrame(feature.placement.frameSnapshot); }
+  const frame = feature.placement?.frameSnapshot;
+  if (!frame) return null;
+  if (!coordinates(frame.origin) || !finiteVector(frame.quaternion, 4)) return undefined;
+  try { return validateFrame(frame); }
   catch { return undefined; }
 }
 
 function sameFrame(before, now) {
   if (!before || !now) return before === now;
-  if (!coordinates(before.origin) || !Array.isArray(before.quaternion) || before.quaternion.length !== 4 ||
-      !before.quaternion.every(Number.isFinite)) return false;
+  if (!coordinates(before.origin) || !finiteVector(before.quaternion, 4)) return false;
   return same(before.origin, now.origin) &&
     (same(before.quaternion, now.quaternion) || same(before.quaternion, now.quaternion.map(value => -value)));
 }
