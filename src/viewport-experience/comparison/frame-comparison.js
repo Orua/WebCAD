@@ -21,6 +21,9 @@ export function createFrameComparison({
   let generation = 0;
 
   function snapshot() {
+    if (viewport.host?.dataset.eMultiActive === 'true') {
+      throw fail('COMPARE_SPLIT_VIEW', '请回到单视图再采集同机位画面');
+    }
     const context = getContext();
     if (!context?.documentId || !context?.documentInstanceId || !Number.isInteger(context.revision)) {
       throw fail('COMPARE_DOCUMENT_REQUIRED', '没有可采集的活动文档');

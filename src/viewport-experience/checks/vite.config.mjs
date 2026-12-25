@@ -6,9 +6,10 @@ import {selectionIntegration} from './selection-integration.mjs';
 import {measureIntegration} from './measure-integration.mjs';
 import {commandsIntegration} from './commands-integration.mjs';
 import {renderModesIntegration} from './render-modes-integration.mjs';
+import {multiViewIntegration} from './multi-view-integration.mjs';
 
 export default defineConfig(mergeConfig(application, {
-  plugins: [precisionIntegration(), cameraIntegration(), selectionIntegration(), measureIntegration(), commandsIntegration(), renderModesIntegration()],
+  plugins: [precisionIntegration(), cameraIntegration(), selectionIntegration(), measureIntegration(), commandsIntegration(), renderModesIntegration(), multiViewIntegration()],
   cacheDir: 'node_modules/.vite-viewport-e',
   server: {host: '127.0.0.1', port: 16768, strictPort: true},
 }));
