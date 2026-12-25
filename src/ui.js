@@ -1000,6 +1000,22 @@ export function createUI(root,callbacks={}) {
    area.append(wbBox);
  }
  if(['transform','copy'].includes(f?.op)&&f.params.sizeMm){renderBodyResizeProperties(area,{feature:f,body,state,element,button,onEdit:callbacks.onEditFeature,onDraftChange:value=>{propertyDraftDirty=value;if(!value){lastPropKey='';renderProperties();}}});renderAppearance(area,body);return;}
+ if(f?.op==='subdBody'&&body?.id===f.id){
+   const d=body.subdApproximation?.finalSurfaceDeviation;
+   if(d){
+     const fmt=n=>Number.isFinite(n)?Number(n.toPrecision(4)):'未测';
+     const panel=element('details',{class:'property-details'});
+     panel.append(element('summary',{},'最终曲面采样 · 最大偏差 '+fmt(d.maxDeviation)+' mm'),
+       element('p',{class:'property-callout'},[
+         '平均 '+fmt(d.meanDeviation)+' mm，均方根 '+fmt(d.rmsDeviation)+' mm',
+         '有效 '+d.sampleCount+' 点，失败 '+d.failedSamples+' 点',
+         d.fitGridOverlap?'与拟合网格重合 '+d.fitGridOverlap+' 点':'',
+         d.worstPoint?'最差面 '+d.worstPoint.faceIndex+'，XYZ ['+d.worstPoint.nearest.map(fmt).join(', ')+'] mm':'',
+         '仅代表采样点到缝合面距离',
+       ].filter(Boolean).join('。')));
+     area.append(panel);
+   }
+ }
  if(f?.op==='spatialSpline'){
    area.append(button('编辑样条点',()=>showFreeformDialog('spatialSpline',{editing:f,getState:()=>state,openDialog,element,button,emit,
      mountHandles:callbacks.onSplineHandles,setVertexPicking:callbacks.onSurfaceFillVertexPicking,

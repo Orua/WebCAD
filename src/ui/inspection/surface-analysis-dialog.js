@@ -107,8 +107,17 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
       if(kind==='pathNormals')report.textContent='相邻法向最大变化 '+(result.worst?.angleDeg?.toFixed(3)??'—')+'°，未解 '+result.unresolved+' 点。';
       if(kind==='seams'){
         const edge=result.edges[0];
-        report.textContent='最大法向夹角 '+(edge.worst?.angleDeg?.toFixed(3)??'—')+'°'+
-          (edge.classification==='designEdge'?' · 设计棱':'')+(edge.measurementComplete?'。':' · 有未解站位。');
+        const c=edge.continuity;
+        const fmt=value=>Number.isFinite(value)?Number(value.toPrecision(4)):'未测';
+        report.textContent=[
+          edge.classification==='designEdge'?'设计棱':'接缝采样',
+          '最大间隙 '+fmt(c.maxGapMm)+' mm',
+          '最大法向夹角 '+fmt(c.maxAngleDeg)+'°',
+          '最大横向法曲率差 '+fmt(c.maxCurvatureDeltaPerMm)+' mm⁻¹',
+          '有效 '+c.validSamples+'/'+c.requestedSamples,
+          c.missingSamples?'未解 '+c.missingSamples+' 点（'+c.reasons.map(r=>r.reason+' × '+r.count).join('，')+'）':'',
+          c.worst?.pointMm?'最差点 XYZ ['+c.worst.pointMm.map(fmt).join(', ')+'] mm':'',
+        ].filter(Boolean).join(' · ');
       }
       if(kind==='comb')report.textContent=`最大采样曲率 ${result.maxCurvaturePerMm.toPrecision(3)} mm⁻¹，共 ${result.samples.length} 点。`;
       if(kind==='thickness')report.textContent=`最薄测点 ${result.thinnest.thicknessMm.toFixed(3)} mm，共 ${result.samples.length} 点`+
