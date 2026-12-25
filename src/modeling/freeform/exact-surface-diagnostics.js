@@ -3,6 +3,7 @@ import {projectPointToFace} from '../../surface-projection.js';
 import {topologyDetails} from '../rounding/topology.js';
 import {measureKernelEdgeFaceNormal} from '../rounding/kernel-normal.js';
 import {angularScreenDeg,crossSeamReader,seamContinuity} from './continuity/cross-seam.js';
+import {seamDiagnostics} from './quality/seam-diagnostics.js';
 
 const deg = 180 / Math.PI;
 const angle = (a, b) => Math.atan2(norm(cross(a,b)),dot(a,b))*deg;
@@ -184,7 +185,8 @@ export function inspectSeams(shape,input,cad,oc,hold) {
       maxGapMm:measured.length?Math.max(...measured.map(s=>s.gapMm)):null};
   });
   for(const row of rows)row.continuity=seamContinuity([row],count);
-  return {edges:rows,continuity:seamContinuity(rows,count),
+  const diagnostics=seamDiagnostics(rows);
+  return {edges:rows,continuity:seamContinuity(rows,count),diagnostics,
     samples:rows.flatMap(row=>row.samples.map(sample=>({...sample,edgeId:row.edgeId,classification:row.classification}))),
     sampleBasis:'actual-pcurve-D1',curvatureBasis:'actual-pcurve-D2-cross-seam',angularScreenDeg,
     reviewEdges:rows.filter(row=>['selectedFrontJoin','unspecifiedJoin'].includes(row.classification)&&

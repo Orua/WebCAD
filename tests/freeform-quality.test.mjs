@@ -24,7 +24,20 @@ test('R2 fillets are tangent but have a 0.5/mm curvature jump across the true sh
     const vertical=solid.edges.map(hold).flatMap((edge,id)=>
       Math.abs(hold(edge.startPoint).z-hold(edge.endPoint).z)>5?[id]:[]);
     assert.equal(vertical.length,8);
-    const {continuity:c,edges,reviewEdges}=inspect(solid,vertical);
+    const {continuity:c,edges,reviewEdges,diagnostics,samples}=inspect(solid,vertical);
+    assert.deepEqual(diagnostics.highlightEdgeIds,vertical);
+    assert.equal(diagnostics.regions.length,8);
+    assert.equal(diagnostics.worst.code,'G2');
+    assert.equal(diagnostics.worst.severity,'review');
+    assert.ok(diagnostics.worst.suggestion.includes('曲率'));
+    assert.ok(samples.every(s=>s.qualityCode==='G2'&&s.heatColor===diagnostics.worst.heatColor));
+    for(const region of diagnostics.regions){
+      assert.equal(region.firstIndex,0);
+      assert.equal(region.lastIndex,10);
+      near(region.endMm-region.startMm,6);
+      near(region.boundsMm[0][2],0);near(region.boundsMm[1][2],6);
+      assert.deepEqual(region.faceIds,edges.find(edge=>edge.edgeId===region.edgeId).faceIds);
+    }
     assert.equal(c.basis,'sampled');
     assert.equal(c.validSamples,88);
     assert.equal(c.coverage,1);
@@ -63,6 +76,11 @@ test('sharp design edges retain measured G1 values without entering the legacy r
   try {
     const report=inspect(box,[0,1],{intentionalEdgeIds:[0]});
     assert.deepEqual(report.reviewEdges,[1]);
+    assert.deepEqual(report.diagnostics.highlightEdgeIds,[1]);
+    assert.equal(report.diagnostics.worst.edgeId,1);
+    assert.equal(report.diagnostics.worst.code,'G1');
+    assert.equal(report.samples[0].qualityCode,'excluded');
+    assert.notEqual(report.samples[0].heatColor,report.diagnostics.worst.heatColor);
     near(report.edges[0].continuity.maxAngleDeg,90);
     near(report.continuity.worst.angleDeg,90);
     assert.deepEqual(JSON.parse(JSON.stringify(report.continuity)),report.continuity);
@@ -79,7 +97,13 @@ test('open boundaries and degenerate pole edges count as missing, not zero devia
     assert.deepEqual(open.reasons,[{reason:'openBoundary',count:22}]);
     assert.equal(open.maxCurvatureDeltaPerMm,null);
     const sphere=hold(cad.makeSphere(3));
-    const {edges,continuity}=inspect(sphere,[0,1,2]);
+    const {edges,continuity,diagnostics}=inspect(sphere,[0,1,2]);
+    assert.equal(diagnostics.regions.length,4);
+    assert.ok(diagnostics.regions.every(region=>region.severity==='unknown'));
+    assert.equal(diagnostics.regions.filter(region=>region.boundsMm===null).length,2);
+    const singular=diagnostics.regions.filter(region=>region.boundsMm);
+    assert.deepEqual(singular.map(r=>r.firstIndex),[0,10]);
+    assert.ok(singular.every(r=>r.worst.reason==='singular-sphere-pole'));
     const poles=edges.filter(row=>row.classification==='degenerate');
     assert.equal(poles.length,2);
     assert.ok(poles.every(row=>row.continuity.coverage===0));
