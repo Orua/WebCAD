@@ -1,3 +1,7 @@
+import {fairingAudit,fairingVolume,readFairingOptions} from '../freeform/quality/fairing-audit.js';
+
+import {fairingCorrections} from '../freeform/quality/fairing-corrections.js';
+
 const AREA_TOLERANCE=1e-9;
 const EDGE_PADDING=0.00035;
 const PICK_TOLERANCE_MM=0.08;
@@ -181,13 +185,19 @@ function lockedBox(lo,hi,trim){
   return !trim.some(({a,b})=>lo.every((x,i)=>Math.max(a[i],b[i])>=x-EDGE_PADDING&&Math.min(a[i],b[i])<=hi[i]+EDGE_PADDING));
 }
 
-function selectPoles(surface,scope,source,chart,trim,influence,lockedPoints=[]){
+function selectPoles(surface,scope,source,chart,trim,influence,lockedPoints=[],rings=0){
   const picks=[],guardWidth=Math.max(.20,Math.min(influence*.32,.9));
   const us=axis(surface,'U').poles,vs=axis(surface,'V').poles;
   for(const u of us)for(const v of vs){
     const low=chart.local([u.min,v.min]),high=chart.local([u.max,v.max]),uv=[u.center,v.center],normalized=chart.local(uv);
     if(!inside(normalized,trim)||!lockedBox(low,high,trim))continue;
-    if(lockedPoints.some(p=>p.every((value,i)=>value>=low[i]-EDGE_PADDING&&value<=high[i]+EDGE_PADDING)))continue;
+    if(lockedPoints.length){
+      // Protect every basis function supporting the lock, plus whole rings
+      // around it. Work in knot indices, including nonuniform knot spacing.
+      const near=rings?chart.local([us[Math.max(0,u.id-1-rings)].min,vs[Math.max(0,v.id-1-rings)].min]):low;
+      const far=rings?chart.local([us[Math.min(us.length-1,u.id-1+rings)].max,vs[Math.min(vs.length-1,v.id-1+rings)].max]):high;
+      if(lockedPoints.some(p=>p.every((value,i)=>value>=near[i]-EDGE_PADDING&&value<=far[i]+EDGE_PADDING)))continue;
+    }
     const p=source.point(uv),d=scope.distance(normalized,p);
     if(d>=influence)continue;
     let clearance=guardWidth;
@@ -200,9 +210,7 @@ function selectPoles(surface,scope,source,chart,trim,influence,lockedPoints=[]){
   return picks;
 }
 
-function fairControlPoles(surface,poles,direction,maxAdjustment,oc){
-  if(!(maxAdjustment>0))fail('PARAM_RANGE_INVALID','修顺限幅须为大于零的毫米值。');
-  const us=axis(surface,'U').poles,vs=axis(surface,'V').poles;
+function legacyFairingCorrections(surface,us,vs,inner,direction,maxAdjustment){
   const height=us.map(({id:u})=>vs.map(({id:v})=>{
     const p=surface.Pole(u,v);
     try{return dot(xyz(p),direction);}finally{p.delete();}
@@ -210,7 +218,6 @@ function fairControlPoles(surface,poles,direction,maxAdjustment,oc){
   const original=height.map(row=>[...row]);
   const linear=((a,b,left,right,center)=>
     right-left>1e-12?a+(b-a)*(center-left)/(right-left):(a+b)/2);
-  const inner=poles.filter(p=>p.u>1&&p.v>1&&p.u<us.length&&p.v<vs.length);
   for(let iteration=0;iteration<12;iteration++){
     const target=inner.map(p=>{
       const u=p.u-1,v=p.v-1, x=us[u].center,y=vs[v].center;
@@ -223,9 +230,18 @@ function fairControlPoles(surface,poles,direction,maxAdjustment,oc){
     });
     inner.forEach((p,i)=>{height[p.u-1][p.v-1]=target[i];});
   }
+  return inner.map(p=>height[p.u-1][p.v-1]-original[p.u-1][p.v-1]);
+}
+
+function fairControlPoles(surface,poles,direction,maxAdjustment,oc,options){
+  if(!(maxAdjustment>0))fail('PARAM_RANGE_INVALID','修顺限幅须为大于零的毫米值。');
+  const us=axis(surface,'U').poles,vs=axis(surface,'V').poles;
+  const inner=poles.filter(p=>p.u>1&&p.v>1&&p.u<us.length&&p.v<vs.length);
+  const shifts=options?fairingCorrections(surface,us,vs,inner,direction,options,maxAdjustment,oc):
+    legacyFairingCorrections(surface,us,vs,inner,direction,maxAdjustment);
   let maxApplied=0,changed=0;
-  for(const pole of inner){
-    const u=pole.u-1,v=pole.v-1,delta=height[u][v]-original[u][v];
+  for(const [i,pole] of inner.entries()){
+    const delta=shifts[i];
     if(Math.abs(delta)<=1e-8)continue;
     const p=new oc.gp_Pnt(...add(pole.point,scale(direction,delta)));
     try{surface.SetPole(pole.u,pole.v,p);}finally{p.delete();}
@@ -247,7 +263,7 @@ function checkBoundaries(trim,source,result,chart){
   return {maxBoundaryDriftMm:drift,maxBoundaryNormalDriftDeg:normalDrift};
 }
 
-function checkFold(poles,trim,source,result,chart){
+function checkFold(poles,trim,source,result,chart,stations){
   const lo=[0,1].map(i=>poles.reduce((n,p)=>Math.min(n,p.low[i]),1));
   const hi=[0,1].map(i=>poles.reduce((n,p)=>Math.max(n,p.high[i]),0));
   let min=1;
@@ -255,6 +271,7 @@ function checkFold(poles,trim,source,result,chart){
     const point=[lo[0]+(hi[0]-lo[0])*i/24,lo[1]+(hi[1]-lo[1])*j/24];
     if(!inside(point,trim))continue;
     const uv=chart.real(point),a=source.frame(uv).normal,b=result.frame(uv).normal;
+    stations?.push(uv);
     const area=dot(a,a);if(area>1e-16)min=Math.min(min,dot(a,b)/area);
   }
   if(min<=0.04)fail('SCULPT_FOLD','局部位移会翻折曲面，请减小位移或增大过渡范围');
@@ -265,6 +282,7 @@ function checkFold(poles,trim,source,result,chart){
 // their original support data. Only poles whose basis support clears every
 // boundary of the selected face can move.
 export function buildSurfaceSculpt(isolated,params,oc){
+  const options=readFairingOptions(params);
   const faces=isolated.faces,owned=[],hold=value=>{owned.push(value);return value;};
   try{
     const face=faces[params.faceId];
@@ -280,6 +298,7 @@ export function buildSurfaceSculpt(isolated,params,oc){
       try{if(surface.isAliasOf(support))fail('SCULPT_UNSUPPORTED_FACE','该面与邻面共用同一个曲面支撑，无法独立变形');}
       finally{support?.delete();}
     }
+    const beforeVolume=options?fairingVolume(isolated,oc):null;
     const transform=hold(location.Transformation()),inverse=hold(transform.Inverted());
     const original=hold(new oc.Geom_BSplineSurface(surface)),before=evaluator(original,transform,oc),after=evaluator(surface,transform,oc);
     const chart=trimCoordinates(oc.BRepTools.UVBounds(face.wrapped));
@@ -298,7 +317,7 @@ export function buildSurfaceSculpt(isolated,params,oc){
     const inputs=params.scope.kind==='point'?[params.scope.pointMm]:params.scope.pointsMm;
     const points=project(inputs,original,chart,inverse,segments,oc);
     const pointOrigin=params.scope.kind==='point'?before.point(chart.real(points[0])):null;
-    const scope=pointOrigin?{center:points[0],distance:(_,p)=>norm(sub(p,pointOrigin))}:
+    const scope=pointOrigin?{center:points[0],distance:(_,p)=>options?.wholeFace?0:norm(sub(p,pointOrigin))}:
       polygonScope(points,segments,before,chart);
     const uv=chart.real(scope.center),anchor=before.point(uv),frame=before.frame(uv);
     if(norm(frame.normal)<1e-8||norm(frame.u)<1e-8)fail('SCULPT_OUTSIDE_FACE','所选位置的切平面不稳定');
@@ -312,12 +331,20 @@ export function buildSurfaceSculpt(isolated,params,oc){
     for(const u of uKnots)surface.InsertUKnot(u,1,1e-10,false);
     for(const v of vKnots)surface.InsertVKnot(v,1,1e-10,false);
     const lockedPoints=params.lockPointsMm?project(params.lockPointsMm,original,chart,inverse,segments,oc):[];
-    const poles=selectPoles(surface,scope,before,chart,segments,params.influenceMm,lockedPoints);
+    const poles=selectPoles(surface,scope,before,chart,segments,params.influenceMm,lockedPoints,options?.lockRings);
     if(poles.length<1)fail('SCULPT_DISPLACEMENT_UNMET','定位太靠近锁定边界，或影响范围内没有可移动控制点');
     if(params.strategy==='fair'){
-      const fairing=fairControlPoles(surface,poles,localDirection,params.amountMm,oc);
-      const boundary=checkBoundaries(segments,before,after,chart),minJacobian=checkFold(poles,segments,before,after,chart);
+      const fairing=fairControlPoles(surface,poles,localDirection,params.amountMm,oc,options);
+      const stations=options?[]:null;
+      const boundary=checkBoundaries(segments,before,after,chart),minJacobian=checkFold(poles,segments,before,after,chart,stations);
       oc.BRepTools.Clean(isolated.wrapped);
+      if(options){
+        fairing.fairing=options;
+        fairing.quality=fairingAudit({original,surface,transform,direction:vector,stations,beforeVolume,
+          afterVolume:fairingVolume(isolated,oc),oc,hold});
+        if(fairing.quality.maxDeviationMm>params.amountMm+1e-6)
+          fail('SCULPT_DISPLACEMENT_UNMET','曲面采样偏差超过修顺限幅。');
+      }
       const result=isolated.clone();
       result.surfaceSculptReport={sourceFaceId:params.faceId,scope:params.scope.kind,strategy:'fair',direction:vector,
         influenceMm:params.influenceMm,sourcePointMm:anchor,resultPointMm:after.point(uv),

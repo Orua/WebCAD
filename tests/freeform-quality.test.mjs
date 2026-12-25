@@ -131,3 +131,61 @@ test('a sewn non-manifold edge cannot be reduced to an arbitrary pair of support
     assert.equal(continuity.coverage,0);
   }finally{close();}
 });
+
+import {CadKernel} from '../src/cad-kernel.js';
+import {signedVolume} from '../src/modeling/precise-volume.js';
+import {readFairingOptions} from '../src/modeling/freeform/quality/fairing-audit.js';
+
+test('whole-face fairing preserves a protected region and reports the actual BRep and optical changes',async t=>{
+  const kernel=new CadKernel(oc),{hold,close}=scope();
+  try {
+    const points=Array.from({length:9},(_,i)=>Array.from({length:9},(_,j)=>
+      [i*2,j*2,.35*Math.exp(-((i-4)**2+(j-4)**2))]));
+    const features=[{id:'surface',op:'fittedSurface',params:{points,tolerance:.001},refs:[]},
+      {id:'wall',op:'thickenFace',params:{faceId:0,thickness:1},refs:['surface']}];
+    const run=()=>kernel.rebuild({version:2,imports:{},features});
+    await run();
+    const source=kernel.shapes.get('wall'),faces=source.faces.map(hold);
+    const faceId=faces.findIndex(face=>face.geomType==='BSPLINE_SURFACE');
+    assert.ok(faceId>=0);
+    const at=(face,u,v)=>hold(face.pointOnSurface(u,v)).toTuple();
+    const center=at(faces[faceId],.5,.5),lock=at(faces[faceId],.25,.26),nearLock=at(faces[faceId],.26,.27);
+    const before=signedVolume(source,oc);
+    const fairing={iterations:4,strength:.55,wholeFace:true,lockRings:2};
+    const params={strategy:'fair',faceId,scope:{kind:'point',pointMm:center},direction:{kind:'normal'},
+      influenceMm:4,amountMm:.02,lockPointsMm:[lock],fairing};
+    features.push({id:'fair',op:'surfaceSculpt',refs:['wall'],params});
+    const {bodies}=await run();
+    const shape=kernel.shapes.get('fair'),report=bodies.find(b=>b.id==='fair').surfaceSculptReport;
+    const current=shape.faces.map(hold)[faceId],q=report.quality;
+    assert.ok(validShape(shape,oc));
+    assert.equal(shape.solids.map(hold).length,1);
+    assert.deepEqual(report.fairing,fairing);
+    assert.ok(report.changedControlPoints>0&&report.maxControlShiftMm<=.02000001);
+    near(report.maxBoundaryDriftMm,0);
+    near(report.maxBoundaryNormalDriftDeg,0);
+    near(q.before.volumeMm3,before);
+    near(q.after.volumeMm3,signedVolume(shape,oc));
+    near(q.volumeChangeMm3,q.after.volumeMm3-before);
+    assert.equal(q.coverage,1);
+    assert.ok(q.maxDeviationMm>0&&q.maxDeviationMm<=.02000001);
+    assert.ok(q.rmsDeviationMm>0&&q.rmsDeviationMm<=q.maxDeviationMm);
+    assert.ok(q.maxReflectionChangeDeg>0&&q.maxNormalChangeDeg>0);
+    t.diagnostic(JSON.stringify(q));
+    assert.ok(q.after.maxAbsCurvaturePerMm<q.before.maxAbsCurvaturePerMm);
+    assert.ok(q.after.rmsCurvaturePerMm<q.before.rmsCurvaturePerMm);
+    for(const [point,u,v] of [[lock,.25,.26],[nearLock,.26,.27]])
+      at(current,u,v).forEach((x,i)=>near(x,point[i]));
+  }finally{close();kernel.dispose();}
+});
+
+test('legacy sculpting has no extra settings and invalid fairing combinations fail explicitly',()=>{
+  const input={strategy:'fair',scope:{kind:'point'}};
+  assert.equal(readFairingOptions(input),null);
+  const defaults={strength:.65,iterations:12,wholeFace:false,lockRings:0};
+  assert.deepEqual(readFairingOptions({...input,fairing:{}}),defaults);
+  assert.throws(()=>readFairingOptions({...input,fairing:{iterations:0}}),{code:'PARAM_RANGE_INVALID'});
+  assert.throws(()=>readFairingOptions({...input,fairing:{lockRings:1}}),{code:'PARAM_SCHEMA_INVALID'});
+  assert.throws(()=>readFairingOptions({...input,strategy:'displace',fairing:{}}),{code:'PARAM_SCHEMA_INVALID'});
+  assert.throws(()=>readFairingOptions({...input,scope:{kind:'region'},fairing:{wholeFace:true}}),{code:'PARAM_SCHEMA_INVALID'});
+});
