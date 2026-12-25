@@ -1,3 +1,5 @@
+import {applyReferenceUpdates} from './apply-reference-updates.js';
+import {featureReferencesCover} from './modeling/feature-references/contract.js';
 import {suppressionPlan,setFeatureSuppression} from './feature-suppression.js';
 import {resolveCage} from './subd-templates.js';
 import {showSubdCageEditor} from './ui/freeform/cage-editor.js';
@@ -525,6 +527,13 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     else {const sentAt=performance.now();result=await request('rebuild',{document:next,deferMassProperties},{hardTimeoutMs:hardTimeoutMs??rebuildHardTimeoutMs(getServicesConfig().localTimeoutMs)});kernelRoundTripMs=performance.now()-sentAt;}
     const kernelResponseAt=performance.now();
     previewKernelCache=null;
+    if(result.referenceUpdates?.length){
+      try{
+        next=applyReferenceUpdates(next,result.referenceUpdates);
+        assertDocumentCapacity(next,{includeTimeline:false,reserveBytes:DOCUMENT_LIMITS.preflightReserveBytes});
+        await request('adoptHistorySignature',{document:next});
+      }catch(error){await request('rebuild',{document:documentModel});throw error;}
+    }
     if(record&&!restoring&&!newInstance&&next.features.some(feature=>feature.op==='meshReconstruct')){
       const previousFeatures=new Map(documentModel.features.map(feature=>[feature.id,feature]));
       const reconstructed=new Map(result.bodies.filter(body=>body.reconstructionReport?.assessment).map(body=>[body.id,body.reconstructionReport]));
@@ -586,7 +595,7 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     documentModel=next;bodies=result.bodies;committedFinalSources=result.finalSources;selectedTopology=null;previewNext=null;previewIdentity=null;previewScopeReport=null;revision=restoredFrom&&Number.isSafeInteger(restoredFrom.revision)&&restoredFrom.revision>revision?restoredFrom.revision:revision+1;if(restoredFrom)restoredIdentity={instanceId:restoredFrom.instanceId,revision:restoredFrom.revision,savedAt:restoredFrom.savedAt,source:restoredFrom.source};committed=true;
     debugJournal.record('runtime','geometry-committed',{revision,origin,historyLabel,featureCount:next.features.length,bodyCount:bodies.length,bodies:bodies.slice(-12).map(b=>({id:b.id,volume:b.volume,bounds:b.bounds,solidCount:b.solidCount,shellCount:b.shellCount})),displayConfirmation:'separate',fileWriteConfirmation:'separate'});
     const commitAt=performance.now(),workerMs=result.workerTiming?.totalMs||0,queueMs=result.workerTiming?.queueMs||0;
-    kernelPerformance={totalMs:commitAt-localBegan,operationWallMs:commitAt-operationBegan,operationStartedAt:operationBegan,commitAt,preflightMs:localBegan-operationBegan,mainTimings:{preflightMs:localBegan-operationBegan,dispatchPreparationMs:kernelResponseAt-localBegan-(kernelRoundTripMs||0),kernelRoundTripMs,workerMs,queueMs,messageAndDispatchMs:kernelRoundTripMs===null?null:Math.max(0,kernelRoundTripMs-workerMs-queueMs),finalizationMs:commitAt-kernelResponseAt},cacheHit:result.cacheHit||null,workerTiming:result.workerTiming,phaseTimings:result.phaseTimings,snapshotStats:result.snapshotStats,requestTiming:result.requestTiming,history:historyPerformance,...(result.parallelRebuild?{parallelRebuild:result.parallelRebuild}:{}),perFeatureMs:result.perFeatureMs||[],compiledReuse:result.compiledReuse||[],compiledInvalidated:result.compiledInvalidated||[],slowest:(result.perFeatureMs||[]).slice().sort((a,b)=>b.ms-a.ms).slice(0,10)};
+    kernelPerformance={...(result.referenceUpdates?.length?{referenceUpdates:result.referenceUpdates.map(({featureId,bindings})=>({featureId,bindings}))}:{}),totalMs:commitAt-localBegan,operationWallMs:commitAt-operationBegan,operationStartedAt:operationBegan,commitAt,preflightMs:localBegan-operationBegan,mainTimings:{preflightMs:localBegan-operationBegan,dispatchPreparationMs:kernelResponseAt-localBegan-(kernelRoundTripMs||0),kernelRoundTripMs,workerMs,queueMs,messageAndDispatchMs:kernelRoundTripMs===null?null:Math.max(0,kernelRoundTripMs-workerMs-queueMs),finalizationMs:commitAt-kernelResponseAt},cacheHit:result.cacheHit||null,workerTiming:result.workerTiming,phaseTimings:result.phaseTimings,snapshotStats:result.snapshotStats,requestTiming:result.requestTiming,history:historyPerformance,...(result.parallelRebuild?{parallelRebuild:result.parallelRebuild}:{}),perFeatureMs:result.perFeatureMs||[],compiledReuse:result.compiledReuse||[],compiledInvalidated:result.compiledInvalidated||[],slowest:(result.perFeatureMs||[]).slice().sort((a,b)=>b.ms-a.ms).slice(0,10)};
     for(const feature of newQuickModels){try{recordQuickModelUse(feature.params.kind);}catch(error){debugJournal.record('runtime','quick-model-usage-skipped',{kind:feature.params?.kind,message:error?.message},'warn');}}
     lastWarnings=[...bodyWarnings(bodies),...parameterWarnings];dirty=true;if(save)void autosave(); // selection-origin
     // Agent writes never replace the user's selection. Only ids that no longer
@@ -718,6 +727,7 @@ async function editFeature(id,params,name,options={}){
   if(!feature)throw new Error('未找到可编辑的操作。');
   if(Object.keys(params).some(key=>JSON.stringify(params[key])!==JSON.stringify(feature.params[key])&&Object.keys(feature.expressions||{}).some(path=>path===key||path.startsWith(key+'.'))))throw Object.assign(new Error('该尺寸已绑定命名参数，请在参数表中修改。'),{code:'PARAMETER_BOUND'});
   feature.params=migratedOperationIds.includes(feature.op)?normalizeOperationPatch(feature.op,feature.params,params):{...feature.params,...params};if(name?.trim())feature.name=name.trim();if(options.placement){feature.placement=options.placement;feature.semanticsVersion=2;}
+  if(feature.topologyReferences&&!featureReferencesCover(feature,feature.topologyReferences))delete feature.topologyReferences;
   // Erase stale native receipts only in this candidate transaction; undo keeps
   // the original document/checkpoint. Local and native cache keys include params.
   const original=documentModel.features.find(f=>f.id===id);
@@ -816,7 +826,7 @@ async function previewFeature(op,params,explicitRefs,name,placement,identity=nul
   const refs=explicitRefs||[...selectedIds];
   const resolved=await resolveLogoParams(op,migratedOperationIds.includes(op)?normalizeOperationParams(op,uiParams):uiParams,refs);
   let next;
-  if(editId){next=clone(documentModel);const edited=next.features.find(f=>f.id===editId);if(!edited)throw Object.assign(new Error('预览编辑特征已失效'),{code:'STALE_REFERENCE'});if(Object.keys(resolved).some(key=>JSON.stringify(resolved[key])!==JSON.stringify(edited.params[key])&&Object.keys(edited.expressions||{}).some(path=>path===key||path.startsWith(key+'.'))))throw Object.assign(new Error('该尺寸已绑定命名参数，请在参数表中修改。'),{code:'PARAMETER_BOUND'});edited.params=resolved;if(name!==undefined)edited.name=name;if(placement)edited.placement=placement;assertHistoryEditSafe(documentModel,next);}
+  if(editId){next=clone(documentModel);const edited=next.features.find(f=>f.id===editId);if(!edited)throw Object.assign(new Error('预览编辑特征已失效'),{code:'STALE_REFERENCE'});if(Object.keys(resolved).some(key=>JSON.stringify(resolved[key])!==JSON.stringify(edited.params[key])&&Object.keys(edited.expressions||{}).some(path=>path===key||path.startsWith(key+'.'))))throw Object.assign(new Error('该尺寸已绑定命名参数，请在参数表中修改。'),{code:'PARAMETER_BOUND'});edited.params=resolved;if(edited.topologyReferences&&!featureReferencesCover(edited,edited.topologyReferences))delete edited.topologyReferences;if(name!==undefined)edited.name=name;if(placement)edited.placement=placement;assertHistoryEditSafe(documentModel,next);}
   else ({next}=featureDocument(op,resolved,refs,name,placement));attachPendingHeightmap(next,resolved);assertDocumentCapacity(next,{includeTimeline:false,reserveBytes:DOCUMENT_LIMITS.preflightReserveBytes});
   if(!identity||identity.owner==='ui')assertHumanEditing();
   const generation=++previewGeneration;previewComputing=true;previewComputingOwner=identity?.owner??'ui';setBusy(true,'预览 / Preview…');

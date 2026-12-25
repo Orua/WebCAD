@@ -43,6 +43,7 @@ import {probeBlendRadius} from './blend-radius-search.js';
 import {rangedBlend} from './blend-radius-range.js';
 import {finishBooleanBlend} from './modeling/boolean-blend.js';
 import {buildBumpSet} from './bump-set.js';
+import {resolveRebuildFeature} from './rebuild-references.js';
 import {effectiveDocument} from './feature-suppression.js';
 import {resolveCage} from './subd-templates.js';
 import {buildSubdBRep} from './subd-brep.js';
@@ -1361,7 +1362,7 @@ export class CadKernel {
       return { id: feature.id, name: feature.name || feature.id, positions: new Float32Array(mesh.vertices), normals: new Float32Array(mesh.normals), indices: new Uint32Array(mesh.triangles), faceGroups: mappedFaces, edges: mappedEdges,...measured,adaptiveDisplay:adaptive&&!sharedTrimMesh?{initialTolerance:settings.tolerance,requestedQuality:quality,source:'exact-brep',sourceChanged:false,heavyFaceIds:complexity.poles.flatMap((n,i)=>n>=DISPLAY_BUDGET.adaptivePoles?[i]:[]),...(complexity.unsafeRequestedTolerance?{limited:true,requestedTolerance:requested.tolerance,budgetedTolerance:settings.tolerance}:{}),...(complexity.heavy?{heavy:true,heavyFaceIds:[...complexity.heavyFaces],splinePoles:complexity.totalPoles,coarsen:this.displayCoarsen||1}:{})}:undefined,logoProjectionReport:shape.logoProjectionReport,projectedGrooveReport:shape.projectedGrooveReport,badgeReport:shape.badgeReport,reliefReport:shape.reliefReport, refineReport:shape.refineReport, roundReport:shape.roundReport,endRoundingReport:shape.endRoundingReport,roundingReport:shape.roundingReport, transitionReport:shape.transitionReport, blendReport:shape.blendReport, repairReport:shape.repairReport, threadReport:shape.threadReport,chainReport:shape.chainReport, constraintReport:shape.constraintReport, surfaceDiagnostics: feature.op==='sewFaces'?diagnoseSurface(shape,cad):undefined };
     } finally { [...faces, ...edges].forEach(dispose); }
   }
-  async rebuild(document,{displayCoarsen=1,headless=false,deferMassProperties=false}={}) {
+  async rebuild(document,{displayCoarsen=1,headless=false,deferMassProperties=false,captureReferences=false}={}) {
     if(this.headless!==headless){this.headless=headless;this.renderCache=new Map();}
     // A coarser display retry must not reuse the previous (failed or finer) render cache.
     if((this.displayCoarsen||1)!==displayCoarsen){this.displayCoarsen=displayCoarsen;this.renderCache=new Map();}
@@ -1390,7 +1391,7 @@ export class CadKernel {
     this.featureProgress={pendingOnly:true,completed:0,total:pendingTotal,reused:reusable.size,recomputed:pendingTotal};this.reportRebuildProgress('feature','计算实体');
     const reused = new Set();
     const nextRenderCache = new Map();
-    const compiledReuse=[],compiledInvalidated=[],perFeatureMs=[];
+    const compiledReuse=[],compiledInvalidated=[],perFeatureMs=[],referenceUpdates=[];
     try {
       // Same recipe as the shapes already in memory: return the display cache.
       // Appending a feature still falls through and rebuilds only the suffix.
@@ -1458,7 +1459,8 @@ export class CadKernel {
                 if(copy.faceOrigins)copy.faceOrigins=copy.faceOrigins.map(row=>row?{...row,featureIds:[...new Set([...(row.featureIds||[row.featureId]),id])]}:null);
                 copies.push(copy);inputs.set(id,copy);
               }
-              shape=await this.operation(feature,inputs,document.imports||{},document.features,{sourceFingerprint});
+              const resolved=resolveRebuildFeature(feature,inputs,cad,referenceUpdates,captureReferences);
+              shape=await this.operation(resolved,inputs,document.imports||{},document.features,{sourceFingerprint});
             }
             if(shape&&!checkpoint&&feature.placement&&placementPolicy(feature.op)==='C'){const placed=placeCreation(shape,feature.placement);dispose(shape);shape=placed;}
           } finally {copies.forEach(dispose);}
@@ -1541,7 +1543,7 @@ export class CadKernel {
         const shape=next.get(row.featureId);
         return row.ms>1000&&exactCheckpointIds.has(row.featureId)&&isCheckpointBrep(shape)&&!this.rigidInstances?.has(shape);
       }).map(row=>row.featureId);
-      return { bodies, renderVersion: String(this.renderVersion), compiledReuse,compiledInvalidated,perFeatureMs,stats: { bodies: bodies.length, solids: bodies.reduce((n, b) => n + b.solidCount, 0), volume: bodies.some(b=>b.metricsDeferred)?null:bodies.reduce((n, b) => n + (b.volume || 0), 0),checkpointCandidates } };
+      return { bodies, ...(referenceUpdates.length?{referenceUpdates}:{}), renderVersion: String(this.renderVersion), compiledReuse,compiledInvalidated,perFeatureMs,stats: { bodies: bodies.length, solids: bodies.reduce((n, b) => n + b.solidCount, 0), volume: bodies.some(b=>b.metricsDeferred)?null:bodies.reduce((n, b) => n + (b.volume || 0), 0),checkpointCandidates } };
     } catch (error) {
       next.forEach((shape, id) => { if (!reused.has(id)) dispose(shape); });
       const raw=String(error?.message||error||'');

@@ -1,3 +1,4 @@
+import {featureReferencesCover} from './modeling/feature-references/contract.js';
 import {effectiveDocument} from './feature-suppression.js';
 import {assertDocumentCapacity} from './document-limits.js';
 import {validateMaterialSettings} from './material-density.js';
@@ -14,6 +15,8 @@ export function validateProject(document){
     try{
       if(!feature.id||ids.has(feature.id)||typeof feature.op!=='string'||!Array.isArray(feature.refs))throw new Error('特征ID重复或结构无效');
       validateOperationRefs(feature.op,feature.refs);
+      if(feature.topologyReferences!==undefined&&!featureReferencesCover(feature,feature.topologyReferences))
+        throw Object.assign(new Error('保存的面边引用与参数不一致。'),{code:'STALE_REFERENCE'});
       for(const id of feature.refs)if(!ids.has(id))throw new Error('特征引用不存在或指向后续特征');
       if(feature.placement!==undefined)validateResolvedPlacement(feature.placement,feature.op,{documentVersion:document.version,semanticsVersion:feature.semanticsVersion});
       validateOperationExample(feature.op,feature.params);ids.add(feature.id);

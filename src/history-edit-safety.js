@@ -1,3 +1,4 @@
+import {featureReferencesCover} from './modeling/feature-references/contract.js';
 import { canonicalJson } from './contracts/operation-schema.js';
 
 // Numeric selectors are revision-local. Follow actual source refs, not history order.
@@ -48,7 +49,10 @@ export function assertHistoryEditSafe(previous, next) {
       const feature = queue.shift();
       if (seen.has(feature.id)) continue;
       seen.add(feature.id);
-      if (hasIndexedTopology(feature.params) && !canRemapIndexedTopology(feature)) {
+      const stored=prior.get(feature.id)?.topologyReferences;
+      const bound=stored&&featureReferencesCover(feature,stored)&&
+        canonicalJson(stored)===canonicalJson(feature.topologyReferences??null);
+      if (hasIndexedTopology(feature.params) && !bound && !canRemapIndexedTopology(feature)) {
         affected.add(feature.id); unsafe = true;
       }
       queue.push(...(children.get(feature.id) || []));
