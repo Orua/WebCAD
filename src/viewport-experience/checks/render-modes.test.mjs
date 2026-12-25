@@ -13,7 +13,11 @@ test('render-only state is restored even with selection and original material st
   const root = new Group();
   const grid = new Group();
   const entry = {root, mesh, body: {indices: [0, 1, 2], bounds: {min: [-17.5, -12.5, 0], max: [17.5, 12.5, 4]}}};
-  const viewport = {scene, grid, renderer: {toneMapping: 0}, host: {dataset: {}}, mode: 'edges',
+  const viewport = {scene, grid, renderer: {toneMapping: 0, isWebGLRenderer: true,
+    getRenderTarget: () => null, getActiveCubeFace: () => 0, getActiveMipmapLevel: () => 0,
+    getViewport: value => value, getScissor: value => value, getScissorTest: () => false,
+    getClearColor: value => value, getClearAlpha: () => 1, setRenderTarget() {}, setScissorTest() {},
+    setViewport() {}, setScissor() {}, setClearColor() {}, render() {}}, host: {dataset: {}}, mode: 'edges',
     displayPreferences: {roughnessOffset: 0}, drawEntries: () => [entry], objects: new Map([['fixture', entry]]),
     bounds: () => new Box3(new Vector3(-17.5, -12.5, 0), new Vector3(17.5, 12.5, 4)),
     metals: {apply: candidate => candidate}};

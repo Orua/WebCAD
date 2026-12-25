@@ -1,4 +1,5 @@
-import {ACESFilmicToneMapping, Color, Mesh, PlaneGeometry, ShaderMaterial, Vector2} from 'three';
+import {ACESFilmicToneMapping, Color} from 'three';
+import {createContactShadow} from './contact-shadow.js';
 import {applyLightStrip, installLightStrip} from '../studio/light-strip.js';
 
 const inspection = {
@@ -7,30 +8,10 @@ const inspection = {
 };
 const defaults = {mode: 'modeling', background: '#eceff1', showGuides: false, contactShadow: true};
 
-function contactShadow() {
-  const material = new ShaderMaterial({
-    transparent: true, depthWrite: false, toneMapped: false,
-    uniforms: {footprint: {value: new Vector2(.28, .28)}},
-    vertexShader: 'varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `
-uniform vec2 footprint;
-varying vec2 p;
-void main(){
-  vec2 q=abs(p)-footprint;
-  float d=length(max(q,0.));
-  float a=.18*exp(-d*d*145.)*(1.-smoothstep(.44,.5,max(abs(p.x),abs(p.y))));
-  gl_FragColor=vec4(.11,.15,.20,a);
-}`,
-  });
-  const mesh = new Mesh(new PlaneGeometry(1, 1), material);
-  mesh.name = 'viewport-e-contact-shadow';
-  mesh.renderOrder = -1;
-  return mesh;
-}
-
 export function createRenderModes(viewport) {
   let state = {...defaults};
   let shadow;
+  let ground;
   let sweep;
   const effectiveMode = () => sweep ? 'inspect' : state.mode;
   const colors = {product: new Color(), inspect: new Color('#dde1e5')};
@@ -39,13 +20,9 @@ export function createRenderModes(viewport) {
   function resetTemporary() {
     for (const {material} of materials.values()) material.dispose();
     materials.clear();
-    if (shadow) {
-      shadow.geometry.dispose();
-      shadow.material.dispose();
-      shadow = undefined;
-    }
+    shadow?.dispose();
+    shadow = ground = undefined;
   }
-
   function updateHost() {
     viewport.host.dataset.eRenderMode = effectiveMode();
     viewport.host.dataset.eGuides = String(!sweep && state.showGuides);
@@ -65,6 +42,10 @@ export function createRenderModes(viewport) {
       throw new Error('无效的渲染工作模式');
     }
     if (next.mode !== state.mode) resetTemporary();
+    if (!next.contactShadow && shadow) {
+      shadow.dispose();
+      shadow = ground = undefined;
+    }
     state = next;
     updateHost();
     colors.product.set(state.background);
@@ -123,14 +104,15 @@ export function createRenderModes(viewport) {
         const [object, property, value] = saved[index];
         object[property] = value;
       }
-      shadow?.removeFromParent();
+      ground?.removeFromParent();
     };
 
     try {
       const used = new Set();
+      const entries = [...viewport.drawEntries()];
       set(viewport.scene, 'background', colors[mode]);
       set(viewport.renderer, 'toneMapping', ACESFilmicToneMapping);
-      for (const entry of viewport.drawEntries()) {
+      for (const entry of entries) {
         if (!entry.root.visible || !entry.body.indices?.length) continue;
         const original = entry.mesh.material;
         used.add(original);
@@ -163,17 +145,12 @@ export function createRenderModes(viewport) {
         }
       }
       if (mode === 'product' && state.contactShadow && viewport.objects.size && !viewport.sectionState?.enabled) {
-        const bounds = viewport.bounds();
-        const {min, max} = bounds;
-        shadow ??= contactShadow();
-        const margin = Math.max((max.x - min.x) * .16, (max.y - min.y) * .16, 1);
-        const width = max.x - min.x + 2 * margin;
-        const height = max.y - min.y + 2 * margin;
-        shadow.scale.set(width, height, 1);
-        shadow.position.set((min.x + max.x) / 2, (min.y + max.y) / 2, min.z - .015);
-        shadow.material.uniforms.footprint.value.set((max.x - min.x) / (2 * width), (max.y - min.y) / (2 * height));
-        viewport.scene.add(shadow);
-        shadow.updateMatrixWorld();
+        shadow ??= createContactShadow(viewport.renderer);
+        ground = shadow?.prepare(entries, viewport.bounds());
+        if (ground) {
+          viewport.scene.add(ground);
+          ground.updateMatrixWorld();
+        }
       }
       return restore;
     } catch (error) {

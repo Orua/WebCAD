@@ -31,7 +31,7 @@ try {
     return {state: api.getState(), cookies: document.cookie, camera: window.webcadViewportExperience.bookmarks.read()};
   });
   const details = page.locator('.viewport-e-render-modes');
-  await details.locator('summary').click();
+  await details.locator(':scope > summary').click();
   const modes = details.getByRole('combobox', {name: '当前显示模式'});
   const screenshot = async name => {
     if (!evidence) return;
@@ -51,6 +51,12 @@ try {
   const product = await signature();
   assert.notEqual(product, inspect);
   assert.equal((await readMode()).shadow, true);
+  const shadow = details.getByLabel('接触阴影');
+  await shadow.uncheck();
+  assert.equal((await readMode()).shadow, false);
+  assert.notEqual(await signature(), product);
+  await shadow.check();
+  assert.equal(await signature(), product);
   await screenshot('product');
   const modesWithGuides = details.getByLabel('显示编辑辅助');
   await modesWithGuides.check();
