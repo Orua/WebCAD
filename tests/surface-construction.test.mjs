@@ -171,3 +171,37 @@ test('variable bridges reject crossed rails whose middle collapses even with neu
     }
   } finally {dispose(...supports);}
 });
+
+test('G0 bridge aligns oppositely wound parallel edges and reports position continuity',()=>{
+  const supports=[[0,0],[25,5]].map(([y,z])=>buildSurfaceFill([],{
+    boundary:{kind:'points',curve:'segments',points:[[0,y,z],[20,y,z],[20,y+10,z],[0,y+10,z]]},
+    output:{kind:'surface'},
+  },cad));
+  const refs=supports.map((face,refIndex)=>{
+    const edges=face.edges;
+    try {
+      const y=refIndex?25:10;
+      return e(refIndex,edges.findIndex(edge=>{
+        const point=edge.pointAt(.5);
+        try {return Math.abs(point.y-y)<1e-7;} finally {point.delete();}
+      }));
+    } finally {dispose(...edges);}
+  });
+  const params={faceA:f(0),faceB:f(1),edgeA:refs[0],edgeB:refs[1],orderA:'G0',orderB:'G0',
+    tensionsA:[.5],tensionsB:[.5],optimize:'manual',toleranceMm:.05};
+  try {
+    for(const reverse of [false,true]){
+      const patch=construct('variableBridge',variableBridge,supports,{...params,reverse},cad);
+      try {
+        const {maxAngleDeg,seamQuality,controls,pairing}=patch.freeformReport;
+        assert.ok(validShape(patch,oc));
+        near(cad.measureArea(patch),20*Math.hypot(15,5));
+        assert.ok(controls.minRelativeJacobian>.99);
+        assert.deepEqual(pairing,{reverseSecond:true,autoAligned:!reverse});
+        assert.equal(maxAngleDeg,null);
+        assert.equal(seamQuality.maxAngleDeg,null);
+        assert.ok(seamQuality.edges.every(edge=>edge.reached&&edge.maxAngleDeg===null));
+      } finally {patch.delete();}
+    }
+  } finally {dispose(...supports);}
+});

@@ -115,8 +115,18 @@ export function variableBridge(p,ctx){
     return {face,edge,continuity:order,reader,source:{...er,faceId:fr.faceId}};
   }
   const first=rail(p.edgeA,p.faceA,p.orderA),second=rail(p.edgeB,p.faceB,p.orderB);
+  const pureG0=first.continuity==='G0'&&second.continuity==='G0';
+  let autoAligned=false;
+  // Opposite sides of two ordered face loops can wind in opposite directions.
+  // In the default G0 pairing, orient parallel straight rails consistently.
+  if(!p.reverse&&pureG0&&first.edge.geomType==='LINE'&&second.edge.geomType==='LINE'){
+    const direction=side=>unit(sub(side.reader.at(1),side.reader.at(0)));
+    const a=direction(first),b=direction(second);
+    autoAligned=dot(a,b)<0&&norm(cross(a,b))<=1e-8;
+  }
+  const reverseSecond=p.reverse||autoAligned;
   function station(t){
-    const s=p.reverse?1-t:t,a=first.reader.at(t),b=second.reader.at(s),d=sub(b,a);
+    const s=reverseSecond?1-t:t,a=first.reader.at(t),b=second.reader.at(s),d=sub(b,a);
     need(norm(d)>1e-6,'两条边在接入处相交或间距过小。');
     const A=connectorJet(first,t,d,config.tension(p.tensionsA,t,0),oc,hold);
     const B=connectorJet(second,s,d,config.tension(p.tensionsB,t,1),oc,hold);
@@ -152,10 +162,13 @@ export function variableBridge(p,ctx){
   const face=faceOf(surface,ctx);
   const seamQuality=bridgeSeamQuality(face,[first,second],129,
     {gapMm:p.toleranceMm,angleDeg:.1,curvatureDeltaPerMm:.001},ctx);
+  for(const edge of seamQuality.edges)if(edge.continuity==='G0')edge.maxAngleDeg=null;
+  const seamAngles=seamQuality.edges.map(edge=>edge.maxAngleDeg).filter(Number.isFinite);
+  seamQuality.maxAngleDeg=seamAngles.length?Math.max(...seamAngles):null;
   const controlReport=checkControls(face,data,config,seamQuality,ctx);
   return {shapes:[face],report:{maxGapMm,
-    maxAngleDeg:first.continuity==='G0'&&second.continuity==='G0'?null:maxAngleDeg,
+    maxAngleDeg:pureG0?null:maxAngleDeg,
     curvatureErrorPerMm:first.continuity==='G2'||second.continuity==='G2'?curvatureErrorPerMm:null,
-    factor,scores,seamQuality,
+    factor,scores,seamQuality,pairing:{reverseSecond,autoAligned},
     controls:controlReport,samplesPerSeam:129,areaMm2:cad.measureArea(face)}};
 }

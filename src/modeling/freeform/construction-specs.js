@@ -33,7 +33,7 @@ export const specs={
   },
   variableBridge:{
     name:'变张力过渡面',result:'face',aliases:['分段控制过渡','variable tension bridge'],
-    notes:'两侧各选一条开放边和该边所属的支撑面。顶层 maxAngleDeg 只统计要求切向的边，纯 G0 时为 null。实际裁边角度见 seamQuality.maxAngleDeg。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。',
+    notes:'两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。',
     fields:{edgeA:edge('第一侧边'),faceA:face('第一支撑面'),edgeB:edge('第二侧边',1),faceB:face('第二支撑面',1),
       reverse:{kind:'choice',label:'端点对应',options:{false:'同向',true:'反向'},value:false,schema:{type:'boolean'}},
       orderA:order('第一侧连续性'),orderB:order('第二侧连续性'),tensionsA:values('第一侧张力，逗号分隔',[.8,1,.8],1,9),
