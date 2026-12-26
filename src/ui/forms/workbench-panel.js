@@ -30,7 +30,7 @@ function failureSummary(error){
     return error.message+'\n裁线实测 '+resolvedGapMm.toPrecision(3)+' mm，允许 '+toleranceMm.toPrecision(3)+' mm。';
   }
   if (Number.isInteger(propagatedEdges)&&propagatedEdges>1) return error.message+'\n当前切向链包含 '+propagatedEdges+' 条边。';
-  return error.message;
+  return error.path ? error.message+'\n位置 '+error.path : error.message;
 }
 
 export function showWorkbenchPanel({openDialog, element, button, addField}) {
@@ -41,6 +41,11 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
   const form = element('form', {class: 'stack workbench-param-form'});
   const sourceBox = element('textarea', {class: 'workbench-source', rows: '8', wrap: 'off', spellcheck: 'false', placeholder: 'defineWorkbench({...})'});
   const instances = element('select', {'aria-label': '工作台实例'});
+  const examples = element('select', {'aria-label':'内置示例'});
+  const exampleRow = element('div',{class:'workbench-examples'});
+  const editor = element('details',{class:'workbench-editor'});
+  let sourceEdited=false;
+  sourceBox.addEventListener('input',()=>{sourceEdited=true;});
   form.addEventListener('submit', event => event.preventDefault());
   let workbenchId;
   let draftHash;
@@ -70,18 +75,21 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
   }
 
   async function reload() {
+    sourceEdited=false;
     if (!workbenchId) {
       ownOutputs = new Set();
       sourceBox.value = '';
       draftHash = null;
       render([], {});
-      setStatus('粘贴源码，或通过页面 API 创建工作台。');
+      editor.open=true;
+      setStatus('从内置示例新建，或粘贴源码。');
       return;
     }
     const read = await call('read', {workbenchId});
     ownOutputs = new Set((read.outputs || []).map(output => output.featureId));
     draftHash = read.draftSourceHash;
     sourceBox.value = read.source || '';
+    editor.open=!read.definitionId?.startsWith('example.')||read.definitionSourceHash!==read.draftSourceHash;
     render(read.fields || [], read.parameters || {});
     setStatus(`${read.title} · 已应用输出 ${read.outputs?.length || 0}`);
   }
@@ -179,13 +187,48 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
     } catch (error) { setStatus(`应用失败。${error.message}`); }
   }, 'primary');
 
+  const createExample = button('从示例新建', async () => {
+    if(!examples.value||closed)return;
+    if(sourceEdited){setStatus('当前源码尚未写入，请先写入源码。');return;}
+    const {value:definitionId,selectedOptions:[choice]}=examples;
+    createExample.disabled=instances.disabled=examples.disabled=true;
+    sourceBox.readOnly=true;
+    try{
+      await cancel();
+      await task?.catch(()=>{});
+      if(closed)return;
+      const {pack}=await call('readDefinition',{library:'builtin',definitionId,version:choice.dataset.version});
+      if(closed)return;
+      const written=await write('importDefinition',{pack});
+      if(closed)return;
+      await loadInstances(written.workbenchId);
+      editor.open=false;
+      if(!closed)queuePreview(controls.getValues(),0);
+    }catch(error){setStatus('示例创建失败。'+failureSummary(error));}
+    finally{
+      createExample.disabled=instances.disabled=examples.disabled=false;
+      sourceBox.readOnly=false;
+    }
+  },'secondary');
+  exampleRow.append(examples,createExample);
+  createExample.disabled=true;
+  void call('listDefinitions',{library:'builtin'}).then(({items})=>{
+    for(const item of items){
+      const option=new Option(item.title,item.definitionId);
+      option.dataset.version=item.version;
+      examples.append(option);
+    }
+    createExample.disabled=!items.length;
+  }).catch(error=>setStatus('读取示例失败。'+failureSummary(error)));
+
   const sourceLabel = element('label', {class: 'form-field'});
   sourceLabel.append(element('span', {}, '源码'), sourceBox);
   const guide = element('a', {class: 'workbench-guide', href: './automation/docs/api.workbench.md', target: '_blank', rel: 'noopener'}, '组合建模与参数写法');
   const footer = element('div', {class: 'dialog-footer wide'});
-  footer.append(saveSource, preview, discard, apply);
+  footer.append(preview, discard, apply);
+  editor.append(element('summary',{},'编辑源码'),sourceLabel,guide,saveSource);
   const library=createWorkbenchLibrary({element,button,call,write,loadInstances,currentInstance:()=>workbenchId,setStatus});
-  root.append(instances, sourceLabel, guide, form, status, footer,library.root);
+  root.append(instances,exampleRow,form,status,footer,editor,library.root);
   dialog.append(root);
   void loadInstances().catch(error => setStatus(error.message));
 }

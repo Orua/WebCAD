@@ -191,6 +191,12 @@
 .right-panel .cad-dialog .cage-actions button,.right-panel .cad-dialog .dialog-footer button{min-height:36px;flex:1}
 .right-panel .cad-dialog .dialog-footer button{min-height:36px;flex:1}
 .workbench-panel,.workbench-param-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+.workbench-examples{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+.workbench-examples select{width:100%;min-width:0}
+.workbench-editor{min-width:0}
+.workbench-editor summary{cursor:pointer;font-size:13px}
+.workbench-editor[open] summary{margin-bottom:6px}
+.workbench-editor .workbench-guide{display:inline-block;margin-right:8px}
 .workbench-source{width:100%;min-width:0;box-sizing:border-box;resize:vertical;padding:7px;font:12px/1.45 ui-monospace,Consolas,monospace;border:1px solid var(--border);border-radius:6px;color:var(--ink);background:var(--surface)}
 .workbench-guide{justify-self:start;font-size:12px}
 .task-target{padding:8px 10px;border:1px solid #c8d0dc;background:#f4f6fa;border-radius:6px;font-size:13px;line-height:1.4}

@@ -80,3 +80,29 @@ test('frozen pre-program JSON opens, rebuilds and survives migration to the curr
   delete invalid.features[0].params.wall;
   assert.throws(() => validateProject(invalid), {code:'PARAM_SCHEMA_INVALID'});
 });
+
+test('built-in definitions are separate from project scripts and remain editable in the sandbox',async()=>{
+  const context={sessionId:'s',documentId:'p',documentInstanceId:'i',revision:1};
+  const api=createPageAPI({files:assert.fail,confirmSaved:assert.fail,document:()=>({}),
+    state:()=>({context,summary:{busy:false,kernelReady:true},preview:{active:false,computing:false}})});
+  const req={context:api.createRequestContext()};
+  const builtin={...req,library:'builtin'};
+  const query=await api.workbench.listDefinitions({...builtin,query:'双瓣'});
+  assert.deepEqual(query.items.map(i=>i.definitionId),['example.petal-pair']);
+  assert.deepEqual((await api.workbench.listDefinitions(req)).items,[]);
+  const {definitionId,version}=query.items[0];
+  const {pack}=await api.workbench.readDefinition({...builtin,definitionId,version});
+  assert.equal((await api.workbench.readDefinition({...builtin,definitionId,version:'missing'})).error.code,'WORKBENCH_DEFINITION_NOT_FOUND');
+  assert.equal((await api.workbench.listDefinitions({...req,library:'other'})).error.code,'PARAM_SCHEMA_INVALID');
+  const {runWorkbenchScript}=await import('../src/workbench/runtime.js');
+  const {validateDefinitionPack}=await import('../src/workbench/definition-pack.js');
+  const {source}=validateDefinitionPack(pack);
+  const run=values=>runWorkbenchScript({source,values,type:'build'});
+  const pair=await run({stage:'原位干拼'});
+  assert.deepEqual(pair.fields,pack.fields);
+  assert.deepEqual(pair.outputs.map(o=>o.key),['A','B']);
+  const joined=await run({stage:'接一道谷',curlB:.2});
+  assert.equal(joined.outputs[0].net.top.joins[0].continuity,'G2');
+  assert.deepEqual(joined.outputs[0].net.top.grids[0],pair.outputs[0].net.top.points);
+  assert.notDeepEqual(joined.outputs[0].net.top.grids[1],pair.outputs[1].net.top.points);
+});

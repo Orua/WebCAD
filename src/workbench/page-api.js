@@ -1,3 +1,4 @@
+import {listExamples,readExample} from './builtin-library.js';
 import {boundedDiagnosticReport} from '../modeling/diagnostic-report.js';
 import {listWorkbenches, readWorkbench, sourceHash, listDefinitionPacks, readDefinitionPack} from './service.js';
 import {excerptForRange} from './provenance.js';
@@ -339,14 +340,16 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
       };
     }),
     listDefinitions: guarded(async input => {
-      check(input,['context','query'],'identity',true);
+      check(input,['context','query','library'],'identity',true);
+      if(input.library!==undefined&&!['project','builtin'].includes(input.library))fail('PARAM_SCHEMA_INVALID','请选择 project 或 builtin','library');
       if(input.query!==undefined&&(typeof input.query!=='string'||input.query.length>120))fail('PARAM_SCHEMA_INVALID','query 须为最多 120 字的检索词');
-      return {status:'read',items:listDefinitionPacks(host.document(),input.query),context:current().context};
+      return {status:'read',items:input.library==='builtin'?listExamples(input.query):listDefinitionPacks(host.document(),input.query),context:current().context};
     }),
     readDefinition: guarded(async input => {
-      check(input,['context','definitionId','version'],'identity',true);
+      check(input,['context','definitionId','version','library'],'identity',true);
+      if(input.library!==undefined&&!['project','builtin'].includes(input.library))fail('PARAM_SCHEMA_INVALID','请选择 project 或 builtin','library');
       if(typeof input.definitionId!=='string'||!input.definitionId.trim())fail('PARAM_SCHEMA_INVALID','需要定义编号');
-      return {status:'read',pack:readDefinitionPack(host.document(),input.definitionId,input.version),context:current().context};
+      return {status:'read',pack:input.library==='builtin'?readExample(input.definitionId,input.version):readDefinitionPack(host.document(),input.definitionId,input.version),context:current().context};
     }),
     exportDefinition: guarded(async input => {
       check(input, ['context', 'workbenchId', 'version', 'definitionId', 'fieldUnits']);

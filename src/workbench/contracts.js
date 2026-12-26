@@ -67,7 +67,7 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
     synonyms: ['工作台读取', 'workbench read', '源码参数'],
     purpose: '按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs 和提交时的 modelReport。',
     input: 'workbench.read({context,workbenchId})',
-    output: 'status:read, workbenchId, title, apiVersion, source, activeSource, sourceHash, draftSourceHash, parameters, committedParameters, parameterHash, fields, outputs, provenance, status, error, lastReceipt, context',
+    output: 'status:read, workbenchId, title, apiVersion, source, activeSource, definitionId, definitionVersion, definitionSourceHash, sourceHash, draftSourceHash, parameters, committedParameters, parameterHash, fields, outputs, provenance, status, error, lastReceipt, context',
     argumentKeys: ['context', 'workbenchId'],
     contextPolicy: 'identity',
     errorCodes: [...commonErrors],
@@ -168,15 +168,15 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
     errorCodes: [...commonErrors],
   },
   listDefinitions: {
-    title:'搜索当前工程脚本库',synonyms:['脚本库','listDefinitions'],
-    purpose:'按名称、版本和编号检索当前工程已安装的脚本定义。',input:'workbench.listDefinitions({context,query?})',
+    title:'搜索脚本库和内置示例',synonyms:['脚本库','listDefinitions'],
+    purpose:'按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（如双瓣接谷），读取不会安装。',input:'workbench.listDefinitions({context,query?,library?})',
     output:'status:read, items[{definitionId,title,version,apiVersion,latest}], context',
-    argumentKeys:['context','query'],contextPolicy:'identity',errorCodes:commonErrors,
+    argumentKeys:['context','query','library'],contextPolicy:'identity',errorCodes:commonErrors,
   },
   readDefinition: {
     title:'读取库中脚本定义',synonyms:['脚本定义读取','readDefinition'],
-    purpose:'按来源编号与版本读取已校验的定义包。',input:'workbench.readDefinition({context,definitionId,version?})',
-    output:'status:read, pack, context',argumentKeys:['context','definitionId','version'],contextPolicy:'identity',
+    purpose:'按编号和版本读取定义包。library 默认 project；builtin 读取内置示例。将 pack 传入 importDefinition 新建实例，预览后再应用。',input:'workbench.readDefinition({context,definitionId,version?,library?})',
+    output:'status:read, pack, context',argumentKeys:['context','definitionId','version','library'],contextPolicy:'identity',
     errorCodes:[...commonErrors,'WORKBENCH_DEFINITION_NOT_FOUND','WORKBENCH_DEFINITION_SCHEMA','WORKBENCH_DEFINITION_HASH'],
   },
   exportDefinition: {
@@ -256,6 +256,7 @@ const string = {type: 'string', minLength: 1};
 const record = {type: 'object'};
 const bool = {type: 'boolean'};
 const fields = {
+  library: {type:'string',enum:['project','builtin'],default:'project'},
   source: string, expectedSourceHash: {type: 'string'}, expectedParameterHash: string,
   idempotencyKey: {...string, maxLength: 80}, outputKey: {type: ['string', 'number']},
   parameters: record, patch: record, pack: record, args: record, fieldUnits: record,
