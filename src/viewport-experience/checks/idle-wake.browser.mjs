@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {cameraDifferences} from '../navigation/camera-state.js';
 
 const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.E_PLAYWRIGHT_ROOT || 'playwright');
@@ -46,7 +47,8 @@ try {
   const signature = () => canvas.evaluate(node => node.toDataURL());
   const snapshot = () => page.evaluate(() => {
     const state = window.webcad.api.getState();
-    return {frame: state.display.frame, camera: state.display.camera, detail: state.display.detail,
+    return {frame: state.display.frame, camera: window.webcadViewportExperience.bookmarks.read(), detail: state.display.detail,
+      clip: [state.display.camera.near, state.display.camera.far],
       revision: state.context.revision, rendered: state.display.rendered, count: state.bodies.length,
       resources: window.webcadViewportExperience.framePerformance.read()};
   });
@@ -70,16 +72,47 @@ try {
   assert.ok(idleOn.skipped > 0, JSON.stringify(idleOn));
   assert.ok(idleOn.cpuTotalMs < idleOff.cpuTotalMs, JSON.stringify({idleOff, idleOn}));
   const settledImage = await signature();
-  if (settledImage !== baselineImage && evidence) {
+  const currentIdle = await snapshot();
+  assert.deepEqual(cameraDifferences(baselineDisplay.camera, currentIdle.camera), []);
+  assert.equal(currentIdle.rendered.revision, baselineDisplay.rendered.revision);
+  assert.deepEqual(currentIdle.detail, baselineDisplay.detail);
+  assert.equal(currentIdle.resources.triangles, baselineDisplay.resources.triangles);
+  assert.ok(currentIdle.clip.every((value, i) => Math.abs(value - baselineDisplay.clip[i]) < 1e-7));
+  const idlePixels = settledImage === baselineImage ? {changed: 0, peak: 0, alpha: 0} :
+    await page.evaluate(async ({before, after}) => {
+      async function rgba(url) {
+        const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+        const context = canvas.getContext('2d');
+        context.drawImage(bitmap, 0, 0);
+        bitmap.close();
+        return context.getImageData(0, 0, canvas.width, canvas.height);
+      }
+      const [a, b] = await Promise.all([rgba(before), rgba(after)]);
+      if (a.width !== b.width || a.height !== b.height) throw new Error('Idle image size changed');
+      let changed = 0, peak = 0, alpha = 0;
+      for (let i = 0; i < a.data.length; i += 4) {
+        const difference = Math.max(Math.abs(a.data[i] - b.data[i]), Math.abs(a.data[i + 1] - b.data[i + 1]),
+          Math.abs(a.data[i + 2] - b.data[i + 2]));
+        if (difference) changed++;
+        peak = Math.max(peak, difference);
+        if (a.data[i + 3] !== b.data[i + 3]) alpha++;
+      }
+      return {changed, peak, alpha};
+    }, {before: baselineImage, after: settledImage});
+
+  // Two isolated one-level RGB differences were observed on the fixed GT 730
+  // fixture after a redraw, at the same pose, revision and display quality.
+  const equalAtRasterPrecision = idlePixels.changed <= 8 && idlePixels.peak <= 1 && idlePixels.alpha === 0;
+  if (!equalAtRasterPrecision && evidence) {
     await mkdir(evidence, {recursive: true});
     const writeImage = (name, url) => writeFile(join(evidence, name), Buffer.from(url.split(',')[1], 'base64'));
     await writeImage('E10-idle-mismatch-before.png', baselineImage);
     await writeImage('E10-idle-mismatch-after.png', settledImage);
     await writeFile(join(evidence, 'E10-idle-mismatch.json'), JSON.stringify(
-      {baselineDisplay, current: await snapshot(), idleOff, idleOn}, null, 2));
+      {baselineDisplay, current: currentIdle, idleOff, idleOn, idlePixels}, null, 2));
   }
-  assert.ok(settledImage === baselineImage, 'idle quality differs from the same unthrottled camera');
-
+  assert.ok(equalAtRasterPrecision, JSON.stringify(idlePixels));
   const first = await snapshot();
   const box = await canvas.boundingBox();
   const x = box.x + box.width * .42;
@@ -135,7 +168,7 @@ try {
   assert.equal(modelAfter.count, 65);
   assert.notEqual(await signature(), beforeGeometry);
   assert.deepEqual(errors, []);
-  const result = {size, browserVersion: browser.version(), baseline, idleOff, idleOn, motion,
+  const result = {size, browserVersion: browser.version(), baseline, idleOff, idleOn, idlePixels, motion,
     rotationCadenceFpsApprox: 1000 / motion.cadenceMs.p50, settled, updated, modelAfter,
     appearanceDisplayedMs, geometryDisplayedMs};
   if (evidence) {
@@ -143,7 +176,7 @@ try {
     await page.screenshot({path: join(evidence, 'E10-64-wake.png')});
     await writeFile(join(evidence, 'E10-64-wake.json'), JSON.stringify(result, null, 2));
   }
-  console.log(JSON.stringify({renderer: baseline.renderer, parts: baseline.count, idleOff, idleOn,
+  console.log(JSON.stringify({renderer: baseline.renderer, parts: baseline.count, idleOff, idleOn, idlePixels,
     motionCadenceMs: motion.cadenceMs, motionCpuMs: motion.callbackCpuMs, rendered: modelAfter.rendered,
     appearanceDisplayedMs, geometryDisplayedMs}));
 } finally {
