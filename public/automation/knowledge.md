@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.85.0 · sha256:6c683a83f70ea470ed87d1093d2bb4994ba9d8f3aa9b6cb78f09ee62e51f8fbd
+API 1.85.0 · sha256:8eaef50305db1584002b354c199188f2919e2d2060bf00ed8e8697fc209e148e
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -215132,7 +215132,7 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "queryGeometry",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:[\"startPoint\",\"endPoint\",\"lengthMidpoint\"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。无筛选列出全部面或边时默认 requireUnique:false、limit 100，用 cursor 取后续页。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。",
+  "description": "queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:[\"startPoint\",\"endPoint\",\"lengthMidpoint\"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。limit 为 1–100。先检查 status 和 error，再读 items。列出圆边候选可用 filter:{curveType:\"circle\"},requireUnique:false；需要下一页用 nextCursor。无筛选时默认 requireUnique:false、limit 100。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。",
   "synonyms": [
     "queryGeometry",
     "几何查询",
@@ -215140,7 +215140,7 @@ workbench.invokeExtension: contextPolicy=revision
     "边",
     "选择令牌"
   ],
-  "inputContract": "queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:[\"startPoint\",\"endPoint\",\"lengthMidpoint\"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。无筛选列出全部面或边时默认 requireUnique:false、limit 100，用 cursor 取后续页。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。",
+  "inputContract": "queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:[\"startPoint\",\"endPoint\",\"lengthMidpoint\"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。limit 为 1–100。先检查 status 和 error，再读 items。列出圆边候选可用 filter:{curveType:\"circle\"},requireUnique:false；需要下一页用 nextCursor。无筛选时默认 requireUnique:false、limit 100。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。",
   "outputContract": "精确 B-Rep 候选项、surfaceClass、pointOnFace/closestPoint、歧义信息、快照绑定的 selectionToken 与当前 context；expectedCount 不符时不生成令牌。刻字落点用 pointOnFace，不要用柱面 center。柱面 pointOnFace 若落在周期接缝上会改到面参数中点，并带 periodicSeamAvoided。边的 periodicSeam 标出接缝。singleFace 等深可以沿周期接缝分成两侧再偏移；跨真实边界仍拒绝。connectedFaces 只做凹刻。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
@@ -215242,7 +215242,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b5943c4c8d1141f1941078c451eb3cf7328e288ed9c1c2d0aa9675a0aa69842b"
+  "docsHash": "sha256:05dbf961df29caaf638ce31777aba5fcd140472a656daa7bbea2bc37c8a62d25"
 }
 ```
 
