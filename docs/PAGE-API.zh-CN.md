@@ -876,6 +876,8 @@ await api.execute({
 
 ## 实测、视图与真实画面
 
+使用 `surfaceAnalysis({context,mode:"edgeAudit",bodyId})` 对整个精确对象做严格有效性检查。未选边时只在失败面定位超差；传 edgeId 则只测该边在各面的使用，strictValid 仍指整件。samples 指每处的采样数，范围 33 至 4097，默认 1201。采样总预算 500000 点，最多 512 处。overruns 给出三维边和面上裁线按相同参数回算的最大采样偏差与位置。红点标示这些位置。退化、不同参数、未覆盖边界等未测情况见 unresolved。omittedUses 为超过预算未检查的处数。unlocatedFaceIds 表示严格检查失败但未定位超差见证点的面。未采到超差不能代替严格结论。只读检查不提高边公差、不修改模型。
+
 在「检查 → 关系测量」里，峰谷高差检查单件，峰谷保形对比使用两件。两者均用 `measureRelation({context,mode:"reliefProfile",first,second,plane:"YZ",offset:0,peakRangeMm:[-6,-4],valleyRangeMm:[-4,-2],samples:257,side:"max",includePoints:true})`。单件省略 second。沿平面第一轴从两个区间的最低坐标等距采样到最高坐标。第二轴取最大或最小外廓，峰朝外、谷朝内。返回 baseline、candidate、lossMm（原高差减新高差）和 decision。minReliefMm 检查当前件最低高差，双件可用 maxLossMm 设置损失上限。不设限值时只报告读数。任一区间缺样、不足三站或极值在区间边缘均要求复核。仅检查取样位置，不能证明整个曲面。按世界坐标对齐后比较。
 
 在精确关系测量中选择「保护区剖面对比」。`measureRelation({context,mode:"sectionCompare",first,second,plane:"YZ",offset:0,startMm:4,endMm:14,samples:41,side:"max",includePoints:true})` 使用两个当前实体或面引用。如果对照两份直接导入的模型，先核对 importFrames.deltaMm、rotationDiffers 和 different。两件来源共用原点时，分别在 files.import 指定 placement:{version:1,frame:{kind:"world"},sourceAnchor:{kind:"model-origin"}}。默认工作基准会随已放入零件改变。对比只读取实际位置，未自动对齐。YZ 表示固定 X=offset，沿 Y 取站，比较 Z。XY 和 XZ 同理。side 取 max 或 min。先截取有限 B-Rep 曲线，再在相同世界坐标取外廓。stations 记录两侧坐标和第二对象减第一对象的差。缺样时 complete=false，missing 给出数量。比较区间有断口或多重交点时只能代表抽样的外廓，不能代替整个保护面的偏差上界。

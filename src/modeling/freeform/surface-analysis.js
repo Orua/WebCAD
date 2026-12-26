@@ -1,5 +1,6 @@
 import {cross,curveReader,dot,fail,scale,scope,sub,tuple,unit} from './exact-input.js';
 import {projectPointToFace,normalAtFace} from '../../surface-projection.js';
+import {auditEdgeSupports} from './edge-support-audit.js';
 import {inspectPathNormals,inspectSeams} from './exact-surface-diagnostics.js';
 
 function curvatureComb(shape,input,cad,oc,hold) {
@@ -94,6 +95,7 @@ export function calculateSurfaceAnalysis(shape,input,cad,measure) {
     if(mode==='comb')details=curvatureComb(shape,input,cad,oc,hold);
     if(mode==='thickness')details=thicknessMap(shape,input,cad,oc,hold,measure);
     if(mode==='pathNormals')details=inspectPathNormals(shape,input,cad,oc,hold);
+    if(mode==='edgeAudit')details=auditEdgeSupports(shape,input,oc,hold);
     if(mode==='seams')details=inspectSeams(shape,input,cad,oc,hold);
     return {bodyId:input.bodyId,mode,...details};
   } finally {close();}

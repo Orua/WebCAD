@@ -20,7 +20,7 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
   const body=selector('bodyId',objects.map(body=>[body.id,body.name]));
   if(getState().selectedIds.length===1&&objects.some(b=>b.id===getState().selectedIds[0]))body.value=getState().selectedIds[0];
   field('对象',body);
-  const mode=thickness?null:selector('mode',[['zebra','斑马纹'],['draft','拔模角度色图'],['rainbow','彩虹角度'],['isophote','等倾角纹'],['comb','曲率梳'],['pathNormals','测线法向'],['seams','接缝检查']]);
+  const mode=thickness?null:selector('mode',[['zebra','斑马纹'],['draft','拔模角度色图'],['rainbow','彩虹角度'],['isophote','等倾角纹'],['comb','曲率梳'],['pathNormals','测线法向'],['seams','接缝检查'],['edgeAudit','严格边面检查']]);
   if(mode)field('检查方式',mode);
   const activeMode=()=>thickness?'thickness':mode.value;
   const grid=element('input',{type:'number',name:'grid',value:5,min:2,max:10,step:1});
@@ -40,13 +40,17 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
   const design=element('input',{type:'checkbox',name:'intentionalEdge'});
   const designRow=thickness?null:field('所选边为设计棱',design);
   if(thickness){field('每方向采样数',grid);field('薄壁阈值（mm）',threshold);}
+  const count=element('input',{name:'samples',type:'number',min:33,max:4097,step:1,value:1201});
+  const countRow=thickness?null:field('每条边采样数',count);
   let role=null,edgeId=null,faceIds=[],working=false;
   const start=getState(), atRevision=start.revision, atDocument=start.document?.documentId;
   const current=()=>getState().revision===atRevision&&getState().document?.documentId===atDocument;
   function refresh(){
-    const mode=activeMode(), ready=current()&&!!body.value&&(angleMode()||mode==='zebra'||['comb','seams'].includes(mode)&&edgeId!==null||mode==='thickness'&&faceIds.length>0||mode==='pathNormals'&&faceIds.length>0&&path.value.trim());
+    const mode=activeMode(), ready=current()&&!!body.value&&(angleMode()||mode==='zebra'||mode==='edgeAudit'||['comb','seams'].includes(mode)&&edgeId!==null||mode==='thickness'&&faceIds.length>0||mode==='pathNormals'&&faceIds.length>0&&path.value.trim());
     status.textContent=!current()?'工程已变化，请关闭后重新选取。':angleMode()?(probe?'已选实面测点，点击检查读取角度。':'默认显示整件，可选面内一点测角。'):mode==='zebra'?'选择要查看反光的对象。':
+      mode==='edgeAudit'?(edgeId===null?'检查整个对象，定位失败面上的超差边。':'检查整个对象，仅展开边 '+edgeId+' 的相邻面。'):
       ['comb','seams'].includes(mode)?(edgeId===null?'请选择一条精确边。':`已选边 ${edgeId}`):`已选 ${faceIds.length} 张面`;
+    if(countRow)countRow.hidden=mode!=='edgeAudit';
     if(zebraRow)zebraRow.hidden=mode!=='zebra';
     if(directionRow)directionRow.hidden=!angleMode();
     if(limitRow)limitRow.hidden=mode!=='draft';
@@ -56,6 +60,8 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
     pick.textContent=angleMode()?'点选测角位置':['thickness','pathNormals'].includes(mode)?'选面':'选边';
     pick.hidden=mode==='zebra';
     clearSelection.hidden=mode==='zebra';
+    body.disabled=pick.disabled=clearSelection.disabled=count.disabled=working;
+    if(!thickness)form.querySelector('select[name="mode"]').disabled=working;
     run.disabled=working||!ready;
     clearDisplay.disabled=working;
   }
@@ -91,6 +97,7 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
     const input=angleMode()?{direction:direction.value.trim().split(/[\s,，]+/).map(Number),
       ...(kind==='draft'?{thresholdDeg:Number(limit.value)}:{}),...(kind==='isophote'?{stripes:Number(stripes.value)}:{}),
       ...(probe?{probe}:{})}:kind==='zebra'?{zebraDirection:zebra.value}:kind==='comb'?{edgeId}:
+      kind==='edgeAudit'?{samples:Number(count.value),...(edgeId===null?{}:{edgeId})}:
       kind==='seams'?{edgeId,...(design.checked?{intentionalEdgeIds:[edgeId]}:{})}:
       kind==='pathNormals'?{faceIds:[...faceIds],pathMm:coordinates}:
       {faceIds:[...faceIds],grid:Number(grid.value),...(threshold.value?{thresholdMm:Number(threshold.value)}:{})};
@@ -105,6 +112,26 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
       }
       if(kind==='zebra')report.textContent='斑马纹已显示，可旋转模型观察接缝。';
       if(kind==='pathNormals')report.textContent='相邻法向最大变化 '+(result.worst?.angleDeg?.toFixed(3)??'—')+'°，未解 '+result.unresolved+' 点。';
+      if(kind==='edgeAudit'){
+        const r=result;
+        const lines=[r.strictValid?'整件严格检查通过':'整件严格检查未通过 · 失败面 '+r.failedFaceIds.length+' 张',
+          '核对 '+r.checkedUses+' 处边面关系，超差 '+r.overruns.length+' 处'];
+        if(r.unlocatedFaceIds.length)lines.push('未定位到超差点的失败面 '+r.unlocatedFaceIds.slice(0,16).join('、'));
+        if(r.unresolved.length||r.omittedUses)lines.push('无法采样 '+r.unresolved.length+' 处，超出预算 '+r.omittedUses+' 处');
+        const rows=r.uses??r.overruns;
+        for(const row of rows.slice(0,12)){
+          const label='边 '+row.edgeId+' · 面 '+row.faceId;
+          if(!row.pointMm){lines.push(label+' · 未测');continue;}
+          lines.push(label+' · '+(row.status==='over'?'超差':'采样未见超差'),
+            '偏差 '+row.gapMm.toPrecision(4)+' / 公差 '+row.toleranceMm.toPrecision(4)+' mm',
+            'XYZ '+row.pointMm.map(n=>n.toFixed(4)).join(' / '));
+        }
+        if(rows.length>12)lines.push('当前列出前 12 处，可单独选边复查。');
+        if(r.samples.length)lines.push('红点为超差采样点。');
+        lines.push('采样只用于定位，不能替代严格检查。');
+        report.style.whiteSpace='pre-line';
+        report.textContent=lines.join('\n');
+      }
       if(kind==='seams'){
         const edge=result.edges[0];
         const c=edge.continuity;

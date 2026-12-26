@@ -50,6 +50,7 @@ export const PAGE_METHOD_SCHEMAS={
      thresholdDeg:{type:'number',minimum:0,maximum:45},stripes:{type:'integer',minimum:4,maximum:48},
      probe:object({faceId:{type:'integer',minimum:0},pointMm:vector},['faceId','pointMm'])},['direction'])),
    surfaceAnalysisMode('zebra',{zebraDirection:{enum:['vertical','horizontal']},stripes:{type:'integer',minimum:6,maximum:36}}),
+   surfaceAnalysisMode('edgeAudit',{edgeId:{type:'integer',minimum:0},samples:{type:'integer',minimum:33,maximum:4097}}),
    surfaceAnalysisMode('comb',{edgeId:{type:'integer',minimum:0},samples:{type:'integer',minimum:8,maximum:64}},['edgeId']),
    surfaceAnalysisMode('pathNormals',{faceIds:topologyIndices(4),pathMm:{type:'array',items:vector,minItems:2,maxItems:64},direction:vector,
      samples:{type:'integer',minimum:8,maximum:241}},['faceIds','pathMm']),

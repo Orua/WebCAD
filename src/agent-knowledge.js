@@ -38,7 +38,7 @@ export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
   projectCurveOnFace:['贴面投影','曲线分割曲面','叶脉投影','project curve','split face'],
   surfaceBridge:['单向圆收','卷面到主面','反弯','sectionBlend','曲面匹配','双边界匹配','有理曲面','match surface','光顺桥接','两边过渡','双边曲面过渡','blend surface'],
   replaceSurfacePatch:['局部换面','更换旧面','缝回原实体','repair patch','replace face'],
-  surfaceAnalysis:['斑马纹','曲率梳','壁厚色图','曲面光顺检查','zebra','curvature comb','thickness map'],
+  surfaceAnalysis:['严格边面检查','边面超差','edgeAudit','斑马纹','曲率梳','壁厚色图','曲面光顺检查','zebra','curvature comb','thickness map'],
   analyzeSlopeContinue:['半坡续面','接缝分析','第二峰','续面','slope continue','seam'],
   inspectSlopeContinue:['半坡续面分析','接缝','下降截面'],
   thickenFace:['thicken','加厚','单面加厚'],
