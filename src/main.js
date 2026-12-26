@@ -792,6 +792,7 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
   finally{try{setBusy(false);}catch(error){busy=false;lastWarnings.push({code:'DISPLAY_FAILED',message:error.message});}}
 }
 function featureDocument(op,params={},explicitRefs=[],name,placement){
+  if(op==='bumpSet')params={requireConnected:true,...params,requireExposed:true};
   const detailRanges={raisedSpan:{min:1,max:8},groupedCut:{min:2,max:33},boundedFillet:{min:1,max:1},patchOpening:params.mode==='polygon'?{min:1,max:8}:params.mode==='rim'?{min:1,max:1}:{min:2,max:2}};
   const mechanicalRange=mechanicalIds.includes(op)?mechanicalRefRange(op,params):Object.hasOwn(detailRanges,op)?detailRanges[op]:null;
   const refs=[];const selection=explicitRefs;const single=['meshReconstruct','bumpSet','badge','meshReliefEdit','reliefShoulder','round','roundEnd','rounding','autoRound','smoothTransition','transform','copy','mirror','fillet','chamfer','shell','hole','holeWizard','draftFaces','multiHole','multiPocket','multiBoss','slot','projectedGroove','linearPattern','circularPattern','split','extractSolid','extractShell','tap','faceHole','faceExtrude','logo','curvedLogo','thickenFace','extractFaces'];

@@ -148,6 +148,9 @@ export function variableBridge(p,ctx){
   const seamQuality=bridgeSeamQuality(face,[first,second],129,
     {gapMm:p.toleranceMm,angleDeg:.1,curvatureDeltaPerMm:.001},ctx);
   const extra=config.enabled?{controls:checkControls(face,data,config,seamQuality,ctx)}:{};
-  return {shapes:[face],report:{maxGapMm,maxAngleDeg,curvatureErrorPerMm,factor,scores,seamQuality,
+  return {shapes:[face],report:{maxGapMm,
+    maxAngleDeg:first.continuity==='G0'&&second.continuity==='G0'?null:maxAngleDeg,
+    curvatureErrorPerMm:first.continuity==='G2'||second.continuity==='G2'?curvatureErrorPerMm:null,
+    factor,scores,seamQuality,
     ...extra,samplesPerSeam:129,areaMm2:cad.measureArea(face)}};
 }

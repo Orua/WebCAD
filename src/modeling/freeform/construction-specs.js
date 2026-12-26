@@ -33,7 +33,7 @@ export const specs={
   },
   variableBridge:{
     name:'变张力过渡面',result:'face',aliases:['分段控制过渡','variable tension bridge'],
-    notes:'两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。',
+    notes:'两侧各选一条开放边和该边所属的支撑面。顶层 maxAngleDeg 只统计要求切向的边，纯 G0 时为 null。实际裁边角度见 seamQuality.maxAngleDeg。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。',
     fields:{edgeA:edge('第一侧边'),faceA:face('第一支撑面'),edgeB:edge('第二侧边',1),faceB:face('第二支撑面',1),
       reverse:{kind:'choice',label:'端点对应',options:{false:'同向',true:'反向'},value:false,schema:{type:'boolean'}},
       orderA:order('第一侧连续性'),orderB:order('第二侧连续性'),tensionsA:values('第一侧张力，逗号分隔',[.8,1,.8],1,9),
@@ -73,8 +73,10 @@ export const specs={
   },
   curveOnSurface:{
     name:'面上参数曲线',result:'edge',aliases:['UV 画线','curve on surface'],
-    notes:'按顺序给出目标面参数范围内的比例坐标 U,V。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。',
-    fields:{target:face('选目标面'),uvPoints:{label:'U, V 比例，每行一点',kind:'points',value:[[.1,.2],[.5,.8],[.9,.2]],schema:list(list({type:'number',minimum:0,maximum:1},2,2),2,64)},
+    notes:'按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。',
+    fields:{target:face('选目标面'),
+      shortestU:{kind:'choice',label:'圆柱 U 跨缝',min:0,options:{false:'按原参数',true:'短向跨缝'},value:false,schema:{type:'boolean'}},
+      uvPoints:{label:'U, V 比例，每行一点',kind:'points',value:[[.1,.2],[.5,.8],[.9,.2]],schema:list(list({type:'number',minimum:0,maximum:1},2,2),2,64)},
       closed:{kind:'choice',label:'曲线形态',options:{false:'开放',true:'闭合'},value:false,schema:{type:'boolean'}}}
   },
   waterlines:{

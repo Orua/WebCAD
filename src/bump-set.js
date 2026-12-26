@@ -24,6 +24,29 @@ export function buildBumpSet(source,params,featureId,sourceId){
         code:'GEOMETRY_INVALID',details:{solidCount}
       });
     }
+    // Check the actual fused BRep before blending consumes the seam labels.
+    // Saved recipes from before this check retain their replay semantics.
+    if(params.requireExposed){
+      try{
+        const {volumeBefore,volumeAfter}=shape.booleanReport;
+        const addedMm3=volumeAfter-volumeBefore[0];
+        const origins=new Set(faceOriginIds(shape));
+        const seen=new Set(),missing=[];
+        for(let i=0;i<params.bumps.length;i++){
+          const b=params.bumps[i],r=b.radiiMm??Array(3).fill(b.radiusMm);
+          const key=JSON.stringify([b.centerMm,r]);
+          if(!origins.has(ids[i+1])||seen.has(key))missing.push(i+1);
+          seen.add(key);
+        }
+        if(!(addedMm3>Math.max(1e-8,volumeBefore[0]*1e-12))||missing.length){
+          throw Object.assign(new Error(missing.length?
+            `第 ${missing.join('、')} 个凸点重复或未找到外露面，请检查中心、半径和覆盖关系。`:
+            '凸点没有实际增加材料，请检查中心位置与半径。'),{
+            code:'NO_MATERIAL_ADDED',details:{addedMm3,unverifiedBumps:missing}
+          });
+        }
+      }catch(error){shape.delete();throw error;}
+    }
     // Repeated sculpting uses the whole previously sculpted solid as one operand,
     // while its faces still carry the original base and prior bump provenance.
     const sourceGroups=[[sourceId,...faceOriginIds(source)],...ids.slice(1).map(id=>[id])];

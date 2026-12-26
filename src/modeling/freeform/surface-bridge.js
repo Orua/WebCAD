@@ -3,7 +3,7 @@ import {buildSharedEdgeBridge} from './shared-edge-bridge.js';
 import {matchSurface} from './continuity/surface-match.js';
 import {bridgeSeamQuality} from './continuity/bridge-seams.js';
 import {buildSurfaceFill} from '../manufacturing/surface-fill.js';
-import {add,cross,curveReader,distance,dot,fail,joinMm,readShape,scale,scope,sub,tuple,unit} from './exact-input.js';
+import {add,cross,curveReader,distance,dot,fail,joinMm,readShape,scale,scope,sub,tuple,unit,validShape} from './exact-input.js';
 
 export function connectorJet(item,fraction,chord,tension,oc,hold) {
   const {face,edge,continuity}=item, width=Math.hypot(...chord);
@@ -28,6 +28,41 @@ export function connectorJet(item,fraction,chord,tension,oc,hold) {
   return {d,dd:scale(n,dot(second,n)),n};
 }
 
+// Matching circular arcs on one cylinder have an analytic continuation.
+// A general filling solver can drift off the cylinder on long arcs. Only
+// use the prism when the requested pairing is a pure axial translation.
+function cylindricalBridge(inputs,reverse,toleranceMm,ctx){
+  const {oc,cad,hold}=ctx,[a,b]=inputs;
+  if(!inputs.every(x=>x.edge.geomType==='CIRCLE'&&x.face.geomType==='CYLINDRE'&&x.continuity!=='G0'))return;
+  const delta=sub(b.curve.at(reverse?1:0),a.curve.at(0)),span=Math.hypot(...delta);
+  if(span<=joinMm)return;
+  const limit=Math.min(1e-7,toleranceMm);
+  for(const side of inputs){
+    const surface=hold(new oc.BRepAdaptor_Surface(side.face.wrapped,false));
+    const cylinder=hold(surface.Cylinder()),axis=hold(cylinder.Axis()),dir=tuple(hold(axis.Direction()));
+    if(Math.hypot(...cross(delta,dir))>limit)return;
+  }
+  for(let i=0;i<=8;i++){
+    const t=i/8;
+    if(distance(add(a.curve.at(t),delta),b.curve.at(reverse?1-t:t))>limit)return;
+  }
+  const prism=hold(new oc.BRepPrimAPI_MakePrism(a.edge.wrapped,hold(new oc.gp_Vec(...delta)),true,true));
+  if(!prism.IsDone())return;
+  const face=hold(cad.cast(prism.Shape()));
+  if(!(face instanceof cad.Face)||!validShape(face,oc)||Math.abs(cad.measureArea(face)-a.edge.length*span)>Math.max(1e-7,a.edge.length*span*1e-8))return;
+  const sides=inputs.map(({edge,face,curve,continuity,refIndex,edgeId,faceId})=>
+    ({edge,face,reader:curve,continuity,source:{refIndex,faceId,edgeId}}));
+  const quality=bridgeSeamQuality(face,sides,41,{gapMm:toleranceMm,angleDeg:.01*180/Math.PI,curvatureDeltaPerMm:.1},ctx);
+  if(!quality.reached)return;
+  const out=face.clone();
+  out.surfaceFillReport={method:'axial-cylinder',boundaryEdgeCount:4,pointCount:0,guideCount:0,
+    g1EdgeCount:sides.filter(s=>s.continuity==='G1').length,g2EdgeCount:sides.filter(s=>s.continuity==='G2').length,
+    toleranceMm,boundaryDeviationMm:quality.maxGapMm,maxNormalAngleDeg:quality.maxAngleDeg,
+    curvatureErrorPerMm:quality.maxCurvatureDeltaPerMm,output:'surface'};
+  out.freeformReport={...out.surfaceFillReport,pairing:reverse?'reverse':'direct',tension:1,seamQuality:quality};
+  return out;
+}
+
 export function buildSurfaceBridge(sources,params,cad) {
   if(params.sectionBlend&&(params.match!==undefined||params.sharedTrim!==undefined))
     fail('FREEFORM_BRIDGE','单向圆收不能同时匹配或退让。');
@@ -46,6 +81,10 @@ export function buildSurfaceBridge(sources,params,cad) {
     });
     if(params.sectionBlend)return buildSectionBlend(inputs,params,cad,oc,hold);
     const [a,b]=inputs, reverse=params.pairing==='reverse', tension=params.tension??.6;
+    if(tension===1){
+      const exact=cylindricalBridge(inputs,reverse,params.toleranceMm??.01,{oc,cad,hold});
+      if(exact)return exact;
+    }
     const connectors=[false,true].map(end=>{
       const other=reverse?!end:end, p=a.curve.at(Number(end)), q=b.curve.at(Number(other)), chord=sub(q,p);
       if(distance(p,q)<=joinMm)fail('FREEFORM_BRIDGE','两边端点重合，请给过渡面留出跨度。');

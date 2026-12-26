@@ -46,3 +46,44 @@ test('cylindrical waterlines, missing levels, cylindrical and conical developmen
   assert.throws(()=>run('flattenFace',[faces.find(x=>x.geomType==='PLANE')],{target:f(0)}));
   dispose(sector,flat,water,...faces,...coneFaces,cone,cylinder);
 });
+
+import {buildSurfaceBridge} from '../src/modeling/freeform/surface-bridge.js';
+
+test('translated semicircular rims on coaxial cylinders retain exact curvature on both trims',()=>{
+ const wall=z=>{
+  const arc=cad.makeThreePointArc([18,-6,z],[24,0,z],[18,6,z]);
+  const vector=new oc.gp_Vec(0,0,3),prism=new oc.BRepPrimAPI_MakePrism(arc.wrapped,vector,true,true);
+  try{return cad.cast(prism.Shape());}finally{dispose(prism,vector,arc);}
+ };
+ const sides=[wall(0),wall(9)];
+ try{
+  const pick=(refIndex,z)=>{
+   const edges=sides[refIndex].edges;
+   try{return {refIndex,faceId:0,edgeId:edges.findIndex(edge=>edge.geomType==='CIRCLE'&&Math.abs(edge.startPoint.z-z)<1e-6)};}
+   finally{dispose(...edges);}
+  };
+  const a=pick(0,3),b=pick(1,9);
+  for(const continuity of ['G1','G2']){
+   const patch=buildSurfaceBridge(sides,{a:{...a,continuity},b:{...b,continuity},tension:1,pairing:'direct',toleranceMm:.01},cad);
+   try{
+    assert.equal(patch.geomType,'CYLINDRE');near(cad.measureArea(patch),36*Math.PI);
+    const q=patch.freeformReport.seamQuality;
+    assert.ok(q.reached&&q.validSamples===82&&q.maxGapMm<1e-7&&q.maxAngleDeg<1e-6&&q.maxCurvatureDeltaPerMm<1e-7);
+   }finally{dispose(patch);}
+  }
+ }finally{dispose(...sides);}
+});
+
+test('periodic U explicitly chooses the short direction while old paths retain their turns',()=>{
+ const shaft=cad.makeCylinder(17,4),faces=shaft.faces;
+ const faceId=faces.findIndex(face=>face.geomType==='CYLINDRE');
+ const draw=(a,b,extra={})=>run('curveOnSurface',[shaft],{target:f(0,faceId),uvPoints:[[a,.5],[b,.5]],closed:false,...extra});
+ try{
+  for(const [a,b,shortestU,fraction] of [[.98,.02,false,.96],[.98,.02,true,.04],[.02,.98,true,.04],[0,1,false,1]]){
+   const line=draw(a,b,shortestU?{shortestU}:{});
+   try{near(line.length,34*Math.PI*fraction);}finally{line.delete();}
+  }
+  assert.throws(()=>draw(0,1,{shortestU:true}),{code:'FREEFORM_CURVE'});
+  assert.throws(()=>draw(.98,.02,{shortestU:true,target:f(0,faces.findIndex(face=>face.geomType==='PLANE'))}),{code:'FREEFORM_CURVE'});
+ }finally{dispose(...faces,shaft);}
+});

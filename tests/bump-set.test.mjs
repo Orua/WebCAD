@@ -48,3 +48,18 @@ test('a second sculpted patch blends its new seams on an already beveled solid',
     await assert.rejects(kernel.rebuild({version:2,imports:{},features:[source,detached]}),error=>error.code==='GEOMETRY_INVALID'&&error.details?.solidCount===2);
   }finally{kernel.dispose();}
 });
+
+test('new bump recipes reject buried, duplicate and partially missing bumps without breaking legacy rebuild',async()=>{
+ const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
+ const kernel=new CadKernel(oc),stock={id:'body',op:'box',params:{width:36,depth:20,height:4},refs:[]};
+ const model=(points,strict=true)=>kernel.rebuild({version:2,imports:{},features:[stock,{id:'set',op:'bumpSet',params:{
+   bumps:points.map(centerMm=>({centerMm,radiusMm:1})),requireConnected:true,...(strict?{requireExposed:true}:{})
+ },refs:['body']}]});
+ const inside=[8,2,2],a=[8,2,4],b=[18,2,4];
+ try{
+  const old=await model([inside],false);
+  assert.ok(Math.abs(old.bodies[0].volume-2880)<1e-5);
+  for(const points of [[inside],[inside,b],[a,a]])await assert.rejects(model(points),{code:'NO_MATERIAL_ADDED'});
+  const visible=await model([a,b]);assert.ok(Math.abs(visible.bodies[0].volume-2880-4*Math.PI/3)<1e-5);
+ }finally{kernel.dispose();}
+});

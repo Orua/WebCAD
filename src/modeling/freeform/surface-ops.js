@@ -99,6 +99,17 @@ function curveOnSurface(p,ctx){
   const {hold,oc,cad}=ctx;
   const {face,surface,u,v}=targetSurface(ctx.sources,p.target,cad,hold,new Map());
   const data=p.uvPoints.map(([x,y])=>[x,y,0]);
+  if(p.shortestU){
+    need(!p.closed&&face.geomType==='CYLINDRE'&&Math.abs(u(1)-u(0)-2*Math.PI)<1e-8,
+      '短向跨缝仅适用于完整一周圆柱面上的开放线。');
+    let shift=0;
+    for(let i=1;i<data.length;i++){
+      const du=p.uvPoints[i][0]-p.uvPoints[i-1][0];
+      if(Math.abs(du)>.5)shift-=Math.sign(du);
+      data[i][0]+=shift;
+      need(distance(data[i],data[i-1])>1e-10,'短向跨缝后相邻点重合，整圈请使用原参数模式。');
+    }
+  }
   const line=splineEdge(data,{closed:p.closed},cad,hold);
   const {result,error}=mappedEdge(line,([x,y])=>[u(x),v(y)],surface,cad,hold);
   const parts=clipped(result,face,cad,hold);

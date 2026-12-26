@@ -107,8 +107,8 @@ export function createCommandService(adapter) {
       const ellipseSections=law===undefined||Array.isArray(law)&&law.every(station=>station?.[1]?.kind==='ellipse');
       params={rollMode:'absolute',...(ellipseSections?{autoAlign:false}:{}),...params};
     }
-    if(creation&&op==='bumpSet'&&params&&!Object.hasOwn(params,'requireConnected')){
-      params={...params,requireConnected:true};
+    if(creation&&op==='bumpSet'&&params){
+      params={requireConnected:true,requireExposed:true,...params};
     }
     if(migratedOperationIds.includes(op))return normalizeOperationParams(op,params);
     finiteTree(params);
