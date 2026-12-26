@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import init from 'replicad-opencascadejs';
+import {markTopologySemantics} from '../src/legacy-topology-policy.js';
+import {rebuildWithPool} from '../src/rebuild-dispatch.js';
 import {CadKernel} from '../src/cad-kernel.js';
 import {encodeProjectV4,decodeProject} from '../src/project-container.js';
 test('local checkpoints persist exact geometry and invalidate dependent recipes',async()=>{
@@ -34,4 +36,55 @@ test('editing feature 30 retains exactly the first 29 and invalidates only its d
     loaded.features[29].params.x=2;const edited=await b.rebuild(loaded,{headless:true});
     assert.equal(edited.perFeatureMs.filter(row=>row.reused).length,29);assert(edited.perFeatureMs.slice(0,29).every(row=>row.reused));assert.deepEqual(edited.compiledInvalidated,['f30','f31','f32']);assert(Math.abs(edited.bodies[0].volume-480)<1e-8);
   }finally{a.dispose();b.dispose();}
+});
+
+test('display reuse retains pending build costs without reporting them as elapsed time',async()=>{
+  const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
+  const kernel=new CadKernel(oc),reader=new CadKernel(oc);
+  const doc={version:2,imports:{},features:['a','b'].map(id=>({id,op:'box',params:{width:10,depth:8,height:6},refs:[]}))};
+  try{
+    const initial=await kernel.rebuild(doc,{headless:true});
+    // Inject worker costs to exercise the page's 1 s threshold deterministically.
+    kernel.rememberConstructionCosts(initial.perFeatureMs.map(row=>({...row,ms:2000})));
+    const hit=await kernel.rebuild(doc,{headless:true});
+    assert(hit.perFeatureMs.every(row=>row.reused&&row.ms===0));
+    assert.deepEqual(hit.stats.checkpointCandidates,['a','b']);
+    assert.deepEqual(kernel.bakeProject(doc).baked,['a','b']);
+    doc.features[1].params.width=12;
+    assert.deepEqual(kernel.bakeProject(doc).baked,['a'],'never checkpoint an unbuilt change');
+    const edit=await kernel.rebuild(doc,{headless:true});
+    assert.deepEqual(edit.perFeatureMs.map(row=>row.reused),[true,false]);
+    assert.deepEqual(kernel.bakeProject(doc,{thresholdMs:2000}).baked,['a']);
+    const baked=kernel.bakeProject(doc,{thresholdMs:0});
+    kernel.adoptHistorySignature(baked.document);
+    assert.deepEqual((await kernel.rebuild(baked.document,{headless:true})).stats.checkpointCandidates,[]);
+    const loaded=await decodeProject(encodeProjectV4(baked.document));
+    const reopened=await reader.rebuild(loaded,{headless:true});
+    assert.deepEqual(reopened.compiledReuse,['a','b']);
+    assert(Math.abs(reopened.stats.volume-1056)<1e-6);
+    loaded.features[1].params.width=14;
+    const invalid=await reader.rebuild(loaded,{headless:true});
+    assert.deepEqual(invalid.compiledInvalidated,['b']);
+    await reader.rebuild(loaded,{headless:true});
+    const replacement=reader.bakeProject(loaded,{thresholdMs:0});
+    assert.deepEqual(replacement.baked,['b']);
+    reader.adoptHistorySignature(replacement.document);
+    assert.deepEqual(reader.bakeProject(replacement.document,{thresholdMs:0}).baked,[]);
+    const restored=await kernel.rebuild(await decodeProject(encodeProjectV4(replacement.document)),{headless:true});
+    assert.deepEqual(restored.compiledReuse,['b']);
+    assert(Math.abs(restored.stats.volume-1152)<1e-6);
+  }finally{kernel.dispose();reader.dispose();}
+});
+
+test('worker costs follow the original graph after temporary checkpoint adoption',async()=>{
+  const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
+  const kernel=new CadKernel(oc);
+  const doc={version:2,imports:{},features:['a','b'].map(id=>({id,op:'box',params:{width:6,depth:4,height:3},refs:[]})).map(markTopologySemantics)};
+  try{
+    const first=await rebuildWithPool(kernel,doc,{workers:2,headless:true});
+    assert.equal(first.parallelRebuild.completed,2);
+    const hot=await rebuildWithPool(kernel,doc,{workers:2,headless:true});
+    assert(hot.perFeatureMs.every(row=>row.reused));
+    assert.deepEqual(kernel.bakeProject(doc,{thresholdMs:0}).baked,['a','b']);
+  }finally{kernel.dispose();}
 });

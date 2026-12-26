@@ -1099,11 +1099,29 @@ export class CadKernel {
       cache.set(key,bounds);return bounds;
     }finally{dispose(box);dispose(rotated);}
   }
+  // Keep construction cost with the accepted geometry. A display-cache hit
+  // still reports zero elapsed time, but must not erase a pending checkpoint.
+  rememberConstructionCosts(timings,invalidated=[]){
+    const previous=this.constructionCosts,stale=new Set(invalidated);
+    this.constructionCosts=new Map(timings.map(({featureId,ms,reused})=>[
+      featureId,reused?previous?.get(featureId):{ms,invalidated:stale.has(featureId)}
+    ]));
+  }
+  checkpointCandidates(features){
+    return features.filter(feature=>{
+      const cost=this.constructionCosts?.get(feature.id),shape=this.shapes.get(feature.id);
+      return cost?.ms>1000&&(!feature.compiledCheckpoint||cost.invalidated&&feature.compiledCheckpoint.kind==='local-rebuild')
+        &&isCheckpointBrep(shape)&&!this.rigidInstances?.has(shape)&&hasExactCheckpointInputs(feature,this.shapes);
+    }).map(feature=>feature.id);
+  }
   bakeProject(document,{thresholdMs=1000,recordHistory=true}={}){
+    const fingerprints=rebuildFingerprints(effectiveDocument(document));
     const result={...document,features:document.features.map(f=>({...f})),compiledArtifacts:{...document.compiledArtifacts}},baked=[],skipped=[];
     for(const feature of result.features){
-      const timing=this.lastFeatureTimings?.find(row=>row.featureId===feature.id),shape=this.shapes.get(feature.id);
-      if(feature.compiledCheckpoint&&!(feature.compiledCheckpoint.kind==='local-rebuild'&&this.lastCompiledInvalidated?.includes(feature.id))||!isCheckpointBrep(shape)||!timing||timing.ms<thresholdMs||!hasExactCheckpointInputs(feature,this.shapes))continue;
+      const cost=this.constructionCosts?.get(feature.id),shape=this.shapes.get(feature.id);
+      if(!cost||cost.ms<thresholdMs||!isCheckpointBrep(shape)||!hasExactCheckpointInputs(feature,this.shapes))continue;
+      if(!fingerprints.has(feature.id)||fingerprints.get(feature.id)!==this.featureFingerprints?.get(feature.id))continue;
+      if(feature.compiledCheckpoint&&!(feature.compiledCheckpoint.kind==='local-rebuild'&&cost.invalidated))continue;
       const bytes=this.serializeFeatureShape(feature.id).data;
       if(bytes.length>20*1024*1024){skipped.push({featureId:feature.id,reason:'CHECKPOINT_CLIENT_CAPACITY'});continue;}
       const artifactSha256=binaryHash(bytes).slice(7),inputSha256=feature.refs.map(id=>binaryHash(this.serializeFeatureShape(id).data).slice(7));
@@ -1165,6 +1183,10 @@ export class CadKernel {
     this.historySignature=document.features.map(geometryFeatureSignature);
     this.importsSignature=JSON.stringify(document.imports||{});
     this.featureFingerprints=rebuildFingerprints(document);
+    for(const feature of document.features){
+      const cost=this.constructionCosts?.get(feature.id);
+      if(cost?.invalidated&&feature.compiledCheckpoint?.kind==='local-rebuild'&&compiledCheckpointBytes(document,feature))cost.invalidated=false;
+    }
     return {features:this.historySignature.length};
   }
   reportRebuildProgress(phase,label,details={}){
@@ -1432,9 +1454,8 @@ export class CadKernel {
         }
         if(complete&&cachedBodies.length===this.active.size){
           const timings=features.map(feature=>({featureId:feature.id,op:feature.op,ms:0,reused:true,checkpoint:false}));
-          this.lastFeatureTimings=timings;this.lastCompiledInvalidated=[];
           this.reportRebuildProgress('complete','重建完成',{featureCount:features.length,reused:features.length,recomputed:0,cache:'incremental-prefix'});
-          return {bodies:cachedBodies,renderVersion:String(this.renderVersion),compiledReuse:[],compiledInvalidated:[],perFeatureMs:timings,cacheHit:'incremental-prefix',stats:{bodies:cachedBodies.length,solids:cachedBodies.reduce((n,b)=>n+(b.solidCount||0),0),volume:cachedBodies.some(b=>b.metricsDeferred)?null:cachedBodies.reduce((n,b)=>n+(b.volume||0),0),checkpointCandidates:[]}};
+          return {bodies:cachedBodies,renderVersion:String(this.renderVersion),compiledReuse:[],compiledInvalidated:[],perFeatureMs:timings,cacheHit:'incremental-prefix',stats:{bodies:cachedBodies.length,solids:cachedBodies.reduce((n,b)=>n+(b.solidCount||0),0),volume:cachedBodies.some(b=>b.metricsDeferred)?null:cachedBodies.reduce((n,b)=>n+(b.volume||0),0),checkpointCandidates:this.checkpointCandidates(features)}};
         }
       }
       for (let index = 0; index < features.length; index++) {
@@ -1579,14 +1600,9 @@ export class CadKernel {
         else retain(this.rigidInstances?.get(shape)?.source);
       };
       next.forEach(retain);for(const [key,base]of this.importBases||[])if(!retainedBases.has(base)){dispose(base);this.importBases.delete(key);}
-      this.lastFeatureTimings=perFeatureMs;
-      this.lastCompiledInvalidated=compiledInvalidated;
+      this.rememberConstructionCosts(perFeatureMs,compiledInvalidated);
       this.reportRebuildProgress('complete','重建完成',{featureCount:features.length,reused:reused.size,recomputed:features.length-reused.size});
-      const exactCheckpointIds=new Set(features.filter(feature=>hasExactCheckpointInputs(feature,next)).map(feature=>feature.id));
-      const checkpointCandidates=perFeatureMs.filter(row=>{
-        const shape=next.get(row.featureId);
-        return row.ms>1000&&exactCheckpointIds.has(row.featureId)&&isCheckpointBrep(shape)&&!this.rigidInstances?.has(shape);
-      }).map(row=>row.featureId);
+      const checkpointCandidates=this.checkpointCandidates(features);
       return { bodies, ...(referenceUpdates.length?{referenceUpdates}:{}), renderVersion: String(this.renderVersion), compiledReuse,compiledInvalidated,perFeatureMs,stats: { bodies: bodies.length, solids: bodies.reduce((n, b) => n + b.solidCount, 0), volume: bodies.some(b=>b.metricsDeferred)?null:bodies.reduce((n, b) => n + (b.volume || 0), 0),checkpointCandidates } };
     } catch (error) {
       next.forEach((shape, id) => { if (!reused.has(id)) dispose(shape); });
@@ -1874,7 +1890,7 @@ export class CadKernel {
       return {data:binaryStl(mesh),mime:'model/stl',extension:'stl',report};
     } finally {dispose(combined);owned.forEach(dispose);}
   }
-  dispose() { this.workbenchPrefix=null;this.importBases?.forEach(dispose);this.importBases?.clear();this.featureFingerprints=new Map();this.shapes.forEach(dispose); this.shapes.clear(); this.active.clear(); this.renderCache.clear();this.reliefLayerCache.clear();this.#rebuildVolumes=new WeakMap();this.geometryMetrics=new WeakMap();this.bodyMeasurements=new WeakMap();this.bodyDimensionCache=new WeakMap(); this.historySignature = []; this.importsSignature = ''; }
+  dispose() { this.constructionCosts?.clear();this.workbenchPrefix=null;this.importBases?.forEach(dispose);this.importBases?.clear();this.featureFingerprints=new Map();this.shapes.forEach(dispose); this.shapes.clear(); this.active.clear(); this.renderCache.clear();this.reliefLayerCache.clear();this.#rebuildVolumes=new WeakMap();this.geometryMetrics=new WeakMap();this.bodyMeasurements=new WeakMap();this.bodyDimensionCache=new WeakMap(); this.historySignature = []; this.importsSignature = ''; }
 }
 
 

@@ -24,8 +24,8 @@ export async function rebuildWithPool(kernel,document,{workers,headless=false,di
     // The temporary checkpoint document only carries worker results. The page
     // still owns the original recipes; persistent checkpoints are baked from
     // these accepted shapes using actual worker timings and the original graph.
-    kernel.historySignature=document.features.map(geometryFeatureSignature);
-    kernel.lastFeatureTimings=perFeatureMs;kernel.lastCompiledInvalidated=[];
+    kernel.rememberConstructionCosts(perFeatureMs);
+    kernel.adoptHistorySignature(document);
     return {...out.result,perFeatureMs,parallelRebuild:{workers:pool.size,wallMs:performance.now()-started,completed:out.completionOrder.length},stats:{...out.result.stats,checkpointCandidates:perFeatureMs.filter(row=>row.ms>1000).map(row=>row.featureId)}};
   }finally{kernel.rebuildStarted=undefined;await pool.dispose();}
 }
