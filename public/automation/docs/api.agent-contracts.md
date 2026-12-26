@@ -5,8 +5,8 @@
 先 connect，比较 pageApiVersion/catalogHash/docsHash，下载并校验 onboarding.knowledge 的完整包；只缓存静态合同。每次写入使用最新 requestContext，实体和拓扑编号必须来自当前工程修订。
 
 1. 建模操作：工具卡 inputSchema 验证 params，refsSchema 验证 refs；api.run 步骤用 method:add、args:{op,params,refs,name?,placement?,selectionToken?}。template.* 是发现 ID，实际 op:quickModel、params.kind，不能将发现 ID 当建模 op。
-2. 编辑命令：mcpCall.action 对应 execute 的 action；argsSchema 验证内层 args，callSchema 验证完整 {context,idempotencyKey,action,args}。prepareToolCall 接收内层 args，不再嵌套 action/context。其 prepared.nextCall 含稳定的命令幂等键；读取同一准备单不生成另一条写入。MCP 外层 requestKey 由宿主管理，与页面幂等键不同。
-3. 页面方法：按 mcpCall.tool/method 调用。batchCapable 只说明该准确 method 能否成为 api.run 步骤，不代表任意工具 ID 都能作为 method。capture、recoverKernel 和 run 自身不能嵌入 run。batchCapable:false 也不表示不能通过工具卡 mcpCall 直调。
+2. 编辑命令：mcpCall.action 对应 execute 的 action；argsSchema 验证内层 args，callSchema 验证完整 {context,idempotencyKey,action,args}。prepareToolCall 接收内层 args，不再嵌套 action/context。其 prepared.nextCall 含稳定的命令幂等键。webcad_submit 可从 args.idempotencyKey 派生稳定的外层 requestKey。没有页面幂等键时，调用者在 args 外提供 requestKey。批次步骤只传实际操作参数，由 run 统一注入上下文和幂等键。add、addMany 从当前卡片注入操作版本和哈希。
+3. 页面方法：按 mcpCall.tool/method 调用。batchCapable 说明该 method 能否成为 api.run 步骤。workbench.*、capture、recoverKernel 和 run 自身须直调。workbench 导入、预览、应用按卡片直调 webcad_submit，并使用上一回执的 requestContext 及实际 workbenchId、runId 和哈希。只有 apply 的已提交几何回执证明实体写入。
 4. 文件：按 mcpCall 区分公开入口与 host-only。files.read 必须传 as:bytes/text/blob；bytes 返回 Uint8Array，blob 返回 Blob，不能把普通 JSON.stringify 的结果当成文件字节。资源生成、下载发起、磁盘写入和哈希校验是不同回执；不绕过宿主文件句柄权限。
 5. 预检：prepareOperation/prepareToolCall 的 prepared 只证明输入结构，不证明几何、来源、权限、生命周期或业务验收。needs_input 使用同一准备单的 answerPath 续接。错误、过期或工程变化后读取原回执，不用换键重算未知结果。
 

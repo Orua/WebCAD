@@ -2,7 +2,7 @@
   "id": "sampleReliefHeight",
   "title": "sampleReliefHeight",
   "category": "page-method",
-  "version": "2.1.8",
+  "version": "2.1.9",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -285,5 +285,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:728dc3a35ffc1e6be81ed9d68baa13edbbd2c0d06a24ecd8a445a990c8edf909"
+  "docsHash": "sha256:8fdd6af9699e4d7abe0de3cf193b6d536773e9e7842c7903fb794f39b0f66f0f"
 }

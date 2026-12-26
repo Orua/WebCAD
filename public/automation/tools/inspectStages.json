@@ -2,7 +2,7 @@
   "id": "inspectStages",
   "title": "inspectStages",
   "category": "page-method",
-  "version": "2.1.8",
+  "version": "2.1.9",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -212,5 +212,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f565ce2b0bf7b5d9b6657d75603c31a819d354a272c17a7e975f356dffa4a9e7"
+  "docsHash": "sha256:80a2d2afa74f5d9ffbd83fc6f85d451e1d9b00668ce69e6551594a7367452d89"
 }

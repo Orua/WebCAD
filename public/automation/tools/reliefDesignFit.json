@@ -2,7 +2,7 @@
   "id": "reliefDesignFit",
   "title": "reliefDesignFit",
   "category": "page-method",
-  "version": "2.1.8",
+  "version": "2.1.9",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -278,5 +278,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:47b9c73b99d26d58e36d6235023a4f6173d629c1b4f9b2dafba08f95aac9403d"
+  "docsHash": "sha256:23cfd63dbb983c75059bfa2974de3f816e9ebf8ab846ea93e29637a77c6ec8d4"
 }
