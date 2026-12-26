@@ -255,7 +255,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     const entry=field('入口比例',input('blendEntry','number','.36',{min:.05,max:.6,step:'any',required:''}));
     const exit=field('出口比例',input('blendExit','number','.245',{min:.05,max:.6,step:'any',required:''}));
     const carry=field('入口延伸系数',input('blendCarry','number','.94',{min:.2,max:1.8,step:'any',required:''}));
-    const blendNote=element('p',{class:'wide'},'第一侧选卷面的完整等参边，第二侧选主面边。按厚度轴确定入向，生成独立五次面。仅用于横截面应单向弯曲的位置。');
+    const blendNote=element('p',{class:'wide'},'第一侧选卷面的完整等参边，第二侧选主面边。按厚度轴确定入向，生成独立五次面。限单向弯曲，抽查间隙 ≤0.000001 mm、法向差 ≤0.02°、法曲率差 ≤0.001 mm⁻¹。');
     form.append(blendNote);
     const setbackA=field('第一侧退让（mm）',input('beforeMm','number','.65',{min:.05,max:15,step:'any'}));
     const setbackB=field('第二侧退让（mm）',input('afterMm','number','.9',{min:.05,max:15,step:'any'}));
@@ -293,6 +293,8 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
         control.disabled=!blend;
         control.parentElement.hidden=!blend;
       }
+      tol.parentElement.hidden=blend;
+      tol.disabled=blend;
       tension.parentElement.hidden=match||blend;
       tension.disabled=match||blend;
       continuityB.parentElement.hidden=match;
@@ -329,7 +331,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     read=()=>({a:seam('A',continuityA),b:seam('B',shared.value==='match'?continuityA:continuityB),pairing:pairing.value,
       ...(shared.value==='section'?{sectionBlend:{axis:blendAxis.value,entry:Number(entry.value),
         exit:Number(exit.value),carry:Number(carry.value)}}:shared.value==='match'?{match:matchOptions()}:{tension:Number(tension.value)}),
-      toleranceMm:Number(tol.value),...(shared.value==='shared'?{sharedTrim:{beforeMm:Number(setbackA.value),afterMm:Number(setbackB.value)}}:{})});
+      ...(shared.value==='section'?{}:{toleranceMm:Number(tol.value)}),...(shared.value==='shared'?{sharedTrim:{beforeMm:Number(setbackA.value),afterMm:Number(setbackB.value)}}:{})});
   }
   if(action==='replaceSurfacePatch'){
     controls(picks('old','选待换的原面','face',1,12,true),picks('new','选独立替换面','face',1,12));
