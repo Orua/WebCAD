@@ -165,7 +165,14 @@ export function createCommandService(adapter) {
       if(input.requireUnique!==undefined&&typeof input.requireUnique!=='boolean')fail('PARAM_SCHEMA_INVALID','requireUnique','Expected boolean');
       if(input.expectedCount!==undefined)integer(input.expectedCount,'expectedCount',1,100000);
       const requireUnique=input.requireUnique??queryUniqueDefault(input.filter);
-      const limit=input.limit??(requireUnique?20:100);integer(limit,'limit',1,100);
+      const pageLimit = 100;
+      const limit = input.limit ?? (requireUnique ? 20 : pageLimit);
+      if (!Number.isSafeInteger(limit) || limit < 1 || limit > pageLimit) {
+        throw Object.assign(domainError('PARAM_RANGE_INVALID','limit',
+          'queryGeometry 的 limit 须为 1–100 的整数。需要更多候选时，用返回的 nextCursor 请求下一页。','CORRECT_PARAMETERS'), {
+          details: { operation:'queryGeometry', requestedValue:Number.isFinite(limit) ? limit : null, minimum:1, maximum:pageLimit }
+        });
+      }
       if(input.includeSpline!==undefined&&typeof input.includeSpline!=='boolean')fail('PARAM_SCHEMA_INVALID','includeSpline','Expected boolean');
       if(input.fields!==undefined&&(!Array.isArray(input.fields)||!input.fields.length||input.fields.length>32||input.fields.some(f=>typeof f!=='string'||!/^[A-Za-z][A-Za-z0-9]{0,47}$/.test(f))))fail('PARAM_SCHEMA_INVALID','fields','Expected 1-32 item field names');
       if(input.fields){const unknown=input.fields.filter(field=>!QUERY_GEOMETRY_ITEM_FIELDS.includes(field));if(unknown.length)fail('PARAM_SCHEMA_INVALID','fields',`未知字段 ${unknown.join(', ')}。允许：${QUERY_GEOMETRY_ITEM_FIELDS.join(', ')}。${QUERY_FIELD_HINT}`);}

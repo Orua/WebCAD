@@ -178,6 +178,12 @@ test('concurrent duplicate commands produce one edit',async()=>{
 });
 test('query ambiguity, pagination, stale reference and preview isolation',async()=>{
  const t=setup();await t.service.execute(t.add());const q={context:t.context(),bodyId:'f1',kind:'edge',filter:{}};
+ const tooLarge=await t.service.queryGeometry({...q,filter:{curveType:'circle'},requireUnique:false,limit:200});
+ assert.equal(tooLarge.status,'failed');
+ assert.equal(tooLarge.error.code,'PARAM_RANGE_INVALID');
+ assert.equal(tooLarge.error.path,'limit');
+ assert.deepEqual(tooLarge.error.details,{operation:'queryGeometry',requestedValue:200,minimum:1,maximum:100});
+ assert.equal(tooLarge.selectionToken,undefined);
  const listed=await t.service.queryGeometry({...q,limit:1});assert.equal(listed.status,'read');assert.equal(listed.matchCount,2);assert.equal(listed.items.length,1);assert(listed.nextCursor);
  assert.equal((await t.service.queryGeometry({...q,requireUnique:true,limit:1})).error.code,'AMBIGUOUS_SELECTION');
  const changed=await t.service.queryGeometry({...q,requireUnique:false,expectedCount:3});assert.equal(changed.error.code,'SELECTION_COUNT_CHANGED');assert.equal(changed.error.report.matchCount,2);assert.equal(changed.error.report.attemptCount,0);assert.equal(changed.selectionToken,undefined);
