@@ -70,4 +70,10 @@ await test('both new templates and multi-hole STEP roundtrip preserve solids/vol
     assert.equal(roundtrip.stats.solids,result.stats.solids);near(roundtrip.stats.volume,result.stats.volume*8);
   }
 });
+
+await test('a disjoint slot refuses the feature with a material error',async()=>{
+ const slot=f('slot','slot',{length:8,width:3,depth:5,x:60,y:10,z:20,axis:'Z',direction:-1,angle:0},['cube']);
+ await assert.rejects(run([cube,slot]),{code:'NO_MATERIAL_REMOVED'});
+});
+
 kernel.dispose();console.log(`${passed} IGS-derived tool checks passed`);

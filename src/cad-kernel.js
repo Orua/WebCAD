@@ -695,7 +695,7 @@ export class CadKernel {
           tool=sketch.extrude(depth*direction);if(angle)tool=tool.rotate(angle,center,normal);
           const before=Math.abs(cad.measureVolume(shape));result=shape.cut(tool);
           const after=result.isNull?0:Math.abs(cad.measureVolume(result));
-          if(before-after<=Math.max(1e-8,before*1e-12))throw new Error('长圆槽未切入材料，请检查起点、方向和深度');
+          if(before-after<=Math.max(1e-8,before*1e-12))throw Object.assign(new Error('长圆槽未切入材料，请检查起点、方向和深度'),{code:'NO_MATERIAL_REMOVED'});
           const complete=result;result=null;return complete;
         } finally {[result,tool,sketch,plane,drawing].forEach(dispose);}
       }

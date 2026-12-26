@@ -97,7 +97,7 @@ import { inspectProfileModel } from './profile-inspection.js';
 import { prepareAnalyticProfileEdit } from './profile-editing.js';
 import {projectEdgeToProfile,projectPointToProfile} from './profile-projection.js';
 import { FINISH_KEYS,EDITOR_ACTIONS,unchangedEditorAction } from './editor-actions.js';
-import { evaluateDocumentParameters, evaluateNamedParameters, patchDocumentParameters } from './named-parameters.js';
+import { evaluateDocumentParameters, evaluateNamedParameters, patchDocumentParameters, unchangedParameterEdit } from './named-parameters.js';
 import { t, getLanguage, setLanguage } from './i18n.js';
 import { referenceNames } from './reference-tool-fields.js';
 
@@ -666,7 +666,10 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     const intent=!newInstance&&!restoring?createViewportSelectionIntent(selectedTopology,selectionContext):null;
     const selectionRequest=previewNext?{selectionTicket:previewKernelCache?.result?.selectionTicket}:{selectionIntent:intent};
     const parameterWarnings=[];
-    if(parameterPatch)next=patchDocumentParameters(previousDocument,parameterPatch,{onWarning:w=>parameterWarnings.push(w)});
+    if(parameterPatch){
+      next=patchDocumentParameters(previousDocument,parameterPatch,{onWarning:w=>parameterWarnings.push(w)});
+      if(unchangedParameterEdit(previousDocument,next))return;
+    }
     else if(next.parameters!==undefined||next.features.some(f=>f.expressions))
       next=evaluateDocumentParameters(next,{previousDocument,onWarning:w=>parameterWarnings.push(w)});
     assertHistoryEditSafe(previousDocument,next);

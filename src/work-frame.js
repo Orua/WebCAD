@@ -72,7 +72,8 @@ export function resolvePlacement(placement,system,op,params={}){
     frame=validateFrame({origin:system.workFrame.origin,quaternion:system.workFrame.quaternion},'referenceSystem.workFrame');sourceFrameRef={kind:'work',frameVersion:f.expectedFrameVersion};
   }else if(f.kind==='saved'){
     if(Object.keys(f).length!==3)fail('FRAME_INVALID','args.placement.frame','Saved frame needs ID and version');
-    const saved=system.savedFrames.find(x=>x.frameId===f.frameId);if(!saved||saved.frameVersion!==f.expectedFrameVersion)fail('STALE_REFERENCE','args.placement.frame','Saved frame changed');
+    const saved=system.savedFrames.find(x=>x.frameId===f.frameId);if(!saved)fail('STALE_REFERENCE','args.placement.frame.frameId','Unknown saved frame');
+    if(saved.frameVersion!==f.expectedFrameVersion)fail('STALE_REFERENCE','args.placement.frame.expectedFrameVersion','Saved frame changed');
     frame=validateFrame({origin:saved.origin,quaternion:saved.quaternion},'referenceSystem.savedFrames');sourceFrameRef={kind:'saved',frameId:f.frameId,frameVersion:f.expectedFrameVersion};
   }else fail('FRAME_INVALID','args.placement.frame.kind','Unknown frame kind');
   const a=placement.sourceAnchor??{kind:'model-origin'};fields(a,['kind','point','anchorId'],'args.placement.sourceAnchor');

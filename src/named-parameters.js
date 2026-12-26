@@ -1,7 +1,7 @@
 import {cloneAssetDocument} from './mesh/mesh-assets.js';
 import { evaluateExpression } from './parameter-calculator.js';
 import { getOperation, migratedOperationIds, normalizeOperationParams } from './operation-registry.js';
-import { assertJsonValue, validateSchema } from './contracts/operation-schema.js';
+import { assertJsonValue, validateSchema, canonicalJson } from './contracts/operation-schema.js';
 import { assertHistoryEditSafe } from './history-edit-safety.js';
 
 export const NAMED_PARAMETER_LIMITS = Object.freeze({ parameters: 128, nameLength: 60,
@@ -206,6 +206,18 @@ export function evaluateDocumentParameters(document, { previousDocument, onWarni
   assertHistoryEditSafe(prior,output);
   for (const warning of warnings) onWarning?.(warning);
   return output;
+}
+
+// Called only after patchDocumentParameters has validated and evaluated the graph.
+// A different binding matters even when the two expressions currently evaluate alike.
+export function unchangedParameterEdit(before,after){
+  if(canonicalJson(before.parameters??{})!==canonicalJson(after.parameters??{}))return false;
+  return before.features.every((feature,i)=>{
+    const next=after.features[i];
+    if(!feature.expressions&&!next.expressions)return true;
+    return canonicalJson(feature.expressions??{})===canonicalJson(next.expressions??{})&&
+      canonicalJson(feature.params)===canonicalJson(next.params);
+  });
 }
 
 /**

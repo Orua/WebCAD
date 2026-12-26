@@ -52,7 +52,7 @@ import {
 } from './workbench/contracts.js';
 import {WORKBENCH_MODEL_GUIDE} from './workbench/model-guide.js';
 import {LOCAL_CAD_GUIDE} from './local-cad-guidance.js';
-const PAGE_DOC_VERSION = '2.1.4';
+const PAGE_DOC_VERSION = '2.1.5';
 const EXAMPLE_CONTEXT={sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>',expectedRevision:0};
 const RECTANGLE_PROFILE_EXAMPLE = {
   op:'sketchProfile',refs:[],params:{profileVersion:1,
@@ -63,14 +63,14 @@ const RECTANGLE_PROFILE_EXAMPLE = {
 const ONBOARDING_ENTRY = `WebCAD 是可独立运行的小五金作图软件，Agent 与 Services 是可选扩展。公开历史案例经通用化，不分发公司资料、原图句柄或私有工具路径；沿用的参数与历史量测不是自主源几何或本次验收。recipes.pg 开头的旧 docId 仅作兼容别名，正文不以货号标识案例。首次连接先读 ${AGENT_ONBOARDING.startUrl} 或机器可读 ${AGENT_ONBOARDING.bootstrapUrl}。connect().onboarding 为 version=1 静态引导：绑定用户选定标签页 → capabilities.list → 当前 CDP 文档 → Runtime.evaluate 调用 connect 并检查 canExecute/blockers → 相关契约 → run → 回执与画面读回。当前宿主实际文档优先；连接传输失败不等于页面 API 不可用，不刷新已有工程或安装服务绕过权限。可选本地技能/客户端由 ${AGENT_ONBOARDING.localKit.manifestUrl} 列出，${AGENT_ONBOARDING.localKit.installerUrl} 仅 host-opt-in 安装；页面脚本调用不要求先安装。\n`;
 const commandSpecs={...EDITOR_ACTIONS,
   'body.align':{...EDITOR_ACTIONS['body.align'],example:{bodyIds:['<movingBodyId>'],target:{kind:'body',bodyId:'<referenceBodyId>'},axes:['Y'],sourceSide:'center',targetSide:'center',group:true,gapMm:[0,0,0]},description:'按世界轴平移对齐。与 planAlignment 共同按需读取参与对象的正式几何范围。完整例 args:{bodyIds:[移动实体ID],target:{kind:"body",bodyId:基准实体ID},axes:["Y"],sourceSide:"center",targetSide:"center",group:true,gapMm:[0,0,0]}；axes为X/Y/Z数组，侧为min/center/max，group为布尔，gapMm必须是三个毫米数值的数组（不是标量）。基准实体不能同时在bodyIds内。默认 axes=[X,Y,Z]、两侧center、group=true、gapMm=[0,0,0]。group 语义必须先按用户意图确认：group=true 把全部 bodyIds 当作一个整体，按它们的联合包围盒对齐并保持彼此相对位置（整体平移）；group=false 每个实体分别按自身包围盒对齐到目标（例如多个件各自居中到同一中心线）。“分别/各自/每个都对齐”必须用 group:false，不要先 group:true 再补偏移。run 回执的 bodyBounds 给出移动后实体的 center/size，可直接核对，无需再读 getState。提交后移动件ID可能替换：用回执replacements中的{before,after}或createdBodyIds绑定后续measure，不能继续测量已替换的旧ID。no_change时保留原ID。一次原子历史操作。'},
-  'reference.setWorkFrame':{title:'设置参考锚点（工作基准）',description:'args:{origin:[x,y,z],quaternion:[x,y,z,w],sourceLabel?}；修改唯一可见插入锚点，不修改固定世界坐标；单位四元数，锁定时拒绝。'},
-  'reference.resetWorkFrame':{title:'重置参考锚点（工作基准）',description:'args:{scope:"position"|"orientation"|"all"}；只重置指定部分。'},
-  'reference.setLocked':{title:'锁定参考锚点（工作基准）',description:'args:{locked:boolean}；可撤销的元数据操作。'},
-  'reference.saveFrame':{title:'保存具名基准',description:'args:{name,frame:{origin,quaternion},frameId?,expectedFrameVersion?}；更新需版本匹配。'},
-  'reference.activateFrame':{title:'激活具名基准',description:'args:{frameId,expectedFrameVersion}；复制快照到当前工作基准。'},
-  'reference.renameFrame':{title:'重命名具名基准',description:'args:{frameId,expectedFrameVersion,name}。'},
+  'reference.setWorkFrame':{title:'设置参考锚点（工作基准）',description:'args:{origin:[x,y,z],quaternion:[x,y,z,w],sourceLabel?}；修改唯一可见插入锚点，不修改固定世界坐标；单位四元数，锁定时拒绝。内容及来源均未变时返回 no_change，不递增版本。'},
+  'reference.resetWorkFrame':{title:'重置参考锚点（工作基准）',description:'args:{scope:"position"|"orientation"|"all"}；只重置指定部分。内容及来源均未变时返回 no_change，不递增版本。'},
+  'reference.setLocked':{title:'锁定参考锚点（工作基准）',description:'args:{locked:boolean}；可撤销的元数据操作。内容及来源均未变时返回 no_change，不递增版本。'},
+  'reference.saveFrame':{title:'保存具名基准',description:'args:{name,frame:{origin,quaternion},frameId?,expectedFrameVersion?}；更新需版本匹配。内容及来源均未变时返回 no_change，不递增版本。'},
+  'reference.activateFrame':{title:'激活具名基准',description:'args:{frameId,expectedFrameVersion}；复制快照到当前工作基准。内容及来源均未变时返回 no_change，不递增版本。'},
+  'reference.renameFrame':{title:'重命名具名基准',description:'args:{frameId,expectedFrameVersion,name}。内容及来源均未变时返回 no_change，不递增版本。'},
   'reference.deleteFrame':{title:'删除具名基准',description:'args:{frameId,expectedFrameVersion}；已冻结特征不受影响。'},
-  'reference.setBodyAnchor':{title:'对象锚点',description:'args:{bodyId,name,referenceId,quaternion,anchorId?,expectedAnchorVersion?}；referenceId 来自当前 queryReferences 精确点，绑定 B-Rep 指纹。'},
+  'reference.setBodyAnchor':{title:'对象锚点',description:'args:{bodyId,name,referenceId,quaternion,anchorId?,expectedAnchorVersion?}；referenceId 来自当前 queryReferences 精确点，绑定 B-Rep 指纹。内容及来源均未变时返回 no_change，不递增版本。'},
   'reference.deleteBodyAnchor':{title:'删除对象锚点',description:'args:{bodyId,anchorId,expectedAnchorVersion}；仅删除元数据。'},
   'feature.add':{title:'新增几何',description:'args:{op,opVersion,schemaHash,params,refs,name?,placement?,selectionToken?}；先 getTool 读取操作卡，按 placementPolicy 判断定位。'},
   'feature.addMany':{title:'一次提交多特征',description:'args:{features:[{key,op,opVersion,schemaHash,params,refs,name?,placement?}]}；1–64项，前序引用{feature:key}。一次重建、一个撤销步骤；读api.feature-plan。api.run 里用 method:addMany（本卡 batchCapable=true，batchMethod=addMany），不要逐步 add。'},
@@ -407,7 +407,7 @@ function workbenchCard(name) {
 function namedParameterCard() {
   return { id: 'document.parameters', title: '命名参数与尺寸联动', category: 'document', version: PAGE_DOC_VERSION,
     mcpCall:{tool:'webcad_submit',method:'execute',action:'document.parameters'},
-    description: '通过 execute 的 document.parameters 动作合并命名定义和特征数值路径绑定，原子重建并形成一个撤销步骤。',
+    description: '通过 execute 的 document.parameters 动作合并命名定义和特征数值路径绑定，有变化时原子重建并形成一个撤销步骤。定义、绑定与求值结果均未变时返回 no_change。',
     synonyms: ['参数', '尺寸', '联动', 'expression', 'length', 'binding'],
     implementationStatus: 'implemented', contractStatus: 'page-command', strictContract: false,
     runtimeAvailability: 'requires_ready_page',
