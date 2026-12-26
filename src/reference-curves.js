@@ -133,7 +133,7 @@ export function extractPlaneSection(shape, { plane, offset = 0, frame, result: r
     }
     drawing = cad.drawRectangle(span, span); sketch = drawing.sketchOnPlane(new cad.Plane(origin,xDir,normal)); planeFace = sketch.face();
     const Section = cad.getOC?.().BRepAlgoAPI_Section; if (!Section) fail('当前 OCCT 不提供精确 Section API');
-    builder = new Section(shape.wrapped, planeFace.wrapped); builder.Build();
+    builder = new Section(shape.wrapped, planeFace.wrapped, false); builder.Build();
     if (!builder.IsDone?.() || builder.Shape?.().IsNull?.()) fail('截面未穿过实体');
     const result = cad.cast(builder.Shape()), resultEdges = result?.edges || [];
     if (!resultEdges.length) { resultEdges.forEach(dispose); dispose(result); fail('截面没有交线'); }

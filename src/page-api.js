@@ -1,4 +1,4 @@
-import {sectionOptions,compareImportFrames} from './modeling/inspection/section-compare.js';
+import {sectionOptions,compareImportFrames,reliefOptions} from './modeling/inspection/section-compare.js';
 import {reviewStages} from './stage-review.js';
 import {EDITION_CAPABILITIES,PUBLIC_EDITION,requireIntegratedCapability} from './edition.js';
 import {getMetalMaterials,DEFAULT_METAL_CONFIG,validateMetalMaterials} from './metal-presets.js';
@@ -554,19 +554,23 @@ export function createPageAPI(host){
       return {status:'read',source:'exact-planar-normal',units:{angle:'degrees'},context:current().context,bodyId:input.bodyId,...result};
     }),
     measureRelation:guarded(async input=>{
-      const keys=['context','mode','first','second','face','pointWorld','plane','offset','samples','includePoints','direction','startMm','endMm','side'];
+      const keys=['context','mode','first','second','face','pointWorld','plane','offset','samples','includePoints','direction','startMm','endMm','side','peakRangeMm','valleyRangeMm','minReliefMm','maxLossMm'];
       check(input,keys);
-      if(!['shortest','centerDistance','axisAlignment','pointFace','parallelFaces','planeSample','rayHits','sectionCompare','outlineRadius'].includes(input.mode))fail('PARAM_SCHEMA_INVALID','未知关系测量模式');
+      if(!['shortest','centerDistance','axisAlignment','pointFace','parallelFaces','planeSample','rayHits','sectionCompare','outlineRadius','reliefProfile'].includes(input.mode))fail('PARAM_SCHEMA_INVALID','未知关系测量模式');
       const modeKeys={planeSample:['plane','offset','samples','includePoints'],rayHits:['direction'],
-        sectionCompare:['plane','offset','samples','includePoints','startMm','endMm','side'],outlineRadius:['plane','offset']},
-        extra=['plane','offset','samples','includePoints','direction','startMm','endMm','side'].filter(key=>input[key]!==undefined&&!(modeKeys[input.mode]??[]).includes(key));
+        sectionCompare:['plane','offset','samples','includePoints','startMm','endMm','side'],outlineRadius:['plane','offset'],
+        reliefProfile:['plane','offset','samples','side','includePoints','peakRangeMm','valleyRangeMm','minReliefMm','maxLossMm']},
+        extra=['plane','offset','samples','includePoints','direction','startMm','endMm','side','peakRangeMm','valleyRangeMm','minReliefMm','maxLossMm'].filter(key=>input[key]!==undefined&&!(modeKeys[input.mode]??[]).includes(key));
       if(extra.length)fail('PARAM_SCHEMA_INVALID',`${input.mode} 不接受字段：${extra.join(', ')}`);
       const validRef=ref=>{if(!ref||typeof ref!=='object'||Object.keys(ref).some(key=>!['bodyId','kind','topologyId'].includes(key))||!['body','edge','face'].includes(ref.kind))return false;const body=current().bodies.find(item=>item.id===ref.bodyId);if(!body)return false;return ref.kind==='body'?ref.topologyId===undefined:Number.isSafeInteger(ref.topologyId)&&ref.topologyId>=0&&ref.topologyId<(ref.kind==='edge'?body.edgeCount:body.faceCount);};
       if(input.mode==='pointFace'){if(!validRef(input.face)||input.face.kind!=='face'||!Array.isArray(input.pointWorld)||input.pointWorld.length!==3||input.pointWorld.some(v=>!Number.isFinite(v)))fail('STALE_REFERENCE','需要当前有限面和明确的世界坐标点');}
-      else if(input.mode==='sectionCompare'||input.mode==='outlineRadius'){
+      else if(['sectionCompare','outlineRadius','reliefProfile'].includes(input.mode)){
         if(input.face!==undefined||input.pointWorld!==undefined)fail('PARAM_SCHEMA_INVALID','该模式不接受 face 或 pointWorld');
         if(!validRef(input.first))fail('STALE_REFERENCE','请选择当前第一对象');
-        if(input.mode==='sectionCompare'){
+        if(input.mode==='reliefProfile'){
+          if(input.second!==undefined&&!validRef(input.second))fail('STALE_REFERENCE','请选择当前第二对象');
+          reliefOptions(input);
+        }else if(input.mode==='sectionCompare'){
           if(!validRef(input.second))fail('STALE_REFERENCE','请选择当前第二对象');
           sectionOptions(input);
         }else if(input.first.kind!=='body'||input.second!==undefined||!['XY','XZ','YZ'].includes(input.plane)||
@@ -580,8 +584,8 @@ export function createPageAPI(host){
       }
       else if(!validRef(input.first)||!validRef(input.second))fail('STALE_REFERENCE','需要两个当前有效的实体或拓扑引用');
       const result=await host.measureRelation(input);check(input,keys);
-      const placement=input.mode==='sectionCompare'?compareImportFrames(current().features,input.first.bodyId,input.second.bodyId):null;
-      return {status:'read',...(placement?{importFrames:placement}:{}),source:['planeSample','sectionCompare'].includes(input.mode)?'exact-section-sampled':'exact-brep',units:{length:'mm',angle:'degrees',area:'mm2'},context:current().context,...result};
+      const placement=['sectionCompare','reliefProfile'].includes(input.mode)&&input.second?compareImportFrames(current().features,input.first.bodyId,input.second.bodyId):null;
+      return {status:'read',...(placement?{importFrames:placement}:{}),source:['planeSample','sectionCompare','reliefProfile'].includes(input.mode)?'exact-section-sampled':'exact-brep',units:{length:'mm',angle:'degrees',area:'mm2'},context:current().context,...result};
     }),
     sampleReliefHeight:guarded(async input=>{
       const s=check(input,['context','featureId','point','draft','layerIndex','samples','patchId']);

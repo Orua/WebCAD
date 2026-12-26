@@ -1,4 +1,4 @@
-import {compareSections} from './section-compare.js';
+import {compareSections,measureReliefProfile} from './section-compare.js';
 import {outlineRadii} from './outline-radius.js';
 import {ownNativeBoolean} from '../io/native-boolean-lifetime.js';
 import {extractPlaneSection,sampleSectionChains,PLANE_SECTION_SAMPLES} from '../../reference-curves.js';
@@ -8,7 +8,7 @@ const finitePoint=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite);
 const dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
 const delta=(a,b)=>a.map((v,i)=>v-b[i]);
 const norm=a=>Math.hypot(...a);
-export const RELATION_MODES=Object.freeze(['shortest','centerDistance','axisAlignment','pointFace','parallelFaces','planeSample','rayHits','sectionCompare','outlineRadius']);
+export const RELATION_MODES=Object.freeze(['shortest','centerDistance','axisAlignment','pointFace','parallelFaces','planeSample','rayHits','sectionCompare','outlineRadius','reliefProfile']);
 export const PLANE_SAMPLE_AXES=Object.freeze({XY:[0,1],XZ:[0,2],YZ:[1,2]});
 const fail=(message,path)=>{throw Object.assign(new Error(message),{code:'PARAM_SCHEMA_INVALID',path});};
 // Pure summary of sampled section chains in plane coordinates (R8-001).
@@ -43,6 +43,7 @@ export function measureRelationExact(input,getShape,oc,cad){
     if(input.mode==='parallelFaces'){
       if(input.first?.kind!=='face'||input.second?.kind!=='face')throw new Error('法向距离须选择两个有限平面');const a=part(input.first),b=part(input.second);if(a.geomType!=='PLANE'||b.geomType!=='PLANE')throw new Error('法向距离只适用于真实平面面片');const an=hold(a.normalAt()),bn=hold(b.normalAt()),ac=hold(a.center),bc=hold(b.center),n=an.toTuple(),other=bn.toTuple();if(Math.abs(dot(n,other))<1-1e-6)throw new Error('两张面不平行');const normalDistanceMm=Math.abs(dot(delta(bc.toTuple(),ac.toTuple()),n)),shortest=extrema(a,b);return {mode:'parallelFaces',normalDistanceMm,shortestDistanceMm:shortest.distanceMm,witnessPoints:shortest.witnessPoints,finiteOverlap:shortest.distanceMm<=normalDistanceMm+1e-6,scope:'finite-trimmed-faces'};
     }
+    if(input.mode==='reliefProfile')return measureReliefProfile(input,part(input.first),input.second?part(input.second):null,oc,cad);
     if(input.mode==='sectionCompare')return compareSections(input,part(input.first),part(input.second),oc,cad);
     if(input.mode==='outlineRadius'){
       if(input.first?.kind!=='body'||input.second!==undefined)fail('轮廓圆边检查需要一个实体','first');

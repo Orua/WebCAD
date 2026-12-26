@@ -89,3 +89,23 @@ test('section comparison reports import frame offsets and rejects a self compari
   const first={bodyId:'a',kind:'body'};
   assert.throws(()=>sectionOptions({first,second:first,plane:'YZ',startMm:1,endMm:2}),{path:'second'});
 });
+
+test('peak and valley comparison rejects flattened relief and returns review for gaps or clipped extremes',async()=>{
+  const {reliefDecision,reliefOptions,summarizeRelief}=await import('../src/modeling/inspection/section-compare.js');
+  const query={plane:'YZ',peakRangeMm:[0,2],valleyRangeMm:[3,5],samples:11,first:{bodyId:'a',kind:'body'}};
+  const options=reliefOptions(query);
+  const points=[1,2,4,3,2,1,1,0,-1,0,1].map((z,i)=>[0,i/2,z]);
+  const result=summarizeRelief(points,options);
+  assert.equal(result.reliefMm,5);
+  assert.equal(result.peak.stationMm,1);
+  assert.equal(result.valley.stationMm,4);
+  const reverse=summarizeRelief(points.map(([x,y,z])=>[x,y,-z]),{...options,side:'min'});
+  assert.equal(reverse.reliefMm,5);
+  assert.equal(summarizeRelief(points,{...options,peakRangeMm:[1,2]}).peak.atBoundary,true);
+  const evaluate=modified=>reliefDecision(query,{...options,maxLossMm:.1},result,summarizeRelief(modified,options));
+  assert.equal(evaluate(points.with(2,null)).decision,'review');
+  assert.equal(evaluate(points.with(2,[0,1,3.6])).decision,'outside');
+  assert.equal(evaluate(points.with(2,[0,1,3.95])).decision,'inside');
+  assert.throws(()=>reliefOptions({...query,maxLossMm:.1}),{path:'second'});
+  assert.throws(()=>reliefOptions({...query,peakRangeMm:[1,0]}),{path:'peakRangeMm'});
+});

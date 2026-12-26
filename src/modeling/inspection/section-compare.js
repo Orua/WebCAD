@@ -113,3 +113,63 @@ export function compareSections(input,first,second,oc,cad){
     ...(includePoints?{stations}:{}),
     note:'同一世界坐标站位的外廓采样，差值为第二对象减第一对象。缺样不计入最大值，采样最大值不代表全域上界。'};
 }
+
+// Peak and valley are measured on the same side of a finite section.
+// The two coordinate windows are independent of curve direction and edge IDs.
+export function reliefOptions(input){
+  const {peakRangeMm:peak,valleyRangeMm:valley,minReliefMm,maxLossMm}=input;
+  for(const [name,range] of [['peakRangeMm',peak],['valleyRangeMm',valley]]){
+    if(!Array.isArray(range)||range.length!==2||!range.every(Number.isFinite)||!(range[1]>range[0]))
+      invalid(name,'峰区和谷区须分别填写递增的起止坐标');
+  }
+  for(const [name,value] of [['minReliefMm',minReliefMm],['maxLossMm',maxLossMm]]){
+    if(value!==undefined&&!(Number.isFinite(value)&&value>=0))invalid(name,'高差和损失限值须为非负数');
+  }
+  if(maxLossMm!==undefined&&input.second===undefined)invalid('second','比较高差损失请提供第二对象');
+  if(input.second===null)invalid('second','第二对象无效');
+  const options=sectionOptions({...input,second:input.second??{kind:'body'},samples:input.samples??257,
+    startMm:Math.min(peak[0],valley[0]),endMm:Math.max(peak[1],valley[1])});
+  return {...options,peakRangeMm:peak,valleyRangeMm:valley,minReliefMm,maxLossMm};
+}
+
+export function summarizeRelief(points,options){
+  const {plane,startMm,endMm,samples,peakRangeMm,valleyRangeMm,side}=options;
+  const y=axes[plane][1],sign=side==='max'?1:-1;
+  const stations=points.map((p,i)=>({stationMm:startMm+(endMm-startMm)*i/(samples-1),point:p}));
+  function extreme(range,direction){
+    const zone=stations.filter(s=>s.stationMm>=range[0]&&s.stationMm<=range[1]);
+    const hits=zone.filter(s=>s.point);
+    const best=hits.reduce((a,b)=>!a||direction*(b.point[y]-a.point[y])>0?b:a,null);
+    return {count:zone.length,missing:zone.length-hits.length,
+      atBoundary:!!best&&(best===zone[0]||best===zone.at(-1)),stationMm:best?.stationMm??null,
+      valueMm:best?.point[y]??null,point:best?.point??null};
+  }
+  const peak=extreme(peakRangeMm,sign),valley=extreme(valleyRangeMm,-sign);
+  const complete=[peak,valley].every(zone=>zone.count>=3&&zone.missing===0);
+  return {peak,valley,complete,reliefMm:peak.point&&valley.point?sign*(peak.valueMm-valley.valueMm):null,
+    ...(options.includePoints?{stations}:{})};
+}
+
+export function measureReliefProfile(input,first,second,oc,cad){
+  const options=reliefOptions(input);
+  const sample=shape=>summarizeRelief(profile(shape,options,oc,cad),options);
+  return reliefDecision(input,options,sample(first),second?sample(second):null);
+}
+
+export function reliefDecision(input,options,baseline,candidate){
+  const current=candidate??baseline;
+  const lossMm=candidate&&baseline.reliefMm!==null&&candidate.reliefMm!==null?baseline.reliefMm-candidate.reliefMm:null;
+  const complete=baseline.complete&&current.complete;
+  const {maxLossMm,minReliefMm}=options;
+  const clipped=[baseline,current].some(r=>r.peak.atBoundary||r.valley.atBoundary);
+  const violations=[];
+  if(complete){
+    if(minReliefMm!==undefined&&current.reliefMm<minReliefMm)violations.push('below-minimum');
+    if(maxLossMm!==undefined&&lossMm>maxLossMm)violations.push('excess-loss');
+  }
+  const decision=!complete||clipped?'review':violations.length?'outside':
+    minReliefMm!==undefined||maxLossMm!==undefined?'inside':'measured';
+  return {mode:'reliefProfile',scope:'sampled-section-envelope',first:input.first,second:input.second,
+    ...options,baseline,candidate,lossMm,complete,clipped,violations,decision,
+    note:'峰谷来自所选外廓的同位采样。缺样、每区不足三站或极值落在窗口边缘时需要复核。'};
+}

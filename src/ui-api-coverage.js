@@ -138,7 +138,7 @@ export const UI_API_ROUTES = Object.freeze({
   inspectFitLocate:{tools:['inspectFit','setView'],method:'setView',usage:'核对 inspectFit 回执的工程实例及修订，将 camera.target 设为 locationMm，同时平移 camera.position 以保留视角。'},
   inspectThickness:{tools:['inspectThickness'],method:'inspectThickness',usage:'选择单一封闭实体、表面点与向内方向，或两个平行面；只读精确连续材料厚度。'},
   inspectDraft:{tools:['inspectDraft'],method:'inspectDraft',usage:'显式实体、拉出方向、用户阈值；解析平面精确法向倾角，曲面明确未支持，不判定完整脱模。'},
-  measureRelation:{tools:['measureRelation'],method:'measureRelation',usage:'显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。sectionCompare 对比两个对象的同位外廓并提示导入基准偏移，outlineRadius 按平面检查一个实体的解析圆边和切向。'},
+  measureRelation:{tools:['measureRelation'],method:'measureRelation',usage:'显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。sectionCompare 对比两个对象的同位外廓并提示导入基准偏移，outlineRadius 按平面检查一个实体的解析圆边和切向。reliefProfile 比较指定峰、谷区间的高差和允许损失。'},
   textCommand:{tools:['executeText'],method:'executeText',usage:'仅解析白名单文本命令，编译为当前页面 run 事务；dryRun 可先读回实际步骤。'},
   fitProfile:{tools:['fitProfile'],method:'fitProfile',usage:'输入有序的二维截面点，返回圆或直线的数值拟合参数及残差；不修改工程。'},
   saveEditable:{tools:['files.save'],method:'files.save',usage:'文件 → 保存可重算工程，用 mode=editable 保存脚本、来源、加工配方和引用。'},
