@@ -101,5 +101,47 @@ export const PAGE_METHOD_SCHEMAS={
 };
 export const METHOD_TOOL=name=>['run','applyPreparedOperation'].includes(name)?'webcad_submit':['capture','getEvidenceImage','setView','setMetalMaterials','setDebugPanel','surfaceAnalysis','analyzeSlopeContinue'].includes(name)?'webcad_view':['add','addMany'].includes(name)?'run-step':'webcad_read';
 export function validatePageInput(method,input,path='args'){
- const schema=PAGE_METHOD_SCHEMAS[method];if(schema)validateSchema(schema,input,path);
+ const schema=PAGE_METHOD_SCHEMAS[method];
+ if(!schema)return;
+ try{validateSchema(schema,input,path);}
+ catch(error){
+  if(method==='surfaceAnalysis'&&error.code==='PARAM_SCHEMA_INVALID'&&error.path===path)explainSurfaceInput(schema,input,path);
+  throw error;
+ }
+}
+// Keep the published oneOf as the acceptance gate. Once it rejects an
+// input, identify its branch to recover the failed field and bounds.
+function explainSurfaceInput(schema,input,path){
+ const branches=schema.oneOf.filter(s=>s.properties.mode.const===input?.mode);
+ const reject=(field,message)=>contractError('PARAM_SCHEMA_INVALID',field,message);
+ if(!branches.length)reject(path+'.mode','请选择当前工具卡支持的曲面检查方式。');
+ let branch=branches[0];
+ if(input.mode==='seams'){
+  const keys=['edgeId','edgeIds'].filter(key=>Object.hasOwn(input,key));
+  if(keys.length!==1)reject(path+'.edgeId','接缝检查需要 edgeId 或 edgeIds，只能选一种。');
+  branch=branches.find(s=>Object.hasOwn(s.properties,keys[0]));
+ }
+ try{validateSchema(branch,input,path);}
+ catch(error){
+  if(!['PARAM_SCHEMA_INVALID','PARAM_RANGE_INVALID'].includes(error.code))throw error;
+  const key=error.path.slice(path.length+1).split('.')[0];
+  if(!Object.hasOwn(branch.properties,key))reject(path,'该检查方式不接受此字段，请按工具卡核对输入。');
+  const field=branch.properties[key];
+  const message={
+   sideAt:'面内复查位置 sideAt 必须大于 0 且小于 1，不含端点。',
+   edgeId:'请选择一条当前精确边，edgeId 为从零开始的整数。',
+   edgeIds:'edgeIds 须为 1–12 个不重复的非负整数边号。',
+   faceIds:'faceIds 须为 1–'+field.maxItems+' 个不重复的非负整数面号。',
+   samples:'采样数 samples 必须为 '+field.minimum+'–'+field.maximum+' 之间的整数。',
+   grid:'每方向采样数 grid 必须为 2–10 之间的整数。',
+   pathMm:'测线 pathMm 须包含 2–64 个三维坐标点，单位为毫米。',
+   thresholdMm:'薄壁阈值 thresholdMm 须大于 0 且不超过 500 mm。',
+   thresholdDeg:'临界角度 thresholdDeg 须在 0–45° 之间。',
+   direction:'方向 direction 须为三个有限数值。',
+   stripes:'条纹数 stripes 必须为 '+field.minimum+'–'+field.maximum+' 之间的整数。',
+   bodyId:'需要当前工程的精确对象 bodyId。',
+   context:'请重新获取当前工程的请求上下文 context。',
+  }[key]??('请按当前检查方式核对 '+key+' 的类型和取值范围。');
+  reject(error.path,message);
+ }
 }

@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import {sewFaces} from '../src/surface-repair.js';
+import {validatePageInput} from '../src/page-input-contracts.js';
 import {sideRelation} from '../src/modeling/freeform/seam-side.js';
 import {calculateSurfaceAnalysis} from '../src/modeling/freeform/surface-analysis.js';
 import {scope,validShape} from '../src/modeling/freeform/exact-input.js';
@@ -15,6 +16,23 @@ before(async()=>{
 });
 const inspect=(shape,edgeIds,options={})=>calculateSurfaceAnalysis(shape,{mode:'seams',edgeIds,samples:11,...options},cad);
 const near=(value,target)=>assert.ok(Number.isFinite(value)&&Math.abs(value-target)<1e-8,value+' vs '+target);
+
+test('surface input errors point to rejected fields without relaxing alternatives',()=>{
+  const context={sessionId:'s',documentId:'d',documentInstanceId:'i'};
+  const request=args=>validatePageInput('surfaceAnalysis',{context,bodyId:'part',...args});
+  for(const [args,path] of [
+    [{mode:'seams',edgeId:2,sideAt:1},'sideAt'],
+    [{mode:'seams',edgeIds:[2],sideAt:0},'sideAt'],
+    [{mode:'seams',edgeIds:[1],edgeId:2},'edgeId'],
+    [{mode:'seams',edgeIds:[-1]},'edgeIds.0'],
+    [{mode:'edgeAudit',samples:32},'samples'],
+    [{mode:'comb',edgeId:2,samples:100},'samples'],
+    [{mode:'thickness',faceIds:[0],grid:1},'grid'],
+    [{mode:'other'},'mode'],
+  ])assert.throws(()=>request(args),{code:'PARAM_SCHEMA_INVALID',path:'args.'+path});
+  request({mode:'seams',edgeId:2,sideAt:.17});
+  request({mode:'edgeAudit',samples:4097});
+});
 
 test('incoming surface sides distinguish a fold from a flat seam without using face normals',()=>{
   const {hold,close}=scope();
