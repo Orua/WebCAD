@@ -13,6 +13,18 @@ test('revision-protected writes reject a missing expectedRevision with a field p
  const result=await api.execute({context:identity,idempotencyKey:'qa-missing-revision',action:'history.undo',args:{}});
  assert.equal(result.status,'failed');assert.equal(result.commitState,'not_committed');assert.equal(result.error.code,'PARAM_SCHEMA_INVALID');assert.equal(result.error.path,'context.expectedRevision');assert.equal(calls.execute,0);
 });
+test('workbench definition reads accept identity alone and writes retain their revision guard',async()=>{
+ const {api}=fixture(),{expectedRevision,...identity}=context();
+ const args={context:identity,library:'builtin',definitionId:'example.petal-pair',version:'3'};
+ const definition=await api.invoke({method:'workbench.readDefinition',args});
+ assert.equal(definition.status,'read');
+ assert.equal(definition.pack.definitionId,args.definitionId);
+ const foreign=await api.workbench.readDefinition({...args,context:{...identity,documentInstanceId:'foreign'}});
+ assert.equal(foreign.error.code,'INSTANCE_MISMATCH');
+ const write=await api.workbench.importDefinition({context:identity,pack:definition.pack,idempotencyKey:'draft'});
+ assert.equal(write.error.path,'context.expectedRevision');
+ assert.equal(api.getState().context.revision,expectedRevision);
+});
 test('getState publishes strict argument schema matching the existing object-input boundary',()=>{
  const card=getTool({id:'getState'}),schema=card.inputSchema,{api}=fixture();
  assert.equal(card.contextPolicy,'none');assert.equal(schema.additionalProperties,false);

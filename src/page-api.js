@@ -108,6 +108,17 @@ export function createPageAPI(host){
     return s;
   }
   const guarded=fn=>async(input={})=>{try{const mode=requestPolicies.get(input),request=normalizeRequest(input);if(mode)requestPolicies.set(request,mode);return withErrorRecovery(await fn(request));}catch(e){return failure(e);}};
+  const withIdentityContext=fn=>async(input={})=>{
+    try{
+      const context=identityContext(input.context),live=current().context;
+      for(const key of ['sessionId','documentId','documentInstanceId']){
+        if(context[key]!==live[key])fail('INSTANCE_MISMATCH',`Stale ${key}`);
+      }
+      const request={...input,context:{...context,expectedRevision:live.revision}};
+      requestPolicies.set(request,'identity');
+      return await fn(request);
+    }catch(e){return failure(e);}
+  };
   const rawFiles=createBrowserFiles({command:input=>host.files(input),confirmSaved:host.confirmSaved});
   const files=Object.fromEntries(Object.entries(FILE_ARGUMENT_KEYS).map(([key,keys])=>[key,explained((input={})=>{
     if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(name=>!keys.includes(name)))fail('PARAM_SCHEMA_INVALID',`Unexpected files.${key} arguments`);
@@ -1003,7 +1014,7 @@ export function createPageAPI(host){
   toolCallPreparation=createToolCallPreparation({state:current,getCard:getTool,normalizePatch:normalizeOperationPatch});
   const run=createPageBatch(api,{display:host.displayBatch,revisionStamp:host.revisionStamp});
   api.run=guarded(input=>run(input));
-  attachWorkbenchAPI(api,{host,check,guarded,fail,current,requestContext,rawFiles});
+  attachWorkbenchAPI(api,{host,check,guarded,fail,current,requestContext,rawFiles,withIdentityContext});
   api.getBatchReceipt=guarded(input=>{if(!input||Object.keys(input).some(key=>!['idempotencyKey','documentInstanceId'].includes(key)))fail('PARAM_SCHEMA_INVALID','Provide only idempotencyKey and original documentInstanceId');return run.getReceipt(input);});
   const callable=new Set([...Object.keys(api),...Object.keys(files).map(k=>`files.${k}`),...Object.keys(api.workbench||{}).map(k=>`workbench.${k}`)]);
   api.invoke=async(input={})=>{
@@ -1017,7 +1028,7 @@ export function createPageAPI(host){
   api.waitFor=createPageWait({getState:()=>api.getState(),getJob:input=>api.getJob(input)});
   for(const name of ['submit','getJob','cancelJob','waitFor','awaitJob'])callable.add(name);
   for(const name of Object.keys(api))if(typeof api[name]==='function'&&contextPolicy(name)==='identity'){
-    const original=api[name];api[name]=async(input={})=>{try{const c=identityContext(input.context),s=current();for(const key of ['sessionId','documentId','documentInstanceId'])if(c[key]!==s.context[key])fail('INSTANCE_MISMATCH',`Stale ${key}`);const request={...input,context:{...c,expectedRevision:s.context.revision}};requestPolicies.set(request,'identity');return await original(request);}catch(e){return failure(e);}};
+    api[name]=withIdentityContext(api[name]);
   }
   for(const name of Object.keys(PAGE_METHOD_SCHEMAS))if(typeof api[name]==='function'){
     const original=api[name];api[name]=(...args)=>{try{const request=pageInput(args[0]??{});validatePageInput(name,request);return original(request,...args.slice(1));}catch(error){if(name==='getState')throw error;return failure(error);}};

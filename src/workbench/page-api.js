@@ -3,10 +3,10 @@ import {boundedDiagnosticReport} from '../modeling/diagnostic-report.js';
 import {listWorkbenches, readWorkbench, sourceHash, listDefinitionPacks, readDefinitionPack} from './service.js';
 import {excerptForRange} from './provenance.js';
 import {contractHash} from '../contracts/operation-schema.js';
-import {WORKBENCH_METHOD_CONTRACTS,assertWorkbenchMethodsRegistered} from './contracts.js';
+import {WORKBENCH_IDENTITY_METHODS,WORKBENCH_METHOD_CONTRACTS,assertWorkbenchMethodsRegistered} from './contracts.js';
 import {WORKBENCH_MODEL_LIMITS, workbenchModelOperations} from './model-program.js';
 
-export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, requestContext, rawFiles}) {
+export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, requestContext, rawFiles, withIdentityContext = method => method}) {
   const runId = () => `run_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
   const runs = new Map();
   let latestRunId = null;
@@ -506,6 +506,7 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
   for(const name of ['putScript','setParameters','preview','importDefinition','applyUpgrade','invokeExtension']){
     workbench[name]=once(name,workbench[name]);
   }
+  for(const name of WORKBENCH_IDENTITY_METHODS)workbench[name]=withIdentityContext(workbench[name]);
   assertWorkbenchMethodsRegistered(Object.keys(workbench));
   api.workbench = Object.freeze(workbench);
   return workbench;

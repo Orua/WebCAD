@@ -4255,14 +4255,14 @@
   "changes": [
     {
       "operation": "agent.workbench",
-      "sourcePaths": ["src/agent/protocol.js", "src/workbench/contracts.js", "src/workbench/host.js"],
+      "sourcePaths": ["src/agent/protocol.js", "src/workbench/contracts.js", "src/workbench/host.js", "src/workbench/page-api.js"],
       "localImpact": "Authorized Agent commands can read definitions, prepare candidates and apply checked workbench output through page jobs.",
       "servicesImpact": "None. Workbench modeling still uses the local worker.",
       "logoImpact": "None.",
       "contractImpact": "Publish workbench method schemas and edit permissions, with revision guards on workbench jobs and geometry validation on committed apply receipts.",
       "documentImpact": "Same definition, draft and compiled geometry persistence.",
       "cacheImpact": "Regenerate Agent contract, routes and knowledge metadata.",
-      "requiredTests": ["tests/remote-agent-adapter.test.mjs", "tests/workbench-api-catalog.test.mjs", "tests/flat-back-workbench.test.mjs", "tests/agent-interface-coverage.test.mjs"]
+      "requiredTests": ["tests/remote-agent-adapter.test.mjs", "tests/workbench-api-catalog.test.mjs", "tests/flat-back-workbench.test.mjs", "tests/agent-interface-coverage.test.mjs", "tests/page-api.test.mjs"]
     },
     {
       "operation": "kernel.startup",

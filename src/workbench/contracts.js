@@ -134,7 +134,7 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
     synonyms: ['提交', 'apply', '应用工作台'],
     purpose: 'outputs[].modelReport 保留接面实测。核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。',
     input: 'workbench.apply({context,workbenchId,runId,expectedSourceHash?,expectedParameterHash?,idempotencyKey})',
-    output: 'status:committed, createdBodyIds, createdFeatureIds, rebuiltBodyIds, outputs, sourceHash, parameterHash, context, requestContext',
+    output: 'status:committed, validation.geometry:passed for rebuilt outputs, createdBodyIds, createdFeatureIds, rebuiltBodyIds, outputs, sourceHash, parameterHash, context, requestContext',
     argumentKeys: ['context', 'workbenchId', 'runId', 'expectedSourceHash', 'expectedParameterHash', 'idempotencyKey'],
     contextPolicy: 'revision',
     errorCodes: [...writeErrors, 'WORKBENCH_RUN_REQUIRED'],
