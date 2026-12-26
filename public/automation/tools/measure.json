@@ -2,7 +2,7 @@
   "id": "measure",
   "title": "measure",
   "category": "page-method",
-  "version": "2.1.11",
+  "version": "2.1.12",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -287,5 +287,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f1ad44b1b4e5a5a916277ab74b03283393766aa8cd553e8dc230cd5bac0f9e4d"
+  "docsHash": "sha256:923ffdc00576d1adebe658a38097f4d949af72196100fdf48890e675ceb939ab"
 }

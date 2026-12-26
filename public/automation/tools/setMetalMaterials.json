@@ -2,7 +2,7 @@
   "id": "setMetalMaterials",
   "title": "setMetalMaterials",
   "category": "page-method",
-  "version": "2.1.11",
+  "version": "2.1.12",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -178,5 +178,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8ce488ba1beb7c7d690db49b12aeee221c8da485899661276fb007a3ad0ce23a"
+  "docsHash": "sha256:4eacea9abc23f948a5ef2f2b467c12f63249b125ea6413c8bdbaf26d1abcfad6"
 }

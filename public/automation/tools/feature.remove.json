@@ -8,7 +8,7 @@
   "title": "删除实体",
   "description": "args:{bodyIds}，不可使用历史已替换 ID。",
   "category": "command",
-  "version": "2.1.11",
+  "version": "2.1.12",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -250,5 +250,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:6935a3026ea2e403b472144a325a3bd3768216222fad64d83ac8687d97fd8ac8"
+  "docsHash": "sha256:c55f3e2132ccb5e84d85f3b9e16580c741e431ee3d6a8dd845594e8e66972cd0"
 }

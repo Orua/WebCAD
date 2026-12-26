@@ -2,7 +2,7 @@
   "id": "readLogo",
   "title": "readLogo",
   "category": "page-method",
-  "version": "2.1.11",
+  "version": "2.1.12",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -343,5 +343,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:56516a7cf21f63f95ad5ee1ac26e034ff86b222ecad00ea8d8244c479cc2f46e"
+  "docsHash": "sha256:4e412d463eccb2e54394d39a3f29471a0ec73267d7e716304a92458d74cba4ff"
 }

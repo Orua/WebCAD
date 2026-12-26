@@ -7,7 +7,7 @@
   "id": "files.reattach",
   "title": "files.reattach",
   "category": "file",
-  "version": "2.1.11",
+  "version": "2.1.12",
   "contextPolicy": "none",
   "label": "reattach",
   "synonyms": [
@@ -216,5 +216,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:4fa92941b59c7872412fb5a0c51ae3720c8344cd3e16391a10e7bb76c8fad5e4"
+  "docsHash": "sha256:4cab44fcd89eb382d916556b2b8666522fc24deae9b7bb4b46f160a7794b64e6"
 }

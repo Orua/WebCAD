@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
-  "pageApiVersion": "2.1.11",
-  "buildId": "4eee3f962e24ea7fa79717641c2d9aac49803734-src-b0f14b015f461c00",
-  "catalogHash": "sha256:07915707586481e707d1a4f18a19d291a8bdfac5d1705539d7b7d19680216265",
-  "docsHash": "sha256:504a1750a4de6ef4a9b721c42c7189d78097ede4f28bd152f82e2df00c5a7f1f",
+  "pageApiVersion": "2.1.12",
+  "buildId": "0a33d08a29f65f3cd63c489a6e7a365e9b7f9e43-src-9f875fe4e8fe5b7e",
+  "catalogHash": "sha256:4a66c469ac3f0725d7805ad7812c89e59307ab7031b55840ee3efd58b5be10a7",
+  "docsHash": "sha256:7c6598c4083854e90712e3f6e042e84d1db92f8ab5e1c636a0d5ffadf362f555",
   "routes": {
     "advancedLoft": {
       "tools": [

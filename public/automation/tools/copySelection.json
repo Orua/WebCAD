@@ -2,7 +2,7 @@
   "id": "copySelection",
   "title": "copySelection",
   "category": "page-method",
-  "version": "2.1.11",
+  "version": "2.1.12",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -207,5 +207,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c599fa39f5e06687c1a80a2c68fda51331a33c18e773a2532d65f8e194629b9d"
+  "docsHash": "sha256:1e42d7b9dfaca66a4882073c59f56041ca0fd8150dbf94b6538702b70e1f4456"
 }
