@@ -280,11 +280,19 @@ export function createPageAPI(host){
         const automaticCharBudget=Math.max(0,Math.min(64000,88000-JSON.stringify(response).length));
         // Pointed requests keep complete contracts. Broad search results must not
         // pull an entire template library into the agent's first handshake.
+        // Select against complete card sizes before accounting for wire savings.
+        // A cache hit must not introduce a different tool on each reconnect.
+        let reservedChars=0;
         contracts.items=contracts.items.filter(item=>{
-          if(toolIds.includes(item.id)||item.status!=='read')return true;
-          const chars=JSON.stringify(item.card).length;
-          if(automaticChars+chars>automaticCharBudget){omissions.push({id:item.id,reason:'CHAR_BUDGET',chars});return false;}
-          automaticChars+=chars;return true;
+          if(toolIds.includes(item.id)||!['read','not_modified'].includes(item.status))return true;
+          const chars=JSON.stringify(item.card??getTool({id:item.id})).length;
+          if(reservedChars+chars>automaticCharBudget){
+            if(item.status==='not_modified')return true;
+            omissions.push({id:item.id,reason:'CHAR_BUDGET',chars});return false;
+          }
+          reservedChars+=chars;
+          if(item.status==='read')automaticChars+=chars;
+          return true;
         });
         response.contracts=contracts;response.contractIdsOmitted=omissions.map(item=>item.id);
         response.contractReadPolicy={automaticCharBudget,automaticChars,omissions,nextAction:omissions.length?'Use getTools({ids:contractIdsOmitted}) only for contracts needed by the plan; template.* cards already contain complete variant arguments.':null};

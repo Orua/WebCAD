@@ -111,6 +111,9 @@ test('connect joins live context, search and optional complete contracts without
   const next=api.connect({queries:['体积','导出STEP'],includeContracts:true,limit:2,knownHashes,knownCatalogHash:first.catalogHash,knownDocsHash:first.docsHash});
   assert.equal(next.requestContext.expectedRevision,12);assert.equal(next.context.documentInstanceId,'instance-b');
   assert.equal(next.ready,false);assert(next.contracts.items.every(item=>item.status==='not_modified'));
+  assert.deepEqual(next.contracts.items.map(item=>item.id),first.contracts.items.map(item=>item.id));
+  assert.deepEqual(next.contractIdsOmitted,first.contractIdsOmitted);
+  assert.equal(next.contractReadPolicy.automaticChars,0);
   assert.deepEqual(next.cache,{catalogChanged:false,docsChanged:false});assert.equal(writes(),0);
 });
 
