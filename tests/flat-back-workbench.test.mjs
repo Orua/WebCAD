@@ -165,6 +165,48 @@ test('editing one curved grid preserves the opposite face and both oriented brid
   } finally { owned.reverse().forEach(item => item.delete()); }
 });
 
+test('G2 bridges match second derivatives in trimmed coordinates, including a one-span grid',async()=>{
+  const schema=WORKBENCH_RUNTIME_EXTENSIONS.find(e=>e.id==='cad.makeBridgedSolid').inputSchema;
+  assert.deepEqual(schema.properties.joins.items.properties.continuity.enum,['G1','G2']);
+  const grid=(offset,n)=>Array.from({length:n},(_,i)=>Array.from({length:5},(_,j)=>{
+    const x=offset+i/(n-1);
+    return [x,j,2+(1+j*.1)*x*x+x*j*.05];
+  }));
+  const grids=[grid(-1,4),grid(0,10)];
+  const script=join=>'defineWorkbench({apiVersion:1,fields(){return []},build(v,cad){cad.output({key:"junction",shape:cad.makeBridgedSolid('+
+    JSON.stringify({grids,joins:[join]})+')})}})';
+  const join={before:.13,after:.18,tension:.8,continuity:'G2'};
+  await assert.rejects(runWorkbenchScript({type:'build',source:script({...join,continuity:'G3'})}),{code:'PARAM_SCHEMA_INVALID'});
+  const {outputs:[{net}]}=await runWorkbenchScript({type:'build',source:script(join)});
+  assert.equal(net.top.joins[0].continuity,'G2');
+  const owned=[],keep=x=>{owned.push(x);return x;};
+  try{
+    const body=keep(buildBSplineSolid(cad,JSON.parse(JSON.stringify(net))));
+    assert.ok(body instanceof cad.Solid);
+    const p=keep(new oc.gp_Pnt());
+    const vectors=Array.from({length:5},()=>keep(new oc.gp_Vec()));
+    const patch=body.faces.map(keep).filter(f=>f.geomType!=='PLANE')
+      .map(f=>keep(new oc.BRepAdaptor_Surface(f.wrapped,true)))
+      .find(s=>{
+        if(s.FirstUParameter()!==0||s.LastUParameter()!==1)return false;
+        s.D2(.5,.5,p,...vectors);
+        return p.Z()>1.5&&Math.abs(p.X())<.15&&Math.abs(p.Y()-2)<1e-8;
+      });
+    assert.ok(patch);
+    for(const [u,x,width] of [[0,-join.before,join.before],[1,join.after,join.after]]){
+      const speed=2*width*join.tension;
+      for(const v of [0,.31,.8,1]){
+        patch.D2(u,v,p,...vectors);
+        const [du,,duu,,duv]=vectors;
+        assert.ok(Math.abs(p.X()-x)<1e-10);
+        assert.ok(Math.abs(du.X()-speed)<1e-9);
+        assert.ok(Math.abs(duu.Z()-2*(1+.4*v)*speed**2)<1e-8);
+        assert.ok(Math.abs(duv.Z()-(.8*x+.2)*speed)<1e-8);
+      }
+    }
+  } finally {owned.reverse().forEach(item=>item.delete());}
+});
+
 test('radial attachments are separate for dry fit, and leave one bottom on assembly',async()=>{
  const ring=r=>Array.from({length:36},(_,i)=>[r*Math.cos(Math.PI*i/18),r*Math.sin(Math.PI*i/18),r<=2?4:3]);
  const input={center:[0,0,4],rings:[1,2,3,4].map(ring),attachments:[3,20].map(start=>({

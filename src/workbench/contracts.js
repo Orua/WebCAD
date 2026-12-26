@@ -332,7 +332,7 @@ export const WORKBENCH_RUNTIME_EXTENSIONS = Object.freeze([
   {
     id:'cad.makeBridgedSolid',scope:'runtime',callable:false,callSite:'build',
     title:'平背主面局部相切拼接',
-    description:'cad.makeBridgedSolid({grids,joins,baseZ:0}) → shape。2–6 片同列数的有序主面点阵沿行方向串接，总计不超过 10000 点，相邻端行同序重合。每个接界的 before 和 after 是两侧原 U 参数的退让比例，tension 是切向长度系数，不是固定半径。保留主面，另建 G1 过渡。无效接界返回 PARAM_SCHEMA_INVALID，预览核对实体数及接界再应用。',
+    description:'cad.makeBridgedSolid({grids,joins,baseZ:0}) → shape。2–6 片同列数的有序主面点阵沿行方向串接，总计不超过 10000 点，相邻端行同序重合。每个接界的 before 和 after 是两侧原 U 参数的退让比例，tension 是切向长度系数，不是固定半径。每道接界可选 continuity 为 G1（默认，三次相切）或 G2（五次曲率连续）。G2 各端速度取该端退让比例的两倍乘 tension，保留区不变，过渡内谷深可变。无效接界返回 PARAM_SCHEMA_INVALID，预览核对实体数及接界再应用。',
     inputSchema:{type:'object',additionalProperties:false,required:['grids','joins'],
       properties:{
         grids:{type:'array',minItems:2,maxItems:6,items:{type:'array',minItems:4,maxItems:81,
@@ -340,7 +340,7 @@ export const WORKBENCH_RUNTIME_EXTENSIONS = Object.freeze([
             items:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}}}}},
         joins:{type:'array',minItems:1,maxItems:5,items:{type:'object',additionalProperties:false,required:['before','after'],
           properties:{before:{type:'number',minimum:.001,maximum:.45},after:{type:'number',minimum:.001,maximum:.45},
-            tension:{type:'number',minimum:.1,maximum:1,default:.72}}}},
+            continuity:{type:'string',enum:['G1','G2'],default:'G1'},tension:{type:'number',minimum:.1,maximum:1,default:.72}}}},
         baseZ:{type:'number',unit:'mm',default:0,minimum:-1e6,maximum:1e6},
       },
     },

@@ -21,7 +21,9 @@ export function validateBridge(input, validateGrid) {
     if(previous.length!==next.length||previous.some((p,j)=>p.some((x,k)=>Math.abs(x-next[j][k])>1e-6)))
       fail('接界处两行坐标须逐点重合且同序','grids['+i+'][0]');
     const join=joins[i-1];
-    if(!join||Object.keys(join).some(k=>!['before','after','tension'].includes(k))||
+    if(join?.continuity!==undefined&&!['G1','G2'].includes(join.continuity))
+      fail('接续方式须为 G1 或 G2','joins['+(i-1)+'].continuity');
+    if(!join||Object.keys(join).some(k=>!['before','after','tension','continuity'].includes(k))||
        [join.before,join.after].some(t=>!Number.isFinite(t)||t<.001||t>.45)||
        (join.tension!==undefined&&(!Number.isFinite(join.tension)||join.tension<.1||join.tension>1)))
       fail('退让比例须在 0.001–0.45，切向系数须在 0.1–1','joins['+(i-1)+']');
@@ -72,6 +74,25 @@ export function endRows(grid,atStart,tension){
   return [boundary,tangent];
 }
 
+// A clamped cubic end and its first two derivatives in the outward
+// direction. Use the actual knot distances after trimming, including
+// the single-span case. V is unchanged so mixed derivatives match too.
+function curvatureRows(grid,atStart,tension){
+  const knots=atStart?grid.u.knots:[...grid.u.knots].reverse();
+  const [a,b,c]=atStart?grid.poles:[...grid.poles].reverse();
+  const h=Math.abs(knots[1]-knots[0]);
+  const span=Math.abs((knots[2]??knots[1])-knots[0]);
+  const speed=2*(atStart?knots[0]:1-knots[0])*tension;
+  const row=order=>a.map((point,j)=>point.map((x,k)=>{
+    const delta=(x-b[j][k])/h;
+    const d1=3*speed*delta;
+    if(order===1)return x+d1/5;
+    const d2=6*speed*speed*(delta+(c[j][k]-b[j][k])/span)/h;
+    return x+2*d1/5+d2/20;
+  }));
+  return [a,row(1),row(2)];
+}
+
 export function bridgeGrids({grids,joins,baseZ=0},validateGrid){
   const pieces=[];
   grids.forEach((points,i)=>{
@@ -80,11 +101,12 @@ export function bridgeGrids({grids,joins,baseZ=0},validateGrid){
     if(i<joins.length)main=cut(main,1-joins[i].before,true);
     if(i){
       const left=pieces.at(-1), strength=joins[i-1].tension??.72;
-      const poles=[...endRows(left,false,strength),...endRows(main,true,strength).reverse()];
+      const rows=joins[i-1].continuity==='G2'?curvatureRows:endRows;
+      const poles=[...rows(left,false,strength),...rows(main,true,strength).reverse()];
       // Construction, not a fit: same V basis, shared boundary and
       // proportional U derivatives at every point along each side.
       validateGrid({points:poles,baseZ});
-      pieces.push({poles,u:{degree:3,knots:[0,1],multiplicities:[4,4]},v:main.v});
+      pieces.push({poles,u:{degree:poles.length-1,knots:[0,1],multiplicities:[poles.length,poles.length]},v:main.v});
     }
     pieces.push(main);
   });
