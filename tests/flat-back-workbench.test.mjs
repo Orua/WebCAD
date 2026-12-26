@@ -7,7 +7,16 @@ import {buildBSplineSolid} from '../src/workbench/bspline-solid.js';
 import {runWorkbenchScript} from '../src/workbench/runtime.js';
 import {validateFlatBack} from '../src/workbench/flat-back.js';
 import {WORKBENCH_RUNTIME_EXTENSIONS} from '../src/workbench/contracts.js';
-cad.setOC(await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))}));
+import {CadKernel} from '../src/cad-kernel.js';
+import {validateProject} from '../src/document-validation.js';
+import {serializeBoundedDocument} from '../src/document-limits.js';
+import {decodeProject} from '../src/project-container.js';
+import {saveCommittedProject} from '../src/project-save.js';
+import {validateOperationExample} from '../src/operation-registry.js';
+import {createWorkbenchHost} from '../src/workbench/host.js';
+import {bindWorkbenchDefinition, exportDefinitionPack, saveDefinitionPack, sourceHash} from '../src/workbench/service.js';
+const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
+cad.setOC(oc);
 
 const grid=()=>Array.from({length:7},(_,i)=>Array.from({length:5},(_,j)=>[i,j,3+i*j/8]));
 const plan=(points,baseZ=0)=>runWorkbenchScript({type:'build',source:`
@@ -115,4 +124,125 @@ test('radial attachments are separate for dry fit, and leave one bottom on assem
  }
  input.attachments[1].start=4;
  await assert.rejects(runWorkbenchScript({type:'build',source:source(input)}),{code:'PARAM_SCHEMA_INVALID'});
+});
+
+test('editable Workbench output validates, cold-rebuilds and preserves strict inputs and definition versions', async t => {
+  const source = `defineWorkbench({
+    apiVersion: 1, fields() { return []; },
+    build(values, cad) {
+      const points = [0,1,2,3].map(x => [0,1,2,3].map(y => [x,y,2]));
+      cad.output({key:'part', shape:cad.makeFlatBackSolid({points})});
+    },
+  });`;
+  // Exercise the actual host, interpreter and CAD kernel through their message
+  // contracts without depending on the browser Worker constructor in Node.
+  const undoWorker = globalThis.Worker;
+  globalThis.Worker = class {
+    async postMessage({requestId, source, ...input}) {
+      try {
+        const result = await runWorkbenchScript({source, ...input});
+        this.onmessage({data: {...result, requestId, ok: true, sourceHash: sourceHash(source)}});
+      } catch (error) {
+        this.onmessage({data: {requestId, ok: false, error: error.message, code: error.code}});
+      }
+    }
+    terminate() {}
+  };
+  let document = {version: 4, documentId: 'workbench-persistence-test', features: [], imports: {}, binaryAssets: {}};
+  let revision = 0;
+  const kernel = new CadKernel(oc);
+  const host = createWorkbenchHost({
+    getDocument: () => document,
+    setDocument: next => { document = next; },
+    getRevision: () => revision,
+    bumpRevision: () => { revision++; },
+    pushUndo() {}, refresh() {}, markDirty() {}, clearDocumentPreview() {},
+    showDocumentPreview: async next => (await kernel.rebuild(next, {headless: true})).bodies,
+    commitDocument: async (next, {expectedRevision}) => {
+      assert.equal(expectedRevision, revision);
+      await kernel.rebuild(next, {headless: true});
+      document = next;
+      revision++;
+    },
+  });
+  try {
+    const {workbenchId} = await host.mutateWorkbench({action:'putScript', source});
+    const {parameterHash} = await host.mutateWorkbench({action:'setParameters', workbenchId, parameters:{}});
+    const runId = 'persistence-test';
+    const preview = await host.previewWorkbench({workbenchId, runId});
+    await host.applyWorkbench({workbenchId, runId, sourceHash:preview.sourceHash, parameterHash});
+    const {params, id: featureId} = document.features[0];
+    assert.equal(Object.hasOwn(params, 'color'), false);
+    assert.deepEqual(params.placement, {rotationDeg:0, xMm:0, yMm:0, zMm:0});
+    assert.equal(Object.hasOwn(document.workbenches[workbenchId].outputs[0], 'color'), false);
+    const liveBefore = structuredClone(document);
+    assert.equal(validateProject(document).paramSchemas, true);
+    assert.deepEqual(document, liveBefore);
+    assert.throws(() => validateOperationExample('jsWorkbenchSolid', params),
+      {code:'PARAM_SCHEMA_INVALID', path:'params.provenance'});
+
+    const {bytes, report} = await saveCommittedProject(document, [], {
+      mode:'editable',
+      createWorker: () => { throw Object.assign(new Error('Use the Node codec fallback'), {code:'WORKER_UNAVAILABLE'}); },
+    });
+    assert.equal(report.saveMode, 'editable');
+    const reopened = await decodeProject(bytes);
+    const cold = new CadKernel(oc);
+    try {
+      assert.equal(validateProject(reopened).paramSchemas, true);
+      assert.deepEqual(reopened.features[0].params.provenance, params.provenance);
+      const {bodies:[body]} = await cold.rebuild(reopened, {headless:true});
+      assert.equal(body.solidCount, 1);
+      assert.ok(Math.abs(body.volume - 18) < 1e-6);
+    } finally {
+      cold.dispose();
+    }
+    await assert.rejects(decodeProject(bytes.subarray(0, Math.floor(bytes.length / 2))), {code:'PROJECT_FORMAT_INVALID'});
+
+    const legacy = structuredClone(reopened);
+    delete legacy.features[0].params.provenance;
+    delete legacy.workbenches[workbenchId].outputs[0].provenance;
+    delete legacy.workbenches[workbenchId].apiVersion;
+    assert.equal(validateProject(await decodeProject(serializeBoundedDocument(legacy))).paramSchemas, true);
+    legacy.features[0].params.color = undefined;
+    legacy.features[0].params.placement = undefined;
+    assert.equal(validateProject(legacy).paramSchemas, true);
+    legacy.features[0].params.unrecognized = true;
+    assert.throws(() => validateProject(legacy), {code:'PARAM_SCHEMA_INVALID', path:'params.unrecognized'});
+
+    const draftSource = source + '\n// New definition staged for apply';
+    const pack = exportDefinitionPack({definitionId:'flat-back-test', source:draftSource, version:'2'});
+    bindWorkbenchDefinition(document.workbenches[workbenchId], saveDefinitionPack(document, pack));
+    await host.mutateWorkbench({action:'putScript', workbenchId, source:draftSource});
+    assert.equal(validateProject(document).paramSchemas, true);
+    await host.recomputeWorkbenchProvenance({workbenchId, persist:true});
+    assert.equal(validateProject(document).paramSchemas, true);
+    await host.mutateWorkbench({action:'putScript', workbenchId, source:draftSource + '\n// Newer draft'});
+    assert.equal(validateProject(document).paramSchemas, true);
+
+    const prefix = 'workbenches.' + workbenchId;
+    const cases = [
+      ['foreign output', (doc, wb) => wb.outputs[0].key = 'other', 'HISTORY_INVALID', 'params.outputKey'],
+      ['foreign feature provenance', (doc) => doc.features[0].params.provenance.instanceId = 'other', 'HISTORY_INVALID', 'params.provenance'],
+      ['unknown provenance field', (doc) => doc.features[0].params.provenance.unknown = 'extra', 'PARAM_SCHEMA_INVALID', 'params.provenance.unknown'],
+      ['forged provenance source', (doc, wb) => wb.outputs[0].provenance.sourceHash = sourceHash('other'), 'HISTORY_INVALID', prefix + '.outputs.provenance'],
+      ['wrong API version', (doc, wb) => wb.apiVersion = 999, 'HISTORY_INVALID', prefix + '.apiVersion'],
+      ['altered committed source', (doc, wb) => wb.source += ' ', 'HISTORY_INVALID', prefix + '.sourceHash'],
+      ['wrong definition binding', (doc, wb) => wb.definitionVersion = '1', 'HISTORY_INVALID', prefix + '.definitionVersion'],
+      ['altered definition version row', doc => doc.workbenchDefinitions['flat-back-test'].versions['2'].version = '1', 'HISTORY_INVALID', prefix + '.definitionVersion'],
+      ['altered immutable pack', doc => doc.workbenchDefinitions['flat-back-test'].versions['2'].fields = [{key:'forged'}], 'WORKBENCH_DEFINITION_HASH', prefix + '.definitionVersion'],
+    ];
+    for (const [name, mutate, code, path] of cases) {
+      await t.test(name, async () => {
+        const copy = structuredClone(document);
+        mutate(copy, copy.workbenches[workbenchId]);
+        const decoded = await decodeProject(serializeBoundedDocument(copy));
+        assert.throws(() => validateProject(decoded), {code, path, featureId});
+      });
+    }
+  } finally {
+    kernel.dispose();
+    if (undoWorker === undefined) delete globalThis.Worker;
+    else globalThis.Worker = undoWorker;
+  }
 });

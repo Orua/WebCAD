@@ -113,8 +113,10 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
       const originalName = item.name || ('P' + item.key);
       const name = prior && prior.name !== prior.params.name ? prior.name : originalName;
       const params = {
-        workbenchId: wb.workbenchId, outputKey: item.key, name: originalName, color: item.color,
-        mirror: !!item.net.mirror, top: item.net.top, wall: item.net.wall, placement: item.placement,
+        workbenchId: wb.workbenchId, outputKey: item.key, name: originalName,
+        mirror: !!item.net.mirror, top: item.net.top, wall: item.net.wall,
+        ...(item.color === undefined ? {} : {color: item.color}),
+        ...(item.placement === undefined ? {} : {placement: item.placement}),
         provenance: item.provenance,
       };
       const feature = prior ? {...prior, name, params} : {id, op:'jsWorkbenchSolid', name, refs:[], params};
@@ -252,7 +254,7 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
       wb.error = null;
       wb.outputs = plan.outputs.map(({key, color, provenance}) => {
         const featureId = outputIds.get(key);
-        return {key, color, featureId, provenance: {...provenance, featureId, bodyId: featureId}};
+        return {key, featureId, ...(color === undefined ? {} : {color}), provenance: {...provenance, featureId, bodyId: featureId}};
       });
       const createdFeatureIds = wb.outputs.map(item => item.featureId);
       const createdBodyIds = createdFeatureIds.filter(id => visibleIds.has(id));

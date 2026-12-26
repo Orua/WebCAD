@@ -9,6 +9,7 @@ import {contractError,validateSchema} from './contracts/operation-schema.js';
 import {importDependencies,isModelImport} from './assembly.js';
 import {exactSourceBytes} from './exact-source.js';
 import {exactSourceFormat,validateBinaryAssets} from './mesh/mesh-assets.js';
+import {createPersistedWorkbenchValidation} from './workbench/persisted-recipe.js';
 
 // The file service registers bytes first. The saved feature references that
 // resource, while the public import action accepts no inline parameters.
@@ -42,6 +43,7 @@ export function validateProject(document){
   if(!document||![1,2,3,4].includes(document.version)||!Array.isArray(document.features)||!document.imports||typeof document.imports!=='object'||Array.isArray(document.imports))throw Object.assign(new Error('不是有效的WebCAD工程'),{code:'DOCUMENT_INVALID',checks});
   assertDocumentCapacity(document);checks.capacity=true;
   const ids=new Set(),verifiedImports=new Set();
+  const validateWorkbenchFeature=createPersistedWorkbenchValidation(document);
   for(const feature of document.features){
     try{
       if(!feature.id||ids.has(feature.id)||typeof feature.op!=='string'||!Array.isArray(feature.refs))throw new Error('特征ID重复或结构无效');
@@ -51,7 +53,7 @@ export function validateProject(document){
       for(const id of feature.refs)if(!ids.has(id))throw new Error('特征引用不存在或指向后续特征');
       if(feature.placement!==undefined)validateResolvedPlacement(feature.placement,feature.op,{documentVersion:document.version,semanticsVersion:feature.semanticsVersion});
       if(feature.op==='import')validateImport(document,feature.params,verifiedImports);
-      else validateOperationExample(feature.op,feature.params);
+      else validateOperationExample(feature.op,feature.op==='jsWorkbenchSolid'?validateWorkbenchFeature(feature):feature.params);
       ids.add(feature.id);
     }catch(error){throw Object.assign(error,{featureId:feature.id,checks});}
   }
