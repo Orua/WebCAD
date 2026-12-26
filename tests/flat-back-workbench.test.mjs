@@ -458,6 +458,34 @@ test('periodic elliptical revolutions cut consistently at and away from the seam
   } finally {close();kernel.dispose();}
 });
 
+test('sewing accepts a single closed spherical face and rejects an uncapped hemisphere',async()=>{
+  const kernel=new CadKernel(oc),{hold,close}=scope();
+  const build=async (min,cap=false)=>{
+    const source=`defineWorkbench({apiVersion:1,fields(){return []},build(v,cad){
+      const patch=cad.model('sphericalPatch',{radius:10,center:[0,0,0],axis:[0,0,1],xDirection:[1,0,0],latitudeMinDeg:${min},latitudeMaxDeg:90});
+      const faces=[patch];
+      if(${cap}){
+        const edge=cad.model('ellipse',{center:[0,0,0],normal:[0,0,1],xDirection:[1,0,0],majorRadius:10,minorRadius:10});
+        faces.push(cad.model('surfaceFill',{},[edge]));
+      }
+      cad.output({key:'main',shape:cad.model('sewFaces',{makeSolid:true},faces)});
+    }});`;
+    const {outputs:[{program}]}=await runWorkbenchScript({type:'build',source});
+    return hold(await kernel.operation({op:'jsWorkbenchSolid',id:'sphere',refs:[],params:{program}},new Map(),{}));
+  };
+  try {
+    const full=await build(-90),hemi=await build(0,true);
+    assert.equal(full.faces.map(hold).length,1);
+    for(const body of [full,hemi]){
+      assert.equal(body.solids.map(hold).length,1);
+      assert.ok(hold(new oc.BRepCheck_Analyzer(body.wrapped,true,false,true)).IsValid());
+    }
+    assert.ok(Math.abs(signedVolume(full,oc)-4000*Math.PI/3)<1e-6);
+    assert.ok(Math.abs(signedVolume(hemi,oc)-2000*Math.PI/3)<.001);
+    await assert.rejects(()=>build(0),{code:'GEOMETRY_INVALID',message:/自由边|未闭合/});
+  } finally {close();kernel.dispose();}
+});
+
 test('persisted programs reject stale bindings, mixed recipes and foreign operations before replay', async () => {
   const doc = makeProject(await planModel(1.1));
   validateProject(doc);

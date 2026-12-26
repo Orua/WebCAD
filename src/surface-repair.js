@@ -6,6 +6,18 @@ function validate(shape,cad){
   const check=new (cad.getOC().BRepCheck_Analyzer)(shape.wrapped,true,false,false);
   try{requireThat(check.IsValid(),'结果几何无效，请减小公差或检查自交');}finally{dispose(check);}
 }
+function singleFaceShell(face,cad){
+  const oc=cad.getOC(),shell=new oc.TopoDS_Shell();
+  let builder;
+  try{
+    builder=new oc.BRep_Builder();
+    builder.MakeShell(shell);
+    builder.Add(shell,face.wrapped);
+    requireThat(oc.BRep_Tool.IsClosed(shell),'单张面的边界未闭合，不能创建实体');
+    shell.Closed(true);
+    return new cad.Shell(oc.TopoDS.Shell(shell));
+  }finally{dispose(builder);dispose(shell);}
+}
 // A fixed-tolerance sewing trial, not a mutation of the caller's shape.
 export function diagnoseSurface(shape,cad){
   const faces=shape.faces,sewing=new (cad.getOC().BRepBuilderAPI_Sewing)(1e-6,true,false,false,false);
@@ -24,12 +36,17 @@ export function sewFaces({refs,faces,tolerance=1e-6,makeSolid=false}={},cad){
     sewing=new (cad.getOC().BRepBuilderAPI_Sewing)(tolerance,true,false,false,false);
     list.forEach(face=>sewing.Add(face.wrapped));sewing.Perform();
     result=cad.cast(sewing.SewedShape());
-    requireThat(result&&!result.isNull&&count(result,'faces')>0,'缝合结果为空');
+    const faceCount=result&&!result.isNull?count(result,'faces'):0;
+    requireThat(faceCount>0,'缝合结果为空');
     if(makeSolid){
       requireThat(sewing.NbFreeEdges()===0&&sewing.NbMultipleEdges()===0,'存在自由边或非流形边，不能创建封闭实体');
       const shells=Array.from(cad.iterTopo(result.wrapped,'shell'),item=>cad.cast(item));
       try{
-        requireThat(shells.length===1,'目前只支持单个封闭壳转实体，请先分组处理');
+        // Sewing returns the lone face itself when its own seam closes it.
+        if(!shells.length&&list.length===1&&result instanceof cad.Face)shells.push(singleFaceShell(result,cad));
+        requireThat(shells.length>0,'缝合后未形成封闭壳');
+        requireThat(shells.length===1&&count(shells[0],'faces')===faceCount,'缝合后有多个壳或额外曲面，请先分组处理');
+        requireThat(cad.getOC().BRep_Tool.IsClosed(shells[0].wrapped),'缝合后的壳未闭合，不能创建实体');
         maker=new (cad.getOC().BRepBuilderAPI_MakeSolid)(shells[0].wrapped);
         requireThat(maker.IsDone(),'封闭壳转实体失败');
         const solid=cad.cast(maker.Shape());dispose(result);result=solid;
