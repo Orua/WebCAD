@@ -131,3 +131,27 @@ test('local tension weights and two independent midpoint guides preserve the rea
     assert.deepEqual(sources.map(f=>f.serialize()),saved);
   }finally{close();}
 });
+
+test('section blend spans exact supports, retains both and rejects an incompatible depth axis',async()=>{
+  const {makeSurface}=await import('../src/workbench/bspline-solid.js');
+  const {hold,close}=scope();
+  try{
+    const panel=point=>{
+      const poles=Array.from({length:4},(_,i)=>Array.from({length:4},(_,j)=>point(i/3,j/3)));
+      const s=hold(makeSurface(cad,{poles,uDegree:3,vDegree:3,uKnotUnique:[0,1],vKnotUnique:[0,1],uMult:[4,4],vMult:[4,4]}));
+      return hold(cad.cast(hold(new oc.BRepBuilderAPI_MakeFace(s,1e-7)).Face()));
+    };
+    const first=panel((u,v)=>[0,u-1,10*v]),second=panel((u,v)=>[1+u,1,10*v]);
+    const sources=[first,second],before=sources.map(f=>f.serialize());
+    const a={...rail(first,0,0,hold),faceId:0,continuity:'G2'};
+    const edgeId=second.edges.map(hold).findIndex(e=>Math.abs(hold(e.startPoint).x-1)<1e-7&&Math.abs(hold(e.endPoint).x-1)<1e-7);
+    const b={refIndex:1,edgeId,faceId:0,continuity:'G2'};
+    const options={axis:'Y',entry:.3,exit:.3,carry:1};
+    const build=sectionBlend=>buildSurfaceBridge(sources,{a,b,pairing:'direct',sectionBlend},cad);
+    const bridge=hold(build(options)),report=bridge.freeformReport;
+    assert.equal(report.negativeSamples,0);
+    assert.ok(report.seams.every(s=>s.gapMm<1e-8&&s.angleDeg<1e-6));
+    assert.deepEqual(sources.map(f=>f.serialize()),before);
+    assert.throws(()=>build({...options,axis:'X'}),{code:'FREEFORM_BRIDGE'});
+  }finally{close();}
+});

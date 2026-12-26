@@ -868,6 +868,12 @@ await api.execute({
 
 从 text-to-cad 的 `dfam-check` 迁入的 `inspectPrintability({context,bodyId,angleLimitDeg?:45})` 可在“视图 → 成型检查”操作，也可通过页面 API 调用。它读取当前实体的显示网格，报告表面积、当前方向悬垂面积、六个轴向摆放方向的悬垂面积及成型高度，并给出支撑柱体粗估；包围尺寸和体积来自精确 B-Rep 元数据。角度阈值由调用者输入，范围为 0–90 度（不含端点）。这是几何事实，不包含材料和设备工艺限值，也未测最小壁厚、孔径或实际切片支撑；结果不改变工程 revision。完整限制见 `readDocs({docId:'api.printability'})`。
 
+## 双边过渡的单向圆收
+
+在双边光顺过渡面选择「卷面到主面 · 单向圆收」。第一侧的曲面沿厚度方向圆收，第二侧选连接的主面。两边均须是无内孔、非周期非有理 B 样条支撑面的完整等参边。保留两张来源面，新增一张五次过渡面。使用 surfaceBridge 的 a、b 选择和 pairing，双方 continuity 均设 G2。另传 `sectionBlend:{axis:"Y",entry:0.36,exit:0.245,carry:0.94}`，省略 tension、match 和 sharedTrim。axis 为世界厚度轴，entry 按厚度落差、exit 按垂直于厚度的投影跨度设置切向控制长度，carry 调整入口第二排控制点的切向延伸。
+
+由 freeformReport 读取两侧 seams、minBendPerMm、worst、negativeSamples。每个横截面按首个非退化曲率方向判断后续有无反弯。接界采样上限为 0.000001 mm、0.02° 和 0.001 mm⁻¹。输入形状不支持、接界超限和反向弯曲时返回 FREEFORM_BRIDGE。采样通过不证明全域连续。此模式不适用于需要反弯的 S 形截面。
+
 ## 实测、视图与真实画面
 
 在精确关系测量中选择「保护区剖面对比」。`measureRelation({context,mode:"sectionCompare",first,second,plane:"YZ",offset:0,startMm:4,endMm:14,samples:41,side:"max",includePoints:true})` 使用两个当前实体或面引用。如果对照两份直接导入的模型，先核对 importFrames.deltaMm、rotationDiffers 和 different。两件来源共用原点时，分别在 files.import 指定 placement:{version:1,frame:{kind:"world"},sourceAnchor:{kind:"model-origin"}}。默认工作基准会随已放入零件改变。对比只读取实际位置，未自动对齐。YZ 表示固定 X=offset，沿 Y 取站，比较 Z。XY 和 XZ 同理。side 取 max 或 min。先截取有限 B-Rep 曲线，再在相同世界坐标取外廓。stations 记录两侧坐标和第二对象减第一对象的差。缺样时 complete=false，missing 给出数量。比较区间有断口或多重交点时只能代表抽样的外廓，不能代替整个保护面的偏差上界。

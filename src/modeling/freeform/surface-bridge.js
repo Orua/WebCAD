@@ -1,3 +1,4 @@
+import {buildSectionBlend} from './section-blend.js';
 import {buildSharedEdgeBridge} from './shared-edge-bridge.js';
 import {matchSurface} from './continuity/surface-match.js';
 import {bridgeSeamQuality} from './continuity/bridge-seams.js';
@@ -28,6 +29,8 @@ export function connectorJet(item,fraction,chord,tension,oc,hold) {
 }
 
 export function buildSurfaceBridge(sources,params,cad) {
+  if(params.sectionBlend&&(params.match!==undefined||params.sharedTrim!==undefined))
+    fail('FREEFORM_BRIDGE','单向圆收不能同时匹配或退让。');
   if(params.match!==undefined)return matchSurface(sources,params,cad);
   if(params.sharedTrim)return buildSharedEdgeBridge(sources,params,cad);
   const {hold,close}=scope(), oc=cad.getOC(), cache=new Map();
@@ -41,6 +44,7 @@ export function buildSurfaceBridge(sources,params,cad) {
       if(distance(curve.at(0),curve.at(1))<=joinMm)fail('FREEFORM_BRIDGE','双边过渡须选择两条开放边。');
       return {...item,edge,face,curve};
     });
+    if(params.sectionBlend)return buildSectionBlend(inputs,params,cad,oc,hold);
     const [a,b]=inputs, reverse=params.pairing==='reverse', tension=params.tension??.6;
     const connectors=[false,true].map(end=>{
       const other=reverse?!end:end, p=a.curve.at(Number(end)), q=b.curve.at(Number(other)), chord=sub(q,p);

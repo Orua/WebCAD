@@ -742,6 +742,7 @@
   "surfaceBridge": {
     "sourcePaths": [
       "src/modeling/freeform/surface-bridge.js",
+      "src/modeling/freeform/section-blend.js",
       "src/modeling/freeform/shared-edge-bridge.js",
       "src/modeling/freeform/freeform-contracts.js",
       "src/modeling/freeform/continuity/surface-match.js",

@@ -42,6 +42,7 @@ export function freeformPreviewSummary(report) {
     const {maxGapMm,maxAngleDeg,maxCurvatureDeltaPerMm}=report.after;
     return '匹配 '+report.continuity+' · 采样最大间隙 '+maxGapMm.toPrecision(4)+' mm，法向夹角 '+maxAngleDeg.toPrecision(4)+'°，横向法曲率差 '+maxCurvatureDeltaPerMm.toPrecision(4)+' mm⁻¹。';
   }
+  if(report.kind==='section-blend')return '单向圆收 · '+report.stations+' 个横截面，最低有符号曲率 '+report.minBendPerMm.toPrecision(4)+' mm⁻¹，最大接界法向差 '+report.seamQuality.maxAngleDeg.toPrecision(4)+'°。';
   if(report.kind==='shared-edge-bridge')return `已闭合实体，接界法向差最大 ${report.maxAngleDeg.toFixed(3)}°，间隙最大 ${report.maxGapMm.toFixed(5)} mm。`;
   if('uDeviationMm' in report)return `曲面已生成，纵边偏差 ${report.uDeviationMm.toFixed(4)} mm，横边偏差 ${report.vDeviationMm.toFixed(4)} mm。`;
   if('maxNormalAngleDeg' in report)return `过渡面已生成，接缝法向夹角最大 ${report.maxNormalAngleDeg.toFixed(3)}°。`;
@@ -241,7 +242,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
   }
   const continuity=(name,label)=>field(label,select(name,[['G1','G1 相切'],['G2','G2 曲率'],['G0','G0 贴边']]));
   if(action==='surfaceBridge'){
-    const shared=field('接合类型',select('bridgeMode',[['separate','分离边过渡面'],['shared','共边退让并闭合平背'],['match','匹配第一面至第二面']]));
+    const shared=field('接合类型',select('bridgeMode',[['separate','分离边过渡面'],['section','卷面到主面 · 单向圆收'],['shared','共边退让并闭合平背'],['match','匹配第一面至第二面']]));
     const edgeA=picks('edgeA','选第一条边','edge',1,1),edgeB=picks('edgeB','选第二条边','edge',1,1);
     controls(edgeA,picks('faceA','选第一侧邻面','face',1,1));
     const continuityA=continuity('continuityA','第一侧接续');
@@ -250,6 +251,12 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     const pairing=field('端点对应',select('pairing',[['direct','同向'],['reverse','反向']]));
     const tension=field('接入张力',input('tension','number','.6',{min:.25,max:1.5,step:'any',required:''}));
     const tol=tolerance();
+    const blendAxis=field('厚度轴',select('blendAxis',[['Y','Y'],['X','X'],['Z','Z']]));
+    const entry=field('入口比例',input('blendEntry','number','.36',{min:.05,max:.6,step:'any',required:''}));
+    const exit=field('出口比例',input('blendExit','number','.245',{min:.05,max:.6,step:'any',required:''}));
+    const carry=field('入口延伸系数',input('blendCarry','number','.94',{min:.2,max:1.8,step:'any',required:''}));
+    const blendNote=element('p',{class:'wide'},'第一侧选卷面的完整等参边，第二侧选主面边。按厚度轴确定入向，生成独立五次面。仅用于横截面应单向弯曲的位置。');
+    form.append(blendNote);
     const setbackA=field('第一侧退让（mm）',input('beforeMm','number','.65',{min:.05,max:15,step:'any'}));
     const setbackB=field('第二侧退让（mm）',input('afterMm','number','.9',{min:.05,max:15,step:'any'}));
     const strength=field('匹配强度',input('matchStrength','number','1',{min:.01,max:1,step:'any',required:''}));
@@ -280,8 +287,14 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
         control.disabled=!match;
         control.parentElement.hidden=!match;
       }
-      tension.parentElement.hidden=match;
-      tension.disabled=match;
+      const blend=shared.value==='section';
+      blendNote.hidden=!blend;
+      for(const control of [blendAxis,entry,exit,carry]){
+        control.disabled=!blend;
+        control.parentElement.hidden=!blend;
+      }
+      tension.parentElement.hidden=match||blend;
+      tension.disabled=match||blend;
       continuityB.parentElement.hidden=match;
       const nextLabel=sharedEdge?'选取共边':'选第一条边';
       edgeA.textContent=nextLabel;groups.get('edgeA').label=nextLabel;
@@ -292,7 +305,8 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
         control.disabled=!sharedEdge;
       }
       for(const control of [continuityA,continuityB]){
-        control.disabled=sharedEdge||(match&&control===continuityB);
+        control.disabled=blend||sharedEdge||(match&&control===continuityB);
+        if(blend)control.value='G2';
         if(sharedEdge)control.value='G1';
       }
       changed();
@@ -313,7 +327,8 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
       return match;
     }
     read=()=>({a:seam('A',continuityA),b:seam('B',shared.value==='match'?continuityA:continuityB),pairing:pairing.value,
-      ...(shared.value==='match'?{match:matchOptions()}:{tension:Number(tension.value)}),
+      ...(shared.value==='section'?{sectionBlend:{axis:blendAxis.value,entry:Number(entry.value),
+        exit:Number(exit.value),carry:Number(carry.value)}}:shared.value==='match'?{match:matchOptions()}:{tension:Number(tension.value)}),
       toleranceMm:Number(tol.value),...(shared.value==='shared'?{sharedTrim:{beforeMm:Number(setbackA.value),afterMm:Number(setbackB.value)}}:{})});
   }
   if(action==='replaceSurfacePatch'){

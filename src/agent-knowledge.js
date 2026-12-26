@@ -36,7 +36,7 @@ export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
   spatialSpline:['三维曲线','空间样条','穿点曲线','拟合导向线','interpolate curve'],
   networkSurface:['纵横曲线','双向曲线网格','曲线网曲面','curve network','Gordon surface'],
   projectCurveOnFace:['贴面投影','曲线分割曲面','叶脉投影','project curve','split face'],
-  surfaceBridge:['曲面匹配','双边界匹配','有理曲面','match surface','光顺桥接','两边过渡','双边曲面过渡','blend surface'],
+  surfaceBridge:['单向圆收','卷面到主面','反弯','sectionBlend','曲面匹配','双边界匹配','有理曲面','match surface','光顺桥接','两边过渡','双边曲面过渡','blend surface'],
   replaceSurfacePatch:['局部换面','更换旧面','缝回原实体','repair patch','replace face'],
   surfaceAnalysis:['斑马纹','曲率梳','壁厚色图','曲面光顺检查','zebra','curvature comb','thickness map'],
   analyzeSlopeContinue:['半坡续面','接缝分析','第二峰','续面','slope continue','seam'],
