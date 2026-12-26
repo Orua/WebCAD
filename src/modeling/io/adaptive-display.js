@@ -5,27 +5,70 @@ export function isPlanarPolygon(face){
   if(face.geomType!=='PLANE')return false;
   const edges=face.edges;try{return edges.every(edge=>edge.geomType==='LINE');}finally{edges.forEach(dispose);}
 }
-// Bounded chord sampling avoids global EdgeMeshExtractor work on dense spline
-// surfaces. These polylines are visual only; edge IDs still address exact BRep.
-export function displayEdges(edges,tolerance,oc){
+// Distance alone leaves small circular seams visibly polygonal. Compare
+// each half-chord to the other and spend the bounded budget on the
+// largest remaining normalized error, independent of edge orientation.
+export function displayEdges(edges,tolerance,oc,angularTolerance=.15,report={}){
+  const maxSegments=128;
+  Object.assign(report,{toleranceMm:tolerance,angularToleranceRad:angularTolerance,maxSegments,
+    segmentCount:0,limitedCount:0,limitedEdgeIds:[],maxMidpointErrorMm:0,maxHalfTurnRad:0});
+  const cosine=Math.cos(angularTolerance/2);
   return edges.map((edge,edgeId)=>{
     if(oc.BRep_Tool.Degenerated(edge.wrapped))return {edgeId,positions:[]};
-    const curve=new oc.BRepAdaptor_Curve(edge.wrapped),first=curve.FirstParameter(),last=curve.LastParameter();
+    const curve=new oc.BRepAdaptor_Curve(edge.wrapped);
+    let point;
     try{
-    const point=t=>{const p=curve.Value(first+(last-first)*t);try{return [p.X(),p.Y(),p.Z()];}finally{dispose(p);}};
-    const positions=[];let segments=0;
-    const split=(a,b,pa,pb,depth)=>{
-      const m=(a+b)/2,pm=point(m),chord=pa.map((v,k)=>(v+pb[k])/2);
-      const error=Math.hypot(...pm.map((v,k)=>v-chord[k]));
-      if(depth<7&&segments<127&&error>tolerance){split(a,m,pa,pm,depth+1);split(m,b,pm,pb,depth+1);}
-      else{positions.push(...pa,...pb);segments++;}
-    };
-    // Seed multiple intervals so periodic curves and inflected splines do not
-    // vanish just because their midpoint happens to lie on the endpoint chord.
-    let pa=point(0);
-    for(let i=1;i<=8;i++){const pb=point(i/8);split((i-1)/8,i/8,pa,pb,0);pa=pb;}
-    return {edgeId,positions};
-    }finally{dispose(curve);}
+      const first=curve.FirstParameter(),last=curve.LastParameter();
+      point=new oc.gp_Pnt();
+      const at=t=>{
+        curve.D0(t===1?last:first+(last-first)*t,point);
+        return [point.X(),point.Y(),point.Z()];
+      };
+      if(curve.GetType()===oc.GeomAbs_CurveType.GeomAbs_Line){
+        report.segmentCount++;
+        return {edgeId,positions:[...at(0),...at(1)]};
+      }
+      const interval=(a,b,p,q,depth)=>{
+        const mid=(a+b)/2,m=at(mid);
+        const x=m[0]-p[0],y=m[1]-p[1],z=m[2]-p[2];
+        const u=q[0]-m[0],v=q[1]-m[1],w=q[2]-m[2];
+        const error=Math.hypot(x-u,y-v,z-w)/2;
+        const length=Math.hypot(x,y,z)*Math.hypot(u,v,w);
+        const dot=length>1e-24?Math.min(1,Math.max(-1,(x*u+y*v+z*w)/length)):1;
+        const score=Math.max((error/tolerance)**2,(1-dot)/(1-cosine));
+        return {a,b,p,q,depth,mid,m,error,dot,score};
+      };
+      const spans=[];
+      let start=at(0);
+      for(let i=1;i<=8;i++){
+        const end=at(i/8);
+        spans.push(interval((i-1)/8,i/8,start,end,0));
+        start=end;
+      }
+      while(spans.length<maxSegments){
+        let worst=-1;
+        for(let i=0;i<spans.length;i++){
+          if(spans[i].depth<7&&spans[i].score>(worst<0?1:spans[worst].score))worst=i;
+        }
+        if(worst<0)break;
+        const {a,b,p,q,mid,m,depth}=spans[worst];
+        spans.splice(worst,1,interval(a,mid,p,m,depth+1),interval(mid,b,m,q,depth+1));
+      }
+      const positions=[];
+      let limited=false;
+      for(const span of spans){
+        positions.push(...span.p,...span.q);
+        report.maxMidpointErrorMm=Math.max(report.maxMidpointErrorMm,span.error);
+        report.maxHalfTurnRad=Math.max(report.maxHalfTurnRad,Math.acos(span.dot));
+        if(span.score>1)limited=true;
+      }
+      if(limited){
+        report.limitedCount++;
+        if(report.limitedEdgeIds.length<32)report.limitedEdgeIds.push(edgeId);
+      }
+      report.segmentCount+=spans.length;
+      return {edgeId,positions};
+    }finally{dispose(point);dispose(curve);}
   });
 }
 // Sample the exact edge curve directly at the same linear and angular

@@ -137,6 +137,16 @@
       "Kernel timeout and geometry cache checks"
     ]
   },
+  "adaptiveEdgeSampling": {
+    "localImpact": "Use angular and chord sampling with a hard edge segment budget.",
+    "servicesImpact": "None.",
+    "nativeImpact": "None.",
+    "logoImpact": "None.",
+    "contractImpact": "Page API 1.96.0 displayReport.edgeSampling on adaptive bodies.",
+    "documentImpact": "Display only. Exact geometry, topology IDs and serialization unchanged.",
+    "cacheImpact": "Refresh client build, cards and knowledge.",
+    "requiredTests": ["Small circle and straight edges", "Segment budget", "Projection of display report"]
+  },
   "workbenchPatchRims": {
     "localImpact": "Match two opposing UV aperture edges on a copy of a single rectangular patch and require strict solid validity.",
     "servicesImpact": "None.",

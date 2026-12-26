@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import init from 'replicad-opencascadejs';
+import * as cad from 'replicad';
 import {CadKernel} from '../src/cad-kernel.js';
 import {displayMetadata,displayEdges,refineExactDisplay} from '../src/modeling/io/adaptive-display.js';
 import {requestedFaceTolerance} from '../src/viewport/exact-display-policy.js';
@@ -89,6 +90,28 @@ test('display metadata and face refinement preserve exact geometry and reject st
       assert(meta.bounds.min[0]<=0&&meta.bounds.max[0]>=10);
       const lines=displayEdges(edges,.12,oc);assert.equal(lines.length,12);assert(lines.every(e=>e.positions.length>=6));
     }finally{[...faces,...edges].forEach(s=>s.delete());}
+    const cylinder=cad.makeCylinder(.65,5),roundEdges=cylinder.edges;
+    try{
+      const before=cylinder.serialize(),stats={},limited={};
+      const lines=displayEdges(roundEdges,.08,oc,.15,stats);
+      const high=displayEdges(roundEdges,.003,oc,.035,limited);
+      assert.equal(stats.limitedCount,0);
+      assert.ok(stats.maxHalfTurnRad<=.075);
+      assert.ok(stats.maxMidpointErrorMm<.001);
+      assert.equal(limited.limitedCount,2);
+      for(const [i,edge] of roundEdges.entries()){
+        assert.equal(lines[i].edgeId,i);
+        if(edge.geomType==='LINE')assert.equal(lines[i].positions.length,6);
+        else{
+          assert.equal(lines[i].positions.length,64*6);
+          assert.equal(high[i].positions.length,128*6);
+          assert.ok(limited.limitedEdgeIds.includes(i));
+          assert.deepEqual(high[i].positions.slice(0,3),lines[i].positions.slice(0,3));
+          assert.deepEqual(high[i].positions.slice(-3),lines[i].positions.slice(-3));
+        }
+      }
+      assert.equal(cylinder.serialize(),before);
+    }finally{[...roundEdges,cylinder].forEach(s=>s.delete());}
     const volume=kernel.measure('body').volume;
     const body=kernel.renderCache.get('body').body;body.adaptiveDisplay={initialTolerance:.12};
     assert.throws(()=>refineExactDisplay(kernel,{bodyId:'body',renderVersion:'stale',faceIds:[0],tolerance:.03}),{code:'STALE_DISPLAY'});

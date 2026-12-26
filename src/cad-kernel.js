@@ -1369,7 +1369,8 @@ export class CadKernel {
     this.reportRebuildProgress('edge-mesh','生成边线显示');
     const edgeQuality={tolerance:settings.tolerance*0.75,angularTolerance:settings.angularTolerance*0.8};
     let mappedEdges;
-    if(adaptive)mappedEdges=displayEdges(edges,settings.tolerance,this.oc);
+    const edgeSampling={};
+    if(adaptive)mappedEdges=displayEdges(edges,Math.min(settings.tolerance,requested.tolerance),this.oc,requested.angularTolerance,edgeSampling);
     else if(deferMassProperties){
       try{mappedEdges=preciseDisplayEdges(edges,edgeQuality,this.oc);}
       catch(error){if(isWasmMemoryError(error))throw error;}
@@ -1386,6 +1387,7 @@ export class CadKernel {
         geometry?{...geometry,...this.displayMassProperties(shape,geometry.solidCount,deferMassProperties)}:this.measureBodyGeometry(shape,faces,edges,deferMassProperties);
       const mappedFaces = mesh.faceGroups.map(g => ({ ...g, faceId: faceMap.get(g.faceId),...(adaptive?{exactPolygon:isPlanarPolygon(faces[faceMap.get(g.faceId)])}:{}) }));
       measured.displayReport=meshIntegrity(mesh.vertices,mesh.triangles,{faceCount:faces.length,faceGroups:mappedFaces,brepVolumeMm3:measured.volume});
+      if(adaptive)measured.displayReport.edgeSampling=edgeSampling;
       if(sharedTrimMesh)measured.displayReport.tessellationMode='shared-trimmed-edges';
       measured.displayReport.recoveredFaceIds=mappedFaces.filter(group=>group.recovered).map(group=>group.faceId);
       if(shape.variationReport)measured.variationReport=shape.variationReport;
