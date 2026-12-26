@@ -2296,7 +2296,7 @@
         },
         {
           "path": "public/automation/remote-agent/runtime-contract.json",
-          "sha256": "8bf4a4c0720177d28cc5fc3142493462b4b0a4a231b711522286dceb5aff20d0"
+          "sha256": "ef9bad3b0ce0a65af6e03e357daa81b665fcbe741002caaf314500095088e7e4"
         },
         {
           "path": "public/automation/webcad-page-api/scripts/knowledge-cache.mjs",
