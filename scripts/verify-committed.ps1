@@ -25,11 +25,19 @@ try {
   $head=(git rev-parse HEAD).Trim()
   $branch=(git branch --show-current).Trim()
   if(!$branch){throw 'Run from the branch to verify'}
+  # The provenance gate rejects a local filesystem path in the source
+  # manifest. Verify the caller's upstream without copying credentials.
+  $origin=(git remote get-url origin).Trim() -replace '^(https://)[^/@]+@','$1'
+  if($origin -cnotmatch '^(git@github\.com:|https://github\.com/)Orua/WebCAD(\.git)?$'){
+    throw 'Verify the canonical source repository before building'
+  }
   New-Item -ItemType Directory -Path $out | Out-Null
   $source=Join-Path $out 'checkout'
-  Invoke-Checked git @('clone','--quiet','--shared','--no-tags','--single-branch','--branch',$branch,$repo,$source)
+  Invoke-Checked git @('clone','--quiet','--shared','--no-tags','--single-branch','-c','core.autocrlf=false','--branch',$branch,$repo,$source)
   Set-Location -LiteralPath $source
   if((git rev-parse HEAD).Trim() -ne $head -or (git status --porcelain)){throw 'Unexpected clone revision or content'}
+  Invoke-Checked git @('remote','set-url','--push','origin','disabled://local-verification')
+  Invoke-Checked git @('remote','set-url','origin',$origin)
   # Only dependencies are shared. No source, fixture or generated discovery
   # file is copied from the calling checkout.
   foreach($path in @('node_modules','vendor/replicad-opencascadejs/dist')){
