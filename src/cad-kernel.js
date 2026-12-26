@@ -1512,7 +1512,11 @@ export class CadKernel {
         else if((headless||deferred.has(id))&&!isAssembly(next.get(id))&&next.get(id).geometryType!=='mesh'){
           const shape=next.get(id),faces=shape.faces,edges=shape.edges;
           try{
-            const metadata=displayMetadata(shape,faces,edges,this.oc);
+            // Headless validation publishes dimensions. The preview box may
+            // enclose the entire support surface beyond its trimming wires.
+            const metadata=headless
+              ? {faceCount:faces.length,edgeCount:edges.length,snapPoints:[],area:null,...this.bodyDimensions(shape),boundsSource:'exact-brep'}
+              : displayMetadata(shape,faces,edges,this.oc);
             const metrics=headless?{volume:metadata.solidCount?preciseVolume(shape,this.oc):null,metricsDeferred:false}:{displayDeferred:true};
             body={id,name:feature.name||id,...metadata,...metrics,positions:new Float32Array(),normals:new Float32Array(),indices:new Uint32Array(),faceGroups:[],edges:[],loftReport:shape.loftReport,logoProjectionReport:shape.logoProjectionReport,projectedGrooveReport:shape.projectedGrooveReport,transitionReport:shape.transitionReport,alignmentReport:shape.alignmentReport,resizeReport:shape.resizeReport};}
           finally{faces.forEach(dispose);edges.forEach(dispose);}
