@@ -20,6 +20,7 @@ import {assertHistoryEditSafe} from '../src/history-edit-safety.js';
 import {scope, tuple} from '../src/modeling/freeform/exact-input.js';
 import {buildSplineFace} from '../src/workbench/local-region.js';
 import {buildFlatBackClip} from '../src/workbench/flat-back-clip.js';
+import {buildWorkbenchProgram} from '../src/workbench/model-kernel.js';
 import {replaceCutWindow} from '../src/workbench/surface-window.js';
 import {buildFilletLaw} from '../src/workbench/fillet-law.js';
 import {sewFaces} from '../src/surface-repair.js';
@@ -536,6 +537,33 @@ test('height chart clipping preserves the exact backing with measured volume on 
     assert.throws(()=>buildFlatBackClip(cad,stock,{axis:'X',keep:'lower',coordinateMm:3}),
       {code:'WORKBENCH_FLAT_CLIP_INVALID'});
   }finally{close();}
+});
+
+test('flat-back grid can be clipped and measured as one closed workbench solid', async()=>{
+  const points=Array.from({length:5},(_,i)=>Array.from({length:5},(_,j)=>{
+    const x=-10+i*5, y=-10+j*5;
+    return [x,y,5+2*Math.cos(x*.15)*Math.cos(y*.15)];
+  }));
+  const source=`defineWorkbench({apiVersion:1,fields(){return []},build(v,cad){
+    const stock=cad.makeFlatBackSolid({points:${JSON.stringify(points)}});
+    const clipped=cad.model('clipFlatBack',{axis:'X',coordinateMm:2,keep:'upper'},[stock]);
+    cad.output({key:'main',shape:clipped});
+  }});`;
+  const {outputs:[{program}]}=await runWorkbenchScript({source,type:'build'});
+  const solid=await buildWorkbenchProgram(cad,program,[],[]);
+  try {
+    const report=solid.workbenchReport.checks.find(row=>row.op==='clipFlatBack');
+    const {hold,close}=scope();
+    try {
+      assert.ok(solid instanceof cad.Solid);
+      assert.ok(hold(new oc.BRepCheck_Analyzer(solid.wrapped,true,false,true)).IsValid());
+      assert.equal(report.faceCount,6);
+      assert.ok(Math.abs(report.faceCoordinateMm-2)<1e-6);
+      assert.ok(Math.abs(report.retainedBackingAreaMm2-160)<1e-6);
+      assert.ok(report.removedVolumeMm3>0);
+      assert.ok(Math.abs(cad.measureVolume(solid)-report.retainedMass.volumeMm3)<1e-3);
+    } finally {close();}
+  } finally {solid.delete();}
 });
 
 test('sewn petal pair distinguishes G1 from G2 on both sides',async()=>{

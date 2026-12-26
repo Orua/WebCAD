@@ -6,6 +6,7 @@ import {parameterWire, precisionFailure, sewLocalSolid} from './local-region.js'
 
 const chartTolerance = 5e-8;
 const faceTolerance = 8e-6;
+const planeTolerance = 1e-6;
 const fail = (message, details) => precisionFailure('WORKBENCH_FLAT_CLIP_INVALID',message,details);
 
 function greville(count, degree, knotCount, knot, multiplicity) {
@@ -82,10 +83,19 @@ export function buildFlatBackClip(cad, stock, params) {
   const oc=cad.getOC(), {hold,close}=scope();
   try{
     const faces=stock.faces.map(hold);
-    const top=faces.find(f=>f.geomType==='BSPLINE_SURFACE'), back=faces.find(f=>f.geomType==='PLANE');
-    if (faces.length!==2 || !top || !back || stock.solids.map(hold).length!==1) {
-      fail('参数域裁切要求一张样条高度面和一张平背组成的单一实体。');
+    const walls=[], tops=[], backs=[];
+    for (const face of faces) {
+      const bounds=hold(face.boundingBox).bounds;
+      const span=bounds[1].map((value,i)=>value-bounds[0][i]);
+      if (span[0]<=planeTolerance || span[1]<=planeTolerance) walls.push({face,bounds});
+      else if (face.geomType==='BSPLINE_SURFACE') tops.push(face);
+      else if (face.geomType==='PLANE' && span[2]<=planeTolerance) backs.push(face);
     }
+    if (tops.length!==1 || backs.length!==1 || tops.length+backs.length+walls.length!==faces.length ||
+        stock.solids.map(hold).length!==1) {
+      fail('参数域裁切要求单一实体具有一张样条高度面、一张水平平背和可选的轴向竖直侧壁。');
+    }
+    const [top]=tops, [back]=backs;
     const chart=affineChart(top,oc,hold);
     const backSurface=hold(oc.BRep_Tool.Surface(back.wrapped));
     const origin=tuple(hold(backSurface.Value(0,0))), xu=tuple(hold(backSurface.Value(1,0))), yv=tuple(hold(backSurface.Value(0,1)));
@@ -93,6 +103,9 @@ export function buildFlatBackClip(cad, stock, params) {
     const axis=params.axis==='X'?0:1, cut=params.coordinateMm;
     const [lo,hi]=hold(back.boundingBox).bounds.map(value=>[...value]);
     if (cut<=lo[axis]+faceTolerance || cut>=hi[axis]-faceTolerance) fail('裁切坐标须实际穿过平背。');
+    const [stockMin,stockMax]=hold(stock.boundingBox).bounds;
+    lo[2]=stockMin[2];
+    hi[2]=stockMax[2];
     for(let i=0;i<3;i++){lo[i]-=1;hi[i]+=1;}
     if(params.keep==='lower')hi[axis]=cut;
     else lo[axis]=cut;
@@ -141,20 +154,28 @@ export function buildFlatBackClip(cad, stock, params) {
     }
     const coordinate=chart.uv(...(axis===0?[cut,0]:[0,cut]))[axis];
     const iso=hold(axis===0?chart.surface.UIso(coordinate):chart.surface.VIso(coordinate));
-    const walls=[];
+    const retainedWalls=[];
+    const keepDirection=params.keep==='upper'?1:-1;
+    for (const {face,bounds} of walls) {
+      const distances=bounds.map(point=>keepDirection*(point[axis]-cut));
+      if (Math.max(...distances)<=planeTolerance) continue;
+      if (Math.min(...distances)>=-planeTolerance) retainedWalls.push(face);
+      else retainedWalls.push(...hold(surfaceTrim({face,tool,mode:'common'},cad)).faces.map(hold));
+    }
+    const cutWalls=[];
     for(const edge of boundaryEdges){
       const [min,max]=hold(edge.boundingBox).bounds;
-      if(Math.max(Math.abs(min[axis]-cut),Math.abs(max[axis]-cut))>1e-6)continue;
+      if(Math.max(Math.abs(min[axis]-cut),Math.abs(max[axis]-cut))>planeTolerance)continue;
       const wall=wallAt(edge,iso,chart,axis,origin[2],cad,oc,hold);
-      if(wall)walls.push(wall);
+      if(wall)cutWalls.push(wall);
     }
-    if(!walls.length)fail('裁切未得到可构造闭合侧壁的等参边。');
+    if(!cutWalls.length)fail('裁切未得到可构造闭合侧壁的等参边。');
     const integral=heightDomainIntegral(chart,origin[2]);
     const originalMass=measureHeightDomain(back.wires.map(hold),integral,chart,oc);
     const retainedMass=measureHeightDomain(rings,integral,chart,oc);
     const removedVolumeMm3=originalMass.volumeMm3-retainedMass.volumeMm3;
     if (!(retainedMass.volumeMm3>1e-9 && removedVolumeMm3>1e-8)) fail('裁切没有留下可核验的正体积变化。',{originalMass,retainedMass});
-    const result=sewLocalSolid(cad,[cropped,floor,...walls],[],{toleranceMm:faceTolerance},hold);
+    const result=sewLocalSolid(cad,[cropped,floor,...retainedWalls,...cutWalls],[],{toleranceMm:faceTolerance},hold);
     rememberIntegratedVolume(result.shape,retainedMass.volumeMm3);
     const bounds=hold(result.shape.boundingBox).bounds,dim=params.keep==='lower'?bounds[1][axis]:bounds[0][axis];
     if(Math.abs(dim-cut)>faceTolerance){
@@ -163,7 +184,7 @@ export function buildFlatBackClip(cad, stock, params) {
     }
     return {...result,report:{...result.report,method:'original-surface-parameter-domain',axis:params.axis,
       keep:params.keep,coordinateMm:cut,faceCoordinateMm:dim,chartResidualMm:chart.maxResidual,poles:chart.poles,
-      baseZMm:origin[2],removedBackingAreaMm2,retainedBackingAreaMm2,wallFaceCount:walls.length,trimWireCount:wires.length,
+      baseZMm:origin[2],removedBackingAreaMm2,retainedBackingAreaMm2,wallFaceCount:cutWalls.length,trimWireCount:wires.length,
       reusedEdgeCount,originalMass,retainedMass,removedVolumeMm3}};
   }finally{close();}
 }

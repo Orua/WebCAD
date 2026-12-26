@@ -16,7 +16,7 @@ export const WORKBENCH_MODEL_GUIDE = [
   '- `filletLaw` 按共属一条真实边的唯一世界端点匹配，`s` 表示从 `fromMm` 到 `toMm` 的归一化弧长。站点覆盖 0 至 1，相邻站点最小间隔 0.0001。相同相邻半径定义恒半径段，其余按平滑曲线过渡。回读法截面的 `radiusMm`、`radiusErrorMm` 和拟合残差。默认截面半径容差 0.001 mm。接合链扩展到未指定的相切边时拒绝。',
   '- `cad.model("matchPeriodicBoundary",{expectedEdges:1,halfWidthU:0.5,maxShiftMm:0.000008},[cad.input(stock)])` 仅修正单实体上严格检查失败、沿固定 U 的全周 V 周期样条边。expectedEdges 指 1–8 个失败面，每面恰有一条同域超差边。仅支持无定位变换的非有理样条，U 至少五次，V 至少三次。halfWidthU 是支撑面 U 参数半宽。maxShiftMm 是控制点最大位移，正数且不超过 0.00001 mm。固定空间边和原边公差，在副本内移动局部支撑面，预览读取 repairs 的 faceId、edgeId、uRange、beforeGapMm、afterGapMm、edgeToleranceMm 和 maxPoleShiftMm。仅当本步整件严格检查通过才返回候选。失败码 WORKBENCH_PCURVE_REPAIR_FAILED，后续加工仍需重新严格检查。',
   '- `cad.model("repairTrimParameters",{maxEdgeShiftMm:0},[cad.input(stock)])` 在单实体副本中修正二维裁线与空间边的同参误差。默认 0 锁定空间边。显式允许微调时上限不超过 0.00001 mm，且每边控制点位移还受原边公差限制。保留原支撑面。多段拟合会考虑二维和三维结点，候选须通过整件严格边面检查。读回 strictFailuresBefore、correctedFaceUses（含重复修正）、adjustedEdgeCount、maxPoleShiftMm、maxEdgeMovementMm（采样）、strictValid。失败码 WORKBENCH_PCURVE_REPAIR_FAILED。严格通过不代表没有局部折返。',
-  '- `clipFlatBack` 沿世界 X 或 Y 在原曲面参数域保形裁切。原件须由一张非周期、非有理的 B 样条顶面和一张水平平背组成，顶面 X、Y 分别按 U、V 仿射变化。支持原平面轮廓含内环。保留原顶面并精确重建闭口壁，回读实际平背面积、体积、原边复用和轮廓环数。',
+  '- `clipFlatBack` 沿世界 X 或 Y 在原曲面参数域保形裁切。原件须有一张非周期、非有理的 B 样条顶面和一张水平平背，顶面 X、Y 分别按 U、V 仿射变化。支持原平面轮廓含内环，以及 `makeFlatBackSolid` 仿射点阵围成的轴向竖直侧壁。裁切保留原顶面支撑及同侧原壁，并在裁线处精确封口。回读实际平背面积、体积、原边复用和轮廓环数。',
   '',
   '失败预览的 `error.details` 在可用时给出超限测值、裁线见证点或传播边数。`preview.outputs[].modelReport.checks` 记录成功步骤的实测结果。',
   '',
