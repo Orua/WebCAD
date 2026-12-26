@@ -22,6 +22,14 @@ function quadrature(order){
 
 const rules=[quadrature(10),quadrature(16)];
 
+// STEP readers can place a periodic pcurve endpoint a few hundred
+// rounding units outside the knot domain. Only classify the chart here.
+// No knot, UV, integration bound or physical tolerance is changed.
+export function outsidePeriodicDomain(lo,hi,start,end){
+  const roundoff=256*Number.EPSILON*Math.max(Math.abs(start),Math.abs(end),end-start);
+  return lo<start-roundoff||hi>end+roundoff;
+}
+
 function knotsInTrim(surface,basis) {
   const lo=surface.FirstUParameter(),hi=surface.LastUParameter(),period=surface.UPeriod();
   const start=surface.FirstVParameter(),end=surface.LastVParameter();
@@ -153,7 +161,7 @@ export function checkPeriodicVolume(shape,oc,rawVolume) {
         const surface=own(new oc.BRepAdaptor_Surface(face.wrapped,true));
         if(!surface.IsUPeriodic())continue;
         const basis=own(surface.BSpline()),lo=surface.FirstUParameter(),hi=surface.LastUParameter();
-        if(lo>=basis.UKnot(1)&&hi<=basis.UKnot(basis.NbUKnots()))continue;
+        if(!outsidePeriodicDomain(lo,hi,basis.UKnot(1),basis.UKnot(basis.NbUKnots())))continue;
         const entry={faceId,uRange:[lo,hi],period:surface.UPeriod()};
         diagnostics.push(entry);
         if(!plane)plane=new oc.gp_Pln(own(new oc.gp_Pnt(0,0,0)),own(new oc.gp_Dir(0,0,1)));

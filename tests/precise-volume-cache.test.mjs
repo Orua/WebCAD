@@ -200,3 +200,14 @@ test('a trimmed periodic frustum keeps its analytic volume and pcurves across bo
     }finally{drilled.delete();tool.delete();block.delete();}
   }finally{faces.forEach(f=>f.delete());body.delete();kernel.dispose();}
 });
+
+test('chart detection distinguishes endpoint roundoff from actual periodic extension',async()=>{
+  const {outsidePeriodicDomain}=await import('../src/modeling/periodic-volume.js');
+  for(const [a,b] of [[0,57],[-8,2],[0,.0001]]){
+    const fuzz=(b-a)*Number.EPSILON*160;
+    assert.equal(outsidePeriodicDomain(a-fuzz,b+fuzz,a,b),false);
+    assert.equal(outsidePeriodicDomain(a-1e-9*(b-a),b,a,b),true);
+    assert.equal(outsidePeriodicDomain(a,b+1e-9*(b-a),a,b),true);
+    assert.equal(outsidePeriodicDomain(a-.1*(b-a),a+.3*(b-a),a,b),true);
+  }
+});
