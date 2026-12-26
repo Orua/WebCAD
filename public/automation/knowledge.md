@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.1.8 · sha256:90e53b48533cd926169f72d9f5e1475f24ede26cdc8fab73a4223028cbaab50b
+API 2.1.8 · sha256:5aaafa221b4d88d2aa910ae57aa316a103992447c5c79887eecf5fcae1b1da85
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -215717,7 +215717,7 @@ workbench.invokeExtension: contextPolicy=revision
     "缓存"
   ],
   "inputContract": "connect({queries?:string[],toolIds?:string[],limit?:1..10,includeContracts?:boolean,knownCatalogHash?,knownDocsHash?,knownHashes?,compact?}={}); compact:true 且目录和文档哈希同时匹配才返回精简重连，compactApplied 标识是否生效。onboarding.localCad 指向本机 Python 直传。 queries 最多 4 项，limit 是每项返回条数 1..10（默认 5），不是查询条数。toolIds 最多 20 个且自动附带契约。不修改工程，内核启动期间可用。外部AI首次成功连接自动进入专注画布；用户退出后不因重复查询再次收起。原生AI沿用已有布局。layout与getUILayout回读实际布局。",
-  "outputContract": "当前 context/requestContext、canExecute/blockers/nextAction、版本与迁移说明、实体引用和完整工具契约。搜索自动附带卡最多64000字符，contractIdsOmitted 和 contractReadPolicy 明示省略项；显式 toolIds 与按需 getTools 不受字符预算限制。ready 仅为内核状态；canExecute 也计入忙碌、预览与属性草稿。kernelStartup 提供内核下载或初始化阶段。KERNEL_LOADING 时等待页面就绪，不提交建模。KERNEL_START_FAILED 且 nextAction=RECOVER_KERNEL 时先核对有无原任务或未确认写入，再用 recoverKernel 恢复已提交工程；核对新修订后执行尚未尝试的步骤。UI_TASK_ACTIVE 配合 manualTask.kind=propertyDraft、featureId 和 nextAction=FINISH_UI_TASK 指示当前人工草稿阻止写入。仍可发现和读取；由设计人员应用或取消，先核对新状态再提交。详见 api.workflow。",
+  "outputContract": "当前 context/requestContext、canExecute/blockers/nextAction、版本与迁移说明、实体引用和完整工具契约。搜索自动附带卡最多64000字符，contractIdsOmitted 和 contractReadPolicy 明示省略项；显式 toolIds 与按需 getTools 不受字符预算限制。ready 仅为内核状态；canExecute 也计入忙碌、预览与属性草稿。kernelStartup 依次报告 Worker 程序加载、内核下载和初始化。程序加载、下载停滞和启动总时限独立计时。KERNEL_LOADING 时等待页面就绪，不提交建模。KERNEL_START_FAILED 且 nextAction=RECOVER_KERNEL 时先核对有无原任务或未确认写入，再用 recoverKernel 恢复已提交工程；核对新修订后执行尚未尝试的步骤。UI_TASK_ACTIVE 配合 manualTask.kind=propertyDraft、featureId 和 nextAction=FINISH_UI_TASK 指示当前人工草稿阻止写入。仍可发现和读取；由设计人员应用或取消，先核对新状态再提交。详见 api.workflow。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -215828,7 +215828,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4f8d851a8d795683c27ec8a2f6b7d3317215ad2cd7e8601d2bf429e844d4049c"
+  "docsHash": "sha256:a780a1a0ef968fdefae9603aaae9128b4dfe224daf3aad5e773aa2f4a3f0dcf2"
 }
 ```
 
