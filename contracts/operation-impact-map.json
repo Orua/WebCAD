@@ -127,6 +127,16 @@
       "Kernel timeout and geometry cache checks"
     ]
   },
+  "sectionReadings": {
+    "localImpact": "Compare exact envelope samples at the same world station in the profile and difference plots. Each kernel retains four body sections by shape, plane and offset.",
+    "servicesImpact": "None. Browser inspection only.",
+    "nativeImpact": "Existing OCCT section bindings.",
+    "logoImpact": "None.",
+    "contractImpact": "Existing measureRelation includePoints fields support the readout. No new document command.",
+    "documentImpact": "Read-only, no change to revisions or serialization.",
+    "cacheImpact": "Drop sections on geometry replacement, eviction and disposal. Recompute samples and decisions for each request.",
+    "requiredTests": ["Gap and signed same-station deltas, different peak positions", "Changed section and replaced solid, LRU and edit reversal", "Local browser slider, keyboard and pointer readout"]
+  },
   "realPartDisplayAndInspection": {
     "localImpact": "Local BRep display retries only missing faces; cold open defers unused hidden BRep meshes, preserves exact snapshots and reports source-bound timings. View depth range follows visible bounds. Compound design colors, sided projected decals, metal confirmation and fit location run in the browser.",
     "servicesImpact": "None. No Services runtime, native contract, routing or deployment changes.",

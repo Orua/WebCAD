@@ -1,3 +1,5 @@
+import {attachSectionProbe} from './section-probe.js';
+
 // The range is specified in world coordinates, independent of edge numbering.
 export function sectionControls(element,form){
   const entries=[];
@@ -131,7 +133,9 @@ export function showSectionResult(result,report){
   if(report.stations){
     const limit=Math.max(report.maxAbsDeltaMm??0,1e-9);
     if(report.compared)result.append(document.createTextNode('\n差值纵轴 ±'+formatDelta(limit)+' mm'));
-    result.append(chart(report));
+    const plot=chart(report);
+    result.append(plot);
+    attachSectionProbe(result,plot,report);
   }
   return true;
 }
@@ -195,6 +199,10 @@ function showRelief(result,report){
   if(report.violations.includes('below-minimum'))lines.push('低于最小高差 '+report.minReliefMm+' mm');
   if(report.violations.includes('excess-loss'))lines.push('超过允许损失 '+report.maxLossMm+' mm');
   result.textContent=lines.join('\n');
-  if(report.baseline.stations)result.append(reliefChart(report));
+  if(report.baseline.stations){
+    const plot=reliefChart(report);
+    result.append(plot);
+    attachSectionProbe(result,plot,report);
+  }
   return true;
 }

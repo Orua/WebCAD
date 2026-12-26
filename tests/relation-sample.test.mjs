@@ -145,3 +145,26 @@ test('body sections resample after edits and undo, and evict the least recently 
     assert(!first.IsSame(take('b0',1)));
   }finally{held.forEach(item=>item.delete());kernel.dispose();}
 });
+
+test('section cursor distinguishes shifted peaks from signed same-station differences and gaps',async()=>{
+  const {sectionReadings}=await import('../src/ui/inspection/section-probe.js');
+  const series=heights=>heights.map((h,i)=>({stationMm:i,point:h===null?null:[0,i,h]}));
+  const report={mode:'reliefProfile',plane:'YZ',baseline:{peak:{stationMm:1},stations:series([1,5,2,3])}};
+  const single=sectionReadings(report);
+  assert.equal(single.initial,1);
+  assert(!single.paired);
+  assert.equal(single.rows[1].delta,null);
+  report.candidate={stations:series([null,4,2,5])};
+  const moved=sectionReadings(report);
+  assert(moved.paired);
+  assert.equal(moved.initial,3);
+  assert.deepEqual(moved.rows.map(row=>row.delta),[null,-1,0,2]);
+  const flat=sectionReadings({mode:'sectionCompare',plane:'XY',stations:[
+    {stationMm:-2,firstPoint:null,secondPoint:[-2,2,7]},
+    {stationMm:-1,firstPoint:[-1,3,7],secondPoint:[-1,-1,7]},
+    {stationMm:0,firstPoint:[0,2,7],secondPoint:null},
+    {stationMm:1,firstPoint:[1,0,7],secondPoint:[1,1,7]}
+  ]});
+  assert.equal(flat.initial,1);
+  assert.deepEqual(flat.rows.map(row=>row.delta),[null,-4,null,1]);
+});
