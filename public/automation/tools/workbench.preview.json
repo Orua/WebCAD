@@ -51,6 +51,8 @@
     "WORKBENCH_TIMEOUT",
     "WORKBENCH_INTERPRETER_UNAVAILABLE",
     "WORKBENCH_INTERPRETER_FAILED",
+    "IDEMPOTENCY_CONFLICT",
+    "RESOURCE_LIMIT",
     "PARAM_RANGE_INVALID",
     "STALE_REFERENCE",
     "HISTORY_INVALID",
@@ -256,5 +258,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b635bdac72a43abd341cfd4ad5001df8965c3d27c979669216a7f4be348957d0"
+  "docsHash": "sha256:b374ef2688070c8556716ad53288bde404abc8146c1f6d3cb1012b0631c63c8a"
 }

@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.89.0 · sha256:6124c433358a738591e45bee5b7270be62546e4bbe1be43d120975663bd7e0d9
+API 1.89.0 · sha256:916e550cecf4333c0fa47c026982aa4b7646dc49aae554be298f9e4828351faf
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -15080,10 +15080,11 @@ workbench.invokeExtension: contextPolicy=revision
       "workbench.setParameters",
       "workbench.preview",
       "workbench.apply",
+      "workbench.status",
       "workbench.cancel"
     ],
     "method": "workbench.read",
-    "usage": "打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
+    "usage": "workbench.status 不传 runId 查询最近运行与 active。打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
   },
   "scriptWorkbench": {
     "tools": [
@@ -15673,7 +15674,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.workbench
 
-脚本工作台页面 API（AI 主入口）。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。闭合环形轮廓用 cad.makeRadialSolid，控制圈同向由内向外，首圈与中心等高；按实面复核轮廓。沿 U 方向相接的同序端行主面用 cad.makeBridgedSolid，每道 joins 给出 before、after 退让比例。按周向闭合时传 capCenter:[x,y,z] 和与面片等数的 joins，最后一项接回首片，第一列必须同高。capReliefs 可选，最多 16 个平台内的径向浮面，每个用 center、rings 描述，最外两圈与平台同高，界线不得重叠。continuity 默认 G1，相切接续；改为 G2 时用五次过渡匹配两端曲率，谷深可能变化。实测两侧接界和保形；固定半径加工另用圆角工具。周缘按弧段分接用 cad.makeRimSolid，part 可独立出件，trim=0 检查锐接，非零试接。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；脚本库用 listDefinitions/readDefinition 检索版本。两步均传 library:"builtin" 查询内置示例（双瓣接谷、自由五瓣花、周期边局部修正、裁线同参修正），省略时只查工程定义。用 importDefinition({context,pack,idempotencyKey}) 新建独立实例，read 读回 definitionId、definitionVersion、definitionSourceHash。预览成功后再应用，exportDefinition/importDefinition 交换已校验定义，用 previewUpgrade/applyUpgrade 检查差异再更新。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数草稿分别记历史。改稿时源码输出保留 ID 和顺序，重建有依赖的当前实体；需要重开后再改则 files.save({mode:"editable"}) 保留源与加工配方。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
+脚本工作台页面 API（AI 主入口）。workbench.status({context,workbenchId?}) 读最近运行、runId 及 active。仅当前成功预览可 apply。取消返回 cancelled:true 才视为已取消，no_change 不代表已取消。相同幂等键重试须使用原参数和原始 context。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。闭合环形轮廓用 cad.makeRadialSolid，控制圈同向由内向外，首圈与中心等高；按实面复核轮廓。沿 U 方向相接的同序端行主面用 cad.makeBridgedSolid，每道 joins 给出 before、after 退让比例。按周向闭合时传 capCenter:[x,y,z] 和与面片等数的 joins，最后一项接回首片，第一列必须同高。capReliefs 可选，最多 16 个平台内的径向浮面，每个用 center、rings 描述，最外两圈与平台同高，界线不得重叠。continuity 默认 G1，相切接续；改为 G2 时用五次过渡匹配两端曲率，谷深可能变化。实测两侧接界和保形；固定半径加工另用圆角工具。周缘按弧段分接用 cad.makeRimSolid，part 可独立出件，trim=0 检查锐接，非零试接。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；脚本库用 listDefinitions/readDefinition 检索版本。两步均传 library:"builtin" 查询内置示例（双瓣接谷、自由五瓣花、周期边局部修正、裁线同参修正），省略时只查工程定义。用 importDefinition({context,pack,idempotencyKey}) 新建独立实例，read 读回 definitionId、definitionVersion、definitionSourceHash。预览成功后再应用，exportDefinition/importDefinition 交换已校验定义，用 previewUpgrade/applyUpgrade 检查差异再更新。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数草稿分别记历史。改稿时源码输出保留 ID 和顺序，重建有依赖的当前实体；需要重开后再改则 files.save({mode:"editable"}) 保留源与加工配方。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
 
 ## 用工程来源组合精确建模
 
@@ -240688,7 +240689,9 @@ workbench.invokeExtension: contextPolicy=revision
     "WORKBENCH_API_VERSION",
     "WORKBENCH_TIMEOUT",
     "WORKBENCH_INTERPRETER_UNAVAILABLE",
-    "WORKBENCH_INTERPRETER_FAILED"
+    "WORKBENCH_INTERPRETER_FAILED",
+    "IDEMPOTENCY_CONFLICT",
+    "RESOURCE_LIMIT"
   ],
   "errorModel": "Returns status:failed with error.code/message and stage/path/line/column when available. MCP callers follow mcpCall.",
   "docs": "api.workbench",
@@ -240891,7 +240894,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9088f9605add6efa4e6f71380c9e924ab05ef846aad8405cf2b122863d33bd51"
+  "docsHash": "sha256:acd2da656525d67652b3f85ff1372a2a965316a6c0413ba83ef64a5e73177a79"
 }
 ```
 
@@ -240951,7 +240954,9 @@ workbench.invokeExtension: contextPolicy=revision
     "WORKBENCH_API_VERSION",
     "WORKBENCH_TIMEOUT",
     "WORKBENCH_INTERPRETER_UNAVAILABLE",
-    "WORKBENCH_INTERPRETER_FAILED"
+    "WORKBENCH_INTERPRETER_FAILED",
+    "IDEMPOTENCY_CONFLICT",
+    "RESOURCE_LIMIT"
   ],
   "errorModel": "Returns status:failed with error.code/message and stage/path/line/column when available. MCP callers follow mcpCall.",
   "docs": "api.workbench",
@@ -241164,7 +241169,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e69db12464baf98a36a39bb6b8119b431f313b78316781cbd43a16d8432e9c9a"
+  "docsHash": "sha256:cbba1ba0d60287018054dfc34ed1226e818c27b4046b84f7d7c9fd1c8c4e4242"
 }
 ```
 
@@ -241224,6 +241229,8 @@ workbench.invokeExtension: contextPolicy=revision
     "WORKBENCH_TIMEOUT",
     "WORKBENCH_INTERPRETER_UNAVAILABLE",
     "WORKBENCH_INTERPRETER_FAILED",
+    "IDEMPOTENCY_CONFLICT",
+    "RESOURCE_LIMIT",
     "PARAM_RANGE_INVALID",
     "STALE_REFERENCE",
     "HISTORY_INVALID",
@@ -241429,7 +241436,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b635bdac72a43abd341cfd4ad5001df8965c3d27c979669216a7f4be348957d0"
+  "docsHash": "sha256:b374ef2688070c8556716ad53288bde404abc8146c1f6d3cb1012b0631c63c8a"
 }
 ```
 
@@ -241454,10 +241461,10 @@ workbench.invokeExtension: contextPolicy=revision
   "category": "workbench",
   "version": "1.89.0",
   "contextPolicy": "identity",
-  "description": "按 runId 回读预览任务状态。",
-  "purpose": "按 runId 回读预览任务状态。",
-  "inputContract": "workbench.status({context,runId,workbenchId?})",
-  "outputContract": "status:read, run, context",
+  "description": "查询当前工程的预览回执。省略 runId 时返回指定工作台或当前工程的最近一次运行，尚无运行时 run 为 null。",
+  "purpose": "查询当前工程的预览回执。省略 runId 时返回指定工作台或当前工程的最近一次运行，尚无运行时 run 为 null。",
+  "inputContract": "workbench.status({context,runId?,workbenchId?})",
+  "outputContract": "status:read, active, run:null|{runId,workbenchId,status:running|succeeded|applying|committed|failed|cancelling|cancelled|superseded,started,context,outputs?,error?,commitReceipt?}, context",
   "argumentKeys": [
     "context",
     "runId",
@@ -241502,8 +241509,7 @@ workbench.invokeExtension: contextPolicy=revision
     "type": "object",
     "additionalProperties": false,
     "required": [
-      "context",
-      "runId"
+      "context"
     ],
     "properties": {
       "context": {
@@ -241654,7 +241660,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6045c912584b5464a7c2f1d32f3f6d6effb85c5fd44792bb5cad22bf854ff801"
+  "docsHash": "sha256:8698c59160a00e4d6145bb61ea68428e09d279a1c2a546e967d2e1d4bdbbd363"
 }
 ```
 
@@ -241682,7 +241688,7 @@ workbench.invokeExtension: contextPolicy=revision
   "description": "取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。",
   "purpose": "取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。",
   "inputContract": "workbench.cancel({context,runId?,workbenchId?})",
-  "outputContract": "status:cancelled, runId, context",
+  "outputContract": "status:cancelled|no_change, cancelled, runId, runStatus?, context",
   "argumentKeys": [
     "context",
     "runId",
@@ -241705,7 +241711,9 @@ workbench.invokeExtension: contextPolicy=revision
     "REVISION_CONFLICT",
     "WORKBENCH_NOT_FOUND",
     "CAPABILITY_UNAVAILABLE",
-    "WORKBENCH_CANCELLED"
+    "WORKBENCH_CANCELLED",
+    "RESOURCE_EXPIRED",
+    "WORKBENCH_RUN_REQUIRED"
   ],
   "errorModel": "Returns status:failed with error.code/message and stage/path/line/column when available. MCP callers follow mcpCall.",
   "docs": "api.workbench",
@@ -241879,7 +241887,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:af61ecdd34fe7f529f4a8de1278a077021d9bc33cf5fe9bd3f864a55d91d9228"
+  "docsHash": "sha256:678ec42827fb1b2f3314e2b3ce672ccf8fe59c1f365160bb8aa144467e9ab309"
 }
 ```
 
@@ -241941,8 +241949,9 @@ workbench.invokeExtension: contextPolicy=revision
     "WORKBENCH_TIMEOUT",
     "WORKBENCH_INTERPRETER_UNAVAILABLE",
     "WORKBENCH_INTERPRETER_FAILED",
-    "WORKBENCH_RUN_REQUIRED",
-    "IDEMPOTENCY_CONFLICT"
+    "IDEMPOTENCY_CONFLICT",
+    "RESOURCE_LIMIT",
+    "WORKBENCH_RUN_REQUIRED"
   ],
   "errorModel": "Returns status:failed with error.code/message and stage/path/line/column when available. MCP callers follow mcpCall.",
   "docs": "api.workbench",
@@ -242135,7 +242144,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:839e97a6235d6bb7489f31dd2a50dfd2f91afa6fdd3a5cf3eeeb00fdfd2548eb"
+  "docsHash": "sha256:949f4a3734166dc5b841fb4b47bf4c8c73522a83e8a01a83c5588922035e8fba"
 }
 ```
 
@@ -243627,6 +243636,8 @@ workbench.invokeExtension: contextPolicy=revision
     "WORKBENCH_TIMEOUT",
     "WORKBENCH_INTERPRETER_UNAVAILABLE",
     "WORKBENCH_INTERPRETER_FAILED",
+    "IDEMPOTENCY_CONFLICT",
+    "RESOURCE_LIMIT",
     "WORKBENCH_DEFINITION_INVALID",
     "WORKBENCH_DEFINITION_SCHEMA",
     "WORKBENCH_DEFINITION_HASH"
@@ -243816,7 +243827,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6fcb8c2980126e743cd9341aa7dc2237ffbe0fd7186b8e94427b79988059d4b9"
+  "docsHash": "sha256:6f55d219f07686b3d70efddcd8e2436864f23d57e26f52d98b517a18be67e415"
 }
 ```
 
@@ -244119,6 +244130,8 @@ workbench.invokeExtension: contextPolicy=revision
     "WORKBENCH_TIMEOUT",
     "WORKBENCH_INTERPRETER_UNAVAILABLE",
     "WORKBENCH_INTERPRETER_FAILED",
+    "IDEMPOTENCY_CONFLICT",
+    "RESOURCE_LIMIT",
     "WORKBENCH_DEFINITION_TYPE_CONFLICT",
     "HISTORY_INVALID"
   ],
@@ -244316,7 +244329,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6fdc725dc9c2751321f0f9ee05e4412e3f498d3beeeb027b2f7219ec9927b218"
+  "docsHash": "sha256:0e84698483ca079bf7e784e9c442c967a6be5e52746c967f327c67ff17abd60f"
 }
 ```
 
@@ -245410,6 +245423,8 @@ workbench.invokeExtension: contextPolicy=revision
     "WORKBENCH_TIMEOUT",
     "WORKBENCH_INTERPRETER_UNAVAILABLE",
     "WORKBENCH_INTERPRETER_FAILED",
+    "IDEMPOTENCY_CONFLICT",
+    "RESOURCE_LIMIT",
     "WORKBENCH_EXTENSION_NOT_FOUND",
     "WORKBENCH_EXTENSION_STALE",
     "WORKBENCH_EXTENSION_NOT_CALLABLE"
@@ -245604,7 +245619,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8a7280c9561b855679745dcf6b697ed56ccb198dc79030ca0ee62413630e85d3"
+  "docsHash": "sha256:8b9fb99d653edf3b532ac1f0ff6c1e4e1ccccea90f2b884884de3f0de9da295b"
 }
 ```
 

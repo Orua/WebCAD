@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.89.0 · 操作目录 sha256:6124c433358a738591e45bee5b7270be62546e4bbe1be43d120975663bd7e0d9
+API 1.89.0 · 操作目录 sha256:916e550cecf4333c0fa47c026982aa4b7646dc49aae554be298f9e4828351faf
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -494,7 +494,7 @@ API 1.89.0 · 操作目录 sha256:6124c433358a738591e45bee5b7270be62546e4bbe1be4
 - `workbench.putScript` · page-workbench-adapter · 创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。
 - `workbench.setParameters` · page-workbench-adapter · 替换草稿参数对象或按顶层键合并 patch。按条目 ID 在当前列表中找到要更新的记录后提交新列表。
 - `workbench.preview` · page-workbench-adapter · 在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。
-- `workbench.status` · page-workbench-adapter · 按 runId 回读预览任务状态。
+- `workbench.status` · page-workbench-adapter · 查询当前工程的预览回执。省略 runId 时返回指定工作台或当前工程的最近一次运行，尚无运行时 run 为 null。
 - `workbench.cancel` · page-workbench-adapter · 取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。
 - `workbench.apply` · page-workbench-adapter · 核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。
 - `workbench.resolveSelection` · page-workbench-adapter · 把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。

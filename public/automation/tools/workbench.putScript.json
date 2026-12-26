@@ -54,7 +54,9 @@
     "WORKBENCH_API_VERSION",
     "WORKBENCH_TIMEOUT",
     "WORKBENCH_INTERPRETER_UNAVAILABLE",
-    "WORKBENCH_INTERPRETER_FAILED"
+    "WORKBENCH_INTERPRETER_FAILED",
+    "IDEMPOTENCY_CONFLICT",
+    "RESOURCE_LIMIT"
   ],
   "errorModel": "Returns status:failed with error.code/message and stage/path/line/column when available. MCP callers follow mcpCall.",
   "docs": "api.workbench",
@@ -257,5 +259,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9088f9605add6efa4e6f71380c9e924ab05ef846aad8405cf2b122863d33bd51"
+  "docsHash": "sha256:acd2da656525d67652b3f85ff1372a2a965316a6c0413ba83ef64a5e73177a79"
 }

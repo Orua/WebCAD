@@ -19,7 +19,7 @@
   "description": "取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。",
   "purpose": "取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。",
   "inputContract": "workbench.cancel({context,runId?,workbenchId?})",
-  "outputContract": "status:cancelled, runId, context",
+  "outputContract": "status:cancelled|no_change, cancelled, runId, runStatus?, context",
   "argumentKeys": [
     "context",
     "runId",
@@ -42,7 +42,9 @@
     "REVISION_CONFLICT",
     "WORKBENCH_NOT_FOUND",
     "CAPABILITY_UNAVAILABLE",
-    "WORKBENCH_CANCELLED"
+    "WORKBENCH_CANCELLED",
+    "RESOURCE_EXPIRED",
+    "WORKBENCH_RUN_REQUIRED"
   ],
   "errorModel": "Returns status:failed with error.code/message and stage/path/line/column when available. MCP callers follow mcpCall.",
   "docs": "api.workbench",
@@ -216,5 +218,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:af61ecdd34fe7f529f4a8de1278a077021d9bc33cf5fe9bd3f864a55d91d9228"
+  "docsHash": "sha256:678ec42827fb1b2f3314e2b3ce672ccf8fe59c1f365160bb8aa144467e9ab309"
 }

@@ -52,6 +52,8 @@
     "WORKBENCH_TIMEOUT",
     "WORKBENCH_INTERPRETER_UNAVAILABLE",
     "WORKBENCH_INTERPRETER_FAILED",
+    "IDEMPOTENCY_CONFLICT",
+    "RESOURCE_LIMIT",
     "WORKBENCH_DEFINITION_INVALID",
     "WORKBENCH_DEFINITION_SCHEMA",
     "WORKBENCH_DEFINITION_HASH"
@@ -241,5 +243,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6fcb8c2980126e743cd9341aa7dc2237ffbe0fd7186b8e94427b79988059d4b9"
+  "docsHash": "sha256:6f55d219f07686b3d70efddcd8e2436864f23d57e26f52d98b517a18be67e415"
 }

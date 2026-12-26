@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.89.0",
-  "buildId": "e7f85b4572ffd446456af323ca0d4107eb954485-src-d898e4ed5fb088e8",
-  "catalogHash": "sha256:6124c433358a738591e45bee5b7270be62546e4bbe1be43d120975663bd7e0d9",
-  "docsHash": "sha256:7dedc8d1548fbd3b67dba96a10494a148b135a10bf1dd98a976cefba5630117c",
+  "buildId": "6af81966a4596d4ad08e092fe72f2a8a92a6c878-src-894256f22687c07f",
+  "catalogHash": "sha256:916e550cecf4333c0fa47c026982aa4b7646dc49aae554be298f9e4828351faf",
+  "docsHash": "sha256:55f527e0b3b362efc7dbfbe08be3fc90b50ddffca07ca099258132d9298819d4",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -2104,10 +2104,11 @@
         "workbench.setParameters",
         "workbench.preview",
         "workbench.apply",
+        "workbench.status",
         "workbench.cancel"
       ],
       "method": "workbench.read",
-      "usage": "打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
+      "usage": "workbench.status 不传 runId 查询最近运行与 active。打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
     },
     "workspace": {
       "tools": [
@@ -2360,7 +2361,7 @@
     "fitProfile": "fitProfile",
     "saveEditable": "保存工程",
     "screenshot": "capture / 导出文件",
-    "workbenchPanel": "读取脚本工作台组合建模操作 / 搜索脚本库和内置示例 / 读取库中脚本定义 / 导出工作台定义包 / 导入工作台定义包 / 预览定义升级差异 / 应用或拒绝定义升级 / 列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览",
+    "workbenchPanel": "读取脚本工作台组合建模操作 / 搜索脚本库和内置示例 / 读取库中脚本定义 / 导出工作台定义包 / 导入工作台定义包 / 预览定义升级差异 / 应用或拒绝定义升级 / 列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 查询预览运行状态 / 取消工作台预览",
     "scriptWorkbench": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览",
     "jsWorkbench": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 列出工作台扩展函数 / 读取扩展函数契约 / 调用脚本扩展函数 / 解析选中实体到来源 / 定位生成源码 / 定位参数记录 / 导出工作台定义包 / 导入工作台定义包 / 预览定义升级差异 / 应用或拒绝定义升级 / getState / searchTools / getTools",
     "fit": "setView",
