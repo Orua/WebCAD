@@ -14,7 +14,7 @@ ${entries.map(([id,s])=>'| '+s.name+' | '+id+' | '+s.notes+' |').join('\n')}
 | 图案包覆 | wrapCurveOnFace | curves 为共面精确边，plane 选 XY、XZ 或 YZ。整体外框按 uvBox=[0.1,0.1,0.9,0.9] 映射到 target。先 swapUV 后 reverseU、reverseV，长度比例看 lengths[].ratio。只输出面上曲线。碰到孔洞或边界缺失，请调整范围。 |
 | 按纵横多条线建面 | networkSurface | 各组 2–6 条开放精确边，strategy=adaptive 时自动排 uEdges 和 vEdges，排序后各边对应的原始下标见 uOrder、vOrder。省略或 ordered 时保持输入顺序，需要按位置排列。跨组各有一个交点，首尾交点到达所选边端点。计算双向插值和交点修正，回读 uDeviationMm、vDeviationMm。 |
 | 按外圈和导向建面 | surfaceFill | 单闭环由空间坐标、顶点或精确边确定。points 控制内点，guideEdges 可直接选 spatialSpline 结果。G1/G2 边绑定所属邻面。输出独立曲面或带符号厚度的实体。 |
-| 局部调整已生成的面 | surfaceSculpt | 选当前 B 样条面，指定一个点或闭合区域、方向、位移和影响范围。锁定完整剪裁边界及孔圈。读取位移回执并检查合用的后续面。 |
+| 局部调整已生成的面 | surfaceSculpt | 在当前 B 样条面按住拖动预估局部起伏，或指定一个点或闭合区域、方向、位移和影响范围。预览和应用时核对精确位移。锁定完整剪裁边界及孔圈。读取位移回执并检查合用的后续面。 |
 | 在面上敷线和分区 | projectCurveOnFace | target 指定当前精确面，curves 指定 1–8 条精确边。direction 给世界方向，reach=forward 或 both，output=curves 或 faces。分面结果覆盖原目标面，源保留；可用 extractFaces 提取所需面片。 |
 | 接顺两张面 | surfaceBridge | a/b 指定开放边及其同对象邻面，给定 G0、G1 或 G2。pairing=direct 连接同参数端点，reverse 连接相反端点。tension 控制侧边接入尺度。回读最终接缝的法向和曲率采样误差。普通双来源桥按原对象、邻面和方向恢复边引用，支持直边、开放圆弧和非周期 B 样条边。曲线重编号或来源平移后须唯一匹配，方向改变或存在多个对应边时停止重建。match 可匹配带孔单跨四边面上的一条单调参数裁剪弧，保留影响带外的内环，其余三边须为等参边，复合次数最多 12。平背直壁件可选 sharedTrim，在同一体的同一共边处绑定两张完整等参 B 样条面并指定 G1。beforeMm/afterMm 以实面中站弧长标定，回执含沿轨范围及实际接界误差。共边方式输出独立闭合体，保留来源。穿越孔、周期面、超宽或不完整边界明确拒绝。 |
 | 单独修回旧件 | replaceSurfacePatch | refs[0] 是要换面的单一实体，其余 refs 是已做好的新面来源。removeFaceIds 与 patches 分别指定旧面和新面，核对外缘和全部自由边界后缝合为一个闭合 BRep。结果单独生成，原实体可用于比较。 |

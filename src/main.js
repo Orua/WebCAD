@@ -223,6 +223,7 @@ const ui=createUI(document.getElementById('app'),{
   onAction:(action,params)=>traceDebug('ui',action,params,()=>performAction(action,params)).catch(error=>{reportError(error);return false;}),
   onRoundGuide:(report,handlers)=>viewport.setRoundGuide(report,handlers),
   onSurfaceSculptGuide:guide=>viewport.setSurfaceSculptGuide(guide),
+  surfaceSculptViewport:()=>viewport,
   onSubdCageEditor(options){
     assertHumanEditing();
     const instance=documentInstanceId,baseRevision=revision;

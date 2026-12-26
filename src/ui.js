@@ -414,7 +414,7 @@ export function createUI(root,callbacks={}) {
  function actionDialog(action){
   if(freeformIds.includes(action))return showFreeformDialog(action,{mountHandles:callbacks.onSplineHandles,getState:()=>state,openDialog,element,button,emit,bindParameterForm,setVertexPicking:callbacks.onSurfaceFillVertexPicking});
   if(action==='surfaceFill')return showSurfaceFill({getState:()=>state,openDialog,element,button,emit,bindParameterForm,setVertexPicking:callbacks.onSurfaceFillVertexPicking});
-  if(action==='surfaceSculpt')return showSurfaceSculpt({getState:()=>state,openDialog,element,button,emit,bindParameterForm,setGuide:callbacks.onSurfaceSculptGuide});
+  if(action==='surfaceSculpt')return showSurfaceSculpt({getState:()=>state,openDialog,element,button,emit,bindParameterForm,setGuide:callbacks.onSurfaceSculptGuide,viewport:callbacks.surfaceSculptViewport?.()});
   if(action==='surfaceFairing')return surfaceFairingDialog();
   if(action==='meshHeightfieldRelief')return showHeightfieldReliefDialog({openDialog,element,button,emit,close:()=>closeDialog(false)});
   if(action==='heightfieldSculpt')return showHeightfieldSculptDialog({openDialog,element,button,emit,state,preview:id=>callbacks.heightfieldPreview?.(id),close:()=>closeDialog(false)});
@@ -1097,6 +1097,16 @@ export function createUI(root,callbacks={}) {
    const fmt=v=>Number.isFinite(v)?Number(v.toPrecision(4)):'未测';
    area.append(element('p',{class:'property-callout'},'接界采样 · 间隙 '+fmt(c.maxGapMm)+' mm，法向夹角 '+fmt(c.maxAngleDeg)+'°，横向法曲率差 '+fmt(c.maxCurvatureDeltaPerMm)+' mm⁻¹'+
      (c.missingSamples?'，缺测 '+c.missingSamples+' 点':'')));
+ }
+ if (body?.surfaceSculptReport?.actualDisplacementMm !== undefined) {
+   const sculpt = body.surfaceSculptReport;
+   const message = [
+     '实际位移 ' + Number(sculpt.actualDisplacementMm.toFixed(5)) + ' mm',
+     '影响半径 ' + sculpt.influenceMm + ' mm',
+     '移动 ' + sculpt.changedControlPoints + ' 个控制点',
+     '边界最大漂移 ' + Number(sculpt.maxBoundaryDriftMm.toPrecision(3)) + ' mm',
+   ];
+   area.append(element('p',{class:'property-callout'},message.join(' · ')));
  }
  if(body?.surfaceSculptReport?.quality){
    const q=body.surfaceSculptReport.quality;
