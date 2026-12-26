@@ -3,7 +3,7 @@
   "title": "SVG/DWG/DXF/PDF/AI 服务端矢量转换",
   "description": "当前静态版不含原本的本机矢量转换服务；浏览器已有的直接输入能力以运行时界面为准。",
   "category": "unavailable",
-  "version": "2.1.4",
+  "version": "2.1.5",
   "implementationStatus": "unavailable",
   "contractStatus": "unavailable",
   "runtimeAvailability": "unavailable",
@@ -66,5 +66,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0482838ceed46a2a63dff3cceed5b2490d866dd70d3793bb84715b40a7e5d8cb"
+  "docsHash": "sha256:465190fe6efa77e5610468b7c4d0aa9a950243cfecba3fdc507544e3e3bd1ac4"
 }

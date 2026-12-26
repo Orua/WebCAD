@@ -8,7 +8,7 @@
   "id": "files.new",
   "title": "files.new",
   "category": "file",
-  "version": "2.1.4",
+  "version": "2.1.5",
   "contextPolicy": "none",
   "label": "新建工程",
   "synonyms": [
@@ -219,5 +219,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:0a450db37809f1ce0bc960a0603ab100079296e51810028c76f4edf3aa023290"
+  "docsHash": "sha256:1ba0c800a0a883196b937e9c842aca30ac717f644597fccaecd88a1fb7b58698"
 }

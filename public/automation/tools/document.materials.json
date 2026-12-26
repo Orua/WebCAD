@@ -6,13 +6,13 @@
   },
   "id": "document.materials",
   "title": "材料密度与重量",
-  "description": "设置参考密度g/cm³、默认材料和对象材料映射，保存工程、可撤销；新工程记住浏览器默认值，与电镀外观独立。",
+  "description": "配置未变时返回 no_change，不占撤销记录。设置参考密度g/cm³、默认材料和对象材料映射，保存工程、可撤销；新工程记住浏览器默认值，与电镀外观独立。",
   "category": "command",
-  "version": "2.1.4",
+  "version": "2.1.5",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"document.materials\",args}); 设置参考密度g/cm³、默认材料和对象材料映射，保存工程、可撤销；新工程记住浏览器默认值，与电镀外观独立。",
+  "inputContract": "execute({context,idempotencyKey,action:\"document.materials\",args}); 配置未变时返回 no_change，不占撤销记录。设置参考密度g/cm³、默认材料和对象材料映射，保存工程、可撤销；新工程记住浏览器默认值，与电镀外观独立。",
   "fields": [
     "settings"
   ],
@@ -243,5 +243,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:206c350a50cc3a6a0acb6766aa42796c062d1425705abbcabe8709e9a1e3dae0"
+  "docsHash": "sha256:3e8388409a9a81491e682cd3a2c09d00771bf75375dbc03ca600a5cd00c7ca8b"
 }

@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 2.1.4 · 操作目录 sha256:26b4687eb480d89eaa09cb32f7dae8fdb510c52ef5a274e815caed6c9a2c63bc
+API 2.1.5 · 操作目录 sha256:4e2bcbb0782aee520ad03082e5d3eaaabf01a7897083a567e1b5a15bacfbe954
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -444,7 +444,7 @@ API 2.1.4 · 操作目录 sha256:26b4687eb480d89eaa09cb32f7dae8fdb510c52ef5a274e
 - `getPerformanceState` · page-method · getPerformanceState()，无参数。
 - `configurePerformance` · page-method · configurePerformance({context,settings:{mode?:"auto"|"manual",preferredQuality?:"draft"|"standard"|"fine"|"ultra",manualLock?:boolean,allowAgentGrouping?:boolean}})
 - `acknowledgePerformanceAdvisory` · page-method · acknowledgePerformanceAdvisory({context,advisoryId,status:"deferred"|"no-safe-candidates"|"declined"|"stale"})
-- `document.materials` · page-command · 设置参考密度g/cm³、默认材料和对象材料映射，保存工程、可撤销；新工程记住浏览器默认值，与电镀外观独立。
+- `document.materials` · page-command · 配置未变时返回 no_change，不占撤销记录。设置参考密度g/cm³、默认材料和对象材料映射，保存工程、可撤销；新工程记住浏览器默认值，与电镀外观独立。
 - `feature.compileServices` · page-command · 按服务能力执行世界坐标纯平移、均匀柱面凸雕层、多刀具 cut 或带一边旧R的矩形面完整边界 round。round 仅支持一个无孔矩形面、六个正交支撑面和一条完整同R旧圆角；四侧精确R，四角光滑自由曲面，保留4个孤立终止点。cut 的 refs 首项为目标，其余 1–32 项为刀具，各来源必须是已提交单实体，结果须为非空单实体；keepTools 保持原历史语义。全部来源按顺序校验，单项限 20 MiB、合计 64 MiB。浮雕通过几何意图匹配原宿主面，保留轮廓与孔，显式刀具策略不重试。验证精确结果后原子安装原特征，保留 op/参数/依赖。原生任务成功不等于工程提交。若修改来源会使下游复杂运算失效，先移除下游步骤、完成来源修改后重新执行，禁止转到本地偷算。失败保留真实错误码、jobId、stage、diagnosticsRef 和 commitState；等待中断保留原任务查询信息，不自动重算。
 - `body.align` · page-command · 按世界轴平移对齐。与 planAlignment 共同按需读取参与对象的正式几何范围。完整例 args:{bodyIds:[移动实体ID],target:{kind:"body",bodyId:基准实体ID},axes:["Y"],sourceSide:"center",targetSide:"center",group:true,gapMm:[0,0,0]}；axes为X/Y/Z数组，侧为min/center/max，group为布尔，gapMm必须是三个毫米数值的数组（不是标量）。基准实体不能同时在bodyIds内。默认 axes=[X,Y,Z]、两侧center、group=true、gapMm=[0,0,0]。group 语义必须先按用户意图确认：group=true 把全部 bodyIds 当作一个整体，按它们的联合包围盒对齐并保持彼此相对位置（整体平移）；group=false 每个实体分别按自身包围盒对齐到目标（例如多个件各自居中到同一中心线）。“分别/各自/每个都对齐”必须用 group:false，不要先 group:true 再补偏移。run 回执的 bodyBounds 给出移动后实体的 center/size，可直接核对，无需再读 getState。提交后移动件ID可能替换：用回执replacements中的{before,after}或createdBodyIds绑定后续measure，不能继续测量已替换的旧ID。no_change时保留原ID。一次原子历史操作。
 - `history.restore` · page-command · 用 getHistory 返回的状态 ID 恢复当时参数、显隐、外观和基准。导入来源只存一份，历史差异最多100状态/2MiB。恢复自身可撤销。
@@ -455,14 +455,14 @@ API 2.1.4 · 操作目录 sha256:26b4687eb480d89eaa09cb32f7dae8fdb510c52ef5a274e
 - `body.appearance` · page-command · color 为 #RRGGBB 或 null 恢复默认；finish 为材质键或 null 跟随工程。仅改 color 不改变金属设置；需显示原色时同时设 finish:design。roughness 0–1（null 恢复 0.42 默认）只作用于 design 饰面的该实体，例如 0.9 做哑光漆，随工程保存；金属饰面忽略。opacity 0–1 为不透明度；transmission 0–1、ior 1–2.5、thicknessMm 0–10000 表达玻璃透射。texture 为 PNG/JPEG/WebP dataUrl（约4.5MiB以内、4096像素以内），或当前工程assetHash+mime；mapping box/xy/xz/yz、sizeMm二元毫米尺寸、offsetMm二元偏移、rotationDeg。平面投射可指定 side=positive|negative|both，按外法向与有限图幅贴花，negative 侧可用 backRotationDeg 独立定向。opacity 控制普通透明，transmission>0 开启额外场景绘制的折射通道。null清除对应覆盖。整实体投射只改外观；图片随工程保存且可撤销。设置未变时返回 no_change，不占撤销记录。任一可见实体用金属饰面时全场切到金属光照（ACES、较暗灯强），design 实体会变暗；回执警告 METAL_LIGHTING_GLOBAL，getState().display.metalRendering.sceneLighting 读回。
 - `document.appearance` · page-command · 设置当前工程材质覆盖，null 跟随全局默认，仅影响未单独指定材质的实体。设置未变时返回 no_change，不占撤销记录。
 - `body.explode` · page-command · 将含 2–500 个封闭体的组合拆成独立实体；一个撤销步骤。
-- `reference.setWorkFrame` · page-command · args:{origin:[x,y,z],quaternion:[x,y,z,w],sourceLabel?}；修改唯一可见插入锚点，不修改固定世界坐标；单位四元数，锁定时拒绝。
-- `reference.resetWorkFrame` · page-command · args:{scope:"position"|"orientation"|"all"}；只重置指定部分。
-- `reference.setLocked` · page-command · args:{locked:boolean}；可撤销的元数据操作。
-- `reference.saveFrame` · page-command · args:{name,frame:{origin,quaternion},frameId?,expectedFrameVersion?}；更新需版本匹配。
-- `reference.activateFrame` · page-command · args:{frameId,expectedFrameVersion}；复制快照到当前工作基准。
-- `reference.renameFrame` · page-command · args:{frameId,expectedFrameVersion,name}。
+- `reference.setWorkFrame` · page-command · args:{origin:[x,y,z],quaternion:[x,y,z,w],sourceLabel?}；修改唯一可见插入锚点，不修改固定世界坐标；单位四元数，锁定时拒绝。内容及来源均未变时返回 no_change，不递增版本。
+- `reference.resetWorkFrame` · page-command · args:{scope:"position"|"orientation"|"all"}；只重置指定部分。内容及来源均未变时返回 no_change，不递增版本。
+- `reference.setLocked` · page-command · args:{locked:boolean}；可撤销的元数据操作。内容及来源均未变时返回 no_change，不递增版本。
+- `reference.saveFrame` · page-command · args:{name,frame:{origin,quaternion},frameId?,expectedFrameVersion?}；更新需版本匹配。内容及来源均未变时返回 no_change，不递增版本。
+- `reference.activateFrame` · page-command · args:{frameId,expectedFrameVersion}；复制快照到当前工作基准。内容及来源均未变时返回 no_change，不递增版本。
+- `reference.renameFrame` · page-command · args:{frameId,expectedFrameVersion,name}。内容及来源均未变时返回 no_change，不递增版本。
 - `reference.deleteFrame` · page-command · args:{frameId,expectedFrameVersion}；已冻结特征不受影响。
-- `reference.setBodyAnchor` · page-command · args:{bodyId,name,referenceId,quaternion,anchorId?,expectedAnchorVersion?}；referenceId 来自当前 queryReferences 精确点，绑定 B-Rep 指纹。
+- `reference.setBodyAnchor` · page-command · args:{bodyId,name,referenceId,quaternion,anchorId?,expectedAnchorVersion?}；referenceId 来自当前 queryReferences 精确点，绑定 B-Rep 指纹。内容及来源均未变时返回 no_change，不递增版本。
 - `reference.deleteBodyAnchor` · page-command · args:{bodyId,anchorId,expectedAnchorVersion}；仅删除元数据。
 - `feature.add` · page-command · args:{op,opVersion,schemaHash,params,refs,name?,placement?,selectionToken?}；先 getTool 读取操作卡，按 placementPolicy 判断定位。
 - `feature.addMany` · page-command · args:{features:[{key,op,opVersion,schemaHash,params,refs,name?,placement?}]}；1–64项，前序引用{feature:key}。一次重建、一个撤销步骤；读api.feature-plan。api.run 里用 method:addMany（本卡 batchCapable=true，batchMethod=addMany），不要逐步 add。
@@ -475,7 +475,7 @@ API 2.1.4 · 操作目录 sha256:26b4687eb480d89eaa09cb32f7dae8fdb510c52ef5a274e
 - `preview.update` · page-command · args:{previewId,expectedGeneration,patch:{params?,placement?}}；文件预览仅可更新 placement。旧代次拒绝，不修改工程 revision。
 - `preview.commit` · page-command · 仅用于普通预览。previewInfo.owner 为 workbench 时必须使用 workbench.apply 或 workbench.cancel。新版 args:{previewId,expectedGeneration}。preview.start 回执的 generation 可作为 expectedGeneration 的别名。字段名错误时 error.details.unknownField 与 expected 会指出应使用的字段。仅旧版 UI 预览允许 args:{}。提交为一个撤销步骤，并复用预览已算出的形状。
 - `preview.cancel` · page-command · 新版 args:{previewId,expectedGeneration}。generation 是 expectedGeneration 的别名。仅旧版 UI 预览允许 args:{}。取消不增加 revision。
-- `document.parameters` · page-command · 通过 execute 的 document.parameters 动作合并命名定义和特征数值路径绑定，原子重建并形成一个撤销步骤。
+- `document.parameters` · page-command · 通过 execute 的 document.parameters 动作合并命名定义和特征数值路径绑定，有变化时原子重建并形成一个撤销步骤。定义、绑定与求值结果均未变时返回 no_change。
 - `files.capabilities` · browser-file-adapter · capabilities(); no arguments.
 - `files.register` · browser-file-adapter · register({name,data,mime?}); data is File, Blob, ArrayBuffer or Uint8Array; name is a safe basename.
 - `files.new` · browser-file-adapter · new({context,name?,unsaved?:"fail"|"discard"}); complete current context. unsaved 省略视为 fail：未保存时拒绝 UNSAVED_REPLACEMENT。files.save 只在页面内存生成文件（dirtyCleared:false），不会单独清掉未保存标记；要先 files.write 或 files.download，再 files.confirmWritten。明确放弃当前修改可传 unsaved:"discard"。另开 ?document=<id> 标签页也不破坏当前工程。name (1–120 characters, trimmed) becomes the live title; omitted, the default is 新建工程YYYYMMDD-NNN using the current local date and a daily browser-persisted sequence (minimum three digits).

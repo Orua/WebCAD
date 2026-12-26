@@ -8,7 +8,7 @@
   "id": "files.release",
   "title": "files.release",
   "category": "file",
-  "version": "2.1.4",
+  "version": "2.1.5",
   "contextPolicy": "none",
   "label": "释放文件资源",
   "synonyms": [
@@ -149,5 +149,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:b7c6f6d0db2a10c70f14e2eede67c9a9cab5f5e70430b20b5286aa8367c38c0f"
+  "docsHash": "sha256:a3716d8ca1953ef6e641e19d3a1ba1a0d2145f53fc8fccd004b7a6de5026ae38"
 }

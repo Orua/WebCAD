@@ -2,7 +2,7 @@
   "id": "redraw",
   "title": "redraw",
   "category": "page-method",
-  "version": "2.1.4",
+  "version": "2.1.5",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -207,5 +207,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3e2544baa0914d7789a66a140d322a8eff315ddf35e3c1610bbd1209024dc6e8"
+  "docsHash": "sha256:5276fd4c51267d8912fde785ce030cee7ba585d57eeb91d28c3d475a732d8652"
 }

@@ -2,13 +2,13 @@
   "id": "document.parameters",
   "title": "命名参数与尺寸联动",
   "category": "document",
-  "version": "2.1.4",
+  "version": "2.1.5",
   "mcpCall": {
     "tool": "webcad_submit",
     "method": "execute",
     "action": "document.parameters"
   },
-  "description": "通过 execute 的 document.parameters 动作合并命名定义和特征数值路径绑定，原子重建并形成一个撤销步骤。",
+  "description": "通过 execute 的 document.parameters 动作合并命名定义和特征数值路径绑定，有变化时原子重建并形成一个撤销步骤。定义、绑定与求值结果均未变时返回 no_change。",
   "synonyms": [
     "参数",
     "尺寸",
@@ -289,5 +289,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0ce87f93612d52ebbca5c6ed118c99118c433ddcb6fedb1f8026413836c4a77f"
+  "docsHash": "sha256:92c3f6b28b2c4674fc3f1fae2098f7e3eb349c9fed790cfa7dd4367629f185f8"
 }

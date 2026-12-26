@@ -6,13 +6,13 @@
   },
   "id": "reference.setLocked",
   "title": "锁定参考锚点（工作基准）",
-  "description": "args:{locked:boolean}；可撤销的元数据操作。",
+  "description": "args:{locked:boolean}；可撤销的元数据操作。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
-  "version": "2.1.4",
+  "version": "2.1.5",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"reference.setLocked\",args}); args:{locked:boolean}；可撤销的元数据操作。",
+  "inputContract": "execute({context,idempotencyKey,action:\"reference.setLocked\",args}); args:{locked:boolean}；可撤销的元数据操作。内容及来源均未变时返回 no_change，不递增版本。",
   "documentLimits": {
     "maxFeatures": 2000,
     "maxBytes": 209715200,
@@ -238,5 +238,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ea067538d7e1e7d10612d53448e5b8299a5051a1896429f17d61b6cdcaf682b8"
+  "docsHash": "sha256:d69e4912bbf7506b2fab3cb26463adc41a72892d65dad01bb9f9ae30ef04c4ee"
 }

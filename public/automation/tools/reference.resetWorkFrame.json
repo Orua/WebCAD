@@ -6,13 +6,13 @@
   },
   "id": "reference.resetWorkFrame",
   "title": "重置参考锚点（工作基准）",
-  "description": "args:{scope:\"position\"|\"orientation\"|\"all\"}；只重置指定部分。",
+  "description": "args:{scope:\"position\"|\"orientation\"|\"all\"}；只重置指定部分。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
-  "version": "2.1.4",
+  "version": "2.1.5",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"reference.resetWorkFrame\",args}); args:{scope:\"position\"|\"orientation\"|\"all\"}；只重置指定部分。",
+  "inputContract": "execute({context,idempotencyKey,action:\"reference.resetWorkFrame\",args}); args:{scope:\"position\"|\"orientation\"|\"all\"}；只重置指定部分。内容及来源均未变时返回 no_change，不递增版本。",
   "documentLimits": {
     "maxFeatures": 2000,
     "maxBytes": 209715200,
@@ -238,5 +238,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:588271791b0c692808ab099b2d77ca28129bae6a45f5e5bc42e4af4c04d1d621"
+  "docsHash": "sha256:f8a18924a8be36b55efbc0450dd8da77393962e31ccecaf1ba4165777aa05fc5"
 }
