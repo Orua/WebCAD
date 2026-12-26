@@ -149,6 +149,25 @@ test('closed surface curves require three distinct points on the actual cylinder
   } finally {dispose(...faces,shaft);}
 });
 
+test('collinear UV stations remain valid as open curves and are rejected as closed loops',()=>{
+  const shaft=cad.makeCylinder(10,20), box=cad.makeBox([0,0,0],[20,20,10]);
+  const cases=[
+    [shaft,[[.2,.2],[.35,.35],[.5,.5]],19.78145],
+    [shaft,[[.1,.1],[.3,.3],[.6,.6],[.9,.9]],52.75053],
+    [shaft,[[.1,.5],[.4,.5],[.8,.5]],43.98230],
+    [box,[[.2,.2],[.5,.5],[.8,.8]],Math.hypot(12,6)]
+  ];
+  try{
+    for(const [source,uvPoints,length] of cases){
+      const draw=closed=>run('curveOnSurface',[source],{target:f(0),shortestU:false,uvPoints,closed});
+      const open=draw(false);
+      try{near(open.length,length,1e-4);assert.ok(validShape(open,oc));}
+      finally{open.delete();}
+      assert.throws(()=>draw(true),{code:'FREEFORM_CURVE',message:/不共线/});
+    }
+  }finally{dispose(shaft,box);}
+});
+
 test('variable bridges reject crossed rails whose middle collapses even with neutral weights',()=>{
   const supports=[0,8].map(y=>cad.makePolygon([[0,y,0],[12,y,0],[12,y,4],[0,y,4]]));
   const rails=supports.map((face,refIndex)=>{

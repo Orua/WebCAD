@@ -207,6 +207,12 @@ function curveOnSurface(p,ctx){
       if(distinct.length===3)break;
     }
     need(distinct.length===3,'闭合面上曲线至少需要三个不同的点。');
+    const origin=data[0];
+    const farthest=data.reduce((far,point)=>distance(point,origin)>distance(far,origin)?point:far,origin);
+    const [dx,dy]=sub(farthest,origin);
+    const areaTolerance=Math.hypot(dx,dy)*1e-12;
+    need(data.some(([x,y])=>Math.abs(dx*(y-origin[1])-dy*(x-origin[0]))>areaTolerance),
+      '闭合面上曲线需要不共线的 UV 参数点。');
   }
   if(p.shortestU){
     need(!p.closed&&face.geomType==='CYLINDRE'&&Math.abs(u(1)-u(0)-2*Math.PI)<1e-8,

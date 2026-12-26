@@ -73,7 +73,7 @@ export const specs={
   },
   curveOnSurface:{
     name:'面上参数曲线',result:'edge',aliases:['UV 画线','curve on surface'],
-    notes:'按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线至少需要三个不同的面上点，首尾点不重复。',
+    notes:'按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线至少需要三个不同的面上点，其 UV 参数点不能全部共线，首尾点不重复。',
     constraint:{not:{properties:{closed:{const:true},uvPoints:{maxItems:2}},
       description:'闭合面上曲线至少需要三个不同的点。'}},
     fields:{target:face('选目标面'),
