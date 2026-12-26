@@ -4281,7 +4281,8 @@
       "contractImpact": "getUILayout describes the viewport panel menu. Existing view and comparison operations use their current contracts.",
       "documentImpact": "Panel visibility remains transient.",
       "cacheImpact": "Regenerate discovery data for the current page version.",
-      "requiredTests": ["tests/agent-interface-coverage.test.mjs", "Desktop and narrow-host menu and panel visibility checks"]
+      "requiredTests": ["tests/agent-interface-coverage.test.mjs"],
+      "manualChecks": ["Desktop and narrow-host menu and panel visibility checks"]
     },
     {
       "operation": "agent.workbench",
