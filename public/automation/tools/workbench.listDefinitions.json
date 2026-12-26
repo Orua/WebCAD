@@ -16,8 +16,8 @@
   "category": "workbench",
   "version": "1.88.0",
   "contextPolicy": "identity",
-  "description": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（如双瓣接谷），读取不会安装。",
-  "purpose": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（如双瓣接谷），读取不会安装。",
+  "description": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花），读取不会安装。",
+  "purpose": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花），读取不会安装。",
   "inputContract": "workbench.listDefinitions({context,query?,library?})",
   "outputContract": "status:read, items[{definitionId,title,version,apiVersion,latest}], context",
   "argumentKeys": [
@@ -218,5 +218,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d4f06f297e341b582ccdef9e696ea2d5ce34942a4595d7c26700d0f597474656"
+  "docsHash": "sha256:7f0764ef8f1a2a3b5a31150d8944afd782eaaee201e6e515738357288254f8ea"
 }
