@@ -646,7 +646,8 @@
     ],
     "testIds": [
       "tests/transition-analysis.test.mjs",
-      "tests/freeform-quality-blend.test.mjs"
+      "tests/freeform-quality-blend.test.mjs",
+      "tests/surface-construction.test.mjs"
     ],
     "codes": [
       "FREEFORM_BRIDGE",
