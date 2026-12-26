@@ -496,7 +496,9 @@ export function build(sources, p, cad, oc) {
     const protectedChanges=history.filter(item=>locked.includes(item.faceId)&&item.lineage!=='unchanged');
     if(protectedChanges.length)fail('PROTECTED_FACE_CHANGED','倒圆将改变指定保护面的边界。',{faces:protectedChanges});
     const escaped = changed.filter(item => !affected.has(item.faceId));
-    if (escaped.length) fail('PROTECTED_FACE_CHANGED', 'The cut changes a protected non-support face', { faces: escaped });
+    if (escaped.length) fail('BLEND_BUILD_FAILED', '当前圆角半径会使加工超出所选边的支承范围。请检查半径与局部壁厚。',{
+      radiusMm:p.radius,faces:escaped
+    });
     if (p.edgeIds.some(id => retainedSourceEdgeIds.includes(id))) {
       fail('TARGET_EDGE_RETAINED', 'A selected sharp edge remains unchanged');
     }

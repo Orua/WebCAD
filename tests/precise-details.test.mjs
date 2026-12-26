@@ -86,6 +86,21 @@ test('local fillet stays on a single edge and refuses an excessive radius',()=>o
   assert.ok(Math.abs(next.detailReport.removedVolumeMm3-8*.36*(1-Math.PI/4))<1e-6);
   assert.throws(()=>trim([base],{edgeIds:[id],radius:10},cad,oc));
 }));
+test('an oversized top-edge fillet reports the radius limit or the explicitly protected underside',()=>owned(hold=>{
+  const base=hold(cad.makeBox([0,0,0],[30,20,12]));
+  const edges=base.edges.map(hold),faces=base.faces.map(hold);
+  const edge=edges.findIndex(edge=>Math.abs(hold(edge.pointAt(.5)).z-12)<1e-8);
+  const underside=faces.findIndex(face=>Math.abs(hold(face.center).z)<1e-8);
+  assert.ok(edge>=0&&underside>=0);
+  const params={edgeIds:[edge],radius:15};
+  assert.throws(()=>trim([base],params,cad,oc),{code:'BLEND_BUILD_FAILED',message:/圆角半径.*支承范围/});
+  assert.throws(()=>trim([base],{...params,protectedFaceIds:[underside]},cad,oc),
+    {code:'PROTECTED_FACE_CHANGED',message:/指定保护面/});
+  const valid=hold(trim([base],{edgeIds:[edge],radius:3.5,segments:[{from:.15,to:.85}],
+    radiusStations:[[0,0],[.5,3.5],[1,0]]},cad,oc));
+  assert.ok(valid.detailReport.removedVolumeMm3>0);
+  assert.ok(Math.abs(signedVolume(base,oc)-7200)<1e-7);
+}));
 test('one edge can receive disjoint planar stops atomically with traceable supports',()=>owned(hold=>{
   const source=hold(cad.makeBox([0,0,0],[12,8,8])),before=source.serialize();
   const p={edgeIds:[0],radius:.35,segments:[{from:.15,to:.37},{from:.58,to:.82}],protectedFaceIds:[1,5]};
