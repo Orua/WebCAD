@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.88.0",
-  "buildId": "e4c7772c62447f2fa7dc3198c0656dfbd1704871-src-1aca70c0bcb3934c",
-  "catalogHash": "sha256:346fe6807303294a66dc505b3598e3f00a9abc014670f86310f1b5d88abd43a7",
-  "docsHash": "sha256:aa20df0f73dd209a7a3a2d06527a9751719dbb0be13d7d220db8131313e752ca",
+  "buildId": "1db0fc008fa839c02c0d0405347aea5735d81ee6-src-c16eeae4f99ccd6e",
+  "catalogHash": "sha256:8e3b348dfd4bb485ceb8f60282e9e4f9bad61877132e749d05a33a04bae4e862",
+  "docsHash": "sha256:413586e66a8106327362dff33f09177dc0f41944d6c2181849323aaece7fe49d",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -913,7 +913,7 @@
         "measureRelation"
       ],
       "method": "measureRelation",
-      "usage": "显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。sectionCompare 对比两个对象的同位外廓并提示导入基准偏移，outlineRadius 按平面检查一个实体的解析圆边和切向。reliefProfile 比较指定峰、谷区间的高差和允许损失。"
+      "usage": "显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。sectionCompare 对比两个对象的同位外廓并提示导入基准偏移，outlineRadius 按平面检查一个实体的解析圆边和切向。reliefProfile 比较指定峰、谷区间的高差和允许损失。两种剖面图可拖动逐点读数，传 includePoints:true 读取同一站的外廓值和差。"
     },
     "meshBoolean": {
       "tools": [
