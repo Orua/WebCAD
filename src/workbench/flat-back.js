@@ -124,7 +124,30 @@ export function flatBackSolid(cad, input, makeSurface, faceFromSurface) {
       return keep(faceFromSurface(cad,top));
     }),edges=[];
     const first=pieces[0],last=pieces.at(-1);
-    if(capEdges.length)faces.push(keep(cad.makeFace(keep(cad.assembleWire(capEdges)))));
+    if(capEdges.length){
+      const winding=([x,y],a,b)=>Math.sign((a[0]-x)*(b[1]-y)-(a[1]-y)*(b[0]-x));
+      const outerSign=winding(input.capCenter,grids[0][0][0],grids[0][1][0]);
+      const holes=(input.capReliefs??[]).map(({center,rings},i)=>{
+        const grid=radialGrid({center,rings});
+        const top=keep(makeSurface(cad,net(grid.poles,grid.u,grid.v)));
+        const basis=[center,rings[0][0],rings[0][1]];
+        verifyProjection(oc,top,grid,basis,'capReliefs['+i+'].rings',true);
+        const rim=keep(top.UIso(grid.u.knots.at(-1)));
+        const maker=keep(new oc.BRepBuilderAPI_MakeEdge(rim));
+        if(!maker.IsDone())throw Error('无法构造浮面根部');
+        const edge=keep(cad.cast(maker.Edge()));
+        faces.push(keep(faceFromSurface(cad,top)));
+        return keep(cad.assembleWire([winding(...basis)===outerSign?keep(edge.flipOrientation()):edge]));
+      });
+      const cap=keep(cad.makeFace(keep(cad.assembleWire(capEdges)),holes));
+      if(holes.length){
+        const check=keep(new oc.BRepCheck_Analyzer(cap.wrapped,true,false,false));
+        if(!check.IsValid())throw Object.assign(new Error('浮面边界须在平台内且互不相交'),{
+          code:'PARAM_SCHEMA_INVALID',path:'capReliefs'
+        });
+      }
+      faces.push(cap);
+    }
     const boundaries=capEdges.length?pieces.map(({poles,u})=>[poles.map(row=>row.at(-1)),u]):rim?.boundaries??(isRadial&&!isRim?[[last.poles.at(-1),last.v]]:[
       [first.poles[0],first.v],
       ...pieces.map(({poles,u})=>[poles.map(row=>row.at(-1)),u]),

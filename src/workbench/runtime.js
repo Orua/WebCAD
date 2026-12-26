@@ -129,7 +129,7 @@ function bootstrap(apiVersion, normalizeExtensions, checkFlatBack, checkRadial, 
       },
       makeBridgedSolid(input) {
         checkBridge(input,checkFlatBack,checkRadial);
-        const net={top:copy({grids:input.grids,joins:input.joins,capCenter:input.capCenter}),wall:{kind:'bridge-v1',baseZ:input.baseZ??0}};
+        const net={top:copy({grids:input.grids,joins:input.joins,capCenter:input.capCenter,capReliefs:input.capReliefs}),wall:{kind:'bridge-v1',baseZ:input.baseZ??0}};
         return handle({net,placement:{rotationDeg:0,xMm:0,yMm:0,zMm:0}});
       },
       makeRadialSolid(input) {

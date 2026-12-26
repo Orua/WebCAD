@@ -517,7 +517,7 @@ test('height chart clipping preserves the exact backing with measured volume on 
 test('closed bridges preserve the root plane when one petal changes and require the last join',async()=>{
   const {readExample}=await import('../src/workbench/builtin-library.js');
   const {validateBridge}=await import('../src/workbench/grid-bridge.js');
-  const {source}=readExample('example.free-flower','1');
+  const {source}=readExample('example.free-flower','2');
   const {outputs:[{net}]}=await runWorkbenchScript({type:'build',source,values:{stage:'五瓣合面',curlA:.2}});
   const {grids,joins,capCenter}=net.top;
   assert.equal(grids.length,5);
@@ -542,4 +542,28 @@ test('closed bridges preserve the root plane when one petal changes and require 
   const gap=structuredClone(grids);
   gap.at(-1).at(-1)[1][2]+=.005;
   rejects({grids:gap});
+});
+
+test('cap reliefs share one seat, reject overlapping, detached or raised rims and preserve a single backing',async()=>{
+  const {readExample}=await import('../src/workbench/builtin-library.js');
+  const {source}=readExample('example.free-flower','2');
+  const {outputs:[{net}]}=await runWorkbenchScript({type:'build',source,values:{stage:'整花',curlA:.2}});
+  const detail=net.top.capReliefs[0];
+  const build=capReliefs=>buildBSplineSolid(cad,{wall:net.wall,top:{...net.top,capReliefs}});
+  assert.equal(net.top.capReliefs.length,9);
+  const body=build(net.top.capReliefs),faces=body.faces;
+  try{
+    assert.ok(body instanceof cad.Solid);
+    assert.equal(faces.length,31);
+    assert.equal(faces.filter(f=>f.geomType==='PLANE').length,2);
+  }finally{faces.forEach(f=>f.delete());body.delete();}
+  const shifted=dx=>{
+    const move=([x,y,z])=>[x+dx,y,z];
+    return {center:move(detail.center),rings:detail.rings.map(r=>r.map(move))};
+  };
+  assert.throws(()=>build([detail,shifted(.3)]),{code:'PARAM_SCHEMA_INVALID'});
+  assert.throws(()=>build([shifted(5)]),{code:'PARAM_SCHEMA_INVALID'});
+  const raised=shifted(0);
+  raised.rings.at(-2)[2][2]+=.03;
+  assert.throws(()=>build([raised]),{code:'PARAM_SCHEMA_INVALID',path:'capReliefs[0].rings'});
 });

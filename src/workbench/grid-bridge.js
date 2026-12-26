@@ -5,8 +5,8 @@ import {uniformSurfaceGrid} from '../uniform-surface-grid.js';
 // parameters. The last row of each grid meets the first of the next one.
 export function validateBridge(input, validateGrid, checkRing=validateRadial) {
   const fail=(message,path)=>{throw Object.assign(new Error(message),{code:'PARAM_SCHEMA_INVALID',stage:'build',path});};
-  if(!input||Object.keys(input).some(k=>!['grids','joins','baseZ','capCenter'].includes(k)))
-    fail('只接受 grids、joins、baseZ 和可选的 capCenter','grids');
+  if(!input||Object.keys(input).some(k=>!['grids','joins','baseZ','capCenter','capReliefs'].includes(k)))
+    fail('只接受 grids、joins、baseZ 和可选的 capCenter、capReliefs','grids');
   const {grids,joins,baseZ=0,capCenter}=input;
   const closed=capCenter!==undefined;
   if(!Array.isArray(grids)||grids.length<2||grids.length>6||
@@ -35,10 +35,24 @@ export function validateBridge(input, validateGrid, checkRing=validateRadial) {
   // Joining rows through a reversed or overlapping piece can look valid
   // when each grid is considered independently.
   const layout=grids.flatMap((grid,i)=>i===0?grid:grid.slice(1));
+  if(input.capReliefs!==undefined&&(!closed||!Array.isArray(input.capReliefs)||input.capReliefs.length>16))
+    fail('平台浮面须指定闭环中心，最多 16 处','capReliefs');
   if(closed){
     const spokes=layout.slice(0,-1);
     const rings=spokes[0].map((_,j)=>spokes.map(row=>row[j]));
     checkRing({center:capCenter,rings,baseZ});
+    for(const [i,relief] of (input.capReliefs??[]).entries()){
+      const path='capReliefs['+i+']';
+      if(!relief||Object.keys(relief).some(k=>!['center','rings'].includes(k)))
+        fail('每处浮面需要 center 和 rings',path);
+      try{checkRing({...relief,baseZ});}
+      catch(error){fail(error.message,path+'.'+error.path);}
+      total+=relief.rings.length*relief.rings[0].length;
+      if(total>10000)fail('主面和浮面总点数不得超过 10000',path);
+      if(relief.center[2]<=capCenter[2]||relief.rings.some((row,j)=>row.some(point=>
+        j>=relief.rings.length-2?Math.abs(point[2]-capCenter[2])>1e-8:point[2]<capCenter[2])))
+        fail('浮面须高于平台，最外两圈与平台等高',path+'.rings');
+    }
   }else validateGrid({points:layout,baseZ},layout.length);
 }
 

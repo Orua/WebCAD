@@ -35,7 +35,7 @@ const geometry = `    const {PI, sin, cos, exp} = Math;
 const curl = key => ({type:'number',key:'curl'+key,label:key+' 卷边增量 (mm)',
   min:-.4,max:.6,step:.05,default:0});
 
-function example(definitionId,title,fields,body) {
+function example(definitionId,title,fields,body,version='1') {
   const source = `defineWorkbench({
   apiVersion: 1, title: ${JSON.stringify(title)},
   fields() { return ${JSON.stringify(fields,null,2)}; },
@@ -43,7 +43,7 @@ function example(definitionId,title,fields,body) {
 ${geometry}${body}
   }
 });`;
-  return {definitionId,title,fields,source,version:'1',apiVersion:1};
+  return {definitionId,title,fields,source,version,apiVersion:1};
 }
 
 export const pairDefinition = example('example.petal-pair','双瓣接谷',[
@@ -68,9 +68,11 @@ export const pairDefinition = example('example.petal-pair','双瓣接谷',[
     if(stage!=='单瓣 A') display('B',B,curlB,-1.5,'#7fc6c3');`);
 
 export const flowerDefinition = example('example.free-flower','自由五瓣花',[
-  {type:'enum',key:'stage',label:'构造阶段',default:'五瓣分开',options:['五瓣分开','原位干拼','三瓣试接','五瓣合面']},
+  {type:'enum',key:'stage',label:'构造阶段',default:'五瓣分开',options:['五瓣分开','原位干拼','三瓣试接','五瓣合面','花心与八蕊','整花']},
   {type:'number',key:'span',label:'最大平面跨度 (mm)',default:30,min:25,max:35,step:.1},
   ...['A','B','C','D','E'].map(curl),
+  {type:'number',key:'heartHeight',label:'花心高度 (mm)',default:.84,min:.3,max:1.6,step:.02},
+  {type:'number',key:'stamenHeight',label:'花蕊基准高度 (mm)',default:.52,min:.2,max:1,step:.02},
 ],`
     const C = {a:192,b:265,l:8.04,r:6.85,reach:15.72,drift:.028,waist:.48,bend:.068,
       notch:.33,tip:.58,rise:2.02,twist:1.14,phase:1.72,turn:-.31};
@@ -99,5 +101,34 @@ export const flowerDefinition = example('example.free-flower','自由五瓣花',
       cad.output({shape,key:'three',name:'三瓣 · 两道谷',color:'#edb37d',parameterPath:'stage'});
       return;
     }
-    const shell=cad.makeBridgedSolid({grids,joins,baseZ,capCenter:[0,0,2.71]});
-    cad.output({shape:shell,key:'flower',name:'五瓣 · 平背',color:'#edb37d',parameterPath:'stage'});`);
+    // The last two rings lie in the seat plane. They fix the rim tangent
+    // and let the cap use each exact edge without a cutter or extra wall.
+    function crown(x,y,a,b,height){
+      const seat=2.71;
+      const profile=[[.18,1],[.44,.93],[.67,.72],[.82,.37],[.91,.08],[.96,0],[1,0]];
+      const rings=profile.map(([r,h])=>Array.from({length:24},(_,i)=>{
+        const t=i*PI/12;
+        return [scale*(x+r*a*cos(t)),scale*(y+r*b*sin(t)),seat+height*h];
+      }));
+      return {center:[scale*x,scale*y,seat+height],rings};
+    }
+    const {heartHeight=.84,stamenHeight=.52}=values;
+    const reliefs=[crown(0,0,.885,.854,heartHeight)];
+    for(let i=0;i<8;i++){
+      const t=PI*i/4+.13+.02*sin(i*1.7),r=1.63+.045*cos(i*2.7);
+      const a=.534+.024*sin(2.15*i);
+      reliefs.push(crown(r*cos(t),r*sin(t),a,a*.954,stamenHeight*(1+.09*cos(2.15*i))));
+    }
+    if(stage==='花心与八蕊'){
+      reliefs.forEach((detail,i)=>{
+        const shape=cad.makeRadialSolid({...detail,baseZ:2.60});
+        cad.output({shape,key:'crown'+i,name:i?'花蕊 '+i:'花心',color:i?'#eeac55':'#ffd57d',
+          parameterPath:i?'stamenHeight':'heartHeight'});
+      });
+      return;
+    }
+    const complete=stage==='整花';
+    const shell=cad.makeBridgedSolid({grids,joins,baseZ,capCenter:[0,0,2.71],
+      ...(complete?{capReliefs:reliefs}:{})});
+    cad.output({shape:shell,key:'flower',name:complete?'自由五瓣花':'五瓣 · 平背',
+      color:'#edb37d',parameterPath:'stage'});`,'2');

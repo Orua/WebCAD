@@ -1151,7 +1151,7 @@ getState().kernelPerformance 含 workerTiming、phaseTimings、snapshotStats、r
 
 页面 API 用 `workbench.listDefinitions({context,library:"builtin",query:"双瓣"})`，取返回的 definitionId、version，调用 `workbench.readDefinition({context,library:"builtin",definitionId,version})`。将 pack 交给 `workbench.importDefinition({context,pack,idempotencyKey})`。省略 library 只查当前工程。读回实例的 definitionId、definitionVersion、definitionSourceHash 可核对版本。编号或版本不存在时返回 WORKBENCH_DEFINITION_NOT_FOUND。未写入的源码需先写入，避免创建示例时丢失编辑。
 
-选择「自由五瓣花」可依次查看五瓣分开、原位干拼、三瓣试接和五瓣合面。A 至 E 按俯视从上方逆时针排列，修改卷边保持各瓣起始点同高。跨度是平面轮廓上两点的最大距离，示例默认 30 mm，底面为 −0.18 mm。周向闭合使用 `capCenter:[x,y,z]`，末片与首片之间也需要一项 joins。每圈去重后 8–160 点，共 4–48 列。每圈同向绕中心一周，第一列和中心同高。中心平台和背面分别封成一张平面。内缘高度不齐、方向反转和遗漏接界都会拒绝执行。
+选择「自由五瓣花」可依次查看五瓣分开、原位干拼、三瓣试接、五瓣合面、花心与八蕊和整花。版本 2 将花心相对高度、八蕊基准高度设为独立参数。分件模式包含检查底座。整花直接缝合浮面边缘，仅保留一张平背。A 至 E 按俯视从上方逆时针排列，修改卷边保持各瓣起始点同高。跨度是平面轮廓上两点的最大距离，示例默认 30 mm，底面为 −0.18 mm。周向闭合使用 `capCenter:[x,y,z]`，末片与首片之间也需要一项 joins。每圈去重后 8–160 点，共 4–48 列。每圈同向绕中心一周，第一列和中心同高。中心平台和背面分别封成一张平面。可用 `capReliefs:[{center,rings}]` 在平台内布置至多 16 个互不相交的浮面。每处的控制圈同 makeRadialSolid，最外两圈与平台等高以保持相切。所有点阵和控制圈合计不超过 10000 点。内缘高度不齐、方向反转和遗漏接界都会拒绝执行。
 
 工作台的 `cad.makeBridgedSolid({grids, joins, baseZ})` 支持逐缝选择接续方式。每道缝的 `{before:0.04, after:0.04, tension:0.72, continuity:"G2"}` 会在两片主面各自的 U 参数域内退让 4%，构造五次过渡面，匹配边界位置、切平面和曲率。两侧使用同向同列的 V 采样。G2 在各端使用两倍退让比例乘 tension 的参数速度。省略 continuity 或选 G1 沿用三次相切接续。两种方法均保留退让带外的原面。检查谷深、反光和局部截面后再应用。非法接续方式返回 PARAM_SCHEMA_INVALID 和对应 joins 下标。
 
