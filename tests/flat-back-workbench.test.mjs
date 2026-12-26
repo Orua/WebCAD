@@ -486,6 +486,25 @@ test('sewing accepts a single closed spherical face and rejects an uncapped hemi
   } finally {close();kernel.dispose();}
 });
 
+test('workbench cut reports exhausted stock separately from a disjoint tool',async()=>{
+  const kernel=new CadKernel(oc);
+  try {
+    const build=async (x,y,z)=>{
+      const source=`defineWorkbench({apiVersion:1,fields(){return []},build(v,cad){
+        const stock=cad.model('box',{width:20,depth:20,height:10});
+        const tool=cad.translate(cad.model('box',{width:40,depth:40,height:40}),[${x},${y},${z}]);
+        cad.output({key:'main',shape:cad.model('cut',{},[stock,tool])});
+      }});`;
+      const {outputs:[{program}]}=await runWorkbenchScript({type:'build',source});
+      return kernel.operation({op:'jsWorkbenchSolid',id:'empty-cut',refs:[],params:{program}},new Map(),{});
+    };
+    await assert.rejects(()=>build(-5,-5,-5),{
+      code:'GEOMETRY_INVALID',message:/切割后未保留任何实体/,details:{reason:'NO_REMAINING_SOLID'},
+    });
+    await assert.rejects(()=>build(100,100,0),{code:'NO_MATERIAL_REMOVED'});
+  } finally {kernel.dispose();}
+});
+
 test('persisted programs reject stale bindings, mixed recipes and foreign operations before replay', async () => {
   const doc = makeProject(await planModel(1.1));
   validateProject(doc);
