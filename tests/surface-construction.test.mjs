@@ -17,6 +17,7 @@ const near=(a,b,tol=1e-5)=>assert.ok(Math.abs(a-b)<=tol,a+' vs '+b);
 import {surfaceOps} from '../src/modeling/freeform/surface-ops.js';
 import {buildNetworkSurface} from '../src/modeling/freeform/network-surface.js';
 import {variableBridge} from '../src/modeling/freeform/variable-bridge.js';
+import {buildSurfaceFill} from '../src/modeling/manufacturing/surface-fill.js';
 const run=(id,s,p)=>construct(id,surfaceOps[id],s,p,cad);
 test('split a saddle along its V isocurve and recover one exact face, including its interior',()=>{
   const pt=(x,y)=>[x,y,.03*x*y],edges=[...[0,10].map(y=>cad.makeLine(pt(0,y),pt(16,y))),...[0,16].map(x=>cad.makeLine(pt(x,0),pt(x,10)))];
@@ -47,6 +48,33 @@ test('split requires a distinct finished boundary for each requested isocurve',(
     } finally {dispose(...faces,separated);}
     assert.throws(()=>split([.3,.7,.70000002]),{code:'FREEFORM_TOLERANCE'});
   } finally {plane.delete();}
+});
+
+test('split smooth trimmed fill with one and two full isoparametric boundaries',()=>{
+  const dome=buildSurfaceFill([],{boundary:{kind:'points',curve:'smooth',
+    points:[[-15,-10,0],[0,-12,0],[15,-10,0],[15,10,0],[0,12,0],[-15,10,0]]},
+    points:[[0,0,3]],output:{kind:'surface'}},cad);
+  try {
+    const {UMin,UMax}=oc.BRepTools.UVBounds(dome.wrapped);
+    for (const positions of [[.5],[.7,.3]]) {
+      const split=run('splitSurface',[dome],{target:f(0),axis:'U',positions});
+      const faces=split.faces, borders=faces.map(face=>face.edges);
+      try {
+        assert.equal(faces.length,positions.length+1);
+        assert.ok(faces.every(face=>face.geomType==='BSPLINE_SURFACE' && validShape(face,oc)));
+        assert.ok(split.freeformReport.areaErrorMm2<1e-3);
+        const shared=borders.flatMap((edges,index)=>edges.filter(edge=>borders.slice(index+1).some(next=>next.some(other=>other.isSame(edge)))));
+        assert.equal(shared.length,positions.length);
+        const cuts=shared.map(edge=>{
+          const adjacent=faces[borders.findIndex(edges=>edges.includes(edge))];
+          const curve=new oc.BRepAdaptor_Curve2d(edge.wrapped,adjacent.wrapped);
+          const uv=curve.Value((curve.FirstParameter()+curve.LastParameter())/2);
+          try{return (uv.X()-UMin)/(UMax-UMin);}finally{dispose(uv,curve);}
+        }).sort((a,b)=>a-b);
+        [...positions].sort((a,b)=>a-b).forEach((position,i)=>near(cuts[i],position,1e-7));
+      } finally {dispose(...borders.flat(),...faces,split);}
+    }
+  } finally {dome.delete();}
 });
 test('cylindrical waterlines, missing levels, cylindrical and conical developments',()=>{
   const cylinder=cad.makeCylinder(5,12),faces=cylinder.faces,side=faces.find(x=>x.geomType==='CYLINDRE');

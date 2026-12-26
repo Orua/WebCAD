@@ -36,19 +36,91 @@ function verifySplitCuts(cutters,faces,splitter,{oc,hold}){
     for(const edge of matches)claimed.add(edge);
   }
 }
-function splitSurface(p,ctx){
-  const {sources,hold,oc,cad}=ctx,face=ctx.face(p.target);
-  const iso=hold(extractIsoCurve(sources,p,cad));
+function splitAlongEdges(face,cutters,ctx){
+  const {hold,oc,cad}=ctx;
   const splitter=ownNativeBoolean(new oc.BRepAlgoAPI_Splitter(),hold);
   const args=hold(new oc.NCollection_List_TopoDS_Shape()),tools=hold(new oc.NCollection_List_TopoDS_Shape());
   args.Append(face.wrapped);
-  const cutters=iso.edges.map(hold);
   for(const edge of cutters)tools.Append(edge.wrapped);
   splitter.SetArguments(args);splitter.SetTools(tools);splitter.Build();
   need(splitter.IsDone(),'无法沿这些等参线切开目标面。');
   const result=hold(cad.cast(splitter.Shape())),shapes=result.faces.map(hold);
   need(shapes.length>1,'切线未将目标面分开。');
   verifySplitCuts(cutters,shapes,splitter,ctx);
+  return {result,shapes};
+}
+
+function transferTrim(face,surface,ctx){
+  const {hold,oc,cad}=ctx;
+  const forward=oc.TopAbs_Orientation.TopAbs_FORWARD;
+  const outer=hold(oc.BRepTools.OuterWire(face.wrapped));
+  const wires=face.wires.map(hold);
+  const mapWire=wire=>{
+    const builder=hold(new oc.BRepBuilderAPI_MakeWire());
+    for(const edge of wire.edges.map(hold)){
+      const source=hold(oc.TopoDS.Edge(hold(edge.wrapped.Oriented(forward))));
+      const pc=hold(new oc.BRepAdaptor_Curve2d(source,face.wrapped));
+      const make=hold(new oc.BRepBuilderAPI_MakeEdge(hold(pc.Curve()),surface,pc.FirstParameter(),pc.LastParameter()));
+      need(make.IsDone(),'无法在原有参数域构造裁剪边。','FREEFORM_PROJECTION');
+      const mapped=hold(make.Edge());
+      need(oc.BRepLib.BuildCurve3d(mapped,1e-8,oc.GeomAbs_Shape.GeomAbs_C2,14,512),
+        '无法重建裁剪边的三维曲线。','FREEFORM_PROJECTION');
+      if(edge.wrapped.Orientation()!==forward)mapped.Reverse();
+      builder.Add(mapped);
+      need(builder.IsDone(),'裁剪环无法闭合。','FREEFORM_PROJECTION');
+    }
+    return hold(builder.Wire());
+  };
+  const boundary=wires.find(wire=>wire.wrapped.IsSame(outer));
+  need(boundary,'无法识别曲面的外部裁剪环。','FREEFORM_PROJECTION');
+  const maker=hold(new oc.BRepBuilderAPI_MakeFace(surface,mapWire(boundary),true));
+  for(const wire of wires.filter(wire=>wire!==boundary))maker.Add(mapWire(wire));
+  need(maker.IsDone(),'无法在原有参数域重建裁剪面。','FREEFORM_PROJECTION');
+  return hold(cad.cast(maker.Face()));
+}
+
+// A fitted boundary's 3D edge can sit within the source tolerance but away
+// from its pcurve. Split the pcurve domain and lift the result to the same
+// carrier so the boundary and the new isocurves agree at every junction.
+function splitSplineTrim(p,face,surface,ctx){
+  const {hold,oc,cad}=ctx;
+  const plane=hold(new oc.BRepBuilderAPI_MakeFace(hold(new oc.gp_Pln())));
+  const chart=hold(oc.BRep_Tool.Surface(hold(plane.Face())));
+  const forward=oc.TopAbs_Orientation.TopAbs_FORWARD;
+  const planar=transferTrim(hold(cad.cast(hold(face.wrapped.Oriented(forward)))),chart,ctx);
+  const iso=hold(extractIsoCurve([planar],{...p,target:{refIndex:0,faceId:0}},cad));
+  const cutters=iso.edges.map(hold);
+  const {shapes:parts}=splitAlongEdges(planar,cutters,ctx);
+  const sewing=hold(new oc.BRepBuilderAPI_Sewing(1e-7,true,true,true,false));
+  for(const part of parts){
+    const lifted=transferTrim(part,surface,ctx);
+    if(face.wrapped.Orientation()!==forward)lifted.wrapped.Reverse();
+    sewing.Add(lifted.wrapped);
+  }
+  sewing.Perform();
+  const sewn=hold(cad.cast(sewing.SewedShape()));
+  const shapes=sewn.faces.map(hold);
+  need(shapes.length===parts.length&&sewing.NbContigousEdges()>=cutters.length&&
+    sewing.NbMultipleEdges()===0&&sewing.NbDeletedFaces()===0,
+    '重建的原曲面裁剪区域未保留全部子面。','FREEFORM_TOLERANCE');
+  const areaOf=shape=>{
+    const props=hold(new oc.GProp_GProps());
+    const error=oc.BRepGProp.SurfaceProperties(shape.wrapped,props,1e-8,false);
+    need(Number.isFinite(error)&&error<=1e-6,'无法核验分面前后的面积。','FREEFORM_TOLERANCE');
+    return props.Mass();
+  };
+  const areaMm2=shapes.reduce((sum,shape)=>sum+areaOf(shape),0);
+  return {shapes,report:{faceCount:shapes.length,areaMm2,areaErrorMm2:sameArea(areaOf(face),areaMm2)}};
+}
+
+function splitSurface(p,ctx){
+  const {sources,hold,oc,cad}=ctx,face=ctx.face(p.target);
+  if(face.geomType==='BSPLINE_SURFACE'){
+    const surface=hold(oc.BRep_Tool.Surface(face.wrapped));
+    if(!surface.IsUClosed()&&!surface.IsVClosed())return splitSplineTrim(p,face,surface,ctx);
+  }
+  const iso=hold(extractIsoCurve(sources,p,cad));
+  const {result,shapes}=splitAlongEdges(face,iso.edges.map(hold),ctx);
   const areaMm2=cad.measureArea(result);
   return {shapes,report:{faceCount:shapes.length,areaMm2,areaErrorMm2:sameArea(cad.measureArea(face),areaMm2)}};
 }
