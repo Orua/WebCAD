@@ -2,7 +2,7 @@
   "id": "run",
   "title": "run",
   "category": "page-method",
-  "version": "2.1.9",
+  "version": "2.1.10",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -669,5 +669,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:61acb175f03bd6b928ef8ee1f7039d9a613d5c00b287fdbcb0a800fda9d7e4c9"
+  "docsHash": "sha256:a7569f48a2bfdee56109604000fd498469738a6a84dbfbf07b66ce5bcf160595"
 }

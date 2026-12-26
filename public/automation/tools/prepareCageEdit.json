@@ -2,7 +2,7 @@
   "id": "prepareCageEdit",
   "title": "prepareCageEdit",
   "category": "page-method",
-  "version": "2.1.9",
+  "version": "2.1.10",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -746,5 +746,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:948229e8d46d9a2dc1ee293a8563c1fbc5d9846c11e3e9bfe16262225ecf2865"
+  "docsHash": "sha256:a087ab9cb3ef9bb0e7a0e09dab0d0860c08c66a2007927f0fdf4caf1bc6a81c7"
 }

@@ -2,7 +2,7 @@
   "id": "connectVector",
   "title": "connectVector",
   "category": "page-method",
-  "version": "2.1.9",
+  "version": "2.1.10",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -230,5 +230,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2e0c82a7fa473e196789ab85c2c2dfda3486ccc40e9c195a52cf40a1379ab043"
+  "docsHash": "sha256:099c1056f603bfc4ab4e9301114fa398324a08d85f6c98cd58999fbfb2030674"
 }
