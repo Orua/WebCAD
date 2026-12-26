@@ -137,6 +137,16 @@
     "cacheImpact": "Bounded per-page request receipts scoped to instance, method, key and arguments. Regenerate the adapter and capability cards.",
     "requiredTests": ["Concurrent and retried imports", "Cancellation and stale instance", "Rejected generic preview commit", "QuickJS source locations"]
   },
+  "comparisonFeedback": {
+    "localImpact": "Let agents operate the current light sweep and inspect document-scoped comparison images and their capture metadata.",
+    "servicesImpact": "None. Existing webcad_view route.",
+    "nativeImpact": "Schema additions in generated host adapter and runtime contract. No capability changes.",
+    "logoImpact": "None.",
+    "contractImpact": "setView.experience.lightSweep and capture.comparisonSlot. Return original image revision and camera independently from live context.",
+    "documentImpact": "Ephemeral images only. No history, document serialization or upload.",
+    "cacheImpact": "Drop on replacement and clear. Recheck slot identity after encoding. No blob URLs or image data in automatic state.",
+    "requiredTests": ["Sweep bounds and stop", "Original revision and replaced slot", "Browser A/B capture, image retrieval, clearing"]
+  },
   "cagePlacementFeedback": {
     "localImpact": "Transform placed SubD witnesses into world coordinates. Keep control cage draft and brush inputs local. Share the placement transform with overlay and handles.",
     "servicesImpact": "None.",

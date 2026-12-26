@@ -184,3 +184,27 @@ test('pending requests reject re-entry, document replacement, revision drift and
   assert.equal(empty.state().render,null);
   await assert.rejects(empty.apply({action:'render',mode:'inspect'}),{code:'CAPABILITY_UNAVAILABLE'});
 });
+
+test('Agent sweep actions expose numeric state, reject unknown settings and release the locked camera',async()=>{
+  const {components}=fixture();
+  const settings={active:false,playing:false,direction:1,azimuth:-65,elevation:23,width:.11,strength:1.6,environmentRotation:0};
+  const lightSweep={
+    read:()=>({...settings,url:'private'}),start(){settings.active=true;},stop(){settings.active=false;settings.playing=false;},
+    play(){settings.playing=true;},pause(){settings.playing=false;},reverse(){settings.direction*=-1;},
+    set(patch){Object.assign(settings,patch);}
+  };
+  const {apply}=createExperienceControls({...components,lightSweep});
+  const run=(operation,extra={})=>apply({action:'lightSweep',operation,...extra});
+  await assert.rejects(run('set',{settings:{width:.01}}),{code:'PARAM_SCHEMA_INVALID'});
+  await assert.rejects(run('set',{settings:{unknown:true}}),{code:'PARAM_SCHEMA_INVALID'});
+  await assert.rejects(run('constructor'),{code:'PARAM_SCHEMA_INVALID'});
+  assert(!settings.active);
+  const state=await run('set',{settings:{azimuth:42}});
+  assert.deepEqual(state.lightSweep,settings);
+  assert.equal(state.lightSweep.azimuth,42);
+  await assert.rejects(apply({action:'layout',layout:'dual'}),{code:'UI_TASK_ACTIVE'});
+  assert.equal((await run('play')).lightSweep.playing,true);
+  assert.equal((await run('reverse')).lightSweep.direction,-1);
+  assert.equal((await run('pause')).lightSweep.playing,false);
+  assert.equal((await run('stop')).lightSweep.active,false);
+});

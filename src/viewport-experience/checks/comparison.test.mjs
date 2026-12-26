@@ -53,3 +53,23 @@ test('reject changes during encoding; clear revokes both published image URLs', 
   await assert.rejects(fetch(first.url));
   await assert.rejects(fetch(second.url));
 });
+
+test('comparison feedback never returns a URL, a detached instance or an image replaced during readback',async()=>{
+  const {state,api}=fixture();
+  await api.capture('A');
+  state.revision++;
+  assert.equal(api.metadata('A').revision,1);
+  assert(!('url' in api.metadata('A')));
+  const prior=state.documentInstanceId;state.documentInstanceId='different';
+  assert.equal(api.metadata('A'),null);
+  await assert.rejects(api.readImage({comparisonSlot:'A'}),{code:'EVIDENCE_UNAVAILABLE'});
+  state.documentInstanceId=prior;
+  const original=globalThis.FileReader;
+  try{
+    globalThis.FileReader=class{readAsDataURL(){queueMicrotask(()=>{this.result='data:image/png;base64,AA==';this.onload();});}};
+    const inflight=api.readImage({comparisonSlot:'A'});
+    api.clear();
+    await assert.rejects(inflight,{code:'EVIDENCE_SUPERSEDED'});
+    assert.equal(api.metadata('A'),null);
+  }finally{if(original===undefined)delete globalThis.FileReader;else globalThis.FileReader=original;}
+});

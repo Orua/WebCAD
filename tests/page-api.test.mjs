@@ -468,3 +468,19 @@ test('API exposes the same zero-based signed station readings as the profile and
  assert.equal(result.probe.valueAxis,'Z');
  assert.equal((await api.measureRelation({...opts,includePoints:false})).probe,undefined);
 });
+
+test('Agent capture of a saved slot preserves historical revision and never redraws the current frame',async()=>{
+  const {api,host,calls}=fixture();
+  host.comparisonCapture=async({comparisonSlot})=>({comparison:{revision:2,slot:comparisonSlot},dataUrl:'data:image/png;base64,aW1hZ2U=',scope:'saved-comparison'});
+  const result=await api.invoke({method:'capture',args:{context:context(),comparisonSlot:'A'}});
+  assert.equal(result.status,'read');
+  assert.equal(result.context.revision,7);
+  assert.equal(result.comparison.revision,2);
+  assert.equal(result.comparison.slot,'A');
+  assert.equal(calls.frame,0);
+  assert.equal(calls.capture,0);
+  for(const args of [{comparisonSlot:'C'},{comparisonSlot:'A',detail:'current'}]){
+    const bad=await api.invoke({method:'capture',args:{context:context(),...args}});
+    assert.equal(bad.status,'failed');
+  }
+});

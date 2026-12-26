@@ -924,12 +924,19 @@ export function createPageAPI(host){
       return evidence.read(input);
     }),
     capture:guarded(async input=>{
-      check(input,['context','maxWidth','format','quality','detail']);
+      check(input,['context','maxWidth','format','quality','detail','comparisonSlot']);
       const format=input.format??'png';
       if(input.detail!==undefined&&!['settled','current'].includes(input.detail))fail('PARAM_SCHEMA_INVALID','detail must be settled or current');
       if(!['png','webp'].includes(format))fail('PARAM_SCHEMA_INVALID','format must be png or webp');
       if(input.maxWidth!==undefined&&(!Number.isInteger(input.maxWidth)||input.maxWidth<64||input.maxWidth>4096))fail('PARAM_RANGE_INVALID','maxWidth must be 64..4096');
       if(input.quality!==undefined&&!(typeof input.quality==='number'&&input.quality>0&&input.quality<=1))fail('PARAM_RANGE_INVALID','quality must be 0..1');
+      if(input.comparisonSlot!==undefined){
+        if(input.detail!==undefined)fail('PARAM_SCHEMA_INVALID','保存的画面不接受当前视口的细节模式。','detail');
+        if(!host.comparisonCapture)fail('CAPABILITY_UNAVAILABLE','当前页面不支持对照画面。');
+        const shot=await host.comparisonCapture(input);
+        const state=check(input,['context','maxWidth','format','quality','comparisonSlot']);
+        return {status:'read',...shot,context:state.context,requestContext:requestContext(state.context)};
+      }
       // Dedicated capture budget: a frame that never arrives fails fast with CAPTURE_TIMEOUT
       // (geometry receipts are unaffected) instead of holding the command slot for the full 90 s.
       let captureTimer;
@@ -939,7 +946,7 @@ export function createPageAPI(host){
       const frameStarted=performance.now();
       await Promise.race([host.frame(),new Promise((_,reject)=>{captureTimer=setTimeout(()=>reject(Object.assign(new Error(`No rendered frame within ${LIMITS.transport.captureTimeoutMs} ms; geometry is unaffected. Do not poll webcad_job for this capture; retry once later or report the view as unconfirmed.`),{code:'CAPTURE_TIMEOUT'})),LIMITS.transport.captureTimeoutMs);})]).finally(()=>clearTimeout(captureTimer));
       const frameMs=Math.round(performance.now()-frameStarted);
-      check(input,['context','maxWidth','format','quality','detail']);
+      check(input,['context','maxWidth','format','quality','detail','comparisonSlot']);
       const display=host.display(),state=current();
       if(display.status!=='rendered'||['documentId','documentInstanceId','revision'].some(k=>display.rendered?.[k]!==state.context[k]))fail('DISPLAY_FAILED','Rendered frame does not match the committed model; call redraw');
       const shot=host.capture({maxWidth:input.maxWidth,format,quality:input.quality??(format==='webp'?0.8:undefined),detail:input.detail??'settled'});

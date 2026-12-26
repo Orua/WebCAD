@@ -88,7 +88,7 @@ function syncRender(panel, value) {
 }
 
 export function createExperienceControls({
-  bookmarks, comparison, navigation, renderModes, multiView, framePerformance, transparency, viewport, refresh
+  bookmarks, comparison, navigation, lightSweep, renderModes, multiView, framePerformance, transparency, viewport, refresh
 }) {
   const find = selector => viewport.host?.querySelector?.(selector);
   const panel = () => find('.viewport-e-render-modes > section');
@@ -120,6 +120,8 @@ export function createExperienceControls({
     }
     return {
       render:read(renderModes, renderState),
+      lightSweep:read(lightSweep,({active,playing,direction,azimuth,elevation,environmentRotation,width,strength})=>
+        ({active,playing,direction,azimuth,elevation,environmentRotation,width,strength})),
       layout:read(multiView, value => ['single','dual','quad'].includes(value.layout)
         ? {layout:value.layout, active:value.active === true, count:count(value.count)} : null),
       transparency:read(transparency, transparencyState),
@@ -171,15 +173,29 @@ export function createExperienceControls({
 
   function perform(action, args, current) {
     switch (action) {
+      case 'lightSweep': {
+        requireView(lightSweep);
+        if(args.operation!=='stop'){
+          requireView(!multiView?.active?.()&&!viewport.sketch&&!viewport.measuring,blocked,'请先切回单视图并结束当前视口工具。');
+        }
+        if(args.operation==='start'||args.operation==='play'||args.operation==='set'){
+          lightSweep.start();
+          const details=find('.viewport-e-sweep');
+          if(details)details.open=true;
+        }
+        if(args.operation==='set')lightSweep.set(args.settings);
+        else if(args.operation!=='start')lightSweep[args.operation]();
+        break;
+      }
       case 'render':
         requireView(renderModes);
-        requireView(!find('.viewport-e-sweep[open]'), blocked, '请先停止扫光。');
+        requireView(!lightSweep?.read().active&&!find('.viewport-e-sweep[open]'), blocked, '请先停止扫光。');
         renderModes.set(args);
         syncRender(panel(), renderState(renderModes.read()));
         break;
       case 'layout': {
         requireView(multiView);
-        requireView(args.layout === 'single' || !(viewport.sketch || viewport.measuring
+        requireView(args.layout === 'single' || !(lightSweep?.read().active || viewport.sketch || viewport.measuring
           || viewport.locationMarking || viewport.anchorDragEnabled || (viewport.gizmoMode ?? 'off') !== 'off'),
         blocked, '请先结束当前视口工具。');
         multiView.set(args.layout);

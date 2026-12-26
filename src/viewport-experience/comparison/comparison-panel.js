@@ -59,7 +59,7 @@ export function mountFrameComparison(host, dependencies) {
   images.append(...slots);
   viewer.append(controls, images);
   host.append(root, viewer);
-  let side = 'B';
+  let side = 'B',origin=[.5,.5];
   let processing = false;
 
   function render() {
@@ -134,11 +134,17 @@ export function mountFrameComparison(host, dependencies) {
     const slot = slots.find(item => item.contains(event.target));
     const bounds = (slot || images).getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
+    origin=[(event.clientX-bounds.left)/bounds.width,(event.clientY-bounds.top)/bounds.height];
     images.style.setProperty('--e-origin', `${(event.clientX - bounds.left) / bounds.width * 100}% ${(event.clientY - bounds.top) / bounds.height * 100}%`);
   });
   renderView();
   render();
-  return {comparison, dispose() {
+  function read(){
+    const A=comparison.metadata('A'),B=comparison.metadata('B');
+    return {A,B,visible:!!B&&!viewer.hidden,mode:mode.value,side,splitPercent:slider.valueAsNumber,
+      zoom:zoom.valueAsNumber/100,origin:[...origin],processing,message:status.textContent};
+  }
+  return {comparison, read, dispose() {
     comparison.dispose();
     root.remove();
     viewer.remove();

@@ -880,6 +880,12 @@ await api.execute({
 
 在「检查 → 关系测量」里，峰谷高差检查单件，峰谷保形对比使用两件。两者均用 `measureRelation({context,mode:"reliefProfile",first,second,plane:"YZ",offset:0,peakRangeMm:[-6,-4],valleyRangeMm:[-4,-2],samples:257,side:"max",includePoints:true})`。单件省略 second。沿平面第一轴从两个区间的最低坐标等距采样到最高坐标。第二轴取最大或最小外廓，峰朝外、谷朝内。返回 baseline、candidate、lossMm（原高差减新高差）和 decision。minReliefMm 检查当前件最低高差，双件可用 maxLossMm 设置损失上限。不设限值时只报告读数。任一区间缺样、不足三站或极值在区间边缘均要求复核。仅检查取样位置，不能证明整个曲面。按世界坐标对齐后比较。
 
+### Agent 读取扫光和同机位对比
+
+通过 `webcad_view` 调用 `setView`。每次只传一条 experience 操作。先设定单视图和所需机位，再用 `{action:"lightSweep",operation:"set",settings:{azimuth:-65,elevation:23,width:0.11,strength:1.6,environmentRotation:0}}` 启动并设置。角度单位为度，方位与环境转角为 ±180，高度为 ±80，灯条宽 0.025–0.5，强度 0.1–4。可只调一个参数。单独的 start、play、pause、reverse、reset、stop 不带 settings。结束时用 stop 释放机位。用 `getState().view.experience.lightSweep` 核对。
+
+`{action:"compareCapture",slot:"A"}` 保存 A，调整灯光再存 B。通过 `getState({compact:true,fields:["inspection"]}).inspection.comparison` 读取画面信息、对照方式 mode、分界百分比 splitPercent、显示侧 side、局部放大 zoom 和归一化中心 origin。通过 `capture({context,comparisonSlot:"A",maxWidth:1024})` 读取 A，B 同理。保存的画面不能与实时细节选项 detail 同用。检查 scope 为 saved-comparison，comparison.revision 是截图时的模型修订，camera 与 lighting 代表当时的机位和扫光。外层 context 表示当前工程。换工程或清空后旧图不可用。读取不改变当前视口或覆盖两张原图。
+
 ### Agent 读取设计人员当前的检查结果
 
 通过 `webcad_read` 调用 `getState({compact:true,fields:["inspection"]})`。这是页面当前状态的按需查询。几何修订号相同的两次读取可能有不同的光标位置。不要用旧的几何摘要代替本次读取。当前工程的精确关系面板结果为 `inspection.relation`，包含此次 `input` 和 `status`，成功时带 `report` 和 `cursor`，失败时带 `error`。改输入、关面板或换工程后不返回原读数。无需打开面板即可直接用 `measureRelation` 计算。

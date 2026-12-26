@@ -25,6 +25,15 @@ export const EXPERIENCE_SCHEMA = {
     action('bookmarkSave', {name, overwrite:flag}, ['name']),
     action('bookmarkRestore', {name}),
     action('bookmarkRemove', {name}),
+    action('lightSweep',{operation:{enum:['start','stop','play','pause','reverse','reset']}}),
+    action('lightSweep',{operation:{const:'set'},settings:{type:'object',additionalProperties:false,
+      properties:{
+        azimuth:{type:'number',minimum:-180,maximum:180},
+        environmentRotation:{type:'number',minimum:-180,maximum:180},
+        elevation:{type:'number',minimum:-80,maximum:80},
+        width:{type:'number',minimum:.025,maximum:.5},
+        strength:{type:'number',minimum:.1,maximum:4}
+      },anyOf:['azimuth','environmentRotation','elevation','width','strength'].map(key=>({required:[key]}))}}),
     action('compareCapture', {slot:{enum:['A','B']}}),
     action('compareRestore'),
     action('compareClear')

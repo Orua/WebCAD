@@ -366,6 +366,7 @@ const eComparison = mountFrameComparison(viewport.host, {
   viewport,
   getContext: () => ({documentId: documentModel.documentId, documentInstanceId, revision}),
   restoreCamera: eBookmarks.bookmarks.restoreState,
+  readLighting:()=>eRenderModes?.sweep?.read()??null,
 });
 
 ePickChooser = createCandidateChooser({viewport,
@@ -443,7 +444,7 @@ function requireSingleViewport(){
 }
 const viewExperience = createExperienceControls({
   bookmarks:eBookmarks.bookmarks, comparison:eComparison.comparison, navigation:eBookmarks.navigation,
-  renderModes:eRenderModes.modes, multiView:eMultiView, framePerformance:eFramePerformance,
+  lightSweep:eRenderModes.sweep,renderModes:eRenderModes.modes, multiView:eMultiView, framePerformance:eFramePerformance,
   transparency:eCrossingTransparency, viewport, refresh,
 });
 let comparisonInstance = documentInstanceId;
@@ -1886,6 +1887,7 @@ const pageAPI=createPageAPI({
     candidates:ePickChooser?.read()??null,
     spatialLine:clone(eSpatialLine?.read()??null),
     framePerformance:clone(eFramePerformance?.read()??null),
+    comparison:eComparison.read(),
     lightSweep:clone(eRenderModes?.sweep?.read()??null)
   }),
   performance:()=>({...performanceRuntime.state(),kernelRebuild:kernelPerformance}),
@@ -1980,6 +1982,7 @@ const pageAPI=createPageAPI({
   prepareDisplay:()=>{const started=performance.now(),pending=!!deferredDisplay;flushDisplayBatch();return {displayWaitMs:Math.round(performance.now()-started),flushedDeferred:pending};},
   display:()=>viewport.displayState(),frame:()=>{flushDisplayBatch();if(lastWarnings.some(w=>w.code==='DISPLAY_FAILED'))throw Object.assign(new Error('Display failed; call redraw'),{code:'DISPLAY_FAILED'});viewport.markModel({documentId:documentModel.documentId,documentInstanceId,revision});return viewport.frame();},capture:(opts)=>viewport.screenshot(opts),
   evidenceSignature:()=>{flushDisplayBatch();if(lastWarnings.some(w=>w.code==='DISPLAY_FAILED'))throw Object.assign(Error('Display failed; call redraw.'),{code:'DISPLAY_FAILED'});viewport.markModel({documentId:documentModel.documentId,documentInstanceId,revision});return viewport.evidenceSignature();},
+  comparisonCapture:opts=>eComparison.comparison.readImage(opts),
   evidenceCapture:opts=>viewport.evidenceCapture(opts),
   view:async input=>{
     flushDisplayBatch();

@@ -54,7 +54,7 @@ export const UI_API_ROUTES = Object.freeze({
   'reference.setLocked':{tools:['reference.setLocked'],method:'execute',usage:'args.locked 为布尔值。'},
   anchorDrag:{tools:['reference.setWorkFrame'],method:'execute',usage:'UI 中约束拖动参考锚点，松手仅更新任务草稿；用户点击应用后提交一次 reference.setWorkFrame。'},
   anchorVisibility:{tools:['setView'],method:'setView',usage:'参考锚点呼吸球显隐为本地 UI 偏好，不改变工程、固定原始坐标或几何 revision。'},
-  viewportExperience:{tools:['setView','getState','queryGeometry','measure','measureRelation','run'],method:'setView',usage:'分屏、书签、产品展示、同机位对照和空闲绘制使用 setView({context,experience:{action,...}})，getState().view.experience 回读。直线用 sketchProfile，量测使用 measure 和 measureRelation。'},
+  viewportExperience:{tools:['setView','capture','getState','queryGeometry','measure','measureRelation','run'],method:'setView',usage:'扫光 lightSweep、分屏、书签、产品展示、同机位对照（capture 传 comparisonSlot 读历史画面）和空闲绘制使用 setView({context,experience:{action,...}})，getState().view.experience 回读。直线用 sketchProfile，量测使用 measure 和 measureRelation。'},
   temporaryDisplay:{tools:['setView'],method:'setView',usage:'temporaryDisplay 为 selectedOnly/transparentOthers/normal；只改临时显隐，不改变工程持久隐藏列表。'},
   occlusionCandidates:{tools:['queryGeometry','setView'],method:'queryGeometry',usage:'人工 Alt+单击读取当前视线候选；AI 按精确几何 queryGeometry 取得明确 body/face/edge 引用，不依赖最前方网格。'},
   commandSearch:{tools:['searchTools'],method:'searchTools',usage:'全局命令搜索使用现有工具名称与 ID；AI 可直接 searchTools，不需打开对话框。'},
