@@ -25,6 +25,7 @@ export const PRECISION_MODEL_OPERATIONS = Object.freeze({
     radiusToleranceMm:{type:'number',minimum:1e-5,maximum:.02}},['edges']),1),
   replaceCutWindow: op(object({carriers:list(object({support:object({uv,pointMm:xyz}),toPatchUv:list(xyz,2,2)}),1,12),
     toleranceMm:tolerance,maxNormalAngleDeg:{type:'number',exclusiveMinimum:0,maximum:1}},['carriers']),3),
+  repairTrimParameters: op(object({maxEdgeShiftMm:{type:'number',minimum:0,maximum:1e-5}},[]),1),
   matchPeriodicBoundary: op(object({halfWidthU:{type:'number',exclusiveMinimum:0,maximum:1e6},
     maxShiftMm:{type:'number',exclusiveMinimum:0,maximum:1e-5},expectedEdges:{type:'integer',minimum:1,maximum:8}}),1),
   clipFlatBack: op(object({axis:{enum:['X','Y']},coordinateMm:param,keep:{enum:['lower','upper']}}),1),

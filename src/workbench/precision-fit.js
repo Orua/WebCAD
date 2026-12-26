@@ -18,7 +18,7 @@ export function fitCubicSpans({from,to,evaluate,derivative,error,tolerance,maxSp
   function append(a,b,depth){
     const first=evaluate(a),last=evaluate(b),width=b-a;
     const poles=[first,add(first,scale(derivative(a),width/3)),sub(last,scale(derivative(b),width/3)),last];
-    const deviations=checks.map(t=>error(a+width*t,bezier(poles,t),cubicDerivative(poles,t,width)));
+    const deviations=checks.map(t=>error(a+width*t,bezier(poles,t),cubicDerivative(poles,t,width),width));
     const maxError=Math.max(...deviations);
     if(Number.isFinite(maxError)&&maxError<=tolerance){
       if(spans.length>=maxSpans)return {parameter:(a+b)/2,maxError,reason:'span-limit'};

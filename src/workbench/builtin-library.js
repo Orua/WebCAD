@@ -20,7 +20,24 @@ const boundaryDefinition={
     }
   });`
 };
-const definitions = [pairDefinition,flowerDefinition,boundaryDefinition];
+const trimFields=[
+  {type:'body',key:'stock',label:'待修正的单实体'},
+  {type:'number',key:'maxEdgeShiftMm',label:'空间边位移上限 (mm)，0 锁定',min:0,max:1e-5,step:1e-7,default:0},
+];
+const trimDefinition={
+  title:'裁线同参修正',definitionId:'example.trim-parameters',version:'1',apiVersion:1,
+  fields:trimFields,
+  source:`defineWorkbench({
+    apiVersion:1,title:'裁线同参修正',
+    fields(){return ${JSON.stringify(trimFields,null,2)};},
+    build({stock,maxEdgeShiftMm=0},cad){
+      if(!stock)throw Error('请选择待修正的精确实体');
+      const shape=cad.model('repairTrimParameters',{maxEdgeShiftMm},[cad.input(stock)]);
+      cad.output({shape,key:'corrected',name:'裁线修正',parameterPath:'stock',replaceInputs:[stock]});
+    }
+  });`
+};
+const definitions = [pairDefinition,flowerDefinition,boundaryDefinition,trimDefinition];
 
 // Return only metadata until a particular version is requested. Project
 // definitions, even those with the same ID, never shadow these examples.

@@ -11,6 +11,7 @@ import {checkWorkbenchProgram} from './model-program.js';
 import {buildSplineFace, buildSphericalPatch, replaceFaceRegion} from './local-region.js';
 import {buildFilletLaw} from './fillet-law.js';
 import {buildFlatBackClip} from './flat-back-clip.js';
+import {repairCurveParameters} from './repair-pcurve.js';
 import {matchPeriodicBoundary} from './periodic-boundary.js';
 import {replaceCutWindow} from './surface-window.js';
 
@@ -225,6 +226,7 @@ export async function buildWorkbenchProgram(cad, program, refs, sources, execute
           case 'sphericalPatch': shape = buildSphericalPatch(cad, params); break;
           case 'replaceFaceRegion': ({shape, report} = replaceFaceRegion(cad, shapes, params)); break;
           case 'filletLaw': ({shape, report} = buildFilletLaw(cad, shapes[0], params)); break;
+          case 'repairTrimParameters': ({shape, report} = repairCurveParameters(cad, shapes[0], params)); break;
           case 'matchPeriodicBoundary': ({shape, report} = matchPeriodicBoundary(cad, shapes[0], params)); break;
           case 'clipFlatBack': ({shape, report} = buildFlatBackClip(cad, shapes[0], params)); break;
           case 'replaceCutWindow': ({shape, report} = replaceCutWindow(cad, shapes, params)); break;

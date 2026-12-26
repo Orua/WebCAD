@@ -1,5 +1,4 @@
-
-import {scope,tuple,distance,dot,sub,norm,lerp} from '../modeling/freeform/exact-input.js';
+import {scope,add,scale,tuple,distance,dot,sub,norm,lerp} from '../modeling/freeform/exact-input.js';
 import {fitCubicSpans,offsetSplineControls} from './precision-fit.js';
 import {makeParameterSpline,precisionFailure} from './local-region.js';
 
@@ -182,7 +181,7 @@ export function alignEdgePcurve(edge,face,maxGapMm,cad,hold,{force=false,extraKn
   return {beforeGapMm,afterGapMm,spanCount};
 }
 
-function recenterEdge(edge,owners,tolerance,cad,hold){
+function recenterEdge(edge,owners,tolerance,cad,hold,maxEdgeShiftMm){
   const oc=cad.getOC();
   if(owners.length!==2||owners.some(face=>oc.BRep_Tool.IsClosed(edge.wrapped,face.wrapped))) {
     fail('当前边的纠偏需要两个独立的支撑面。',{supportCount:owners.length});
@@ -211,6 +210,15 @@ function recenterEdge(edge,owners,tolerance,cad,hold){
     try{return tuple(p);}finally{p.delete();}
   });
   if(!controls)fail('公共边原生样条基的局部位移拟合不可用。',{allowedMm:tolerance});
+  // Insertion preserves the curve. The maximum movement of its poles
+  // bounds the displacement with fixed positive weights.
+  let poleBoundMm=0;
+  for(const [i,xyz] of controls.entries()){
+    const original=curve.Pole(i+1);
+    try{poleBoundMm=Math.max(poleBoundMm,distance(tuple(original),xyz));}finally{original.delete();}
+  }
+  if(!(poleBoundMm<=Math.min(maxEdgeShiftMm,tolerance)))
+    fail('公共边位移上界超出限值。',{poleBoundMm,maxEdgeShiftMm,tolerance});
   for(const [i,xyz] of controls.entries()){
     const handle=new oc.gp_Pnt(...xyz);
     try{curve.SetPole(i+1,handle);}finally{handle.delete();}
@@ -229,14 +237,18 @@ function recenterEdge(edge,owners,tolerance,cad,hold){
   edit.UpdateEdge(edge.wrapped,curve,tolerance);
   if(oc.BRep_Tool.Tolerance(edge.wrapped)>tolerance+1e-13)fail('公共空间边校正提高了原边公差。');
   const uses=owners.map(face=>alignEdgePcurve(edge,face,tolerance,cad,hold,{force:true}));
-  return {uses,maxMovementMm};
+  return {uses,maxMovementMm,poleBoundMm};
 }
 
-export function repairCurveParameters(cad,source,{recenter=false}={}){
+export function repairCurveParameters(cad,source,{recenter=false,maxEdgeShiftMm=recenter?1e-5:0}={}){
+  if(!(Number.isFinite(maxEdgeShiftMm)&&maxEdgeShiftMm>=0&&maxEdgeShiftMm<=1e-5))
+    fail('空间边位移上限须在 0 至 0.00001 mm 范围内。');
+  recenter=maxEdgeShiftMm>0;
   const oc=cad.getOC(),{hold,close}=scope();
   try{
+    if(source.solids.map(hold).length!==1)fail('同参修正需要单一精确实体。');
     const flags=hold(new oc.BRepCheck_Analyzer(source.wrapped,true,false,true));
-    if(flags.IsValid())return {shape:source.clone(),report:{strictValid:true,correctedFaceUses:0,strictFailuresBefore:0}};
+    if(flags.IsValid())return {shape:source.clone(),report:{strictValid:true,correctedFaceUses:0,strictFailuresBefore:0,adjustedEdgeCount:0,maxEdgeMovementMm:0,maxPoleShiftMm:0,refinedUses:0,edges:[]}};
     const transform=hold(new oc.BRepBuilderAPI_Transform(source.wrapped,hold(new oc.gp_Trsf()),true,false));
     const result=hold(cad.cast(hold(transform.Shape())));
     if(!(result instanceof cad.Solid))fail('曲线同参修复要求来源是单一精确实体。');
@@ -262,8 +274,8 @@ export function repairCurveParameters(cad,source,{recenter=false}={}){
           }
           const owners=faces.filter((_,i)=>byFace[i].some(other=>other.isSame(edge)));
           try{
-            const correction=recenterEdge(edge,owners,tolerance,cad,hold);
-            adjusted.push({edge,maxMovementMm:correction.maxMovementMm});
+            const correction=recenterEdge(edge,owners,tolerance,cad,hold,maxEdgeShiftMm);
+            adjusted.push({edge,maxMovementMm:correction.maxMovementMm,poleBoundMm:correction.poleBoundMm});
             reports.push(...correction.uses.filter(Boolean).map(report=>({...report,faceIndex:index})));
           }catch(cause){
             fail('公共空间边校正未满足原公差。',{faceIndex:index,...cause.details,message:cause.message??String(cause)});
@@ -298,11 +310,19 @@ export function repairCurveParameters(cad,source,{recenter=false}={}){
         }catch(error){return [{faceIndex:i,status,error:error.message??String(error)}];}
         finally{dispose();}
       }));
-      for(const {edge,faceIndex,toleranceMm,exactCandidateGapMm,peakParameter} of suspects){
+      for(const {edge,faceIndex,toleranceMm,exactCandidateGapMm} of suspects){
         if(!edge||!(exactCandidateGapMm>=toleranceMm*.995))continue;
-        const next=alignEdgePcurve(edge,faces[faceIndex],toleranceMm,cad,hold,
-          {force:true,extraKnots:[peakParameter],fitFactor:.92});
-        if(next){reports.push({...next,faceIndex});refinedUses++;}
+        const reader=edgeSupportSampler(edge,faces[faceIndex],oc,hold);
+        const knots=intervalKnots(reader,oc,hold);
+        const match=fitTrimOnKnotSpans(reader,knots,toleranceMm,oc,hold);
+        const edit=hold(new oc.BRep_Builder());
+        edit.UpdateEdge(edge.wrapped,match.curve,faces[faceIndex].wrapped,toleranceMm);
+        edit.Range(edge.wrapped,faces[faceIndex].wrapped,reader.from,reader.to);
+        edit.SameRange(edge.wrapped,true);
+        edit.SameParameter(edge.wrapped,true);
+        if(oc.BRep_Tool.Tolerance(edge.wrapped)>toleranceMm+1e-13)fail('逐段修正未保持原边公差。',{faceIndex});
+        reports.push({faceIndex,beforeGapMm:exactCandidateGapMm,afterGapMm:match.afterGapMm,spanCount:match.spanCount});
+        refinedUses++;
       }
       exact=hold(new oc.BRepCheck_Analyzer(result.wrapped,true,false,true));
       if(!exact.IsValid())fail('按实测超差位置再次拟合后仍有严格边面检查未通过。',{
@@ -310,8 +330,54 @@ export function repairCurveParameters(cad,source,{recenter=false}={}){
         correctedFaceUses:reports.length,refinedUses,adjustedEdgeCount:adjusted.length,
         maxEdgeMovementMm:Math.max(0,...adjusted.map(row=>row.maxMovementMm)),suspects:suspects.map(({edge,...values})=>values)});
     }
+    for(const edge of source.edges.map(hold)){
+      const mapped=hold(cad.cast(hold(transform.ModifiedShape(edge.wrapped))));
+      if(oc.BRep_Tool.Tolerance(mapped.wrapped)>oc.BRep_Tool.Tolerance(edge.wrapped)+1e-13)
+        fail('存在高于原边公差的修正结果。');
+    }
     return {shape:result.clone(),report:{strictValid:true,correctedFaceUses:reports.length,strictFailuresBefore:bad.length,refinedUses,
+      maxPoleShiftMm:Math.max(0,...adjusted.map(row=>row.poleBoundMm)),
       adjustedEdgeCount:adjusted.length,maxEdgeMovementMm:Math.max(0,...adjusted.map(row=>row.maxMovementMm)),
       maxBeforeGapMm:Math.max(0,...reports.map(r=>r.beforeGapMm)),maxAfterGapMm:Math.max(0,...reports.map(r=>r.afterGapMm)),edges:reports}};
   }finally{close();}
+}
+
+// Partition at BOTH the spatial and trim knots. A smooth UV error can
+// grow very differently along the two surface tangents. Use the metric
+// of this face to constrain both position and first-order drift.
+function fitTrimOnKnotSpans(reader,breaks,limit,oc,hold){
+  const memo=new Map();
+  const sample=t=>{
+    if(!memo.has(t))memo.set(t,reader.solve(t));
+    const value=memo.get(t);
+    if(!(value.gap<limit)||!value.dUv)fail('空间边无法投影到原边公差内',{parameter:t,projectedGapMm:value.gap,allowedGapMm:limit});
+    return value;
+  };
+  const at=hold(new oc.gp_Pnt2d());
+  const unique=breaks.filter((t,i)=>!i||t-breaks[i-1]>(reader.to-reader.from)*1e-12);
+  const split=unique.slice(1,-1);
+  // The derivative mismatch is a subdivision indicator. Verify native
+  // curves separately and require a strict check after fitting.
+  const fit=fitCubicSpans({from:reader.from,to:reader.to,knots:split,maxSpans:1536,
+    evaluate:t=>sample(t).uv,derivative:t=>sample(t).dUv,
+    error:(t,uv,derivative,width)=>{
+      const hit=sample(t);
+      const d=sub(derivative,hit.dUv);
+      const drift=norm(add(scale(hit.du,d[0]),scale(hit.dv,d[1])));
+      return (reader.gap(t,uv)+drift*width/8)/limit;
+    },tolerance:1,checks:[.0625,.1875,.3125,.4375,.5625,.6875,.8125,.9375]});
+  if(fit.failure)fail('双曲线结点分段未收敛',{...fit.failure,allowedGapMm:limit});
+  const curve=makeParameterSpline(fit,oc,hold);
+  let peak=0,parameter=null;
+  for(let i=1;i<fit.axis.knots.length;i++){
+    const l=fit.axis.knots[i-1],h=fit.axis.knots[i];
+    for(let j=0;j<=16;j++){
+      const t=l+(h-l)*j/16;
+      curve.D0(t,at);
+      const gap=reader.gap(t,[at.X(),at.Y()]);
+      if(gap>peak){peak=gap;parameter=t;}
+    }
+  }
+  if(peak>limit)fail('实体裁线逐段复核超差',{parameter,afterGapMm:peak,allowedGapMm:limit});
+  return {curve,afterGapMm:peak,spanCount:fit.axis.knots.length-1};
 }

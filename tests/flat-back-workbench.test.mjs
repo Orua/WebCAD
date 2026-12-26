@@ -615,3 +615,27 @@ test('periodic trim correction keeps the space curve, tolerance and remote face 
     assert.throws(()=>matchPeriodicBoundary(cad,shape,opts));
   }finally{close();}
 });
+
+test('same-parameter repair leaves the original cylinder and its spatial edges untouched by default',async()=>{
+  const {repairCurveParameters}=await import('../src/workbench/repair-pcurve.js');
+  const {scope}=await import('../src/modeling/freeform/exact-input.js');
+  const {hold,close}=scope();
+  try{
+    const body=hold(cad.makeCylinder(3,6));
+    const face=body.faces.map(hold).find(f=>f.geomType==='CYLINDRE'||f.geomType==='CYLINDER');
+    const edge=face.edges.map(hold).find(e=>e.geomType==='CIRCLE');
+    const trim=hold(new oc.BRepAdaptor_Curve2d(edge.wrapped,face.wrapped));
+    hold(trim.Curve()).Translate(hold(new oc.gp_Vec2d(.00001,0)));
+    const strict=s=>hold(new oc.BRepCheck_Analyzer(s.wrapped,true,false,true)).IsValid();
+    assert.equal(strict(body),false);
+    const original=body.serialize();
+    const {shape,report}=repairCurveParameters(cad,body);
+    hold(shape);
+    assert.equal(strict(shape),true);
+    assert.equal(report.adjustedEdgeCount,0);
+    assert.equal(report.maxPoleShiftMm,0);
+    assert.equal(body.serialize(),original);
+    assert.ok(Math.abs(cad.measureVolume(shape)-54*Math.PI)<1e-7);
+    assert.throws(()=>repairCurveParameters(cad,body,{maxEdgeShiftMm:1}),{code:'WORKBENCH_PCURVE_REPAIR_FAILED'});
+  }finally{close();}
+});

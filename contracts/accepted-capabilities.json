@@ -946,7 +946,8 @@
     "filletLaw",
     "replaceCutWindow",
     "clipFlatBack",
-    "matchPeriodicBoundary"
+    "matchPeriodicBoundary",
+    "repairTrimParameters"
   ],
   "workbenchTools": [
     "workbench.modelCapabilities",

@@ -8,6 +8,10 @@ function previewMeasurements(report){
       lines.push('接缝间隙 '+check.maxGapMm.toPrecision(3)+' mm，最大法向差 '+check.maxNormalAngleDeg.toFixed(4)+'°');
     } else if(check.op==='filletLaw'){
       lines.push('截面最大半径偏差 '+check.maxRadiusErrorMm.toPrecision(3)+' mm');
+    } else if(check.op==='repairTrimParameters'){
+      lines.push('本步严格检查通过 · 修正前 '+check.strictFailuresBefore+' 张面未通过',
+        '裁线修正 '+check.correctedFaceUses+' 次 · 调整空间边 '+check.adjustedEdgeCount+' 条',
+        '最大控制点位移 '+check.maxPoleShiftMm.toPrecision(4)+' mm');
     } else if(check.op==='matchPeriodicBoundary'){
       lines.push('本步严格检查通过 · '+check.repairs.length+' 条边',
         '最大控制点位移 '+check.maxPoleShiftMm.toPrecision(4)+' mm',
@@ -29,7 +33,13 @@ export function describeWorkbenchOutput(item) {
 }
 
 function failureSummary(error){
-  const {resolvedGapMm,toleranceMm,propagatedEdges}=error.details??{};
+  const {resolvedGapMm,toleranceMm,propagatedEdges,failed,expectedEdges,projectedGapMm,allowedGapMm}=error.details??{};
+  if(Array.isArray(failed)&&Number.isInteger(expectedEdges)){
+    return error.message+'\n实际 '+failed.length+' 张面未通过，预期 '+expectedEdges+'。';
+  }
+  if(Number.isFinite(projectedGapMm)&&Number.isFinite(allowedGapMm)){
+    return error.message+'\n投影残差 '+projectedGapMm.toPrecision(4)+' mm，原边公差 '+allowedGapMm.toPrecision(4)+' mm。';
+  }
   if (Number.isFinite(resolvedGapMm)&&Number.isFinite(toleranceMm)) {
     return error.message+'\n裁线实测 '+resolvedGapMm.toPrecision(3)+' mm，允许 '+toleranceMm.toPrecision(3)+' mm。';
   }
