@@ -579,6 +579,38 @@ test('sewn petal pair distinguishes G1 from G2 on both sides',async()=>{
   }
 });
 
+test('patch rim matching works on a copy, limits displacement and protects its middle',async()=>{
+  const {matchPatchRims}=await import('../src/workbench/match-patch-rims.js');
+  const {makeParameterSpline}=await import('../src/workbench/local-region.js');
+  const {hold,close}=scope();
+  try{
+    const box=hold(cad.makeBox([0,0,0],[12,12,12]));
+    const support=hold(oc.BRep_Tool.Surface(box.faces.map(hold)[0].wrapped));
+    const poles=Array.from({length:4},(_,i)=>Array.from({length:10},(_,j)=>{
+      const pt=tuple(hold(support.Value(i/3,j/9)));
+      if(i===1&&j===0)pt[0]+=3e-6;
+      return pt;
+    }));
+    const u={degree:3,knots:[0,1],multiplicities:[4,4]};
+    const v={degree:3,knots:[0,1,2,3,4,5,6,7],multiplicities:[4,1,1,1,1,1,1,4]};
+    const face=hold(buildSplineFace(cad,{poles,u,v})),before=face.serialize();
+    const corners=[[0,0],[1,0],[1,1],[0,1]];
+    const trims=corners.map((p,i)=>makeParameterSpline({poles:[p,corners[(i+1)%4]],
+      axis:{degree:1,knots:[0,1],multiplicities:[2,2]}},oc,hold));
+    const fit=(maxPoleShiftMm,vMaxEdge=2)=>matchPatchRims(cad,face,support,trims,{maxPoleShiftMm,vMinEdge:0,vMaxEdge},hold);
+    assert.throws(()=>fit(1e-8),e=>e.code==='WORKBENCH_PATCH_INVALID'&&e.details.requiredMm>1e-8);
+    assert.throws(()=>fit(1e-5,1),{code:'WORKBENCH_PATCH_INVALID'});
+    const {patch,report}=fit(1e-5);
+    assert.ok(report.rims[0].beforeGapMm>1e-6);
+    assert.ok(report.rims.every(r=>r.afterGapMm<1e-9));
+    assert.equal(report.rims[1].reversed,true);
+    assert.deepEqual(report.protectedV,[3,4]);
+    const a=hold(new oc.BRepAdaptor_Surface(face.wrapped,true)),b=hold(new oc.BRepAdaptor_Surface(patch.wrapped,true));
+    for(const x of [.1,.5,.9])assert.ok(hold(a.Value(x,3.5)).Distance(hold(b.Value(x,3.5)))<1e-10);
+    assert.equal(face.serialize(),before);
+  }finally{close();}
+});
+
 test('fixed bridge sections distinguish unavailable, partial and invalid requests',async()=>{
   const {readExample}=await import('../src/workbench/builtin-library.js');
   const {source}=readExample('example.petal-pair','2');

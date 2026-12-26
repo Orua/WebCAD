@@ -20,6 +20,8 @@ export const PRECISION_MODEL_OPERATIONS = Object.freeze({
   sphericalPatch: op(object({center:xyz,axis:xyz,xDirection:xyz,radius,latitudeMinDeg:{type:'number',minimum:-90,maximum:90},
     latitudeMaxDeg:{type:'number',minimum:-90,maximum:90}}),0),
   replaceFaceRegion: op(object({support:object({uv,pointMm:xyz}),aperture:list(apertureEdge,1,12),toleranceMm:tolerance,
+    matchRims:object({vMinEdge:{type:'integer',minimum:0,maximum:3},vMaxEdge:{type:'integer',minimum:0,maximum:3},
+      maxPoleShiftMm:{type:'number',exclusiveMinimum:0,maximum:.00005}}),
     maxNormalAngleDeg:{type:'number',exclusiveMinimum:0,maximum:1}},['support','aperture']),2,7),
   filletLaw: op(object({edges:list(radiusEdge,1,16),pickToleranceMm:{type:'number',minimum:1e-7,maximum:.25},
     radiusToleranceMm:{type:'number',minimum:1e-5,maximum:.02}},['edges']),1),

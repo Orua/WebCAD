@@ -10,7 +10,7 @@ export const WORKBENCH_MODEL_GUIDE = [
   '### 局部接补、半径规律和保形裁剪',
   '',
   '- `splineFace` 用实际控制点、阶数、节点与重数建独立曲面，允许权重和周期轴。`sphericalPatch` 创建有界解析球面片。两者均可作为中间几何。',
-  '- `replaceFaceRegion` 在当前精确实体的一个支撑面上按闭合 UV 样条开口，再缝回一张或多张作者提供的曲面。用同一个 `support` 内的世界点和原面 UV 验证面身份。开口线须按内环方向且完全位于支撑面内。回读接缝实测间隙、法向差、接补面数和开口面积。',
+  '- `replaceFaceRegion` 在当前精确实体的一个支撑面上按闭合 UV 样条开口，再缝回一张或多张作者提供的曲面。用同一个 `support` 内的世界点和原面 UV 验证面身份。开口线须按内环方向且完全位于支撑面内。回读接缝实测间隙、法向差、接补面数和开口面积。可选 matchRims:{vMinEdge:0,vMaxEdge:2,maxPoleShiftMm:0.000012} 仅适用于四段开口和单张完整矩形补片。两个编号从零起，按开口顺序选相对两段，分别对应补片 V 下限和上限，端点自动判向。固定支撑面和开口，按归一化参数对齐，沿 U 插结后仅调整补片两侧各三列控制点。U 两端不动。只接受未放置的非周期非有理夹持样条，两向至少三次且中段保护区非空。位移限值单位 mm，须大于 0 且不超过 0.00005。本步整件必须严格通过，后续步骤需重新核验。检查 modelReport.checks[].rimMatch 的 protectedV、refinedUPoles 和 rims 的 beforeGapMm、afterGapMm、poleBoundMm、worstU、samples。WORKBENCH_PATCH_INVALID 时查 error.details 的 edgeIndex 和 requiredMm，未提交候选。',
   '- `replaceCutWindow` 接收原实体、实体刀具和一张接补面。对每张参与切口的刀具面提供点和 UV 见证，以及两行 `toPatchUv` 系数 `[a,b,c]`，将当前切线的参数 `(u,v)` 映射到接补面参数 `a*u+b*v+c`。使用实际布尔裁线求局部对齐。当前只接受一个闭合开口。超出 `toleranceMm` 的投影、缝合或严格边面检查失败时，保留已提交实体。',
   '- `filletLaw` 按共属一条真实边的唯一世界端点匹配，`s` 表示从 `fromMm` 到 `toMm` 的归一化弧长。站点覆盖 0 至 1，相邻站点最小间隔 0.0001。相同相邻半径定义恒半径段，其余按平滑曲线过渡。回读法截面的 `radiusMm`、`radiusErrorMm` 和拟合残差。默认截面半径容差 0.001 mm。接合链扩展到未指定的相切边时拒绝。',
   '- `cad.model("matchPeriodicBoundary",{expectedEdges:1,halfWidthU:0.5,maxShiftMm:0.000008},[cad.input(stock)])` 仅修正单实体上严格检查失败、沿固定 U 的全周 V 周期样条边。expectedEdges 指 1–8 个失败面，每面恰有一条同域超差边。仅支持无定位变换的非有理样条，U 至少五次，V 至少三次。halfWidthU 是支撑面 U 参数半宽。maxShiftMm 是控制点最大位移，正数且不超过 0.00001 mm。固定空间边和原边公差，在副本内移动局部支撑面，预览读取 repairs 的 faceId、edgeId、uRange、beforeGapMm、afterGapMm、edgeToleranceMm 和 maxPoleShiftMm。仅当本步整件严格检查通过才返回候选。失败码 WORKBENCH_PCURVE_REPAIR_FAILED，后续加工仍需重新严格检查。',

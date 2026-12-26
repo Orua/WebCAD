@@ -43,8 +43,8 @@ const writeErrors = Object.freeze([
 export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
   modelCapabilities: {
     title: '读取脚本工作台组合建模操作',
-    synonyms: ['组合建模', '动态三维代码', '局部曲面接补', '周期边局部修正', '裁线同参修正', '变半径', '浮雕裁剪', 'cad.model', '模型配方'],
-    purpose: '读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。',
+    synonyms: ['组合建模', '动态三维代码', '局部曲面接补', '补片贴合', '边缘贴合', '修顺裁线', 'matchRims', '周期边局部修正', '裁线同参修正', '变半径', '浮雕裁剪', 'cad.model', '模型配方'],
+    purpose: '读取 build 内的精确建模操作、参数和输入数量，包括 replaceFaceRegion.matchRims 补片边缘贴合、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。',
     input: 'workbench.modelCapabilities({context})',
     output: 'status:read, programVersion, limits, operations[{op,paramsSchema,minInputs,maxInputs}], context',
     argumentKeys: ['context'],
@@ -101,12 +101,12 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
   preview: {
     title: '预览工作台构建',
     synonyms: ['预览', 'preview', '试跑', '接缝间隙', '法曲率差', '保护区', '双瓣接谷', '五瓣接缝', '保留中段', '谷深', '接谷保形', '固定截面', '谷底高度', '截面下陷'],
-    purpose: '在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差、protectedRegions 保护区偏移和 profiles 对 G1 中段的同参偏差及可选 sections 固定截面下陷，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。',
+    purpose: '在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。接补启用 matchRims 时读 modelReport.checks[].rimMatch 的实际位移上界、贴合前后偏差和受保护 V 范围，超限查 error.details。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差、protectedRegions 保护区偏移和 profiles 对 G1 中段的同参偏差及可选 sections 固定截面下陷，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。',
     input: 'workbench.preview({context,workbenchId,idempotencyKey})',
     output: 'status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance,inputIds?,replaceInputs?,modelReport?}], rebuiltBodyIds, fields, error{code,message,path,details?}?',
     argumentKeys: ['context', 'workbenchId', 'idempotencyKey'],
     contextPolicy: 'revision',
-    errorCodes: [...writeErrors, 'PARAM_RANGE_INVALID', 'STALE_REFERENCE', 'HISTORY_INVALID', 'UNSAFE_LEGACY_REFERENCE', 'GEOMETRY_INVALID', 'BLEND_BUILD_FAILED', 'SCOPE_EXPANSION_REQUIRED', 'SELECTOR_EMPTY', 'WORKBENCH_CLEARANCE_FAILED', 'WORKBENCH_PCURVE_REPAIR_FAILED', 'WORKBENCH_BUILD_FAILED', 'WORKBENCH_DUPLICATE_OUTPUT', 'WORKBENCH_OUTPUT', 'WORKBENCH_CANCELLED', 'KERNEL_BUSY'],
+    errorCodes: [...writeErrors, 'PARAM_RANGE_INVALID', 'STALE_REFERENCE', 'HISTORY_INVALID', 'UNSAFE_LEGACY_REFERENCE', 'GEOMETRY_INVALID', 'BLEND_BUILD_FAILED', 'SCOPE_EXPANSION_REQUIRED', 'SELECTOR_EMPTY', 'WORKBENCH_CLEARANCE_FAILED', 'WORKBENCH_PATCH_INVALID', 'WORKBENCH_PCURVE_REPAIR_FAILED', 'WORKBENCH_BUILD_FAILED', 'WORKBENCH_DUPLICATE_OUTPUT', 'WORKBENCH_OUTPUT', 'WORKBENCH_CANCELLED', 'KERNEL_BUSY'],
     minimalExample: {context: {sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>',expectedRevision:0}, workbenchId: '<wb_…>', idempotencyKey: '<uuid>'},
   },
   status: {

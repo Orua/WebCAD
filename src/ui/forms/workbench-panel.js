@@ -36,6 +36,12 @@ function previewMeasurements(report){
       }
     } else if(check.op==='replaceFaceRegion'||check.op==='replaceCutWindow'){
       lines.push('接缝间隙 '+check.maxGapMm.toPrecision(3)+' mm，最大法向差 '+check.maxNormalAngleDeg.toFixed(4)+'°');
+      if(check.rimMatch){
+        const {protectedV,rims}=check.rimMatch;
+        lines.push('本步严格检查通过 · 保护 V '+protectedV.map(v=>v.toPrecision(4)).join(' 至 '));
+        for(const rim of rims)lines.push('开口边 '+rim.edgeIndex+' 偏差 '+rim.beforeGapMm.toPrecision(3)+
+          ' → '+rim.afterGapMm.toPrecision(3)+' mm，位移上界 '+rim.poleBoundMm.toPrecision(3)+' mm');
+      }
     } else if(check.op==='filletLaw'){
       lines.push('截面最大半径偏差 '+check.maxRadiusErrorMm.toPrecision(3)+' mm');
     } else if(check.op==='repairTrimParameters'){

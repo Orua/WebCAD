@@ -1,3 +1,4 @@
+import {matchPatchRims} from './match-patch-rims.js';
 import {scope, dot, unit, distance, tuple} from '../modeling/freeform/exact-input.js';
 
 export function precisionFailure(code, message, details) {
@@ -227,7 +228,15 @@ export function replaceFaceRegion(cad, [stock,...patches], params) {
     });
     if (matching.length !== 1) fail('当前几何中无法唯一定位 UV 开口的支撑面。',{matchCount:matching.length});
     const source = matching[0], surface = hold(oc.BRep_Tool.Surface(source.wrapped));
-    const boundary = parameterWire(params.aperture.map(spec=>makeParameterSpline(spec,oc,hold)),surface,oc,hold);
+    const trims=params.aperture.map(spec=>makeParameterSpline(spec,oc,hold));
+    const boundary=parameterWire(trims,surface,oc,hold);
+    let rimMatch;
+    if(params.matchRims!==undefined){
+      if(patches.length!==1)fail('边缘贴合需要一张独立的矩形补片。');
+      const fitted=matchPatchRims(cad,patches[0],surface,trims,params.matchRims,hold);
+      patches=[fitted.patch];
+      rimMatch=fitted.report;
+    }
     const maker = hold(new oc.BRepBuilderAPI_MakeFace(source.wrapped));
     maker.Add(boundary);
     if (!maker.IsDone()) fail('支撑曲面开口构造未完成。');
@@ -236,7 +245,8 @@ export function replaceFaceRegion(cad, [stock,...patches], params) {
     const apertureAreaMm2 = cad.measureArea(source)-cad.measureArea(opened);
     if (!(apertureAreaMm2>1e-8)) fail('开口没有在原支撑面上减少实际面积。');
     const welded = sewLocalSolid(cad,[...faces.map(face=>face===source?opened:face),...patches],patches,
-      {toleranceMm,maxNormalAngleDeg:params.maxNormalAngleDeg??.1},hold);
-    return {...welded,report:{...welded.report,apertureAreaMm2}};
+      {toleranceMm,maxNormalAngleDeg:params.maxNormalAngleDeg??.1,
+        strict:!!rimMatch,checkSpaceCurve:!!rimMatch},hold);
+    return {...welded,report:{...welded.report,apertureAreaMm2,...(rimMatch?{rimMatch,strictValid:true}:{})}};
   } finally { close(); }
 }
