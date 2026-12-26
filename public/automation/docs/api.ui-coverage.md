@@ -1475,7 +1475,7 @@
       "getDebugReport"
     ],
     "method": "execute",
-    "usage": "subdBody 可选 conversionMode=adaptive，按 fittingTolerance 检查最终采样偏差，读取 conversion.adaptive。读取历史中 subdBody 的原始 cage，以 feature.edit 提交修改后的 cage 或追加 brushes。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getDebugReport({includeState:true}) 读取编辑选择和固定点，getState 回读实体 subdApproximation。"
+    "usage": "subdBody 可选 conversionMode=adaptive，按 fittingTolerance 检查最终采样偏差，读取 conversion.adaptive。读取历史中 subdBody 的原始 cage，以 feature.edit 提交修改后的 cage 或追加 brushes。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getState({fields:[\"inspection\"]}) 的 inspection.cage 读取局部草稿、软权重、笔刷预览和世界显示点。getState 回读实体 subdApproximation 与最终偏差的世界坐标。"
   },
   "inspectSurfaceQuality": {
     "tools": [

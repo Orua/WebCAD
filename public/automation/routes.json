@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.89.0",
-  "buildId": "6af81966a4596d4ad08e092fe72f2a8a92a6c878-src-894256f22687c07f",
-  "catalogHash": "sha256:916e550cecf4333c0fa47c026982aa4b7646dc49aae554be298f9e4828351faf",
-  "docsHash": "sha256:55f527e0b3b362efc7dbfbe08be3fc90b50ddffca07ca099258132d9298819d4",
+  "buildId": "b5823bbe2a8d277790c788b5be46aba20f8ecf0c-src-e1bb748d57cdd9cb",
+  "catalogHash": "sha256:d6c97e1133af76729831410e65df367bc765a7ea5c05ef5274b5745c17be9c64",
+  "docsHash": "sha256:90a197129fe7e333e3080ab851e2f0d902ed14d9850999dcd7a4b614f4aed487",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -369,7 +369,7 @@
         "getDebugReport"
       ],
       "method": "execute",
-      "usage": "subdBody 可选 conversionMode=adaptive，按 fittingTolerance 检查最终采样偏差，读取 conversion.adaptive。读取历史中 subdBody 的原始 cage，以 feature.edit 提交修改后的 cage 或追加 brushes。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getDebugReport({includeState:true}) 读取编辑选择和固定点，getState 回读实体 subdApproximation。"
+      "usage": "subdBody 可选 conversionMode=adaptive，按 fittingTolerance 检查最终采样偏差，读取 conversion.adaptive。读取历史中 subdBody 的原始 cage，以 feature.edit 提交修改后的 cage 或追加 brushes。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getState({fields:[\"inspection\"]}) 的 inspection.cage 读取局部草稿、软权重、笔刷预览和世界显示点。getState 回读实体 subdApproximation 与最终偏差的世界坐标。"
     },
     "ellipsoid": {
       "tools": [
