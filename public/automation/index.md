@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.88.0 · 操作目录 sha256:03aadea31a5585be72afe4817e94e2a298829aff8e17c4a793d85f4e275ed05e
+API 1.88.0 · 操作目录 sha256:cf797e5ee0608179952b5ab226589f93748e7b2811f01f9f3869d975d726f8b0
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -400,7 +400,7 @@ API 1.88.0 · 操作目录 sha256:03aadea31a5585be72afe4817e94e2a298829aff8e17c4
 - `resolvePlacement` · page-method · resolvePlacement({context,op,params,refs,placement})；当前支持 C/T 以及已登记的轴和平面操作。
 - `execute` · page-method · execute({context,idempotencyKey,action,args}); action 来自当前命令合同。
 - `measure` · page-method · measure({context,bodyId,kind?:"body"|"face"|"edge"|"region",topologyId?,minMm?,maxMm?}) 或 measure({context,points:[[x,y,z],[x,y,z]]}); 面/边需当前范围内的非负整数 topologyId；整个实体测量不接受 topologyId。kind:region 用轴对齐 minMm/maxMm 做只读精确交集体积，不接受 topologyId 或 points，也不回填实体的整体体积。坐标点模式不可混用实体或区域字段。
-- `measureRelation` · page-method · measureRelation({context,mode:"shortest"|"centerDistance"|"axisAlignment"|"pointFace"|"parallelFaces"|"planeSample"|"rayHits",first?,second?,face?,pointWorld?,plane?,offset?,samples?,includePoints?,direction?})；引用形式 {bodyId,kind:"body"|"edge"|"face",topologyId?}。planeSample：first 为实体，plane XY|XZ|YZ + offset（世界坐标）+ samples 4–512（默认 64），一次返回该截面的环数、每环长度/面积/平面内宽高与总范围（includePoints:true 才附采样点），用于取机身某站位的宽高，不必建截面特征再 queryGeometry。rayHits：first 为实体，pointWorld 起点 + direction 方向，返回沿射线按距离排序的全部精确交点（hitCount、hits[{pointWorld,distanceMm}]、firstHit），用于量蒙皮某处到中心线的距离。
+- `measureRelation` · page-method · measureRelation({context,mode:"shortest"|"centerDistance"|"axisAlignment"|"pointFace"|"parallelFaces"|"planeSample"|"rayHits"|"sectionCompare"|"outlineRadius",first?,second?,face?,pointWorld?,plane?,offset?,samples?,includePoints?,direction?,startMm?,endMm?,side?})；引用形式 {bodyId,kind:"body"|"edge"|"face",topologyId?}。sectionCompare 需要 first、second 实体或面，plane:XY|XZ|YZ，offset 默认 0。沿平面第一轴从 startMm 到 endMm（递增）取 samples 4–512 站，默认 41。第二轴取 side:max（默认）或 min 外廓，返回第二对象减第一对象的采样偏差。outlineRadius 只传 first 实体、plane 和 offset，检查指定平面内的解析圆边。planeSample：first 为实体，plane XY|XZ|YZ + offset（世界坐标）+ samples 4–512（默认 64），一次返回该截面的环数、每环长度/面积/平面内宽高与总范围（includePoints:true 才附采样点），用于取机身某站位的宽高，不必建截面特征再 queryGeometry。rayHits：first 为实体，pointWorld 起点 + direction 方向，返回沿射线按距离排序的全部精确交点（hitCount、hits[{pointWorld,distanceMm}]、firstHit），用于量蒙皮某处到中心线的距离。
 - `inspectDesign` · page-method · inspectDesign({context,requirements,requirePass?:false})；1–64项{id,bodyId,kind:bounds|solidCount|material,evidence:{kind:drawing|user|assumption,reference}}。bounds加sizeMm:[X,Y,Z]/明确toleranceMm；solidCount加count；material加points/expected:inside|outside，可选toleranceMm、sourceId、role:ridge|slope|hole|modifiable、maxSurfaceDistanceMm。总计<=128个世界XYZ材料点。回执含petalSummary（按sourceId汇总失配点与最大偏差）。完整字段见api.design-checks。
 - `inspectPrintability` · page-method · inspectPrintability({context,bodyId,angleLimitDeg?:45}); angleLimitDeg 在 0 与 90 度之间。
 - `inspectProfile` · page-method · inspectProfile({context,bodyId})；bodyId 指向当前 sketchProfile 解析来源，不接收过期 ID。界面检查选项按需展开；API 不依赖界面展开状态。
