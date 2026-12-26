@@ -1,3 +1,4 @@
+import {sectionReadings} from './modeling/inspection/section-readings.js';
 import {sectionOptions,compareImportFrames,reliefOptions} from './modeling/inspection/section-compare.js';
 import {reviewStages} from './stage-review.js';
 import {EDITION_CAPABILITIES,PUBLIC_EDITION,requireIntegratedCapability} from './edition.js';
@@ -325,9 +326,12 @@ export function createPageAPI(host){
       // compact omits the heavy display descriptor (agents only need it for capture/redraw).
       let out=stateInput.compact?{...state,stateSeq:stateObserver.version(),requestContext:req}:{...state,stateSeq:stateObserver.version(),requestContext:req,display:host.display()};
       if(host.performanceSummary)out.performance=host.performanceSummary();
+      // Explicit reads bypass the revision-only summary. A probe can move
+      // without a geometry commit and a full profile may contain 512 rows.
+      if(fields?.includes('inspection'))out.inspection=host.inspection?.(state.context)??null;
       if(sinceRevision!==undefined){
         if(sinceRevision===out.context?.revision)return {status:'read',unchanged:true,unchangedScope:'geometry',context:out.context,requestContext:req,stateSeq:out.stateSeq,sinceRevision,
-          ...Object.fromEntries(['summary','selection','preview','referenceSystem','references','hostControl','kernelProgress','performance'].filter(key=>out[key]!==undefined).map(key=>[key,out[key]]))};
+          ...Object.fromEntries(['summary','selection','preview','referenceSystem','references','hostControl','kernelProgress','performance','inspection'].filter(key=>out[key]!==undefined).map(key=>[key,out[key]]))};
         out={...out,sinceRevision,changes:bodyChanges(sinceRevision,state)};
       }
       if(fields)out=Object.fromEntries(Object.entries(out).filter(([k])=>['status','context','requestContext','stateSeq','changes','sinceRevision'].includes(k)||fields.includes(k)));
@@ -497,7 +501,7 @@ export function createPageAPI(host){
       if(!current().bodies.some(body=>body.id===input.bodyId))fail('STALE_REFERENCE','请选择当前对象。');
       const report=await host.surfaceAnalysis(input);
       check(input,analysisKeys);
-      const view=input.showInView===false?null:await host.setSurfaceAnalysis(report);
+      const view=input.showInView===false?null:await host.setSurfaceAnalysis(report,input);
       return {status:'read',readOnly:true,context:current().context,source:input.mode==='zebra'||report.displayBasis&&!report.probe?'display-normals':'exact-brep',
         viewApplied:!!view,...report};
     }),
@@ -585,7 +589,8 @@ export function createPageAPI(host){
       else if(!validRef(input.first)||!validRef(input.second))fail('STALE_REFERENCE','需要两个当前有效的实体或拓扑引用');
       const result=await host.measureRelation(input);check(input,keys);
       const placement=['sectionCompare','reliefProfile'].includes(input.mode)&&input.second?compareImportFrames(current().features,input.first.bodyId,input.second.bodyId):null;
-      return {status:'read',...(placement?{importFrames:placement}:{}),source:['planeSample','sectionCompare','reliefProfile'].includes(input.mode)?'exact-section-sampled':'exact-brep',units:{length:'mm',angle:'degrees',area:'mm2'},context:current().context,...result};
+      const probe=input.includePoints&&['sectionCompare','reliefProfile'].includes(input.mode)?sectionReadings(result):null;
+      return {status:'read',...(probe?{probe}:{}),...(placement?{importFrames:placement}:{}),source:['planeSample','sectionCompare','reliefProfile'].includes(input.mode)?'exact-section-sampled':'exact-brep',units:{length:'mm',angle:'degrees',area:'mm2'},context:current().context,...result};
     }),
     sampleReliefHeight:guarded(async input=>{
       const s=check(input,['context','featureId','point','draft','layerIndex','samples','patchId']);

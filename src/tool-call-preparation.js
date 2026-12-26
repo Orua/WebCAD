@@ -46,7 +46,14 @@ export function createToolCallPreparation({state,getCard,normalizePatch,now=Date
   if(schema.required?.includes('bodyId')&&args.bodyId===undefined&&s.bodies.length===1){args.bodyId=s.bodies[0].id;autoFilled.push({field:'args.bodyId',value:args.bodyId,reason:'工程只有一个实体'});}
   const ask=(key,member,message)=>{if(args[key]===undefined)questions.push(parameterQuestion(`args.${key}`,member||schema.properties?.[key],message));};
   if(toolId==='measure'&&args.points===undefined){ask('bodyId',{type:'string'});if(['face','edge'].includes(args.kind))ask('topologyId',{type:'integer',minimum:0});}
-  if(toolId==='measureRelation')for(const key of args.mode==='pointFace'?['face','pointWorld']:args.mode?['first','second']:[])ask(key);
+  if(toolId==='measureRelation'&&args.mode){
+   const fields={
+    pointFace:['face','pointWorld'],planeSample:['first','plane'],rayHits:['first','pointWorld','direction'],
+    outlineRadius:['first','plane'],sectionCompare:['first','second','plane','startMm','endMm'],
+    reliefProfile:['first','plane','peakRangeMm','valleyRangeMm',...(args.maxLossMm!==undefined?['second']:[])]
+   };
+   for(const key of Object.hasOwn(fields,args.mode)?fields[args.mode]:['first','second'])ask(key);
+  }
   if(toolId==='inspectThickness')for(const key of args.mode==='faces'?['faceAId','faceBId']:['direction'])ask(key);
   if(toolId==='readVector'&&args.resourceId===undefined&&args.text===undefined)questions.push({...parameterQuestion('args',{},'请选择已登记原件resourceId或直接text中的一种。'),answerPaths:['args.resourceId','args.text']});
   if(toolId==='projectProfile'&&args.edgeIds===undefined&&args.pointWorld===undefined)questions.push({...parameterQuestion('args',{},'请选择当前精确边edgeIds或明确世界点pointWorld。'),answerPaths:['args.edgeIds','args.pointWorld']});

@@ -147,7 +147,7 @@ test('body sections resample after edits and undo, and evict the least recently 
 });
 
 test('section cursor distinguishes shifted peaks from signed same-station differences and gaps',async()=>{
-  const {sectionReadings}=await import('../src/ui/inspection/section-probe.js');
+  const {sectionReadings}=await import('../src/modeling/inspection/section-readings.js');
   const series=heights=>heights.map((h,i)=>({stationMm:i,point:h===null?null:[0,i,h]}));
   const report={mode:'reliefProfile',plane:'YZ',baseline:{peak:{stationMm:1},stations:series([1,5,2,3])}};
   const single=sectionReadings(report);

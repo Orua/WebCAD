@@ -1,5 +1,5 @@
 import {binaryHash} from './contracts/operation-schema.js';
-const REPORTS=['detailReport','resizeReport','alignmentReport','ellipsoidReport','loftReport','projectedGrooveReport','guidedLoftReport','variationReport','booleanReport','blendRadiusReport','radiusSearchReport','sourceFreeJunctionReport','sourceJunctionReport','subdApproximation','chainReport','workbenchReport','warnings'];
+const REPORTS=['detailReport','resizeReport','alignmentReport','ellipsoidReport','loftReport','projectedGrooveReport','guidedLoftReport','variationReport','booleanReport','blendRadiusReport','radiusSearchReport','sourceFreeJunctionReport','sourceJunctionReport','subdApproximation','chainReport','workbenchReport','freeformReport','surfaceFairingReport','surfaceSculptReport','surfaceFillReport','warnings'];
 const TOPOLOGY=new Set(['edgeId','edgeIds','faceId','faceIds','fromFaceId','toFaceId','resolvedEdgeIds','resolvedFaceIds','limitingEdgeIds','selectedEdgeIds','selectedFaceIds']);
 const digest=reports=>binaryHash(new TextEncoder().encode(JSON.stringify(reports)));
 function clean(value,depth=0){

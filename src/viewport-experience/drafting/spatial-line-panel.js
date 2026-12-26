@@ -180,11 +180,13 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
       const {point, snap} = solution();
       const coordinates = `XYZ ${point.map(print).join(' / ')} mm`;
       const metrics = draft.start && spatialLineMetrics(draft.start, point, draft.frame);
+      draft.readout={point,metrics,snap:snap?{type:snap.type,world:snap.world}:null};
       status.textContent = [snap && labels[snap.type], coordinates,
         metrics && `${print(metrics.lengthMm)} mm · ${print(metrics.azimuthDeg)}° / ${print(metrics.elevationDeg)}°`]
         .filter(Boolean).join(' · ');
       draft.preview.set(draft.start, point);
     } catch (error) {
+      draft.readout=null;
       draft.preview.set(draft.start, undefined);
       status.textContent = inputs.some(input => input.value.trim()) ? error.message : '';
     }
@@ -311,7 +313,8 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
   canvas.addEventListener('pointercancel', () => { pointerDown = undefined; }, {signal});
   return {
     check, active: () => Boolean(draft),
-    read: () => ({start: draft?.start, previous: draft?.previous, pending}),
+    read: () => ({active:!!draft,start:draft?.start,previous:draft?.previous,pending:Boolean(pending),
+      ...(draft?{mode:mode.value,readout:draft.readout??null,message:status.textContent}:{})}),
     dispose() { listeners.abort(); close(); root.remove(); },
   };
 }

@@ -1,7 +1,7 @@
 import {compareImportFrames} from '../../modeling/inspection/section-compare.js';
 import {sectionControls,showSectionResult} from './section-controls.js';
 import {humanError} from '../../error-recovery.js';
-export function measureRelationDialog({state,openDialog,element,emit}){
+export function measureRelationDialog({state,openDialog,element,emit,publish}){
   const openedRevision=state.revision,d=openDialog('精确关系测量','中心距、有限几何最短距离、两轴夹角与法向距离分别报告；不会把无限支撑平面当成零件间隙。');
   const form=element('form',{class:'parameter-form'}),mode=element('select',{'aria-label':'关系测量方式'}),result=element('pre',{class:'info-content fit-result','aria-live':'polite'});
   for(const [id,label]of [['shortest','有限对象最短距离'],['centerDistance','两圆心中心距'],['axisAlignment','两圆轴夹角 / 同轴偏差'],['pointFace','点到有限面'],['parallelFaces','平行面法向距离'],['sectionCompare','保护区剖面对比'],['outlineRadius','轮廓圆边检查'],['reliefProfile','峰谷高差'],['reliefCompare','峰谷保形对比']])mode.append(element('option',{value:id},label));
@@ -33,7 +33,10 @@ export function measureRelationDialog({state,openDialog,element,emit}){
   }
   const sections=sectionControls(element,form);
   let generation=0;
-  const invalidate=()=>{generation++;result.replaceChildren();};
+  const context=window.webcad.api.getState({compact:true,fields:['context']}).context;
+  const update=value=>publish?.(d,context,value);
+  const invalidate=()=>{generation++;result.replaceChildren();update(null);};
+  d._onClose=invalidate;
   form.addEventListener('input',invalidate);
   const refresh=()=>{
     const radius=mode.value==='outlineRadius';
@@ -47,5 +50,10 @@ export function measureRelationDialog({state,openDialog,element,emit}){
     invalidate();
     const circle=['centerDistance','axisAlignment'].includes(mode.value),face=mode.value==='parallelFaces',point=mode.value==='pointFace';first.section.hidden=point;first.kind.value=circle?'edge':face?'face':'body';second.kind.value=circle?'edge':face||point?'face':'body';for(const entry of pointFields)entry.label.hidden=!point;first.refresh();second.refresh();showPlacement();};mode.addEventListener('change',refresh);
   const submit=element('button',{type:'submit',class:'primary'},'测量');form.append(submit);d.append(form,result);refresh();
-  form.addEventListener('submit',async event=>{event.preventDefault();submit.disabled=true;const at=generation;result.textContent='正在读取精确几何…';try{if(openedRevision!==state.revision)throw new Error('模型已变化，请重新选择关系目标。');const input={mode:mode.value,...sections.input(mode.value),...(second.section.hidden?{first:first.read()}:mode.value==='pointFace'?{face:second.read(),pointWorld:pointFields.map(({input})=>{if(!input.value.trim())throw new Error('请填写点的世界坐标');return Number(input.value);})}:{first:first.read(),second:second.read()})};const report=await emit('measureRelation',input);if(at!==generation||report?.status!=='read')return;result.dataset.revision=String(report.context.revision);if(showSectionResult(result,report))return;result.textContent=`${mode.options[mode.selectedIndex].textContent}\n${report.distanceMm!==undefined?`有限最短距离：${report.distanceMm.toFixed(6)} mm\n`:''}${report.centerDistanceMm!==undefined?`圆心距：${report.centerDistanceMm.toFixed(6)} mm\n轴夹角：${report.axisAngleDeg.toFixed(6)}°\n同轴偏差：${report.coaxialDeviationMm===null?'轴不平行':report.coaxialDeviationMm.toFixed(6)+' mm'}\n`:''}${report.normalDistanceMm!==undefined?`法向距离：${report.normalDistanceMm.toFixed(6)} mm\n有限面最短距离：${report.shortestDistanceMm.toFixed(6)} mm\n`:''}${report.witnessPoints?`见证点：${report.witnessPoints.map(point=>point.map(n=>n.toFixed(4)).join(', ')).join(' ↔ ')}\n`:''}来源修订：r${report.context.revision}`;}catch(error){if(at===generation)result.textContent=humanError(error);}finally{submit.disabled=false;}});
+  form.addEventListener('submit',async event=>{event.preventDefault();submit.disabled=true;const at=generation;let input;result.textContent='正在读取精确几何…';try{if(openedRevision!==state.revision)throw new Error('模型已变化，请重新选择关系目标。');input={mode:mode.value,...sections.input(mode.value),...(second.section.hidden?{first:first.read()}:mode.value==='pointFace'?{face:second.read(),pointWorld:pointFields.map(({input})=>{if(!input.value.trim())throw new Error('请填写点的世界坐标');return Number(input.value);})}:{first:first.read(),second:second.read()})};update({status:'pending',input});const report=await emit('measureRelation',input);if(at!==generation||report?.status!=='read')return;result.dataset.revision=String(report.context.revision);const show=index=>update({status:'read',input,report,cursor:index==null?null:{index,...report.probe.rows[index]}});
+  if(!report.probe)show(null);
+  if(showSectionResult(result,report,show))return;result.textContent=`${mode.options[mode.selectedIndex].textContent}\n${report.distanceMm!==undefined?`有限最短距离：${report.distanceMm.toFixed(6)} mm\n`:''}${report.centerDistanceMm!==undefined?`圆心距：${report.centerDistanceMm.toFixed(6)} mm\n轴夹角：${report.axisAngleDeg.toFixed(6)}°\n同轴偏差：${report.coaxialDeviationMm===null?'轴不平行':report.coaxialDeviationMm.toFixed(6)+' mm'}\n`:''}${report.normalDistanceMm!==undefined?`法向距离：${report.normalDistanceMm.toFixed(6)} mm\n有限面最短距离：${report.shortestDistanceMm.toFixed(6)} mm\n`:''}${report.witnessPoints?`见证点：${report.witnessPoints.map(point=>point.map(n=>n.toFixed(4)).join(', ')).join(' ↔ ')}\n`:''}来源修订：r${report.context.revision}`;}catch(error){if(at===generation){
+    result.textContent=humanError(error);
+    update({status:'failed',input,error:{code:error.code??'PARAM_SCHEMA_INVALID',message:result.textContent,path:error.path}});
+  }}finally{submit.disabled=false;}});
  }

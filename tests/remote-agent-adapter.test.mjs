@@ -379,3 +379,22 @@ test('real queued cancellation without a result settles its timeout and frees th
  assert.equal((await adapter.receive(next)).status,'committed');await adapter.retryReports();
  assert.equal(submits,2);assert.equal(invokes,1,'cancelled job is never executed or replayed');
 });
+
+test('Agent inspection read survives the actual host adapter and does not enter normal compact updates',async()=>{
+  const {createPageAPI}=await import('../src/page-api.js');
+  const inspection={relation:{status:'read',cursor:{index:3,delta:-.05}},instant:null};
+  const api=createPageAPI({
+    state:()=>({status:'read',context,bodies:[],features:[],summary:{busy:false,kernelReady:true}}),
+    inspection:()=>structuredClone(inspection),display:()=>({}),buildId:'test',
+    files:()=>assert.fail('unexpected file access'),confirmSaved:()=>assert.fail('unexpected save')
+  });
+  const reports=[];
+  const adapter=createHostAdapter({api,session:{...session,scopes:['cad.read']},report:async(kind,command,body)=>reports.push({kind,body})});
+  const read=await adapter.receive(envelope({method:'getState',args:{compact:true,fields:['inspection']}}));
+  assert.equal(read.status,'read');
+  assert.deepEqual(read.inspection,inspection);
+  assert.equal(api.getState({compact:true}).inspection,undefined);
+  assert(reports.some(({kind})=>kind==='ack'));
+  assert.equal(adapter.state().editing,false);
+  await adapter.release();
+});

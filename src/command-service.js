@@ -208,6 +208,9 @@ export function createCommandService(adapter) {
       if(previous){if(previous.fingerprint!==fingerprint)fail('IDEMPOTENCY_KEY_REUSED','idempotencyKey','Key has a different payload');return clone(previous.result);}
       const allowPreview=['preview.update','preview.commit','preview.cancel'].includes(input.action);
       context(input.context,s);available(s,allowPreview);finiteTree(signatureInput);
+      // A workbench candidate has not received its editable recipe bindings yet.
+      if(allowPreview&&s.previewInfo?.owner==='workbench')
+        fail('WORKBENCH_RUN_REQUIRED','action','脚本工作台预览请使用 workbench.status、workbench.apply 或 workbench.cancel。');
       if(!makeReceiptRoom())fail('RESOURCE_LIMIT','idempotencyKey','1000 unresolved receipts; reconcile the original operation before another write');
       if(options.signal?.aborted)fail('CANCELLED','context','Cancelled before commit');
       const a=bytePreview?{...clone({...input.args,fileImport:{...input.args.fileImport,data:undefined}}),fileImport:{...input.args.fileImport}}:clone(input.args);let command,args,op,refs=[];

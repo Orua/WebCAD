@@ -127,6 +127,16 @@
       "Kernel timeout and geometry cache checks"
     ]
   },
+  "inspectionFeedback": {
+    "localImpact": "Page API returns section coordinates, aligned height values and active relation, surface, pointer, lighting and frame readings on demand. Report-bearing shapes retain their evidence on checkpoint reopen.",
+    "servicesImpact": "None. Existing Agent read and measure routes.",
+    "nativeImpact": "None. No new native state fields are pushed.",
+    "logoImpact": "None.",
+    "contractImpact": "Page API 1.89.0 extends getState fields and measureRelation results, and corrects single-object tool preparation.",
+    "documentImpact": "Optional evidence uses existing V4 report bundle, size guard and cleaned topology identifiers.",
+    "cacheImpact": "Rebuild generated tool cards, routes and the Agent knowledge archive. Existing documents keep their saved evidence.",
+    "requiredTests": ["Public fields on demand with stale instance and closed panel", "Agent one-body preflight and section cursor", "Local checkpoint round trip for sculpt and spatial spline"]
+  },
   "sectionReadings": {
     "localImpact": "Compare exact envelope samples at the same world station in the profile and difference plots. Each kernel retains four body sections by shape, plane and offset.",
     "servicesImpact": "None. Browser inspection only.",

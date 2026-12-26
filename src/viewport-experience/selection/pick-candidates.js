@@ -11,7 +11,7 @@ export function createCandidateChooser({viewport, readContext, getName, onPick})
   let panel;
   let handlers;
   let key;
-  let rows = [];
+  let rows = [], choices = [];
   let current = -1;
   const identity = () => {
     const state = readContext();
@@ -24,7 +24,7 @@ export function createCandidateChooser({viewport, readContext, getName, onPick})
     panel?.remove();
     panel = undefined;
     preview.clear();
-    rows = [];
+    rows = [];choices=[];
     current = -1;
     key = undefined;
     if (focus) canvas.focus({preventScroll: true});
@@ -72,6 +72,10 @@ export function createCandidateChooser({viewport, readContext, getName, onPick})
       onPick(candidate);
     }
 
+    choices=candidates.map(({id,type,topologyId})=>({
+      bodyId:id,name:getName(id)||id,kind:['face','edge'].includes(type)?type:'body',
+      ...(['face','edge'].includes(type)?{topologyId}:{})
+    }));
     rows = candidates.map((candidate, index) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -108,5 +112,6 @@ export function createCandidateChooser({viewport, readContext, getName, onPick})
     else closeButton.focus({preventScroll: true});
   }
 
-  return {open, check, close, dispose: close};
+  const read=()=>panel&&key===identity()?{current,choices:structuredClone(choices)}:null;
+  return {open, check, close, read, dispose: close};
 }

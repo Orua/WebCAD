@@ -107,8 +107,8 @@ function chart(report){
 }
 
 const formatDelta=x=>x===null?'未确认':x===0?'0':Math.abs(x)<1e-5?x.toExponential(3):x.toFixed(6);
-export function showSectionResult(result,report){
-  if(report.mode==='reliefProfile')return showRelief(result,report);
+export function showSectionResult(result,report,onRead){
+  if(report.mode==='reliefProfile')return showRelief(result,report,onRead);
   const {plane,offset,context}=report;
   if(!['sectionCompare','outlineRadius'].includes(report.mode))return false;
   const rows=[plane+' 剖面 · 位置 '+offset+' mm · r'+context.revision];
@@ -135,7 +135,7 @@ export function showSectionResult(result,report){
     if(report.compared)result.append(document.createTextNode('\n差值纵轴 ±'+formatDelta(limit)+' mm'));
     const plot=chart(report);
     result.append(plot);
-    attachSectionProbe(result,plot,report);
+    attachSectionProbe(result,plot,report,onRead);
   }
   return true;
 }
@@ -184,7 +184,7 @@ function reliefChart(report){
   }
   return root;
 }
-function showRelief(result,report){
+function showRelief(result,report,onRead){
   const labels={inside:'采样在限值内',outside:'采样超限',measured:'已量测',review:'需复核'};
   const fmt=v=>v==null?'缺样':Number(v.toFixed(5));
   const lines=[labels[report.decision]+' · '+report.plane+' 剖面 · r'+report.context.revision];
@@ -202,7 +202,7 @@ function showRelief(result,report){
   if(report.baseline.stations){
     const plot=reliefChart(report);
     result.append(plot);
-    attachSectionProbe(result,plot,report);
+    attachSectionProbe(result,plot,report,onRead);
   }
   return true;
 }

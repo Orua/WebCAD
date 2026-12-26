@@ -880,6 +880,14 @@ await api.execute({
 
 在「检查 → 关系测量」里，峰谷高差检查单件，峰谷保形对比使用两件。两者均用 `measureRelation({context,mode:"reliefProfile",first,second,plane:"YZ",offset:0,peakRangeMm:[-6,-4],valleyRangeMm:[-4,-2],samples:257,side:"max",includePoints:true})`。单件省略 second。沿平面第一轴从两个区间的最低坐标等距采样到最高坐标。第二轴取最大或最小外廓，峰朝外、谷朝内。返回 baseline、candidate、lossMm（原高差减新高差）和 decision。minReliefMm 检查当前件最低高差，双件可用 maxLossMm 设置损失上限。不设限值时只报告读数。任一区间缺样、不足三站或极值在区间边缘均要求复核。仅检查取样位置，不能证明整个曲面。按世界坐标对齐后比较。
 
+### Agent 读取设计人员当前的检查结果
+
+通过 `webcad_read` 调用 `getState({compact:true,fields:["inspection"]})`。这是页面当前状态的按需查询。几何修订号相同的两次读取可能有不同的光标位置。不要用旧的几何摘要代替本次读取。当前工程的精确关系面板结果为 `inspection.relation`，包含此次 `input` 和 `status`，成功时带 `report` 和 `cursor`，失败时带 `error`。改输入、关面板或换工程后不返回原读数。无需打开面板即可直接用 `measureRelation` 计算。
+
+两种剖面对比的 `includePoints:true` 回执直接带 `probe.rows[i]`，每行的 `station` 为剖面第一轴坐标，`first` 和 `second` 为第二轴外廓坐标，`delta` 为第二对象减第一对象，单位 mm。默认索引 `probe.initial` 和面板当前 `cursor.index` 从 0 起，面板显示为第 i+1 站。单件或缺样处差值为 null。有效数在 `probe.valid`，两件的最大绝对同位差为 `probe.maxAbsDeltaMm`。
+
+按需返回的 `inspection.instant` 是当前即时量测，`surface` 保留显示中的曲面检查输入和具体报告，`candidates` 为当前重叠选取列表及焦点下标，`spatialLine` 含空间直线的世界点、长度与角度试算，`framePerformance` 提供当前绘制读数，`lightSweep` 为扫光状态和参数。无活动结果时对应项可为空。通过 `getState({include:["bodies"],bodyFields:["id","workbenchReport","freeformReport","surfaceSculptReport","surfaceFillReport","surfaceFairingReport"]})` 读取工程实体的已有报告。旧文件中未保存的报告无法由空值推断通过。
+
 在峰谷和保护区剖面图上单击、拖动，或用滑块和方向键逐站读取坐标。单件默认定位第一对象的峰，两件默认定位绝对同位差最大的有效站。差值沿剖面第二轴，按第二对象减第一对象计算。两件的峰、谷可能位于不同站，高差损失不能代替同位差。仅在有两件有效采样时显示差值。传 `includePoints:true` 后，保护区使用 `stations[i].deltaMm`，峰谷对比使用相同下标的 `baseline.stations[i].point` 与 `candidate.stations[i].point`。例如 YZ 剖面比较两个点的 Z 分量。空点保留为缺样。移动读数标记只读本次返回的采样，不新增模型特征。
 
 对同一实体连续使用峰谷检查和保护区剖面对比时，内核保留最近四条实体剖切结果。平面和偏移量相同即可改变采样范围、点数、方向或阈值重新量测。内核每次都会重新采样和判断，实体改变后旧剖切结果失效。

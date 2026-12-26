@@ -1,3 +1,4 @@
+import {createInspectionFeedback} from './inspection-feedback.js';
 import {createExperienceControls} from './viewport/experience-controls.js';
 import {createCrossingTransparency} from './viewport-experience/rendering/crossing-transparency.js';
 let eCrossingTransparency;
@@ -244,7 +245,9 @@ function waitForServicesDecision(job,{signal}={}){
 }
 servicesClient.setWaitHandler(job=>waitForServicesDecision(job));
 
+const relationFeedback=createInspectionFeedback(()=>{measurementSeq++;notifyAgentState();});
 const ui=createUI(document.getElementById('app'),{
+  publishRelation:relationFeedback.publish,
   initialDocumentName:documentModel.name,
   onAction:(action,params)=>traceDebug('ui',action,params,()=>performAction(action,params)).catch(error=>{reportError(error);return false;}),
   onRoundGuide:(report,handlers)=>viewport.setRoundGuide(report,handlers),
@@ -364,6 +367,7 @@ ePickChooser = createCandidateChooser({viewport,
 });
 
 eInstantMeasure = mountInstantMeasure(viewport.host, {
+  onChange:()=>{measurementSeq++;notifyAgentState();},
   api: {
     measure: input => pageAPI.measure(input),
     measureRelation: input => pageAPI.measureRelation(input),
@@ -1864,6 +1868,15 @@ const workbenchHost=createWorkbenchHost({
   clearDocumentPreview:clearWorkbenchDocumentPreview,
 });
 const pageAPI=createPageAPI({
+  inspection:context=>({
+    relation:relationFeedback.read(context),
+    surface:clone(viewport.surfaceAnalysis?.inspection??null),
+    instant:eInstantMeasure?.read()??null,
+    candidates:ePickChooser?.read()??null,
+    spatialLine:clone(eSpatialLine?.read()??null),
+    framePerformance:clone(eFramePerformance?.read()??null),
+    lightSweep:clone(eRenderModes?.sweep?.read()??null)
+  }),
   performance:()=>({...performanceRuntime.state(),kernelRebuild:kernelPerformance}),
   revisionStamp:()=>({context:{sessionId:pageSessionId,documentId:documentModel.documentId,documentInstanceId,revision},summary:{name:documentModel.name,featureCount:documentModel.features.length,bodyCount:bodies.length,busy:busy||!!recoveryPromise,kernelReady,dirty:!!dirty},preview:{active:!!previewNext,computing:!!previewComputing},display:viewport.displayState(),bodies:bodies.map(body=>({id:body.id,name:body.name,bounds:body.bounds,volume:body.volume,solidCount:body.solidCount,...deferredMetricFields(body)}))}),
   performanceSummary:()=>performanceRuntime.summary(),
@@ -1936,8 +1949,13 @@ const pageAPI=createPageAPI({
   markMeshReconstructionIssues:points=>viewport.setErrorPoints(points),
   surfaceAnalysis:input=>request('surfaceAnalysis',{input}),
   analyzeSlopeContinue:input=>request('analyzeSlopeContinue',{input}),
-  setSurfaceAnalysis:async report=>{
+  setSurfaceAnalysis:async (report,input)=>{
     const receipt=viewport.setSurfaceAnalysis(report);
+    if(receipt&&viewport.surfaceAnalysis){
+      viewport.surfaceAnalysis.inspection=clone({input,report});
+    }
+    measurementSeq++;
+    notifyAgentState();
     await viewport.frame();
     refresh();
     return receipt;

@@ -88,3 +88,27 @@ test('worker costs follow the original graph after temporary checkpoint adoption
     assert.deepEqual(kernel.bakeProject(doc,{thresholdMs:0}).baked,['a','b']);
   }finally{kernel.dispose();}
 });
+
+test('freeform and sculpt evidence survives an exact V4 checkpoint without retaining topology picks',async()=>{
+  const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
+  const kernel=new CadKernel(oc),reader=new CadKernel(oc);
+  const doc={version:2,imports:{},features:[
+    {id:'ridge',op:'spatialSpline',params:{closed:false,method:'interpolate',points:[[-8,0,.7],[0,0,2.4],[8,0,1]]},refs:[]},
+    {id:'petal',op:'surfaceFill',params:{
+      boundary:{kind:'points',curve:'smooth',points:[[-13,0,0],[-7,-6,0],[7,-6,0],[13,0,0],[7,6,0],[-7,6,0]]},
+      guideEdges:[{refIndex:0,edgeId:0}],output:{kind:'surface'}
+    },refs:['ridge']},
+    {id:'lift',op:'surfaceSculpt',params:{faceId:0,scope:{kind:'point',pointMm:[0,0,2.4]},
+      direction:{kind:'normal'},amountMm:.2,influenceMm:3},refs:['petal']}
+  ]};
+  try{
+    const initial=await kernel.rebuild(doc);
+    const saved=kernel.bakeProject(doc,{thresholdMs:0}).document;
+    const restored=await reader.rebuild(await decodeProject(encodeProjectV4(saved)));
+    assert.deepEqual(restored.compiledReuse,['ridge','petal','lift']);
+    assert(restored.bodies.find(body=>body.id==='ridge').freeformReport);
+    const sculpt=bodies=>bodies.find(body=>body.id==='lift').surfaceSculptReport;
+    assert.equal(sculpt(restored.bodies).actualDisplacementMm,sculpt(initial.bodies).actualDisplacementMm);
+    assert.equal(sculpt(restored.bodies).faceId,undefined);
+  }finally{kernel.dispose();reader.dispose();}
+});

@@ -39,6 +39,7 @@ export function mountInstantMeasure(host, dependencies) {
   let latest = null;
   const measure = createInstantMeasure({...dependencies, publish(result) {
     latest = result;
+    dependencies.onChange?.();
     output.textContent = result ? describe(result) : '';
     output.hidden = !output.textContent;
     output.dataset.source = result?.source ?? '';

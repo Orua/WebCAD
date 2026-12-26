@@ -407,3 +407,64 @@ test('page files API accepts a foreign-realm request object and forwards only co
   assert.ok(forwarded.args.data instanceof Uint8Array);assert.deepEqual([...forwarded.args.data],[0,1,255]);
   assert.equal(forwarded.args.unsaved,'fail');
 });
+
+test('inspection details are opt-in, revision-bound and independent of a geometry-only unchanged receipt',async()=>{
+ const {createInspectionFeedback}=await import('../src/inspection-feedback.js');
+ const f=fixture(),owner={},context=f.api.getState().context;
+ let count=0;
+ const feedback=createInspectionFeedback(()=>count++);
+ const base=f.host.state;
+ f.host.state=()=>{const state=base();delete state.context.expectedRevision;return state;};
+ f.host.inspection=ctx=>({relation:feedback.read(ctx)});
+ f.host.revisionKey=()=>String(count);
+ const inspect=()=>f.api.getState({compact:true,fields:['inspection'],sinceRevision:7});
+ const seq=inspect().stateSeq;
+ feedback.publish(owner,context,{cursor:{index:4,delta:.3}});
+ const state=inspect();
+ assert(state.unchanged&&state.stateSeq>seq);
+ assert(!('inspection' in f.api.getState()));
+ assert.equal(state.inspection.relation.cursor.delta,.3);
+ state.inspection.relation.cursor.delta=9;
+ assert.equal(inspect().inspection.relation.cursor.delta,.3);
+ feedback.publish({},context,null);
+ assert.equal(inspect().inspection.relation.cursor.index,4);
+ f.revision=8;
+ assert.equal(inspect().inspection.relation,null);
+ f.revision=7;
+ f.documentInstanceId='another';
+ assert.equal(inspect().inspection.relation,null);
+ f.documentInstanceId='instance-1';
+ feedback.publish(owner,context,null);
+ assert.equal(inspect().inspection.relation,null);
+});
+
+test('Agent preparation requests only the references and fields used by each relation mode',async()=>{
+ const {api}=fixture();
+ const first={bodyId:'body-1',kind:'body'},plane='YZ';
+ const prepare=args=>api.prepareToolCall({context:context(),toolId:'measureRelation',args});
+ for(const args of [
+    {first,plane,mode:'outlineRadius'},{first,plane,mode:'planeSample'},
+    {first,pointWorld:[0,0,0],direction:[0,0,1],mode:'rayHits'},
+    {first,plane,mode:'reliefProfile',peakRangeMm:[1,2],valleyRangeMm:[3,4]},
+ ])assert.equal((await prepare(args)).status,'prepared',args.mode);
+ const missing=await prepare({first,plane,mode:'reliefProfile',maxLossMm:0});
+ assert.deepEqual(missing.questions.map(q=>q.answerPath).sort(),['args.peakRangeMm','args.second','args.valleyRangeMm']);
+ const section=await prepare({first,plane,mode:'sectionCompare'});
+ assert.deepEqual(section.questions.map(q=>q.answerPath).sort(),['args.endMm','args.second','args.startMm']);
+});
+
+test('API exposes the same zero-based signed station readings as the profile and difference charts',async()=>{
+ const {api,host}=fixture(),base=host.state;
+ host.state=()=>({...base(),bodies:[{id:'a'},{id:'b'}]});
+ const first={bodyId:'a',kind:'body'},second={bodyId:'b',kind:'body'};
+ const opts={context:context(),first,second,plane:'YZ',mode:'sectionCompare',startMm:0,endMm:3,includePoints:true,samples:4};
+ const stations=[0,1,2,3].map(i=>({stationMm:i,firstPoint:[0,i,2],secondPoint:i===3?null:[0,i,i]}));
+ host.measureRelation=async input=>({mode:input.mode,plane:input.plane,stations});
+ const result=await api.measureRelation(opts);
+ assert.equal(result.status,'read');
+ assert.equal(result.probe.initial,0);
+ assert.equal(result.probe.valid,3);
+ assert.deepEqual(result.probe.rows.map(r=>r.delta),[-2,-1,0,null]);
+ assert.equal(result.probe.valueAxis,'Z');
+ assert.equal((await api.measureRelation({...opts,includePoints:false})).probe,undefined);
+});

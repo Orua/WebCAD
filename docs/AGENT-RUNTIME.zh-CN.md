@@ -13,6 +13,8 @@ WebCAD 维护 CAD 适配器、方法契约和有限数值规划器；Agent 保�
 
 `goldenluck.webcad.state/1` 仅保留为已有宿主的兼容别名，不表示公司归属、业务账号依赖或独立运行前置条件。
 
+从 Page API 1.89.0 起，当前检查面板和视口反馈通过 `webcad_read` 的 `getState({compact:true,fields:["inspection"]})` 按需获取。此字段不进入自动摘要。几何未变时也要读取本次反馈。看到 `previewInfo.owner === "workbench"` 时按运行 ID 走工作台的 status、apply 或 cancel，不可用普通 preview.commit 提交未绑定的预览。
+
 页面仍是工程权威。宿主只保存有界只读投影，协议见 `contracts/native-state-sync.json`。精确同源（含端口）、实际窗口、路径和通道均验证后可使用 direct；其他情况继续使用已有的认证 postMessage bridge。必须收到 subscribed 回执后才显示同步已确认；订阅先于首次摘要读取，退出和文档切换释放旧订阅。
 
 `getState` 的 `stateSeq` 在页面实例内递增，覆盖几何修订之外的选择、拓扑引用、工作坐标系、预览和忙碌变化。空闲事件订阅不读取完整状态。`sinceRevision` 的 unchanged 只表示几何修订未变，仍返回 stateSeq；需要选择时应读取相应投影。旧页面没有 stateSeq 时按兼容模式处理，不宣称有序同步。

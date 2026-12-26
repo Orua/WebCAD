@@ -838,7 +838,7 @@ export function createUI(root,callbacks={}) {
   const labelled=(label,input)=>{const wrap=element('label',{class:'form-field'});wrap.append(element('span',{},label),input);form.append(wrap);};labelled('检查实体',body);labelled('拉出方向',axis);labelled('用户阈值 °',threshold);
   const submit=element('button',{type:'submit',class:'primary'},'检查拔模');form.append(submit,result);form.addEventListener('submit',async event=>{event.preventDefault();submit.disabled=true;try{if(openedRevision!==state.revision)throw new Error('模型已变化，请重新打开拔模检查。');const report=await emit('inspectDraft',{bodyId:body.value,pullDirection:axis.value.split(',').map(Number),thresholdDeg:Number(threshold.value)});if(report?.status!=='read')return;result.dataset.revision=String(report.context.revision);result.textContent=`来源修订：r${report.context.revision}\n${report.scope}\n${report.faces.map(face=>`面 ${face.faceId}：${face.status==='unsupported'?'未支持 · '+face.reason:`${face.classification} · ${face.signedAngleDeg.toFixed(4)}°`}`).join('\n')}`;}catch(error){result.textContent=humanError(error);}finally{submit.disabled=false;}});d.append(form);
  }
- function measureRelationDialog(){return showmeasureRelationDialog({state,openDialog,element,emit});}
+ function measureRelationDialog(){return showmeasureRelationDialog({state,openDialog,element,emit,publish:callbacks.publishRelation});}
 
  function inspectThicknessDialog(){return showinspectThicknessDialog({state,openDialog,element,emit});}
 

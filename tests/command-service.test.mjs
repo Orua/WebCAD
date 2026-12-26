@@ -362,3 +362,18 @@ test('public Page API rejects an impossible landmark budget before host executio
  const rejected=await send(params);assert.equal(rejected.status,'failed');assert.equal(rejected.error.code,'PARAM_SCHEMA_INVALID');assert.equal(calls.length,0);assert.equal(s.revision,0);
  const committed=await send({...params,stations:{count:4}});assert.equal(committed.status,'committed');assert.equal(calls.length,1);assert.equal(calls[0].args.params.lawSampling,'preserveKnots');assert.deepEqual(calls[0].args.params.widthLaw,params.widthLaw);
 });
+
+test('generic preview commands cannot consume an unbound workbench candidate',async()=>{
+ const s={sessionId:'s',documentId:'d',documentInstanceId:'i',revision:4,features:[],bodies:[],kernelReady:true,busy:false,
+   preview:true,referenceSystem:createReferenceSystem(),previewInfo:{previewId:'w1',generation:1,owner:'workbench'}};
+ let writes=0;
+ const service=createCommandService({snapshot:()=>structuredClone(s),execute:async()=>{writes++;}});
+ const context={sessionId:'s',documentId:'d',documentInstanceId:'i',expectedRevision:4};
+ for(const action of ['preview.commit','preview.cancel','preview.update']){
+   const receipt=await service.execute({context,idempotencyKey:'test-'+action,action,args:{previewId:'w1',expectedGeneration:1}});
+   assert.equal(receipt.status,'failed');
+   assert.equal(receipt.error.code,'WORKBENCH_RUN_REQUIRED');
+   assert.equal(receipt.commitState,'not_committed');
+ }
+ assert.equal(writes,0);
+});
