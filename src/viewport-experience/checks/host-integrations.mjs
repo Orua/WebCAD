@@ -6,6 +6,7 @@ import {commandsIntegration} from './commands-integration.mjs';
 import {renderModesIntegration} from './render-modes-integration.mjs';
 import {multiViewIntegration} from './multi-view-integration.mjs';
 import {performanceIntegration} from './performance-integration.mjs';
+import {spatialLineIntegration} from './spatial-line-integration.mjs';
 
 export const hostFiles = [
   'src/main.js',
@@ -19,6 +20,6 @@ export const hostFiles = [
 export function hostIntegrations() {
   return [
     precisionIntegration(), cameraIntegration(), selectionIntegration(), measureIntegration(),
-    commandsIntegration(), renderModesIntegration(), multiViewIntegration(), performanceIntegration(),
+    commandsIntegration(), renderModesIntegration(), multiViewIntegration(), performanceIntegration(), spatialLineIntegration(),
   ];
 }
