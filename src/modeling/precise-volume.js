@@ -12,3 +12,15 @@ export const signedVolume = (shape, oc) => {
 };
 
 export const preciseVolume=(shape,oc)=>Math.abs(signedVolume(shape,oc));
+
+// Only for finished shapes in one kernel or a non-destructive Boolean scope.
+// A wrapper alone cannot detect in-place edits to the underlying TShape.
+// Mutable callers (e.g. fairing before/after) must keep using the fresh APIs.
+export function immutableVolume(shape, oc, cache) {
+  const wrapped = shape.wrapped;
+  const cached = cache.get(shape);
+  if (cached && cached.wrapped === wrapped && cached.oc === oc) return cached.volume;
+  const volume = preciseVolume(shape, oc);
+  cache.set(shape, { wrapped, oc, volume });
+  return volume;
+}

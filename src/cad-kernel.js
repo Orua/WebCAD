@@ -1,4 +1,4 @@
-import {preciseVolume} from './modeling/precise-volume.js';
+import {immutableVolume,preciseVolume} from './modeling/precise-volume.js';
 import {reconstructMesh,inspectMeshSource,auditMeshReconstruction,traceMeshReconstructionSection} from './mesh/reconstruction/reconstruct-mesh.js';
 import {buildScultaFeature} from './mesh/reconstruction/sculta-transaction.js';
 import {buildBSplineSolid} from './workbench/bspline-solid.js';
@@ -286,6 +286,8 @@ import {AssemblyShape,isAssembly,frameMatrix,isIdentityLocation,unionBounds} fro
 const isCheckpointBrep=shape=>!!shape&&shape.geometryType!=='mesh'&&!isAssembly(shape);
 const hasExactCheckpointInputs=(feature,shapes)=>(feature.refs||[]).every(id=>isCheckpointBrep(shapes.get(id)));
 export class CadKernel {
+  // Keep volume separate: a Boolean or headless rebuild has not measured area.
+  #rebuildVolumes = new WeakMap();
   constructor(oc) { cad.setOC(oc); this.oc = oc; this.shapes = new Map(); this.active = new Map(); this.renderCache = new Map();this.geometryMetrics=new WeakMap();this.bodyMeasurements=new WeakMap();this.bodyDimensionCache=new WeakMap();this.geometrySourceSnapshots=new WeakMap();this.reliefLayerCache=new ReliefLayerCache(); this.historySignature = []; this.importsSignature = ''; this.renderVersion = 0; }
   async operation(feature, shapes, imports, historyFeatures=[],execution={}) {
     assertPatternExecution(feature.op,feature.params);
@@ -797,7 +799,11 @@ export class CadKernel {
       case 'union': case 'cut': case 'intersect': {
         if(feature.op==='cut'&&!validSolidSelection(p))throw Object.assign(new Error('主体选择需要内部点、体积上限和受支持的逐刀策略。'),{code:'PARAM_SCHEMA_INVALID'});
         if (sources.length < 2) throw new Error('布尔操作至少需要两个实体');
-        if(feature.op==='union'&&unionStrategy(feature)==='multi-fuse')return finishBooleanBlend(robustUnion(sources,{...p,toolIds:refs,toolNames:refs.map(id=>historyFeatures.find(f=>f.id===id)?.name||id),measure:shape=>preciseVolume(shape,this.oc)}),p,refs);
+        // A direct operation may receive mutable inputs. Only rebuild owns
+        // detached operands and retains immutable results across calls.
+        const volumes=execution.rebuildVolumes===this.#rebuildVolumes?this.#rebuildVolumes:new WeakMap();
+        const measure=shape=>immutableVolume(shape,this.oc,volumes);
+        if(feature.op==='union'&&unionStrategy(feature)==='multi-fuse')return finishBooleanBlend(robustUnion(sources,{...p,toolIds:refs,toolNames:refs.map(id=>historyFeatures.find(f=>f.id===id)?.name||id),measure}),p,refs);
         // Only fuse and cut consume input face ancestry. Common creates new
         // labels for its result in rebuild, independent of the input indices.
         let out = feature.op === 'intersect'
@@ -805,12 +811,14 @@ export class CadKernel {
           : copyFaceOrigins(sources[0], sources[0].clone());
         try {
           for (const tool of sources.slice(1)) {
-            const before = preciseVolume(out,this.oc), toolVolume = preciseVolume(tool,this.oc);
+            // The previous result is unchanged here. Legacy builders may
+            // modify tools, so keep their measurements and coverage fresh.
+            const before = measure(out), toolVolume = preciseVolume(tool,this.oc);
             const lower = feature.op === 'union' ? Math.max(before,toolVolume) : 0;
             const upper = feature.op === 'union' ? before+toolVolume : feature.op === 'cut' ? before : Math.min(before,toolVolume);
             const next = feature.op==='cut'?cutWithFaceOrigins(out,tool):feature.op==='union'?orderedFuseWithFaceOrigins(out,tool):out.intersect(tool);
             try {
-              const volume = preciseVolume(next,this.oc);
+              const volume = measure(next);
               // Valid topology can still contain the wrong material. Apply the
               // same GK integration tolerance to every Boolean's volume bounds.
               const epsilon = 1e-7 + upper * 1e-8;
@@ -1220,10 +1228,12 @@ export class CadKernel {
   }
   exactMassProperties(shape,solidCount){
     const source=this.rigidInstances?.get(shape)?.source||shape;
-    const cached=this.bodyMeasurements.get(source);
+    const stable=this.validatedShapes?.has(source);
+    const cached=stable&&this.bodyMeasurements.get(source);
     if(cached)return cached;
-    const measured={volume:solidCount?preciseVolume(source,this.oc):null,area:surfaceArea(source,this.oc)};
-    this.bodyMeasurements.set(source,measured);
+    const volume=solidCount?(stable?immutableVolume(source,this.oc,this.#rebuildVolumes):preciseVolume(source,this.oc)):null;
+    const measured={volume,area:surfaceArea(source,this.oc)};
+    if(stable)this.bodyMeasurements.set(source,measured);
     return measured;
   }
   displayMassProperties(shape,solidCount,deferMassProperties){
@@ -1469,7 +1479,7 @@ export class CadKernel {
                 copies.push(copy);inputs.set(id,copy);
               }
               const resolved=resolveRebuildFeature(feature,inputs,cad,referenceUpdates,captureReferences);
-              shape=await this.operation(resolved,inputs,document.imports||{},document.features,{sourceFingerprint});
+              shape=await this.operation(resolved,inputs,document.imports||{},document.features,{sourceFingerprint,rebuildVolumes:this.#rebuildVolumes});
             }
             if(shape&&!checkpoint&&feature.placement&&placementPolicy(feature.op)==='C'){const placed=placeCreation(shape,feature.placement);dispose(shape);shape=placed;}
           } finally {copies.forEach(dispose);}
@@ -1525,7 +1535,7 @@ export class CadKernel {
             const metadata=headless
               ? {faceCount:faces.length,edgeCount:edges.length,snapPoints:[],area:null,...this.bodyDimensions(shape),boundsSource:'exact-brep'}
               : displayMetadata(shape,faces,edges,this.oc);
-            const metrics=headless?{volume:metadata.solidCount?preciseVolume(shape,this.oc):null,metricsDeferred:false}:{displayDeferred:true};
+            const metrics=headless?{volume:metadata.solidCount?immutableVolume(shape,this.oc,this.#rebuildVolumes):null,metricsDeferred:false}:{displayDeferred:true};
             body={id,name:feature.name||id,...metadata,...metrics,positions:new Float32Array(),normals:new Float32Array(),indices:new Uint32Array(),faceGroups:[],edges:[],loftReport:shape.loftReport,logoProjectionReport:shape.logoProjectionReport,projectedGrooveReport:shape.projectedGrooveReport,transitionReport:shape.transitionReport,alignmentReport:shape.alignmentReport,resizeReport:shape.resizeReport};}
           finally{faces.forEach(dispose);edges.forEach(dispose);}
         }else body=this.describe(next.get(id), feature,deferMassProperties);
@@ -1846,7 +1856,7 @@ export class CadKernel {
       return {data:binaryStl(mesh),mime:'model/stl',extension:'stl',report};
     } finally {dispose(combined);owned.forEach(dispose);}
   }
-  dispose() { this.importBases?.forEach(dispose);this.importBases?.clear();this.featureFingerprints=new Map();this.shapes.forEach(dispose); this.shapes.clear(); this.active.clear(); this.renderCache.clear();this.reliefLayerCache.clear();this.geometryMetrics=new WeakMap();this.bodyMeasurements=new WeakMap();this.bodyDimensionCache=new WeakMap(); this.historySignature = []; this.importsSignature = ''; }
+  dispose() { this.importBases?.forEach(dispose);this.importBases?.clear();this.featureFingerprints=new Map();this.shapes.forEach(dispose); this.shapes.clear(); this.active.clear(); this.renderCache.clear();this.reliefLayerCache.clear();this.#rebuildVolumes=new WeakMap();this.geometryMetrics=new WeakMap();this.bodyMeasurements=new WeakMap();this.bodyDimensionCache=new WeakMap(); this.historySignature = []; this.importsSignature = ''; }
 }
 
 
