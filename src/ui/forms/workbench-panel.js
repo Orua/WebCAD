@@ -4,7 +4,11 @@ import {createWorkbenchLibrary} from './workbench-definition-library.js';
 function previewMeasurements(report){
   const lines=[];
   for(const check of report.checks){
-    if(check.op==='splineFace'&&check.sectionAudit){
+    if(check.op==='cut'&&check.rims){
+      lines.push('孔口交线严格检查通过');
+      for(const rim of check.rims)lines.push('边 '+rim.edgeId+' 偏差 '+rim.beforeGapMm.toPrecision(4)+
+        ' → '+rim.afterGapMm.toPrecision(4)+' mm，原公差 '+rim.edgeToleranceMm.toPrecision(4)+' mm');
+    } else if(check.op==='splineFace'&&check.sectionAudit){
       lines.push('直纹面 '+check.sectionAudit.sections.length+' 个截面未采到横穿自交');
     } else if(check.op==='makeBridgedSolid'){
       const {seams,stations,protectedRegions}=check;

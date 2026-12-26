@@ -1,4 +1,5 @@
 import {inspectRuledSections} from '../modeling/freeform/ruled-sections.js';
+import {refineHoleRims} from './hole-rim.js';
 import {workbenchCheckpoint} from './program-checkpoint.js';
 import {canonicalJson} from '../contracts/operation-schema.js';
 import {releaseNativeBoolean} from '../modeling/io/native-boolean-lifetime.js';
@@ -230,6 +231,19 @@ export async function buildWorkbenchProgram(cad, program, refs, sources, execute
           case 'surfaceTrim': {
             if (!(shapes[0] instanceof cad.Face)) fail('修剪须传入一张独立精确面及一个实体刀具。');
             shape = surfaceTrim({face: shapes[0], tool: shapes[1], mode: params.mode}, cad);
+            break;
+          }
+          case 'cut': {
+            shape=await execute(op,params,shapes);
+            // Only a fresh spline blank and its own cylindrical tool. Never
+            // reinterpret edges on imported or previously machined bodies.
+            if(program.nodes[inputs[0]].op==='splineSolid'&&program.nodes[inputs[1]].op==='cylinder'){
+              const fixed=refineHoleRims(cad,shape);
+              if(fixed){
+                dispose(shape);
+                ({shape,report}=fixed);
+              }
+            }
             break;
           }
           case 'union': ({shape, report} = join(cad, shapes, params.seamRadiusMm)); break;

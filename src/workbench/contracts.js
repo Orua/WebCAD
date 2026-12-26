@@ -101,7 +101,7 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
   preview: {
     title: '预览工作台构建',
     synonyms: ['预览', 'preview', '试跑', '接缝间隙', '法曲率差', '保护区', '双瓣接谷', '五瓣接缝', '保留中段', '谷深', '接谷保形', '固定截面', '谷底高度', '截面下陷'],
-    purpose: '在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。接补启用 matchRims 时读 modelReport.checks[].rimMatch 的实际位移上界、贴合前后偏差和受保护 V 范围，超限查 error.details。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差、protectedRegions 保护区偏移和 profiles 对 G1 中段的同参偏差及可选 sections 固定截面下陷，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。',
+    purpose: '在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。新建样条原坯直接用 cylinder 切孔，孔口修正见 modelReport.checks[].rims 和 strictValid。接补启用 matchRims 时读 modelReport.checks[].rimMatch 的实际位移上界、贴合前后偏差和受保护 V 范围，超限查 error.details。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差、protectedRegions 保护区偏移和 profiles 对 G1 中段的同参偏差及可选 sections 固定截面下陷，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。',
     input: 'workbench.preview({context,workbenchId,idempotencyKey})',
     output: 'status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance,inputIds?,replaceInputs?,modelReport?}], rebuiltBodyIds, fields, error{code,message,path,details?}?',
     argumentKeys: ['context', 'workbenchId', 'idempotencyKey'],

@@ -147,6 +147,16 @@
       "Kernel timeout and geometry cache checks"
     ]
   },
+  "workbenchHoleRims": {
+    "localImpact": "Check a fresh spline blank cut by a cylinder. Reconstruct a failed closed intersection on a copy.",
+    "servicesImpact": "None.",
+    "nativeImpact": "None.",
+    "logoImpact": "None.",
+    "contractImpact": "Optional cut rims diagnostic in workbench receipts.",
+    "documentImpact": "No schema change. Preserve the original recipe and edge tolerances.",
+    "cacheImpact": "New worker bundle and regenerated workbench guide.",
+    "requiredTests": ["Closed spline rim", "Single solid compound repair", "Source isolation"]
+  },
   "agentDiscoveryPerformance": {
     "localImpact": "Local CAD Python batch reads, cached static tool ranking, hash and card metadata, projected discovery state. Group mixedCurve with spatial editing tools to retain six actions or fewer per group.",
     "servicesImpact": "None.",

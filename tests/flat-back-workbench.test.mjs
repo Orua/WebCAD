@@ -748,6 +748,35 @@ test('periodic trim correction keeps the space curve, tolerance and remote face 
   }finally{close();}
 });
 
+test('cylinder through a ribbed spline blank retains its circular rim and passes strict checks',async()=>{
+  const kernel=new CadKernel(oc),{hold,close}=scope();
+  try{
+    const rings=Array.from({length:18},(_,i)=>Array.from({length:128},(_,j)=>{
+      const a=2*Math.PI*j/128,u=(i+1)/18,f=.5+.5*Math.cos(12*(a-Math.PI/2));
+      const r=10.7+3.6*Math.sin(a)+1.25*Math.cos(2*a)+.9*(f-.5);
+      return [-1.22*r*u*Math.cos(a),-r*u*Math.sin(a)+3.3,i?1.1+3*(1-u*u)+1.4*Math.sin(Math.PI*u)*f*f:4.1];
+    }));
+    const source="defineWorkbench({apiVersion:1,fields(){return []},build(v,cad){const stock=cad.makeRadialSolid("+
+      JSON.stringify({center:[0,3.3,4.1],rings,baseZ:0})+
+      ");const bit=cad.model('cylinder',{center:[0,7,-1],direction:[0,0,1],radius:1.25,height:10});"+
+      "cad.output({key:'part',shape:cad.model('cut',{},[stock,bit])});}})";
+    const {outputs:[{program}]}=await runWorkbenchScript({type:'build',source,values:{}});
+    const shape=hold(await kernel.operation({op:'jsWorkbenchSolid',id:'test',refs:[],params:{program}},new Map(),{}));
+    const check=shape.workbenchReport.checks.at(-1);
+    assert.equal(check.strictValid,true);
+    assert.equal(shape.solids.map(hold).length,1);
+    assert.ok(hold(new oc.BRepCheck_Analyzer(shape.wrapped,true,false,true)).IsValid());
+    const [rim]=check.rims;
+    assert.ok(rim.beforeGapMm>rim.edgeToleranceMm&&rim.afterGapMm<1e-6);
+    const edge=shape.edges.map(hold)[rim.edgeId],curve=hold(new oc.BRepAdaptor_Curve(edge.wrapped)),p=hold(new oc.gp_Pnt());
+    assert.equal(oc.BRep_Tool.Tolerance(edge.wrapped),rim.edgeToleranceMm);
+    for(let i=0;i<=1000;i++){
+      curve.D0(curve.FirstParameter()+(curve.LastParameter()-curve.FirstParameter())*i/1000,p);
+      assert.ok(Math.abs(Math.hypot(p.X(),p.Y()-7)-1.25)<1e-6);
+    }
+  }finally{close();kernel.dispose();}
+});
+
 test('same-parameter repair leaves the original cylinder and its spatial edges untouched by default',async()=>{
   const {repairCurveParameters}=await import('../src/workbench/repair-pcurve.js');
   const {scope}=await import('../src/modeling/freeform/exact-input.js');
@@ -772,6 +801,12 @@ test('same-parameter repair leaves the original cylinder and its spatial edges u
     assert.ok(audit(body,{edgeId}).uses.some(x=>x.status==='over'));
     assert.throws(()=>audit(body,{samples:2}),{code:'PARAM_SCHEMA_INVALID'});
     assert.equal(original,body.serialize());
+    const wrapped=hold(cad.makeCompound([cad.deserializeShape(original)])),savedWrapper=wrapped.serialize();
+    const repaired=hold(repairCurveParameters(cad,wrapped).shape);
+    assert.ok(strict(repaired));
+    assert.equal(wrapped.serialize(),savedWrapper);
+    assert.equal(repaired.solids.map(hold).length,1);
+    assert.equal(body.serialize(),original);
     const {shape,report}=repairCurveParameters(cad,body);
     hold(shape);
     assert.equal(strict(shape),true);

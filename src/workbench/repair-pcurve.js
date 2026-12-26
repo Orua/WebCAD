@@ -251,7 +251,15 @@ export function repairCurveParameters(cad,source,{recenter=false,maxEdgeShiftMm=
     if(flags.IsValid())return {shape:source.clone(),report:{strictValid:true,correctedFaceUses:0,strictFailuresBefore:0,adjustedEdgeCount:0,maxEdgeMovementMm:0,maxPoleShiftMm:0,refinedUses:0,edges:[]}};
     const transform=hold(new oc.BRepBuilderAPI_Transform(source.wrapped,hold(new oc.gp_Trsf()),true,false));
     const result=hold(cad.cast(hold(transform.Shape())));
-    if(!(result instanceof cad.Solid))fail('曲线同参修复要求来源是单一精确实体。');
+    // Boolean results can retain a compound wrapper. Keep it intact so
+    // ModifiedShape still maps every face and no loose geometry is dropped.
+    if(!(result instanceof cad.Solid)){
+      const solids=result.solids.map(hold);
+      const count=(s,kind)=>Array.from(cad.iterTopo(s.wrapped,kind),hold).length;
+      if(!(result instanceof cad.Compound)||solids.length!==1||
+          ['face','edge','vertex'].some(k=>count(result,k)!==count(solids[0],k)))
+        fail('曲线同参修复要求来源是单一精确实体。');
+    }
     const original=source.faces.map(hold), faces=original.map(face=>{
       const copy=hold(cad.cast(hold(transform.ModifiedShape(face.wrapped))));
       copy.wrapped.Orientation(face.wrapped.Orientation());
