@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.88.0 · sha256:ca5f6e5aec8078e282dde48d7b1e3aaec999f6dbd6ac464b18d3e1fbe0a78211
+API 1.88.0 · sha256:458c9f5821c06fbd56d1d0d7f49489e4224a2bb0b5570f7cbc8ab58380ce8637
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -13560,7 +13560,7 @@ workbench.invokeExtension: contextPolicy=revision
       "getState"
     ],
     "method": "workbench.preview",
-    "usage": "脚本工作台从工程选取精确来源，在 build 中组合旋转、放样、布尔、局部曲面接补、G1 或 G2 主面接续及等高内缘闭环、平台浮面、变半径过渡、参数域裁剪和孔规检查。画布预览后应用，按输出键原位更新。"
+    "usage": "脚本工作台从工程选取精确来源，在 build 中组合旋转、放样、布尔、局部曲面接补、G1 或 G2 主面接续及等高内缘闭环、平台浮面、变半径过渡、参数域裁剪、周期边局部修正和孔规检查。画布预览后应用，按输出键原位更新。"
   },
   "linearPattern": {
     "tools": [
@@ -15670,7 +15670,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.workbench
 
-脚本工作台页面 API（AI 主入口）。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。闭合环形轮廓用 cad.makeRadialSolid，控制圈同向由内向外，首圈与中心等高；按实面复核轮廓。沿 U 方向相接的同序端行主面用 cad.makeBridgedSolid，每道 joins 给出 before、after 退让比例。按周向闭合时传 capCenter:[x,y,z] 和与面片等数的 joins，最后一项接回首片，第一列必须同高。capReliefs 可选，最多 16 个平台内的径向浮面，每个用 center、rings 描述，最外两圈与平台同高，界线不得重叠。continuity 默认 G1，相切接续；改为 G2 时用五次过渡匹配两端曲率，谷深可能变化。实测两侧接界和保形；固定半径加工另用圆角工具。周缘按弧段分接用 cad.makeRimSolid，part 可独立出件，trim=0 检查锐接，非零试接。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；脚本库用 listDefinitions/readDefinition 检索版本。两步均传 library:"builtin" 查询内置示例（双瓣接谷、自由五瓣花），省略时只查工程定义。用 importDefinition({context,pack,idempotencyKey}) 新建独立实例，read 读回 definitionId、definitionVersion、definitionSourceHash。预览成功后再应用，exportDefinition/importDefinition 交换已校验定义，用 previewUpgrade/applyUpgrade 检查差异再更新。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数草稿分别记历史。改稿时源码输出保留 ID 和顺序，重建有依赖的当前实体；需要重开后再改则 files.save({mode:"editable"}) 保留源与加工配方。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
+脚本工作台页面 API（AI 主入口）。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。闭合环形轮廓用 cad.makeRadialSolid，控制圈同向由内向外，首圈与中心等高；按实面复核轮廓。沿 U 方向相接的同序端行主面用 cad.makeBridgedSolid，每道 joins 给出 before、after 退让比例。按周向闭合时传 capCenter:[x,y,z] 和与面片等数的 joins，最后一项接回首片，第一列必须同高。capReliefs 可选，最多 16 个平台内的径向浮面，每个用 center、rings 描述，最外两圈与平台同高，界线不得重叠。continuity 默认 G1，相切接续；改为 G2 时用五次过渡匹配两端曲率，谷深可能变化。实测两侧接界和保形；固定半径加工另用圆角工具。周缘按弧段分接用 cad.makeRimSolid，part 可独立出件，trim=0 检查锐接，非零试接。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；脚本库用 listDefinitions/readDefinition 检索版本。两步均传 library:"builtin" 查询内置示例（双瓣接谷、自由五瓣花、周期边局部修正），省略时只查工程定义。用 importDefinition({context,pack,idempotencyKey}) 新建独立实例，read 读回 definitionId、definitionVersion、definitionSourceHash。预览成功后再应用，exportDefinition/importDefinition 交换已校验定义，用 previewUpgrade/applyUpgrade 检查差异再更新。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数草稿分别记历史。改稿时源码输出保留 ID 和顺序，重建有依赖的当前实体；需要重开后再改则 files.save({mode:"editable"}) 保留源与加工配方。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
 
 ## 用工程来源组合精确建模
 
@@ -15686,6 +15686,7 @@ workbench.invokeExtension: contextPolicy=revision
 - `replaceFaceRegion` 在当前精确实体的一个支撑面上按闭合 UV 样条开口，再缝回一张或多张作者提供的曲面。用同一个 `support` 内的世界点和原面 UV 验证面身份。开口线须按内环方向且完全位于支撑面内。回读接缝实测间隙、法向差、接补面数和开口面积。
 - `replaceCutWindow` 接收原实体、实体刀具和一张接补面。对每张参与切口的刀具面提供点和 UV 见证，以及两行 `toPatchUv` 系数 `[a,b,c]`，将当前切线的参数 `(u,v)` 映射到接补面参数 `a*u+b*v+c`。使用实际布尔裁线求局部对齐。当前只接受一个闭合开口。超出 `toleranceMm` 的投影、缝合或严格边面检查失败时，保留已提交实体。
 - `filletLaw` 按共属一条真实边的唯一世界端点匹配，`s` 表示从 `fromMm` 到 `toMm` 的归一化弧长。站点覆盖 0 至 1，相邻站点最小间隔 0.0001。相同相邻半径定义恒半径段，其余按平滑曲线过渡。回读法截面的 `radiusMm`、`radiusErrorMm` 和拟合残差。默认截面半径容差 0.001 mm。接合链扩展到未指定的相切边时拒绝。
+- `cad.model("matchPeriodicBoundary",{expectedEdges:1,halfWidthU:0.5,maxShiftMm:0.000008},[cad.input(stock)])` 仅修正单实体上严格检查失败、沿固定 U 的全周 V 周期样条边。expectedEdges 指 1–8 个失败面，每面恰有一条同域超差边。仅支持无定位变换的非有理样条，U 至少五次，V 至少三次。halfWidthU 是支撑面 U 参数半宽。maxShiftMm 是控制点最大位移，正数且不超过 0.00001 mm。固定空间边和原边公差，在副本内移动局部支撑面，预览读取 repairs 的 faceId、edgeId、uRange、beforeGapMm、afterGapMm、edgeToleranceMm 和 maxPoleShiftMm。仅当本步整件严格检查通过才返回候选。失败码 WORKBENCH_PCURVE_REPAIR_FAILED，后续加工仍需重新严格检查。
 - `clipFlatBack` 沿世界 X 或 Y 在原曲面参数域保形裁切。原件须由一张非周期、非有理的 B 样条顶面和一张水平平背组成，顶面 X、Y 分别按 U、V 仿射变化。支持原平面轮廓含内环。保留原顶面并精确重建闭口壁，回读实际平背面积、体积、原边复用和轮廓环数。
 
 失败预览的 `error.details` 在可用时给出超限测值、裁线见证点或传播边数。`preview.outputs[].modelReport.checks` 记录成功步骤的实测结果。
@@ -239782,6 +239783,7 @@ workbench.invokeExtension: contextPolicy=revision
     "组合建模",
     "动态三维代码",
     "局部曲面接补",
+    "周期边局部修正",
     "变半径",
     "浮雕裁剪",
     "cad.model",
@@ -239799,8 +239801,8 @@ workbench.invokeExtension: contextPolicy=revision
   "category": "workbench",
   "version": "1.88.0",
   "contextPolicy": "identity",
-  "description": "读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
-  "purpose": "读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
+  "description": "读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
+  "purpose": "读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
   "inputContract": "workbench.modelCapabilities({context})",
   "outputContract": "status:read, programVersion, limits, operations[{op,paramsSchema,minInputs,maxInputs}], context",
   "argumentKeys": [
@@ -239998,7 +240000,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:873b79a3761863924111908ab4fa0f35efae6bbacc0341bc4f5983833d38ba2d"
+  "docsHash": "sha256:63e8e0e63e9a6828113167e3302677e282b44c6a76c00ae502f7af557c7dab6f"
 }
 ```
 
@@ -241055,6 +241057,7 @@ workbench.invokeExtension: contextPolicy=revision
     "SCOPE_EXPANSION_REQUIRED",
     "SELECTOR_EMPTY",
     "WORKBENCH_CLEARANCE_FAILED",
+    "WORKBENCH_PCURVE_REPAIR_FAILED",
     "WORKBENCH_BUILD_FAILED",
     "WORKBENCH_DUPLICATE_OUTPUT",
     "WORKBENCH_OUTPUT",
@@ -241250,7 +241253,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:556a950a8fb54172cfda853fa5475129fc7063df442291bebedbaf5d3ccdf84f"
+  "docsHash": "sha256:cf72d0e947ca68280bd373898d566c3b6b3e8dcb50bbd6971633c011ebf0ca47"
 }
 ```
 
@@ -242715,8 +242718,8 @@ workbench.invokeExtension: contextPolicy=revision
   "category": "workbench",
   "version": "1.88.0",
   "contextPolicy": "identity",
-  "description": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花），读取不会安装。",
-  "purpose": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花），读取不会安装。",
+  "description": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正），读取不会安装。",
+  "purpose": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正），读取不会安装。",
   "inputContract": "workbench.listDefinitions({context,query?,library?})",
   "outputContract": "status:read, items[{definitionId,title,version,apiVersion,latest}], context",
   "argumentKeys": [
@@ -242917,7 +242920,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7f0764ef8f1a2a3b5a31150d8944afd782eaaee201e6e515738357288254f8ea"
+  "docsHash": "sha256:20cfcae3429eb1485278324953f0f64c1628b9331fa560722ab0e30cd47af746"
 }
 ```
 

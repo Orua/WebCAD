@@ -60,6 +60,7 @@
     "SCOPE_EXPANSION_REQUIRED",
     "SELECTOR_EMPTY",
     "WORKBENCH_CLEARANCE_FAILED",
+    "WORKBENCH_PCURVE_REPAIR_FAILED",
     "WORKBENCH_BUILD_FAILED",
     "WORKBENCH_DUPLICATE_OUTPUT",
     "WORKBENCH_OUTPUT",
@@ -255,5 +256,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:556a950a8fb54172cfda853fa5475129fc7063df442291bebedbaf5d3ccdf84f"
+  "docsHash": "sha256:cf72d0e947ca68280bd373898d566c3b6b3e8dcb50bbd6971633c011ebf0ca47"
 }

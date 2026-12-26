@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:ca5f6e5aec8078e282dde48d7b1e3aaec999f6dbd6ac464b18d3e1fbe0a78211",
-  "docsHash": "sha256:6fe4c4489135632766b36f2d51da58ce448027012eaf27ca8ffcc826f48f7070",
+  "catalogHash": "sha256:458c9f5821c06fbd56d1d0d7f49489e4224a2bb0b5570f7cbc8ab58380ce8637",
+  "docsHash": "sha256:1ad064971b8714cf1ba47236e6a0d56fc6056b8f838f8ec31ffe64ad4c7ad10b",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -260,6 +260,8 @@
         "花心与八蕊",
         "平台浮面",
         "首尾接面",
+        "周期边局部修正",
+        "matchPeriodicBoundary",
         "定义版本",
         "点阵封平背",
         "环形主面",

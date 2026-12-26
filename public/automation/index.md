@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.88.0 · 操作目录 sha256:ca5f6e5aec8078e282dde48d7b1e3aaec999f6dbd6ac464b18d3e1fbe0a78211
+API 1.88.0 · 操作目录 sha256:458c9f5821c06fbd56d1d0d7f49489e4224a2bb0b5570f7cbc8ab58380ce8637
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -488,7 +488,7 @@ API 1.88.0 · 操作目录 sha256:ca5f6e5aec8078e282dde48d7b1e3aaec999f6dbd6ac46
 - `files.write` · browser-file-adapter · write({resourceId,handle}); previously authorized FileSystemFileHandle.
 - `files.confirmWritten` · browser-file-adapter · confirmWritten({resourceId,size,sha256}); only after the authorized client has written and read back this native project artifact. Exact size and hash must match the retained generated resource.
 - `files.release` · browser-file-adapter · release({resourceId}); current page resource ID.
-- `workbench.modelCapabilities` · page-workbench-adapter · 读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。
+- `workbench.modelCapabilities` · page-workbench-adapter · 读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。
 - `workbench.list` · page-workbench-adapter · 列出当前工程中的脚本工作台实例及源码/参数哈希与输出键。
 - `workbench.read` · page-workbench-adapter · 按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs 和提交时的 modelReport。
 - `workbench.putScript` · page-workbench-adapter · 创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。
@@ -500,7 +500,7 @@ API 1.88.0 · 操作目录 sha256:ca5f6e5aec8078e282dde48d7b1e3aaec999f6dbd6ac46
 - `workbench.resolveSelection` · page-workbench-adapter · 把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。
 - `workbench.locateSource` · page-workbench-adapter · 返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。
 - `workbench.locateParameters` · page-workbench-adapter · 返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。
-- `workbench.listDefinitions` · page-workbench-adapter · 按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花），读取不会安装。
+- `workbench.listDefinitions` · page-workbench-adapter · 按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正），读取不会安装。
 - `workbench.readDefinition` · page-workbench-adapter · 按编号和版本读取定义包。library 默认 project；builtin 读取内置示例。将 pack 传入 importDefinition 新建实例，预览后再应用。
 - `workbench.exportDefinition` · page-workbench-adapter · 导出最小可移植定义包（schema、源码哈希、字段定义）。
 - `workbench.importDefinition` · page-workbench-adapter · 导入已验收定义并创建/更新实例；参数可不同。
