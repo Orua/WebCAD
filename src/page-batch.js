@@ -4,7 +4,7 @@ import {contractHash} from './contracts/operation-schema.js';
 import {LIMITS} from './limits.js';
 import {validatePageInput} from './page-input-contracts.js';
 import {archiveReceiptResult} from './receipt-archive.js';
-import {withErrorRecovery} from './error-recovery.js';
+import {recoveryRule,withErrorRecovery} from './error-recovery.js';
 import {batchFacts} from './commit-facts.js';
 import {compactWriteReceipt} from './receipt-compact.js';
 const methods = new Set(['add','execute','connect','info','getState','searchTools','getTools','getTool','readDocs',
@@ -53,6 +53,12 @@ const unknownCommit = result => result?.status==='unknown'||[
   result?.commitState,result?.serviceCommitState,result?.error?.commitState,result?.error?.serviceCommitState
 ].includes('unknown');
 const fingerprintedMutations=new Set(['add','addMany','execute','files.import']);
+const permanentFailureCodes=new Set(['FEATURE_REBUILD_FAILED','SELECTION_INVALID','HISTORY_EDIT_UNSAFE']);
+const deterministicFailureClasses=new Set(['schema','source_parameters','geometry','contour','constraints']);
+function knownStepFailure(error){
+  return !!error?.code && error.retryable!==true && (permanentFailureCodes.has(error.code) ||
+    deterministicFailureClasses.has(recoveryRule(error.code,error.message).id));
+}
 function safe(value,depth=0){
   if(depth>32)bad('RESOURCE_LIMIT','JSON nesting exceeds 32');
   if(typeof value==='number'&&!Number.isFinite(value))bad('PARAM_SCHEMA_INVALID','Numbers must be finite');
@@ -68,11 +74,10 @@ export function createPageBatch(api,{display,revisionStamp}={}){
   const unresolved=receipt=>receipt?.status==='unknown'||receipt?.commitState==='unknown'||receipt?.results?.some(item=>unresolved(item.result));
   const archiveReceipt=(key,value)=>{archivedReceipts.set(key,{fingerprint:value.fingerprint,result:{...archiveReceiptResult(value.result),idempotencyKey:key,archivedAt:Date.now()}});};
   function makeReceiptRoom(){if(receipts.size<100)return true;for(const [key,value] of receipts){if(!unresolved(value.result)){archiveReceipt(key,value);receipts.delete(key);if(receipts.size<100)return true;}}return false;}
-  const permanentFailureCodes=new Set(['GEOMETRY_INVALID','FEATURE_REBUILD_FAILED','PARAM_RANGE_INVALID','PARAM_SCHEMA_INVALID','SELECTION_INVALID','HISTORY_EDIT_UNSAFE']);
   const canonical=value=>JSON.stringify(value,(_,v)=>plain(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
   const digest=value=>contractHash(JSON.parse(value)).slice(7);
   async function run(input,control){
-    let results=[],key,fingerprint,started=false,activeStepId=null,beforeState,activeMutation;
+    let results=[],key,fingerprint,started=false,activeStepId=null,beforeState,activeAttempt;
     const rememberAttempt=(inputFingerprint,status,code)=>failedAttempts.set(inputFingerprint,{key,stepId:activeStepId,status,code});
     const standaloneRecoverySave=Array.isArray(input?.steps)&&input.steps.length===1&&input.steps[0]?.method==='files.save';
     const attempted=new Set();
@@ -183,7 +188,7 @@ export function createPageBatch(api,{display,revisionStamp}={}){
         if(prior)bad(prior.status==='unknown'?'PREVIOUS_ATTEMPT_UNKNOWN':'PREVIOUS_ATTEMPT_FAILED',`Identical input already returned ${prior.status} in ${prior.key}:${prior.stepId} (${prior.code}); inspect its receipt and current state before replanning`);
         attempted.add(step.id);
         control.progress?.({phase:'stage',stepId:step.id,stage:step.stage||step.id,completedSteps:results.length,totalSteps:input.steps.length,inputFingerprint});
-        activeMutation=fingerprintedMutations.has(step.method)?inputFingerprint:undefined;
+        activeAttempt={inputFingerprint,mutation:fingerprintedMutations.has(step.method)};
         if(step.method==='addMany'){
           validatePageInput('addMany',args,'steps.'+step.id+'.args');
           keys(args,['features']);
@@ -211,11 +216,11 @@ export function createPageBatch(api,{display,revisionStamp}={}){
           result=parts.length===2?await api.files[parts[1]](args):await api[step.method](args);
         }
         const uncertain=unknownCommit(result);
-        if(activeMutation&&uncertain)rememberAttempt(activeMutation,'unknown',result.error?.code||'BATCH_FAILED');
-        activeMutation=undefined;
+        if(activeAttempt.mutation&&uncertain)rememberAttempt(inputFingerprint,'unknown',result.error?.code||'BATCH_FAILED');
+        activeAttempt=undefined;
         results.push({id:step.id,stage:step.stage||step.id,inputFingerprint,selection:args.selection||args.args?.selection||null,result,elapsedMs:Math.round((performance.now()-stepStartedAt)*100)/100});resolved[step.id]=result;
         if(result?.status==='failed'||uncertain){
-          if(!uncertain&&fingerprintedMutations.has(step.method)&&permanentFailureCodes.has(result.error?.code)){
+          if(!uncertain&&knownStepFailure(result.error)){
             rememberAttempt(inputFingerprint,'failed',result.error.code);
           }
           // Preserve the failed step's commit state without marking the whole
@@ -236,7 +241,10 @@ export function createPageBatch(api,{display,revisionStamp}={}){
       activeStepId=null;check(true,standaloneRecoverySave);const result=finish('completed');if(makeReceiptRoom())receipts.set(key,{fingerprint,result:structuredClone(result)});return result;
     }catch(e){
       const unknown=unknownCommit(e)||unknownCommit(e?.result);
-      if(activeMutation&&unknown)rememberAttempt(activeMutation,'unknown',e.code||'BATCH_FAILED');
+      if(activeAttempt){
+        if(unknown&&activeAttempt.mutation)rememberAttempt(activeAttempt.inputFingerprint,'unknown',e.code||'BATCH_FAILED');
+        else if(!unknown&&knownStepFailure(e))rememberAttempt(activeAttempt.inputFingerprint,'failed',e.code);
+      }
       const detail=unknown?{...e.result?.error,...e.result,...e.error,...e,message:e.message??e.error?.message??e.result?.error?.message,commitState:'unknown'}:e;
       const result=finish(unknown?'unknown':results.length?'partial':'failed',detail);
       if(started&&!receipts.has(key)&&makeReceiptRoom())receipts.set(key,{fingerprint,result:structuredClone(result)});

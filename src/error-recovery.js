@@ -86,6 +86,7 @@ const rules=[
   rule('manual_lock','HOST_INTERACTION_LOCKED','当前页面的人工编辑由正在执行的Agent控制暂时锁定。','等待原控制任务完成或通过既有控制入口释放编辑权；不要绕过锁定。',['getState'],{hardStop:true}),
   rule('placement','PLACEMENT_NOT_APPLICABLE','这项操作不接受当前定位方式。','读取工具定位契约，沿来源冻结坐标执行加工；不能叠加当前锚点造成错位。',['getTool','getState'],{hardStop:true}),
   rule('execution','BATCH_FAILED JOB_EXECUTION_FAILED SERVICES_JOB_FAILED SERVICES_REQUEST_FAILED HOST_FAILED TEXT_COMMAND_FAILED UPGRADE_FAILED EXECUTION_UNKNOWN MEASUREMENT_FAILED','执行链路返回失败，具体原因须结合本次阶段和诊断确认。','读取原错误的code、path、stage、report与逐步回执；先核对提交状态，仅修复已证实的原因。不要自动重算或把未知失败归咎于模型。',['getState','getJob','getServicesJob'],{hardStop:true}),
+  rule('workbench-suppression','WORKBENCH_OUTPUT_SUPPRESSED','工作台输出或其上游特征已被抑制。','查看 suppressedOutputs 中的特征和阻塞来源，恢复相应特征后重新预览。',['getState','feature.edit','workbench.preview'],{hardStop:true}),
 ];
 const exact=new Map(rules.flatMap(item=>[...item.codes].map(code=>[code,item])));
 const unavailable=rule('unsupported','', '当前工具、宿主或执行端不支持这份来源与请求语义。','读取工具卡与实际能力；仅选择输入、输出、孔洞、尺寸和深度语义一致的已支持工具。没有等价工具时说明缺口并停止，不换核兜底。',['getTool','getServicesCapabilities'],{hardStop:true});

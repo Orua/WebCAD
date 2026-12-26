@@ -30,6 +30,26 @@ test('new receipt keys cannot repeat a known failed mutation at unchanged geomet
   req.steps[0].args.params.radius=0.3;
   await f.run({...req,idempotencyKey:'changed'});assert.equal(f.count,2);
 });
+test('run remembers deterministic domain failures from both modeling and analysis',async()=>{
+  const f=fixture();
+  let calls=0;
+  f.api.execute=async()=>{calls++;return {status:'failed',error:{code:'SURFACE_FILL_BOUNDARY'}};};
+  f.api.surfaceAnalysis=async()=>{calls++;return {status:'failed',error:{code:'FREEFORM_INSPECTION'}};};
+  const cases=[
+    [{method:'add',args:{op:'surfaceFill',params:{boundary:{kind:'ellipse',majorRadius:10,minorRadius:30}}}},'SURFACE_FILL_BOUNDARY'],
+    [{method:'surfaceAnalysis',args:{bodyId:'box',mode:'ruledSections',faceIds:[0],zMm:[5]}},'FREEFORM_INSPECTION']
+  ];
+  for(const [index,[step,code]] of cases.entries()){
+    const input={...f.request(),idempotencyKey:`first-${index}`,steps:[{id:'attempt',...step}]};
+    const first=await f.run(input);
+    assert.equal(first.error.code,code);
+    assert.deepEqual(await f.run(input),first);
+    const retry=await f.run({...input,idempotencyKey:`other-${index}`,steps:[{id:'renamed',...step}]});
+    assert.equal(retry.error.code,'PREVIOUS_ATTEMPT_FAILED');
+    assert.equal(retry.results.length,0);
+  }
+  assert.equal(calls,2);
+});
 test('unknown batch exceptions preserve unknown status and original task identity',async()=>{
  const f=fixture();f.api.execute=async()=>{throw Object.assign(new Error('connection lost'),{commitState:'unknown',jobId:'remote-7'});};
  const receipt=await f.run(f.request());assert.equal(receipt.status,'unknown');assert.equal(receipt.error.commitState,'unknown');assert.equal(receipt.error.jobId,'remote-7');
