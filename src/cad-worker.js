@@ -20,7 +20,7 @@ let kernel;
 // Serialize requests: imports await file reads, so onmessage alone is not a lock.
 let queue = Promise.resolve();
 const assetCache=new Map();
-self.onmessage = ({ data }) => {
+export function handleKernelRequest({data}) {
   const enqueuedAt=performance.now();
   queue = queue.then(async () => {
     const { requestId, type } = data;
@@ -112,4 +112,4 @@ self.onmessage = ({ data }) => {
       self.postMessage({ requestId, ok: true, ...result,registeredAssets:[...assetCache.keys()] },transfers);
     } catch (error) { const report=boundedDiagnosticReport(error?.report),details=boundedDiagnosticReport(error?.details);self.postMessage({ requestId, ok: false, error: error?.message || String(error), featureId: error?.featureId, featureFailure:boundedDiagnosticReport(error?.featureFailure), code: error?.code, path: error?.path, recoveryAction: error?.recoveryAction,report,details }); }
   }).catch(()=>{});
-};
+}

@@ -26,9 +26,22 @@ test('only startup byte progress postpones the idle watchdog within an absolute 
     };
     return {request,advance,stops};
   }
-  for(const mode of ['complete','stall','bounded','execution']){
+  for(const mode of ['complete','stall','bounded','execution','module','module-stall']){
     const {request,advance,stops}=clock(mode==='execution'?'rebuild':'ready',{hardTimeoutMs:45000,startupBudgetMs:110000});
     request.started();
+    if(mode==='module'||mode==='module-stall'){
+      request.startupProgress({phase:'worker-module'});
+      advance(45001);assert.deepEqual(stops,[]);
+      if(mode==='module-stall'){
+        request.startupProgress({phase:'worker-module'});
+        advance(90000);assert.equal(stops[0].phase,'worker-module');assert.equal(stops[0].timeoutMs,90000);
+      }else{
+        advance(70000);request.startupProgress({phase:'download',receivedBytes:0});
+        advance(105000);request.startupProgress({phase:'download',receivedBytes:100});
+        request.finish();advance(120000);assert.deepEqual(stops,[]);
+      }
+      continue;
+    }
     advance(40000);request.startupProgress({phase:'download',receivedBytes:100});
     if(mode==='execution'){advance(45000);assert.equal(stops[0].reason,'execution');continue;}
     advance(45001);assert.equal(stops.length,0);

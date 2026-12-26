@@ -174,14 +174,15 @@ function displayOpenProgress(progress){
 function rejectPending(error){for(const job of pending.values()){job.clock?.finish();job.reject(error);}pending.clear();}
 function createWorker(){
   workerAssets=new Set();
-  const instance=new Worker(new URL('./cad-worker.js',import.meta.url),{type:'module'});
+  const instance=new Worker(new URL('./cad-worker-bootstrap.js',import.meta.url),{type:'module'});
   instance.onmessage=event=>{if(instance!==worker)return;const result=event.data,job=pending.get(result.requestId);if(!job)return;if(result.kind==='started'){job.start(result.queueMs);return;}
   if(result.kind==='startup'){
     const progress=result.progress;
     job.clock.startupProgress(progress);
     if(progress.phase!==kernelStartup.phase)debugJournal.record('kernel','startup-phase',progress);
     kernelStartup={status:'loading',...progress};
-    setStatus(progress.phase==='download'?`正在下载建模内核 · ${(progress.receivedBytes/1048576).toFixed(1)} MiB`:'正在初始化建模内核…');
+    setStatus(progress.phase==='worker-module'?'正在加载建模程序…':progress.phase==='download'?
+      `正在下载建模内核 · ${(progress.receivedBytes/1048576).toFixed(1)} MiB`:'正在初始化建模内核…');
     return;
   }
   if(result.kind==='progress'){
@@ -212,7 +213,8 @@ function request(type,payload={},{hardTimeoutMs,startupBudgetMs}={}){return trac
     if(instance!==worker||!pending.has(requestId))return;
     const code=reason==='startup'?'KERNEL_START_TIMEOUT':reason==='queue'?'KERNEL_QUEUE_TIMEOUT':'KERNEL_TIMEOUT';
     const seconds=Math.round(timeoutMs/1000);
-    const message=reason==='startup'?`建模内核${phase==='download'?'资源下载':'初始化'}超过 ${seconds} 秒的等待限制；尚未开始建模`:
+    const startupOperation=phase==='worker-module'?'程序加载':phase==='download'?'资源下载':'初始化';
+    const message=reason==='startup'?`建模内核${startupOperation}超过 ${seconds} 秒的等待限制；尚未开始建模`:
       `本地${reason==='queue'?'排队':'计算'}超过 ${seconds} 秒，内核已终止；本次操作未提交`;
     const error=Object.assign(new Error(message),{code,commitState:'not_committed',timeoutMs,operation:type,requestId});
     const lastProgress=job.progress;

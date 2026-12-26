@@ -27,20 +27,21 @@ export function createKernelRequestClock(type,{now=Date.now,schedule=setTimeout,
   const finish=()=>{finished=true;for(const id of timers)cancel(id);timers.clear();};
   const stop=(reason,timeoutMs)=>{finish();onStop({reason,timeoutMs,queueMs:(startedAt??now())-enqueuedAt,executionMs:startedAt===null?0:now()-startedAt,
     ...(reason==='startup'?{phase,receivedBytes}:{})});};
-  const armIdle=()=>add(plan.startMs??queueTimeoutMs,()=>stop(type==='ready'?'startup':'queue',plan.startMs??queueTimeoutMs));
+  const armIdle=(ms=plan.startMs??queueTimeoutMs)=>add(ms,()=>stop(type==='ready'?'startup':'queue',ms));
   let queueTimer=armIdle();
   if(type==='ready')add(startupBudgetMs,()=>stop('startup',startupBudgetMs));
   return {finish,startupProgress(progress){
     if(type!=='ready'||finished||phase==='initialize')return;
-    if(progress.phase==='download'&&progress.receivedBytes===0&&phase==='worker-start'){
-      phase='download';return;
-    }
-    if(progress.phase==='download'&&Number.isFinite(progress.receivedBytes)&&progress.receivedBytes>receivedBytes){
+    if(progress.phase==='worker-module'&&phase==='worker-start'){
+      phase='worker-module';
+    }else if(progress.phase==='download'&&progress.receivedBytes===0&&['worker-start','worker-module'].includes(phase)){
+      phase='download';
+    }else if(progress.phase==='download'&&Number.isFinite(progress.receivedBytes)&&progress.receivedBytes>receivedBytes){
       phase='download';receivedBytes=progress.receivedBytes;
     }else if(progress.phase==='initialize'){
       phase='initialize';receivedBytes=Math.max(receivedBytes,progress.receivedBytes||0);
     }else return;
-    cancel(queueTimer);timers.delete(queueTimer);queueTimer=armIdle();
+    cancel(queueTimer);timers.delete(queueTimer);queueTimer=armIdle(phase==='worker-module'?90000:plan.startMs);
   },get state(){return {enqueuedAt,startedAt,queueMs:(startedAt??now())-enqueuedAt,executionMs:startedAt===null?0:now()-startedAt};},started(){
     if(startedAt!==null||finished)return;startedAt=now();
     if(type==='ready')return;cancel(queueTimer);timers.delete(queueTimer);
