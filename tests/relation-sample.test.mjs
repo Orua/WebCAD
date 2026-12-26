@@ -56,6 +56,23 @@ test('kernel: extrude holes, planeSample and rayHits on exact B-Rep',async()=>{
     assert.ok(Math.abs(vol.extentsMm[0]-40)<1e-6&&Math.abs(vol.extentsMm[1]-20)<1e-6);
     const miss=kernel.measureRelation({mode:'planeSample',first:{bodyId:'plate',kind:'body'},plane:'XY',offset:50});
     assert.equal(miss.intersects,false);assert.equal(miss.loopCount,0);
+    const section={mode:'sectionCompare',first:{bodyId:'plate',kind:'body'},second:{bodyId:'b',kind:'body'},
+      plane:'XZ',offset:1,startMm:1,endMm:3,samples:13,includePoints:true};
+    const compare=kernel.measureRelation(section);
+    assert.equal(compare.complete,true);
+    assert.equal(compare.stations.length,13);
+    assert.ok(compare.stations.every(s=>Math.abs(s.deltaMm-5)<1e-7));
+    const reverse=kernel.measureRelation({...section,first:section.second,second:section.first,includePoints:false});
+    assert.ok(Math.abs(reverse.worst.deltaMm+5)<1e-7);
+    assert.equal(reverse.stations,undefined);
+    const missing=kernel.measureRelation({...section,startMm:-25,endMm:25,side:'min'});
+    assert.ok(!missing.complete&&missing.missing>0&&missing.compared>0);
+    assert.equal(missing.stations[0].deltaMm,null);
+    assert.throws(()=>kernel.measureRelation({...section,startMm:3}),{code:'PARAM_SCHEMA_INVALID'});
+    const arcs=kernel.measureRelation({mode:'outlineRadius',first:section.first,plane:'XY',offset:5});
+    assert.equal(arcs.groups.length,1);
+    assert.ok(arcs.groups[0].complete&&Math.abs(arcs.groups[0].radiusMm-3)<1e-8);
+    assert.ok(arcs.groups[0].maxSupportDeviationMm<1e-7);
     const ray=kernel.measureRelation({mode:'rayHits',first:{bodyId:'b',kind:'body'},pointWorld:[-20,0,5],direction:[1,0,0]});
     assert.equal(ray.hitCount,2);assert.ok(Math.abs(ray.hits[1].distanceMm-ray.firstHit.distanceMm-10)<1e-6,JSON.stringify(ray.hits));
     await assert.rejects(()=>kernel.rebuild({version:2,features:[{id:'bad',op:'extrude',params:{profile:'rectangle',width:10,depth:10,height:2,holes:[{radius:4,center:[4,0]}]},refs:[]}]}),e=>/EXTRUDE_HOLE_INVALID|孔轮廓/.test(`${e.code} ${e.message}`));

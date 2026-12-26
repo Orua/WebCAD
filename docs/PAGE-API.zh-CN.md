@@ -870,6 +870,11 @@ await api.execute({
 
 ## 实测、视图与真实画面
 
+在精确关系测量中选择「保护区剖面对比」。`measureRelation({context,mode:"sectionCompare",first,second,plane:"YZ",offset:0,startMm:4,endMm:14,samples:41,side:"max",includePoints:true})` 使用两个当前实体或面引用。YZ 表示固定 X=offset，沿 Y 取站，比较 Z。XY 和 XZ 同理。side 取 max 或 min。先截取有限 B-Rep 曲线，再在相同世界坐标取外廓。stations 记录两侧坐标和第二对象减第一对象的差。缺样时 complete=false，missing 给出数量。比较区间有断口或多重交点时只能代表抽样的外廓，不能代替整个保护面的偏差上界。
+
+「轮廓圆边检查」对应 `measureRelation({context,mode:"outlineRadius",first,plane:"XY",offset:0})`。first 仅支持一个实体引用。工具读取该平面内的解析圆边，按圆心和半径分组，回读各边编号、相接端点和无向切线角。complete=false 表示端点缺配或歧义。maxSupportDeviationMm 是每条边 301 个位置的三维边与支撑面回算偏差，无法核对时为 null。轮廓圆边半径不代表全部截面为恒定半径。
+
+
 单实体精确量测 `measure({context,bodyId,kind:"body"})` 遇到超出原始 U 参数域的周期样条裁剪面时，会以 Z=0 为参考面，用实际边界和周期展开的结点分段复核有向体积。所有相关面收敛后才替换相同参考面的局部贡献。原始自适应读数见 `volumeCheck.rawVolumeMm3`，最终体积见 `volume`。复核结果保留 `volumeCheck.faces` 的 faceId、uRange、period、refinementDeltaMm3、rawFluxMm3 和 fluxMm3。只在当前修订内使用面编号。超出支持范围或积分未收敛时 `volume=null`，`volumeCheck.status="uncertain"`，另附 reason。一般实体不增加此字段。复核不写回原始几何或裁线，不用于区域布尔、网格、整套装配或建模过程的体积推断。
 
 
