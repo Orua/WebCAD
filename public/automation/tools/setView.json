@@ -299,6 +299,104 @@
             "additionalProperties": false,
             "properties": {
               "action": {
+                "const": "lightSweep"
+              },
+              "operation": {
+                "enum": [
+                  "start",
+                  "stop",
+                  "play",
+                  "pause",
+                  "reverse",
+                  "reset"
+                ]
+              }
+            },
+            "required": [
+              "action",
+              "operation"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "lightSweep"
+              },
+              "operation": {
+                "const": "set"
+              },
+              "settings": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "azimuth": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "environmentRotation": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "elevation": {
+                    "type": "number",
+                    "minimum": -80,
+                    "maximum": 80
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0.025,
+                    "maximum": 0.5
+                  },
+                  "strength": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 4
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "azimuth"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "environmentRotation"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "elevation"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "width"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "strength"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "action",
+              "operation",
+              "settings"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
                 "const": "compareCapture"
               },
               "slot": {
@@ -548,8 +646,10 @@
   "synonyms": [
     "setView",
     "视图",
-    "分屏",
+    "扫光",
+    "光带",
     "四视图",
+    "分屏",
     "书签",
     "空间直线",
     "交叉透明",
@@ -701,5 +801,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:43a31010c0201edcb94675918a50ede1bb735bdb27b3d9fa9e438e04a7fc880c"
+  "docsHash": "sha256:ae42fa6e29fdbd7f6c799f7f8831bbfbbcf9b58a3dce2fe6be0588019af1b374"
 }

@@ -43,6 +43,12 @@
           "documentInstanceId"
         ]
       },
+      "comparisonSlot": {
+        "enum": [
+          "A",
+          "B"
+        ]
+      },
       "maxWidth": {
         "type": "integer",
         "minimum": 64,
@@ -75,7 +81,7 @@
     "method": "capture",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "capture({context,maxWidth?:64..4096,format?:\"png\"|\"webp\",quality?:0<q<=1,detail?:\"settled\"|\"current\"}); 建议 maxWidth:800,format:\"webp\"；复杂场景用 detail:\"current\"。这是WebCAD原生视口截图工具，不需要Agent截桌面；包含当前可见P编号标注，不含侧栏。原生Agent调用webcad_view(method:\"capture\",args:{context,maxWidth:800,format:\"webp\"})。后台标签页也同步渲染；取帧超过10s返回CAPTURE_TIMEOUT，不循环等待或自动重放；同步出图耗时见 renderMs，慢时有 CAPTURE_SLOW 警告。",
+  "description": "capture({context,comparisonSlot?:\"A\"|\"B\",maxWidth?:64..4096,format?:\"png\"|\"webp\",quality?:0<q<=1,detail?:\"settled\"|\"current\"}); 建议 maxWidth:800,format:\"webp\"；复杂场景用 detail:\"current\"。这是WebCAD原生视口截图工具，不需要Agent截桌面；包含当前可见P编号标注，不含侧栏。原生Agent调用webcad_view(method:\"capture\",args:{context,maxWidth:800,format:\"webp\"})。后台标签页也同步渲染；取帧超过10s返回CAPTURE_TIMEOUT，不循环等待或自动重放；同步出图耗时见 renderMs，慢时有 CAPTURE_SLOW 警告。",
   "synonyms": [
     "capture",
     "截图",
@@ -83,15 +89,21 @@
     "PNG",
     "WebP",
     "当前画面",
-    "视口"
+    "视口",
+    "同机位",
+    "A/B",
+    "对比"
   ],
-  "inputContract": "capture({context,maxWidth?:64..4096,format?:\"png\"|\"webp\",quality?:0<q<=1,detail?:\"settled\"|\"current\"}); 建议 maxWidth:800,format:\"webp\"；复杂场景用 detail:\"current\"。这是WebCAD原生视口截图工具，不需要Agent截桌面；包含当前可见P编号标注，不含侧栏。原生Agent调用webcad_view(method:\"capture\",args:{context,maxWidth:800,format:\"webp\"})。后台标签页也同步渲染；取帧超过10s返回CAPTURE_TIMEOUT，不循环等待或自动重放；同步出图耗时见 renderMs，慢时有 CAPTURE_SLOW 警告。",
-  "outputContract": "status=read、实际mime=image/png或image/webp、dataUrl、width/height、当前context和匹配修订的display；原生宿主转为MCP image内容并保存截图附件。生成图像、宿主落盘、模型收到图像是不同证明层级。不改几何/history/dirty。",
+  "inputContract": "capture({context,comparisonSlot?:\"A\"|\"B\",maxWidth?:64..4096,format?:\"png\"|\"webp\",quality?:0<q<=1,detail?:\"settled\"|\"current\"}); 建议 maxWidth:800,format:\"webp\"；复杂场景用 detail:\"current\"。这是WebCAD原生视口截图工具，不需要Agent截桌面；包含当前可见P编号标注，不含侧栏。原生Agent调用webcad_view(method:\"capture\",args:{context,maxWidth:800,format:\"webp\"})。后台标签页也同步渲染；取帧超过10s返回CAPTURE_TIMEOUT，不循环等待或自动重放；同步出图耗时见 renderMs，慢时有 CAPTURE_SLOW 警告。",
+  "outputContract": "comparisonSlot 指定已采集的当前文档画面，不能同时传 detail。此时 scope=saved-comparison，历史修订、相机与灯光见 comparison，context 仍为实时身份。未指定时返回当前视口。status=read、实际mime=image/png或image/webp、dataUrl、width/height、当前context和匹配修订的display；原生宿主转为MCP image内容并保存截图附件。生成图像、宿主落盘、模型收到图像是不同证明层级。不改几何/history/dirty。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "EVIDENCE_UNAVAILABLE",
+    "EVIDENCE_SUPERSEDED",
     "REVISION_CONFLICT",
     "CAPABILITY_UNAVAILABLE",
     "DISPLAY_FAILED",
@@ -201,5 +213,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cdbd38eab6e2b4a94a467dfa2e28c052490abbdb52ce01cc45f153ce18573900"
+  "docsHash": "sha256:4597fc23571ba5e56c5a7636c170d58e9ca8265e704ece55fce56fbff250da5b"
 }

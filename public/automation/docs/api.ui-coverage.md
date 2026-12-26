@@ -1359,6 +1359,7 @@
   "viewportExperience": {
     "tools": [
       "setView",
+      "capture",
       "getState",
       "queryGeometry",
       "measure",
@@ -1366,7 +1367,7 @@
       "run"
     ],
     "method": "setView",
-    "usage": "分屏、书签、产品展示、同机位对照和空闲绘制使用 setView({context,experience:{action,...}})，getState().view.experience 回读。直线用 sketchProfile，量测使用 measure 和 measureRelation。"
+    "usage": "扫光 lightSweep、分屏、书签、产品展示、同机位对照（capture 传 comparisonSlot 读历史画面）和空闲绘制使用 setView({context,experience:{action,...}})，getState().view.experience 回读。直线用 sketchProfile，量测使用 measure 和 measureRelation。"
   },
   "temporaryDisplay": {
     "tools": [
