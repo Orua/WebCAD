@@ -51,3 +51,41 @@ test('35 x 25 frame keeps its smooth section through STEP and accepts a cross bo
     }finally{cut?.delete();drill.delete();}
   }finally{kernel.dispose();}
 });
+
+test('the thick irregular frame sews in fitted mode with exact shared boundaries',async()=>{
+  const kernel=await createKernel();
+  const thick={template:'irregularFrame',widthMm:40,lengthMm:30,thicknessMm:10,sectionWidthMm:8};
+  const thin={template:'irregularFrame',widthMm:35,lengthMm:25,thicknessMm:4,sectionWidthMm:4};
+  async function build(cage,conversionMode){
+    const params=normalizeOperationParams('subdBody',{cage,conversionMode,sampleDepth:3});
+    const {bodies:[body]}=await kernel.rebuild({version:2,features:[{id:'frame',op:'subdBody',params,refs:[]}],imports:{}});
+    const shape=kernel.activeShape('frame'),metrics=measureExact(kernel,shape);
+    assert.ok(metrics.valid&&metrics.closed);
+    assert.equal(metrics.solidCount,1);
+    assert.equal(metrics.faceCount,64);
+    assert.equal(metrics.edgeCount,128);
+    return {metrics,report:body.subdApproximation};
+  }
+  try{
+    for(const mode of ['fitted','exactRegular','adaptive']){
+      const {metrics,report}=await build(thick,mode);
+      assert.ok(Math.abs(metrics.volume-5198.7625)<.001,mode);
+      assert.equal(report.finalSurfaceDeviation.failedSamples,0);
+      assert.ok(report.finalSurfaceDeviation.maxDeviation<=report.fittingTolerance);
+      if(mode==='fitted'){
+        assert.equal(report.conversion.exactPatchCount,0);
+        assert.equal(report.conversion.fittedPatchCount,64);
+        assert.ok(report.conversion.initialSewing.freeEdges>0);
+        assert.ok(report.conversion.seams.maxGapMm<1e-8);
+        const after=await reopenStep((await kernel.export('step')).data,{inspectSeams:true});
+        assert.ok(after.valid&&after.closed&&after.solidCount===1);
+        assert.ok(Math.abs(after.volume-metrics.volume)<.001);
+        assert.equal(after.seams.missing,0);
+      }
+    }
+    const {metrics,report}=await build(thin,'fitted');
+    assert.equal(report.conversion,undefined);
+    assert.ok(Math.abs(metrics.volume-1015.207155)<.001);
+    await build(thin,'adaptive');
+  }finally{kernel.dispose();}
+});

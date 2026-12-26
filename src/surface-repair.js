@@ -39,7 +39,9 @@ export function sewFaces({refs,faces,tolerance=1e-6,makeSolid=false}={},cad){
     const faceCount=result&&!result.isNull?count(result,'faces'):0;
     requireThat(faceCount>0,'缝合结果为空');
     if(makeSolid){
-      requireThat(sewing.NbFreeEdges()===0&&sewing.NbMultipleEdges()===0,'存在自由边或非流形边，不能创建封闭实体');
+      const freeEdges=sewing.NbFreeEdges(),multipleEdges=sewing.NbMultipleEdges();
+      if(freeEdges||multipleEdges)throw Object.assign(new Error('存在自由边或非流形边，不能创建封闭实体'),
+        {details:{reason:'UNSEWN_BOUNDARIES',freeEdges,multipleEdges}});
       const shells=Array.from(cad.iterTopo(result.wrapped,'shell'),item=>cad.cast(item));
       try{
         // Sewing returns the lone face itself when its own seam closes it.

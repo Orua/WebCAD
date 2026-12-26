@@ -143,7 +143,22 @@ export function buildSubdBRep(params, cad) {
   }
 
   const adaptiveMode = params?.conversionMode === 'adaptive';
-  if (!adaptiveMode && params?.conversionMode !== 'exactRegular') return build();
+  if (!adaptiveMode && params?.conversionMode !== 'exactRegular') {
+    try { return build(); }
+    catch (error) {
+      if (error?.details?.reason !== 'UNSEWN_BOUNDARIES' || cage.sharpness.size) throw error;
+      // Independent approximations can differ along a shared cage edge.
+      // Fit the same limit stations on both sides without raising tolerances
+      // or substituting exact regular patches for the requested fit.
+      const regular = cage.faces.map(() => null);
+      const fitted = fitExtraordinary(cage, sampler, regular, fitGrid);
+      return build(fitted.patches, {
+        version: 1, mode: 'fitted', exactPatchCount: 0, fittedPatchCount: fitted.patches.length,
+        fallbackPatchCount: fitted.patches.length, fallbackReason: 'unsewn-fit-boundaries',
+        initialSewing: error.details, tangentPlanes: fitted.tangentPlanes, interpolationGrid: fitted.interpolationGrid
+      }, regular);
+    }
+  }
   const patches = cage.faces.map((_, fi) => regularPatch(cage, fi));
   const regularPatchCount = patches.filter(Boolean).length;
   const conversion = {
