@@ -554,6 +554,11 @@ test('sewn petal pair distinguishes G1 from G2 on both sides',async()=>{
         assert.ok(continuity==='G1'?s.maxCurvatureJumpPerMm>1:s.maxCurvatureJumpPerMm<1e-7);
       }
       const [profile]=check.profiles;
+      const cuts=profile.sections.cuts;
+      assert.equal(profile.sections.status,'sampled');
+      assert.deepEqual(cuts.map(c=>c.offsetMm),[3.5,5,6.5]);
+      assert.ok(cuts.every(c=>c.current.valleys===1&&c.current.peaks===0&&c.current.residualMm<1e-8));
+      assert.ok(Math.abs(cuts[2].deltaZMm-(continuity==='G2'?-.115972603:0))<1e-6);
       assert.equal(profile.centerSamples,793);
       assert.equal(profile.curvatureSamples,2501);
       assert.ok(profile.maxAbsCurvaturePerMm>0);
@@ -572,6 +577,25 @@ test('sewn petal pair distinguishes G1 from G2 on both sides',async()=>{
       assert.ok(check.protectedRegions[1].maxDriftMm<1e-6);
     }finally{solid.delete();}
   }
+});
+
+test('fixed bridge sections distinguish unavailable, partial and invalid requests',async()=>{
+  const {readExample}=await import('../src/workbench/builtin-library.js');
+  const {source}=readExample('example.petal-pair','2');
+  const {outputs:[{net}]}=await runWorkbenchScript({type:'build',source,values:{stage:'接一道谷'}});
+  const [join]=net.top.joins;
+  assert.equal(join.sections,undefined);
+  const measure=sections=>{
+    const body=buildBSplineSolid(cad,{...net,top:{...net.top,joins:[{...join,sections}]}});
+    try{return body.workbenchReport.checks[0].profiles[0].sections;}
+    finally{body.delete();}
+  };
+  assert.equal(measure({angleDeg:216,offsetsMm:[0]}).reason,'V_NOT_MONOTONE');
+  const result=measure({angleDeg:126,offsetsMm:[5,100]});
+  assert.equal(result.status,'partial');
+  assert.equal(result.cuts[1].reason,'OUTSIDE_COMMON_RANGE');
+  assert.equal(result.cuts[1].deltaZMm,undefined);
+  assert.throws(()=>measure({angleDeg:126,offsetsMm:[5,5]}),{code:'PARAM_SCHEMA_INVALID',path:'joins[0].sections'});
 });
 
 test('closed bridges preserve the root plane when one petal changes and require the last join',async()=>{

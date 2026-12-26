@@ -16,6 +16,19 @@ function previewMeasurements(report){
         lines.push('相对 G1 中段最大偏移 '+maximum(rows,'maxCenterDriftMm')+' mm',
           '中段最小 ΔZ '+Math.min(...rows.map(r=>r.minCenterDeltaZMm)).toPrecision(3)+' mm',
           '过渡面法曲率绝对峰值 '+maximum(rows,'maxAbsCurvaturePerMm')+' mm⁻¹');
+        const reasons={V_NOT_MONOTONE:'无法确认单调',NO_COMMON_RANGE:'无共同范围',
+          OUTSIDE_COMMON_RANGE:'超出共同范围',SECTION_SOLVE_FAILED:'求交未收敛'};
+        for(const {sections} of rows){
+          if(!sections)continue;
+          lines.push('截面 '+sections.angleDeg+'° · 相对 G1');
+          if(!sections.cuts)lines.push(reasons[sections.reason]??'无法量测');
+          for(const cut of sections.cuts??[]){
+            const label=Number(cut.offsetMm.toFixed(4))+' mm · ';
+            lines.push(label+(cut.current?
+              cut.current.valleys+' 谷 '+cut.current.peaks+' 峰，最低 ΔZ '+(Math.abs(cut.deltaZMm)<.0000005?0:cut.deltaZMm).toFixed(6)+' mm':
+              reasons[cut.reason]??'无法量测'));
+          }
+        }
       }
       if(protectedRegions[0]?.sameSourceAsPrevious!==undefined){
         const count=protectedRegions.reduce((n,r)=>n+(r.sameSourceAsPrevious?r.samples:0),0);

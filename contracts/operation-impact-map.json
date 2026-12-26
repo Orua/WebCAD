@@ -137,6 +137,16 @@
       "Kernel timeout and geometry cache checks"
     ]
   },
+  "workbenchBridgeSections": {
+    "localImpact": "Vertical section minima and extrema on the actual bridge and its cubic reference.",
+    "servicesImpact": "None.",
+    "nativeImpact": "None.",
+    "logoImpact": "None.",
+    "contractImpact": "Page API 1.94.0 per-join sections and partial measurement results.",
+    "documentImpact": "Optional sections. Keep version 2 examples readable.",
+    "cacheImpact": "Regenerate cards, knowledge and example metadata.",
+    "requiredTests": ["Plane minimum and monotonicity", "Unreachable and duplicate offsets", "Stored older example"]
+  },
   "workbenchGuidedBridge": {
     "localImpact": "Optional C2 quintic end transitions retain the center of the cubic guide.",
     "servicesImpact": "None.",

@@ -1,5 +1,5 @@
 import {exportDefinitionPack} from './definition-pack.js';
-import {pairDefinition,flowerDefinition} from './petal-definitions.js';
+import {pairDefinition,flowerDefinition,previousPetalDefinitions} from './petal-definitions.js';
 
 const repairFields=[
   {type:'body',key:'stock',label:'待修正的单实体'},
@@ -51,7 +51,7 @@ export function listExamples(query='') {
 }
 
 export function readExample(id,version) {
-  const found=definitions.find(d=>d.definitionId===id&&(version===undefined||version===d.version));
+  const found=[...definitions,...previousPetalDefinitions].find(d=>d.definitionId===id&&(version===undefined||version===d.version));
   if(!found)throw Object.assign(Error('未找到对应的内置示例版本'),{code:'WORKBENCH_DEFINITION_NOT_FOUND'});
   return exportDefinitionPack({...found,fields:structuredClone(found.fields)});
 }

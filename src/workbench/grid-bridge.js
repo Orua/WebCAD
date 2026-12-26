@@ -30,7 +30,15 @@ export function validateBridge(input, validateGrid, checkRing=validateRadial) {
     if(join?.preserveCenter!==undefined &&
        (typeof join.preserveCenter!=='boolean'||(join.preserveCenter&&join.continuity!=='G2')))
       fail('保留中段仅用于 G2 接续','joins['+i+'].preserveCenter');
-    if(!join||Object.keys(join).some(k=>!['before','after','tension','continuity','preserveCenter'].includes(k))||
+    if(join?.sections!==undefined){
+      const spec=join.sections;
+      if(!spec||Object.keys(spec).some(k=>!['angleDeg','offsetsMm'].includes(k))||
+         !Number.isFinite(spec.angleDeg)||Math.abs(spec.angleDeg)>3600||
+         !Array.isArray(spec.offsetsMm)||spec.offsetsMm.length<1||spec.offsetsMm.length>5||
+         spec.offsetsMm.some((x,j)=>!Number.isFinite(x)||Math.abs(x)>1e6||(j&&x<=spec.offsetsMm[j-1])))
+        fail('剖面需要角度和 1–5 个递增的毫米偏距','joins['+i+'].sections');
+    }
+    if(!join||Object.keys(join).some(k=>!['before','after','tension','continuity','preserveCenter','sections'].includes(k))||
        [join.before,join.after].some(t=>!Number.isFinite(t)||t<.001||t>.45)||
        (join.tension!==undefined&&(!Number.isFinite(join.tension)||join.tension<.1||join.tension>1)))
       fail('退让比例须在 0.001–0.45，切向系数须在 0.1–1','joins['+i+']');

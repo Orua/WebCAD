@@ -178,7 +178,7 @@ export function flatBackSolid(cad, input, makeSurface, faceFromSurface) {
           const tension=input.joins[index].tension??.72;
           const poles=[...endRows(left,false,tension),...endRows(right,true,tension).reverse()];
           const u={degree:3,knots:[0,1],multiplicities:[4,4]};
-          return keep(makeSurface(cad,net(poles,u,left.v)));
+          return {s:keep(makeSurface(cad,net(poles,u,left.v))),poles,bridgePoles:pieces[2*index+1].poles};
         };
         const check=inspectBridge(oc,solid,faces.slice(0,pieces.length),input,original,guide);
         solid.workbenchReport={version:1,stepCount:1,inputIds:[],checks:[check]};

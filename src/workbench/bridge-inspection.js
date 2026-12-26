@@ -1,3 +1,5 @@
+import {measureBridgeSections} from './bridge-sections.js';
+
 const xyz=p=>[p.X(),p.Y(),p.Z()];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=([a,b,c],[d,e,f])=>[b*f-c*e,c*d-a*f,a*e-b*d];
@@ -73,7 +75,7 @@ export function inspectBridge(oc,solid,patches,{grids,joins},original,guide){
     // Compare at identical patch parameters. This is not nearest-point
     // distance or a section taken at constant world radius.
     const profiles=joins.map((join,joinIndex)=>{
-      const face=actual[2*joinIndex+1],ref=guide(joinIndex);
+      const face=actual[2*joinIndex+1],reference=guide(joinIndex),ref=reference.s;
       const row={joinIndex,preserveCenter:join.preserveCenter===true,
         uRange:[.35,.65],centerSamples:0,maxCenterDriftMm:-1,minCenterDeltaZMm:Infinity,
         curvatureSamples:0,maxAbsCurvaturePerMm:-1};
@@ -94,6 +96,9 @@ export function inspectBridge(oc,solid,patches,{grids,joins},original,guide){
           if(drift>row.maxCenterDriftMm){row.maxCenterDriftMm=drift;row.worstUV=[u,v];}
           if(p[2]-q[2]<row.minCenterDeltaZMm){row.minCenterDeltaZMm=p[2]-q[2];row.lowestDeltaUV=[u,v];}
         }
+      }
+      if(join.sections){
+        row.sections=measureBridgeSections(oc,join.sections,{s:face.s,poles:reference.bridgePoles},reference);
       }
       return row;
     });

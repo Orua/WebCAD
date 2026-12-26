@@ -46,7 +46,7 @@ ${geometry}${body}
   return {definitionId,title,fields,source,version,apiVersion:1};
 }
 
-export const pairDefinition = example('example.petal-pair','双瓣接谷',[
+const pair = version => example('example.petal-pair','双瓣接谷',[
   {type:'enum',key:'stage',label:'构造阶段',default:'分开看',options:['单瓣 A','单瓣 B','分开看','原位干拼','接一道谷']},
   curl('A'),curl('B'),
   {type:'enum',key:'continuity',label:'接续方式',default:'G2',options:['G2','G1','G2 保留中段']},
@@ -55,7 +55,7 @@ export const pairDefinition = example('example.petal-pair','双瓣接谷',[
     const baseZ=-.18;
     if (stage==='接一道谷') {
       const shape=cad.makeBridgedSolid({grids:[grid(A,curlA),grid(B,curlB)],baseZ,
-        joins:[{before:.04,after:.04,tension:.72,
+        joins:[{before:.04,after:.04,tension:.72,${version==='2'?'':' sections:{angleDeg:A.b,offsetsMm:[3.5,5,6.5]},'}
           ...(continuity==='G2 保留中段'?{continuity:'G2',preserveCenter:true}:{continuity})}]});
       cad.output({shape,key:'pair',name:'A + B · 径向瓣谷',color:'#edb37d',parameterPath:'continuity'});
       return;
@@ -66,11 +66,12 @@ export const pairDefinition = example('example.petal-pair','双瓣接谷',[
       cad.output({shape,key,color,name:'花瓣 '+key,parameterPath:'curl'+key});
     }
     if(stage!=='单瓣 B') display('A',A,curlA,1.5,'#efa875');
-    if(stage!=='单瓣 A') display('B',B,curlB,-1.5,'#7fc6c3');`,'2');
+    if(stage!=='单瓣 A') display('B',B,curlB,-1.5,'#7fc6c3');`,version);
 
-export const flowerDefinition = example('example.free-flower','自由五瓣花',[
+const flower = version => example('example.free-flower','自由五瓣花',[
   {type:'enum',key:'stage',label:'构造阶段',default:'五瓣分开',options:['五瓣分开','原位干拼','三瓣试接','五瓣合面','花心与八蕊','整花']},
   {type:'number',key:'span',label:'最大平面跨度 (mm)',default:30,min:25,max:35,step:.1},
+  ...(version==='2'?[]:[{type:'enum',key:'continuity',label:'接续方式',default:'G2',options:['G2','G1','G2 保留中段']}]),
   ...['A','B','C','D','E'].map(curl),
   {type:'number',key:'heartHeight',label:'花心高度 (mm)',default:.84,min:.3,max:1.6,step:.02},
   {type:'number',key:'stamenHeight',label:'花蕊基准高度 (mm)',default:.52,min:.2,max:1,step:.02},
@@ -87,7 +88,10 @@ export const flowerDefinition = example('example.free-flower','自由五瓣花',
     const scale=span/30.09730616083222, baseZ=-.18;
     const grids=petals.map((p,i)=>grid(p,values['curl'+names[i]]??0)
       .map(row=>row.map(([x,y,z],j)=>[x*scale,y*scale,j===0?2.71:z])));
-    const joins=petals.map(()=>({before:.04,after:.04,tension:.72,continuity:'G2'}));
+    ${version==='2'?"const joins=petals.map(()=>({before:.04,after:.04,tension:.72,continuity:'G2'}));":`const {continuity='G2'}=values;
+    const joins=petals.map(p=>({before:.04,after:.04,tension:.72,
+      sections:{angleDeg:p.b,offsetsMm:[3.5,5,6.5].map(x=>x*span/30)},
+      ...(continuity==='G2 保留中段'?{continuity:'G2',preserveCenter:true}:{continuity})}));`}
     if(stage==='五瓣分开'||stage==='原位干拼'){
       grids.forEach((points,i)=>{
         const part=cad.makeFlatBackSolid({points,baseZ});
@@ -132,4 +136,8 @@ export const flowerDefinition = example('example.free-flower','自由五瓣花',
     const shell=cad.makeBridgedSolid({grids,joins,baseZ,capCenter:[0,0,2.71],
       ...(complete?{capReliefs:reliefs}:{})});
     cad.output({shape:shell,key:'flower',name:complete?'自由五瓣花':'五瓣 · 平背',
-      color:'#edb37d',parameterPath:'stage'});`,'2');
+      color:'#edb37d',parameterPath:'stage'});`,version);
+
+export const pairDefinition=pair('3');
+export const flowerDefinition=flower('3');
+export const previousPetalDefinitions=[pair('2'),flower('2')];
