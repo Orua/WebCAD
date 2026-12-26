@@ -2,7 +2,7 @@
   "id": "updateModelLibrary",
   "title": "updateModelLibrary",
   "category": "page-method",
-  "version": "1.98.0",
+  "version": "2.0.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -233,5 +233,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:589e156cf36201f6222849d9c494cf368e4bae1e499c24f0dcb34333710f8ddd"
+  "docsHash": "sha256:4cb7e23c2981e14675ef9e482d594bd2d4ae2a6024760036cf6c739b9a912a5d"
 }

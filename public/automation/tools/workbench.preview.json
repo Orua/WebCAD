@@ -27,7 +27,7 @@
     "脚本预览"
   ],
   "category": "workbench",
-  "version": "1.98.0",
+  "version": "2.0.0",
   "contextPolicy": "revision",
   "description": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。接补启用 matchRims 时读 modelReport.checks[].rimMatch 的实际位移上界、贴合前后偏差和受保护 V 范围，超限查 error.details。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差、protectedRegions 保护区偏移和 profiles 对 G1 中段的同参偏差及可选 sections 固定截面下陷，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。",
   "purpose": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。接补启用 matchRims 时读 modelReport.checks[].rimMatch 的实际位移上界、贴合前后偏差和受保护 V 范围，超限查 error.details。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差、protectedRegions 保护区偏移和 profiles 对 G1 中段的同参偏差及可选 sections 固定截面下陷，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。",
@@ -271,5 +271,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:67009fc32fec817f989c1f73e0ea626eacedf1b83ded2f021279980021a4d759"
+  "docsHash": "sha256:08f94e0eddf4a441987d5b8aea28258bdec781c99fe72126c3c67ff2d2736b81"
 }

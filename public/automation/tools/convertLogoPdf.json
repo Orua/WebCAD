@@ -2,7 +2,7 @@
   "id": "convertLogoPdf",
   "title": "convertLogoPdf",
   "category": "page-method",
-  "version": "1.98.0",
+  "version": "2.0.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -152,5 +152,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:d3551d766b4fc2350c08673ddbf23a6f649474de8ffd4fa5193d8223ca4fe8b3"
+  "docsHash": "sha256:2bb2876cf0eb61e66e5ba64c38ebf96bb127f6bcbf3ea4e13d1139e22daa9265"
 }

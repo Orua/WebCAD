@@ -15,7 +15,7 @@
     "提交脚本实体"
   ],
   "category": "workbench",
-  "version": "1.98.0",
+  "version": "2.0.0",
   "contextPolicy": "revision",
   "description": "outputs[].modelReport 保留接面实测。核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
   "purpose": "outputs[].modelReport 保留接面实测。核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
@@ -248,5 +248,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:69ffd2893b17c2240f6b3d7957ea465f1956bf3571764d2bf08848bdf8e41ce4"
+  "docsHash": "sha256:e96e07b76adc00779423f4d3e66c9e6d99ffc0aed7b1ea9da2e6b365bacf372d"
 }

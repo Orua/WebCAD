@@ -2,7 +2,7 @@
   "id": "getBatchReceipt",
   "title": "getBatchReceipt",
   "category": "page-method",
-  "version": "1.98.0",
+  "version": "2.0.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -115,5 +115,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c675a50110967fb1fec8fa95df4eaae58e1be4939554fb595e4678b89a76c9a8"
+  "docsHash": "sha256:fb232a5dfa25f76ddf1202b68bf9e22d808b4545a8dc548ab48386219a8b8eec"
 }
