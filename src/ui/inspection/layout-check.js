@@ -128,7 +128,7 @@ export function layoutCheck({state,openDialog,element,button,emit,trackInspectio
       status='ready';
       output.textContent='r'+ctx.expectedRevision+' · 整体 '+describe(total)+' mm · '+summary.pairCount+' 对，需复核 '+reviewCount+' 对'+(gaps.length?'，最小正间距 '+mm(summary.minPositiveGapMm)+' mm':'');
     }catch(cause){
-      error={code:cause.code||'INSPECTION_FAILED',message:cause.message};
+      error={code:cause.code||'MEASUREMENT_FAILED',message:cause.message};
       status='failed';output.textContent='未完成 · '+error.message;
     }finally{controls.forEach(c=>c.disabled=false);run.disabled=false;changed();}
   }

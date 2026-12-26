@@ -60,7 +60,7 @@ export function showQuickDrawing({getState,openDialog,element,button,trackInspec
    draw();phase='ready';status.textContent='图纸已生成；尺寸来自几何，原实体未修改。';
   }catch(cause){
    if(!d.isConnected||ticket!==generation)return;
-   error={code:cause.code||'DRAWING_FAILED',message:humanError(cause)};
+   error={code:cause.code||'FILE_COMMAND_FAILED',message:humanError(cause)};
    phase='failed';status.textContent=error.message;
   }finally{
    busy=false;generate.disabled=false;exportButtons.forEach(control=>control.disabled=!result);changed();
@@ -85,7 +85,7 @@ export function showQuickDrawing({getState,openDialog,element,button,trackInspec
     status.textContent='已发起 '+format.toUpperCase()+' 下载；请在下载目录确认文件。';
    }catch(cause){
     if(!d.isConnected||ticket!==generation)return;
-    const problem={code:cause.code||'DRAWING_EXPORT_FAILED',message:humanError(cause)};
+    const problem={code:cause.code||'ARTIFACT_TRANSFER_FAILED',message:humanError(cause)};
     lastExport={status:'failed',params:spec,error:problem,...(artifact?.status==='generated'?{artifact}:{})};
     status.textContent=problem.message;
    }finally{

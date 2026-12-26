@@ -23,7 +23,7 @@ export function printabilityDialog({state,openDialog,element,trackInspection,api
     result.dataset.revision=String(report.context.revision);delete result.dataset.stale;status='ready';
    }catch(cause){
     if(ticket!==generation||!d.isConnected)return;
-    error={code:cause.code||'INSPECTION_FAILED',message:humanError(cause)};result.textContent=error.message;status='failed';
+    error={code:cause.code||'MEASUREMENT_FAILED',message:humanError(cause)};result.textContent=error.message;status='failed';
    }finally{submit.disabled=false;changed();}
   });
 }

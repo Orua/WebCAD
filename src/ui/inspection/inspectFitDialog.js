@@ -33,7 +33,7 @@ export function inspectFitDialog({state,openDialog,element,emit,trackInspection,
       status='ready';locate.hidden=false;
     }catch(cause){
       if(ticket!==generation||!d.isConnected)return;
-      error={code:cause.code||'INSPECTION_FAILED',message:humanError(cause)};result.textContent=error.message;status='failed';
+      error={code:cause.code||'MEASUREMENT_FAILED',message:humanError(cause)};result.textContent=error.message;status='failed';
     }finally{submit.disabled=false;changed();}
   });
 }
