@@ -52,7 +52,7 @@ import {
 } from './workbench/contracts.js';
 import {WORKBENCH_MODEL_GUIDE} from './workbench/model-guide.js';
 import {LOCAL_CAD_GUIDE} from './local-cad-guidance.js';
-const PAGE_DOC_VERSION = '2.1.2';
+const PAGE_DOC_VERSION = '2.1.3';
 const EXAMPLE_CONTEXT={sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>',expectedRevision:0};
 const RECTANGLE_PROFILE_EXAMPLE = {
   op:'sketchProfile',refs:[],params:{profileVersion:1,
@@ -74,7 +74,7 @@ const commandSpecs={...EDITOR_ACTIONS,
   'reference.deleteBodyAnchor':{title:'删除对象锚点',description:'args:{bodyId,anchorId,expectedAnchorVersion}；仅删除元数据。'},
   'feature.add':{title:'新增几何',description:'args:{op,opVersion,schemaHash,params,refs,name?,placement?}；先 getTool 读取操作卡，按 placementPolicy 判断定位。'},
   'feature.addMany':{title:'一次提交多特征',description:'args:{features:[{key,op,opVersion,schemaHash,params,refs,name?,placement?}]}；1–64项，前序引用{feature:key}。一次重建、一个撤销步骤；读api.feature-plan。api.run 里用 method:addMany（本卡 batchCapable=true，batchMethod=addMany），不要逐步 add。'},
-  'feature.edit':{title:'修改参数或抑制特征',description:'args:{featureId,params,name?,placement?,opVersion?,schemaHash?,suppressed?}；省略 opVersion/schemaHash 时按被编辑特征的 op 当前工具卡自动补齐，显式传入且不一致才报错。params 为补丁，placement 提供时完整替换。单独发送 params:{} 和 suppressed:true 暂停该步骤及依赖项，false 恢复自己的开关。回执 suppression 提供 paused、resumed、blockedBy。getState({include:["features"]}) 中 suppressionState 给出 explicit 和 blockedBy。保存配方使用 mode=editable。features[].refs 是上游依赖，topologyReferences 为受支持选择保存定位依据。重建失败时可读 error.featureFailure 的 operation、sourceIds、affectedFeatureIds、stage 和 recoverySuggestion。'},
+  'feature.edit':{title:'修改参数或抑制特征',description:'args:{featureId,params,name?,placement?,opVersion?,schemaHash?,suppressed?}；省略 opVersion/schemaHash 时按被编辑特征的 op 当前工具卡自动补齐，显式传入且不一致才报错。params 为补丁，placement 提供时完整替换。规范化后参数、名称与放置均未变时返回 no_change，不增加修订或撤销记录。编辑及抑制回执不推断材料增减，需对照加工前后的实体测量。单独发送 params:{} 和 suppressed:true 暂停该步骤及依赖项，false 恢复自己的开关。回执 suppression 提供 paused、resumed、blockedBy。getState({include:["features"]}) 中 suppressionState 给出 explicit 和 blockedBy。保存配方使用 mode=editable。features[].refs 是上游依赖，topologyReferences 为受支持选择保存定位依据。重建失败时可读 error.featureFailure 的 operation、sourceIds、affectedFeatureIds、stage 和 recoverySuggestion。'},
   'feature.remove':{title:'删除实体',description:'args:{bodyIds}，不可使用历史已替换 ID。'},
   'history.undo':{title:'撤销',description:'args:{}；撤销一个已提交步骤。'},
   'history.redo':{title:'重做',description:'args:{}；重做一个步骤。'},

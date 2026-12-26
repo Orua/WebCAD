@@ -102,7 +102,7 @@ import { t, getLanguage, setLanguage } from './i18n.js';
 import { referenceNames } from './reference-tool-fields.js';
 
 import { adaptUISelection } from './ui-selection-adapter.js';
-import { createCommandService } from './command-service.js';
+import { createCommandService, sameFeatureEdit } from './command-service.js';
 import {createReferenceSystem,validateReferenceSystem,resolvePlacement,validateResolvedPlacement,describeResolvedPlacement} from './work-frame.js';
 import {placementPolicy} from './placement-policy.js';
 import {collectReferences} from './reference-query.js';
@@ -896,11 +896,12 @@ async function editFeature(id,params,name,options={}){
   if(!feature)throw new Error('未找到可编辑的操作。');
   if(Object.keys(params).some(key=>JSON.stringify(params[key])!==JSON.stringify(feature.params[key])&&Object.keys(feature.expressions||{}).some(path=>path===key||path.startsWith(key+'.'))))throw Object.assign(new Error('该尺寸已绑定命名参数，请在参数表中修改。'),{code:'PARAMETER_BOUND'});
   feature.params=migratedOperationIds.includes(feature.op)?normalizeOperationPatch(feature.op,feature.params,params):{...feature.params,...params};if(name?.trim())feature.name=name.trim();if(options.placement){feature.placement=options.placement;feature.semanticsVersion=2;}
-  resetReselectedReferences(feature,documentModel.features.find(row=>row.id===id));
+  const previous=documentModel.features.find(row=>row.id===id);
+  if(sameFeatureEdit(previous,feature))return;
+  resetReselectedReferences(feature,previous);
   // Erase stale native receipts only in this candidate transaction; undo keeps
   // the original document/checkpoint. Local and native cache keys include params.
-  const original=documentModel.features.find(f=>f.id===id);
-  if(JSON.stringify(geometryFeatureRecord(original))!==JSON.stringify(geometryFeatureRecord(feature))){
+  if(JSON.stringify(geometryFeatureRecord(previous))!==JSON.stringify(geometryFeatureRecord(feature))){
     const invalidated=new Set([id]);for(const row of next.features)if(row.refs?.some(ref=>invalidated.has(ref)))invalidated.add(row.id);
     for(const row of next.features)if(invalidated.has(row.id))delete row.compiledCheckpoint;
   }

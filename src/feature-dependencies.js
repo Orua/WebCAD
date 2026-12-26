@@ -20,5 +20,5 @@ export function failureContext(features,id,stage,error){
     affectedFeatureIds:dependents.slice(0,8),affectedCount:dependents.length,
     failureReason:error?.details?.reason??error?.code??'GEOMETRY_INVALID',
     recoverySuggestion:stale?'在当前来源实体上重新选择目标面或边，核对方向和邻接关系。':
-      '先检查失败步骤的参数及输入几何。可抑制该步骤，修正上游后再恢复。'};
+      '先检查失败步骤的参数及输入几何。新增步骤未提交时，修正后重新添加。仅当该步骤已在当前历史中时，才可抑制它，修正上游后再恢复。'};
 }

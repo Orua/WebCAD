@@ -22,6 +22,11 @@ import {scopeOperationWarnings} from './body-state.js';
 const clone=structuredClone;
 const uid=()=>crypto.randomUUID();
 const canonical=value=>JSON.stringify(value,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+export function sameFeatureEdit(before,after){
+  const fields=({params,name,placement,semanticsVersion})=>({params,name,placement,semanticsVersion});
+  return canonical(fields(before))===canonical(fields(after));
+}
+
 // Projection only: matching, counts, tokens and cursors are unchanged.
 // includeSpline:false keeps only spline.poleCount* so long section edge lists stay small.
 export const QUERY_GEOMETRY_ITEM_FIELDS=Object.freeze([
@@ -32,7 +37,7 @@ export const QUERY_GEOMETRY_ITEM_FIELDS=Object.freeze([
   'spline','poleCount','poleCountU','poleCountV','cylinder','edgeIds','adjacentFaceIds',
   'adjacentSurfaceTypes','bounds','boundaryLoopIndices','degenerate','normalAngleDeg','sharp'
 ]);
-const QUERY_FIELD_HINT='没有 convexity（用 sharp 与 normalAngleDeg）；长度是 lengthMm；圆心或面心是 center（仅圆边和面）。';
+const QUERY_FIELD_HINT='没有 convexity（用 sharp 与 normalAngleDeg）；圆边半径用 radiusMm，柱面请取 cylinder 并读 cylinder.radiusMm；长度是 lengthMm；圆心或面心是 center（仅圆边和面）。';
 export function queryUniqueDefault(filter){return !!(filter&&typeof filter==='object'&&!Array.isArray(filter)&&Object.keys(filter).length);}
 export function slimQueryItems(items,fields,includeSpline=true){
   return items.map(item=>{
@@ -318,7 +323,7 @@ export function createCommandService(adapter) {
         const createdBodyIds=after.bodies.filter(b=>!s.bodies.some(x=>x.id===b.id)).map(b=>b.id);
         const removedIds=new Set(s.bodies.filter(b=>!after.bodies.some(x=>x.id===b.id)).map(b=>b.id));
         const replacements=after.features.filter(f=>createdFeatureIds.includes(f.id)&&createdBodyIds.includes(f.id)).flatMap(f=>(f.refs||[]).filter(id=>removedIds.has(id)).map(id=>({before:id,after:f.id})));
-        const afterCtx=contextOf(after);result={status:'committed',requestId,transactionId:uid(),documentId:after.documentId,documentInstanceId:after.documentInstanceId,revisionBefore,revisionAfter:after.revision,context:afterCtx,requestContext:{sessionId:afterCtx.sessionId,documentId:afterCtx.documentId,documentInstanceId:afterCtx.documentInstanceId,expectedRevision:after.revision},createdFeatureIds,createdBodyIds,replacements,validation:{geometry:'passed',...(args?.placement?{placement:'passed'}:{}),...(['hole','multiHole','multiPocket','tap','faceHole'].includes(op)?{materialRemoved:true}:{}),...(op==='multiBoss'?{materialAdded:true}:{})},persistence:after.persistence,warnings:scopeOperationWarnings(after.warnings,{createdBodyIds,replacements,deletedBodyIds:[...removedIds],refs,editedBodyIds:command==='edit_feature'&&args.featureId?[args.featureId]:[]})};
+        const afterCtx=contextOf(after);result={status:'committed',requestId,transactionId:uid(),documentId:after.documentId,documentInstanceId:after.documentInstanceId,revisionBefore,revisionAfter:after.revision,context:afterCtx,requestContext:{sessionId:afterCtx.sessionId,documentId:afterCtx.documentId,documentInstanceId:afterCtx.documentInstanceId,expectedRevision:after.revision},createdFeatureIds,createdBodyIds,replacements,validation:{geometry:'passed',...(args?.placement?{placement:'passed'}:{}),...(command==='add_feature'&&['hole','multiHole','multiPocket','tap','faceHole'].includes(op)?{materialRemoved:true}:{}),...(command==='add_feature'&&op==='multiBoss'?{materialAdded:true}:{})},persistence:after.persistence,warnings:scopeOperationWarnings(after.warnings,{createdBodyIds,replacements,deletedBodyIds:[...removedIds],refs,editedBodyIds:command==='edit_feature'&&args.featureId?[args.featureId]:[]})};
       }
       if(result.status==='committed')result.deletedBodyIds=s.bodies.filter(body=>!after.bodies.some(next=>next.id===body.id)).map(body=>body.id);
       if(command==='set_feature_suppression'){

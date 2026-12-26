@@ -399,3 +399,37 @@ test('feature projection returns direct and transitive impact including suppress
  assert.equal(service.getState(base).error.path,'featureIds');
  assert(!('impact' in service.getState({sessionId:'s',include:['features']}).features[0]));
 });
+
+test('unchanged edits compare normalized inputs without discarding name or placement changes',async()=>{
+ const {sameFeatureEdit}=await import('../src/command-service.js');
+ const ear={name:'right',params:{width:12,height:3.5},placement:{origin:[10,0,0]}};
+ assert.ok(sameFeatureEdit(ear,{...ear,params:{height:3.5,width:12}}));
+ for(const patch of [{name:'other'},{params:{width:12,height:2}},{placement:{origin:[-10,0,0]}},{semanticsVersion:2}])
+   assert.equal(sameFeatureEdit(ear,{...ear,...patch}),false);
+});
+
+test('material receipts describe newly added cutters, never edits or suppression',async()=>{
+ const {state,context}=setup();
+ state.features=[{id:'base',op:'cylinder',params:{radius:9,height:6},refs:[]}];
+ state.bodies=[{id:'base'}];
+ const service=createCommandService({snapshot:()=>structuredClone(state),execute:async(command,args)=>{
+   if(command==='add_feature')state.features.push({id:'drill',op:args.op,params:args.params,refs:args.refs});
+   state.revision++;
+ }});
+ const send=(action,args)=>service.execute({context:context(),idempotencyKey:crypto.randomUUID(),action,args});
+ const card=getOperation('hole');
+ const added=await send('feature.add',{op:'hole',opVersion:card.version,schemaHash:card.schemaHash,params:{radius:2,depth:10,x:0,y:0,z:-2,axis:'Z',direction:1},refs:['base']});
+ assert.equal(added.validation?.materialRemoved,true,added.error?.message);
+ for(const patch of [{name:'new name'},{suppressed:true},{params:{radius:1}}]){
+   const edit=await send('feature.edit',{featureId:'drill',params:{},...patch});
+   assert.equal(edit.status,'committed',edit.error?.message);
+   assert.equal(Object.hasOwn(edit.validation,'materialRemoved'),false);
+ }
+});
+
+test('failed candidate recovery distinguishes uncommitted steps and stale selections',async()=>{
+ const {failureContext}=await import('../src/feature-dependencies.js');
+ const describe=code=>failureContext([{id:'candidate',op:'fillet'}],'candidate','feature',{code}).recoverySuggestion;
+ assert.match(describe('GEOMETRY_INVALID'),/未提交.*重新添加/);
+ assert.match(describe('STALE_REFERENCE'),/重新选择/);
+});
