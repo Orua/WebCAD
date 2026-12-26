@@ -13,10 +13,10 @@
     "workbench.invokeExtension"
   ],
   "category": "workbench",
-  "version": "2.1.10",
+  "version": "2.1.11",
   "contextPolicy": "revision",
-  "description": "在隔离解释器中调用脚本声明的同步纯函数扩展。CAD 运行时扩展仅在 build 内可用。",
-  "purpose": "在隔离解释器中调用脚本声明的同步纯函数扩展。CAD 运行时扩展仅在 build 内可用。",
+  "description": "按扩展卡的 inputSchema 校验 args 后，在隔离解释器中调用脚本声明的同步纯函数。CAD 运行时扩展仅在 build 内可用。",
+  "purpose": "按扩展卡的 inputSchema 校验 args 后，在隔离解释器中调用脚本声明的同步纯函数。CAD 运行时扩展仅在 build 内可用。",
   "inputContract": "workbench.invokeExtension({context,workbenchId,extensionId,args?,idempotencyKey,expectedSourceHash?})",
   "outputContract": "status:read|failed, extensionId, sourceHash, result?, error?, context, requestContext?",
   "argumentKeys": [
@@ -247,5 +247,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dfa253f42b5e4e6c0de58a361a79ae36acf90c956372d2f45c2ddfe3f7169c32"
+  "docsHash": "sha256:64a7862ec8d77701b5b14b4fbb67f66a759ff1375b3cdb69d3305f223f58407c"
 }

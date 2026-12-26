@@ -2,7 +2,7 @@
   "id": "resolvePlacement",
   "title": "resolvePlacement",
   "category": "page-method",
-  "version": "2.1.10",
+  "version": "2.1.11",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -346,5 +346,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:567b895f53c2fdff693c11f7724961caf9c36cf950e2ca9884b2452b5421092b"
+  "docsHash": "sha256:777db43f4688997d7ba2056c0015925ba09e2cf71eefb4ea387fa5d60b54fc13"
 }

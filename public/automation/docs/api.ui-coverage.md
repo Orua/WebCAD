@@ -193,7 +193,7 @@
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。"
+    "usage": "按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线至少需要三个不同的面上点，首尾点不重复。"
   },
   "curveSweep": {
     "tools": [
@@ -920,7 +920,7 @@
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "选一张面，在参数范围内固定 U 或 V 沿等参线切分。位置须介于 0 和 1。保留内孔的裁剪边界，回读面数与总面积。每段裁剪后的等参线须形成独立、完整的分界。切线被内核合并或仅部分切开时拒绝结果。"
+    "usage": "选一张面，在参数范围内固定 U 或 V 沿等参线切分。位置须介于 0 和 1。开放样条面沿原有 UV 裁剪环分割，并在原曲面支撑上生成子面。保留内孔的裁剪边界，回读面数与总面积。每段裁剪后的等参线须形成独立、完整的分界。切线被内核合并或仅部分切开时拒绝结果。"
   },
   "subdBody": {
     "tools": [
@@ -978,7 +978,7 @@
       "files.export"
     ],
     "method": "execute",
-    "usage": "在精确 B 样条面上按住拖动局部推压，也可点选或依次圈区，feature.add op=surfaceSculpt，refs:[bodyId]，params 包含当前 faceId、scope 世界坐标、方向及带符号的位移和影响范围。预览后应用，getState.bodies[].surfaceSculptReport 读取实际位移和锁边核对。"
+    "usage": "在精确 B 样条面上拖动推压，也可点选或圈区，feature.add op=surfaceSculpt，refs:[bodyId]，params 包含 faceId、scope 世界坐标、方向及影响范围。推压需要非零带符号位移。strategy=fair 可省略 amountMm 或传 0 以使用光顺强度，正值用于限幅。预览后应用，读 surfaceSculptReport 核对实际变化和锁边。"
   },
   "surfaceTrim": {
     "tools": [
@@ -1052,7 +1052,7 @@
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "两侧各选一条开放边和该边所属的支撑面。顶层 maxAngleDeg 只统计要求切向的边，纯 G0 时为 null。实际裁边角度见 seamQuality.maxAngleDeg。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+    "usage": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
   },
   "vectorProfile": {
     "tools": [
@@ -2258,7 +2258,7 @@ configurePerformance: contextPolicy=identity
 acknowledgePerformanceAdvisory: contextPolicy=identity
 files.capabilities: contextPolicy=none
 files.register: contextPolicy=none
-files.new: contextPolicy=none
+files.new: contextPolicy=revision
 files.open: contextPolicy=revision
 files.import: contextPolicy=revision
 files.inspectInsert: contextPolicy=none

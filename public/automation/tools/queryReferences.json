@@ -2,7 +2,7 @@
   "id": "queryReferences",
   "title": "queryReferences",
   "category": "page-method",
-  "version": "2.1.10",
+  "version": "2.1.11",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -197,5 +197,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d6b52d74af7acbe19cb11e71c14d672bf5941eb7554a84a6f8b807d6153dc675"
+  "docsHash": "sha256:1276c4b6cc493c6db072f7a2efa5d2fcf09c6ef9fe583ddc8032e33327e52713"
 }

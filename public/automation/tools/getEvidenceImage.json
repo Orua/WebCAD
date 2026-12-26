@@ -2,7 +2,7 @@
   "id": "getEvidenceImage",
   "title": "getEvidenceImage",
   "category": "page-method",
-  "version": "2.1.10",
+  "version": "2.1.11",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -233,5 +233,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:189d01a5e9383d12e24bc8df8c5d8c2f63cc09c63b1cb4acd9f9ff0b2e0228b8"
+  "docsHash": "sha256:5c24ed7a89e52978dd4ee529ddef63c85439b3c90e83ab7b929672ffec455a16"
 }

@@ -2,7 +2,7 @@
   "id": "recoverKernel",
   "title": "recoverKernel",
   "category": "page-method",
-  "version": "2.1.10",
+  "version": "2.1.11",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -190,5 +190,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e8eb6fdf006d680a31192342aa55f66c564dd269a43be80fb5f3371039e70712"
+  "docsHash": "sha256:69a47312ef8afca474d52a6b3e63f92752cdc88fd72792f14d6f1334cb8ac52d"
 }

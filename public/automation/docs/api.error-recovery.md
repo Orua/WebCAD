@@ -667,6 +667,14 @@ Services 浮雕响应与请求、哈希或误差不一致。
 
 代码：`VIEW_LIMIT`、`VIEW_NAME_EXISTS`、`VIEW_NAME_INVALID`
 
+### workbench-suppression
+
+工作台输出或其上游特征已被抑制。
+
+查看 suppressedOutputs 中的特征和阻塞来源，恢复相应特征后重新预览。
+
+代码：`WORKBENCH_OUTPUT_SUPPRESSED`
+
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -777,7 +785,7 @@ configurePerformance: contextPolicy=identity
 acknowledgePerformanceAdvisory: contextPolicy=identity
 files.capabilities: contextPolicy=none
 files.register: contextPolicy=none
-files.new: contextPolicy=none
+files.new: contextPolicy=revision
 files.open: contextPolicy=revision
 files.import: contextPolicy=revision
 files.inspectInsert: contextPolicy=none

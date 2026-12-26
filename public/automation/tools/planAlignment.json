@@ -2,7 +2,7 @@
   "id": "planAlignment",
   "title": "planAlignment",
   "category": "page-method",
-  "version": "2.1.10",
+  "version": "2.1.11",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -277,5 +277,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2226d5e759ad5dcda59b984d5689692fb38edabbcf3b157548540f3d56e89de0"
+  "docsHash": "sha256:6c5ca0dfa2f44b8750ef6a126a58718e2d1c9e392cb1ffbe2a4bc69722566b8b"
 }

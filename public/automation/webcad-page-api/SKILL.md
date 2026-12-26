@@ -105,7 +105,7 @@ gordonSurface 依次选两组成网边，闭合方向须为周期边。rotationS
 
 先用 queryGeometry 定位当前边和邻面。读 `api.freeform-modeling`，用 surfaceAnalysis 的 pathNormals 沿世界坐标 pathMm 检查实际裁剪面，用 seams 核对共边两侧间隙、法向差、端点和失解站位。保留设计棱，修前修后用同一条测线和视角比较。
 
-- 局部波纹按 `api.surface-sculpt` 使用 surfaceSculpt，strategy="fair" 时 amountMm 是正的控制点位移上限。用 lockPointsMm 保护关键位置，限制 scope 和 influenceMm，复测峰谷与边界。整体降峰不能代替局部修顺。
+- 局部波纹按 `api.surface-sculpt` 使用 surfaceSculpt。strategy="fair" 时可省略 amountMm 或传 0 按光顺设置修顺，正值用于限幅。用 lockPointsMm 保护关键位置，限制 scope 和 influenceMm，复测峰谷与边界。整体降峰不能代替局部修顺。
 - 平背直壁件上两张适用的完整等参样条面共享一条边时，用 surfaceBridge 的 sharedTrim。a、b 引用同一共边和不同邻面，continuity 均为 G1，beforeMm、afterMm 指两侧退让量。只试一处，核实新接线和主面保形，再推广到同类位置。
 - 指定固定 R 时用 fillet，显式给 edgeIds、radius 和 radiusFallback="none"。滚动圆角要在接触线中段及两端取真实法截面。平背无孔件分段凹立壁补口可按选边顺序传 wallRadiiMm，长度与 edgeIds 相同，首项等于 radius，回读 blendReport.wallSegments。余量不足时保留原件，不能自动减 R。
 - 旧工程因球面修正出现 UNSAFE_LEGACY_REFERENCE 时，保留原文件，从源 STEP 重新识别几何位置。只自动恢复能唯一匹配的直接直边圆角或倒角。已损坏的复导件须追溯初始原件。重开时检查局部外缘和保护点，闭合单体仍可能丢失局部形状。

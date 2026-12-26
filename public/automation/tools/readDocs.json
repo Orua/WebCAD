@@ -2,7 +2,7 @@
   "id": "readDocs",
   "title": "readDocs",
   "category": "page-method",
-  "version": "2.1.10",
+  "version": "2.1.11",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -134,5 +134,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9cbcaf56c10ee26363269aea1bd32f993ce8b4772b0aa5c215c6dda13e52b026"
+  "docsHash": "sha256:b38d9bd3f23680ad697acea71f8780386fc8612b79c735081f3a6feb17128408"
 }
