@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as cad from 'replicad';
 import {createKernel} from './freeform-exchange.mjs';
-import {copyFaceOrigins,initializeFaceOrigins,originSignatures,restoreFaceOrigins} from '../src/modeling/face-origins.js';
+import {copyFaceOrigins,initializeFaceOrigins,orderedFuseWithFaceOrigins,originSignatures,restoreFaceOrigins} from '../src/modeling/face-origins.js';
 
 function label(shape){
   initializeFaceOrigins(shape,{id:'base'});
@@ -57,4 +57,30 @@ test('deferred origins are matched and exported in one pass, never by saved face
     target.faceOrigins[1]={featureId:'new-id',role:'cap'};
     assert.equal(originSignatures(target)[1].origin.featureId,'new-id');
   }finally{source.delete();target.delete();kernel.dispose();}
+});
+
+test('ordered fusion reuses a clean OCCT construction and retains the explicit build for warnings',async()=>{
+  const kernel=await createKernel(),proto=kernel.oc.BRepAlgoAPI_Fuse.prototype;
+  const build=proto.Build;
+  const a=label(cad.makeBox([0,0,0],[10,10,10]));
+  const b=label(cad.makeBox([7,1,1],[12,6,6]));
+  b.faceOrigins.forEach(row=>row.featureId='tool-'+row.featureId);
+  let clean,repeated,calls=0;
+  try{
+    // Instrument the JS entry point. The two-operand native constructor still
+    // builds a real fuse, including its generated / modified face histories.
+    proto.Build=Object.assign(function(...args){calls++;return build.apply(this,args);},build);
+    clean=orderedFuseWithFaceOrigins(a,b);
+    assert.equal(calls,0);
+    proto.HasWarnings=()=>true;
+    repeated=orderedFuseWithFaceOrigins(a,b);
+    assert.equal(calls,1);
+    assert.equal(clean.serialize(),repeated.serialize());
+    assert.deepEqual(clean.faceOrigins,repeated.faceOrigins);
+    assert.ok(clean.faceOrigins.some(row=>row?.featureId?.startsWith('tool-')));
+  }finally{
+    delete proto.Build;
+    delete proto.HasWarnings;
+    repeated?.delete();clean?.delete();a.delete();b.delete();kernel.dispose();
+  }
 });
