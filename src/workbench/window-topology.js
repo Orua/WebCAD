@@ -1,36 +1,9 @@
 
-import {tuple,distance,sub,dot,add,scale,unit,norm} from '../modeling/freeform/exact-input.js';
+import {sideAudit} from '../modeling/freeform/seam-side.js';
+import {tuple,distance} from '../modeling/freeform/exact-input.js';
 import {checkLocalSeams,makeParameterSpline,precisionFailure} from './local-region.js';
 
 const fail=(message,details)=>precisionFailure('WORKBENCH_WINDOW_TOPOLOGY_FAILED',message,details);
-
-function sideAudit(edge,adjacent,t,oc,hold){
-  const context=hold(new oc.IntTools_Context());
-  const xyz=hold(new oc.gp_Pnt()),du=hold(new oc.gp_Vec()),dv=hold(new oc.gp_Vec());
-  const curve=hold(new oc.BRepAdaptor_Curve(edge.wrapped));
-  curve.D1(curve.FirstParameter()+t*(curve.LastParameter()-curve.FirstParameter()),xyz,du);
-  const tangent=unit(tuple(du));
-  const uv=hold(new oc.gp_Pnt2d()),d=hold(new oc.gp_Vec2d());
-  const sides=adjacent.map(face=>{
-    const line=hold(new oc.BRepAdaptor_Curve2d(edge.wrapped,face.wrapped));
-    const surface=hold(new oc.BRepAdaptor_Surface(face.wrapped,false));
-    line.D1(line.FirstParameter()+t*(line.LastParameter()-line.FirstParameter()),uv,d);
-    const q=[uv.X(),uv.Y()],crossUv=[-d.Y(),d.X()];
-    surface.D1(...q,xyz,du,dv);
-    const contact=tuple(xyz),transverse=add(scale(tuple(du),crossUv[0]),scale(tuple(dv),crossUv[1]));
-    const step=2e-4/norm(transverse);
-    const positions=[-1,1].map(sign=>{
-      const vector=add(q,scale(crossUv,step*sign));
-      const at=hold(new oc.gp_Pnt2d(...vector)),state=context.StatePointFace(face.wrapped,at);
-      surface.D0(...vector,xyz);
-      const diff=sub(tuple(xyz),contact);
-      return {sign,state:state.value,inside:state===oc.TopAbs_State.TopAbs_IN,dir:unit(sub(diff,scale(tangent,dot(diff,tangent))))};
-    });
-    const inside=positions.filter(x=>x.inside);
-    return {positions,interior:inside.length===1?inside[0].dir:null};
-  });
-  return {sides,transverseDot:sides.every(s=>s.interior)?dot(sides[0].interior,sides[1].interior):null};
-}
 
 export function assembleWindowTopology({rails,bands,corners,retained,guide,origin,toleranceMm,maxNormalAngleDeg,cad,oc,hold}){
   const count=rails.length, builder=hold(new oc.BRep_Builder()),reshape=hold(new oc.BRepTools_ReShape());

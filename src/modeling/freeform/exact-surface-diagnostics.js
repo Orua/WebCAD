@@ -3,6 +3,7 @@ import {projectPointToFace} from '../../surface-projection.js';
 import {topologyDetails} from '../rounding/topology.js';
 import {measureKernelEdgeFaceNormal} from '../rounding/kernel-normal.js';
 import {angularScreenDeg,crossSeamReader,seamContinuity} from './continuity/cross-seam.js';
+import {sideAudit} from './seam-side.js';
 import {seamDiagnostics} from './quality/seam-diagnostics.js';
 
 const deg = 180 / Math.PI;
@@ -123,6 +124,8 @@ function edgeStations(reader, count) {
 
 export function inspectSeams(shape,input,cad,oc,hold) {
   const count=input.samples??83;
+  if(input.sideAt!==undefined&&!(Number.isFinite(input.sideAt)&&input.sideAt>0&&input.sideAt<1))
+    fail('PARAM_SCHEMA_INVALID','面内方向复查位置须在 0 和 1 之间，不含端点。');
   if(!range(count,8,121))fail('PARAM_SCHEMA_INVALID','接缝每条边采样数须为 8–121 点。');
   const faces=shape.faces.map(hold), edges=shape.edges.map(hold);
   const selected=ids(input.edgeIds??[input.edgeId],edges.length,12,'接缝');
@@ -158,7 +161,7 @@ export function inspectSeams(shape,input,cad,oc,hold) {
     const alternate=seam?hold(cad.cast(edge.wrapped.Reversed())):edge;
     const supports=[faces[faceIds[0]],faces[faceIds.at(-1)]];
     const curvature=crossSeamReader(reader,supports,oc,hold);
-    const samples=stations.map(({t,distanceMm})=>{
+    const sampleAt=({t,distanceMm})=>{
       let pointMm=null;
       try{
         const point=reader.at(t);
@@ -173,15 +176,40 @@ export function inspectSeams(shape,input,cad,oc,hold) {
         if(error instanceof WebAssembly.RuntimeError)throw error;
         return {t,distanceMm,pointMm,status:'unresolved',reason:error?.message||'D1-unavailable'};
       }
-    });
+    };
+    const samples=stations.map(sampleAt);
     const measured=samples.filter(s=>Number.isFinite(s.angleDeg));
     const worst=measured.reduce((a,b)=>!a||b.angleDeg>a.angleDeg?b:a,null);
+    // Endpoints may lie on other trims. Keep the interior observation
+    // separate from the edge-wide maximum, which includes both endpoints.
+    let sideCheck;
+    if(!seam){
+      const interior=measured.filter(s=>s.t>0&&s.t<1);
+      const station=input.sideAt!==undefined?sampleAt({t:input.sideAt,distanceMm:null}):interior.reduce((a,b)=>!a||b.angleDeg>a.angleDeg?b:a,null);
+      sideCheck={relation:'unresolved',reason:'no-interior-station'};
+      if(station){
+        const {t,pointMm,angleDeg,distanceMm}=station;
+        const witness={t,pointMm,angleDeg,distanceMm,basis:input.sideAt!==undefined?'parameter':'worst-interior'};
+        const local=scope();
+        try{
+          if(!Number.isFinite(angleDeg))throw Error(station.reason||'unresolved-station');
+          if(!oc.BRep_Tool.SameParameter(edge.wrapped))throw Error('different-parameters');
+          if(station.gapMm>oc.BRep_Tool.Tolerance(edge.wrapped)+1e-9)throw Error('edge-out-of-tolerance');
+          const {relation,transverseDot,stepMm,sides}=sideAudit(edge,supports,t,oc,local.hold);
+          sideCheck={...witness,relation,transverseDot,stepMm,inward:sides.map(s=>s.interior),
+            ...(relation==='unresolved'?{reason:'ambiguous-trim-side'}:{})};
+        }catch(error){
+          if(error instanceof WebAssembly.RuntimeError)throw error;
+          sideCheck={...witness,relation:'unresolved',reason:error?.message||'side-probe-failed'};
+        }finally{local.close();}
+      }
+    }
     const faceRoles=faceIds.map(f=>roles.get(f));
     const classification=design.has(id)?'designEdge':seam?'periodicSeam':
       faceRoles.includes('back')?'backBoundary':faceRoles.includes('side')?'sideBoundary':
       faceRoles.includes('detail')?'detailBoundary':front?
       (faceIds.every(f=>front.has(f))?'selectedFrontJoin':'outsideSelectedFront'):'unspecifiedJoin';
-    return {...row,classification,samples,worst,measurementComplete:measured.length===samples.length,
+    return {...row,classification,samples,worst,...(sideCheck?{sideCheck}:{}),measurementComplete:measured.length===samples.length,
       maxGapMm:measured.length?Math.max(...measured.map(s=>s.gapMm)):null};
   });
   for(const row of rows)row.continuity=seamContinuity([row],count);

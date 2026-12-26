@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
+import {sewFaces} from '../src/surface-repair.js';
+import {sideRelation} from '../src/modeling/freeform/seam-side.js';
 import {calculateSurfaceAnalysis} from '../src/modeling/freeform/surface-analysis.js';
 import {scope,validShape} from '../src/modeling/freeform/exact-input.js';
 
@@ -13,6 +15,32 @@ before(async()=>{
 });
 const inspect=(shape,edgeIds,options={})=>calculateSurfaceAnalysis(shape,{mode:'seams',edgeIds,samples:11,...options},cad);
 const near=(value,target)=>assert.ok(Number.isFinite(value)&&Math.abs(value-target)<1e-8,value+' vs '+target);
+
+test('incoming surface sides distinguish a fold from a flat seam without using face normals',()=>{
+  const {hold,close}=scope();
+  try{
+    assert.equal(sideRelation(null),'unresolved');
+    for(const [dy,dz,relation] of [[2,.001,'same'],[-2,0,'opposite']]){
+      const first=hold(cad.makePolygon([[0,0,0],[3,0,0],[3,3,0],[0,3,0]]));
+      const other=hold(cad.makePolygon([[0,0,0],[3,0,0],[3,dy,dz],[0,dy,dz]]));
+      const shell=hold(sewFaces({faces:[first,other],makeSolid:false,tolerance:1e-7},cad));
+      const report=inspect(shell,shell.edges.map(hold).map((_,i)=>i));
+      const joins=report.edges.filter(e=>e.faceIds.length===2);
+      assert.equal(joins.length,1);
+      const {sideCheck}=joins[0];
+      assert.equal(sideCheck.relation,relation);
+      assert.ok(sideCheck.t>0&&sideCheck.t<1);
+      assert.ok(sideCheck.inward.every(v=>v&&Math.abs(Math.hypot(...v)-1)<1e-8));
+      assert.equal(report.edges.filter(e=>e.sideCheck).length,1);
+      const id=joins[0].edgeId;
+      const explicit=inspect(shell,[id],{sideAt:.17}).edges[0];
+      assert.equal(explicit.sideCheck.t,.17);
+      assert.equal(explicit.sideCheck.relation,relation);
+      assert.equal(explicit.samples.length,11);
+      assert.throws(()=>inspect(shell,[id],{sideAt:1}),{code:'PARAM_SCHEMA_INVALID'});
+    }
+  }finally{close();}
+});
 
 test('R2 fillets are tangent but have a 0.5/mm curvature jump across the true shared edges',()=>{
   const {hold,close}=scope();
@@ -62,6 +90,7 @@ test('periodic cylinder uses opposite pcurves and keeps signed curvature when or
     for(const [body,sign] of [[cylinder,-1],[hold(cad.cast(cylinder.wrapped.Reversed())),1]]){
       const {edges}=inspect(body,[0,1,2]);
       const seam=edges.find(row=>row.classification==='periodicSeam');
+      assert.equal(seam.sideCheck,undefined);
       assert.equal(seam.continuity.coverage,1);
       near(seam.continuity.maxAngleDeg,0);
       for(const s of seam.samples){
@@ -75,6 +104,7 @@ test('sharp design edges retain measured G1 values without entering the legacy r
   const box=cad.makeBox([0,0,0],[2,3,4]);
   try {
     const report=inspect(box,[0,1],{intentionalEdgeIds:[0]});
+    assert.equal(report.edges[0].sideCheck.relation,'angled');
     assert.deepEqual(report.reviewEdges,[1]);
     assert.deepEqual(report.diagnostics.highlightEdgeIds,[1]);
     assert.equal(report.diagnostics.worst.edgeId,1);

@@ -1,4 +1,4 @@
-export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,button,emit}){
+export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,button,emit,trackInspection,api}){
   const thickness=action==='inspectWallThicknessMap';
   const dialog=openDialog(thickness?'壁厚色图':'曲面光顺检查',
     thickness?'沿所选面的向内法线采样，到首次离开连续材料为止。':'斑马纹显示表面反光，曲率梳读取所选边的实际曲率。',{returnToSelect:true});
@@ -38,6 +38,8 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
   const path=element('textarea',{name:'pathMm',rows:3,placeholder:'每行输入 X, Y, Z'});
   const pathRow=thickness?null:field('测线坐标（mm）',path);
   const design=element('input',{type:'checkbox',name:'intentionalEdge'});
+  const sideAt=element('input',{name:'sideAt',type:'number',min:0,max:1,step:'any',placeholder:'留空取内部最大夹角'});
+  const sideRow=thickness?null:field('面内复查位置 (0–1，不含端点)',sideAt);
   const designRow=thickness?null:field('所选边为设计棱',design);
   if(thickness){field('每方向采样数',grid);field('薄壁阈值（mm）',threshold);}
   const count=element('input',{name:'samples',type:'number',min:33,max:4097,step:1,value:1201});
@@ -57,26 +59,36 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
     if(stripeRow)stripeRow.hidden=mode!=='isophote';
     if(pathRow)pathRow.hidden=mode!=='pathNormals';
     if(designRow)designRow.hidden=mode!=='seams';
+    if(sideRow)sideRow.hidden=mode!=='seams';
     pick.textContent=angleMode()?'点选测角位置':['thickness','pathNormals'].includes(mode)?'选面':'选边';
     pick.hidden=mode==='zebra';
     clearSelection.hidden=mode==='zebra';
     body.disabled=pick.disabled=clearSelection.disabled=count.disabled=working;
-    if(!thickness)form.querySelector('select[name="mode"]').disabled=working;
+    for(const field of form.querySelectorAll('input,select,textarea'))field.disabled=working;
     run.disabled=working||!ready;
     clearDisplay.disabled=working;
   }
-  function reset(){probe=null;edgeId=null;faceIds=[];report.textContent='';refresh();}
+  let generation=0,phase='editing',error=null,receipt=null;
+  let changed=()=>{};
+  function invalidate(){
+    generation++;phase='editing';error=null;receipt=null;report.textContent='';
+  }
+  function reset(){role=null;probe=null;edgeId=null;faceIds=[];invalidate();refresh();changed();}
+  form.addEventListener('input',()=>{invalidate();refresh();});
+  form.addEventListener('change',event=>{
+    if(event.target!==body&&event.target!==mode){invalidate();refresh();}
+  });
   body.addEventListener('change',reset);
   path.addEventListener('input',refresh);
   mode?.addEventListener('change',()=>{role=null;reset();});
   const pick=button(thickness?'选测厚面':'选曲率边',()=>{
     role=angleMode()||['thickness','pathNormals'].includes(activeMode())?'face':'edge';
-    void emit('selectMode',{mode:role});
+    changed();void emit('selectMode',{mode:role});
   },'secondary');
   const clearSelection=button('清除选取',reset,'secondary');
   const row=element('div',{class:'dialog-footer wide'});row.append(pick,clearSelection);form.append(row,report);
   dialog._freeformPick=hit=>{
-    if(!role)return false;
+    if(!role||working)return false;
     if(!current()||hit?.type!==role||!Number.isInteger(hit.topologyId)||!objects.some(b=>b.id===hit.id))return 'ignored';
     if(body.value!==hit.id){body.value=hit.id;edgeId=null;faceIds=[];}
     if(angleMode()){
@@ -84,27 +96,34 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
       probe={faceId:hit.topologyId,pointMm:[...hit.point]};role=null;
     }else if(role==='edge'){edgeId=hit.topologyId;role=null;}
     else if(!faceIds.includes(hit.topologyId)&&faceIds.length<4)faceIds.push(hit.topologyId);
-    refresh();return true;
+    invalidate();refresh();changed();return true;
   };
   const selected=getState().selectedTopology;
   if(selected?.bodyId===body.value){
     if(selected.type==='face'&&thickness)faceIds=selected.ids.slice(0,4);
     if(selected.type==='edge'&&!thickness){edgeId=selected.ids[0]??null;if(edgeId!==null)mode.value='comb';}
   }
-  const run=button('检查',async()=>{
+  function request(){
     const kind=activeMode();
     const coordinates=path.value.trim().split(/\r?\n/).filter(Boolean).map(row=>row.trim().split(/[\s,，]+/).map(Number));
     const input=angleMode()?{direction:direction.value.trim().split(/[\s,，]+/).map(Number),
       ...(kind==='draft'?{thresholdDeg:Number(limit.value)}:{}),...(kind==='isophote'?{stripes:Number(stripes.value)}:{}),
       ...(probe?{probe}:{})}:kind==='zebra'?{zebraDirection:zebra.value}:kind==='comb'?{edgeId}:
       kind==='edgeAudit'?{samples:Number(count.value),...(edgeId===null?{}:{edgeId})}:
-      kind==='seams'?{edgeId,...(design.checked?{intentionalEdgeIds:[edgeId]}:{})}:
+      kind==='seams'?{edgeId,...(sideAt.value!==''?{sideAt:Number(sideAt.value)}:{}),...(design.checked?{intentionalEdgeIds:[edgeId]}:{})}:
       kind==='pathNormals'?{faceIds:[...faceIds],pathMm:coordinates}:
       {faceIds:[...faceIds],grid:Number(grid.value),...(threshold.value?{thresholdMm:Number(threshold.value)}:{})};
-    working=true;refresh();report.textContent='正在检查…';
+    return {mode:kind,bodyId:body.value,...input};
+  }
+  const run=button('检查',async()=>{
+    const input=request(),kind=input.mode,ticket=++generation;
+    error=null;receipt=null;phase='running';
+    working=true;refresh();report.textContent='正在检查…';changed();
     try{
-      const result=await emit('surfaceAnalysis',{mode:kind,bodyId:body.value,...input});
-      if(!result){report.textContent='';return;}
+      const result=await api.surfaceAnalysis({context:api.createRequestContext(),...input});
+      if(ticket!==generation||!dialog.isConnected||!current())return;
+      if(result.status!=='read')throw Object.assign(new Error(result.error.message),result.error);
+      receipt=result;phase='ready';
       if(angleMode()){
         const legend=kind==='draft'?'绿为正、红为负、黄为临界。色图不判断整件能否脱模。':
           kind==='rainbow'?'红到蓝对应法向与方向夹角 0° 至 180°。':'条纹对应固定世界方向下的等角间隔。';
@@ -134,12 +153,15 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
       }
       if(kind==='seams'){
         const edge=result.edges[0];
-        const c=edge.continuity;
+        const c=edge.continuity,side=edge.sideCheck;
+        const sideLabel={same:'同侧，检查折返',opposite:'异侧',angled:'斜交',unresolved:'未能判定'};
         const fmt=value=>Number.isFinite(value)?Number(value.toPrecision(4)):'未测';
         report.textContent=[
           edge.classification==='designEdge'?'设计棱':'接缝采样',
           '最大间隙 '+fmt(c.maxGapMm)+' mm',
           '最大法向夹角 '+fmt(c.maxAngleDeg)+'°',
+          side?'复查 t='+fmt(side.t)+' · 两面延伸方向 '+sideLabel[side.relation]+'，横向点积 '+fmt(side.transverseDot)+
+            (side.pointMm?'，位置 ['+side.pointMm.map(fmt).join(', ')+'] mm':''):'',
           '最大横向法曲率差 '+fmt(c.maxCurvatureDeltaPerMm)+' mm⁻¹',
           '红色为间隙，橙色为法向，黄色为曲率，紫色未测，灰色排除，蓝色未见超限',
           result.diagnostics?.worst?.suggestion,
@@ -152,9 +174,17 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
       if(kind==='thickness')report.textContent=`最薄测点 ${result.thinnest.thicknessMm.toFixed(3)} mm，共 ${result.samples.length} 点`+
         (result.belowThreshold===null?'。':`，低于阈值 ${result.belowThreshold} 点（红色）。`)+
         (result.unresolved?`另有 ${result.unresolved} 点未测得。`:'');
-    }finally{working=false;refresh();}
+    }catch(cause){
+      if(ticket!==generation||!dialog.isConnected||!current())return;
+      error={code:cause.code??'FREEFORM_INSPECTION',message:cause.message,path:cause.path??null};
+      receipt=null;phase='failed';report.textContent=error.message;
+    }finally{working=false;refresh();changed();}
   },'primary');
-  const clearDisplay=button('清除显示',async()=>{await emit('surfaceAnalysis',{mode:'clear'});report.textContent='';},'secondary');
+  const clearDisplay=button('清除显示',async()=>{await emit('surfaceAnalysis',{mode:'clear'});invalidate();changed();},'secondary');
   const footer=element('div',{class:'dialog-footer wide'});footer.append(clearDisplay,run);form.append(footer);
   dialog.append(form);refresh();
+  changed=trackInspection(dialog,'surfacePanel',()=>({
+    status:phase,params:request(),result:receipt,error,message:report.textContent,
+    picking:role,canRun:!run.disabled,target:status.textContent
+  }));
 }

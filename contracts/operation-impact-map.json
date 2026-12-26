@@ -137,6 +137,16 @@
       "Kernel timeout and geometry cache checks"
     ]
   },
+  "seamInteriorSide": {
+    "localImpact": "Reuse native trim interior classification for two-face seam direction at one interior sample.",
+    "servicesImpact": "None.",
+    "nativeImpact": "None.",
+    "logoImpact": "None.",
+    "contractImpact": "Page API 1.97.0 surfaceAnalysis seams sideAt, sideCheck and inspection.surfacePanel.",
+    "documentImpact": "Read-only. No geometry changes.",
+    "cacheImpact": "Update cards and modeling guide.",
+    "requiredTests": ["Same and opposite trim directions", "Design crease and periodic seam", "Unresolved side"]
+  },
   "adaptiveEdgeSampling": {
     "localImpact": "Use angular and chord sampling with a hard edge segment budget.",
     "servicesImpact": "None.",
