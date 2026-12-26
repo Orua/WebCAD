@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.1.5 · sha256:4e2bcbb0782aee520ad03082e5d3eaaabf01a7897083a567e1b5a15bacfbe954
+API 2.1.5 · sha256:9c1a49d32fe0b999c5f5af3f7b10e64ada170ad2f654be6d38f4df247772cf54
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -12946,7 +12946,7 @@ workbench.invokeExtension: contextPolicy=revision
 ## 插入锚点与对象参考
 - reference.setWorkFrame：设置后续插入的工作锚点位置/方向，不移动已有实体。
 - reference.resetWorkFrame：只重置指定的位置、方向或全部工作锚点。
-- reference.setLocked：锁定工作锚点的自动避让，仍为可撤销参考元数据。
+- reference.setLocked：锁定后工作锚点不自动避让，也不能设置、重置或激活其他基准。解锁需明确操作。
 - reference.saveFrame：将明确标架保存为具名参考，不等于激活。
 - reference.activateFrame：将具名标架快照复制到当前工作锚点，不修改历史已冻结定位。
 - reference.renameFrame：只改具名标架名称，须用当前标架版本。
@@ -233137,13 +233137,13 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "id": "reference.setWorkFrame",
   "title": "设置参考锚点（工作基准）",
-  "description": "args:{origin:[x,y,z],quaternion:[x,y,z,w],sourceLabel?}；修改唯一可见插入锚点，不修改固定世界坐标；单位四元数，锁定时拒绝。内容及来源均未变时返回 no_change，不递增版本。",
+  "description": "args:{origin:[x,y,z],quaternion:[x,y,z,w],sourceLabel?}；修改唯一可见插入锚点，不修改固定世界坐标；单位四元数，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
   "version": "2.1.5",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"reference.setWorkFrame\",args}); args:{origin:[x,y,z],quaternion:[x,y,z,w],sourceLabel?}；修改唯一可见插入锚点，不修改固定世界坐标；单位四元数，锁定时拒绝。内容及来源均未变时返回 no_change，不递增版本。",
+  "inputContract": "execute({context,idempotencyKey,action:\"reference.setWorkFrame\",args}); args:{origin:[x,y,z],quaternion:[x,y,z,w],sourceLabel?}；修改唯一可见插入锚点，不修改固定世界坐标；单位四元数，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。",
   "documentLimits": {
     "maxFeatures": 2000,
     "maxBytes": 209715200,
@@ -233161,7 +233161,8 @@ workbench.invokeExtension: contextPolicy=revision
     "STALE_REFERENCE",
     "UI_TASK_ACTIVE",
     "GEOMETRY_INVALID",
-    "SIZE_LIMIT"
+    "SIZE_LIMIT",
+    "REFERENCE_LOCKED"
   ],
   "errorModel": "CommandService returns failed/not_committed with error.code, message, path and recoveryAction; operation and downstream rebuild errors also follow the selected operation card. Unknown outcome requires state inspection before retry.",
   "stateReadback": [
@@ -233359,7 +233360,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "reference.setLocked",
-        "chooseWhen": "锁定工作锚点的自动避让，仍为可撤销参考元数据。"
+        "chooseWhen": "锁定后工作锚点不自动避让，也不能设置、重置或激活其他基准。解锁需明确操作。"
       },
       {
         "id": "reference.saveFrame",
@@ -233401,7 +233402,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:58f62a56facd4fac5152751cf368b772843ac23b0788025b034ab9fdb33b04a2"
+  "docsHash": "sha256:5157f5014e13e38a69c13254a7bb27fe159559a8e78a7e7163a182866ad2db72"
 }
 ```
 
@@ -233416,13 +233417,13 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "id": "reference.resetWorkFrame",
   "title": "重置参考锚点（工作基准）",
-  "description": "args:{scope:\"position\"|\"orientation\"|\"all\"}；只重置指定部分。内容及来源均未变时返回 no_change，不递增版本。",
+  "description": "args:{scope:\"position\"|\"orientation\"|\"all\"}；只重置指定部分，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
   "version": "2.1.5",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"reference.resetWorkFrame\",args}); args:{scope:\"position\"|\"orientation\"|\"all\"}；只重置指定部分。内容及来源均未变时返回 no_change，不递增版本。",
+  "inputContract": "execute({context,idempotencyKey,action:\"reference.resetWorkFrame\",args}); args:{scope:\"position\"|\"orientation\"|\"all\"}；只重置指定部分，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。",
   "documentLimits": {
     "maxFeatures": 2000,
     "maxBytes": 209715200,
@@ -233440,7 +233441,8 @@ workbench.invokeExtension: contextPolicy=revision
     "STALE_REFERENCE",
     "UI_TASK_ACTIVE",
     "GEOMETRY_INVALID",
-    "SIZE_LIMIT"
+    "SIZE_LIMIT",
+    "REFERENCE_LOCKED"
   ],
   "errorModel": "CommandService returns failed/not_committed with error.code, message, path and recoveryAction; operation and downstream rebuild errors also follow the selected operation card. Unknown outcome requires state inspection before retry.",
   "stateReadback": [
@@ -233618,7 +233620,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "reference.setLocked",
-        "chooseWhen": "锁定工作锚点的自动避让，仍为可撤销参考元数据。"
+        "chooseWhen": "锁定后工作锚点不自动避让，也不能设置、重置或激活其他基准。解锁需明确操作。"
       },
       {
         "id": "reference.saveFrame",
@@ -233648,7 +233650,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f8a18924a8be36b55efbc0450dd8da77393962e31ccecaf1ba4165777aa05fc5"
+  "docsHash": "sha256:78970ea35d772c9bc3820cf4cdb14231c24aa91ad453ed55563e7977a20738d8"
 }
 ```
 
@@ -233663,13 +233665,13 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "id": "reference.setLocked",
   "title": "锁定参考锚点（工作基准）",
-  "description": "args:{locked:boolean}；可撤销的元数据操作。内容及来源均未变时返回 no_change，不递增版本。",
+  "description": "args:{locked:boolean}；锁定后禁止设置、重置或激活工作基准，并停用自动避让。可撤销。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
   "version": "2.1.5",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"reference.setLocked\",args}); args:{locked:boolean}；可撤销的元数据操作。内容及来源均未变时返回 no_change，不递增版本。",
+  "inputContract": "execute({context,idempotencyKey,action:\"reference.setLocked\",args}); args:{locked:boolean}；锁定后禁止设置、重置或激活工作基准，并停用自动避让。可撤销。内容及来源均未变时返回 no_change，不递增版本。",
   "documentLimits": {
     "maxFeatures": 2000,
     "maxBytes": 209715200,
@@ -233857,7 +233859,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "references",
     "groupTitle": "插入锚点与对象参考",
-    "chooseWhen": "锁定工作锚点的自动避让，仍为可撤销参考元数据。",
+    "chooseWhen": "锁定后工作锚点不自动避让，也不能设置、重置或激活其他基准。解锁需明确操作。",
     "alternatives": [
       {
         "id": "reference.setWorkFrame",
@@ -233895,7 +233897,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d69e4912bbf7506b2fab3cb26463adc41a72892d65dad01bb9f9ae30ef04c4ee"
+  "docsHash": "sha256:917606cafdfdbf57e75cb2ef37562a73841304eaa837ac0cc63f60bbb2141b5b"
 }
 ```
 
@@ -234132,7 +234134,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "reference.setLocked",
-        "chooseWhen": "锁定工作锚点的自动避让，仍为可撤销参考元数据。"
+        "chooseWhen": "锁定后工作锚点不自动避让，也不能设置、重置或激活其他基准。解锁需明确操作。"
       },
       {
         "id": "reference.activateFrame",
@@ -234158,7 +234160,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1736ecab1aef93da878e318b73a05ff42192f61e3c52fe9f9ae1f824a55e775b"
+  "docsHash": "sha256:50b4d94046e9387bb4e616dcc78d82e4bbea74d4f1faf5643d59416e24f67279"
 }
 ```
 
@@ -234173,13 +234175,13 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "id": "reference.activateFrame",
   "title": "激活具名基准",
-  "description": "args:{frameId,expectedFrameVersion}；复制快照到当前工作基准。内容及来源均未变时返回 no_change，不递增版本。",
+  "description": "args:{frameId,expectedFrameVersion}；复制快照到当前工作基准，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
   "version": "2.1.5",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"reference.activateFrame\",args}); args:{frameId,expectedFrameVersion}；复制快照到当前工作基准。内容及来源均未变时返回 no_change，不递增版本。",
+  "inputContract": "execute({context,idempotencyKey,action:\"reference.activateFrame\",args}); args:{frameId,expectedFrameVersion}；复制快照到当前工作基准，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。",
   "documentLimits": {
     "maxFeatures": 2000,
     "maxBytes": 209715200,
@@ -234197,7 +234199,8 @@ workbench.invokeExtension: contextPolicy=revision
     "STALE_REFERENCE",
     "UI_TASK_ACTIVE",
     "GEOMETRY_INVALID",
-    "SIZE_LIMIT"
+    "SIZE_LIMIT",
+    "REFERENCE_LOCKED"
   ],
   "errorModel": "CommandService returns failed/not_committed with error.code, message, path and recoveryAction; operation and downstream rebuild errors also follow the selected operation card. Unknown outcome requires state inspection before retry.",
   "stateReadback": [
@@ -234387,7 +234390,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "reference.setLocked",
-        "chooseWhen": "锁定工作锚点的自动避让，仍为可撤销参考元数据。"
+        "chooseWhen": "锁定后工作锚点不自动避让，也不能设置、重置或激活其他基准。解锁需明确操作。"
       },
       {
         "id": "reference.saveFrame",
@@ -234413,7 +234416,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d97853f4f22ec9448e6ee0ad71d939acb543dd362bc69056fd19381744084e57"
+  "docsHash": "sha256:416df5edf03814f29295d244ae062c247672a9e6dafc53bda7a442ad64b15162"
 }
 ```
 
@@ -234650,7 +234653,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "reference.setLocked",
-        "chooseWhen": "锁定工作锚点的自动避让，仍为可撤销参考元数据。"
+        "chooseWhen": "锁定后工作锚点不自动避让，也不能设置、重置或激活其他基准。解锁需明确操作。"
       },
       {
         "id": "reference.saveFrame",
@@ -234676,7 +234679,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:02b3b89494942e947048da8167f86de067e877cf2da7425fab1df82c381364de"
+  "docsHash": "sha256:d48e67e3182e6121b303e252baae1f4aef85c96f160398470a1b3320c7180f05"
 }
 ```
 
@@ -234905,7 +234908,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "reference.setLocked",
-        "chooseWhen": "锁定工作锚点的自动避让，仍为可撤销参考元数据。"
+        "chooseWhen": "锁定后工作锚点不自动避让，也不能设置、重置或激活其他基准。解锁需明确操作。"
       },
       {
         "id": "reference.saveFrame",
@@ -234931,7 +234934,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:da0e7cb84fbef4ba4fe44f8a4b7bcab12878286b1742a55bd19e1cb2104057e3"
+  "docsHash": "sha256:919ada136a060c900dd2a45eddc60bc600cc7d326685ccdda835ec62e8a6d258"
 }
 ```
 
@@ -235188,7 +235191,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "reference.setLocked",
-        "chooseWhen": "锁定工作锚点的自动避让，仍为可撤销参考元数据。"
+        "chooseWhen": "锁定后工作锚点不自动避让，也不能设置、重置或激活其他基准。解锁需明确操作。"
       },
       {
         "id": "reference.saveFrame",
@@ -235214,7 +235217,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4314d80cce261d2837133bd6a4dfb9ca30d8903acf0e65604c101b013ed8ca3c"
+  "docsHash": "sha256:cbc0c330c3279a655cff3cc2e542109510b943b6937a51709ca65c26ce35793d"
 }
 ```
 
@@ -235451,7 +235454,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "reference.setLocked",
-        "chooseWhen": "锁定工作锚点的自动避让，仍为可撤销参考元数据。"
+        "chooseWhen": "锁定后工作锚点不自动避让，也不能设置、重置或激活其他基准。解锁需明确操作。"
       },
       {
         "id": "reference.saveFrame",
@@ -235477,7 +235480,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:15d7c31c5bd14af10ebec6fcab19cfef7fbbfc389d518e89fb179af3f6bc4b53"
+  "docsHash": "sha256:9bb9b3f78e46bbc02f00b6838b6201a2e63da2e430615c59ca9c2e7786fd14aa"
 }
 ```
 
@@ -239151,7 +239154,7 @@ workbench.invokeExtension: contextPolicy=revision
       "args"
     ]
   },
-  "outputContract": "Committed revision plus getState().parameters/parameterValues; a failed expression leaves the previous model intact.",
+  "outputContract": "Committed revision plus getState().parameters/parameterValues, or no_change with the current revision; a failed expression leaves the previous model intact.",
   "minimalExample": {
     "context": {
       "sessionId": "<live sessionId>",
@@ -239342,7 +239345,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:92c3f6b28b2c4674fc3f1fae2098f7e3eb349c9fed790cfa7dd4367629f185f8"
+  "docsHash": "sha256:910e8db64a5a0d2a5c8f7e9fee077e043b7caaffece82912f6be59f1e36bac9b"
 }
 ```
 

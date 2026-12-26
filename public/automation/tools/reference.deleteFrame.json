@@ -220,7 +220,7 @@
       },
       {
         "id": "reference.setLocked",
-        "chooseWhen": "锁定工作锚点的自动避让，仍为可撤销参考元数据。"
+        "chooseWhen": "锁定后工作锚点不自动避让，也不能设置、重置或激活其他基准。解锁需明确操作。"
       },
       {
         "id": "reference.saveFrame",
@@ -246,5 +246,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:da0e7cb84fbef4ba4fe44f8a4b7bcab12878286b1742a55bd19e1cb2104057e3"
+  "docsHash": "sha256:919ada136a060c900dd2a45eddc60bc600cc7d326685ccdda835ec62e8a6d258"
 }

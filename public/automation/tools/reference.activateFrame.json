@@ -6,13 +6,13 @@
   },
   "id": "reference.activateFrame",
   "title": "激活具名基准",
-  "description": "args:{frameId,expectedFrameVersion}；复制快照到当前工作基准。内容及来源均未变时返回 no_change，不递增版本。",
+  "description": "args:{frameId,expectedFrameVersion}；复制快照到当前工作基准，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
   "version": "2.1.5",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"reference.activateFrame\",args}); args:{frameId,expectedFrameVersion}；复制快照到当前工作基准。内容及来源均未变时返回 no_change，不递增版本。",
+  "inputContract": "execute({context,idempotencyKey,action:\"reference.activateFrame\",args}); args:{frameId,expectedFrameVersion}；复制快照到当前工作基准，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。",
   "documentLimits": {
     "maxFeatures": 2000,
     "maxBytes": 209715200,
@@ -30,7 +30,8 @@
     "STALE_REFERENCE",
     "UI_TASK_ACTIVE",
     "GEOMETRY_INVALID",
-    "SIZE_LIMIT"
+    "SIZE_LIMIT",
+    "REFERENCE_LOCKED"
   ],
   "errorModel": "CommandService returns failed/not_committed with error.code, message, path and recoveryAction; operation and downstream rebuild errors also follow the selected operation card. Unknown outcome requires state inspection before retry.",
   "stateReadback": [
@@ -220,7 +221,7 @@
       },
       {
         "id": "reference.setLocked",
-        "chooseWhen": "锁定工作锚点的自动避让，仍为可撤销参考元数据。"
+        "chooseWhen": "锁定后工作锚点不自动避让，也不能设置、重置或激活其他基准。解锁需明确操作。"
       },
       {
         "id": "reference.saveFrame",
@@ -246,5 +247,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d97853f4f22ec9448e6ee0ad71d939acb543dd362bc69056fd19381744084e57"
+  "docsHash": "sha256:416df5edf03814f29295d244ae062c247672a9e6dafc53bda7a442ad64b15162"
 }

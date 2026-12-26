@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 2.1.5 · 操作目录 sha256:4e2bcbb0782aee520ad03082e5d3eaaabf01a7897083a567e1b5a15bacfbe954
+API 2.1.5 · 操作目录 sha256:9c1a49d32fe0b999c5f5af3f7b10e64ada170ad2f654be6d38f4df247772cf54
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -455,11 +455,11 @@ API 2.1.5 · 操作目录 sha256:4e2bcbb0782aee520ad03082e5d3eaaabf01a7897083a56
 - `body.appearance` · page-command · color 为 #RRGGBB 或 null 恢复默认；finish 为材质键或 null 跟随工程。仅改 color 不改变金属设置；需显示原色时同时设 finish:design。roughness 0–1（null 恢复 0.42 默认）只作用于 design 饰面的该实体，例如 0.9 做哑光漆，随工程保存；金属饰面忽略。opacity 0–1 为不透明度；transmission 0–1、ior 1–2.5、thicknessMm 0–10000 表达玻璃透射。texture 为 PNG/JPEG/WebP dataUrl（约4.5MiB以内、4096像素以内），或当前工程assetHash+mime；mapping box/xy/xz/yz、sizeMm二元毫米尺寸、offsetMm二元偏移、rotationDeg。平面投射可指定 side=positive|negative|both，按外法向与有限图幅贴花，negative 侧可用 backRotationDeg 独立定向。opacity 控制普通透明，transmission>0 开启额外场景绘制的折射通道。null清除对应覆盖。整实体投射只改外观；图片随工程保存且可撤销。设置未变时返回 no_change，不占撤销记录。任一可见实体用金属饰面时全场切到金属光照（ACES、较暗灯强），design 实体会变暗；回执警告 METAL_LIGHTING_GLOBAL，getState().display.metalRendering.sceneLighting 读回。
 - `document.appearance` · page-command · 设置当前工程材质覆盖，null 跟随全局默认，仅影响未单独指定材质的实体。设置未变时返回 no_change，不占撤销记录。
 - `body.explode` · page-command · 将含 2–500 个封闭体的组合拆成独立实体；一个撤销步骤。
-- `reference.setWorkFrame` · page-command · args:{origin:[x,y,z],quaternion:[x,y,z,w],sourceLabel?}；修改唯一可见插入锚点，不修改固定世界坐标；单位四元数，锁定时拒绝。内容及来源均未变时返回 no_change，不递增版本。
-- `reference.resetWorkFrame` · page-command · args:{scope:"position"|"orientation"|"all"}；只重置指定部分。内容及来源均未变时返回 no_change，不递增版本。
-- `reference.setLocked` · page-command · args:{locked:boolean}；可撤销的元数据操作。内容及来源均未变时返回 no_change，不递增版本。
+- `reference.setWorkFrame` · page-command · args:{origin:[x,y,z],quaternion:[x,y,z,w],sourceLabel?}；修改唯一可见插入锚点，不修改固定世界坐标；单位四元数，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。
+- `reference.resetWorkFrame` · page-command · args:{scope:"position"|"orientation"|"all"}；只重置指定部分，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。
+- `reference.setLocked` · page-command · args:{locked:boolean}；锁定后禁止设置、重置或激活工作基准，并停用自动避让。可撤销。内容及来源均未变时返回 no_change，不递增版本。
 - `reference.saveFrame` · page-command · args:{name,frame:{origin,quaternion},frameId?,expectedFrameVersion?}；更新需版本匹配。内容及来源均未变时返回 no_change，不递增版本。
-- `reference.activateFrame` · page-command · args:{frameId,expectedFrameVersion}；复制快照到当前工作基准。内容及来源均未变时返回 no_change，不递增版本。
+- `reference.activateFrame` · page-command · args:{frameId,expectedFrameVersion}；复制快照到当前工作基准，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。
 - `reference.renameFrame` · page-command · args:{frameId,expectedFrameVersion,name}。内容及来源均未变时返回 no_change，不递增版本。
 - `reference.deleteFrame` · page-command · args:{frameId,expectedFrameVersion}；已冻结特征不受影响。
 - `reference.setBodyAnchor` · page-command · args:{bodyId,name,referenceId,quaternion,anchorId?,expectedAnchorVersion?}；referenceId 来自当前 queryReferences 精确点，绑定 B-Rep 指纹。内容及来源均未变时返回 no_change，不递增版本。

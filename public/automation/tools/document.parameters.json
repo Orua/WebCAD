@@ -98,7 +98,7 @@
       "args"
     ]
   },
-  "outputContract": "Committed revision plus getState().parameters/parameterValues; a failed expression leaves the previous model intact.",
+  "outputContract": "Committed revision plus getState().parameters/parameterValues, or no_change with the current revision; a failed expression leaves the previous model intact.",
   "minimalExample": {
     "context": {
       "sessionId": "<live sessionId>",
@@ -289,5 +289,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:92c3f6b28b2c4674fc3f1fae2098f7e3eb349c9fed790cfa7dd4367629f185f8"
+  "docsHash": "sha256:910e8db64a5a0d2a5c8f7e9fee077e043b7caaffece82912f6be59f1e36bac9b"
 }

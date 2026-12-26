@@ -1,9 +1,9 @@
 {
   "version": "2.1.5",
-  "buildId": "08f9cf625641ad4691182e0cdbc660c183ef559d-src-e666ec748a39a33d",
+  "buildId": "8df22c846f4db12906a319b5b8dbeea5515ec1ff-src-ec5aaf52594e46a1",
   "searchVersion": "2",
-  "catalogHash": "sha256:4e2bcbb0782aee520ad03082e5d3eaaabf01a7897083a567e1b5a15bacfbe954",
-  "docsHash": "sha256:83a6f85ead2cab1ebdbebed5180a3e5c4c59b320d7fe75220ff01fc29239f376",
+  "catalogHash": "sha256:9c1a49d32fe0b999c5f5af3f7b10e64ada170ad2f654be6d38f4df247772cf54",
+  "docsHash": "sha256:3545ea4eb9fb3977d063b411ed8aa4b611d76004225389012a04c640106a939d",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -2674,7 +2674,7 @@
       "title": "设置参考锚点（工作基准）",
       "category": "command",
       "version": "2.1.5",
-      "docsHash": "sha256:58f62a56facd4fac5152751cf368b772843ac23b0788025b034ab9fdb33b04a2",
+      "docsHash": "sha256:5157f5014e13e38a69c13254a7bb27fe159559a8e78a7e7163a182866ad2db72",
       "url": "tools/reference.setWorkFrame.json"
     },
     {
@@ -2682,7 +2682,7 @@
       "title": "重置参考锚点（工作基准）",
       "category": "command",
       "version": "2.1.5",
-      "docsHash": "sha256:f8a18924a8be36b55efbc0450dd8da77393962e31ccecaf1ba4165777aa05fc5",
+      "docsHash": "sha256:78970ea35d772c9bc3820cf4cdb14231c24aa91ad453ed55563e7977a20738d8",
       "url": "tools/reference.resetWorkFrame.json"
     },
     {
@@ -2690,7 +2690,7 @@
       "title": "锁定参考锚点（工作基准）",
       "category": "command",
       "version": "2.1.5",
-      "docsHash": "sha256:d69e4912bbf7506b2fab3cb26463adc41a72892d65dad01bb9f9ae30ef04c4ee",
+      "docsHash": "sha256:917606cafdfdbf57e75cb2ef37562a73841304eaa837ac0cc63f60bbb2141b5b",
       "url": "tools/reference.setLocked.json"
     },
     {
@@ -2698,7 +2698,7 @@
       "title": "保存具名基准",
       "category": "command",
       "version": "2.1.5",
-      "docsHash": "sha256:1736ecab1aef93da878e318b73a05ff42192f61e3c52fe9f9ae1f824a55e775b",
+      "docsHash": "sha256:50b4d94046e9387bb4e616dcc78d82e4bbea74d4f1faf5643d59416e24f67279",
       "url": "tools/reference.saveFrame.json"
     },
     {
@@ -2706,7 +2706,7 @@
       "title": "激活具名基准",
       "category": "command",
       "version": "2.1.5",
-      "docsHash": "sha256:d97853f4f22ec9448e6ee0ad71d939acb543dd362bc69056fd19381744084e57",
+      "docsHash": "sha256:416df5edf03814f29295d244ae062c247672a9e6dafc53bda7a442ad64b15162",
       "url": "tools/reference.activateFrame.json"
     },
     {
@@ -2714,7 +2714,7 @@
       "title": "重命名具名基准",
       "category": "command",
       "version": "2.1.5",
-      "docsHash": "sha256:02b3b89494942e947048da8167f86de067e877cf2da7425fab1df82c381364de",
+      "docsHash": "sha256:d48e67e3182e6121b303e252baae1f4aef85c96f160398470a1b3320c7180f05",
       "url": "tools/reference.renameFrame.json"
     },
     {
@@ -2722,7 +2722,7 @@
       "title": "删除具名基准",
       "category": "command",
       "version": "2.1.5",
-      "docsHash": "sha256:da0e7cb84fbef4ba4fe44f8a4b7bcab12878286b1742a55bd19e1cb2104057e3",
+      "docsHash": "sha256:919ada136a060c900dd2a45eddc60bc600cc7d326685ccdda835ec62e8a6d258",
       "url": "tools/reference.deleteFrame.json"
     },
     {
@@ -2730,7 +2730,7 @@
       "title": "对象锚点",
       "category": "command",
       "version": "2.1.5",
-      "docsHash": "sha256:4314d80cce261d2837133bd6a4dfb9ca30d8903acf0e65604c101b013ed8ca3c",
+      "docsHash": "sha256:cbc0c330c3279a655cff3cc2e542109510b943b6937a51709ca65c26ce35793d",
       "url": "tools/reference.setBodyAnchor.json"
     },
     {
@@ -2738,7 +2738,7 @@
       "title": "删除对象锚点",
       "category": "command",
       "version": "2.1.5",
-      "docsHash": "sha256:15d7c31c5bd14af10ebec6fcab19cfef7fbbfc389d518e89fb179af3f6bc4b53",
+      "docsHash": "sha256:9bb9b3f78e46bbc02f00b6838b6201a2e63da2e430615c59ca9c2e7786fd14aa",
       "url": "tools/reference.deleteBodyAnchor.json"
     },
     {
@@ -2834,7 +2834,7 @@
       "title": "命名参数与尺寸联动",
       "category": "document",
       "version": "2.1.5",
-      "docsHash": "sha256:92c3f6b28b2c4674fc3f1fae2098f7e3eb349c9fed790cfa7dd4367629f185f8",
+      "docsHash": "sha256:910e8db64a5a0d2a5c8f7e9fee077e043b7caaffece82912f6be59f1e36bac9b",
       "url": "tools/document.parameters.json"
     },
     {
@@ -3762,7 +3762,7 @@
     },
     {
       "id": "api.tool-selection",
-      "docsHash": "sha256:80706bfb4b50aab2efab2396cad0e9f013f52dc757f70acdfd72152e943811fd",
+      "docsHash": "sha256:b2cc76932999b83dceb12affaca6560e925d4f13336689bdfc2dc6e4322a1040",
       "url": "docs/api.tool-selection.md"
     },
     {
