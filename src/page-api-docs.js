@@ -51,7 +51,7 @@ import {
   workbenchToolId,
 } from './workbench/contracts.js';
 import {WORKBENCH_MODEL_GUIDE} from './workbench/model-guide.js';
-const PAGE_DOC_VERSION = '1.98.0';
+const PAGE_DOC_VERSION = '2.0.0';
 const EXAMPLE_CONTEXT={sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>',expectedRevision:0};
 const RECTANGLE_PROFILE_EXAMPLE = {
   op:'sketchProfile',refs:[],params:{profileVersion:1,
