@@ -1,6 +1,11 @@
 // Declarative workspace configuration: tab order, groups, actions and panel sizes.
 // Actions route through UI_API_ROUTES; no eval or geometry logic belongs here.
 import {ACTION_ICONS} from './action-icons.js';
+const viewportPanels=[
+  {id:'display',label:'显示模式',icon:ACTION_ICONS.eye},
+  {id:'comparison',label:'同机位对比',icon:['M3 4h18v16H3z M12 4v16 M7 12h2m6 0h2']},
+  {id:'bookmarks',label:'观察机位',icon:['M3 6h5l2-2h4l2 2h5v14H3z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8']},
+];
 const tabs = [
   {id:'edit',label:'编辑',unfolded:true,groups:[['选择',['selectTool']],['复制粘贴',['copySelection','pasteSelection']],['变换',['moveTool','rotateTool','alignTool','resizeBody','copy','mirror']],['阵列',['linearPattern','circularPattern']],['组合与拆分',['group','explode','extractSolid']],['管理',['remove']]]},
   {id:'path',label:'路径',unfolded:true,groups:[['空间线编辑',['blendCurve','joinCurves','extendCurve','splitCurve','mixedCurve']],['导入与绘制',['vectorImport','sketchProfile','spatialLine','spatialSpline','vectorProfile','helix']],['编辑曲线',['pathEdit','pathFillet','pathTrim','pathExtend','pathTrimCircle']],['闭合与尺寸',['profileRepair','profileConstraints','profileOffset']],['提取路径',['faceBoundary','planeSection','isoCurve']]]},
@@ -81,6 +86,7 @@ export const UI_LAYOUT=freeze({version:10,workspaces:[{id:'modeling',label:'建�
     reliefSculpt:['M3 18h18 M4 14l4-7 4 5 4-8 4 10 M6 18v3 M18 18v3'],
   },
   header:[{action:'save',label:'保存'},{action:'commandSearch',label:'搜索命令'},{action:'help',label:'帮助'}],
+  viewportPanelMenu:{placement:'fileMenu',iconOnly:true,items:viewportPanels},
   fileMenu:[{action:'new',label:'新建工程'},{action:'open',label:'打开',title:'打开文件并替换当前设计'},{action:'restoreRecovery',label:'恢复未保存工程',title:'显式查找并恢复本机保留的未保存工程'},{action:'importAtFrame',label:'插入到当前设计…',title:'将模型或 WebCAD 工程插入当前设计，保留已有对象'},{action:'replaceExactImport',label:'替换所选导入件…',title:'用 STEP 或 BRep 文件更新所选的独立导入件'},{action:'save',label:'保存工程'},{action:'saveEditable',label:'保存可重算工程…',title:'保留脚本、源几何与下游加工配方以供重开重建'},{action:'export',label:'导出模型'}],
 });
 export const TOOL_CATEGORIES=Object.fromEntries(UI_LAYOUT.tabs.map(tab=>[tab.label,tab.groups]));

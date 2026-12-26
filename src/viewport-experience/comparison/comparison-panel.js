@@ -144,7 +144,7 @@ export function mountFrameComparison(host, dependencies) {
     return {A,B,visible:!!B&&!viewer.hidden,mode:mode.value,side,splitPercent:slider.valueAsNumber,
       zoom:zoom.valueAsNumber/100,origin:[...origin],processing,message:status.textContent};
   }
-  return {comparison, read, dispose() {
+  return {root, comparison, read, dispose() {
     comparison.dispose();
     root.remove();
     viewer.remove();

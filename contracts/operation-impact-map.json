@@ -4254,6 +4254,17 @@
   },
   "changes": [
     {
+      "operation": "viewport.panelMenu",
+      "sourcePaths": ["src/ui.js", "src/ui/config/ui-layout.js", "src/workspace-upgrade.css"],
+      "localImpact": "The file menu opens the display, same-camera comparison and camera bookmark panels from labeled icon buttons.",
+      "servicesImpact": "None.",
+      "logoImpact": "None.",
+      "contractImpact": "getUILayout describes the viewport panel menu. Existing view and comparison operations use their current contracts.",
+      "documentImpact": "Panel visibility remains transient.",
+      "cacheImpact": "Regenerate discovery data for the current page version.",
+      "requiredTests": ["tests/agent-interface-coverage.test.mjs", "Desktop and narrow-host menu and panel visibility checks"]
+    },
+    {
       "operation": "agent.workbench",
       "sourcePaths": ["src/agent/protocol.js", "src/workbench/contracts.js", "src/workbench/host.js", "src/workbench/page-api.js"],
       "localImpact": "Authorized Agent commands can read definitions, prepare candidates and apply checked workbench output through page jobs.",

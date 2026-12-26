@@ -84,7 +84,7 @@ export function mountCameraBookmarks(host, dependencies) {
     details.open = false;
     summary.focus();
   });
-  return {bookmarks, navigation, dispose() {
+  return {root:details, bookmarks, navigation, dispose() {
     navigation?.dispose();
     bookmarks.dispose();
     details.remove();

@@ -57,7 +57,7 @@ export function mountRenderModes(viewport, {getContext, comparison} = {}) {
     root.open = false;
     summary.focus();
   });
-  return {modes, sweep: sweepPanel?.sweep, beforeFrame() {
+  return {root, modes, sweep: sweepPanel?.sweep, beforeFrame() {
     sweepPanel?.sweep.guard();
     return modes.beforeFrame();
   }, dispose() {

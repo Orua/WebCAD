@@ -129,6 +129,13 @@
 .webcad-app .file-menu-items .tool-icon{display:flex;color:var(--accent-ink)}
 .webcad-app .file-menu-items .ui-vector-icon{width:18px;height:18px}
 .webcad-app .file-menu-items button[data-action=save]{margin-top:4px;border-top:1px solid var(--ui-border);border-radius:0;padding-top:9px;height:38px}
+.webcad-app .viewport-tool-launchers{display:flex;justify-content:space-evenly;border-top:1px solid var(--ui-border);padding-top:4px}
+.webcad-app .viewport-tool-launchers button{justify-content:center;width:44px;height:44px;padding:0;color:var(--accent-ink)}
+.webcad-app .viewport-tool-panel[hidden],.webcad-app .viewport-tool-panel>summary[hidden]{display:none}
+.webcad-app .viewport-tool-panel{right:12px;bottom:54px}
+.webcad-app .viewport-tool-panel>section{width:min(264px,calc(100vw - 24px));max-height:min(55dvh,420px);overflow:auto;padding-top:38px;color:var(--ui-text);background:var(--ui-surface);border-color:var(--ui-border)}
+.webcad-app .viewport-tool-dismiss{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:4px;color:var(--accent-ink);background:transparent}
+.webcad-app .viewport-tool-dismiss:hover{background:var(--ui-hover)}
 
 /* Pre-generated dimension guides keep their natural proportions and legible labels. */
 .model-solid-preview.annotated img{aspect-ratio:auto}

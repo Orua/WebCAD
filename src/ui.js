@@ -270,6 +270,43 @@ export function createUI(root,callbacks={}) {
  const fileMenu=element('details',{class:'file-menu','data-panel-id':'file-menu'}),fileSummary=element('summary',{'aria-label':'文件',title:'文件'},'');fileSummary.append(vectorIcon(UI_LAYOUT.icons.folder));fileMenu.append(fileSummary);
  const fileItems=element('div',{class:'file-menu-items'});
  for(const item of UI_LAYOUT.fileMenu){const entry=button(item.label,()=>{fileMenu.open=false;run(item.action);});if(item.title)entry.title=item.title;entry.prepend(actionIcon(item.action));entry.dataset.action=item.action;entry.dataset.commandId=item.action;fileItems.append(entry);}
+ function attachViewportPanels(roots){
+  const launchers=element('div',{class:'viewport-tool-launchers',role:'group','aria-label':'视口工具'});
+  const panels=UI_LAYOUT.viewportPanelMenu.items.map(({id,label,icon})=>{
+   const panel=roots[id];
+   panel.id='viewport-panel-'+id;
+   panel.classList.add('viewport-tool-panel');
+   panel.querySelector('summary').hidden=true;
+   panel.hidden=true;
+   const launcher=element('button',{type:'button','aria-label':label,title:label,'aria-controls':panel.id,'aria-expanded':'false'});
+   launcher.append(vectorIcon(icon));
+   launcher.dataset.viewportPanel=id;
+   launcher.addEventListener('click',()=>{
+    const next=panel.open?null:panel;
+    fileMenu.open=false;
+    reveal(next);
+    (next?dismiss:fileSummary).focus();
+   });
+   const dismiss=element('button',{type:'button',class:'viewport-tool-dismiss','aria-label':'关闭'+label,title:'关闭'+label});
+   dismiss.append(vectorIcon(UI_LAYOUT.icons.close));
+   dismiss.addEventListener('click',()=>{reveal(null);fileSummary.focus();});
+   panel.querySelector('section').prepend(dismiss);
+   panel.addEventListener('toggle',()=>{
+    if(!panel.open&&!panel.hidden){reveal(null);fileSummary.focus();}
+   });
+   launchers.append(launcher);
+   return {panel,launcher};
+  });
+  function reveal(active){
+   for(const {panel,launcher} of panels){
+    const visible=panel===active;
+    panel.hidden=!visible;
+    panel.open=visible;
+    launcher.setAttribute('aria-expanded',String(visible));
+   }
+  }
+  fileItems.append(launchers);
+ }
  fileMenu.append(fileItems);q('.app-header').insertBefore(fileMenu,q('.document-title'));
  q('.app-header').insertBefore(q('.quick-history'),q('.document-title'));
  const sideTabs=element('div',{class:'browser-tabs',role:'tablist','aria-label':'工程浏览器'});
@@ -1272,6 +1309,7 @@ if(body?.badgeReport){const r=body.badgeReport;area.append(element('p',{class:'p
   addPropertyDiscard(form);
  });
  q('.feature-tree').addEventListener('click',()=>api.discardForSelection(),true);
+ api.attachViewportPanels=attachViewportPanels;
  applyWorkspaceLayout();renderRibbon();api.update();translator.translate();return api;
 }
 

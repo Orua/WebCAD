@@ -433,6 +433,7 @@ eRenderModes = mountRenderModes(viewport, {
   getContext: () => ({documentInstanceId, revision}),
   comparison: eComparison.comparison,
 });
+ui.attachViewportPanels({display:eRenderModes.root,comparison:eComparison.root,bookmarks:eBookmarks.root});
 
 eMultiView = createMultiView(viewport);
 addViewLayoutChoice(viewport.host.querySelector('.viewport-e-render-modes section'), eMultiView, viewport);
