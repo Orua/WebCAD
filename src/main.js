@@ -95,6 +95,7 @@ import {installSnapshotDelta,snapshotLeafSources} from './geometry-snapshot.js';
 import {appendProject,isFinalProject} from './project-insertion.js';
 import {appendScultaParts,inspectSculta} from './mesh/reconstruction/sculta-transaction.js';
 import {createWorkbenchHost} from './workbench/host.js';
+import {createPersistedWorkbenchValidation} from './workbench/persisted-recipe.js';
 
 
 const emptyDocument = () => ({version:2,documentId:crypto.randomUUID(),name:nextProjectName(),features:[],imports:{},hidden:[],appearance:{},colors:{},renderFinish:null,materialSettings:loadMaterialSettings(),referenceSystem:createReferenceSystem(),workbenches:{},workbenchDefinitions:{}});
@@ -975,6 +976,11 @@ function validateDocument(doc){
   // Add missing legacy defaults as a new transition; never rewrite old states
   // or drop their source bytes. Explicit invalid reference data still fails.
   if(doc.timeline){recordTimedTimeline(doc,normalized,{label:'兼容旧版工程元数据'});validateTimedTimeline(normalized);}
+  const workbenchFeatures = normalized.features.filter(feature => feature.op === 'jsWorkbenchSolid');
+  if (workbenchFeatures.length) {
+    const validateWorkbenchFeature = createPersistedWorkbenchValidation(normalized);
+    workbenchFeatures.forEach(validateWorkbenchFeature);
+  }
   validateSurfaceAssets(normalized);
   return normalized;
 }
