@@ -99,3 +99,18 @@ test('unfamiliar source routing preserves evidence gaps and part scope instead o
   await assert.rejects(routeProductSource(cache,{...brief,targetPartIds:['C']}),{code:'SOURCE_BRIEF_INVALID'});
   await assert.rejects(routeProductSource(cache,{...brief,parts:[brief.parts[1],brief.parts[1]]}),{code:'SOURCE_BRIEF_INVALID'});
 });
+
+test('downloaded knowledge routes state, paired views and editable operations to usable tools',async()=>{
+  const f=await fixture();
+  const cache=await syncKnowledge(connection(),{baseUrl:'http://localhost/webcad/',directory:f.directory,fetchImpl:f.fetchImpl});
+  for(const [query,tools] of [
+    ['断开绑定',['getState','document.parameters']],
+    ['同机位对比',['getState','setView','capture']],
+    ['软选择权重',['prepareCageEdit','preview.start','preview.cancel']],
+    ['工作台运行状态',['workbench.status','workbench.cancel']]
+  ]){
+    const [route]=await routeKnowledge(cache,query,{scope:'all'});
+    assert(route,query);
+    assert(tools.every(id=>route.tools.includes(id)),query+' '+route.id);
+  }
+});

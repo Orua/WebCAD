@@ -226,3 +226,19 @@ test('handshake reads known contracts directly and reports execution blockers wi
   for(const toolIds of [['box','box'],[null],Array.from({length:21},(_,i)=>String(i))])assert.throws(()=>api.connect({toolIds}),{code:'PARAM_SCHEMA_INVALID'});
   assert.equal(writes(),0);
 });
+
+test('Agent discovery finds the matching operation for design, inspection and recovery language on page and offline',async()=>{
+  const snapshot=JSON.parse(await readFile(new URL('../public/automation/index.json',import.meta.url),'utf8'));
+  const library=createToolLibrary(snapshot);
+  const cases=[
+    ['绑定变量','document.parameters'],['断开绑定','document.parameters'],['特征依赖','getState'],
+    ['定义库','workbench.listDefinitions'],['扫光','setView'],['同机位对比','setView'],
+    ['指定边匹配','surfaceBridge'],['超差位置','surfaceAnalysis'],['剖面同位读数','measureRelation'],
+    ['草图吸附点','getState'],['控制笼试算','prepareCageEdit'],['笔刷预览','prepareCageEdit'],
+    ['工作台运行状态','workbench.status'],['取消工作台预览','workbench.cancel']
+  ];
+  for(const [query,id] of cases){
+    assert.equal(ids(query)[0],id,query);
+    assert.equal(library.search(query,{limit:1})[0].id,id,query);
+  }
+});
