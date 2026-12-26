@@ -2,7 +2,7 @@
   "id": "fitProfile",
   "title": "fitProfile",
   "category": "page-method",
-  "version": "1.87.0",
+  "version": "1.88.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -232,5 +232,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6a7828bf7c186d424bb8331f3995f70064d37abb009c6aa755f63ee5808cd22c"
+  "docsHash": "sha256:1b626ade8d87075c0ef00f6047d110f581ef32f1defe01c1f00f88f94b9a7979"
 }

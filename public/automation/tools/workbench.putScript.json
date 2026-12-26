@@ -17,7 +17,7 @@
     "js workbench"
   ],
   "category": "workbench",
-  "version": "1.87.0",
+  "version": "1.88.0",
   "contextPolicy": "revision",
   "description": "创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。",
   "purpose": "创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。",
@@ -257,5 +257,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ba7f3e01e1454bc9e8f29f68e24c6d720ca06ff7e4d8018781a59be5e657d249"
+  "docsHash": "sha256:4a07977b0bcc2d438eb17a4507839e67874207daaffbf6846be4c7c1763cfacd"
 }

@@ -15,7 +15,7 @@
     "工作台扩展"
   ],
   "category": "workbench",
-  "version": "1.87.0",
+  "version": "1.88.0",
   "contextPolicy": "identity",
   "description": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
   "purpose": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
@@ -285,7 +285,7 @@
       "callable": false,
       "callSite": "build",
       "title": "平背主面局部相切拼接",
-      "description": "cad.makeBridgedSolid({grids,joins,baseZ:0}) → shape。2–6 片同列数的有序主面点阵沿行方向串接，总计不超过 10000 点，相邻端行同序重合。每个接界的 before 和 after 是两侧原 U 参数的退让比例，tension 是切向长度系数，不是固定半径。保留主面，另建 G1 过渡。无效接界返回 PARAM_SCHEMA_INVALID，预览核对实体数及接界再应用。",
+      "description": "cad.makeBridgedSolid({grids,joins,baseZ:0}) → shape。2–6 片同列数的有序主面点阵沿行方向串接，总计不超过 10000 点，相邻端行同序重合。每个接界的 before 和 after 是两侧原 U 参数的退让比例，tension 是切向长度系数，不是固定半径。每道接界可选 continuity 为 G1（默认，三次相切）或 G2（五次曲率连续）。G2 各端速度取该端退让比例的两倍乘 tension，保留区不变，过渡内谷深可变。无效接界返回 PARAM_SCHEMA_INVALID，预览核对实体数及接界再应用。",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -341,6 +341,14 @@
                   "type": "number",
                   "minimum": 0.001,
                   "maximum": 0.45
+                },
+                "continuity": {
+                  "type": "string",
+                  "enum": [
+                    "G1",
+                    "G2"
+                  ],
+                  "default": "G1"
                 },
                 "tension": {
                   "type": "number",
@@ -723,5 +731,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:950e53348dc85addc12a6a9994b078e82a4fa2a332fd30a6fc34424829bd6926"
+  "docsHash": "sha256:83cfab0b2dad1a6fbe08e6aedc51a48499f126e974381809c27d13498a3f98d5"
 }

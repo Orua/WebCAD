@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:fc386f6a3f425dd7401f2a4d03a2c46b37b494403769ea0c23610c5c74ec5c6c",
-  "docsHash": "sha256:8a7c5873bd2f4aa9385f2c129f7f9e11b3bddb07545f5342e27f41f40a8e669e",
+  "catalogHash": "sha256:bb0dd7a4a3cea0a6fb350b1e206e4fbf6d7a52eba0cb4b20c472e74cb5c7a7b1",
+  "docsHash": "sha256:6ace8e645bb745fe2c66593821d6cc7a7ef21f61af6f8856541398b9f3aa86e6",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
