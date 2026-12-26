@@ -2,7 +2,7 @@
   "id": "traceTwinWindow",
   "title": "traceTwinWindow",
   "category": "page-method",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -219,5 +219,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:370c5a974542e5d21e6cfa0c9d0ac84748219982fdf797db4c4d86ed315e192d"
+  "docsHash": "sha256:8eedde947e44021dc04d8202b7f2bcc675ac1ac51d5d4e959cc2f092a615b196"
 }

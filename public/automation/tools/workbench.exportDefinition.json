@@ -14,7 +14,7 @@
     "exportDefinition"
   ],
   "category": "workbench",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "contextPolicy": "identity",
   "description": "导出最小可移植定义包（schema、源码哈希、字段定义）。",
   "purpose": "导出最小可移植定义包（schema、源码哈希、字段定义）。",
@@ -225,5 +225,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6c97f42e9076b57141afe510716d5b7aca729396526643a221923d8edf9a39d7"
+  "docsHash": "sha256:662364bc83a044533aff37ba3d7c8029acacf926c0fc66192650d801fce4cc27"
 }

@@ -2,7 +2,7 @@
   "id": "execute",
   "title": "execute",
   "category": "page-method",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -210,5 +210,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1a46a29caa949ec84cae7a2ed25745c62009b5ade3290e715338ba630f2ea496"
+  "docsHash": "sha256:740b9a970a3786c27abd46ec61a2475eb97823585cc222c04827d8c63e49aa0c"
 }

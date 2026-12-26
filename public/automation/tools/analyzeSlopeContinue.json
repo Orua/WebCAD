@@ -2,7 +2,7 @@
   "id": "analyzeSlopeContinue",
   "title": "analyzeSlopeContinue",
   "category": "page-method",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -219,5 +219,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6b2b378f42a1e605e76c28a2ad27cb59bcc4f0cb3cea203679ba7e8d7723fd5d"
+  "docsHash": "sha256:3a4a6971efe3df806a35581f929bd36c32fec7616be1a1739b8651669d8f2f70"
 }

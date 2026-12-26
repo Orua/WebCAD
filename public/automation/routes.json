@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
-  "pageApiVersion": "2.1.1",
-  "buildId": "d650c4198e02018bae4a2004d7ad1eab0eeb745c-src-73652af00c7ffcaf",
-  "catalogHash": "sha256:025b137cf4f1ce0144c026c960f3e00117b0e8fa741d3309583ece60c4b46531",
-  "docsHash": "sha256:2fbf9b05df674a8da6ef34beed417f9690958daf0011e21772b2641e3dc12946",
+  "pageApiVersion": "2.1.2",
+  "buildId": "d83db47da0d61c59434d111d2959f2f57c28825d-src-a66053dd3c077eb8",
+  "catalogHash": "sha256:2a462cdbc37c472a392ed110a69e804e057f218a0d83b138938489e2245c276f",
+  "docsHash": "sha256:8286f5ef94c8498aa8ab51cb07c3e68bdce7d875f4f5082bdcba94ff6efb7413",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -2131,7 +2131,7 @@
         "workbench.cancel"
       ],
       "method": "workbench.read",
-      "usage": "workbench.status 不传 runId 查询最近运行与 active。打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，用 outputs[].modelReport.checks 的 rims 核对孔口修正，检查接界间隙、法向差、法曲率差、同源保护点及 G2 保留中段对 G1 的偏移和曲率峰值，用 profiles[].sections 比较固定截面的最低点与极值数，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
+      "usage": "workbench.status 不传 runId 查询最近运行与 active。打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，用 outputs[].modelReport.checks 的 removedVolumeMm3 核对内窗切除量、rims 核对圆柱交线修正，检查接界间隙、法向差、法曲率差、同源保护点及 G2 保留中段对 G1 的偏移和曲率峰值，用 profiles[].sections 比较固定截面的最低点与极值数，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
     },
     "workspace": {
       "tools": [
