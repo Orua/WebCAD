@@ -8,7 +8,7 @@
   "id": "files.open",
   "title": "files.open",
   "category": "file",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "label": "打开工程",
   "synonyms": [
@@ -255,5 +255,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:7aba524623a7c759d518df50bece0eb750f8f58bf00c6db38a72ad1eeb5a4360"
+  "docsHash": "sha256:e13e8cee9fea60f06c39e29628bd4d6cceeecfe076c1edf4a6526c5171abd8ac"
 }

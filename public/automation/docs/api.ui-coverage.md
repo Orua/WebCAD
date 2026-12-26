@@ -1487,17 +1487,19 @@
   },
   "inspectSurfaceQuality": {
     "tools": [
-      "surfaceAnalysis"
+      "surfaceAnalysis",
+      "getState"
     ],
     "method": "surfaceAnalysis",
-    "usage": "通过 mode=draft/rainbow/isophote、direction 和 probe 检查拔模及倾角。mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。edgeAudit 按整个对象做严格边面检查，按失败面或所选 edgeId 定位超差，samples 控制采样数。pathNormals 检查选面上的实际法向测线，seams 检查实面接界，continuity 返回采样间隙 mm、法向夹角 °、横向法曲率差 mm⁻¹、最差位置及缺测原因。mode=clear 清除视图分析。"
+    "usage": "通过 mode=draft/rainbow/isophote、direction 和 probe 检查拔模及倾角。mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。edgeAudit 按整个对象做严格边面检查，按失败面或所选 edgeId 定位超差，samples 控制采样数。pathNormals 检查选面上的实际法向测线，seams 检查实面接界，传 sideAt 可选复查位置，inspection.surfacePanel 读当前面板，edges[].sideCheck 读两面延伸方向与同侧折返线索，continuity 返回采样间隙 mm、法向夹角 °、横向法曲率差 mm⁻¹、最差位置及缺测原因。mode=clear 清除视图分析。"
   },
   "inspectWallThicknessMap": {
     "tools": [
-      "surfaceAnalysis"
+      "surfaceAnalysis",
+      "getState"
     ],
     "method": "surfaceAnalysis",
-    "usage": "通过 mode=thickness 在指定实体的面上采样，读取各测点与最薄测点，可设置薄壁阈值。"
+    "usage": "通过 mode=thickness 在指定实体的面上采样，读取各测点与最薄测点，可设置薄壁阈值，inspection.surfacePanel 读当前输入、状态和结果。"
   },
   "inspectSlopeContinue": {
     "tools": [

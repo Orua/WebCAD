@@ -8,7 +8,7 @@
   "title": "组合拆散 多实体分解",
   "description": "将含 2–500 个封闭体的组合拆成独立实体；一个撤销步骤。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -270,5 +270,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:332a8962ecf0469c365e2ab26684ea553a8927b81b392bde8eb7e29647cb4615"
+  "docsHash": "sha256:a67b8943c9e9994e6c7e90b41162dcb3cfc48d7679f3362cd0c55c40f71c1199"
 }

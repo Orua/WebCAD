@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.96.0 · sha256:1f441fd67a1b79582548379dbf6f1d32382d2078834448560b1aa8b2fea53771
+API 1.97.0 · sha256:c40e42ba1d7beab55ffb9aab21679225777504346bca5d16ab90c87d063dbe4d
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -3398,7 +3398,7 @@ draft 拔模色图、rainbow 彩虹角度、isophote 等倾角纹传世界方向
 
 使用 surfaceAnalysis({context,mode:"edgeAudit",bodyId}) 对整个精确对象做严格有效性检查。未选边时只在失败面定位超差；传 edgeId 则只测该边在各面的使用，strictValid 仍指整件。samples 指每处的采样数，范围 33 至 4097，默认 1201。采样总预算 500000 点，最多 512 处。overruns 给出三维边和面上裁线按相同参数回算的最大采样偏差与位置。红点标示这些位置。退化、不同参数、未覆盖边界等未测情况见 unresolved。omittedUses 为超过预算未检查的处数。unlocatedFaceIds 表示严格检查失败但未定位超差见证点的面。未采到超差不能代替严格结论。只读检查不提高边公差、不修改模型。
 
-pathNormals 传 faceIds、pathMm（世界坐标）和可选 direction，沿指定方向投影到实际裁剪面。均匀按测线弧长采样，返回法向、相邻变化、最差位置和未解站位。seams 传 edgeId/edgeIds，可给 faceIds 限定正面及 intentionalEdgeIds 标注设计棱。faceRoles 可标注已确认为 front、side、back 或 detail 的面；每条边仍输出实测夹角及未解点。用实面 pcurve 与 D1 量两侧法向、间隙、端点，保留范围外边与失解报告。
+pathNormals 传 faceIds、pathMm（世界坐标）和可选 direction，沿指定方向投影到实际裁剪面。均匀按测线弧长采样，返回法向、相邻变化、最差位置和未解站位。seams 传 edgeId/edgeIds，可给 faceIds 限定正面及 intentionalEdgeIds 标注设计棱。faceRoles 可标注已确认为 front、side、back 或 detail 的面；每条边仍输出实测夹角及未解点。用实面 pcurve 与 D1 量两侧法向、间隙、端点，保留范围外边与失解报告。两张不同邻面另读 edges[].sideCheck，默认选法向夹角最大的有效内部采样站，sideAt 可指定复查位置（0–1 开区间归一化曲线参数，不是弧长比例，指定时 distanceMm 为 null）。沿两侧 UV 裁线横向以 0.0002 mm 名义步长探测。用原生面内判定选出各自的内向，再扣除共边切向，得到 inward 和横向点积 transverseDot。点积 ≥0.999 为 same（同侧，检查折返），≤−0.999 为 opposite（异侧），中间为 angled，不同参、该站边面超差或无法唯一判定为 unresolved 并给 reason。位置 t、distanceMm、pointMm 和该站 angleDeg 单独回传。单站不能证明整段无折返，不改变设计棱排除或原 G0/G1/G2 筛查。
 
 ## 半坡续面分析
 
@@ -14670,17 +14670,19 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "inspectSurfaceQuality": {
     "tools": [
-      "surfaceAnalysis"
+      "surfaceAnalysis",
+      "getState"
     ],
     "method": "surfaceAnalysis",
-    "usage": "通过 mode=draft/rainbow/isophote、direction 和 probe 检查拔模及倾角。mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。edgeAudit 按整个对象做严格边面检查，按失败面或所选 edgeId 定位超差，samples 控制采样数。pathNormals 检查选面上的实际法向测线，seams 检查实面接界，continuity 返回采样间隙 mm、法向夹角 °、横向法曲率差 mm⁻¹、最差位置及缺测原因。mode=clear 清除视图分析。"
+    "usage": "通过 mode=draft/rainbow/isophote、direction 和 probe 检查拔模及倾角。mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。edgeAudit 按整个对象做严格边面检查，按失败面或所选 edgeId 定位超差，samples 控制采样数。pathNormals 检查选面上的实际法向测线，seams 检查实面接界，传 sideAt 可选复查位置，inspection.surfacePanel 读当前面板，edges[].sideCheck 读两面延伸方向与同侧折返线索，continuity 返回采样间隙 mm、法向夹角 °、横向法曲率差 mm⁻¹、最差位置及缺测原因。mode=clear 清除视图分析。"
   },
   "inspectWallThicknessMap": {
     "tools": [
-      "surfaceAnalysis"
+      "surfaceAnalysis",
+      "getState"
     ],
     "method": "surfaceAnalysis",
-    "usage": "通过 mode=thickness 在指定实体的面上采样，读取各测点与最薄测点，可设置薄壁阈值。"
+    "usage": "通过 mode=thickness 在指定实体的面上采样，读取各测点与最薄测点，可设置薄壁阈值，inspection.surfacePanel 读当前输入、状态和结果。"
   },
   "inspectSlopeContinue": {
     "tools": [
@@ -163787,7 +163789,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "高度图浮雕精修",
   "label": "高度图浮雕精修",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "description": "发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。",
   "implementationStatus": "implemented",
   "runtimeAvailability": "requires_ready_page",
@@ -163913,7 +163915,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:05f2c377939509d9e4cd7d737600c3565badfe234b3d712d9bc6b31e6f3a10ab"
+  "docsHash": "sha256:42bb7396d99af43a59ff975cc5d1214c8c53c45387d158ea61036a892238cccd"
 }
 ```
 
@@ -163925,7 +163927,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "精确浮雕精修",
   "label": "精确浮雕精修",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "description": "发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。",
   "implementationStatus": "implemented",
   "runtimeAvailability": "requires_ready_page",
@@ -164051,7 +164053,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:a67b5aff5849e6718312f142f158f88b06a1f4fbf4a094178c351865b3e1e4cc"
+  "docsHash": "sha256:841986e05c32957e201919ab02c2f51d6b5fb89d26265b697696d405b33b4e74"
 }
 ```
 
@@ -203622,7 +203624,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectStages",
   "title": "inspectStages",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -203832,7 +203834,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4049efb7f272a78b5786fa8e6681a0397034a91a0ddeb2df3453ac57a824f3da"
+  "docsHash": "sha256:593830d6f3801f22b0e0014c6f9cd1b8a8d4c1cacc063b7bf5b2a7bd9a1c17ab"
 }
 ```
 
@@ -203843,7 +203845,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectMeshReconstruction",
   "title": "inspectMeshReconstruction",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -204219,7 +204221,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0cd4622a6ee48333f0ea0402ffa689f0e1dd111fa44b921f71e234a1e1706592"
+  "docsHash": "sha256:1b12c7677c21d62ed9070a1317d77162a9f01054751abe1e5e08b82132c50883"
 }
 ```
 
@@ -204230,7 +204232,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "reliefWizard",
   "title": "reliefWizard",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -204532,7 +204534,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:21d7a949266ab703f57230013416769511ba89ae0616709e76a444421a8b1b24"
+  "docsHash": "sha256:e4c2246e4e99b0d9d809ce72a028ad90b1e1519eb8204c5491c8e236704684c9"
 }
 ```
 
@@ -204543,7 +204545,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareToolCall",
   "title": "prepareToolCall",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -204734,7 +204736,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:59bb82b7b36a4b2bc29b346b88d7643e8cee3e1730b885477800436a1234fb4e"
+  "docsHash": "sha256:7d19bce89b21d270cbad5e925ace1923d04b5e5f84417a5d8d0f0f97953d4764"
 }
 ```
 
@@ -204745,7 +204747,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareOperation",
   "title": "prepareOperation",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -205176,7 +205178,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a441fb6e04b722b389c8e685ad6197e3f030b0e6e4bd4a43fceb4689521012be"
+  "docsHash": "sha256:04c4b9e310fc69636ed1b8aae786e3cfe62b6ef6c65791acb0dda072282a09db"
 }
 ```
 
@@ -205187,7 +205189,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "applyPreparedOperation",
   "title": "applyPreparedOperation",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -205390,7 +205392,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0255d1e81e1c7417dcbbe22012a6986f6d760732ff8b86c361bd92f9ca880802"
+  "docsHash": "sha256:236fa754a1a8f5e042fc57e6a63aa720cbf60aa2716772845af40f606318b5a2"
 }
 ```
 
@@ -205401,7 +205403,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getDebugReport",
   "title": "getDebugReport",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -205503,7 +205505,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:797130d7417acadb5ac45555d23b808afb845767f3d20a12327257c8ebbcd13e"
+  "docsHash": "sha256:80a855f8ec014f70104ee762cb728d346d1677495d0be1a3940400bb57331bd5"
 }
 ```
 
@@ -205514,7 +205516,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setDebugPanel",
   "title": "setDebugPanel",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -205616,7 +205618,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c83e30dbe3737ab5fc5c7578d44912c66561bfe47406f900fcb011f8e1b1bcab"
+  "docsHash": "sha256:969e7b5376feed01760b7ec361f21cc75fba29eec6c7531e4b338000e25e1909"
 }
 ```
 
@@ -205627,7 +205629,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getMetalMaterials",
   "title": "getMetalMaterials",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -205760,7 +205762,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b711e0185b14315962adde803bb1c561e36ed2ad3d97afa3b9ba38fb2f7cce34"
+  "docsHash": "sha256:e390ab97a0251c6e0130e46206b5f44fac1c22889e654ad7632e76eea5cbf593"
 }
 ```
 
@@ -205771,7 +205773,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setMetalMaterials",
   "title": "setMetalMaterials",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -205947,7 +205949,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:84ba297a9682279b11eed5a6fe8c4ecac26dae1e6e8dbc4dcba0bbcd5516354c"
+  "docsHash": "sha256:b79e100213fa300ba90dc0d0d07c722b39475503ae68434810f21f45f5cfbc39"
 }
 ```
 
@@ -205958,7 +205960,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getMaterials",
   "title": "getMaterials",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -206024,7 +206026,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e9066f030be4efbacbcc748b386a7900076af7935edb24c87aa3032e4407e062"
+  "docsHash": "sha256:be9d638bcd27ab0a2c47464a9f66d794e96d796dfd1a9ce5d58059f83fd8e918"
 }
 ```
 
@@ -206035,7 +206037,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "measureMass",
   "title": "measureMass",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -206126,7 +206128,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a7e07aa4ed4af6bcc3b0272fec3a08af935e75ec0f43b9fe8cc7c1597967892d"
+  "docsHash": "sha256:42bd9bd8fb39565dd99acd80cc8bf2e447d551560e3fe289d58bcafe90590e07"
 }
 ```
 
@@ -206137,7 +206139,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "reliefDesignFit",
   "title": "reliefDesignFit",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -206413,7 +206415,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:564014b84f706a85b307ecd3c2a20cf49ae62046fb02407e4736dbc2852eceb6"
+  "docsHash": "sha256:9c8cabbc932ca9f49def07b6e9862918579716a3956117eafd74ee7b87d01984"
 }
 ```
 
@@ -206424,7 +206426,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareReliefDesignRelief",
   "title": "prepareReliefDesignRelief",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -206847,7 +206849,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:23666e9979cc01a884bfb22eab955d24466a864f722fe9da2ece2d36c1e9c93c"
+  "docsHash": "sha256:976417111bed51487e8da4325933189618e3b56dc79825a93307d14fd72d1f61"
 }
 ```
 
@@ -206858,7 +206860,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "reliefDesignReference",
   "title": "reliefDesignReference",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -207072,7 +207074,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:f6a9a01fcbcfbd7f37cafdb1495284be2a1571d005db4a736f6ceca8e8f7bd8b"
+  "docsHash": "sha256:eb40f2e48d36672a4063bf34772310d5a97a1de5ebbf1baff4b812df5092e60d"
 }
 ```
 
@@ -207083,7 +207085,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "reliefDesignField",
   "title": "reliefDesignField",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -207351,7 +207353,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:c681902e942600fd9aa88c4c4e411f4bf5941255a47af71bcd1565f85132ff70"
+  "docsHash": "sha256:9d37cfa6d7f069d8098b0587d7c4bc47422d1d1cb842346a0c67d2e7e337ebeb"
 }
 ```
 
@@ -207362,7 +207364,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "readLogo",
   "title": "readLogo",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -207703,7 +207705,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:51e1dc962c66d02e83ec47e7b09d036c99c5090c87b431b8bb13412549d238bf"
+  "docsHash": "sha256:8d0ce2142a4a3534ed7e9134241e0a62771187f001ae02e4f9527f9a2ad809b6"
 }
 ```
 
@@ -207714,7 +207716,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "reviewLogo",
   "title": "reviewLogo",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -207931,7 +207933,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:80bafde9688508054e5f6f25d9095b974b85ad373ed47b05028745571167b520"
+  "docsHash": "sha256:541cb32e5d99677d3ac1954e3fe9c9028c6bae373b56a5df6bee82a3dbf7811c"
 }
 ```
 
@@ -207942,7 +207944,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "logoWizard",
   "title": "logoWizard",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -208308,7 +208310,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:223574fda9012098db3ba047197bd7b510e8628d87ad3dfecc111bc37cbd6f0e"
+  "docsHash": "sha256:a9785e65ed895ebd40e4df998f25e3e0da9305ff8f80260810f39d118a97a2d2"
 }
 ```
 
@@ -208319,7 +208321,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getBatchReceipt",
   "title": "getBatchReceipt",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -208432,7 +208434,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a0d4ed7c6979968363e901421be42cdab962b39aebbc27fd6db34e4ba7eb3a95"
+  "docsHash": "sha256:59f876e8a432c7d4e58c199dbb58add14cbd20dcfb31957858c0e07075623908"
 }
 ```
 
@@ -208443,7 +208445,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "probeBlendRadius",
   "title": "probeBlendRadius",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -208718,7 +208720,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:f2e3bee84c72cce6d80d89471deb4f5585bec4f66a6808186f90e3e60141f969"
+  "docsHash": "sha256:876b7a379ffb499bb46314d34964851e42b74b4e82b3af8a7f6c4dcdb7c8af65"
 }
 ```
 
@@ -208729,7 +208731,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "recoverUnsaved",
   "title": "recoverUnsaved",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -208884,7 +208886,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:953b06a70793772183a7dcb356317bad7df636b8030ada205bc29a54c192a848"
+  "docsHash": "sha256:ec19c1ed8575c0376b52c573d2c85321d43983fac5e2302115dee2aaf356e11f"
 }
 ```
 
@@ -208895,7 +208897,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "recoverKernel",
   "title": "recoverKernel",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -209083,7 +209085,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dcc540e62ff08be0dc23aafcc26116c58e6d1b21af1da5e26456428eda86c3e6"
+  "docsHash": "sha256:2a0506c51e37ea1ddcf666b376c8451fe4abe8406b274a80072607ed763bb826"
 }
 ```
 
@@ -209094,7 +209096,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "sampleMeshRelief",
   "title": "sampleMeshRelief",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -209320,7 +209322,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:6b88e01eb74c86f55ee939004baad4b74583c95ba9d77c3e96ceace5beac5680"
+  "docsHash": "sha256:168e1d604187f3cc29533979dd41d4bde386a36c2e3581ca732b703fd4120ff7"
 }
 ```
 
@@ -209331,7 +209333,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getModelLibrary",
   "title": "getModelLibrary",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -209447,7 +209449,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9ba15fa6127ea50deb056ec876b484cb1f122a488fd7bde0dfc450d7fb818739"
+  "docsHash": "sha256:1d563185053a5e06eb7eca9a5cd53e6d5c5c3950fa7e3bf06da8097eeb73667d"
 }
 ```
 
@@ -209458,7 +209460,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "updateModelLibrary",
   "title": "updateModelLibrary",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -209689,7 +209691,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0dc812ecf80ee9ecf32ce0c63d18823e32cedbe9572e5eaafca2b5a29f7e78b4"
+  "docsHash": "sha256:e2c042e3bb26df50d0fe743240d9c53f8058d28c50757f6a8803513d11f16c75"
 }
 ```
 
@@ -209700,7 +209702,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "resolveModelLibrary",
   "title": "resolveModelLibrary",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -209914,7 +209916,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1359e4c7eb9e60a03a3f2d81382bacb08d53cbeaf8209bf9bc132208ea355f5a"
+  "docsHash": "sha256:8df224bef0288330f4ab055cbe75a179a35d092a0d6eb3ce29501af3ad4eea49"
 }
 ```
 
@@ -209925,7 +209927,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "planPatternMachining",
   "title": "planPatternMachining",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -210229,7 +210231,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:c2da14e52b2599f50bfa1cc50a53bf912a09a28e4cdf77be3528650702b08a00"
+  "docsHash": "sha256:35722d4cc50bb712dab2619e3684145ffb3706dae44f1dc103d4b38deb4cd060"
 }
 ```
 
@@ -210240,7 +210242,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "decideServicesWait",
   "title": "decideServicesWait",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -210375,7 +210377,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:153a2c582a1c6b5a23957949bb69be61fcb545cb3d1aafa3f7a65222f3db7c1d"
+  "docsHash": "sha256:c8b84054f97fb4f0b86f24f967581f922b9522e2a04885ea6722691df22f8430"
 }
 ```
 
@@ -210386,7 +210388,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "recoverServicesJob",
   "title": "recoverServicesJob",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -210526,7 +210528,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:371191bbc331ab99eef60f672a4abde2c3a51e14985fbd0ccdef6e7176a257aa"
+  "docsHash": "sha256:f9b52481edc2151874fd2465b61a8d9fe032b5b43c1d43a708a510e4125eeeed"
 }
 ```
 
@@ -210537,7 +210539,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareReliefTopologyUpgrade",
   "title": "prepareReliefTopologyUpgrade",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -210687,7 +210689,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:16237bcf5f272452b4cd8a2242c118fe87a6096890b3020399cab6ea04308081"
+  "docsHash": "sha256:fd19772ea4dd1c451792429e21fbc68e51aa08d6b8c5e96c375021b3ef629a03"
 }
 ```
 
@@ -210698,7 +210700,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "sampleReliefHeight",
   "title": "sampleReliefHeight",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -210981,7 +210983,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:193470a0bd43bd8372da2a46911b01112d84932bf7408cae36a953e6235859bf"
+  "docsHash": "sha256:7b7865e266f03295a382e3c01cd06541934cfad6d7028e744e5dd64b78dfda62"
 }
 ```
 
@@ -210992,7 +210994,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareReliefSculpt",
   "title": "prepareReliefSculpt",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -211242,7 +211244,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:1b29c705c9cb5cfb2b4296af0327187f60e9d3ea46c8139e09b135e449922cb1"
+  "docsHash": "sha256:160dd6c25e2cf14fdbf22cce5d19ee58c06c1deb3750b69e353497b44b41d854"
 }
 ```
 
@@ -211253,7 +211255,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "readRelief",
   "title": "readRelief",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -211621,7 +211623,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:d2a363a498017dc11f3f101412950c520a384ca50c30c03f205124e73e1ee094"
+  "docsHash": "sha256:fb0c7b257674b98410b47fca9836485ce5e613e4ab0bd1f4f2b041016d124508"
 }
 ```
 
@@ -211632,7 +211634,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getHistory",
   "title": "getHistory",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -211733,7 +211735,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:51a1858b301403cbb86f180c7511cfcd8b8053bd701cbc43fe29105bffdfe7c6"
+  "docsHash": "sha256:596d756a87899fd1018b33ee587d76ae20139c9b979f5bd1983a300f49b49a7a"
 }
 ```
 
@@ -211744,7 +211746,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "planAlignment",
   "title": "planAlignment",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -212019,7 +212021,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c4310f1f3d3fa692b8edccf35696b75b32953fdcd09f4d245950fa589b368931"
+  "docsHash": "sha256:33115ef07ce669e15936c9817b8a8bf6fd95b73fac4008209bc519083cbbb44d"
 }
 ```
 
@@ -212030,7 +212032,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "selectRectangle",
   "title": "selectRectangle",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -212275,7 +212277,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4086c26e88c85439b607872597fa9a9e9dfe65c72e217556a320a377e3a82e41"
+  "docsHash": "sha256:3575a85d9fd27aba682947fb8ca5e1369d20dab59036d76cd3d1bca1b94540da"
 }
 ```
 
@@ -212286,7 +212288,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "createDrawing",
   "title": "createDrawing",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -212545,7 +212547,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e757c691917189cac709b0ff9f1ac3f66951bc18473ee096fd194e5880726efa"
+  "docsHash": "sha256:732188534b20f1365a8b7464968aab87df9f781acac48df43d46f915a2f92eed"
 }
 ```
 
@@ -212556,7 +212558,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "exportDrawing",
   "title": "exportDrawing",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -212765,7 +212767,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6bca39a6bd53a9cb4bd94034281e431fd3915157794b2b4abaea907eb8b39f7f"
+  "docsHash": "sha256:874b2de139e46f1f3c72605ef869d7ba001065d023f6a6d3359549826a66a1fe"
 }
 ```
 
@@ -212776,7 +212778,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getQuickModelUsage",
   "title": "getQuickModelUsage",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -212886,7 +212888,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9639cb93226d6991dd56823e2aa40abe30d7850c41409365a785a81850499cb6"
+  "docsHash": "sha256:c7d46f8e8e8ce0726c41ed28b2ad82ab3a2170b50ea58d55dd060002d404e48b"
 }
 ```
 
@@ -212897,7 +212899,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "copySelection",
   "title": "copySelection",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -213102,7 +213104,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:83873f0e1768c2dc331a4519803fc7d50e2766fabae9cd36cd8bc832a7f17cfd"
+  "docsHash": "sha256:f02dffb3db0e62adeeb722b892bc16c166eff72cf86d56ed9ed5e1ed3e3ebc6b"
 }
 ```
 
@@ -213113,7 +213115,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "pasteSelection",
   "title": "pasteSelection",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -213302,7 +213304,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bb6c5086d3c88ea966c6d4508ac8821edcfbbd5f9ec828e662092057dac4eccf"
+  "docsHash": "sha256:3963ba01c728cc732144b6fe7bd24828710720d3ebf088a5f94ec2b00b5f5ce1"
 }
 ```
 
@@ -213313,7 +213315,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "createRequestContext",
   "title": "createRequestContext",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -213416,7 +213418,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ea6f02ae647ce318d3264e5bc4b83109cac8f6b966171a8b27d350dddf887371"
+  "docsHash": "sha256:fbf98c7ccfd5fdd1874cb9eef5efb983c53f51d04a70241d6dbfbbd776c44d0e"
 }
 ```
 
@@ -213427,7 +213429,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getUILayout",
   "title": "getUILayout",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -213574,7 +213576,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c2e28dadf62f6b46825b43f7b7cbadf03aabc9c6111273211576a1df5da2ca6e"
+  "docsHash": "sha256:b9472e721e9d61d63641354b42a7984a90c46815ca27104f2f5a49ff8d454d60"
 }
 ```
 
@@ -213585,7 +213587,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setRenderQuality",
   "title": "setRenderQuality",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -213813,7 +213815,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:056e70fc1ae213039274f43891eabd4ce21706176620615a998d05d4515108d3"
+  "docsHash": "sha256:ba577901c3d826154a042105a5d325593d65832c55d360d29bf363b3aaa071a9"
 }
 ```
 
@@ -213824,7 +213826,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "invoke",
   "title": "invoke",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -213918,7 +213920,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6452fb95470ede74c8995e2694f6adbc4402df15e8fb7eac43e79d3510403def"
+  "docsHash": "sha256:31560d21e1ab999005170b05655825871475bf72da1c4890c85d01143c7514a7"
 }
 ```
 
@@ -213929,7 +213931,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "submit",
   "title": "submit",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -214027,7 +214029,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:da9fa6c2e4c0d8a48b8f3dc5de340716c7297182c819c0d8d2663e14a7700696"
+  "docsHash": "sha256:0d46934f6ac0a064f8a53b6acf2ffb9d76d41b36133236bfdb7e23d54ea0f37c"
 }
 ```
 
@@ -214038,7 +214040,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getJob",
   "title": "getJob",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -214163,7 +214165,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:22860f3ecd1b2d4e26b41e2db2a7b7af3aef7c5c30450873c2aadb252ff097c5"
+  "docsHash": "sha256:bb3777bee3c90126bfac2028b33bdc54a6e6fc68b7180c787b0ea6f21e266663"
 }
 ```
 
@@ -214174,7 +214176,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "cancelJob",
   "title": "cancelJob",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -214289,7 +214291,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6a7b320cdfbee72254cc866c843745ab96ff3597d962fd355d034ec1da0f7f5e"
+  "docsHash": "sha256:84e011302e6f325a2dbe6bc5da5e1676ae3fa920bf4565bf6d9772a07d441283"
 }
 ```
 
@@ -214300,7 +214302,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "waitFor",
   "title": "waitFor",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -214485,7 +214487,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3845fb70a0ace208e30dc3fb41adb317c8b262e14fd37d07210534228b0701cf"
+  "docsHash": "sha256:5564902e70798844816ebf9ed2b9b1e8db4600bc72ef9fcc43e45fa89b9e4c04"
 }
 ```
 
@@ -214496,7 +214498,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "awaitJob",
   "title": "awaitJob",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -214610,7 +214612,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8971a64055d1fa4a791e6d8a59276e7a7e9eabf85f6526d72e9b3c92dd69b954"
+  "docsHash": "sha256:a51af7d67b57abbe6854533c88d1990dd0d459bb241e0b02193498a28472a342"
 }
 ```
 
@@ -214621,7 +214623,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "connect",
   "title": "connect",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -214745,7 +214747,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ad6e7e22a45e1ca284f32cd77540521edc8aac782bb8ee970f31a46fd0f74a02"
+  "docsHash": "sha256:84a1e2e81613ab331fb6c9fb766966d666deb702e4678bbfb3ea524cecd0bf12"
 }
 ```
 
@@ -214756,7 +214758,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "info",
   "title": "info",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -214859,7 +214861,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:62b55ace8b02c48a74a368df35a9b70e5e080ed078e0171ac82dd3f410b2cabd"
+  "docsHash": "sha256:d406dc74588f1b22d4de0582a3e5a7a8dbbb7a251405cda570ee4364d90e331b"
 }
 ```
 
@@ -214870,7 +214872,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getState",
   "title": "getState",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -214959,7 +214961,7 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "getState",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "getState({include?,compact?,fields?,sinceRevision?,featureIds?,featureFields?,bodyIds?,bodyFields?}={}); 指定 include:[\"features\"]、featureIds:[id]、featureFields:[\"impact\",\"suppressionState\"] 可读输入、直接引用及全部受影响的下游特征。inspection.propertyImpact 指属性区当前特征的影响范围。inspection.propertyDraft 提供特征 ID、草稿开始时的 context、有效性和当前输入 fields[{name,value,valid}]；顶层 manualTask 是同一草稿的简要写入阻塞信息。featureIds/bodyIds 限定1..50个对象，featureFields/bodyFields指定字段路径（如 params.depthMm），只返回这些对象与字段，不带其他LOGO轮廓。原生Agent优先读取有效同步快照，缺失分组才按需读取；compact不会携带全量特征。 不接收 context 或其他字段；include 可选 summary/features/bodies/bodiesLite/selection/capabilities/references/reliefDesigns；外观用 fields:[\"appearance\",\"colors\",\"renderFinish\"]，appearance 不是 include 分组。按需调用 getState({compact:true,fields:[\"inspection\"]}) 读取当前 inspection。relation 为面板输入、结果或失败及当前 cursor，instant 为即时读数，surface 为显示中的曲面检查输入与完整报告，cage 为当前控制笼的局部草稿和 frame、displayVerticesWorld、weights、brushPreview，subdApproximation.finalSurfaceDeviation.coordinateSystem 标明最差点坐标系，lightSweep 为扫光状态，spatialLine 为空间线读数，candidates 为重叠选取列表，commands 为当前快捷菜单，profile 为轮廓草稿、候选交点及 canvas.precision 里的吸附、长度、角度和局部与世界点，framePerformance 为显示性能。quickDrawing、fit、layoutCheck、printability 分别读取当前出图、干涉间隙、干拼组合和成型检查。包含源 context、输入、进度、结果和错误。出图提供 drawingId、幅面、图名、尺寸可见性和最近导出回执；以同一 drawingId 与当前参数调用 exportDrawing 重取资料。干拼含 pairs 的界面预期与实际查询参数、逐对结果、整体范围和需复核统计。面板未打开或工程实例/几何修订已失效时对应结果为 null；当前输入改变时清除旧结果。bodies 可按字段读取 workbenchReport、freeformReport、surfaceFillReport、surfaceFairingReport、surfaceSculptReport。compact:true 只给摘要/轻量实体/选择；fields:[顶层字段名] 只返回这些字段（context/requestContext/status 总是返回）；打开工程时，BRep 面积和体积可延后。bodies 的 metricsDeferred:true 和 area/volume:null 表示待计算，bodiesLite 用 metricsDeferred 提示。measure(kind:body) 按当前对象和修订计算并回填，stateSeq 更新，revision 和 dirty 无变化。导出按当前实体 id 选择，不用体积筛选。布尔结果体默认保留目标实体名，hidden 只含仍存在的实体。sinceRevision:n 在修订未变时返回 unchanged:true，否则附 changes:{addedBodyIds,removedBodyIds,changedBodyIds}（相对该修订，页面保留最近 32 个修订的实体指纹）。",
+  "description": "getState({include?,compact?,fields?,sinceRevision?,featureIds?,featureFields?,bodyIds?,bodyFields?}={}); 指定 include:[\"features\"]、featureIds:[id]、featureFields:[\"impact\",\"suppressionState\"] 可读输入、直接引用及全部受影响的下游特征。inspection.propertyImpact 指属性区当前特征的影响范围。inspection.propertyDraft 提供特征 ID、草稿开始时的 context、有效性和当前输入 fields[{name,value,valid}]；顶层 manualTask 是同一草稿的简要写入阻塞信息。featureIds/bodyIds 限定1..50个对象，featureFields/bodyFields指定字段路径（如 params.depthMm），只返回这些对象与字段，不带其他LOGO轮廓。原生Agent优先读取有效同步快照，缺失分组才按需读取；compact不会携带全量特征。 不接收 context 或其他字段；include 可选 summary/features/bodies/bodiesLite/selection/capabilities/references/reliefDesigns；外观用 fields:[\"appearance\",\"colors\",\"renderFinish\"]，appearance 不是 include 分组。按需调用 getState({compact:true,fields:[\"inspection\"]}) 读取当前 inspection。relation 为面板输入、结果或失败及当前 cursor，instant 为即时读数，surface 为显示中的曲面检查输入与完整报告，cage 为当前控制笼的局部草稿和 frame、displayVerticesWorld、weights、brushPreview，subdApproximation.finalSurfaceDeviation.coordinateSystem 标明最差点坐标系，lightSweep 为扫光状态，spatialLine 为空间线读数，candidates 为重叠选取列表，commands 为当前快捷菜单，profile 为轮廓草稿、候选交点及 canvas.precision 里的吸附、长度、角度和局部与世界点，framePerformance 为显示性能。surfacePanel 读曲面检查当前面板的 params、status、result、error、picking 和 canRun，输入变更后清除旧面板结果，关闭返回 null。surface 单独记录已显示的最近一次检查。quickDrawing、fit、layoutCheck、printability 分别读取当前出图、干涉间隙、干拼组合和成型检查。包含源 context、输入、进度、结果和错误。出图提供 drawingId、幅面、图名、尺寸可见性和最近导出回执；以同一 drawingId 与当前参数调用 exportDrawing 重取资料。干拼含 pairs 的界面预期与实际查询参数、逐对结果、整体范围和需复核统计。面板未打开或工程实例/几何修订已失效时对应结果为 null；当前输入改变时清除旧结果。bodies 可按字段读取 workbenchReport、freeformReport、surfaceFillReport、surfaceFairingReport、surfaceSculptReport。compact:true 只给摘要/轻量实体/选择；fields:[顶层字段名] 只返回这些字段（context/requestContext/status 总是返回）；打开工程时，BRep 面积和体积可延后。bodies 的 metricsDeferred:true 和 area/volume:null 表示待计算，bodiesLite 用 metricsDeferred 提示。measure(kind:body) 按当前对象和修订计算并回填，stateSeq 更新，revision 和 dirty 无变化。导出按当前实体 id 选择，不用体积筛选。布尔结果体默认保留目标实体名，hidden 只含仍存在的实体。sinceRevision:n 在修订未变时返回 unchanged:true，否则附 changes:{addedBodyIds,removedBodyIds,changedBodyIds}（相对该修订，页面保留最近 32 个修订的实体指纹）。",
   "synonyms": [
     "getState",
     "工程状态",
@@ -214975,6 +214977,8 @@ workbench.invokeExtension: contextPolicy=revision
     "属性草稿",
     "当前图纸",
     "当前检查面板",
+    "曲面检查草稿",
+    "surfacePanel",
     "边线采样",
     "受限边",
     "edgeSampling",
@@ -214990,7 +214994,7 @@ workbench.invokeExtension: contextPolicy=revision
     "当前光标读数",
     "当前检查结果"
   ],
-  "inputContract": "getState({include?,compact?,fields?,sinceRevision?,featureIds?,featureFields?,bodyIds?,bodyFields?}={}); 指定 include:[\"features\"]、featureIds:[id]、featureFields:[\"impact\",\"suppressionState\"] 可读输入、直接引用及全部受影响的下游特征。inspection.propertyImpact 指属性区当前特征的影响范围。inspection.propertyDraft 提供特征 ID、草稿开始时的 context、有效性和当前输入 fields[{name,value,valid}]；顶层 manualTask 是同一草稿的简要写入阻塞信息。featureIds/bodyIds 限定1..50个对象，featureFields/bodyFields指定字段路径（如 params.depthMm），只返回这些对象与字段，不带其他LOGO轮廓。原生Agent优先读取有效同步快照，缺失分组才按需读取；compact不会携带全量特征。 不接收 context 或其他字段；include 可选 summary/features/bodies/bodiesLite/selection/capabilities/references/reliefDesigns；外观用 fields:[\"appearance\",\"colors\",\"renderFinish\"]，appearance 不是 include 分组。按需调用 getState({compact:true,fields:[\"inspection\"]}) 读取当前 inspection。relation 为面板输入、结果或失败及当前 cursor，instant 为即时读数，surface 为显示中的曲面检查输入与完整报告，cage 为当前控制笼的局部草稿和 frame、displayVerticesWorld、weights、brushPreview，subdApproximation.finalSurfaceDeviation.coordinateSystem 标明最差点坐标系，lightSweep 为扫光状态，spatialLine 为空间线读数，candidates 为重叠选取列表，commands 为当前快捷菜单，profile 为轮廓草稿、候选交点及 canvas.precision 里的吸附、长度、角度和局部与世界点，framePerformance 为显示性能。quickDrawing、fit、layoutCheck、printability 分别读取当前出图、干涉间隙、干拼组合和成型检查。包含源 context、输入、进度、结果和错误。出图提供 drawingId、幅面、图名、尺寸可见性和最近导出回执；以同一 drawingId 与当前参数调用 exportDrawing 重取资料。干拼含 pairs 的界面预期与实际查询参数、逐对结果、整体范围和需复核统计。面板未打开或工程实例/几何修订已失效时对应结果为 null；当前输入改变时清除旧结果。bodies 可按字段读取 workbenchReport、freeformReport、surfaceFillReport、surfaceFairingReport、surfaceSculptReport。compact:true 只给摘要/轻量实体/选择；fields:[顶层字段名] 只返回这些字段（context/requestContext/status 总是返回）；打开工程时，BRep 面积和体积可延后。bodies 的 metricsDeferred:true 和 area/volume:null 表示待计算，bodiesLite 用 metricsDeferred 提示。measure(kind:body) 按当前对象和修订计算并回填，stateSeq 更新，revision 和 dirty 无变化。导出按当前实体 id 选择，不用体积筛选。布尔结果体默认保留目标实体名，hidden 只含仍存在的实体。sinceRevision:n 在修订未变时返回 unchanged:true，否则附 changes:{addedBodyIds,removedBodyIds,changedBodyIds}（相对该修订，页面保留最近 32 个修订的实体指纹）。",
+  "inputContract": "getState({include?,compact?,fields?,sinceRevision?,featureIds?,featureFields?,bodyIds?,bodyFields?}={}); 指定 include:[\"features\"]、featureIds:[id]、featureFields:[\"impact\",\"suppressionState\"] 可读输入、直接引用及全部受影响的下游特征。inspection.propertyImpact 指属性区当前特征的影响范围。inspection.propertyDraft 提供特征 ID、草稿开始时的 context、有效性和当前输入 fields[{name,value,valid}]；顶层 manualTask 是同一草稿的简要写入阻塞信息。featureIds/bodyIds 限定1..50个对象，featureFields/bodyFields指定字段路径（如 params.depthMm），只返回这些对象与字段，不带其他LOGO轮廓。原生Agent优先读取有效同步快照，缺失分组才按需读取；compact不会携带全量特征。 不接收 context 或其他字段；include 可选 summary/features/bodies/bodiesLite/selection/capabilities/references/reliefDesigns；外观用 fields:[\"appearance\",\"colors\",\"renderFinish\"]，appearance 不是 include 分组。按需调用 getState({compact:true,fields:[\"inspection\"]}) 读取当前 inspection。relation 为面板输入、结果或失败及当前 cursor，instant 为即时读数，surface 为显示中的曲面检查输入与完整报告，cage 为当前控制笼的局部草稿和 frame、displayVerticesWorld、weights、brushPreview，subdApproximation.finalSurfaceDeviation.coordinateSystem 标明最差点坐标系，lightSweep 为扫光状态，spatialLine 为空间线读数，candidates 为重叠选取列表，commands 为当前快捷菜单，profile 为轮廓草稿、候选交点及 canvas.precision 里的吸附、长度、角度和局部与世界点，framePerformance 为显示性能。surfacePanel 读曲面检查当前面板的 params、status、result、error、picking 和 canRun，输入变更后清除旧面板结果，关闭返回 null。surface 单独记录已显示的最近一次检查。quickDrawing、fit、layoutCheck、printability 分别读取当前出图、干涉间隙、干拼组合和成型检查。包含源 context、输入、进度、结果和错误。出图提供 drawingId、幅面、图名、尺寸可见性和最近导出回执；以同一 drawingId 与当前参数调用 exportDrawing 重取资料。干拼含 pairs 的界面预期与实际查询参数、逐对结果、整体范围和需复核统计。面板未打开或工程实例/几何修订已失效时对应结果为 null；当前输入改变时清除旧结果。bodies 可按字段读取 workbenchReport、freeformReport、surfaceFillReport、surfaceFairingReport、surfaceSculptReport。compact:true 只给摘要/轻量实体/选择；fields:[顶层字段名] 只返回这些字段（context/requestContext/status 总是返回）；打开工程时，BRep 面积和体积可延后。bodies 的 metricsDeferred:true 和 area/volume:null 表示待计算，bodiesLite 用 metricsDeferred 提示。measure(kind:body) 按当前对象和修订计算并回填，stateSeq 更新，revision 和 dirty 无变化。导出按当前实体 id 选择，不用体积筛选。布尔结果体默认保留目标实体名，hidden 只含仍存在的实体。sinceRevision:n 在修订未变时返回 unchanged:true，否则附 changes:{addedBodyIds,removedBodyIds,changedBodyIds}（相对该修订，页面保留最近 32 个修订的实体指纹）。",
   "outputContract": "当前 context、stateSeq、referenceSystem、parameters、parameterValues、view 和 display；stateSeq 在页面实例内递增，覆盖选择/拓扑/工作坐标系/预览/就绪/本轮面板与属性草稿变化；sinceRevision 的 unchanged 只表示几何修订未变。kernelPerformance 返回最近成功重建的 totalMs、perFeatureMs、slowest 前10项、compiledReuse 和 compiledInvalidated。view.transform 为 {mode,bodyIds,attached,canDrag,blocker}，读回移动/旋转手柄与当前不可拖原因。不会默认返回导入源字节。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
@@ -215079,7 +215083,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e577aa2a01691ec541861218085beaa028d01971a57ac12c569fc07008c50a71"
+  "docsHash": "sha256:f2a1767b7a2338811f8e0fd1cdb2551cf50d74f9cdc19c7d1af3bebb9a893426"
 }
 ```
 
@@ -215090,7 +215094,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "searchTools",
   "title": "searchTools",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -215238,7 +215242,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4d66747416f3590834c14dcbd00129cb7a82be488850c763b30583da376d20e4"
+  "docsHash": "sha256:6594e756ff60463711dc358393cd2f3e7dfb3bdfcd4393da695d60d5fe5547b4"
 }
 ```
 
@@ -215249,7 +215253,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getTools",
   "title": "getTools",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -215402,7 +215406,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cddf0e0d34a9d362b382e33028788570423a1ebcdbcd81ecfb8de496c176cab1"
+  "docsHash": "sha256:e66d63388bd3d538b907989928d8b15329ffff318785500273d89896210637a0"
 }
 ```
 
@@ -215413,7 +215417,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getTool",
   "title": "getTool",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -215543,7 +215547,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:da1a7e3e85a22f2e7ab545654bc3176cfb9b7661615da2b939d88fd070b7fba8"
+  "docsHash": "sha256:348bc9eea3ec7c80fee2ce8875473041865b6b6b0f2af29f7b1c89100174cdbe"
 }
 ```
 
@@ -215554,7 +215558,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "readDocs",
   "title": "readDocs",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -215686,7 +215690,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1d5c578c6878da161facfd93ae93e7c5f9bebf45dae760781eb6ce8d1133bf1e"
+  "docsHash": "sha256:90d65132ba55b9214fc22ffa483c2d354be883fc8183527b7b3de740974c924a"
 }
 ```
 
@@ -215697,7 +215701,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "queryGeometry",
   "title": "queryGeometry",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -215902,7 +215906,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:336867fcea4e9a3663f82ebe1578d6d1598d31e9b7b0ec8dc3a4f8954bb6e7e3"
+  "docsHash": "sha256:4577c43a397089e5d343db150bbe592231ad1e1e7fa342106a42d4fb38a72551"
 }
 ```
 
@@ -215913,7 +215917,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "queryReferences",
   "title": "queryReferences",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -216108,7 +216112,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f007058805a76fd23146ed27620605e10bde854b7e8845e873773f85f831c792"
+  "docsHash": "sha256:fe2948d9840fe4932df718626ee56846c8679edb8bd808e23307f5c8b2ae8e72"
 }
 ```
 
@@ -216119,7 +216123,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "resolvePlacement",
   "title": "resolvePlacement",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -216463,7 +216467,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:90d93dcfc501f3917a4007efa3c77533fe65bf0f37b0655ee4977cd0f29187f5"
+  "docsHash": "sha256:537e83f7cd5ba15088d42d277a3b4233b41aa5f73233d5cd166b9a6faa6f2c0a"
 }
 ```
 
@@ -216474,7 +216478,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "execute",
   "title": "execute",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -216682,7 +216686,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4dbcfb738c974d2a81121a3ef9f0025ad71ff07aeb68883cd886ba3241ec8d05"
+  "docsHash": "sha256:4048900e12134bd33311dab7cf77fa1a089013c69dfcf6826d2e85900bba48c0"
 }
 ```
 
@@ -216693,7 +216697,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "measure",
   "title": "measure",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -216978,7 +216982,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:feb6ae78b6c3172fca770f377342846d76891acfc0c0d7af314932f78bc4845c"
+  "docsHash": "sha256:a5f05cb08cbf19dff4a426ab3eb40db8faac01b9f893a453611752809408d300"
 }
 ```
 
@@ -216989,7 +216993,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "measureRelation",
   "title": "measureRelation",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -217371,7 +217375,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b9a821ffc0bc6539bfda1c7d009d4b30e3b029319ce302cca4b434640871b618"
+  "docsHash": "sha256:7c91d746d1292a9b62eda0a6baa5558109cae5f2797af72fb9eecb228377e4bd"
 }
 ```
 
@@ -217382,7 +217386,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectDesign",
   "title": "inspectDesign",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -217774,7 +217778,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ded3cf310ee177ca9a6fb7baa2f50f1076170ca3f7e3c3d385bb1551935af9ba"
+  "docsHash": "sha256:7133fb5c961c88e6db4a21c87c4271238ecc874ad81c09f8a0691cb2679db0e7"
 }
 ```
 
@@ -217785,7 +217789,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectPrintability",
   "title": "inspectPrintability",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -217992,7 +217996,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:023ae9b4e21a6a18ff94b86c2f84f301e0d311f7db86181d62f6ce648f1f6a00"
+  "docsHash": "sha256:c78d4d26113abed2808eb82366111add6406f78d7b8c7bb3a9e500c81b520cf2"
 }
 ```
 
@@ -218003,7 +218007,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectProfile",
   "title": "inspectProfile",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -218208,7 +218212,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3dfccbd44a2d7c7f69a862b831a7635df93575da53cb32e4219c4b7aadc4c8df"
+  "docsHash": "sha256:98170e7850760d33022ff435560502e8cd32c10e5a6c73f401fdaaabc1b036a7"
 }
 ```
 
@@ -218219,7 +218223,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareCageEdit",
   "title": "prepareCageEdit",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -218963,7 +218967,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:823454c0d287a9ef82947387fecce5afa7cc46dcf8115b48283e92e03f02bbee"
+  "docsHash": "sha256:5446b580980ff32c350d435a28d6de3818524de9f2587ee25ee1d4b61c6da186"
 }
 ```
 
@@ -218974,7 +218978,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareProfileEdit",
   "title": "prepareProfileEdit",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -219223,7 +219227,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:30b33f738393b08228fdcf782099ba4fd78c6be8f78c8b7e69fc25e45eb9b4a7"
+  "docsHash": "sha256:60988588c2208fa55e114050069b6d4730f343a4ace25e879aa1cd62393d5046"
 }
 ```
 
@@ -219234,7 +219238,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectConstraints",
   "title": "inspectConstraints",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -219449,7 +219453,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bd08426de780ffb5403b4c7876d97fdc95125cd2034c800ebcfea601ba7e4871"
+  "docsHash": "sha256:1e7b85f796486510b64296e773976f9f8f35e6c7c332355736c12a385720efe6"
 }
 ```
 
@@ -219460,7 +219464,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "projectProfile",
   "title": "projectProfile",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -219700,7 +219704,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f65430b97ba2916fa79f9095cf7195bde6674cdeb4d951f6d9fe92443daccec2"
+  "docsHash": "sha256:7c8418608ed67289ccfa320bd92c0a1fc0597de09d0911f1e899475155a33396"
 }
 ```
 
@@ -219711,7 +219715,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectFit",
   "title": "inspectFit",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -219976,7 +219980,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5c03116cf4272a2a230813b790add6018ff6163dfb2ad8dac76c1da5415cfc81"
+  "docsHash": "sha256:f1de25f60e25b43841824f8ab11975dfd8da76398ee716509fc4ad9c8bd035e5"
 }
 ```
 
@@ -219987,7 +219991,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "surfaceAnalysis",
   "title": "surfaceAnalysis",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -220646,6 +220650,11 @@ workbench.invokeExtension: contextPolicy=revision
           "showInView": {
             "type": "boolean"
           },
+          "sideAt": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1
+          },
           "faceIds": {
             "type": "array",
             "items": {
@@ -220754,6 +220763,11 @@ workbench.invokeExtension: contextPolicy=revision
           },
           "showInView": {
             "type": "boolean"
+          },
+          "sideAt": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1
           },
           "faceIds": {
             "type": "array",
@@ -220913,9 +220927,14 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "surfaceAnalysis",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。edgeAudit 整件严格检查，默认定位失败面或显式指定 edgeId，samples 为 33–4097（默认 1201）。mode=clear 仅发 context 与 mode。",
+  "description": "surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,sideAt?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。edgeAudit 整件严格检查，默认定位失败面或显式指定 edgeId，samples 为 33–4097（默认 1201）。mode=clear 仅发 context 与 mode。",
   "synonyms": [
     "surfaceAnalysis",
+    "接缝折返",
+    "同侧",
+    "异侧",
+    "接面朝向",
+    "横向点积",
     "严格边面检查",
     "边面超差",
     "斑马纹",
@@ -220933,8 +220952,8 @@ workbench.invokeExtension: contextPolicy=revision
     "curvature comb",
     "thickness map"
   ],
-  "inputContract": "surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。edgeAudit 整件严格检查，默认定位失败面或显式指定 edgeId，samples 为 33–4097（默认 1201）。mode=clear 仅发 context 与 mode。",
-  "outputContract": "read、viewApplied、采样与最薄测点。edgeAudit 返回 strictValid、failedFaceIds、unlocatedFaceIds、overruns、unresolved 和 omittedUses。超差点含 edgeId、faceId、gapMm、toleranceMm、pointMm。seams 的 continuity 及 edges[].continuity 返回 maxGapMm、maxAngleDeg、maxCurvatureDeltaPerMm、worst、coverage、missingSamples 和 reasons。diagnostics.regions 含高亮区域、范围与修复建议。仅为采样，缺测不可判通过。按当前修订绑定对象与拓扑，显示层不参与几何提交。",
+  "inputContract": "surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,sideAt?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。edgeAudit 整件严格检查，默认定位失败面或显式指定 edgeId，samples 为 33–4097（默认 1201）。mode=clear 仅发 context 与 mode。",
+  "outputContract": "read、viewApplied、采样与最薄测点。edgeAudit 返回 strictValid、failedFaceIds、unlocatedFaceIds、overruns、unresolved 和 omittedUses。超差点含 edgeId、faceId、gapMm、toleranceMm、pointMm。seams 可传 sideAt（0–1 内部归一化曲线参数）指定复查站，省略时取内部最大法向差站。getState({fields:[\"inspection\"]}) 读 surfacePanel。seams 的 edges[].sideCheck 在两张相邻面最大法向差的有效内部站读 relation（same 同侧需查折返、opposite 异侧、angled 斜交、unresolved 未解）、inward、transverseDot、pointMm、angleDeg。单站不判整边。seams 的 continuity 及 edges[].continuity 返回 maxGapMm、maxAngleDeg、maxCurvatureDeltaPerMm、worst、coverage、missingSamples 和 reasons。diagnostics.regions 含高亮区域、范围与修复建议。仅为采样，缺测不可判通过。按当前修订绑定对象与拓扑，显示层不参与几何提交。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -221032,7 +221051,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3c99a08c792bcf27421a942cf413fa95671cbcd2f413c3ba2cb90883c3cce9f2"
+  "docsHash": "sha256:4ea2bdfe9dee9ac5613bf9fe1939a9b3e36db640454d96ec895c75b955235fe0"
 }
 ```
 
@@ -221043,7 +221062,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "analyzeSlopeContinue",
   "title": "analyzeSlopeContinue",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -221260,7 +221279,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9df4219d7ec90a3f2e85165b25f972cca04ac595284cb7d388476cb2c4d41a73"
+  "docsHash": "sha256:e4eb00b93d2356bdeb8d674aa8c543e5dd7546055549c9d1a4f47ddf22d0ae1f"
 }
 ```
 
@@ -221271,7 +221290,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectThickness",
   "title": "inspectThickness",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -221534,7 +221553,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d00e91772b2b7abea9f8143e274715483a8155b9e7265a9a656aead6cd460de8"
+  "docsHash": "sha256:008eceb031749d3bb39a8f6d35aa1244f93b83a2c300c258b545f48b811f48b1"
 }
 ```
 
@@ -221545,7 +221564,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectDraft",
   "title": "inspectDraft",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -221778,7 +221797,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b404d38b3e5cdcb45fb79fd2c81be2b9b243c4d1b4bf9ec59f5f6bd984544525"
+  "docsHash": "sha256:d1b8510608d59ac984fe81bc7af0c325e0aa8152d02940eccc91ad9607ca50da"
 }
 ```
 
@@ -221789,7 +221808,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectRound",
   "title": "inspectRound",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -221995,7 +222014,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:5e61abbdc9b2c503871fa3df7411e73d1d0b199c54b8aa35aee259620f01e228"
+  "docsHash": "sha256:b3487f7339344f36c505f30285c101d3f71800f84703df576d6631cf1b82bceb"
 }
 ```
 
@@ -222006,7 +222025,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "readVector",
   "title": "readVector",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -222226,7 +222245,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c150de8d2b893c533b21d4d260e39dec6201bc27155bfa90fc2601d4132f1cc0"
+  "docsHash": "sha256:9210c08d8a3009ca692e638ddab81143c364c096223d6cd54efcbff38e27c450"
 }
 ```
 
@@ -222237,7 +222256,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "connectVector",
   "title": "connectVector",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -222465,7 +222484,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ce54eb438bafd0e0bc91bf1e97b0b61597732aeb08ac79ea2e3579908c0652ce"
+  "docsHash": "sha256:ccddc452d82f5121747bfdc96017e2673c1e49f5165dac5025a6b4d291b4a987"
 }
 ```
 
@@ -222476,7 +222495,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "fitProfile",
   "title": "fitProfile",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -222710,7 +222729,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ab3bf8f8ac0665328e4a58a7ad90b50c984372f80ea8d5494bb643166d00e442"
+  "docsHash": "sha256:17fb34bd2f587a59ab5f1945e3a4787df21c482247076ce56b97d108cdb4d8ce"
 }
 ```
 
@@ -222721,7 +222740,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "traceTwinWindow",
   "title": "traceTwinWindow",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -222938,7 +222957,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9f29f10418b0138f83d1eac24042415ec5de451e305411cd9ad183ad9c412adf"
+  "docsHash": "sha256:5e288f210c4f6e7149487f971d9765cc845a6267160b6a98b1a402d23faceabf"
 }
 ```
 
@@ -222949,7 +222968,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "executeText",
   "title": "executeText",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -223068,7 +223087,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1f6502d371994b9f7ee0d6629c7d1c691ffe139980cd7d625061e20e95e1bc77"
+  "docsHash": "sha256:5c3f3c2145b1faca5fb89127578d21ac6bfd52be7287f0dbbf5c219cd31b984d"
 }
 ```
 
@@ -223079,7 +223098,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setDisplayPreferences",
   "title": "setDisplayPreferences",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -223296,7 +223315,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:609562b6c95512a865fab73c9c9b993252fb6717e888fede9087402de62557b4"
+  "docsHash": "sha256:00f9befbc90ac51dcc31e1bae8ed25f154caeb91f56f9f3e5991773022af3fa9"
 }
 ```
 
@@ -223307,7 +223326,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getAgentPanel",
   "title": "getAgentPanel",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -223379,7 +223398,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cd96333347650bcbc76373945a6c6d6bb1b236997dadb20863e7671b88d384e6"
+  "docsHash": "sha256:193b905c66947508ce8b0154420e898dae0105d2641b2395c36a3d2bcf698421"
 }
 ```
 
@@ -223390,7 +223409,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "configureAgentPanel",
   "title": "configureAgentPanel",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -223454,7 +223473,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:37f4f15d8d75432ff73a4cc11240c7e324bf5260d21b54aa57b8e3fe91669b29"
+  "docsHash": "sha256:9a33c25bf4d53a20d6e42d6472b56eca7d2644e2c913cf6bb5599801487e0e09"
 }
 ```
 
@@ -223465,7 +223484,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setAgentPanel",
   "title": "setAgentPanel",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -223538,7 +223557,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0b092d363e44448a31808cfd90c9db00a687409e426fb25a9a31932a0eeaefc0"
+  "docsHash": "sha256:5291ba3d0089422d29aa18b3b6391067d563b1937b4bb0d1e3db1706738462e8"
 }
 ```
 
@@ -223549,7 +223568,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "markLocation",
   "title": "markLocation",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -223713,7 +223732,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:98b9317e18ee43ea4d23a608094ab19676d8c0e270be97161cc48f5127f35b3b"
+  "docsHash": "sha256:6f38cb407cc2fd3a6164a69f340f6fafad9244665f284e0e808b088f392e7aee"
 }
 ```
 
@@ -223724,7 +223743,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getServices",
   "title": "getServices",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -223862,7 +223881,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6d0ac4bfd9f823bc83ad67340344abd8ddb127ffb19f7b818f54c720b3799ff1"
+  "docsHash": "sha256:c2125331ed47d965652d476573c2c46eb9db40697dca3a358abd09d81717f18c"
 }
 ```
 
@@ -223873,7 +223892,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setServices",
   "title": "setServices",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224012,7 +224031,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b09ed19f3ca071716b6e785c599cc900508644ff0ed70272a465496bb006922a"
+  "docsHash": "sha256:76d740ea45a6e1692c861d179a01c60009633252c9b9c270b5f60d3ec3e3fc61"
 }
 ```
 
@@ -224023,7 +224042,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getServicesCapabilities",
   "title": "getServicesCapabilities",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224166,7 +224185,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:530f40a5831463cb4e6e490b06372f8b6f25ea212a434a77ec5974393d712ece"
+  "docsHash": "sha256:bc063534ad7ecc064fc1f46bdc28b35fb83dbada8a8913724f6b981c0ce67bb6"
 }
 ```
 
@@ -224177,7 +224196,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getServicesRouting",
   "title": "getServicesRouting",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -224315,7 +224334,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4b7195a6b1fb109800e742bf547ddd30c2e49d70c79a75ce2ecb4bf0cb0919e0"
+  "docsHash": "sha256:9f5e4c6fd3e69fdde1dfc673d3f2f5ffcc62a237ce1569a70281c9c6680d4997"
 }
 ```
 
@@ -224326,7 +224345,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "clearServicesCredential",
   "title": "clearServicesCredential",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224460,7 +224479,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:09749afe5ce8ae4e3908303f0d7f5eb42e47afc3ef0365a41956fae988858a4a"
+  "docsHash": "sha256:ee9193bd9fa278ce9dd52021684f2fbcaa358d9ff03019a6bda529a907f3b9f5"
 }
 ```
 
@@ -224471,7 +224490,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getServicesJob",
   "title": "getServicesJob",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224612,7 +224631,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1f8244b7a924ab049cfbe68b8e7358629ed89c524734a43b368ce2f83ba96ed9"
+  "docsHash": "sha256:9b8e0031b06783a0681363b33f8ceac27d8ee2c4c6a37e4c0a26c653f4cd47e0"
 }
 ```
 
@@ -224623,7 +224642,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getServicesRequest",
   "title": "getServicesRequest",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224765,7 +224784,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b5ef493887d34949d26ba27ff41f6c7cd8d4e42f9c7eea103931c0a96e3091db"
+  "docsHash": "sha256:5ad71e41acb523ce9c16983d418e7580cda0eae40fe33c27c9603c1fe6009cd4"
 }
 ```
 
@@ -224776,7 +224795,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "cancelServicesJob",
   "title": "cancelServicesJob",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224922,7 +224941,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:867b5b9a7d5f30c58d4423f2700934b2132e340fd30019dd3280a8b22e5e9626"
+  "docsHash": "sha256:035730fc5d087b2e928039159dfd3b49aa8f5a85709053bb2ee6cec606fff7f4"
 }
 ```
 
@@ -224933,7 +224952,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getLogoConverter",
   "title": "getLogoConverter",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -225064,7 +225083,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:6a7a3c3e9a3db3244c32bc2db8157f10bb308573747f08b0b83b6f5bb9f91ec0"
+  "docsHash": "sha256:6283675dc1c372c762554f71b0a9755d105b78855185887de948bcbd9675579e"
 }
 ```
 
@@ -225075,7 +225094,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setLogoConverter",
   "title": "setLogoConverter",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -225211,7 +225230,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:fd38cfde818c1599d8247a63ebfd0addf4a4d3f1f7f52d469b54abcdc5fef3bc"
+  "docsHash": "sha256:8cb4669a0c0b5c6f31855f7cea997f8b902ab7db5fa496fa101e181eec214de3"
 }
 ```
 
@@ -225222,7 +225241,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "convertLogoPdf",
   "title": "convertLogoPdf",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -225372,7 +225391,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:f894cf00992790122568a5da052382844fd5665a83f91876838dd7411006a5d8"
+  "docsHash": "sha256:0318feb7be2fb6acb6681bd706b982527de17238de5947c4a16f6cc116ecd893"
 }
 ```
 
@@ -225383,7 +225402,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setView",
   "title": "setView",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -226189,7 +226208,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:18cfd511efc44d222ba63bd6e444c644ea7aca10e7b16405f98ffdc17eb15107"
+  "docsHash": "sha256:287f092922790d1a5777970496ee4f5b287f2b3f8da235e102415df7b8c0bcb5"
 }
 ```
 
@@ -226200,7 +226219,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "redraw",
   "title": "redraw",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -226405,7 +226424,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:03787a32533add51fbe5dd52487d9773a2a14147296722626f3e1e2cfd2716fa"
+  "docsHash": "sha256:4ae9ff9ba21d6a368432e32619df9db3af3dedd89c9630889b973d1a7206542c"
 }
 ```
 
@@ -226416,7 +226435,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "capture",
   "title": "capture",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -226631,7 +226650,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:eeadbaea971617c99716989c02c738c5b79be7fc96db811bb85bccdbf6c8c294"
+  "docsHash": "sha256:df1c83722cfbdf45fcbf6d370adbd8666a7a52d681d116c7f2feee1b6c9ef09e"
 }
 ```
 
@@ -226642,7 +226661,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getEvidenceImage",
   "title": "getEvidenceImage",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -226873,7 +226892,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:14433532c4dcd3ec37f8d064ed3437478292924fada8fc0c800083144fac7853"
+  "docsHash": "sha256:02d53fd54230cd739eb3b794114a03ca18f83101d9c08ab7671cb1d8848f0cbf"
 }
 ```
 
@@ -226884,7 +226903,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "run",
   "title": "run",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -227546,7 +227565,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1658e35a51469088a3b35a5f4fc89ce1f2ccfcfb46751f5d23c80e8173d97a04"
+  "docsHash": "sha256:51318e8752f3f7adc0afdc2e190430642be7780181b6d8eb77c4c4fa0ae39d31"
 }
 ```
 
@@ -227557,7 +227576,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getPerformanceState",
   "title": "getPerformanceState",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -227689,7 +227708,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5534e862a45960f44015c6771e3e3fb6dd0397af5b1f86047601cb9c7594a2f6"
+  "docsHash": "sha256:72f81af804d6f8c380afdebca623d2be170cb38aa9eb06b937ed4367f574bc85"
 }
 ```
 
@@ -227700,7 +227719,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "configurePerformance",
   "title": "configurePerformance",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -227915,7 +227934,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:69d52a048151b0f0c9b1b86c3a159e79d83c31ddf8662df1e32700b0241c43f6"
+  "docsHash": "sha256:bf01a5801b82923c8344783d0f8f879d85673e271e3799bf5902f59c0c6b992b"
 }
 ```
 
@@ -227926,7 +227945,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "acknowledgePerformanceAdvisory",
   "title": "acknowledgePerformanceAdvisory",
   "category": "page-method",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -228107,7 +228126,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:aaa371ff6656036eae13d4672e8154e289ca38e9819db54b028a8fc5a2eeee75"
+  "docsHash": "sha256:a9dc281a1a6c08e72f89bd9782392d16522eaa61bcd2e261a3650dc4143b493b"
 }
 ```
 
@@ -228124,7 +228143,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "材料密度与重量",
   "description": "设置参考密度g/cm³、默认材料和对象材料映射，保存工程、可撤销；新工程记住浏览器默认值，与电镀外观独立。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -228359,7 +228378,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ec3fde7cb17ef9a77ad39f71af50652062f703f8ed1e648d0eceecd4e8b8c2f4"
+  "docsHash": "sha256:167280714a98e9ded579a1226b846663d50a1bb8a9ade44e79b8056df8914218"
 }
 ```
 
@@ -228376,7 +228395,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "Services 原特征编译",
   "description": "按服务能力执行世界坐标纯平移、均匀柱面凸雕层、多刀具 cut 或带一边旧R的矩形面完整边界 round。round 仅支持一个无孔矩形面、六个正交支撑面和一条完整同R旧圆角；四侧精确R，四角光滑自由曲面，保留4个孤立终止点。cut 的 refs 首项为目标，其余 1–32 项为刀具，各来源必须是已提交单实体，结果须为非空单实体；keepTools 保持原历史语义。全部来源按顺序校验，单项限 20 MiB、合计 64 MiB。浮雕通过几何意图匹配原宿主面，保留轮廓与孔，显式刀具策略不重试。验证精确结果后原子安装原特征，保留 op/参数/依赖。原生任务成功不等于工程提交。若修改来源会使下游复杂运算失效，先移除下游步骤、完成来源修改后重新执行，禁止转到本地偷算。失败保留真实错误码、jobId、stage、diagnosticsRef 和 commitState；等待中断保留原任务查询信息，不自动重算。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -228676,7 +228695,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:451b12ec288249e430e1fd186a9e0d0ebc1608e3389268c33fb3f4e23af4caa5"
+  "docsHash": "sha256:51004df955c4e44eefb7be130071e2f946526829bc4487fcb4549d6dbe76dd47"
 }
 ```
 
@@ -228693,7 +228712,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "快速对齐",
   "description": "按世界轴平移对齐。与 planAlignment 共同按需读取参与对象的正式几何范围。完整例 args:{bodyIds:[移动实体ID],target:{kind:\"body\",bodyId:基准实体ID},axes:[\"Y\"],sourceSide:\"center\",targetSide:\"center\",group:true,gapMm:[0,0,0]}；axes为X/Y/Z数组，侧为min/center/max，group为布尔，gapMm必须是三个毫米数值的数组（不是标量）。基准实体不能同时在bodyIds内。默认 axes=[X,Y,Z]、两侧center、group=true、gapMm=[0,0,0]。group 语义必须先按用户意图确认：group=true 把全部 bodyIds 当作一个整体，按它们的联合包围盒对齐并保持彼此相对位置（整体平移）；group=false 每个实体分别按自身包围盒对齐到目标（例如多个件各自居中到同一中心线）。“分别/各自/每个都对齐”必须用 group:false，不要先 group:true 再补偏移。run 回执的 bodyBounds 给出移动后实体的 center/size，可直接核对，无需再读 getState。提交后移动件ID可能替换：用回执replacements中的{before,after}或createdBodyIds绑定后续measure，不能继续测量已替换的旧ID。no_change时保留原ID。一次原子历史操作。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -229162,7 +229181,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:15f465fcba145fddf03b21c58432d42a48b69fadf24b887d47877bd8a8b8010b"
+  "docsHash": "sha256:600e10c43abf9e9991bfd9640bcb3d70fb6989ad8da599fa72ef1de1e92b67a1"
 }
 ```
 
@@ -229179,7 +229198,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "退回工程状态",
   "description": "用 getHistory 返回的状态 ID 恢复当时参数、显隐、外观和基准。导入来源只存一份，历史差异最多100状态/2MiB。恢复自身可撤销。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -229442,7 +229461,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e78e11061dad6fca7744267cd49d92a656bb7fe86f95ed42050fb418817b728c"
+  "docsHash": "sha256:656468a6b15ec444f59cc5bc59a3508b5a7901cf5a766f8d4acfa49ecc4704c1"
 }
 ```
 
@@ -229459,7 +229478,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "浮雕设计约束草稿",
   "description": "保存人工设计约束到当前工程，支持撤销、历史和工程重开。id最多64字符；新建expectedDraftRevision=0，编辑/删除传当前草稿revision；remove:true删除，不能同时传draft。draft完整替换：schemaVersion:1、name、support(circle/rect)、throughHoles/protectedZones各最多32区域、heightRangeMm:[min,max](-100..100)、points最多256项{id,pointMm:[x,y],heightMm}。区域均有centerMm，circle有radiusMm，rect有widthMm/heightMm。点须在支撑内、孔与保护区外。最多16草稿。heightSource可选{source,depthMm,edgeKeepoutMm?,edgeFadeMm?,weight?}：source为浏览器转换生成的高度来源记录（原图sha256、转换设置及哈希、u16le网格≤1025²）；照片须带derivedFrom及用户确认“我确认此结果为我制作的高度图”，否则MACHINING_SOURCE_CONFLICT；高度图覆盖支撑外接矩形，亮=高，按depthMm映射到最低高度之上，作为求解观测。fieldSettings可选servicesQuality:{mode:adaptive/off,maxControlSide:16–1025}（纯图像无人工点/局部编辑时默认adaptive/1025，Services自动选控制网，结果报告实际ladder和误差；off保留旧拟合），以及machiningPrecisionMm(0.01–0.5 mm，默认0.05，可调：小于该值的起伏/噪声/台阶以C1平滑方式去除，边缘与基线平齐，记入草稿指纹)、columns/rows(9–129)、smoothWeight、maxIterations(1–20000)、toleranceMm及edits笔刷数组(最多256笔，按顺序执行)。每笔显式mode:raise/lower/flatten/smooth、centerMm:[x,y]、radiusMm:0.001..10000；strength可选0..1默认1；raise/lower必填amountMm:0..100，flatten必填targetMm:-100..100，smooth为一次邻域平滑。坐标与草稿支撑同一毫米坐标系；孔、边缘固定节点及保护区保持基线，高度不超heightRangeMm。UI新增/更新/移除笔画会连同当前其他有效表单字段一次保存，Agent等价传整份draft并携带expectedDraftRevision；原图reference及其他既有设置必须保留。随工程保留可重算设计。使用reliefDesignField求解/残差回读和保留圆/矩形支撑、孔与作者保护基线的采样闭网格候选（边界近似，不是精确圆）；不从原图亮度推断设计高度。getState({include:[\"reliefDesigns\"]})读取。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -229784,7 +229803,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:7a119d9cb6f13ab3a8fa2aa8d11c26092add6393002073c02a2e543f9ed696db"
+  "docsHash": "sha256:6f3156bcbde8fa0f528df9b9d2db459e05046238a5cbc6aa26c8470577140fa2"
 }
 ```
 
@@ -229801,7 +229820,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "工程改名",
   "description": "修改工程名称，保留几何。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -230087,7 +230106,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:14cf2b848aa5bc1a3a08fa1618b10805388d2716c00a9fcebe0ff53b5093c3ad"
+  "docsHash": "sha256:43d09be0af525d03f341c54bc828584948851912e77694dc9fdb957566849aa7"
 }
 ```
 
@@ -230104,7 +230123,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "特征改名 实体名称",
   "description": "修改历史步骤及同 ID 实体名称，导入件也可使用。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -230400,7 +230419,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e7d115b672774dcdc5b0022aaeb93b31c605168c94a70a397b0d5b42627c27fb"
+  "docsHash": "sha256:b1c082b5c60a18cc369f426374f21abd2151012bd1748d5770aff7f0041f1593"
 }
 ```
 
@@ -230417,7 +230436,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "显示 隐藏实体",
   "description": "显隐指定当前实体，不删除几何。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -230687,7 +230706,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:cb9f50e11dfdf5511c29fd9f4bde60ebec607aa79b50bc24c774d87a542548e7"
+  "docsHash": "sha256:9b4631f58aeac6c486492de23c6f5aa0dbbed3dfb5b47e43c6f99d1f6a7df360"
 }
 ```
 
@@ -230714,7 +230733,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "实体原色 颜色 金属 材质",
   "description": "color 为 #RRGGBB 或 null 恢复默认；finish 为材质键或 null 跟随工程。仅改 color 不改变金属设置；需显示原色时同时设 finish:design。roughness 0–1（null 恢复 0.42 默认）只作用于 design 饰面的该实体，例如 0.9 做哑光漆，随工程保存；金属饰面忽略。opacity 0–1 为不透明度；transmission 0–1、ior 1–2.5、thicknessMm 0–10000 表达玻璃透射。texture 为 PNG/JPEG/WebP dataUrl（约4.5MiB以内、4096像素以内），或当前工程assetHash+mime；mapping box/xy/xz/yz、sizeMm二元毫米尺寸、offsetMm二元偏移、rotationDeg。平面投射可指定 side=positive|negative|both，按外法向与有限图幅贴花，negative 侧可用 backRotationDeg 独立定向。opacity 控制普通透明，transmission>0 开启额外场景绘制的折射通道。null清除对应覆盖。整实体投射只改外观；图片随工程保存且可撤销。任一可见实体用金属饰面时全场切到金属光照（ACES、较暗灯强），design 实体会变暗；回执警告 METAL_LIGHTING_GLOBAL，getState().display.metalRendering.sceneLighting 读回。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -231440,7 +231459,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6e4f66d3f3a834bf83ef71effe80b0c25104e3289db6ded1094f3b642295cd6e"
+  "docsHash": "sha256:10e8dc47767e1b611fda9c7573f39fd67e45dee49cebde2d85ad7fe1faba9fdb"
 }
 ```
 
@@ -231457,7 +231476,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "工程渲染 金属色",
   "description": "设置当前工程材质覆盖，null 跟随全局默认，仅影响未单独指定材质的实体。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -231759,7 +231778,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9fb9e4f18a736e96e1920b56c6aacc1c1eb55ea28dfa76ad0c0d07576b9d157d"
+  "docsHash": "sha256:ea968d975424140245bc7c9bd5928d6c4f8bec7ec93cdb722d7c981141c23074"
 }
 ```
 
@@ -231776,7 +231795,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "组合拆散 多实体分解",
   "description": "将含 2–500 个封闭体的组合拆成独立实体；一个撤销步骤。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -232038,7 +232057,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:332a8962ecf0469c365e2ab26684ea553a8927b81b392bde8eb7e29647cb4615"
+  "docsHash": "sha256:a67b8943c9e9994e6c7e90b41162dcb3cfc48d7679f3362cd0c55c40f71c1199"
 }
 ```
 
@@ -232055,7 +232074,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "设置参考锚点（工作基准）",
   "description": "args:{origin:[x,y,z],quaternion:[x,y,z,w],sourceLabel?}；修改唯一可见插入锚点，不修改固定世界坐标；单位四元数，锁定时拒绝。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -232317,7 +232336,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c7ebc85bb69a708a0bdf76b796d9f8de7517e80df7806ad8e7b7e26a198d7dcb"
+  "docsHash": "sha256:260a2d88a2a737f04317893d12fab2964a9bbbe2a172cd213d7fa8fac6f53b9f"
 }
 ```
 
@@ -232334,7 +232353,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "重置参考锚点（工作基准）",
   "description": "args:{scope:\"position\"|\"orientation\"|\"all\"}；只重置指定部分。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -232564,7 +232583,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:37607190b6e5aa0e9ebe073a8394c11a05e4570fb5048998c18e715c9d2d79d7"
+  "docsHash": "sha256:b0a4b48286586afe10436984c3545e391c1f66edb32c6c00710011b2906d5c11"
 }
 ```
 
@@ -232581,7 +232600,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "锁定参考锚点（工作基准）",
   "description": "args:{locked:boolean}；可撤销的元数据操作。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -232811,7 +232830,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:47ed376287ffa5262231a5e03022d8dc1d5724e0d97db16766d66d618322b9ae"
+  "docsHash": "sha256:2ce7e9c97ef28aaed38f3df7a64f91e115818ba399459344c7795edbb203b49b"
 }
 ```
 
@@ -232828,7 +232847,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "保存具名基准",
   "description": "args:{name,frame:{origin,quaternion},frameId?,expectedFrameVersion?}；更新需版本匹配。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -233074,7 +233093,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2c81258810d66c6c0ff4b863764975a4e42c462679fd239c435b18dd155e581f"
+  "docsHash": "sha256:e192707d060759ea0ab58d190eff3cbb1b2b95b3d51956661ca9ce8c6b0a5f56"
 }
 ```
 
@@ -233091,7 +233110,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "激活具名基准",
   "description": "args:{frameId,expectedFrameVersion}；复制快照到当前工作基准。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -233329,7 +233348,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5e96a89022b6f72a4750a630b86378a7e2ada4d2266d7974d7a245b8b575cf03"
+  "docsHash": "sha256:1b469ef3ef5f6359d8aec7a62bf1e8d130afaddfca79d8092dfc8331a007b27a"
 }
 ```
 
@@ -233346,7 +233365,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "重命名具名基准",
   "description": "args:{frameId,expectedFrameVersion,name}。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -233592,7 +233611,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0b7fc866b07392512d1c1f70f89024898339f28a9db360b636b5caa003addca4"
+  "docsHash": "sha256:175f1c8794707518dfa75cbd434a2d8dd1da2b74d627608339dc92b8265c7ee7"
 }
 ```
 
@@ -233609,7 +233628,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "删除具名基准",
   "description": "args:{frameId,expectedFrameVersion}；已冻结特征不受影响。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -233847,7 +233866,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d9face2dee75f172e345ba90b3ba601f2e86adb5edd59c21376717416e3bef1f"
+  "docsHash": "sha256:547d2d187c80a0db4b1e273d7088fdd332658cc33a606bbc8a338a8a8e3de7eb"
 }
 ```
 
@@ -233864,7 +233883,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "对象锚点",
   "description": "args:{bodyId,name,referenceId,quaternion,anchorId?,expectedAnchorVersion?}；referenceId 来自当前 queryReferences 精确点，绑定 B-Rep 指纹。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -234130,7 +234149,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1d9f2f18e19ef6bd74332defaa0761eafd728a005faed46fdfe798bea78b0d72"
+  "docsHash": "sha256:748c6f2faea250b3d46a4f4d2e728adc116b69bd1404853e670a7fd0ec7c3039"
 }
 ```
 
@@ -234147,7 +234166,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "删除对象锚点",
   "description": "args:{bodyId,anchorId,expectedAnchorVersion}；仅删除元数据。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -234393,7 +234412,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3e9a7ce1cd2aa2657835cc08b83ef6c3c25b0bc0c7e68571fa293c4266fffa01"
+  "docsHash": "sha256:60dfb481d5015ee2e0fe0525ff695cbb3c1e5b972c4553c1d62730b13f124ff7"
 }
 ```
 
@@ -234410,7 +234429,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "新增几何",
   "description": "args:{op,opVersion,schemaHash,params,refs,name?,placement?}；先 getTool 读取操作卡，按 placementPolicy 判断定位。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -234684,7 +234703,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6913476c1274be4c4d94633f89900103d62ac6339cdc467a5ca534987462f85c"
+  "docsHash": "sha256:d35696e119a9bb898da2698ec89d9a438efd38fb6bf1c4e07d607146cadf1fed"
 }
 ```
 
@@ -235022,7 +235041,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "一次提交多特征",
   "description": "args:{features:[{key,op,opVersion,schemaHash,params,refs,name?,placement?}]}；1–64项，前序引用{feature:key}。一次重建、一个撤销步骤；读api.feature-plan。api.run 里用 method:addMany（本卡 batchCapable=true，batchMethod=addMany），不要逐步 add。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -235693,7 +235712,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b35655fa10c17f84dee8b95bb68a9231ed7100349187381bb125ab0181df930a"
+  "docsHash": "sha256:072e3090e17f0d6fd262a912f066082f1f38148dc9bab0976af7bc923e8cd63c"
 }
 ```
 
@@ -235710,7 +235729,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "修改参数或抑制特征",
   "description": "args:{featureId,params,name?,placement?,opVersion?,schemaHash?,suppressed?}；省略 opVersion/schemaHash 时按被编辑特征的 op 当前工具卡自动补齐，显式传入且不一致才报错。params 为补丁，placement 提供时完整替换。单独发送 params:{} 和 suppressed:true 暂停该步骤及依赖项，false 恢复自己的开关。回执 suppression 提供 paused、resumed、blockedBy。getState({include:[\"features\"]}) 中 suppressionState 给出 explicit 和 blockedBy。保存配方使用 mode=editable。features[].refs 是上游依赖，topologyReferences 为受支持选择保存定位依据。重建失败时可读 error.featureFailure 的 operation、sourceIds、affectedFeatureIds、stage 和 recoverySuggestion。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -235996,7 +236015,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6cdad83b33c156013f4008f414371c2d16f285311b47b1f6beadb1b42074d2a7"
+  "docsHash": "sha256:e032a75f56bccf98629ce9c3d95d4df93df52d80fdebdfa097f41b631f1c8be0"
 }
 ```
 
@@ -236013,7 +236032,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "删除实体",
   "description": "args:{bodyIds}，不可使用历史已替换 ID。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -236255,7 +236274,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:f4b526d74a6c51f622aa73aebfd13630583ed3a18216b0ee7a6236b533112cd3"
+  "docsHash": "sha256:599d331025101a39f95be3fb986dee33220541f7f3c6b15f119f3314fc2556b1"
 }
 ```
 
@@ -236272,7 +236291,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "撤销",
   "description": "args:{}；撤销一个已提交步骤。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -236494,7 +236513,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e729a7a8d5685d87df85c2efe77067da008e0c72c658a2337b20505fd1a367cb"
+  "docsHash": "sha256:f9886162ce52189c5264819db0595b586a41b3bed49286f7ab07a2620832e971"
 }
 ```
 
@@ -236511,7 +236530,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "重做",
   "description": "args:{}；重做一个步骤。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -236733,7 +236752,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b7221bbd700b05c7543e9d20bc882093123f267e94fa2fc263aa2c9462420dfa"
+  "docsHash": "sha256:5387d6a18effad3452bd66be83bbc1a9dafcf6f38ab270d441a90deb9276a666"
 }
 ```
 
@@ -236750,7 +236769,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "重建工程",
   "description": "args:{}；重建当前历史。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -236984,7 +237003,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:eda2a94304e5da9be5dd139084aef96b7dc3bb67b6953eca00d316a66d75e955"
+  "docsHash": "sha256:387c99046de0fb083477de4f6df4be9cc9258ea72304596c08b3a745968eda17"
 }
 ```
 
@@ -237001,7 +237020,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "预览模型、原特征编辑或文件插入",
   "description": "普通特征 args 同 feature.add；原特征编辑 args:{featureEdit:{featureId,params,name?}}，保留原 ID/位置/引用，精确重建当前宿主及邻层；文件插入 args:{fileImport:{resourceId,placement}}。预览编号在 result.preview.previewId，同时在回执顶层提供 previewId、generation、baseRevision 别名。提交前工程 revision 不变。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -237239,7 +237258,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d9cdda3bb55e5bc0d03a9dd3f62fdab43f6c928a9249752d20b7ad3f9f643f00"
+  "docsHash": "sha256:a06216fa17285c39e0041db076a07a857bb381d14b9e04523405a450eff084e5"
 }
 ```
 
@@ -237256,7 +237275,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "更新预览",
   "description": "args:{previewId,expectedGeneration,patch:{params?,placement?}}；文件预览仅可更新 placement。旧代次拒绝，不修改工程 revision。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -237482,7 +237501,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9df2b75ee27458b8f49766a7c29ac71688ead28d3222fe62f420d77e9d968962"
+  "docsHash": "sha256:64ce1881257577b00fabcb444819f4991417ab6b2584111a8ed824d3e98fcda4"
 }
 ```
 
@@ -237499,7 +237518,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "应用预览",
   "description": "仅用于普通预览。previewInfo.owner 为 workbench 时必须使用 workbench.apply 或 workbench.cancel。新版 args:{previewId,expectedGeneration}。preview.start 回执的 generation 可作为 expectedGeneration 的别名。字段名错误时 error.details.unknownField 与 expected 会指出应使用的字段。仅旧版 UI 预览允许 args:{}。提交为一个撤销步骤，并复用预览已算出的形状。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -237717,7 +237736,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7095892b68338cf6c081affd780520c80a14aaa4ef86680ae2baed30d7ed37e5"
+  "docsHash": "sha256:f03ece72be3863beeb63aa7693c02ba06d69de01fe8ec349dcdd2bf635581557"
 }
 ```
 
@@ -237734,7 +237753,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "取消预览",
   "description": "新版 args:{previewId,expectedGeneration}。generation 是 expectedGeneration 的别名。仅旧版 UI 预览允许 args:{}。取消不增加 revision。",
   "category": "command",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -237960,7 +237979,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2b70ffaea97d356bc57dba5d32e93a35e56eef5a32f89f0d6cab152362f271aa"
+  "docsHash": "sha256:3121ad959209d220344cf81656e699040cdeb613d989ae6b729d62376abdf158"
 }
 ```
 
@@ -237971,7 +237990,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "document.parameters",
   "title": "命名参数与尺寸联动",
   "category": "document",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "mcpCall": {
     "tool": "webcad_submit",
     "method": "execute",
@@ -238258,7 +238277,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:12f506cd9ece2fd7a81b10057b20508bfbec5bddbd4deadc67844966348d57b4"
+  "docsHash": "sha256:cde89651d220bdb4d41363d683bd8e77b30a694f1d344caf854eb36545be4f47"
 }
 ```
 
@@ -238274,7 +238293,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.capabilities",
   "title": "files.capabilities",
   "category": "file",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "label": "文件能力",
   "synonyms": [
@@ -238398,7 +238417,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:2cd85566bbed3a7cf66710d35194c4b55a0ad8b1879c8c6d921c675c2a35f091"
+  "docsHash": "sha256:961182ef31047778aa9819b686a11a2ccf0c6e8aa02cae634d3bd3e68f3461fe"
 }
 ```
 
@@ -238415,7 +238434,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.register",
   "title": "files.register",
   "category": "file",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "label": "登记文件资源",
   "synonyms": [
@@ -238561,7 +238580,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:f128cdf281db908cc885a1762c503b7128b1209501101993cc62bdf6998c5ff5"
+  "docsHash": "sha256:adc1a1f06ac93905934b230a75e7a3fb51899a6f95429fd8115bc5c4f63bae50"
 }
 ```
 
@@ -238578,7 +238597,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.new",
   "title": "files.new",
   "category": "file",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "label": "新建工程",
   "synonyms": [
@@ -238788,7 +238807,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:a167d975e763f5140c5efc73cd205d95733f954b24461aa212e7f2fe6b11ed81"
+  "docsHash": "sha256:c680d10385cfe74de05d66350a791fd334069fbf309fde8ba59705c99ec37f6a"
 }
 ```
 
@@ -238805,7 +238824,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.open",
   "title": "files.open",
   "category": "file",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "label": "打开工程",
   "synonyms": [
@@ -239052,7 +239071,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:7aba524623a7c759d518df50bece0eb750f8f58bf00c6db38a72ad1eeb5a4360"
+  "docsHash": "sha256:e13e8cee9fea60f06c39e29628bd4d6cceeecfe076c1edf4a6526c5171abd8ac"
 }
 ```
 
@@ -239068,7 +239087,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.import",
   "title": "files.import",
   "category": "file",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "label": "导入",
   "synonyms": [
@@ -239336,7 +239355,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:cf0f2b1c7795440ef8158f2230603a955e0bceefee51f309f8c588bedaef4c63"
+  "docsHash": "sha256:4043d26af692dafeb5c3ae6281696126122fa3bc3dc28b27a3466d45633d33d6"
 }
 ```
 
@@ -239352,7 +239371,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.inspectInsert",
   "title": "files.inspectInsert",
   "category": "file",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "label": "inspectInsert",
   "synonyms": [
@@ -239571,7 +239590,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:89a9cf2863f1410cf3b6fc88e9758814f080902ae3c634feb1dfcdc9cc4f5977"
+  "docsHash": "sha256:340e8b61901a4ab2ba5babda5c22e6b6ce16b10fb0905ded106c45dee0b3ae6d"
 }
 ```
 
@@ -239587,7 +239606,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.save",
   "title": "files.save",
   "category": "file",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "label": "保存工程",
   "synonyms": [
@@ -239807,7 +239826,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:9fc52fe5d9f7908be2b33c07515bfb4078696e19798169a16882b2c3a220982d"
+  "docsHash": "sha256:586dc16e9122586cc8a12aaac37e2361627f86e11e1b494ecd34c22705c0b288"
 }
 ```
 
@@ -239823,7 +239842,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.export",
   "title": "files.export",
   "category": "file",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "label": "导出文件",
   "synonyms": [
@@ -240034,7 +240053,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:193476ab1516c59269f49b6dc3543634ffd8223c55e4451b6f060f92289ed198"
+  "docsHash": "sha256:bd2754346ef13f5db434210def330ba1c73f6dec9500719592a4f39ed3aeffa5"
 }
 ```
 
@@ -240050,7 +240069,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.reattach",
   "title": "files.reattach",
   "category": "file",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "label": "reattach",
   "synonyms": [
@@ -240258,7 +240277,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:70e32440d6a3e8838612ec2d6ed273d92c0e5baf23a079bbc76a5c3a4273ebc2"
+  "docsHash": "sha256:4c79ef3fcbfd63b81d3a29673b086e9998d3441efa09266fa72c4cc5135a29f1"
 }
 ```
 
@@ -240275,7 +240294,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.read",
   "title": "files.read",
   "category": "file",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "label": "读取文件字节",
   "synonyms": [
@@ -240427,7 +240446,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:11d8a364d1a2ee5602bf02c43192d7de2bbfd2df2baa4a419de884e18b44c72a"
+  "docsHash": "sha256:84e32b787b732096951fe0c5e27430ef335bd393e93c905eb8298e895d1534c7"
 }
 ```
 
@@ -240444,7 +240463,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.download",
   "title": "files.download",
   "category": "file",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "label": "下载文件",
   "synonyms": [
@@ -240588,7 +240607,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:613df7d2e551197a129d3cab9664d3cde6d9955c50c8bc6a0af2580ff8364c66"
+  "docsHash": "sha256:75b0cf0994907deb5f3167dea5f62c943a004bd2dcce70ded1bd2e58c91aa7db"
 }
 ```
 
@@ -240605,7 +240624,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.write",
   "title": "files.write",
   "category": "file",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "label": "写入文件",
   "synonyms": [
@@ -240758,7 +240777,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:43e5c8ec758877c2198e2196b22b10f8eb11cf56b67f23d3deb84163e532da52"
+  "docsHash": "sha256:554f8e36cd231606fd5740a1681263adad103a7d819636ff3ca41af1e1973641"
 }
 ```
 
@@ -240775,7 +240794,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.confirmWritten",
   "title": "files.confirmWritten",
   "category": "file",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "label": "confirmWritten",
   "synonyms": [
@@ -240932,7 +240951,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:501df1e3dad0fbaa71123a1344257f56e5e11802a031916f7f29229b3c468b42"
+  "docsHash": "sha256:29ec834a1c49fc2776588d5b70222e0769b39530218a6763353b0b13d02402fe"
 }
 ```
 
@@ -240949,7 +240968,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.release",
   "title": "files.release",
   "category": "file",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "none",
   "label": "释放文件资源",
   "synonyms": [
@@ -241089,7 +241108,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:50a526e6ee063544872853cd7c718e123f586af304191d470aa3f64bec827f21"
+  "docsHash": "sha256:0fcce7544be170c1e0ecead69f896a5c8139124f673e9261a59ce61ec23760be"
 }
 ```
 
@@ -241130,7 +241149,7 @@ workbench.invokeExtension: contextPolicy=revision
     "孔规"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "description": "读取 build 内的精确建模操作、参数和输入数量，包括 replaceFaceRegion.matchRims 补片边缘贴合、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
   "purpose": "读取 build 内的精确建模操作、参数和输入数量，包括 replaceFaceRegion.matchRims 补片边缘贴合、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
@@ -241331,7 +241350,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:49a9df453b0e49fccfb1fa3970ad396ca73a0ab97e114ad714d89b555d9f89ec"
+  "docsHash": "sha256:d3737e21caa662a8aa55c7f73e8145a9e9c48f0b36c7f61786065a7c2c6b0605"
 }
 ```
 
@@ -241355,7 +241374,7 @@ workbench.invokeExtension: contextPolicy=revision
     "list"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "description": "列出当前工程中的脚本工作台实例及源码/参数哈希与输出键。",
   "purpose": "列出当前工程中的脚本工作台实例及源码/参数哈希与输出键。",
@@ -241552,7 +241571,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ee3379cfe1b4afcf6a061804bc7ba1fb361346851321764dad958953c7d99c29"
+  "docsHash": "sha256:5bfe24582579e435edc580d100a4b3cd95f33afc5cb99f35efef3dc99561125c"
 }
 ```
 
@@ -241576,7 +241595,7 @@ workbench.invokeExtension: contextPolicy=revision
     "read"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "description": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs。直接接面与组合建模的 outputs[].modelReport 为提交时的报告，旧件可重新预览取得。",
   "purpose": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs。直接接面与组合建模的 outputs[].modelReport 为提交时的报告，旧件可重新预览取得。",
@@ -241780,7 +241799,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:290cb2a944a0499f0b85b7807e99ce9cb756ef21a432e88b0696bbdd09687975"
+  "docsHash": "sha256:bf39d6258fde185b4a0ac3c1dcbfeffdcc6bd9d67b5266220960373d0378aead"
 }
 ```
 
@@ -241806,7 +241825,7 @@ workbench.invokeExtension: contextPolicy=revision
     "js workbench"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "description": "创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。",
   "purpose": "创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。",
@@ -242048,7 +242067,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1eecc28fc76ce16b29c94a7e1e1d254e61bebff2c9ac3aa680309cf031dee2de"
+  "docsHash": "sha256:d1a56f1a3af13911054ba2b221b6d9211f90ddb57bd1175ed7d76df000c45b2e"
 }
 ```
 
@@ -242072,7 +242091,7 @@ workbench.invokeExtension: contextPolicy=revision
     "setParameters"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "description": "替换草稿参数对象或按顶层键合并 patch。按条目 ID 在当前列表中找到要更新的记录后提交新列表。",
   "purpose": "替换草稿参数对象或按顶层键合并 patch。按条目 ID 在当前列表中找到要更新的记录后提交新列表。",
@@ -242323,7 +242342,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:eafae02e324428e8ef5856f10b261239ea923ad1c6be558d08dfa2475368c5bf"
+  "docsHash": "sha256:7c1e2fe0482be5b285951a3af07484ef2fadb80256004ecfa29bc3166a86b7ac"
 }
 ```
 
@@ -242359,7 +242378,7 @@ workbench.invokeExtension: contextPolicy=revision
     "脚本预览"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "description": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。接补启用 matchRims 时读 modelReport.checks[].rimMatch 的实际位移上界、贴合前后偏差和受保护 V 范围，超限查 error.details。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差、protectedRegions 保护区偏移和 profiles 对 G1 中段的同参偏差及可选 sections 固定截面下陷，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。",
   "purpose": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。接补启用 matchRims 时读 modelReport.checks[].rimMatch 的实际位移上界、贴合前后偏差和受保护 V 范围，超限查 error.details。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差、protectedRegions 保护区偏移和 profiles 对 G1 中段的同参偏差及可选 sections 固定截面下陷，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。",
@@ -242602,7 +242621,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:47bd30334b9bd2e5b95ebc815e1df3ee6113d8e431e701f814e218666c957e4f"
+  "docsHash": "sha256:95ead63aba4fe891add759981157c68f26097bc6f27c23878bf770871bb9c905"
 }
 ```
 
@@ -242630,7 +242649,7 @@ workbench.invokeExtension: contextPolicy=revision
     "查询运行编号"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "description": "查询当前工程的预览回执。省略 runId 时返回指定工作台或当前工程的最近一次运行，尚无运行时 run 为 null。",
   "purpose": "查询当前工程的预览回执。省略 runId 时返回指定工作台或当前工程的最近一次运行，尚无运行时 run 为 null。",
@@ -242831,7 +242850,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7a98dcfc8418a2f2e5264ad6165bcf68d2c8abc1c1ec82ff77d50f6390ba17af"
+  "docsHash": "sha256:492118a19c069ec358fd2d09cd7a0cfb30914adff13cc6951576ef5e2db44a00"
 }
 ```
 
@@ -242855,7 +242874,7 @@ workbench.invokeExtension: contextPolicy=revision
     "停止脚本预览"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "description": "取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。",
   "purpose": "取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。",
@@ -243059,7 +243078,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a0c5ee84a2f4224d4b1b4f7b67129869a531355badcf37a090b84dc6903b05a4"
+  "docsHash": "sha256:dd9fb49a71285bb7f5ecd7feb2fc7935ead490658cd6dc20e1e5ca27025b45cf"
 }
 ```
 
@@ -243083,7 +243102,7 @@ workbench.invokeExtension: contextPolicy=revision
     "提交脚本实体"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "description": "outputs[].modelReport 保留接面实测。核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
   "purpose": "outputs[].modelReport 保留接面实测。核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
@@ -243316,7 +243335,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bcd3f4e0b9eac6f460aeb2903526dab03507719d3c557d3d9110c90cce2c72ac"
+  "docsHash": "sha256:e654863777ba8d58ea6457a01476fb33189142ccf7254fe0533f4b2f64f5b7e5"
 }
 ```
 
@@ -243340,7 +243359,7 @@ workbench.invokeExtension: contextPolicy=revision
     "resolveSelection"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "description": "把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。",
   "purpose": "把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。",
@@ -243556,7 +243575,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1e67a9e27b27dee75c39b37cfebba00d6068d353636d8c4dcde0f88a8d6bb4d2"
+  "docsHash": "sha256:abbbcdd36323bb044b99b0fe3c66a1118bd7cbdccfff72fef9d4b51c33c58075"
 }
 ```
 
@@ -243579,7 +243598,7 @@ workbench.invokeExtension: contextPolicy=revision
     "locateSource"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "description": "返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。",
   "purpose": "返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。",
@@ -243799,7 +243818,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:07b55056fcc13887a9bfc8dbb6d5f0f21abdd89ba47f5080339b38b912301508"
+  "docsHash": "sha256:d01d82e46c31504675a6eddcf8bcf73192127e470dda92514125702ba3bd7ad0"
 }
 ```
 
@@ -243822,7 +243841,7 @@ workbench.invokeExtension: contextPolicy=revision
     "locateParameters"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "description": "返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。",
   "purpose": "返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。",
@@ -244050,7 +244069,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:504e72f13ae45d1631fe8ef710d3731b2e1cdf7bd9b1f1ec15a488ca2885e250"
+  "docsHash": "sha256:53e241cf40aecc3c4a611541c392a8610e0067dd4b5cdafac4c0d660abcf949d"
 }
 ```
 
@@ -244079,7 +244098,7 @@ workbench.invokeExtension: contextPolicy=revision
     "裁线同参修正"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "description": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正、裁线同参修正），读取不会安装。",
   "purpose": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正、裁线同参修正），读取不会安装。",
@@ -244283,7 +244302,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b3b75b7edea09ae1386d46aa8afc9e1d10e8dc924d3c5a74c612dac6e54b88c9"
+  "docsHash": "sha256:f4fcbfd3a0413005a84ee1843f06c3816fdfddd604d33331d44bd79f53839d86"
 }
 ```
 
@@ -244306,7 +244325,7 @@ workbench.invokeExtension: contextPolicy=revision
     "readDefinition"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "description": "按编号和版本读取定义包。library 默认 project；builtin 读取内置示例。将 pack 传入 importDefinition 新建实例，预览后再应用。",
   "purpose": "按编号和版本读取定义包。library 默认 project；builtin 读取内置示例。将 pack 传入 importDefinition 新建实例，预览后再应用。",
@@ -244519,7 +244538,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f78e96198209f2175b9b5ae8fb84ab57d44072716d308e144a3991ca66897d19"
+  "docsHash": "sha256:af394109e24ba1c5ad967fc1c3a3fc38eacadedb335a74f8f6b465b04fcf834f"
 }
 ```
 
@@ -244542,7 +244561,7 @@ workbench.invokeExtension: contextPolicy=revision
     "exportDefinition"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "description": "导出最小可移植定义包（schema、源码哈希、字段定义）。",
   "purpose": "导出最小可移植定义包（schema、源码哈希、字段定义）。",
@@ -244753,7 +244772,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b653b267099d5d576885dfd82adab16873fb41f3d1793232a38f0d398482c2aa"
+  "docsHash": "sha256:1091f3fff466753b3417a7d1a7f88f9358fa4d3ad644b518de7b71b38cefbb4d"
 }
 ```
 
@@ -244776,7 +244795,7 @@ workbench.invokeExtension: contextPolicy=revision
     "importDefinition"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "description": "导入已验收定义并创建/更新实例；参数可不同。",
   "purpose": "导入已验收定义并创建/更新实例；参数可不同。",
@@ -245005,7 +245024,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4e7b58d7cd8f9f231c53e53e600d3739ef92877bddd95c93cd3abbb84c3a3c65"
+  "docsHash": "sha256:d1361d0616b45329bb506e70bba5e9530ca28db58f42a8681482d49f58407099"
 }
 ```
 
@@ -245029,7 +245048,7 @@ workbench.invokeExtension: contextPolicy=revision
     "previewUpgrade"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "description": "预览新增/改名/单位/类型冲突；不提交。类型冲突 canApply=false。",
   "purpose": "预览新增/改名/单位/类型冲突；不提交。类型冲突 canApply=false。",
@@ -245243,7 +245262,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cb5752b8c9823b8622e58c9b3e4cee4f5c44b13668a4a5ab66887f5ee600025b"
+  "docsHash": "sha256:ca2588b12c7acae465f94205273a11e6beb93cea3452a362c346f75aa3d77552"
 }
 ```
 
@@ -245267,7 +245286,7 @@ workbench.invokeExtension: contextPolicy=revision
     "applyUpgrade"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "description": "只升级所选实例；accept:false 拒绝；成功后可用 history.undo 撤销。",
   "purpose": "只升级所选实例；accept:false 拒绝；成功后可用 history.undo 撤销。",
@@ -245507,7 +245526,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a74de29e922bdcf31e986138e9c5f414deea168c550b6a2f917256494aef5d45"
+  "docsHash": "sha256:e995e4466472b0906535af39f4a9d72c66b81f4dccdd34443e5edeb6f54e971a"
 }
 ```
 
@@ -245531,7 +245550,7 @@ workbench.invokeExtension: contextPolicy=revision
     "工作台扩展"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "description": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
   "purpose": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
@@ -246334,7 +246353,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d07d138f7032b9442718cbadbbee73838af2b9460a8e420ae1f12390c21b465b"
+  "docsHash": "sha256:8567165c7b40c36506a639c8381282f9badb23b8b8e71f3367f17eb5a8fca5a6"
 }
 ```
 
@@ -246357,7 +246376,7 @@ workbench.invokeExtension: contextPolicy=revision
     "getExtension"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "identity",
   "description": "按 extensionId 读取完整扩展卡（参数 schema、可调用性、阻塞原因）。",
   "purpose": "按 extensionId 读取完整扩展卡（参数 schema、可调用性、阻塞原因）。",
@@ -246571,7 +246590,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ce7ca3286d41c21ae8293d46cbccc05396678c5b96f21487af307fa08e3e3705"
+  "docsHash": "sha256:125c8353d71130d31b6a49f3bee615d8a1c6dd59baad8261b4bb1062f242a50e"
 }
 ```
 
@@ -246593,7 +246612,7 @@ workbench.invokeExtension: contextPolicy=revision
     "workbench.invokeExtension"
   ],
   "category": "workbench",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "contextPolicy": "revision",
   "description": "在隔离解释器中调用脚本声明的同步纯函数扩展。CAD 运行时扩展仅在 build 内可用。",
   "purpose": "在隔离解释器中调用脚本声明的同步纯函数扩展。CAD 运行时扩展仅在 build 内可用。",
@@ -246827,7 +246846,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:26fe72b8663f78cb18c764f4f6f9bf7253a2a74adc9c1f59fb8ffd989fca2a42"
+  "docsHash": "sha256:6c43a78d619ef09e2dd43781c2da0441d725cf50d9aa55420a7729dbcbe4364f"
 }
 ```
 
@@ -246839,7 +246858,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "IGES/IGS 导入",
   "description": "当前静态版不含原本的本机 IGES 转换。可先在现有 CAD 工具中离线转 STEP。",
   "category": "unavailable",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "unavailable",
   "contractStatus": "unavailable",
   "runtimeAvailability": "unavailable",
@@ -246902,7 +246921,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cac7b41b8fba7e14f09753156ba706873bcf48ab023931a1759b7a1b515c1446"
+  "docsHash": "sha256:6971cb96d13e02fe50f6efec19834d95c967ae8552f6592d13d8a6978ae788a3"
 }
 ```
 
@@ -246914,7 +246933,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "SVG/DWG/DXF/PDF/AI 服务端矢量转换",
   "description": "当前静态版不含原本的本机矢量转换服务；浏览器已有的直接输入能力以运行时界面为准。",
   "category": "unavailable",
-  "version": "1.96.0",
+  "version": "1.97.0",
   "implementationStatus": "unavailable",
   "contractStatus": "unavailable",
   "runtimeAvailability": "unavailable",
@@ -246977,6 +246996,6 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bab09341985641554658f58d61b9df42303965f8febb2ef475dfb8f9010b76e8"
+  "docsHash": "sha256:80fd2790f7db04d5ad0765a2a71124561eba51d2d5d0dabe13ad2d0df91fc335"
 }
 ```
