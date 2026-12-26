@@ -1,4 +1,6 @@
-export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindParameterForm,setGuide}){
+import {mountSurfaceSculptDrag} from '../freeform/surface-sculpt-drag.js';
+
+export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindParameterForm,setGuide,viewport}){
   const d=openDialog('局部曲面变形','在同一张曲面上点选位置或圈出一块区域。外沿和孔圈固定。',{returnToSelect:true});
   d.dataset.commandId='surfaceSculpt';
   const form=element('form',{class:'parameter-form'}), target=element('p',{class:'task-target wide','aria-live':'polite'});
@@ -24,7 +26,16 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
   const fairRows=[label('启用限幅光顺与质量对照',enableFairing),label('整面修顺（点选定向）',wholeFace),
     label('光顺强度',strength),label('迭代次数',iterations),label('保护点外扩圈数',rings)];
   const controls=element('div',{class:'dialog-footer wide'});
+  const dragHint=element('p',{class:'property-footnote wide'},
+    '在曲面上按住并拖动可升降选区，也可输入位移。拖动显示草稿，点击「预览」检查实际曲面。');
   let source=null,points=[],locks=[],pickingLock=false;
+  let dragView, dragSnapshot, closed=false;
+  function motionDirection(){
+    const kind=direction.value;
+    if(kind==='angled')return {kind,tiltDeg:Number(tilt.value),azimuthDeg:Number(azimuth.value)};
+    if(kind==='vector')return {kind,vector:vector.map(input=>input.valueAsNumber)};
+    return {kind};
+  }
 
   function refresh(message){
     const fair=strategy.value==='fair';
@@ -43,7 +54,12 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
     clear.disabled=!points.length;remove.disabled=mode.value!=='region'||!points.length;
     lock.disabled=!source||locks.length>=16;
     lock.textContent=pickingLock?'锁点选取中':'标记保护点'+(locks.length?' ('+locks.length+')':'');
+    dragHint.hidden=!viewport||strategy.value!=='displace'||mode.value!=='point';
+    dragHint.textContent=direction.value==='angled'?
+      '按角度推压时输入位移，再用「预览」检查实际曲面。':
+      '在曲面上按住并拖动可升降选区，也可输入位移。拖动显示草稿，点击「预览」检查实际曲面。';
     setGuide(points.length?{points,closed:mode.value==='region'&&points.length>=3}:null);
+    dragView?.refresh();
   }
   function changed(){form.dispatchEvent(new Event('input',{bubbles:true}));refresh();}
   const clear=button('重新选面',()=>{source=null;points=[];locks=[];pickingLock=false;changed();},'secondary');
@@ -58,7 +74,7 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
     source=null;points=[];locks=[];pickingLock=false;
     range.firstChild.textContent=mode.value==='point'?'影响半径（mm）':'圈外过渡宽度（mm）';changed();
   });
-  direction.addEventListener('change',directionFields);directionFields();
+  direction.addEventListener('change',()=>{directionFields();refresh();});directionFields();
   strategy.addEventListener('change',()=>{
     const fair=strategy.value==='fair';
     amountRow.firstChild.textContent=fair?'修顺最大改变量（mm）':'位移（mm，负数反向）';
@@ -67,7 +83,7 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
     changed();
   });
   enableFairing.addEventListener('change',()=>refresh());
-  form.append(target,label('操作',strategy),label('选区方式',mode),label('方向',direction),amountRow,range,...angles,...components,...fairRows,controls);
+  form.append(target,dragHint,label('操作',strategy),label('选区方式',mode),label('方向',direction),amountRow,range,...angles,...components,...fairRows,controls);
 
   d._surfaceSculptPick=hit=>{
     if(hit?.type!=='face'||!hit.point)return false;
@@ -86,13 +102,48 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
     changed();
     return true;
   };
-  d._onClose=()=>setGuide(null);
+  if(viewport){
+    dragView=mountSurfaceSculptDrag(viewport,{
+      read:()=>({
+        enabled:!closed&&!getState().busy&&!viewport.interactionLocked&&!pickingLock&&
+          mode.value==='point'&&strategy.value==='displace'&&direction.value!=='angled',
+        source:mode.value==='point'&&strategy.value==='displace'?source:null,
+        point:points[0], direction:motionDirection(), radius:influence.valueAsNumber, amount:amount.valueAsNumber,
+      }),
+      onPick(hit){
+        const previous={source,points,locks,amount:amount.value};
+        if(d._surfaceSculptPick(hit)!==true)return false;
+        dragSnapshot=previous;
+        return true;
+      },
+      onAmount(value){
+        if(amount.valueAsNumber===value)return;
+        amount.value=String(value);
+        form.dispatchEvent(new Event('input',{bubbles:true}));
+      },
+      onFinish(cancelled){
+        const previous=dragSnapshot;
+        dragSnapshot=null;
+        if(closed||!cancelled||!previous)return;
+        ({source,points,locks}=previous);
+        amount.value=previous.amount;
+        changed();
+      },
+    });
+    d._cancelPicking=()=>dragView.cancel();
+    form.addEventListener('input',()=>dragView.refresh());
+  }
+  d._onClose=()=>{
+    closed=true;
+    dragView?.close();
+    setGuide(null);
+  };
   bindParameterForm(form,'surfaceSculpt',()=>{
+    if(dragSnapshot)throw Error('结束拖动后再预览或应用。');
     if(!source||(mode.value==='region'&&points.length<3))throw Error('先点选中心或圈出有效区域。');
-    const kind=direction.value;
-    const motion=kind==='angled'?{kind,tiltDeg:Number(tilt.value),azimuthDeg:Number(azimuth.value)}:
-      kind==='vector'?{kind,vector:vector.map(input=>Number(input.value))}:{kind};
+    const motion=motionDirection();
     const scope=mode.value==='point'?{kind:'point',pointMm:points[0]}:{kind:'region',pointsMm:points};
+    dragView?.clear();
     setGuide(null);
     const fairing=strategy.value==='fair'&&enableFairing.checked?{
       strength:Number(strength.value),iterations:Number(iterations.value),wholeFace:wholeFace.checked,lockRings:Number(rings.value)
