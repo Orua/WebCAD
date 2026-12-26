@@ -18,6 +18,7 @@ import {bindWorkbenchDefinition, exportDefinitionPack, saveDefinitionPack, sourc
 import {checkWorkbenchProgram, workbenchModelOperations} from '../src/workbench/model-program.js';
 import {assertHistoryEditSafe} from '../src/history-edit-safety.js';
 import {scope, tuple} from '../src/modeling/freeform/exact-input.js';
+import {signedVolume} from '../src/modeling/precise-volume.js';
 import {buildSplineFace} from '../src/workbench/local-region.js';
 import {buildFlatBackClip} from '../src/workbench/flat-back-clip.js';
 import {buildWorkbenchProgram} from '../src/workbench/model-kernel.js';
@@ -425,6 +426,36 @@ test('a failed corner seam fillet is diagnosed after a valid union', async()=>{
   try {assert.ok(Math.abs(cad.measureVolume(fused)-5079.922474671487)<1e-6);}
   finally {fused.delete();}
   await assert.rejects(()=>build(1),{code:'BLEND_BUILD_FAILED',message:/接缝圆角/});
+});
+
+test('periodic elliptical revolutions cut consistently at and away from the seam',async()=>{
+  const kernel=new CadKernel(oc),{hold,close}=scope();
+  const drill=(x,y,radius)=>`cad.model('cylinder',{center:[${x},${y},-5],direction:[0,0,1],radius:${radius},height:10})`;
+  const build=async expression=>{
+    const source=`defineWorkbench({apiVersion:1,fields(){return []},build(v,cad){
+      const section=cad.model('ellipse',{center:[12,0,0],normal:[0,1,0],xDirection:[1,0,0],majorRadius:3,minorRadius:2});
+      const ring=cad.model('profileRevolve',{axisPoint:[0,0,0],axisDirection:[0,0,1],angleDeg:360},[section]);
+      cad.output({key:'main',shape:${expression}});
+    }});`;
+    const {outputs:[{program}]}=await runWorkbenchScript({type:'build',source});
+    const shape=hold(await kernel.operation({op:'jsWorkbenchSolid',id:'ring-cut',refs:[],params:{program}},new Map(),{}));
+    assert.equal(shape.solids.map(hold).length,1);
+    assert.ok(hold(new oc.BRepCheck_Analyzer(shape.wrapped,true,false,false)).IsValid());
+    return signedVolume(shape,oc);
+  };
+  try {
+    const original=await build('ring');
+    const volumes=[];
+    for(const [x,y] of [[12,0],[0,12],[-12,0],[0,-12]]){
+      volumes.push(await build(`cad.model('cut',{},[ring,${drill(x,y,1.5)}])`));
+    }
+    assert.ok(volumes.every(volume=>volume<original&&Math.abs(volume-volumes[0])<2e-6));
+    const cut=`cad.model('cut',{},[ring,${drill(12,0,1.2)}])`;
+    const first=await build(cut), both=await build(`cad.model('cut',{},[${cut},${drill(-12,0,1.2)}])`);
+    assert.ok(Math.abs(original-144*Math.PI**2)<2e-6);
+    assert.ok(Math.abs(first-1403.496844)<2e-5);
+    assert.ok(Math.abs((original-first)-(first-both))<2e-5);
+  } finally {close();kernel.dispose();}
 });
 
 test('persisted programs reject stale bindings, mixed recipes and foreign operations before replay', async () => {

@@ -143,7 +143,16 @@ export function orderedFuseWithFaceOrigins(target,tool){
 export function cutWithFaceOrigins(target,tool){
   const oc=cad.getOC();let builder,args,tools,progress,result;
   try{
+    const revolutionOperands=[target,tool].some(shape=>{
+      const faces=shape.faces;
+      try{return faces.some(face=>face.geomType==='REVOLUTION_SURFACE');}
+      finally{faces.forEach(dispose);}
+    });
     builder=new oc.BRepAlgoAPI_Cut();args=new oc.NCollection_List_TopoDS_Shape();tools=new oc.NCollection_List_TopoDS_Shape();args.Append(target.wrapped);tools.Append(tool.wrapped);builder.SetArguments(args);builder.SetTools(tools);builder.SetNonDestructive(true);builder.SetRunParallel(false);
-    progress=new oc.Message_ProgressRange();builder.Build(progress);if(!builder.IsDone()||builder.HasErrors())throw Object.assign(new Error('切除运算未完成，原模型保留'),{code:'GEOMETRY_INVALID'});builder.SimplifyResult(true,true,1e-7);result=cad.cast(builder.Shape());booleanFaceOrigins([target,tool],result,builder);const output=result;result=null;return output;
+    progress=new oc.Message_ProgressRange();builder.Build(progress);if(!builder.IsDone()||builder.HasErrors())throw Object.assign(new Error('切除运算未完成，原模型保留'),{code:'GEOMETRY_INVALID'});
+    // Same-domain unification can reverse the periodic trim of a revolved
+    // face, including a face shared with a non-destructive input.
+    if(!revolutionOperands)builder.SimplifyResult(true,true,1e-7);
+    result=cad.cast(builder.Shape());booleanFaceOrigins([target,tool],result,builder);const output=result;result=null;return output;
   }finally{try{releaseNativeBoolean(builder);}finally{[result,progress,tools,args].forEach(dispose);}}
 }
