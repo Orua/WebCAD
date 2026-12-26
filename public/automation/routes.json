@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.88.0",
-  "buildId": "0da816b1104923f0af330f6acbce45de838ffeb6-src-a9b72ea6123bf537",
-  "catalogHash": "sha256:c5c3f782cc528de5e8f949474402a19e7a5e373b678a6cdb17305a596eaf8f93",
-  "docsHash": "sha256:660b2b2891f7ec66337d450dbe8099ef64a339280e206d59d78ccf4ec90d1312",
+  "buildId": "1d18dedb3ba7a5d6f5e628d2743e577ea903ab96-src-7d6d57934466bf02",
+  "catalogHash": "sha256:03aadea31a5585be72afe4817e94e2a298829aff8e17c4a793d85f4e275ed05e",
+  "docsHash": "sha256:edb17c6683d9a4f593cc41c62a5b41a248009c2e6a8a90e4c3fb4d27a1b2979e",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -906,7 +906,7 @@
         "getState"
       ],
       "method": "measure",
-      "usage": "实体/面/边精确测量；属性区“计算精确尺寸、面积与体积”调用 measure(kind:body)，完成后读 getState().bodies[].area，单位mm²。局部材料用 kind:region 加轴对齐 minMm/maxMm，只读交集体积，不回填整体度量。两点距离用 points:[XYZ,XYZ]，来源标为输入坐标。"
+      "usage": "实体/面/边精确测量；属性区“计算精确尺寸、面积与体积”调用 measure(kind:body)，完成后读 getState().bodies[].area，单位mm²。单实体的跨周期面另读 volumeCheck 原值、复核状态和面编号。局部材料用 kind:region 加轴对齐 minMm/maxMm，只读交集体积，不回填整体度量。两点距离用 points:[XYZ,XYZ]，来源标为输入坐标。"
     },
     "measureRelation": {
       "tools": [

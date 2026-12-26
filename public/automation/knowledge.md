@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.88.0 · sha256:c5c3f782cc528de5e8f949474402a19e7a5e373b678a6cdb17305a596eaf8f93
+API 1.88.0 · sha256:03aadea31a5585be72afe4817e94e2a298829aff8e17c4a793d85f4e275ed05e
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -14954,7 +14954,7 @@ workbench.invokeExtension: contextPolicy=revision
       "getState"
     ],
     "method": "measure",
-    "usage": "实体/面/边精确测量；属性区“计算精确尺寸、面积与体积”调用 measure(kind:body)，完成后读 getState().bodies[].area，单位mm²。局部材料用 kind:region 加轴对齐 minMm/maxMm，只读交集体积，不回填整体度量。两点距离用 points:[XYZ,XYZ]，来源标为输入坐标。"
+    "usage": "实体/面/边精确测量；属性区“计算精确尺寸、面积与体积”调用 measure(kind:body)，完成后读 getState().bodies[].area，单位mm²。单实体的跨周期面另读 volumeCheck 原值、复核状态和面编号。局部材料用 kind:region 加轴对齐 minMm/maxMm，只读交集体积，不回填整体度量。两点距离用 points:[XYZ,XYZ]，来源标为输入坐标。"
   },
   "inspectPrintability": {
     "tools": [
@@ -216433,7 +216433,7 @@ workbench.invokeExtension: contextPolicy=revision
     "区域体积"
   ],
   "inputContract": "measure({context,bodyId,kind?:\"body\"|\"face\"|\"edge\"|\"region\",topologyId?,minMm?,maxMm?}) 或 measure({context,points:[[x,y,z],[x,y,z]]}); 面/边需当前范围内的非负整数 topologyId；整个实体测量不接受 topologyId。kind:region 用轴对齐 minMm/maxMm 做只读精确交集体积，不接受 topologyId 或 points，也不回填实体的整体体积。坐标点模式不可混用实体或区域字段。",
-  "outputContract": "status=read、单位与当前 context。实体返回 bounds/volume/area/solidCount/shellCount；待计算的工程实体按需量测并回填当前对象。area 为全部 BREP 面的面积 mm²，含孔壁/内腔，组合件按组成面累加，不先融合重叠体。无实体时 volume=null，纯线形状 area=0。面返回 area，边返回 length，圆边另有 radius/diameter。实体/面/边使用 source=exact-brep；区域体积使用 source=exact-brep-aabb-intersection，返回该盒与当前实体的交集体积、solidCount、empty/overlap 和交集团 bounds；不相交时 volume=0 且 empty=true，不是失败。网格和装配整体暂不可用。两点距离使用 source=provided-coordinates，不声称取自模型。区域测量不改变 revision，也不把局部体积写入实体度量。",
+  "outputContract": "status=read、单位与当前 context。实体返回 bounds/volume/area/solidCount/shellCount；单实体存在超出原 U 域的周期裁剪样条时，另返回 volumeCheck（status、rawVolumeMm3、faces 及分段积分差）。converged 时 volume 用复核值，uncertain 时 volume=null 并返回 reason。待计算的工程实体按需量测并回填当前对象。area 为全部 BREP 面的面积 mm²，含孔壁/内腔，组合件按组成面累加，不先融合重叠体。无实体时 volume=null，纯线形状 area=0。面返回 area，边返回 length，圆边另有 radius/diameter。实体/面/边使用 source=exact-brep；区域体积使用 source=exact-brep-aabb-intersection，返回该盒与当前实体的交集体积、solidCount、empty/overlap 和交集团 bounds；不相交时 volume=0 且 empty=true，不是失败。网格和装配整体暂不可用。两点距离使用 source=provided-coordinates，不声称取自模型。区域测量不改变 revision，也不把局部体积写入实体度量。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -216695,7 +216695,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cea1152ff812fb0d283de0173d40e6d6a89cd8c7e35968216a3b6f3b964eb468"
+  "docsHash": "sha256:c1fd359b8d4d25b0b622dffd8014f0665f0ae489cba0c782b6dba6a74e8fbf6f"
 }
 ```
 

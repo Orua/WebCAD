@@ -1,9 +1,9 @@
 {
   "version": "1.88.0",
-  "buildId": "0da816b1104923f0af330f6acbce45de838ffeb6-src-a9b72ea6123bf537",
+  "buildId": "1d18dedb3ba7a5d6f5e628d2743e577ea903ab96-src-7d6d57934466bf02",
   "searchVersion": "2",
-  "catalogHash": "sha256:c5c3f782cc528de5e8f949474402a19e7a5e373b678a6cdb17305a596eaf8f93",
-  "docsHash": "sha256:660b2b2891f7ec66337d450dbe8099ef64a339280e206d59d78ccf4ec90d1312",
+  "catalogHash": "sha256:03aadea31a5585be72afe4817e94e2a298829aff8e17c4a793d85f4e275ed05e",
+  "docsHash": "sha256:edb17c6683d9a4f593cc41c62a5b41a248009c2e6a8a90e4c3fb4d27a1b2979e",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -2233,7 +2233,7 @@
       "title": "measure",
       "category": "page-method",
       "version": "1.88.0",
-      "docsHash": "sha256:cea1152ff812fb0d283de0173d40e6d6a89cd8c7e35968216a3b6f3b964eb468",
+      "docsHash": "sha256:c1fd359b8d4d25b0b622dffd8014f0665f0ae489cba0c782b6dba6a74e8fbf6f",
       "url": "tools/measure.json"
     },
     {
@@ -3753,7 +3753,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:ac1814e035127ad9b1da25ae54ac5753b09cdc86840f11bfeacdd1eeb572273b",
+      "docsHash": "sha256:3e053566544e2bb494cb61b6c6ccd00b729c3f1665d8b261b200439fdb4c8da8",
       "url": "docs/api.ui-coverage.md"
     },
     {

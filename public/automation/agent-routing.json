@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:c5c3f782cc528de5e8f949474402a19e7a5e373b678a6cdb17305a596eaf8f93",
-  "docsHash": "sha256:660b2b2891f7ec66337d450dbe8099ef64a339280e206d59d78ccf4ec90d1312",
+  "catalogHash": "sha256:03aadea31a5585be72afe4817e94e2a298829aff8e17c4a793d85f4e275ed05e",
+  "docsHash": "sha256:edb17c6683d9a4f593cc41c62a5b41a248009c2e6a8a90e4c3fb4d27a1b2979e",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -1036,6 +1036,8 @@
         "壁厚",
         "间隙",
         "测量",
+        "周期面体积",
+        "换域复核",
         "inspect",
         "verify",
         "measure"
