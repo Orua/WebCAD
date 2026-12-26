@@ -1,3 +1,4 @@
+import {raycastThroughSurfaces} from './viewport-experience/selection/preview-pick.js';
 import {applyBodyTexture,applyCompoundColors} from './surface-rendering.js';
 import {applyDesignSurface,sceneLightingState} from './surface-overrides.js';
 import * as THREE from 'three';
@@ -321,7 +322,7 @@ export class CADViewport {
   isVisiblePoint(point){return this.clipPlanes.every(plane=>plane.distanceToPoint(point)>=-1e-7);}
   findSnapCandidates(event,{constraint=null,start=null,verticesOnly=false}={}){
     if(!this.snapEnabled&&!verticesOnly)return [];
-    const rect=this.renderer.domElement.getBoundingClientRect(),radius=event.pointerType==='touch'?22:10,all=[];
+    const rect=event.viewportExperienceRect??this.renderer.domElement.getBoundingClientRect(),radius=event.pointerType==='touch'?22:10,all=[];
     for(const entry of this.drawEntries()){if(!entry.root.visible)continue;
       for(const item of entry.body.snapPoints||[]){if(verticesOnly&&(item.type!=='endpoint'||entry.body.geometryType==='mesh'))continue;const point=new THREE.Vector3(...item.point);if(!this.isVisiblePoint(point))continue;
         if(start&&constraint&&['X','Y','Z','XY','XZ','YZ'].includes(constraint)&&[0,1,2].some(i=>!constraint.includes('XYZ'[i])&&Math.abs(point.getComponent(i)-start.getComponent(i))>1e-5))continue;
@@ -347,13 +348,13 @@ export class CADViewport {
     this.snapCandidates=candidates;if(!same)this.snapCandidateIndex=0;
     return candidates[this.snapCandidateIndex||0]?.point||fallback;
   }
-  ray(e){const r=this.renderer.domElement.getBoundingClientRect();this.pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);this.raycaster.setFromCamera(this.pointer,this.camera);
+  ray(e){const r=e.viewportExperienceRect??this.renderer.domElement.getBoundingClientRect();this.pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);this.raycaster.setFromCamera(this.pointer,this.camera);
     const box=this.bounds(),center=box.getCenter(new THREE.Vector3()),away=this.camera.getWorldDirection(new THREE.Vector3());
     center.addScaledVector(away,box.getSize(new THREE.Vector3()).length()/2);
     this.raycaster.params.Line.threshold=8*worldUnitsPerPixel(this.camera,center,r.height);return this.raycaster;}
   sketchCoordinates(ray){const frame=this.sketch.frameSnapshot,q=new THREE.Quaternion(...frame.quaternion),origin=new THREE.Vector3(...frame.origin),normal=new THREE.Vector3(0,0,1).applyQuaternion(q),world=ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(normal,origin),new THREE.Vector3());if(!world)return null;const local=world.sub(origin).applyQuaternion(q.invert());return [local.x,local.y];}
   sketchWorldPoint(point){const frame=this.sketch.frameSnapshot;return new THREE.Vector3(point[0],point[1],0.04).applyQuaternion(new THREE.Quaternion(...frame.quaternion)).add(new THREE.Vector3(...frame.origin));}
-  pick(e){
+  pick(e){if(!e.viewportExperienceRect&&this.callbacks.onExperiencePick?.(e))return;
     if(this.interactionLocked&&!this.locationMarking)return;
     if(this.surfaceFillVertexPicking&&!this.locationMarking){
       const snap=this.findSnapCandidates(e,{verticesOnly:true})[0];
@@ -369,10 +370,10 @@ export class CADViewport {
       if(!previous||Math.hypot(point[0]-previous[0],point[1]-previous[1])>1e-7){this.sketch.points.push(point);this.drawSketch();}
     }return;}
     const visibleEntries=[...this.drawEntries()].filter(v=>v.root.visible);
-    const hits=ray.intersectObjects(visibleEntries.map(v=>v.mesh),false).filter(hit=>this.isVisiblePoint(hit.point));
+    const meshesAtPointer=visibleEntries.map(v=>v.mesh),hits=(e.altKey&&!this.measuring?raycastThroughSurfaces(ray,meshesAtPointer):ray.intersectObjects(meshesAtPointer,false)).filter(hit=>this.isVisiblePoint(hit.point));
     if(this.measuring){const point=this.snapPoint(e,hits[0]?.point);if(point)this.addMeasure(point);return;}
     if(this.selectionMode==='view')return;
-    if(e.altKey){const type=this.selectionMode,raw=type==='edge'?ray.intersectObjects(visibleEntries.filter(v=>!v.body.member).flatMap(v=>this.edgePickTargets(v)),false).filter(hit=>this.isVisiblePoint(hit.point)):hits,seen=new Set(),candidates=[];for(const hit of raw){if(type!=='body'&&hit.object.userData.assemblyPart)continue;const id=hit.object.userData.bodyId,topologyId=type==='edge'?hit.object.userData.edgeId:type==='face'?hit.object.userData.body.faceGroups?.find(group=>hit.faceIndex*3>=group.start&&hit.faceIndex*3<group.start+group.count)?.faceId:undefined,key=`${id}:${type}:${topologyId}`;if(!id||seen.has(key)||type!=='body'&&topologyId===undefined)continue;seen.add(key);candidates.push({id,type,topologyId,point:hit.point.toArray(),distance:hit.distance});if(candidates.length===50)break;}this.callbacks.onPickCandidates?.(candidates);return;}
+    if(e.altKey){const type=this.selectionMode,raw=type==='edge'?rankEdgeHits(ray.intersectObjects(visibleEntries.filter(v=>!v.body.member).flatMap(v=>this.edgePickTargets(v)),false).filter(hit=>this.isVisiblePoint(hit.point)),this.camera,this.pointer,(e.viewportExperienceRect?.width??this.renderer.domElement.clientWidth),(e.viewportExperienceRect?.height??this.renderer.domElement.clientHeight),9):hits,seen=new Set(),candidates=[];for(const hit of raw){if(type!=='body'&&hit.object.userData.assemblyPart)continue;const id=hit.object.userData.bodyId,topologyId=type==='edge'?hit.object.userData.edgeId:type==='face'?hit.object.userData.body.faceGroups?.find(group=>hit.faceIndex*3>=group.start&&hit.faceIndex*3<group.start+group.count)?.faceId:undefined,key=`${id}:${type}:${topologyId}`;if(!id||seen.has(key)||type!=='body'&&topologyId===undefined)continue;seen.add(key);candidates.push({id,type,topologyId,point:hit.point.toArray(),distance:hit.distance});if(candidates.length===50)break;}this.callbacks.onPickCandidates?.(candidates);return;}
     let hit=hits[0],type=this.selectionMode,topologyId;
     if(type==='body'){
       const curves=visibleEntries.filter(v=>!v.body.indices.length).flatMap(v=>this.edgePickTargets(v));
@@ -381,7 +382,7 @@ export class CADViewport {
     }
     if(type==='edge'){
       const visible=visibleEntries,edges=visible.filter(v=>!v.body.member).flatMap(v=>this.edgePickTargets(v).filter(o=>o.userData.type==='edge')),
-        rect=this.renderer.domElement.getBoundingClientRect(),occlusionRay=new THREE.Raycaster(),meshes=visible.map(v=>v.mesh);
+        rect=e.viewportExperienceRect??this.renderer.domElement.getBoundingClientRect(),occlusionRay=new THREE.Raycaster(),meshes=visible.map(v=>v.mesh);
       const candidates=rankEdgeHits(ray.intersectObjects(edges,false).filter(h=>this.isVisiblePoint(h.point)),this.camera,this.pointer,rect.width,rect.height);
       hit=candidates.find(candidate=>{
         const p=candidate.point.clone().project(this.camera);occlusionRay.setFromCamera(new THREE.Vector2(p.x,p.y),this.camera);
@@ -522,21 +523,29 @@ export class CADViewport {
     const far=Math.max(near+extent,max+extent*.15);
     if(near!==camera.near||far!==camera.far){camera.near=near;camera.far=far;camera.updateProjectionMatrix();}
   }
-  renderFrame(forceFine=false,frame={}){this.roundGuide?.render();this.controls.update();this.scene.updateMatrixWorld();this.camera.updateMatrixWorld();this.updateDepthRange();this.logoGuide?.render();this.reliefGuide?.render();this.updateDisplayDetail(forceFine);for(const entry of this.drawEntries())entry.edgeBatch?.sync();this.updateLocationMarkers();
+  renderFrame(forceFine=false,frame={}){
+    const experienceTiming=this.callbacks.onExperienceFrameStart?.(forceFine,frame);
+    if(experienceTiming?.skip)return;
+    try{
+this.roundGuide?.render();this.controls.update();this.scene.updateMatrixWorld();this.camera.updateMatrixWorld();this.updateDepthRange();this.logoGuide?.render();this.reliefGuide?.render();this.updateDisplayDetail(forceFine);for(const entry of this.drawEntries())entry.edgeBatch?.sync();this.updateLocationMarkers();
+    const restoreExperience = this.callbacks.onExperienceFrame?.();
+    try {
     // Keep the surface and the already presented canvas intact. For dense views,
     // defer the extra cavity depth pass until the camera settles.
     const useOcclusion=this.mode!=='wire'&&this.mode!=='transparentEdges'&&
       !(this.displayDetail.phase==='interactive-preview'&&this.displayDetail.previewTriangles>=MOVING_OCCLUSION_TRIANGLE_LIMIT);
-    const stamp=[this.camera.matrixWorld.elements,this.camera.projectionMatrix.elements,this.scene.background?.getHex(),this.clipPlanes.map(p=>[p.normal.toArray(),p.constant]),this.renderer.toneMappingExposure,this.modelContext,this.scene.environment?.id,this.displayPreferences,this.finishKey,this.partFinishes,this.selected,this.topology,useOcclusion];
-    this.scene.traverse(o=>{if(o.geometry||o.isLight)stamp.push([o.id,o.visible,o.matrixWorld.elements,o.geometry?.id,o.intensity,o.material?.color?.getHex(),o.material?.emissive?.getHex(),o.material?.opacity,o.material?.wireframe,o.material?.version,o.material?.map?.id,o.material?.envMap?.id,o.material?.roughness,o.material?.metalness]);});
+    const experienceStamp=this.callbacks.onExperienceStamp?.();const stamp=[experienceStamp?experienceStamp(this.camera.matrixWorld.elements):this.camera.matrixWorld.elements,experienceStamp?experienceStamp(this.camera.projectionMatrix.elements):this.camera.projectionMatrix.elements,this.scene.background?.getHex(),this.clipPlanes.map(p=>[p.normal.toArray(),p.constant]),this.renderer.toneMappingExposure,this.modelContext,this.scene.environment?.id,this.displayPreferences,this.finishKey,this.partFinishes,this.selected,this.topology,useOcclusion];
+    this.scene[experienceStamp?'traverseVisible':'traverse'](o=>{if(o.geometry||o.isLight)stamp.push([o.id,o.visible,experienceStamp?experienceStamp(o.matrixWorld.elements):o.matrixWorld.elements,o.geometry?.id,o.intensity,o.material?.color?.getHex(),o.material?.emissive?.getHex(),o.material?.opacity,o.material?.wireframe,o.material?.version,o.material?.map?.id,o.material?.envMap?.id,o.material?.roughness,o.material?.metalness]);});
     const key=JSON.stringify(stamp),submitStart=performance.now(),autoReset=this.renderer.info.autoReset;let submittedTriangles=0,drawCalls=0;
-    try{this.renderer.info.autoReset=false;this.renderer.info.reset();if(forceFine||key!==this.lastFrameKey){this.metalOcclusion.render(this.scene,this.camera,{enabled:useOcclusion,clippingPlanes:this.clipPlanes});this.renderer.render(this.scene,this.camera);this.lastFrameKey=key;this.cachedFrameReused=false;submittedTriangles=this.renderer.info.render.triangles;drawCalls=this.renderer.info.render.calls;this.lastRenderedTriangles=submittedTriangles;}else this.cachedFrameReused=true;}finally{this.renderer.info.autoReset=autoReset;}
+    try{this.renderer.info.autoReset=false;this.renderer.info.reset();if(forceFine||key!==this.lastFrameKey){if(!this.callbacks.onExperienceRender?.()){this.metalOcclusion.render(this.scene,this.camera,{enabled:useOcclusion,clippingPlanes:this.clipPlanes});const drawPrimary=()=>this.renderer.render(this.scene,this.camera);if(!this.callbacks.onExperienceTransparency?.(drawPrimary))drawPrimary();}this.lastFrameKey=key;this.cachedFrameReused=false;submittedTriangles=this.renderer.info.render.triangles;drawCalls=this.renderer.info.render.calls;this.lastRenderedTriangles=submittedTriangles;}else this.cachedFrameReused=true;}finally{this.renderer.info.autoReset=autoReset;}
     const cpuSubmitMs=performance.now()-submitStart;this.displayDetail.actualRenderedTriangles=this.lastRenderedTriangles;const position=this.anchorProxy.position.clone().project(this.camera),width=this.host.clientWidth,height=this.host.clientHeight;this.anchorMarker.style.transform=`translate(${(position.x+1)*width/2}px,${(1-position.y)*height/2}px)`;this.anchorMarker.hidden=!this.anchorVisible||position.z>1;this.renderedContext=this.modelContext?{...this.modelContext}:null;this.frameSequence++;this.displayError=null;
     const context=this.callbacks.performanceContext?.()??{};
     this.performanceSampler.record({...context,...this.performanceCounts,timestampMs:frame.timestampMs??performance.now(),frameSource:frame.frameSource??'synchronous',
       foreground:document.hasFocus(),visible:document.visibilityState==='visible',interactive:!forceFine&&(this.userViewActive||this.viewInteraction==='moving'||this.viewInteraction==='settling'),
       capture:forceFine,cachedFrameReused:this.cachedFrameReused,resizing:performance.now()<(this.performanceResizingUntil??0),contextLost:this.renderer.getContext().isContextLost(),cpuSubmitMs,submittedTriangles,drawCalls});
     if(frame.frameSource==='animation-frame'&&frame.timestampMs>=this.nextPerformanceTick){this.nextPerformanceTick=frame.timestampMs+500;this.callbacks.onPerformanceTick?.();}
+    } finally { restoreExperience?.(); }
+    } finally { experienceTiming?.end?.(); }
   }
   // requestAnimationFrame is paused in hidden/background tabs (and throttled when occluded), which used to hang
   // setView/capture until the user looked at the tab. Render synchronously when hidden; otherwise race rAF

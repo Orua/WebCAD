@@ -225,6 +225,7 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
         const start = draft.start;
         const geometry = spatialLineSpec(start, point, draft.frame, crypto.randomUUID());
         const metrics = spatialLineMetrics(start, point, draft.frame);
+        if (!canStart() || !sameStamp(context, getContext())) return close();
         committing = done.disabled = true;
         const result = await api.run({context, idempotencyKey: crypto.randomUUID(),
           steps: [{id: 'space-line', method: 'add', args: geometry}]});

@@ -33,7 +33,7 @@ export function installRectangleSelection(viewport){
   viewport.controls.enabled=previous.controlsEnabled;if(cancelPick)viewport.suppressPickUntil=Date.now()+200;
   if(canvas.hasPointerCapture?.(previous.pointerId))canvas.releasePointerCapture(previous.pointerId);
  };
- const down=e=>{if(drag||e.button!==0||e.altKey||viewport.busy||viewport.selectionMode!=='body'||viewport.gizmoMode!=='off'||viewport.anchorDragEnabled||viewport.sketch||viewport.measuring)return;
+ const down=e=>{if(viewport.callbacks.isExperienceSplit?.()||drag||e.button!==0||e.altKey||viewport.busy||viewport.selectionMode!=='body'||viewport.gizmoMode!=='off'||viewport.anchorDragEnabled||viewport.sketch||viewport.measuring)return;
   const r=canvas.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,rect:r,pointerId:e.pointerId,controlsEnabled:viewport.controls.enabled,additive:e.shiftKey||e.ctrlKey};viewport.controls.enabled=false;canvas.setPointerCapture(e.pointerId);
  };
  const move=e=>{if(!drag||e.pointerId!==drag.pointerId||!box&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;

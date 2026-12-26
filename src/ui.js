@@ -691,7 +691,7 @@ export function createUI(root,callbacks={}) {
  function sketchProfileDialog(feature=null,{editMode}={}){
     const d=openDialog(feature?'编辑轮廓':'绘制轮廓','选一个形状，或在画图区连续点击绘制。完成轮廓后，用“轮廓加工”拉伸实体。',{returnToSelect:true});
     d.dataset.commandId='sketchProfile';
-    const form=element('form',{class:'parameter-form'}),editor=mountProfileEditor(form,feature?.params),note=element('p',{class:'property-footnote wide'},feature?'修改后会按原平面快照重建后续特征；当前锚点变化不会搬动旧轮廓。':'当前参考锚点的位置与方向将在提交时保存为本轮廓的快照。');
+    const form=element('form',{class:'parameter-form'}),editor=mountProfileEditor(form,feature?.params,{getFrame:()=>plane}),note=element('p',{class:'property-footnote wide'},feature?'修改后会按原平面快照重建后续特征；当前锚点变化不会搬动旧轮廓。':'当前参考锚点的位置与方向将在提交时保存为本轮廓的快照。');
     const diagnostic=element('div',{class:'profile-diagnostic wide','aria-live':'polite'});
     let plane=feature?.placement?.frameSnapshot||{origin:[...state.document.referenceSystem.workFrame.origin],quaternion:[...state.document.referenceSystem.workFrame.quaternion]},previousView=null;
     d._onClose=()=>{if(previousView)callbacks.onProfileViewRestore?.(previousView);};
@@ -1186,6 +1186,29 @@ if(body?.badgeReport){const r=body.badgeReport;area.append(element('p',{class:'p
  api.setHostControl=state=>{if(state.locked&&!hostControlState.locked){closeFrameEditor();closeDialog(false);}hostControlState={...state};syncAgentFocus();syncHostControl();};
  api.setAgentPanel=state=>{agentPanelVisible=state.visible;agentPanelPhase=state.phase;syncAgentFocus();syncHostControl();agentToggle.setAttribute('aria-pressed',String(state.visible));const label=state.visible?'退出 Agent，恢复编辑':'进入 Agent 模式';agentToggle.title=state.error?label+' · '+state.error:label;agentToggle.setAttribute('aria-label',label);agentToggle.dataset.phase=state.phase;};
  api.discardForSelection=()=>{if(dialog?._logoPlacing)return;if(dialog?._acceptSelection)return;if(logoDraft?.awaitingFace&&!dialog)return;propertyDraftDirty=false;propertyId=null;lastPropKey='';logoDraft=null;if(frameDraft)closeFrameEditor();closeDialog();q('[data-discard-prompt]')?.remove();};
+
+ api.contextCommandEntries=()=>{
+   const actions = new Set(UI_LAYOUT.tabs.flatMap(tab => tab.groups.flatMap(([, group]) => group)));
+   const custom = [
+     {id:'hideSelected',label:'隐藏',available:state.selectedIds.length===1},
+     {id:'isolateSelected',label:'仅看选中',available:state.selectedIds.length>0},
+     {id:'appearance',label:'材质',available:state.selectedIds.length===1 && !!q('.appearance-panel')},
+   ];
+   const aliases = {fillet:'圆角 倒圆',faceExtrude:'拉伸 切除',offsetSurface:'偏移',moveTool:'平移'};
+   return [...[...actions].map(action=>({id:action,label:names[action]||action,keywords:aliases[action],
+     available:!toolDisabledReason(action,state)})),...custom];
+ };
+ api.runContextCommand=action=>{
+   if(action==='hideSelected')return callbacks.onVisibility?.(state.selectedIds[0]);
+   if(action==='isolateSelected')return callbacks.onTemporaryDisplay?.('selectedOnly');
+   if(action==='appearance'){
+     const property=q('.appearance-panel');
+     property?.scrollIntoView({block:'nearest'});
+     property?.querySelector('select')?.focus({preventScroll:true});
+     return;
+   }
+   return run(action);
+ };
  api.showPickCandidates=candidates=>{q('.occlusion-candidates')?.remove();const panel=element('div',{class:'occlusion-candidates'});panel.append(element('strong',{},`遮挡候选 · ${candidates.length} 项`),button('关闭',()=>panel.remove(),'secondary'));for(const candidate of candidates){const name=state.bodies.find(body=>body.id===candidate.id)?.name||candidate.id;panel.append(button(`${name}${candidate.type==='body'?'':` · ${candidate.type==='face'?'面':'边'} ${candidate.topologyId}`}`,()=>{callbacks.onPickCandidate?.(candidate);panel.remove();},'secondary'));}if(!candidates.length)panel.append(element('p',{},'此位置没有可见候选'));q('.canvas-panel').append(panel);};
  api.hasActiveTask=()=>propertyDraftDirty||activeTask();
  api.clearPropertyDraft=()=>{propertyDraftDirty=false;lastPropKey='';renderProperties();};

@@ -1,3 +1,29 @@
+import {createExperienceControls} from './viewport/experience-controls.js';
+import {createCrossingTransparency} from './viewport-experience/rendering/crossing-transparency.js';
+let eCrossingTransparency;
+import {mountSpatialLine} from './viewport-experience/drafting/spatial-line-panel.js';
+let eSpatialLine;
+import {mountFramePerformance} from './viewport-experience/performance/performance-panel.js';
+let eFramePerformance;
+import {createMultiView, addViewLayoutChoice} from './viewport-experience/navigation/multi-view.js';
+import './viewport-experience/navigation/multi-view.css';
+let eMultiView;
+import {mountRenderModes} from './viewport-experience/rendering/mode-panel.js';
+let eRenderModes;
+import {mountContextMenu} from './viewport-experience/interaction/context-menu.js';
+let eContextMenu;
+import {mountInstantMeasure} from './viewport-experience/selection/measure-panel.js';
+let eInstantMeasure;
+function eMeasureStatus(message) {
+  void eInstantMeasure?.measurePoints(viewport.measuring.map(point => point.toArray()));
+  setStatus(message);
+}
+import {createCandidateChooser} from './viewport-experience/selection/pick-candidates.js';
+let ePickChooser;
+
+import {mountCameraBookmarks} from './viewport-experience/navigation/bookmark-panel.js';
+import {mountFrameComparison} from './viewport-experience/comparison/comparison-panel.js';
+let eBookmarks;
 import {createViewportSelectionIntent,applyViewportSelectionRecovery} from './ui/freeform/reference-selection.js';
 import {applyReferenceUpdates} from './apply-reference-updates.js';
 import {featureReferencesCover} from './modeling/feature-references/contract.js';
@@ -292,17 +318,21 @@ const ui=createUI(document.getElementById('app'),{
   onProfileView:frame=>viewport.viewFrame(frame),
   onProfileViewRestore:previous=>viewport.restoreFrameView(previous),
 });
-const viewport=new CADViewport(document.getElementById('viewport'),{
+const viewport=new CADViewport(document.getElementById('viewport'),{onExperienceFrameStart:(force,frame)=>eFramePerformance?.frameStart(force,frame),onExperienceStamp:()=>eFramePerformance?.fingerprint(),onExperienceRender:()=>{
+    const split=eMultiView?.draw();
+    if(split)eCrossingTransparency?.clear('split-view');
+    return split;
+  },onExperienceTransparency:draw=>eCrossingTransparency?.draw(draw),onExperiencePick:event=>eMultiView?.pick(event),isExperienceSplit:()=>eMultiView?.active(),onExperienceFrame:()=>eRenderModes?.beforeFrame(),
   performanceContext:()=>({documentInstanceId,geometryRevision:revision,kernelBusy:busy||pending.size>0,previewBusy:!!previewNext||previewComputing,initializing:!kernelReady}),
   onPerformanceTick:()=>{void performanceRuntime.tick().catch(error=>console.warn('Performance observation failed',error));},
   onRefineDisplay:input=>busy||!kernelReady||pending.size?null:request('refineDisplay',input),
   onRectangleSelect:input=>selectRectangle(input),
   onPick:pick,
   onLocationMark:hit=>{deliverLocationMarker(hit).catch(reportError);},
-  onPickCandidates:candidates=>ui.showPickCandidates(candidates),
+  onPickCandidates:candidates=>ePickChooser.open(candidates),
   onSketch:({expectedFrameVersion,...params})=>{if(expectedFrameVersion!==documentModel.referenceSystem.workFrame.frameVersion){reportError(Object.assign(new Error('绘制期间参考锚点已变化，请重新绘制，避免轮廓落在错误平面。'),{code:'STALE_REFERENCE'}));return;}performAction('extrude',params).catch(reportError);},
-  onMeasure:(distance,delta)=>setStatus(`距离 ${distance.toFixed(3)} mm · ΔX ${delta[0].toFixed(3)} / ΔY ${delta[1].toFixed(3)} / ΔZ ${delta[2].toFixed(3)}`),
-  onInteraction:mode=>ui.update({interactionMode:mode}),
+  onMeasure:(distance,delta)=>eMeasureStatus(`距离 ${distance.toFixed(3)} mm · ΔX ${delta[0].toFixed(3)} / ΔY ${delta[1].toFixed(3)} / ΔZ ${delta[2].toFixed(3)}`),
+  onInteraction:mode=>{ui.update({interactionMode:mode});queueMicrotask(()=>eInstantMeasure?.update());},
   onRenderError:error=>ui.showError(error),
   onTransformStart:()=>({revision,documentInstanceId}),
   onTransform:async(params,gesture)=>{assertHumanEditing();if(gesture.context?.revision!==revision||gesture.context?.documentInstanceId!==documentInstanceId||!bodies.some(body=>body.id===gesture.bodyId))throw Object.assign(new Error('拖动期间模型已变化，请重新拖动'),{code:'STALE_REFERENCE'});const previousIds=new Set(bodies.map(body=>body.id)),result=await addFeature('transform',params,{refs:[gesture.bodyId],expectedRevision:gesture.context.revision});return {bodyId:result.bodies.find(body=>!previousIds.has(body.id))?.id};},
@@ -310,7 +340,101 @@ const viewport=new CADViewport(document.getElementById('viewport'),{
   onDragSnap:async input=>{const atRevision=revision,atInstance=documentInstanceId;const result=await request('dragSnap',{input});if(revision!==atRevision||documentInstanceId!==atInstance)throw new Error('模型在拖动吸附计算期间已变化，请重新拖动');return result;},
   onWorkFrameMove:rawOrigin=>{assertHumanEditing();const origin=quantizeModelParams({origin:rawOrigin},viewport.displayPreferences).origin;return ui.updateFrameDraft(origin)?undefined:runEditorAction('reference.setWorkFrame',{origin,quaternion:[...documentModel.referenceSystem.workFrame.quaternion]});},
 });
+
 installHostInteractionGuard(document,()=>hostControl.get().locked,target=>target===viewport.renderer.domElement);
+let viewStorage;
+try { viewStorage = window.localStorage; } catch { /* Storage is optional. */ }
+eBookmarks = mountCameraBookmarks(viewport.host, {
+  viewport,
+  getContext: () => ({documentId: documentModel.documentId, documentInstanceId, revision}),
+  storage: viewStorage,
+  getSelection: () => ({bodyIds: selectedIds, point: selectedTopology?.point}),
+  onDisplayChange: () => refresh(),
+});
+const eComparison = mountFrameComparison(viewport.host, {
+  viewport,
+  getContext: () => ({documentId: documentModel.documentId, documentInstanceId, revision}),
+  restoreCamera: eBookmarks.bookmarks.restoreState,
+});
+
+ePickChooser = createCandidateChooser({viewport,
+  readContext: () => ({documentInstanceId, revision, selection: {ids: selectedIds, topology: selectedTopology}}),
+  getName: id => bodies.find(body => body.id === id)?.name,
+  onPick: candidate => { if (!hostControl.get().locked) pick(candidate, false); },
+});
+
+eInstantMeasure = mountInstantMeasure(viewport.host, {
+  api: {
+    measure: input => pageAPI.measure(input),
+    measureRelation: input => pageAPI.measureRelation(input),
+    queryGeometry: input => pageAPI.queryGeometry(input),
+  },
+  readState: () => ({
+    context: {sessionId: pageSessionId, documentId: documentModel.documentId, documentInstanceId, revision},
+    selection: {bodyIds: selectedIds, topology: selectedTopology},
+    blocked: busy || !kernelReady || previewComputing || !!previewNext,
+    measuring: !!viewport.measuring,
+  }),
+  findBody: id => bodies.find(body => body.id === id),
+});
+
+eContextMenu = mountContextMenu({
+  viewport, storage: viewStorage,
+  getContext: () => ({
+    key: JSON.stringify([documentInstanceId, revision, selectedIds, selectedTopology, viewport.selectionMode]),
+    type: selectedTopology?.ids?.length ? selectedTopology.type === 'face' && selectedTopology.geomType === 'PLANE'
+      ? 'planar' : selectedTopology.type : selectedIds.length ? 'body' : 'none',
+    blocked: busy || !kernelReady || !!previewNext || ui.hasActiveTask() || viewport.interactionLocked || !!viewport.measuring,
+  }),
+  getEntries: () => ui.contextCommandEntries(),
+  run: action => { assertHumanEditing(); return ui.runContextCommand(action); },
+});
+
+eRenderModes = mountRenderModes(viewport, {
+  getContext: () => ({documentInstanceId, revision}),
+  comparison: eComparison.comparison,
+});
+
+eMultiView = createMultiView(viewport);
+addViewLayoutChoice(viewport.host.querySelector('.viewport-e-render-modes section'), eMultiView, viewport);
+
+eFramePerformance = mountFramePerformance(viewport, viewport.host.querySelector('.viewport-e-render-modes section'));
+
+eSpatialLine = mountSpatialLine(viewport, {
+  getContext: () => pageAPI.createRequestContext(),
+  getFrame: () => documentModel.referenceSystem.workFrame,
+  canStart: () => !hostControl.get().locked && kernelReady && !busy && !previewNext && !previewComputing && !ui.hasActiveTask()
+    && !viewport.sketch && !viewport.measuring && !viewport.locationMarking && !viewport.anchorDragEnabled
+    && !viewport.interactionLocked && viewport.gizmoMode === 'off'
+    && !eMultiView?.active(),
+  api: {
+    queryGeometry: input => pageAPI.queryGeometry(input),
+    run: input => { assertHumanEditing(); return pageAPI.run(input); },
+  },
+});
+
+eCrossingTransparency = createCrossingTransparency(viewport);
+const eTransparencyOption = document.createElement('label');
+const eTransparencyToggle = document.createElement('input');
+eTransparencyToggle.type = 'checkbox';
+eTransparencyToggle.checked = true;
+eTransparencyToggle.addEventListener('change', () => eCrossingTransparency.setEnabled(eTransparencyToggle.checked));
+eTransparencyOption.append(eTransparencyToggle, '交叉透明排序');
+viewport.host.querySelector('.viewport-e-render-modes section').append(eTransparencyOption);
+
+function spatialLineState(){
+  const {start,pending}=eSpatialLine.read();
+  return {active:eSpatialLine.active(),pending:Boolean(pending),start:start?[...start]:null};
+}
+function requireSingleViewport(){
+  if(eMultiView.active()) throw Object.assign(new Error('请先切换到单视图再使用屏幕坐标。'),{code:'UI_TASK_ACTIVE'});
+}
+const viewExperience = createExperienceControls({
+  bookmarks:eBookmarks.bookmarks, comparison:eComparison.comparison, navigation:eBookmarks.navigation,
+  renderModes:eRenderModes.modes, multiView:eMultiView, framePerformance:eFramePerformance,
+  transparency:eCrossingTransparency, viewport, refresh,
+});
+let comparisonInstance = documentInstanceId;
 const performanceRuntime=createPerformanceRuntime({
   getSnapshot:()=>viewport.performanceState(),
   getContext:()=>({documentInstanceId,geometryRevision:revision,blocked:busy||!kernelReady||pending.size>0||!!previewNext||previewComputing||ui.hasActiveTask()||displayBatchDepth>0}),
@@ -355,7 +479,9 @@ function flushDisplayBatch(){
 function endDisplayBatch(){if(displayBatchDepth>0&&--displayBatchDepth===0){flushDisplayBatch();recoverySaveQueue.resume();}}
 // Same as endDisplayBatch, but the upload/refresh runs on the next task so the batch receipt is reported first.
 function endDisplayBatchDeferred(){if(displayBatchDepth>0&&--displayBatchDepth===0)setTimeout(()=>{if(displayBatchDepth===0){flushDisplayBatch();recoverySaveQueue.resume();}},0);}
-function refresh(){if(displayBatchDepth){deferredRefresh=true;return;}document.title=(dirty?'● ':'')+documentModel.name+' — WebCAD';const url=new URL(location.href);if(requestedDocumentHold&&requestedDocumentHold.blankDocumentId===null)requestedDocumentHold.blankDocumentId=documentModel.documentId;if(requestedDocumentHold&&documentModel.documentId!==requestedDocumentHold.blankDocumentId)requestedDocumentHold=null;if(!requestedDocumentHold&&url.searchParams.get('document')!==documentModel.documentId){url.searchParams.set('document',documentModel.documentId);history.replaceState(null,'',url);}ui.update({renderQuality:qualityState(),document:documentModel,bodies,selectedIds,selectedTopology,undoAvailable:undoStack.length>0,redoAvailable:redoStack.length>0,busy,status,kernelReady,dirty,displayPreferences:viewport.displayPreferences,metalFinish:viewport.finishKey,aiStatus,revision,viewState:{quality:qualityKey,display:viewport.mode,projection:viewport.camera.isOrthographicCamera?'orthographic':'perspective',grid:viewport.grid.visible,snap:viewport.snapEnabled,gizmo:viewport.gizmoMode,transform:viewport.getTransformState(),selection:viewport.selectionMode,anchorDrag:viewport.anchorDragEnabled,anchorVisible:viewport.anchorVisible,temporaryDisplay:viewport.temporaryDisplay}});notifyAgentState();}
+function refresh(){
+  if(comparisonInstance!==documentInstanceId){comparisonInstance=documentInstanceId;eComparison.comparison.clear();}
+  eSpatialLine?.check();eContextMenu?.check();eInstantMeasure?.update();ePickChooser?.check();eBookmarks?.navigation?.check();if(displayBatchDepth){deferredRefresh=true;return;}document.title=(dirty?'● ':'')+documentModel.name+' — WebCAD';const url=new URL(location.href);if(requestedDocumentHold&&requestedDocumentHold.blankDocumentId===null)requestedDocumentHold.blankDocumentId=documentModel.documentId;if(requestedDocumentHold&&documentModel.documentId!==requestedDocumentHold.blankDocumentId)requestedDocumentHold=null;if(!requestedDocumentHold&&url.searchParams.get('document')!==documentModel.documentId){url.searchParams.set('document',documentModel.documentId);history.replaceState(null,'',url);}ui.update({renderQuality:qualityState(),document:documentModel,bodies,selectedIds,selectedTopology,undoAvailable:undoStack.length>0,redoAvailable:redoStack.length>0,busy,status,kernelReady,dirty,displayPreferences:viewport.displayPreferences,metalFinish:viewport.finishKey,aiStatus,revision,viewState:{quality:qualityKey,display:viewport.mode,projection:viewport.camera.isOrthographicCamera?'orthographic':'perspective',grid:viewport.grid.visible,snap:viewport.snapEnabled,gizmo:viewport.gizmoMode,transform:viewport.getTransformState(),selection:viewport.selectionMode,anchorDrag:viewport.anchorDragEnabled,anchorVisible:viewport.anchorVisible,temporaryDisplay:viewport.temporaryDisplay}});notifyAgentState();}
 function setStatus(message){status=message;ui.setStatus(t(message));}
 function reportError(error){console.error(error);const recovery=errorRecovery(error);ui.showError(error);setStatus(recovery.userMessage);}
 function recordTimedTimeline(...args){const t=performance.now();try{return recordTimeline(...args);}finally{historyPerformance.historyDiffMs=(historyPerformance.historyDiffMs||0)+performance.now()-t;}}
@@ -1766,9 +1892,9 @@ const pageAPI=createPageAPI({
   decideServicesWait:input=>decideServicesWait(input.jobId,input.decision),
   servicesRouting:()=>({operationPolicy:{localOnly:EXECUTION_POLICY.localOnlyOperations,conditionalServices:EXECUTION_POLICY.servicesEligibleOperations,quickModels:'all-local',unknownOperation:EXECUTION_POLICY.unknownOperation},unavailableOperations:tbdCapabilities.operations,policyVersion:EXECUTION_POLICY.policyVersion,executionTimeouts:{localTimeoutMs:getServicesConfig().localTimeoutMs,serverWaitMs:getServicesConfig().serverWaitMs},pendingWait:pendingServicesWait?{jobId:pendingServicesWait.jobId,elapsedMs:pendingServicesWait.elapsedMs,execution:pendingServicesWait.execution,requestKey:pendingServicesWait.requestKey,decisionRequired:true}:null,lastDecision:lastServicesDecision?.documentInstanceId===documentInstanceId?clone(lastServicesDecision):null,lastReliefDesign:lastReliefDesignReceipt?.documentInstanceId===documentInstanceId?clone(lastReliefDesignReceipt):null,historyStorage:'bounded-session-memory',automaticUploadConsent:getServicesConfig().allowGeometryUploads}),
   history:()=>timelineList(documentModel),materialSettings:()=>validateMaterialSettings(documentModel.materialSettings),
-  locationMarker:async input=>{if(input.screen)return deliverLocationMarker(viewport.pickLocation(input.screen));if(input.active!==undefined){if(input.active){if(!hostControl.get().connected)throw Object.assign(new Error('请先连接原生 Agent，再标记位置。'),{code:'AGENT_COMPOSER_UNAVAILABLE'});if(busy||previewNext||viewport.sketch||viewport.measuring||ui.hasActiveTask())throw Object.assign(new Error('请先完成当前操作再标记位置。'),{code:'UI_TASK_ACTIVE'});viewport.setSelectionMode('view');viewport.startLocationMarking();refresh();}else if(viewport.locationMarking)viewport.cancelTask();}const last=lastLocationMarker?.marker.context;return {status:'read',active:!!viewport.locationMarking,last:last?.documentInstanceId===documentInstanceId?lastLocationMarker:null};},
+  locationMarker:async input=>{if(input.screen||input.active)requireSingleViewport();if(input.screen)return deliverLocationMarker(viewport.pickLocation(input.screen));if(input.active!==undefined){if(input.active){if(!hostControl.get().connected)throw Object.assign(new Error('请先连接原生 Agent，再标记位置。'),{code:'AGENT_COMPOSER_UNAVAILABLE'});if(busy||previewNext||viewport.sketch||viewport.measuring||ui.hasActiveTask())throw Object.assign(new Error('请先完成当前操作再标记位置。'),{code:'UI_TASK_ACTIVE'});viewport.setSelectionMode('view');viewport.startLocationMarking();refresh();}else if(viewport.locationMarking)viewport.cancelTask();}const last=lastLocationMarker?.marker.context;return {status:'read',active:!!viewport.locationMarking,last:last?.documentInstanceId===documentInstanceId?lastLocationMarker:null};},
   planAlignment:planCurrentAlignment,
-  selectRectangle:input=>{if(ui.hasActiveTask())throw Object.assign(new Error('请先完成当前人工任务'),{code:'UI_TASK_ACTIVE'});return selectRectangle(input);},
+  selectRectangle:input=>{requireSingleViewport();if(ui.hasActiveTask())throw Object.assign(new Error('请先完成当前人工任务'),{code:'UI_TASK_ACTIVE'});return selectRectangle(input);},
   createDrawing:async input=>{const expected=revision;if(input.bodyIds.reduce((sum,id)=>sum+(bodies.find(b=>b.id===id)?.faceGroups.length||0),0)>1500)throw Object.assign(new Error('选择的面超过1500个，请分批出图'),{code:'RESOURCE_LIMIT'});setBusy(true,'生成三视图与截面…');try{const result=await request('technicalDrawing',{input});checkTransaction(undefined,expected);return result.drawing;}finally{setBusy(false);}},
   quickModelUsage:getQuickModelUsage,
   refreshLibrary:()=>ui.refreshLibrary(),
@@ -1776,7 +1902,7 @@ const pageAPI=createPageAPI({
   buildId:__WEBCAD_BUILD__,
   revisionKey:()=>JSON.stringify([documentInstanceId,revision,dirty,busy,kernelReady,!!previewNext,previewComputing,previewIdentity,selectedIds,selectedTopology,documentModel.referenceSystem?.workFrame,measurementSeq]),
   subscribeState:listener=>{agentStateListeners.add(listener);return ()=>agentStateListeners.delete(listener);},
-  state:(input={})=>({hostControl:hostControl.get(),kernelProgress:clone(kernelProgress),kernelPerformance:clone(kernelPerformance),recovery:clone(recoveryState),...commandService.getState({sessionId:pageSessionId,...(input.compact?{}:{include:['summary','features','bodies','selection','capabilities','references']}),...input}),referenceSystem:clone(documentModel.referenceSystem),previewInfo:previewIdentity?clone(previewIdentity):null,previewScope:previewScopeReport?clone(previewScopeReport):null,renderQuality:qualityState(),parameters:clone(documentModel.parameters||{}),parameterValues:evaluateNamedParameters(documentModel.parameters||{}),hidden:[...documentModel.hidden],appearance:clone(documentModel.appearance||{}),surface:clone(documentModel.surface||{}),colors:clone(documentModel.colors||{}),renderFinish:documentModel.renderFinish??null,displayPreferences:clone(viewport.displayPreferences),view:{errorPoints:clone(viewport.errorPoints),workspaceLayout:ui.getWorkspaceLayout(),anchorVisible:viewport.anchorVisible,panels:ui.getPanels(),clipboard:{available:modelClipboard?.documentInstanceId===documentInstanceId,bodyIds:modelClipboard?.documentInstanceId===documentInstanceId?[...modelClipboard.ids]:[]},display:viewport.mode,projection:viewport.camera.isOrthographicCamera?'orthographic':'perspective',grid:viewport.grid.visible,snap:viewport.snapEnabled,gizmo:viewport.gizmoMode,transform:viewport.getTransformState(),selectionMode:viewport.selectionMode,language:getLanguage(),camera:viewport.cameraPose(),section:clone(viewport.sectionState||{axis:'Z',position:0,enabled:false}),temporaryDisplay:viewport.temporaryDisplay}}),
+  state:(input={})=>({hostControl:hostControl.get(),kernelProgress:clone(kernelProgress),kernelPerformance:clone(kernelPerformance),recovery:clone(recoveryState),...commandService.getState({sessionId:pageSessionId,...(input.compact?{}:{include:['summary','features','bodies','selection','capabilities','references']}),...input}),referenceSystem:clone(documentModel.referenceSystem),previewInfo:previewIdentity?clone(previewIdentity):null,previewScope:previewScopeReport?clone(previewScopeReport):null,renderQuality:qualityState(),parameters:clone(documentModel.parameters||{}),parameterValues:evaluateNamedParameters(documentModel.parameters||{}),hidden:[...documentModel.hidden],appearance:clone(documentModel.appearance||{}),surface:clone(documentModel.surface||{}),colors:clone(documentModel.colors||{}),renderFinish:documentModel.renderFinish??null,displayPreferences:clone(viewport.displayPreferences),view:{experience:{...viewExperience.state(),spatialLine:spatialLineState()},errorPoints:clone(viewport.errorPoints),workspaceLayout:ui.getWorkspaceLayout(),anchorVisible:viewport.anchorVisible,panels:ui.getPanels(),clipboard:{available:modelClipboard?.documentInstanceId===documentInstanceId,bodyIds:modelClipboard?.documentInstanceId===documentInstanceId?[...modelClipboard.ids]:[]},display:viewport.mode,projection:viewport.camera.isOrthographicCamera?'orthographic':'perspective',grid:viewport.grid.visible,snap:viewport.snapEnabled,gizmo:viewport.gizmoMode,transform:viewport.getTransformState(),selectionMode:viewport.selectionMode,language:getLanguage(),camera:viewport.cameraPose(),section:clone(viewport.sectionState||{axis:'Z',position:0,enabled:false}),temporaryDisplay:viewport.temporaryDisplay}}),
   quality:quality=>changeDisplayQuality(quality),
   metalMaterials:configuration=>{
     const next=validateMetalMaterials(configuration),ids=new Set(next.materials.map(m=>m.id));
@@ -1827,7 +1953,12 @@ const pageAPI=createPageAPI({
   evidenceSignature:()=>{flushDisplayBatch();if(lastWarnings.some(w=>w.code==='DISPLAY_FAILED'))throw Object.assign(Error('Display failed; call redraw.'),{code:'DISPLAY_FAILED'});viewport.markModel({documentId:documentModel.documentId,documentInstanceId,revision});return viewport.evidenceSignature();},
   evidenceCapture:opts=>viewport.evidenceCapture(opts),
   view:async input=>{
-    flushDisplayBatch();ui.setWorkspaceLayout(input);viewport.setViewInteraction(input.interactionPhase??'end');
+    flushDisplayBatch();
+    if(input.experience){
+      if(previewNext||previewComputing||eSpatialLine.active()||ui.hasActiveTask())throw Object.assign(new Error('请先完成当前任务或退出预览。'),{code:'UI_TASK_ACTIVE'});
+      return viewExperience.apply(input.experience);
+    }
+    ui.setWorkspaceLayout(input);viewport.setViewInteraction(input.interactionPhase??'end');
     if(input.anchorVisible!==undefined)viewport.setAnchorVisible(input.anchorVisible);
     if(input.panels)ui.setPanels(input.panels);
     if(input.display){viewport.setDisplay(input.display);if(input.selectedIds===undefined)clearSelection();}

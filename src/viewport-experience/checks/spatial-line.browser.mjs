@@ -52,7 +52,7 @@ try {
     await panel.locator('output').getByText(/端点/).waitFor();
     await page.mouse.click(x, y);
   };
-  const readDraft = () => page.evaluate(() => window.webcadViewportExperience.spatialLine.read());
+  const readDraft = () => page.evaluate(() => (window.webcad.api.getState().view.experience?.spatialLine ?? window.webcadViewportExperience.spatialLine.read()));
 
   await toggle.click();
   await picker();
@@ -77,14 +77,14 @@ try {
   }
   await z.press('Enter');
   await page.waitForFunction(previous => window.webcad.api.getState().context.revision === previous + 1, setup.revision);
-  await page.waitForFunction(() => !window.webcadViewportExperience.spatialLine.read().pending);
+  await page.waitForFunction(() => !(window.webcad.api.getState().view.experience?.spatialLine ?? window.webcadViewportExperience.spatialLine.read()).pending);
   const offPlane = [9, -7, 9];
   near((await readDraft()).start, offPlane);
 
   await view(setup.last, [20, -35, -25]);
   await picker();
   await page.waitForFunction(previous => window.webcad.api.getState().context.revision === previous + 2, setup.revision);
-  await page.waitForFunction(() => !window.webcadViewportExperience.spatialLine.read().pending);
+  await page.waitForFunction(() => !(window.webcad.api.getState().view.experience?.spatialLine ?? window.webcadViewportExperience.spatialLine.read()).pending);
   near((await readDraft()).start, setup.last);
   await panel.getByRole('button', {name: '结束', exact: true}).click();
 

@@ -1,3 +1,4 @@
+import {EXPERIENCE_SCHEMA} from './viewport/experience-schema.js';
 import {LIMITS} from './limits.js';
 import {RECONSTRUCTION_COMPONENT_LIMIT, RECONSTRUCTION_TRIANGLE_LIMIT} from './mesh/reconstruction/limits.js';
 import {PERFORMANCE_SETTINGS_SCHEMA,PERFORMANCE_RESPONSE_STATUSES} from './performance/contracts.js';
@@ -90,7 +91,7 @@ export const PAGE_METHOD_SCHEMAS={
  resolvePlacement:object({context:IDENTITY_CONTEXT_SCHEMA,op:str,params:{type:'object'},refs:{type:'array',items:str},placement:PLACEMENT_SCHEMA},['context','op','params','refs','placement']),
  capture:object({context:IDENTITY_CONTEXT_SCHEMA,maxWidth:{type:'integer',minimum:64,maximum:4096},format:{enum:['png','webp']},quality:{type:'number',exclusiveMinimum:0,maximum:1},detail:{enum:['settled','current']}},['context']),
  getEvidenceImage:object({context:revisionContext,evidenceId:{type:'string',pattern:'^ev_[a-f0-9]{32}$'},viewId:{enum:['iso','front','top','right']},maxWidth:{type:'integer',minimum:64,maximum:1024},format:{enum:['png','webp']},quality:{type:'number',exclusiveMinimum:0,maximum:1}},['context']),
- setView:object({context:IDENTITY_CONTEXT_SCHEMA,direction:{enum:['top','bottom','front','back','left','right','side','iso']},projection:{enum:['orthographic','perspective']},fit:boolean,
+ setView:object({context:IDENTITY_CONTEXT_SCHEMA,experience:EXPERIENCE_SCHEMA,direction:{enum:['top','bottom','front','back','left','right','side','iso']},projection:{enum:['orthographic','perspective']},fit:boolean,
   interactionPhase:{enum:['start','update','end']},selectedIds:{type:'array',maxItems:200,uniqueItems:true,items:str},section:object({axis:{enum:['X','Y','Z']},position:{type:'number'},enabled:boolean},['axis','position','enabled']),
   display:{enum:['solid','edges','wire','transparentEdges']},grid:boolean,snap:boolean,gizmo:{enum:['off','translate','rotate']},translationAxes:{enum:['xyz','xy']},selectionMode:{enum:['view','body','face','edge']},camera:object({position:vector,target:vector,up:{oneOf:[vector,{const:'inherit'}]},orthographicHeightMm:{type:'number',exclusiveMinimum:0}},['position','target']),
   language:{enum:['zh','en']},temporaryDisplay:{enum:['normal','selectedOnly','transparentOthers']},anchorVisible:boolean,panels:object({left:boolean,right:boolean}),toolbar:boolean,header:boolean,workspace:{enum:['modeling','library','agent']},libraryMode:{enum:['cards','list']},focus:boolean,modelLibraryChange:{type:'object'}},['context']),

@@ -139,6 +139,20 @@ test('analytic edit proposals share UI geometry and remain read-only through bat
   const invalid=await api.prepareProfileEdit({...input,endpoint:'middle'});assert.equal(invalid.status,'failed');
 });
 
+test('view experience actions accept one view change with current identity and reject command injection', async()=>{
+  const {api,calls}=fixture(), experience={action:'layout',layout:'quad'};
+  for(const args of [
+    {experience,fit:true},{experience:{...experience,method:'run'}},
+    {experience:{action:'run'}},{experience:{action:'layout',layout:'other'}},
+    {experience:{action:'idle',enabled:1}},{experience:{action:'render'}},
+    {experience,context:{...context(),documentInstanceId:'different'}}
+  ]) assert.equal((await api.setView({context:context(),...args})).status,'failed');
+  assert.equal(calls.view,0);
+  assert.equal((await api.setView({context:context(),experience})).status,'read');
+  assert.equal(calls.view,1);
+  assert.equal(calls.execute,0);
+});
+
 function fixture() {
   let documentInstanceId='instance-1',revision = 7;
   let displayStatus = 'rendered';
