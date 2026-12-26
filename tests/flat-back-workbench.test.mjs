@@ -579,6 +579,22 @@ test('sewn petal pair distinguishes G1 from G2 on both sides',async()=>{
   }
 });
 
+test('horizontal ruled section witnesses are refined on the original face',async()=>{
+  const {inspectRuledSections}=await import('../src/modeling/freeform/ruled-sections.js');
+  const u={degree:3,knots:[0,1],multiplicities:[4,4]},v={degree:1,knots:[0,1],multiplicities:[2,2]};
+  const poles=[[1,-.08],[-1/3,.14],[-1/3,-.14],[1,.08]].map(([x,y])=>[[x,y,0],[x,y,1]]);
+  const face=buildSplineFace(cad,{u,v,poles});
+  try{
+    const report=inspectRuledSections(face,[.5,2],oc);
+    assert.equal(report.crossingCount,1);
+    assert.equal(report.sections[1].status,'outside');
+    assert.equal(report.complete,false);
+    const [hit]=report.sections[0].crossings;
+    assert.ok(Math.abs(hit.uA-.2)<1e-7&&Math.abs(hit.uB-.8)<1e-7&&hit.residualMm<1e-9);
+    assert.throws(()=>inspectRuledSections(face,[.5,.5],oc),{code:'PARAM_SCHEMA_INVALID'});
+  }finally{face.delete();}
+});
+
 test('patch rim matching works on a copy, limits displacement and protects its middle',async()=>{
   const {matchPatchRims}=await import('../src/workbench/match-patch-rims.js');
   const {makeParameterSpline}=await import('../src/workbench/local-region.js');

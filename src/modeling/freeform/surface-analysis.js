@@ -1,5 +1,6 @@
 import {cross,curveReader,dot,fail,scale,scope,sub,tuple,unit} from './exact-input.js';
 import {projectPointToFace,normalAtFace} from '../../surface-projection.js';
+import {inspectRuledSections} from './ruled-sections.js';
 import {auditEdgeSupports} from './edge-support-audit.js';
 import {inspectPathNormals,inspectSeams} from './exact-surface-diagnostics.js';
 
@@ -95,6 +96,11 @@ export function calculateSurfaceAnalysis(shape,input,cad,measure) {
     if(mode==='comb')details=curvatureComb(shape,input,cad,oc,hold);
     if(mode==='thickness')details=thicknessMap(shape,input,cad,oc,hold,measure);
     if(mode==='pathNormals')details=inspectPathNormals(shape,input,cad,oc,hold);
+    if(mode==='ruledSections'){
+      const [faceId]=input.faceIds??[],faces=shape.faces.map(hold);
+      if(!faces[faceId]||input.faceIds.length!==1)fail('FREEFORM_REFERENCE','请选择当前对象的一张直纹面。');
+      details={faceId,...inspectRuledSections(faces[faceId],input.zLevelsMm,oc)};
+    }
     if(mode==='edgeAudit')details=auditEdgeSupports(shape,input,oc,hold);
     if(mode==='seams')details=inspectSeams(shape,input,cad,oc,hold);
     return {bodyId:input.bodyId,mode,...details};

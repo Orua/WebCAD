@@ -4,7 +4,9 @@ import {createWorkbenchLibrary} from './workbench-definition-library.js';
 function previewMeasurements(report){
   const lines=[];
   for(const check of report.checks){
-    if(check.op==='makeBridgedSolid'){
+    if(check.op==='splineFace'&&check.sectionAudit){
+      lines.push('直纹面 '+check.sectionAudit.sections.length+' 个截面未采到横穿自交');
+    } else if(check.op==='makeBridgedSolid'){
       const {seams,stations,protectedRegions}=check;
       const maximum=(rows,key)=>Math.max(...rows.map(row=>row[key])).toPrecision(3);
       lines.push(seams.length+' 条接界 · 每条 '+stations+' 站',
@@ -70,6 +72,10 @@ export function describeWorkbenchOutput(item) {
 }
 
 function failureSummary(error){
+  if(error.details?.firstIssue?.crossings?.length){
+    const {zMm,crossings}=error.details.firstIssue;
+    return error.message+'\nZ '+zMm+' mm · 首个交点 ['+crossings[0].pointMm.map(x=>x.toFixed(5)).join(', ')+'] mm';
+  }
   const {resolvedGapMm,toleranceMm,propagatedEdges,failed,expectedEdges,projectedGapMm,allowedGapMm}=error.details??{};
   if(Array.isArray(failed)&&Number.isInteger(expectedEdges)){
     return error.message+'\n实际 '+failed.length+' 张面未通过，预期 '+expectedEdges+'。';

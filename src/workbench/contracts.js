@@ -43,7 +43,7 @@ const writeErrors = Object.freeze([
 export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
   modelCapabilities: {
     title: '读取脚本工作台组合建模操作',
-    synonyms: ['组合建模', '动态三维代码', '局部曲面接补', '补片贴合', '边缘贴合', '修顺裁线', 'matchRims', '周期边局部修正', '裁线同参修正', '变半径', '浮雕裁剪', 'cad.model', '模型配方'],
+    synonyms: ['组合建模', '动态三维代码', '局部曲面接补', '刀具自交预检', '补片贴合', '边缘贴合', '修顺裁线', 'matchRims', '周期边局部修正', '裁线同参修正', '变半径', '浮雕裁剪', 'cad.model', '模型配方'],
     purpose: '读取 build 内的精确建模操作、参数和输入数量，包括 replaceFaceRegion.matchRims 补片边缘贴合、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。',
     input: 'workbench.modelCapabilities({context})',
     output: 'status:read, programVersion, limits, operations[{op,paramsSchema,minInputs,maxInputs}], context',
@@ -106,7 +106,7 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
     output: 'status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance,inputIds?,replaceInputs?,modelReport?}], rebuiltBodyIds, fields, error{code,message,path,details?}?',
     argumentKeys: ['context', 'workbenchId', 'idempotencyKey'],
     contextPolicy: 'revision',
-    errorCodes: [...writeErrors, 'PARAM_RANGE_INVALID', 'STALE_REFERENCE', 'HISTORY_INVALID', 'UNSAFE_LEGACY_REFERENCE', 'GEOMETRY_INVALID', 'BLEND_BUILD_FAILED', 'SCOPE_EXPANSION_REQUIRED', 'SELECTOR_EMPTY', 'WORKBENCH_CLEARANCE_FAILED', 'WORKBENCH_PATCH_INVALID', 'WORKBENCH_PCURVE_REPAIR_FAILED', 'WORKBENCH_BUILD_FAILED', 'WORKBENCH_DUPLICATE_OUTPUT', 'WORKBENCH_OUTPUT', 'WORKBENCH_CANCELLED', 'KERNEL_BUSY'],
+    errorCodes: [...writeErrors, 'PARAM_RANGE_INVALID', 'STALE_REFERENCE', 'HISTORY_INVALID', 'UNSAFE_LEGACY_REFERENCE', 'GEOMETRY_INVALID', 'BLEND_BUILD_FAILED', 'SCOPE_EXPANSION_REQUIRED', 'SELECTOR_EMPTY', 'WORKBENCH_CLEARANCE_FAILED', 'FREEFORM_INSPECTION', 'WORKBENCH_PATCH_INVALID', 'WORKBENCH_PCURVE_REPAIR_FAILED', 'WORKBENCH_BUILD_FAILED', 'WORKBENCH_DUPLICATE_OUTPUT', 'WORKBENCH_OUTPUT', 'WORKBENCH_CANCELLED', 'KERNEL_BUSY'],
     minimalExample: {context: {sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>',expectedRevision:0}, workbenchId: '<wb_…>', idempotencyKey: '<uuid>'},
   },
   status: {

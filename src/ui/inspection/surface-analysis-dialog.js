@@ -20,7 +20,7 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
   const body=selector('bodyId',objects.map(body=>[body.id,body.name]));
   if(getState().selectedIds.length===1&&objects.some(b=>b.id===getState().selectedIds[0]))body.value=getState().selectedIds[0];
   field('对象',body);
-  const mode=thickness?null:selector('mode',[['zebra','斑马纹'],['draft','拔模角度色图'],['rainbow','彩虹角度'],['isophote','等倾角纹'],['comb','曲率梳'],['pathNormals','测线法向'],['seams','接缝检查'],['edgeAudit','严格边面检查']]);
+  const mode=thickness?null:selector('mode',[['zebra','斑马纹'],['draft','拔模角度色图'],['rainbow','彩虹角度'],['isophote','等倾角纹'],['comb','曲率梳'],['pathNormals','测线法向'],['seams','接缝检查'],['edgeAudit','严格边面检查'],['ruledSections','直纹面截线自交']]);
   if(mode)field('检查方式',mode);
   const activeMode=()=>thickness?'thickness':mode.value;
   const grid=element('input',{type:'number',name:'grid',value:5,min:2,max:10,step:1});
@@ -38,6 +38,8 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
   const path=element('textarea',{name:'pathMm',rows:3,placeholder:'每行输入 X, Y, Z'});
   const pathRow=thickness?null:field('测线坐标（mm）',path);
   const design=element('input',{type:'checkbox',name:'intentionalEdge'});
+  const levels=element('input',{name:'zLevelsMm',value:'0',placeholder:'最多 5 个，用逗号分隔'});
+  const levelsRow=thickness?null:field('截面 Z 高度 (mm)',levels);
   const sideAt=element('input',{name:'sideAt',type:'number',min:0,max:1,step:'any',placeholder:'留空取内部最大夹角'});
   const sideRow=thickness?null:field('面内复查位置 (0–1，不含端点)',sideAt);
   const designRow=thickness?null:field('所选边为设计棱',design);
@@ -48,8 +50,9 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
   const start=getState(), atRevision=start.revision, atDocument=start.document?.documentId;
   const current=()=>getState().revision===atRevision&&getState().document?.documentId===atDocument;
   function refresh(){
-    const mode=activeMode(), ready=current()&&!!body.value&&(angleMode()||mode==='zebra'||mode==='edgeAudit'||['comb','seams'].includes(mode)&&edgeId!==null||mode==='thickness'&&faceIds.length>0||mode==='pathNormals'&&faceIds.length>0&&path.value.trim());
+    const mode=activeMode(), ready=current()&&!!body.value&&(angleMode()||mode==='zebra'||mode==='edgeAudit'||['comb','seams'].includes(mode)&&edgeId!==null||mode==='ruledSections'&&faceIds.length===1&&levels.value.trim()||mode==='thickness'&&faceIds.length>0||mode==='pathNormals'&&faceIds.length>0&&path.value.trim());
     status.textContent=!current()?'工程已变化，请关闭后重新选取。':angleMode()?(probe?'已选实面测点，点击检查读取角度。':'默认显示整件，可选面内一点测角。'):mode==='zebra'?'选择要查看反光的对象。':
+      mode==='ruledSections'?(faceIds.length?'已选面 '+faceIds[0]:'请选择 V 向为一次且两端各自等高的样条面。'):
       mode==='edgeAudit'?(edgeId===null?'检查整个对象，定位失败面上的超差边。':'检查整个对象，仅展开边 '+edgeId+' 的相邻面。'):
       ['comb','seams'].includes(mode)?(edgeId===null?'请选择一条精确边。':`已选边 ${edgeId}`):`已选 ${faceIds.length} 张面`;
     if(countRow)countRow.hidden=mode!=='edgeAudit';
@@ -59,8 +62,9 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
     if(stripeRow)stripeRow.hidden=mode!=='isophote';
     if(pathRow)pathRow.hidden=mode!=='pathNormals';
     if(designRow)designRow.hidden=mode!=='seams';
+    if(levelsRow)levelsRow.hidden=mode!=='ruledSections';
     if(sideRow)sideRow.hidden=mode!=='seams';
-    pick.textContent=angleMode()?'点选测角位置':['thickness','pathNormals'].includes(mode)?'选面':'选边';
+    pick.textContent=angleMode()?'点选测角位置':['thickness','pathNormals','ruledSections'].includes(mode)?'选面':'选边';
     pick.hidden=mode==='zebra';
     clearSelection.hidden=mode==='zebra';
     body.disabled=pick.disabled=clearSelection.disabled=count.disabled=working;
@@ -82,7 +86,7 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
   path.addEventListener('input',refresh);
   mode?.addEventListener('change',()=>{role=null;reset();});
   const pick=button(thickness?'选测厚面':'选曲率边',()=>{
-    role=angleMode()||['thickness','pathNormals'].includes(activeMode())?'face':'edge';
+    role=angleMode()||['thickness','pathNormals','ruledSections'].includes(activeMode())?'face':'edge';
     changed();void emit('selectMode',{mode:role});
   },'secondary');
   const clearSelection=button('清除选取',reset,'secondary');
@@ -95,6 +99,7 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
       if(!Array.isArray(hit.point))return 'ignored';
       probe={faceId:hit.topologyId,pointMm:[...hit.point]};role=null;
     }else if(role==='edge'){edgeId=hit.topologyId;role=null;}
+    else if(activeMode()==='ruledSections'){faceIds=[hit.topologyId];role=null;}
     else if(!faceIds.includes(hit.topologyId)&&faceIds.length<4)faceIds.push(hit.topologyId);
     invalidate();refresh();changed();return true;
   };
@@ -110,6 +115,7 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
       ...(kind==='draft'?{thresholdDeg:Number(limit.value)}:{}),...(kind==='isophote'?{stripes:Number(stripes.value)}:{}),
       ...(probe?{probe}:{})}:kind==='zebra'?{zebraDirection:zebra.value}:kind==='comb'?{edgeId}:
       kind==='edgeAudit'?{samples:Number(count.value),...(edgeId===null?{}:{edgeId})}:
+      kind==='ruledSections'?{faceIds:[...faceIds],zLevelsMm:levels.value.trim().split(/[\s,，]+/).filter(Boolean).map(x=>Number.isFinite(Number(x))?Number(x):x)}:
       kind==='seams'?{edgeId,...(sideAt.value!==''?{sideAt:Number(sideAt.value)}:{}),...(design.checked?{intentionalEdgeIds:[edgeId]}:{})}:
       kind==='pathNormals'?{faceIds:[...faceIds],pathMm:coordinates}:
       {faceIds:[...faceIds],grid:Number(grid.value),...(threshold.value?{thresholdMm:Number(threshold.value)}:{})};
@@ -131,6 +137,14 @@ export function showSurfaceAnalysisDialog(action,{getState,openDialog,element,bu
       }
       if(kind==='zebra')report.textContent='斑马纹已显示，可旋转模型观察接缝。';
       if(kind==='pathNormals')report.textContent='相邻法向最大变化 '+(result.worst?.angleDeg?.toFixed(3)??'—')+'°，未解 '+result.unresolved+' 点。';
+      if(kind==='ruledSections'){
+        const messages={outside:'超出高度范围',incomplete:'采样未完成','none-sampled':'采样未发现横穿'};
+        const lines=result.sections.map(s=>'Z '+s.zMm+' mm · '+(s.crossings.length?
+          s.crossings.length+' 处自交'+(s.limited||s.unresolved?'（部分）':''):messages[s.status]));
+        if(result.crossingCount)lines.push('红点为自交位置。');
+        report.style.whiteSpace='pre-line';
+        report.textContent=[...lines,result.note].join('\n');
+      }
       if(kind==='edgeAudit'){
         const r=result;
         const lines=[r.strictValid?'整件严格检查通过':'整件严格检查未通过 · 失败面 '+r.failedFaceIds.length+' 张',

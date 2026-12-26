@@ -101,14 +101,14 @@ function diagnosticPoints(report,clip) {
   for(const sample of rows) {
     const inFocus=['selectedFrontJoin','unspecifiedJoin'].includes(sample.classification);
     const worstPoint=report.mode==='pathNormals'&&sample.pointMm===report.worst?.pointMm;
-    const color=['seams','edgeAudit'].includes(report.mode)&&sample.heatColor?pointColor.set(sample.heatColor):
+    const color=['seams','edgeAudit','ruledSections'].includes(report.mode)&&sample.heatColor?pointColor.set(sample.heatColor):
       report.mode==='seams'&&!inFocus?neutral:
       worstPoint||sample.status==='unresolved'||sample.angleDeg>report.angularScreenDeg?hot:cold;
     colors.push(color.r,color.g,color.b);
   }
   const geometry=new THREE.BufferGeometry().setFromPoints(points.map(p=>new THREE.Vector3(...p)));
   geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-  return new THREE.Points(geometry,new THREE.PointsMaterial({size:report.mode==='edgeAudit'?9:5,sizeAttenuation:false,
+  return new THREE.Points(geometry,new THREE.PointsMaterial({size:['edgeAudit','ruledSections'].includes(report.mode)?9:5,sizeAttenuation:false,
     vertexColors:true,depthTest:false,depthWrite:false,clippingPlanes:clip}));
 }
 
@@ -122,7 +122,7 @@ export function installSurfaceAnalysis(viewport,report) {
   }
   const model=report.mode==='comb'?buildComb(report,viewport.span||1,viewport.clipPlanes):
     report.mode==='thickness'?buildThickness(report,viewport.span||1,viewport.clipPlanes):
-    ['pathNormals','seams','edgeAudit'].includes(report.mode)?diagnosticPoints(report,viewport.clipPlanes):null;
+    ['pathNormals','seams','edgeAudit','ruledSections'].includes(report.mode)?diagnosticPoints(report,viewport.clipPlanes):null;
   if (!model) return null;
   viewport.modelRoot.add(model);
   return {state,dispose(){viewport.modelRoot.remove(model);model.geometry.dispose();model.material.dispose();}};

@@ -50,6 +50,8 @@ export const PAGE_METHOD_SCHEMAS={
      thresholdDeg:{type:'number',minimum:0,maximum:45},stripes:{type:'integer',minimum:4,maximum:48},
      probe:object({faceId:{type:'integer',minimum:0},pointMm:vector},['faceId','pointMm'])},['direction'])),
    surfaceAnalysisMode('zebra',{zebraDirection:{enum:['vertical','horizontal']},stripes:{type:'integer',minimum:6,maximum:36}}),
+   surfaceAnalysisMode('ruledSections',{faceIds:topologyIndices(1),
+     zLevelsMm:{type:'array',minItems:1,maxItems:5,uniqueItems:true,items:{type:'number',minimum:-1e6,maximum:1e6}}},['faceIds','zLevelsMm']),
    surfaceAnalysisMode('edgeAudit',{edgeId:{type:'integer',minimum:0},samples:{type:'integer',minimum:33,maximum:4097}}),
    surfaceAnalysisMode('comb',{edgeId:{type:'integer',minimum:0},samples:{type:'integer',minimum:8,maximum:64}},['edgeId']),
    surfaceAnalysisMode('pathNormals',{faceIds:topologyIndices(4),pathMm:{type:'array',items:vector,minItems:2,maxItems:64},direction:vector,
@@ -128,6 +130,7 @@ function explainSurfaceInput(schema,input,path){
   if(!Object.hasOwn(branch.properties,key))reject(path,'该检查方式不接受此字段，请按工具卡核对输入。');
   const field=branch.properties[key];
   const message={
+   zLevelsMm:'请输入 1–5 个不同的截面 Z 高度，单位 mm。',
    sideAt:'面内复查位置 sideAt 必须大于 0 且小于 1，不含端点。',
    edgeId:'请选择一条当前精确边，edgeId 为从零开始的整数。',
    edgeIds:'edgeIds 须为 1–12 个不重复的非负整数边号。',

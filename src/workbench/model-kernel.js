@@ -1,3 +1,4 @@
+import {inspectRuledSections} from '../modeling/freeform/ruled-sections.js';
 import {workbenchCheckpoint} from './program-checkpoint.js';
 import {canonicalJson} from '../contracts/operation-schema.js';
 import {releaseNativeBoolean} from '../modeling/io/native-boolean-lifetime.js';
@@ -233,7 +234,21 @@ export async function buildWorkbenchProgram(cad, program, refs, sources, execute
           }
           case 'union': ({shape, report} = join(cad, shapes, params.seamRadiusMm)); break;
           case 'checkClearance': ({shape, report} = clearance(cad, shapes, params.maxOverlapMm3)); break;
-          case 'splineFace': shape = buildSplineFace(cad, params); break;
+          case 'splineFace': {
+            shape=buildSplineFace(cad,params);
+            if(params.checkSectionsZMm){
+              const audit=inspectRuledSections(shape,params.checkSectionsZMm,cad.getOC());
+              if(audit.crossingCount||!audit.complete){
+                const bad=audit.sections.find(s=>s.crossings.length)??audit.sections.find(s=>s.status!=='none-sampled');
+                throw Object.assign(new Error(audit.crossingCount?'直纹面截线自交，已停止后续建模。':'指定高度未能完成截线检查。'),{
+                  code:'WORKBENCH_PATCH_INVALID',details:{crossingCount:audit.crossingCount,
+                    complete:audit.complete,firstIssue:bad,heights:audit.sections.map(s=>({zMm:s.zMm,status:s.status}))}
+                });
+              }
+              report={sectionAudit:audit};
+            }
+            break;
+          }
           case 'sphericalPatch': shape = buildSphericalPatch(cad, params); break;
           case 'replaceFaceRegion': ({shape, report} = replaceFaceRegion(cad, shapes, params)); break;
           case 'filletLaw': ({shape, report} = buildFilletLaw(cad, shapes[0], params)); break;

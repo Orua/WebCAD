@@ -147,6 +147,16 @@
       "Kernel timeout and geometry cache checks"
     ]
   },
+  "ruledSectionChecks": {
+    "localImpact": "Probe horizontal crossings before trimming or on a selected ruled face.",
+    "servicesImpact": "None.",
+    "nativeImpact": "None.",
+    "logoImpact": "None.",
+    "contractImpact": "Page API 1.98.0 ruledSections and optional splineFace guard.",
+    "documentImpact": "Optional checkSectionsZMm, legacy recipes unchanged.",
+    "cacheImpact": "Regenerate knowledge and schemas.",
+    "requiredTests": ["Crossing and outside levels", "Workbench rejection", "Surface input paths"]
+  },
   "seamInteriorSide": {
     "localImpact": "Reuse native trim interior classification for two-face seam direction at one interior sample.",
     "servicesImpact": "None.",

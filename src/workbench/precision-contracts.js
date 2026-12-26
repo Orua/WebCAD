@@ -16,7 +16,8 @@ const radiusEdge = object({fromMm:xyz,toMm:xyz,stations:list(radiusStation,2,32)
 
 const op = (schema,min,max=min) => Object.freeze({schema,min,max});
 export const PRECISION_MODEL_OPERATIONS = Object.freeze({
-  splineFace: op(object({poles:list(list(xyz,2,256),2,256),u:knotAxis,v:knotAxis,weights:list(weights,2,256)},['poles','u','v']),0),
+  splineFace: op(object({poles:list(list(xyz,2,256),2,256),u:knotAxis,v:knotAxis,weights:list(weights,2,256),
+    checkSectionsZMm:{...list(param,1,5),uniqueItems:true}},['poles','u','v']),0),
   sphericalPatch: op(object({center:xyz,axis:xyz,xDirection:xyz,radius,latitudeMinDeg:{type:'number',minimum:-90,maximum:90},
     latitudeMaxDeg:{type:'number',minimum:-90,maximum:90}}),0),
   replaceFaceRegion: op(object({support:object({uv,pointMm:xyz}),aperture:list(apertureEdge,1,12),toleranceMm:tolerance,
