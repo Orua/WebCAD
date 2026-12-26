@@ -103,7 +103,8 @@ try {
 
   // Two isolated one-level RGB differences were observed on the fixed GT 730
   // fixture after a redraw, at the same pose, revision and display quality.
-  const equalAtRasterPrecision = idlePixels.changed <= 8 && idlePixels.peak <= 1 && idlePixels.alpha === 0;
+  // Retain diagnostics and the original strict comparison at integration.
+  const equalAtRasterPrecision = settledImage === baselineImage;
   if (!equalAtRasterPrecision && evidence) {
     await mkdir(evidence, {recursive: true});
     const writeImage = (name, url) => writeFile(join(evidence, name), Buffer.from(url.split(',')[1], 'base64'));

@@ -1,0 +1,15 @@
+import '../src/viewport-experience/checks/camera-state.test.mjs';
+import '../src/viewport-experience/checks/comparison.test.mjs';
+import '../src/viewport-experience/checks/context-commands.test.mjs';
+import '../src/viewport-experience/checks/crossing-transparency.test.mjs';
+import '../src/viewport-experience/checks/idle-frames.test.mjs';
+import '../src/viewport-experience/checks/instant-measure.test.mjs';
+import '../src/viewport-experience/checks/light-sweep.test.mjs';
+import '../src/viewport-experience/checks/metal-calibration.test.mjs';
+import '../src/viewport-experience/checks/multi-view.test.mjs';
+import '../src/viewport-experience/checks/precision-line.test.mjs';
+import '../src/viewport-experience/checks/preview-pick.test.mjs';
+import '../src/viewport-experience/checks/render-modes.test.mjs';
+import '../src/viewport-experience/checks/sketch-snap.test.mjs';
+import '../src/viewport-experience/checks/spatial-line.test.mjs';
+import '../src/viewport-experience/checks/view-navigation.test.mjs';
