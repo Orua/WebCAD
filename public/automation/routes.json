@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.85.0",
-  "buildId": "32c7bc76daa6b51f6f5596012f9fe65407295e68-src-0162b0abe0ab7e60",
-  "catalogHash": "sha256:8eaef50305db1584002b354c199188f2919e2d2060bf00ed8e8697fc209e148e",
-  "docsHash": "sha256:2fd8055396735f910121146f8a76f1216d5acfb71891b917585c2ca81382df10",
+  "buildId": "26950f63270cf8b6076dedd3399bdbfe40bdbb11-src-651794bb03c410b6-working",
+  "catalogHash": "sha256:7969ef92f540a07b5bbb68383ff5f8044f6cf0a403c29414a1eb9e473c54e30b",
+  "docsHash": "sha256:23d33e949fb6353d7e320981cd4a1ef09ba08bd62c39fcce8cc4ed2a428cf6bf",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -1933,7 +1933,7 @@
         "files.export"
       ],
       "method": "execute",
-      "usage": "在当前 STEP 精确曲面上点选或依次圈区，feature.add op=surfaceSculpt，refs:[bodyId]，params 包含当前 faceId、scope 世界坐标、方向及带符号的位移和影响范围。预览后应用，getState.bodies[].surfaceSculptReport 读取实际位移和锁边核对。"
+      "usage": "在精确 B 样条面上按住拖动局部推压，也可点选或依次圈区，feature.add op=surfaceSculpt，refs:[bodyId]，params 包含当前 faceId、scope 世界坐标、方向及带符号的位移和影响范围。预览后应用，getState.bodies[].surfaceSculptReport 读取实际位移和锁边核对。"
     },
     "surfaceTrim": {
       "tools": [
@@ -2058,6 +2058,18 @@
       ],
       "method": "setView",
       "usage": "通过相应显式字段控制。selectMode 使用 selectionMode:view/body/face/edge，getState().view.selectionMode 读回；专注模式保留选择模式栏。实体蓝色高亮、面边橙色强调，清除选择恢复外观，不修改工程颜色。手柄建模用 transform；面/边定位用 queryGeometry。selectTool 等价取消预览、gizmo:off、selectionMode:body。"
+    },
+    "viewportExperience": {
+      "tools": [
+        "setView",
+        "getState",
+        "queryGeometry",
+        "measure",
+        "measureRelation",
+        "run"
+      ],
+      "method": "setView",
+      "usage": "分屏、书签、产品展示、同机位对照和空闲绘制使用 setView({context,experience:{action,...}})，getState().view.experience 回读。直线用 sketchProfile，量测使用 measure 和 measureRelation。"
     },
     "visibility": {
       "tools": [
@@ -2271,6 +2283,7 @@
     "reference.setLocked": "锁定参考锚点（工作基准）",
     "anchorDrag": "设置参考锚点（工作基准）",
     "anchorVisibility": "setView",
+    "viewportExperience": "setView / getState / queryGeometry / measure / measureRelation / run",
     "temporaryDisplay": "setView",
     "occlusionCandidates": "queryGeometry / setView",
     "commandSearch": "searchTools",

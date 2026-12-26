@@ -977,7 +977,7 @@
       "files.export"
     ],
     "method": "execute",
-    "usage": "在当前 STEP 精确曲面上点选或依次圈区，feature.add op=surfaceSculpt，refs:[bodyId]，params 包含当前 faceId、scope 世界坐标、方向及带符号的位移和影响范围。预览后应用，getState.bodies[].surfaceSculptReport 读取实际位移和锁边核对。"
+    "usage": "在精确 B 样条面上按住拖动局部推压，也可点选或依次圈区，feature.add op=surfaceSculpt，refs:[bodyId]，params 包含当前 faceId、scope 世界坐标、方向及带符号的位移和影响范围。预览后应用，getState.bodies[].surfaceSculptReport 读取实际位移和锁边核对。"
   },
   "surfaceTrim": {
     "tools": [
@@ -1354,6 +1354,18 @@
     ],
     "method": "setView",
     "usage": "参考锚点呼吸球显隐为本地 UI 偏好，不改变工程、固定原始坐标或几何 revision。"
+  },
+  "viewportExperience": {
+    "tools": [
+      "setView",
+      "getState",
+      "queryGeometry",
+      "measure",
+      "measureRelation",
+      "run"
+    ],
+    "method": "setView",
+    "usage": "分屏、书签、产品展示、同机位对照和空闲绘制使用 setView({context,experience:{action,...}})，getState().view.experience 回读。直线用 sketchProfile，量测使用 measure 和 measureRelation。"
   },
   "temporaryDisplay": {
     "tools": [

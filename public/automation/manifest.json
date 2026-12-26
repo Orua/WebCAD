@@ -1,9 +1,9 @@
 {
   "version": "1.85.0",
-  "buildId": "32c7bc76daa6b51f6f5596012f9fe65407295e68-src-0162b0abe0ab7e60",
+  "buildId": "26950f63270cf8b6076dedd3399bdbfe40bdbb11-src-651794bb03c410b6-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:8eaef50305db1584002b354c199188f2919e2d2060bf00ed8e8697fc209e148e",
-  "docsHash": "sha256:2fd8055396735f910121146f8a76f1216d5acfb71891b917585c2ca81382df10",
+  "catalogHash": "sha256:7969ef92f540a07b5bbb68383ff5f8044f6cf0a403c29414a1eb9e473c54e30b",
+  "docsHash": "sha256:23d33e949fb6353d7e320981cd4a1ef09ba08bd62c39fcce8cc4ed2a428cf6bf",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -1090,7 +1090,7 @@
       "label": "局部曲面变形",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:e48f20e44b0ed7187c6de45fd92fdf924f65bb7eff12fb25e053aa6e34158e2a",
+      "docsHash": "sha256:9941efc014ec1913b50dc73573261f3fc2b6cb578466bdca77895a3f978a285f",
       "url": "tools/surfaceSculpt.json"
     },
     {
@@ -2513,7 +2513,7 @@
       "title": "setView",
       "category": "page-method",
       "version": "1.85.0",
-      "docsHash": "sha256:1b7d53c8b547509e7d6ef2169398030ceb3ab3d280a2c01c8e84d59efdfb839d",
+      "docsHash": "sha256:0a08f39e3cf75bc6cb169a4b1749b6e8aacba2e26e208cafaf49ed4bcd70c2f1",
       "url": "tools/setView.json"
     },
     {
@@ -3204,7 +3204,7 @@
     },
     {
       "id": "api.error-recovery",
-      "docsHash": "sha256:db52f144a110adfd1abcf069ff4aac25125029f1efad1cf7a0a1c0131191ecd5",
+      "docsHash": "sha256:54e50167f48e89a584700d22e415d33347b5169cffd8c62fcbed514ca1a55006",
       "url": "docs/api.error-recovery.md"
     },
     {
@@ -3239,7 +3239,7 @@
     },
     {
       "id": "api.freeform-modeling",
-      "docsHash": "sha256:173f092ab3996e5ae134c79090810456b438b6dc68fb4f5b6a98e50091a88d13",
+      "docsHash": "sha256:72de6dcc611b2247fc0c66c4bc19943d812dc7ed182c2e607a40669c4eba122a",
       "url": "docs/api.freeform-modeling.md"
     },
     {
@@ -3744,7 +3744,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:66d08c5d94bd872d2b48c0e23200629d933d3f0686e541d6ecf465bbc607975f",
+      "docsHash": "sha256:0c615974fa539ec940e7f03621046b96b7f73ebb260c6e25194d7451a1fb1ab6",
       "url": "docs/api.ui-coverage.md"
     },
     {
@@ -3754,7 +3754,7 @@
     },
     {
       "id": "api.views",
-      "docsHash": "sha256:cfd1735070100c165bc847cb817ecd2b84d7df3285fdac248c074a5e90007b6b",
+      "docsHash": "sha256:47119c19080b5dde5b70d73c7da234c99783ece69f7f03a2c6e3cc257f318ff0",
       "url": "docs/api.views.md"
     },
     {
