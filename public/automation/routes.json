@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.88.0",
-  "buildId": "9fb2576233909a5fa713dc715809a58a03758a6b-src-d7e538a8a425c55d",
-  "catalogHash": "sha256:741cee91b31b4a6a9729415d6efb2bdc2f07467cf4df45d776a6aff698cc82d0",
-  "docsHash": "sha256:a4d61beae176f3d842e02c9b3ce5e97b8e2744d99904bf04aa830c917d3be4e4",
+  "buildId": "0da816b1104923f0af330f6acbce45de838ffeb6-src-a9b72ea6123bf537",
+  "catalogHash": "sha256:c5c3f782cc528de5e8f949474402a19e7a5e373b678a6cdb17305a596eaf8f93",
+  "docsHash": "sha256:660b2b2891f7ec66337d450dbe8099ef64a339280e206d59d78ccf4ec90d1312",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -800,7 +800,7 @@
         "getState"
       ],
       "method": "workbench.preview",
-      "usage": "脚本工作台从工程选取精确来源，在 build 中组合旋转、放样、布尔、局部曲面接补、G1 或 G2 主面接续及等高内缘闭环、变半径过渡、参数域裁剪和孔规检查。画布预览后应用，按输出键原位更新。"
+      "usage": "脚本工作台从工程选取精确来源，在 build 中组合旋转、放样、布尔、局部曲面接补、G1 或 G2 主面接续及等高内缘闭环、平台浮面、变半径过渡、参数域裁剪和孔规检查。画布预览后应用，按输出键原位更新。"
     },
     "language": {
       "tools": [

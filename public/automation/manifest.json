@@ -1,9 +1,9 @@
 {
   "version": "1.88.0",
-  "buildId": "9fb2576233909a5fa713dc715809a58a03758a6b-src-d7e538a8a425c55d",
+  "buildId": "0da816b1104923f0af330f6acbce45de838ffeb6-src-a9b72ea6123bf537",
   "searchVersion": "2",
-  "catalogHash": "sha256:741cee91b31b4a6a9729415d6efb2bdc2f07467cf4df45d776a6aff698cc82d0",
-  "docsHash": "sha256:a4d61beae176f3d842e02c9b3ce5e97b8e2744d99904bf04aa830c917d3be4e4",
+  "catalogHash": "sha256:c5c3f782cc528de5e8f949474402a19e7a5e373b678a6cdb17305a596eaf8f93",
+  "docsHash": "sha256:660b2b2891f7ec66337d450dbe8099ef64a339280e206d59d78ccf4ec90d1312",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -3122,7 +3122,7 @@
       "label": "列出工作台扩展函数",
       "category": "workbench",
       "version": "1.88.0",
-      "docsHash": "sha256:21836248ee1bc3c94d8fa5882abb8f85c1ef76fb78e722cfa8b8c04a633da919",
+      "docsHash": "sha256:24c7670d25a63ab80ec28461f53dac6f26ca58128dc7ebed7a03dde370b9e58e",
       "url": "tools/workbench.listExtensions.json"
     },
     {
@@ -3753,7 +3753,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:d9f78ced6d614e4f864aa87bed9d7ec2f91edf63b3ee8b2022d5241f119f52f3",
+      "docsHash": "sha256:ac1814e035127ad9b1da25ae54ac5753b09cdc86840f11bfeacdd1eeb572273b",
       "url": "docs/api.ui-coverage.md"
     },
     {
@@ -3768,7 +3768,7 @@
     },
     {
       "id": "api.workbench",
-      "docsHash": "sha256:953c023d1dd600b06b19fc574f9dde3ebc88917b442ad1dea45dfe00809f8c42",
+      "docsHash": "sha256:c92abaeeb9e8131fa0ca4fc710763467da817a53a73c2d82dd47552d5820c302",
       "url": "docs/api.workbench.md"
     },
     {

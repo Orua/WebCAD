@@ -285,7 +285,7 @@
       "callable": false,
       "callSite": "build",
       "title": "平背主面局部接续与闭环",
-      "description": "cad.makeBridgedSolid({grids,joins,baseZ:0}) → shape。2–6 片同列数的有序主面点阵沿行方向串接，总计不超过 10000 点，相邻端行同序重合。每个接界的 before 和 after 是两侧原 U 参数的退让比例，tension 是切向长度系数，不是固定半径。每道接界可选 continuity 为 G1（默认，三次相切）或 G2（五次曲率连续）。G2 各端速度取该端退让比例的两倍乘 tension，保留区不变，过渡内谷深可变。提供 capCenter:[x,y,z] 时最后一道 joins 从末片接回首片，接界数量等于主面数；要求所有根部与中心等高，每圈同向绕中心一次，4–48 列，每圈去重后 8–160 点。内缘与平底各封一张平面。无效接界返回 PARAM_SCHEMA_INVALID，预览核对实体数及接界再应用。",
+      "description": "cad.makeBridgedSolid({grids,joins,baseZ:0}) → shape。2–6 片同列数的有序主面点阵沿行方向串接，总计不超过 10000 点，相邻端行同序重合。每个接界的 before 和 after 是两侧原 U 参数的退让比例，tension 是切向长度系数，不是固定半径。每道接界可选 continuity 为 G1（默认，三次相切）或 G2（五次曲率连续）。G2 各端速度取该端退让比例的两倍乘 tension，保留区不变，过渡内谷深可变。提供 capCenter:[x,y,z] 时最后一道 joins 从末片接回首片，接界数量等于主面数；要求所有根部与中心等高，每圈同向绕中心一次，4–48 列，每圈去重后 8–160 点。内缘与平底各封一张平面。可在平台内布置至多 16 个互不相交的 capReliefs，每项 {center,rings} 使用径向控制圈，最外两圈与平台等高，主面和浮面合计至多 10000 点。无效接界返回 PARAM_SCHEMA_INVALID，预览核对实体数及接界再应用。",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -329,6 +329,52 @@
               "unit": "mm",
               "minimum": -1000000,
               "maximum": 1000000
+            }
+          },
+          "capReliefs": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "center",
+                "rings"
+              ],
+              "properties": {
+                "center": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "unit": "mm",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  }
+                },
+                "rings": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 48,
+                  "items": {
+                    "type": "array",
+                    "minItems": 8,
+                    "maxItems": 160,
+                    "items": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "number",
+                        "unit": "mm",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      }
+                    }
+                  }
+                }
+              }
             }
           },
           "joins": {
@@ -742,5 +788,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:21836248ee1bc3c94d8fa5882abb8f85c1ef76fb78e722cfa8b8c04a633da919"
+  "docsHash": "sha256:24c7670d25a63ab80ec28461f53dac6f26ca58128dc7ebed7a03dde370b9e58e"
 }
