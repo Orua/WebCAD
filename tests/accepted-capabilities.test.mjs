@@ -5,6 +5,7 @@ import {createPageAPI} from '../src/page-api.js';
 import {decodeProject, encodeProjectV4} from '../src/project-container.js';
 import {validateProject} from '../src/document-validation.js';
 import {CadKernel} from '../src/cad-kernel.js';
+import {describeWorkbenchOutput} from '../src/ui/forms/workbench-panel.js';
 import init from 'replicad-opencascadejs';
 import {assertAcceptedCapabilities, currentCapabilities} from '../scripts/accepted-capabilities.mjs';
 
@@ -21,6 +22,19 @@ test('accepted inventory checks coordinated removals and mismatched routes indep
     /route\/jsWorkbenchSolid/);
   assert.throws(() => assertAcceptedCapabilities({...live, ribbon: {...live.ribbon, create: []}}),
     /ribbon\/create\/jsWorkbenchSolid/);
+});
+
+test('preview preserves peak height and volume alongside exact program measurements', () => {
+  const item = {key:'part', bounds:{max:[2,3,4.125]}, volume:12.345};
+  const legacy = describeWorkbenchOutput(item);
+  assert.match(legacy, /Zmax 4\.125 mm/);
+  assert.match(legacy, /12\.345 mm³/);
+  const details = describeWorkbenchOutput({...item, inputIds:['stock'], modelReport:{
+    stepCount:2, checks:[{op:'clipFlatBack', removedVolumeMm3:.125, trimWireCount:2}],
+  }});
+  assert.ok(details.startsWith(legacy));
+  assert.match(details, /2 步 · 1 个来源/);
+  assert.match(details, /0\.12500 mm³，保留 2 个边界环/);
 });
 
 test('workbench creation dispatch and the real page API reach the exact modeling host', async () => {

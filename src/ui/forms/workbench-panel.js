@@ -15,6 +15,15 @@ function previewMeasurements(report){
   return lines;
 }
 
+export function describeWorkbenchOutput(item) {
+  const z = item.bounds?.max?.[2]?.toFixed(3) ?? '—';
+  const volume = item.volume?.toFixed(3) ?? '—';
+  const title = `${item.name || item.key} · Zmax ${z} mm · ${volume} mm³`;
+  if (!item.modelReport) return title;
+  return [title, `${item.modelReport.stepCount} 步 · ${item.inputIds.length} 个来源`,
+    ...previewMeasurements(item.modelReport)].join('\n');
+}
+
 function failureSummary(error){
   const {resolvedGapMm,toleranceMm,propagatedEdges}=error.details??{};
   if (Number.isFinite(resolvedGapMm)&&Number.isFinite(toleranceMm)) {
@@ -116,11 +125,7 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
         if (at !== generation) return;
         runId = preview.runId;
         parameterHash = preview.parameterHash;
-        setStatus([`已预览 ${preview.outputs.length} 个输出`, ...preview.outputs.map(item => {
-          const title = `${item.name || item.key} · ${item.volume?.toFixed(3) ?? '—'} mm³`;
-          if(!item.modelReport) return title;
-          return [`${title} · ${item.modelReport.stepCount} 步 · ${item.inputIds.length} 个来源`,...previewMeasurements(item.modelReport)].join('\n');
-        })].join('\n'));
+        setStatus([`已预览 ${preview.outputs.length} 个输出`, ...preview.outputs.map(describeWorkbenchOutput)].join('\n'));
       })();
       try { await task; }
       catch (error) { if (at === generation) setStatus(`预览失败。${failureSummary(error)}`); }
