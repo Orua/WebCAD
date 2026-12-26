@@ -409,10 +409,10 @@ export class CadKernel {
       case 'slopeContinue': return buildSlopeContinue(sources,p,cad);
       case 'replaceSurfacePatch': return replaceSurfacePatch(sources,p,cad);
       case 'surfaceSculpt': {
-        const input=source(),solids=input.solids,faces=input.faces;
+        const input=source(),solids=input.solids;
         try{
-          if(solids.length>1||(!solids.length&&faces.length!==1))throw Object.assign(new Error('请选择一个有效实体或一张独立曲面'),{code:'SCULPT_UNSUPPORTED_FACE'});
-        }finally{[...solids,...faces].forEach(dispose);}
+          if(solids.length>1)throw Object.assign(new Error('请选择一个实体或曲面件中的 B 样条面'),{code:'SCULPT_UNSUPPORTED_FACE'});
+        }finally{solids.forEach(dispose);}
         return buildSurfaceSculpt(input,p,this.oc);
       }
       case 'surfaceFairing': {

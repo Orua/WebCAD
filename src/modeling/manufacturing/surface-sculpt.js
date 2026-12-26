@@ -85,18 +85,54 @@ function trimSegments(face,evaluate,chart,oc){
   }finally{edges.forEach(edge=>edge.delete());}
 }
 
-function project(points,surface,chart,inverse,trim,oc){
+function isFaceCenter(point,face){
+  if(!face)return false;
+  const center=face.center;
+  try{return norm(sub(point,center.toTuple()))<=1e-6;}
+  finally{center.delete();}
+}
+
+function project(points,surface,chart,inverse,trim,oc,centerFace){
   return points.map(point=>{
     const p=new oc.gp_Pnt(...point);
     p.Transform(inverse);
     const probe=new oc.GeomAPI_ProjectPointOnSurf(p,surface,chart.u0,chart.u1,chart.v0,chart.v1,1e-8);
     try{
-      if(!probe.NbPoints()||probe.LowerDistance()>PICK_TOLERANCE_MM)fail('SCULPT_OUTSIDE_FACE','定位点不在当前选面上，请重新点选');
+      if(!probe.NbPoints()||(probe.LowerDistance()>PICK_TOLERANCE_MM&&!isFaceCenter(point,centerFace)))
+        fail('SCULPT_OUTSIDE_FACE','定位点不在当前选面上，请重新点选');
       const {U,V}=probe.LowerDistanceParameters(),uv=chart.local([U,V]);
       if(!inside(uv,trim))fail('SCULPT_OUTSIDE_FACE','定位点必须在面轮廓内和孔圈外');
       return uv;
     }finally{probe.delete();p.delete();}
   });
+}
+
+function detachSharedSupport(surface,location,face,faces,oc,hold){
+  const otherLocation=hold(new oc.TopLoc_Location());
+  const shared=faces.some(other=>{
+    if(other===face)return false;
+    const support=oc.BRep_Tool.Surface(other.wrapped,otherLocation);
+    try{return surface.isAliasOf(support);}
+    finally{support?.delete();}
+  });
+  if(!shared)return surface;
+
+  // Split faces share the support handle as well as the seam edges. Retain
+  // their existing wires and parameter curves when copying the picked support.
+  const trims=face.edges.map(hold).map(edge=>{
+    if(oc.BRep_Tool.IsClosed(edge.wrapped,face.wrapped))
+      fail('SCULPT_UNSUPPORTED_FACE','共享曲面支撑的选面含周期接缝，无法独立变形');
+    const adaptor=hold(new oc.BRepAdaptor_Curve2d(edge.wrapped,face.wrapped));
+    return {edge,curve:hold(adaptor.Curve()),from:adaptor.FirstParameter(),to:adaptor.LastParameter(),
+      tolerance:oc.BRep_Tool.Tolerance(edge.wrapped)};
+  });
+  const copied=hold(new oc.Geom_BSplineSurface(surface)),builder=hold(new oc.BRep_Builder());
+  builder.UpdateFace(face.wrapped,copied,location,oc.BRep_Tool.Tolerance(face.wrapped));
+  for(const {edge,curve,from,to,tolerance} of trims){
+    builder.UpdateEdge(edge.wrapped,curve,face.wrapped,tolerance);
+    builder.Range(edge.wrapped,face.wrapped,from,to);
+  }
+  return copied;
 }
 
 function polygonScope(points,trim,evaluate,chart){
@@ -299,16 +335,10 @@ export function buildSurfaceSculpt(isolated,params,oc){
     const face=faces[params.faceId];
     if(!face||face.geomType!=='BSPLINE_SURFACE')fail('SCULPT_UNSUPPORTED_FACE','请选择已有 STEP 的 B 样条曲面');
     const location=hold(new oc.TopLoc_Location());
-    const surface=hold(oc.BRep_Tool.Surface(face.wrapped,location));
-    if(typeof surface.InsertUKnot!=='function'||surface.UDegree()<3||surface.VDegree()<3)
+    const support=hold(oc.BRep_Tool.Surface(face.wrapped,location));
+    if(typeof support.InsertUKnot!=='function'||support.UDegree()<3||support.VDegree()<3)
       fail('SCULPT_UNSUPPORTED_FACE','该工具需要至少三次的 B 样条曲面');
-    const otherLocation=hold(new oc.TopLoc_Location());
-    for(const other of faces){
-      if(other===face)continue;
-      const support=oc.BRep_Tool.Surface(other.wrapped,otherLocation);
-      try{if(surface.isAliasOf(support))fail('SCULPT_UNSUPPORTED_FACE','该面与邻面共用同一个曲面支撑，无法独立变形');}
-      finally{support?.delete();}
-    }
+    const surface=detachSharedSupport(support,location,face,faces,oc,hold);
     const beforeVolume=options?fairingVolume(isolated,oc):null;
     const transform=hold(location.Transformation()),inverse=hold(transform.Inverted());
     const original=hold(new oc.Geom_BSplineSurface(surface)),before=evaluator(original,transform,oc),after=evaluator(surface,transform,oc);
@@ -326,7 +356,7 @@ export function buildSurfaceSculpt(isolated,params,oc){
       checkBoundaries(segments,before,after,chart);
     }
     const inputs=params.scope.kind==='point'?[params.scope.pointMm]:params.scope.pointsMm;
-    const points=project(inputs,original,chart,inverse,segments,oc);
+    const points=project(inputs,original,chart,inverse,segments,oc,params.scope.kind==='point'?face:undefined);
     const pointOrigin=params.scope.kind==='point'?before.point(chart.real(points[0])):null;
     const scope=pointOrigin?{center:points[0],distance:(_,p)=>options?.wholeFace?0:norm(sub(p,pointOrigin))}:
       polygonScope(points,segments,before,chart);

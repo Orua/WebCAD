@@ -168,6 +168,52 @@ test('a new spatial spline feeds the existing fill and locked-edge deformation t
   assert.ok(sculpt.lockedBoundaryEdgeCount>=1);
 });
 
+test('sculpts and fairs a split fill at its reported face center while preserving its sibling',async()=>{
+  const kernel=new CadKernel(oc);
+  const fill={id:'fill',op:'surfaceFill',refs:[],params:{
+    boundary:{kind:'points',curve:'smooth',points:[[-15,-10,0],[0,-12,0],[15,-10,0],[15,10,0],[0,12,0],[-15,10,0]]},
+    points:[[0,0,3]],output:{kind:'surface'},
+  }};
+  const split={id:'split',op:'splitSurface',refs:['fill'],params:{target:{refIndex:0,faceId:0},axis:'U',positions:[.5]}};
+  const base={version:2,imports:{},features:[fill,split]};
+  function readFaces(){
+    const faces=kernel.shapes.get('split').faces;
+    try{return faces.map(face=>{
+      const center=face.center;
+      try{return {center:center.toTuple(),area:cad.measureArea(face)};}
+      finally{center.delete();}
+    });}finally{dispose(faces);}
+  }
+  try{
+    await kernel.rebuild(base);
+    const [picked,sibling]=readFaces();
+    const common={faceId:0,scope:{kind:'point',pointMm:picked.center},direction:{kind:'normal'},influenceMm:5};
+    for(const params of [{...common,amountMm:1},{...common,strategy:'fair',amountMm:0,
+      fairing:{strength:.4,iterations:3,wholeFace:true,lockRings:0}}]){
+      const feature={id:'sculpt',op:'surfaceSculpt',params,refs:['split']};
+      const {bodies}=await kernel.rebuild({...base,features:[fill,split,feature]});
+      const rebuilt=bodies.find(body=>body.id==='sculpt'),q=rebuilt.surfaceSculptReport;
+      assert.equal(rebuilt.faceCount,2);
+      assert.equal(rebuilt.solidCount,0);
+      assert.ok(q.maxBoundaryDriftMm<1e-8&&q.maxBoundaryNormalDriftDeg<1e-6);
+      if(params.strategy==='fair')assert.ok(q.quality.maxDeviationMm>0);
+      else assert.ok(Math.abs(q.actualDisplacementMm-1)<.002);
+      const shape=kernel.shapes.get('sculpt'),faces=shape.faces;
+      const strict=new oc.BRepCheck_Analyzer(shape.wrapped,true,false,true);
+      const unchanged=faces[1].center;
+      try{
+        assert.ok(strict.IsValid());
+        assert.ok(Math.abs(cad.measureArea(faces[1])-sibling.area)<1e-8);
+        assert.ok(unchanged.toTuple().every((value,i)=>Math.abs(value-sibling.center[i])<1e-8));
+      }finally{unchanged.delete();strict.delete();dispose(faces);}
+      assert.deepEqual(readFaces(),[picked,sibling]);
+    }
+    const offFace={...common,amountMm:1,scope:{kind:'point',pointMm:[picked.center[0],picked.center[1],picked.center[2]+10]}};
+    await assert.rejects(kernel.rebuild({...base,features:[fill,split,{id:'sculpt',op:'surfaceSculpt',params:offFace,refs:['split']}]}),
+      {code:'SCULPT_OUTSIDE_FACE'});
+  }finally{kernel.dispose();}
+});
+
 test('exact flat-face path keeps its normal and a marked box edge retains its measured angle',()=>{
   const solid=cad.makeBox([-2,-2,0],[2,2,3]);
   try {
