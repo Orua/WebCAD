@@ -83,17 +83,22 @@ function checkControls(face,data,config,seamQuality,ctx){
   });
   let minProgress=Infinity,minRelativeJacobian=Infinity;
   for(const [i,{a,b}] of data.entries()){
-    const chord=sub(b,a);
+    const t=i/(data.length-1),chord=sub(b,a);
+    surface.D1(t,0,point,du,dv);
+    const startSpeed=norm(tuple(du));
+    surface.D1(t,1,point,du,dv);
+    const railSpeed=Math.max(startSpeed,norm(tuple(du)));
     for(let j=0;j<=16;j++){
-      surface.D1(i/(data.length-1),j/16,point,du,dv);
+      surface.D1(t,j/16,point,du,dv);
       const u=tuple(du),v=tuple(dv);
       minProgress=Math.min(minProgress,dot(v,chord)/dot(chord,chord));
-      minRelativeJacobian=Math.min(minRelativeJacobian,norm(cross(u,v))/(norm(u)*norm(v)));
+      // Keep the rail scale so a vanishing U derivative cannot look regular.
+      minRelativeJacobian=Math.min(minRelativeJacobian,norm(cross(u,v))/(Math.max(railSpeed,norm(u))*norm(v)));
     }
   }
   const report={guides,localWeights:config.localWeights,minProgress,minRelativeJacobian,
     foldSamples:data.length*17,basis:'sampled'};
-  if(!(minProgress>0&&minRelativeJacobian>1e-10&&seamQuality.reached&&
+  if(!(minProgress>0&&minRelativeJacobian>1e-10&&(!config.enabled||seamQuality.reached)&&
       guides.every(g=>g.errorMm===null||g.errorMm<=1e-6)))
     throw Object.assign(new Error('过渡截面折返、退化或约束超差，请检查端部位置与局部倍率。'),
       {code:'FREEFORM_TOLERANCE',report:{controls:report,seamQuality}});
@@ -147,10 +152,10 @@ export function variableBridge(p,ctx){
   const face=faceOf(surface,ctx);
   const seamQuality=bridgeSeamQuality(face,[first,second],129,
     {gapMm:p.toleranceMm,angleDeg:.1,curvatureDeltaPerMm:.001},ctx);
-  const extra=config.enabled?{controls:checkControls(face,data,config,seamQuality,ctx)}:{};
+  const controlReport=checkControls(face,data,config,seamQuality,ctx);
   return {shapes:[face],report:{maxGapMm,
     maxAngleDeg:first.continuity==='G0'&&second.continuity==='G0'?null:maxAngleDeg,
     curvatureErrorPerMm:first.continuity==='G2'||second.continuity==='G2'?curvatureErrorPerMm:null,
     factor,scores,seamQuality,
-    ...extra,samplesPerSeam:129,areaMm2:cad.measureArea(face)}};
+    controls:controlReport,samplesPerSeam:129,areaMm2:cad.measureArea(face)}};
 }

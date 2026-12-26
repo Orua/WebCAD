@@ -1829,10 +1829,10 @@
         "src/modeling/freeform/face-curves.js",
         "src/modeling/freeform/shared-edge-bridge.js"
       ],
-      "localImpact": "Split the trimmed face by isocurves with area checks.",
+      "localImpact": "Split the trimmed face by isocurves with area and distinct shared-boundary checks for all cut segments.",
       "servicesImpact": "Fixed local WASM. No native service change.",
       "logoImpact": "None.",
-      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport. Reject merged or incomplete cuts.",
       "documentImpact": "New independent result. Preserve sources and references.",
       "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
       "requiredTests": [
@@ -1997,12 +1997,13 @@
       "localImpact": "Interpolate quintic jets with independent tension laws and sampled contact verification.",
       "servicesImpact": "Fixed local WASM. No native service change.",
       "logoImpact": "None.",
-      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport. Optional local tension, start/end guide points and sampled fold checks.",
+      "contractImpact": "Indexed sources, explicit parameters and optional local tension or guide points. Report sampled progress and rail-scaled Jacobian for all modes.",
       "documentImpact": "New independent result. Preserve sources and references.",
       "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
       "requiredTests": [
         "tests/transition-analysis.test.mjs",
-        "tests/freeform-quality-blend.test.mjs"
+        "tests/freeform-quality-blend.test.mjs",
+        "tests/surface-construction.test.mjs"
       ]
     },
     {

@@ -11,6 +11,7 @@ import {buildSurfaceFill} from '../src/modeling/manufacturing/surface-fill.js';
 import {replaceSurfacePatch} from '../src/modeling/freeform/replace-patch.js';
 import {calculateSurfaceAnalysis} from '../src/modeling/freeform/surface-analysis.js';
 import {CadKernel} from '../src/cad-kernel.js';
+import {freeformPreviewSummary} from '../src/ui/forms/freeform-dialog.js';
 
 let oc;
 before(async()=>{
@@ -81,6 +82,28 @@ test('bridge fits two separate G2 edges and verifies the resulting seam',()=>{
     assert.equal(face.freeformReport.g2EdgeCount,2);
     assert.ok(face.freeformReport.maxNormalAngleDeg<.57);
   } finally {dispose([a,b,face].filter(Boolean));}
+});
+
+test('a G0 bridge reports the measured right angle of its finished trims',()=>{
+  const supports=[0,8].map(y=>cad.makePolygon([[0,y,0],[12,y,0],[12,y,4],[0,y,4]]));
+  let patch;
+  try {
+    const ends=supports.map((support,refIndex)=>({refIndex,faceId:0,continuity:'G0',
+      edgeId:findItem(support.edges,edge=>{
+        const a=edge.startPoint,b=edge.endPoint;
+        try{return Math.abs(a.z)<1e-7&&Math.abs(b.z)<1e-7;}finally{dispose([a,b]);}
+      })}));
+    patch=buildSurfaceBridge(supports,{a:ends[0],b:ends[1],pairing:'direct'},cad);
+    const report=patch.freeformReport;
+    assert.ok(Math.abs(cad.measureArea(patch)-96)<1e-6);
+    assert.ok(report.seamQuality.reached&&report.seamQuality.normalSamples===82);
+    assert.ok(Math.abs(report.seamQuality.maxAngleDeg-90)<1e-6);
+    assert.match(freeformPreviewSummary(report),/90(?:\.0+)?°/);
+    const missing={...report,seamQuality:{...report.seamQuality,reached:false,maxAngleDeg:null,
+      edges:report.seamQuality.edges.map(edge=>({...edge,reached:false,normalSamples:0,validSamples:0}))}};
+    assert.match(freeformPreviewSummary(missing),/需复核/);
+    assert.doesNotMatch(freeformPreviewSummary(missing),/0(?:\.0+)?°/);
+  } finally {dispose([...supports,patch].filter(Boolean));}
 });
 
 test('replacement retains the walls and produces a single closed solid',()=>{

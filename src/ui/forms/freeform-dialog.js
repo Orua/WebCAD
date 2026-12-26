@@ -45,6 +45,14 @@ export function freeformPreviewSummary(report) {
   if(report.kind==='section-blend')return '单向圆收 · '+report.stations+' 个横截面，最低有符号曲率 '+report.minBendPerMm.toPrecision(4)+' mm⁻¹，最大接界法向差 '+report.seamQuality.maxAngleDeg.toPrecision(4)+'°。';
   if(report.kind==='shared-edge-bridge')return `已闭合实体，接界法向差最大 ${report.maxAngleDeg.toFixed(3)}°，间隙最大 ${report.maxGapMm.toFixed(5)} mm。`;
   if('uDeviationMm' in report)return `曲面已生成，纵边偏差 ${report.uDeviationMm.toFixed(4)} mm，横边偏差 ${report.vDeviationMm.toFixed(4)} mm。`;
+  if(report.seamQuality?.method==='final-trim-pcurves'){
+    const q=report.seamQuality;
+    const sides=q.edges.map((edge,i)=>`第${i+1}侧 ${edge.continuity} · 位置和法向 ${edge.normalSamples}/${edge.requestedSamples}${edge.continuity==='G2'?`，曲率 ${edge.validSamples}/${edge.requestedSamples}`:''}${edge.reached?'':'，需复核'}`);
+    const measured=[Number.isFinite(q.maxGapMm)?`最大间隙 ${q.maxGapMm.toPrecision(4)} mm`:null,
+      Number.isFinite(q.maxAngleDeg)?`实测最大夹角 ${q.maxAngleDeg.toFixed(3)}°`:null,
+      q.edges.some(edge=>edge.continuity==='G2')&&Number.isFinite(q.maxCurvatureDeltaPerMm)?`最大曲率差 ${q.maxCurvatureDeltaPerMm.toPrecision(4)} mm⁻¹`:null].filter(Boolean);
+    return [q.reached?'成品裁边采样达到指定等级':'成品裁边需复核',...sides,...measured].join('；')+'。';
+  }
   if('maxNormalAngleDeg' in report)return `过渡面已生成，接缝法向夹角最大 ${report.maxNormalAngleDeg.toFixed(3)}°。`;
   if('removedFaceCount' in report)return `已缝回实体，保留 ${report.retainedFaceCount} 张原有面，边界偏差 ${report.boundaryDeviationMm.toFixed(4)} mm。`;
   if(report.output==='faces')return `已分成 ${report.faceCount} 张精确面。`;

@@ -16,6 +16,7 @@ const dispose=(...items)=>items.forEach(v=>v?.delete());
 const near=(a,b,tol=1e-5)=>assert.ok(Math.abs(a-b)<=tol,a+' vs '+b);
 import {surfaceOps} from '../src/modeling/freeform/surface-ops.js';
 import {buildNetworkSurface} from '../src/modeling/freeform/network-surface.js';
+import {variableBridge} from '../src/modeling/freeform/variable-bridge.js';
 const run=(id,s,p)=>construct(id,surfaceOps[id],s,p,cad);
 test('split a saddle along its V isocurve and recover one exact face, including its interior',()=>{
   const pt=(x,y)=>[x,y,.03*x*y],edges=[...[0,10].map(y=>cad.makeLine(pt(0,y),pt(16,y))),...[0,16].map(x=>cad.makeLine(pt(x,0),pt(x,10)))];
@@ -32,6 +33,20 @@ test('split a saddle along its V isocurve and recover one exact face, including 
   const curve=run('curveOnSurface',[joined],{target:f(0),uvPoints:[[.1,.1],[.5,.7],[.9,.9]],closed:false});
   assert.ok(validShape(curve,oc)&&curve.length>10);
   dispose(surface,curve,joined,split,a,...edges);
+});
+test('split requires a distinct finished boundary for each requested isocurve',()=>{
+  const plane=cad.makePolygon([[0,0,0],[16,0,0],[16,10,0],[0,10,0]]);
+  const split=positions=>run('splitSurface',[plane],{target:f(0),axis:'V',positions});
+  try {
+    const separated=split([.7,.3,.8]);
+    const faces=separated.faces;
+    try {
+      assert.equal(faces.length,4);
+      const areas=faces.map(face=>cad.measureArea(face)).sort((a,b)=>a-b);
+      [16,32,48,64].forEach((area,i)=>near(areas[i],area));
+    } finally {dispose(...faces,separated);}
+    assert.throws(()=>split([.3,.7,.70000002]),{code:'FREEFORM_TOLERANCE'});
+  } finally {plane.delete();}
 });
 test('cylindrical waterlines, missing levels, cylindrical and conical developments',()=>{
   const cylinder=cad.makeCylinder(5,12),faces=cylinder.faces,side=faces.find(x=>x.geomType==='CYLINDRE');
@@ -86,4 +101,27 @@ test('periodic U explicitly chooses the short direction while old paths retain t
   assert.throws(()=>draw(0,1,{shortestU:true}),{code:'FREEFORM_CURVE'});
   assert.throws(()=>draw(.98,.02,{shortestU:true,target:f(0,faces.findIndex(face=>face.geomType==='PLANE'))}),{code:'FREEFORM_CURVE'});
  }finally{dispose(...faces,shaft);}
+});
+
+test('variable bridges reject crossed rails whose middle collapses even with neutral weights',()=>{
+  const supports=[0,8].map(y=>cad.makePolygon([[0,y,0],[12,y,0],[12,y,4],[0,y,4]]));
+  const rails=supports.map((face,refIndex)=>{
+    const edges=face.edges;
+    try {
+      return e(refIndex,edges.findIndex(edge=>{
+        const a=edge.startPoint,b=edge.endPoint;
+        try{return a.z===0&&b.z===0;}finally{dispose(a,b);}
+      }));
+    } finally {dispose(...edges);}
+  });
+  const params={faceA:f(0),faceB:f(1),edgeA:rails[0],edgeB:rails[1],orderA:'G0',orderB:'G0',
+    tensionsA:[1],tensionsB:[1],optimize:'manual',toleranceMm:.01};
+  const bridge=(reverse,localWeights)=>construct('variableBridge',variableBridge,supports,{...params,reverse,localWeights},cad);
+  try {
+    for(const weights of [undefined,[[.5,.125,1,1]]]){
+      const patch=bridge(false,weights);
+      try{near(cad.measureArea(patch),96);}finally{patch.delete();}
+      assert.throws(()=>bridge(true,weights),{code:'FREEFORM_TOLERANCE'});
+    }
+  } finally {dispose(...supports);}
 });

@@ -10,17 +10,45 @@ function sameArea(expected,actual){
   need(error<=Math.max(1e-5,expected*1e-5),'面积变化超限，可能有孔、缺边或重叠。','FREEFORM_TOLERANCE');
   return error;
 }
+function verifySplitCuts(cutters,faces,splitter,{oc,hold}){
+  const faceEdges=faces.map(face=>face.edges.map(hold));
+  const internal=[];
+  for(const [i,edges] of faceEdges.entries()){
+    for(const edge of edges){
+      if(internal.some(other=>other.isSame(edge)))continue;
+      if(faceEdges.slice(i+1).some(other=>other.some(candidate=>candidate.isSame(edge))))internal.push(edge);
+    }
+  }
+  const claimed=new Set();
+  for(const cut of cutters){
+    const matches=new Set(internal.filter(edge=>edge.isSame(cut)));
+    const history=hold(splitter.Modified(cut.wrapped));
+    const copy=hold(new oc.NCollection_List_TopoDS_Shape(history));
+    while(copy.Extent()){
+      const raw=hold(copy.First());
+      const match=internal.find(edge=>edge.wrapped.IsSame(raw));
+      if(match)matches.add(match);
+      copy.RemoveFirst();
+    }
+    const length=[...matches].reduce((sum,edge)=>sum+edge.length,0);
+    need(matches.size&&![...matches].some(edge=>claimed.has(edge))&&Math.abs(length-cut.length)<=Math.max(1e-6,cut.length*1e-7),
+      '至少一段等参切线未形成独立完整的分界。请拉开切线间距或避开裁剪边界。','FREEFORM_TOLERANCE');
+    for(const edge of matches)claimed.add(edge);
+  }
+}
 function splitSurface(p,ctx){
   const {sources,hold,oc,cad}=ctx,face=ctx.face(p.target);
   const iso=hold(extractIsoCurve(sources,p,cad));
   const splitter=ownNativeBoolean(new oc.BRepAlgoAPI_Splitter(),hold);
   const args=hold(new oc.NCollection_List_TopoDS_Shape()),tools=hold(new oc.NCollection_List_TopoDS_Shape());
   args.Append(face.wrapped);
-  for(const edge of iso.edges.map(hold))tools.Append(edge.wrapped);
+  const cutters=iso.edges.map(hold);
+  for(const edge of cutters)tools.Append(edge.wrapped);
   splitter.SetArguments(args);splitter.SetTools(tools);splitter.Build();
   need(splitter.IsDone(),'无法沿这些等参线切开目标面。');
   const result=hold(cad.cast(splitter.Shape())),shapes=result.faces.map(hold);
   need(shapes.length>1,'切线未将目标面分开。');
+  verifySplitCuts(cutters,shapes,splitter,ctx);
   const areaMm2=cad.measureArea(result);
   return {shapes,report:{faceCount:shapes.length,areaMm2,areaErrorMm2:sameArea(cad.measureArea(face),areaMm2)}};
 }

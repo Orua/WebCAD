@@ -35,6 +35,32 @@ test('unknown batch exceptions preserve unknown status and original task identit
  const receipt=await f.run(f.request());assert.equal(receipt.status,'unknown');assert.equal(receipt.error.commitState,'unknown');assert.equal(receipt.error.jobId,'remote-7');
  assert.equal(receipt.recovery.action,'INSPECT_STATE_BEFORE_RETRY');
 });
+test('uncertain mutations keep their original receipt and block a new key after a partial batch',async()=>{
+ const error={code:'SERVICES_CONNECTION_UNKNOWN',message:'connection lost',jobId:'remote-7'};
+ for(const outcome of ['status','receipt','error','service','thrown']){
+  const f=fixture(),execute=f.api.execute;let calls=0;
+  f.api.execute=async req=>{
+   if(req.args.op!=='coil')return execute(req);
+   calls++;
+   if(outcome==='thrown')throw Object.assign(new Error(error.message),{...error,serviceCommitState:'unknown'});
+   return {status:outcome==='status'?'unknown':'failed',error:{...error,
+    ...(outcome==='error'?{commitState:'unknown'}:{}),...(outcome==='service'?{serviceCommitState:'unknown'}:{})},
+    ...(outcome==='receipt'?{commitState:'unknown'}:{})};
+  };
+  const input=f.request(),step={id:'bridge',method:'add',args:{op:'coil',params:{pitchMm:.8}}};
+  input.steps.splice(1,0,step);
+  const receipt=await f.run(input);
+  assert.equal(receipt.status,'unknown',outcome);assert.equal(receipt.error.commitState,'unknown');
+  assert.equal(receipt.error.jobId,error.jobId);
+  assert.deepEqual(receipt.progress.completedStepIds,['ring']);
+  assert.equal(receipt.progress.failedStepId,'bridge');
+  assert.deepEqual(receipt.progress.unattemptedStepIds,['size','export']);
+  assert.deepEqual(await f.run(input),receipt);
+  const retry={...f.request(),idempotencyKey:'fresh',steps:[{...step,id:'different'}]};
+  assert.equal((await f.run(retry)).error.code,'PREVIOUS_ATTEMPT_UNKNOWN',outcome);
+  assert.equal(calls,1,outcome);
+ }
+});
 test('temporary pre-commit errors do not permanently poison identical operations',async()=>{
  const f=fixture();let first=true;f.api.execute=async()=>{if(first){first=false;return {status:'failed',commitState:'not_committed',error:{code:'SERVICES_UNAVAILABLE'}};}return {status:'read'};};
  const request=f.request();request.steps=[request.steps[0]];
