@@ -51,7 +51,8 @@ export function handleKernelRequest({data}) {
         const selectedShape=id=>engine.active.has(id)?engine.activeShape(id):null;
         const ticket=data.selectionTicket??(data.selectionIntent?
           captureViewportSelectionReferences(selectedShape(data.selectionIntent.bodyId),cadlib,data.selectionIntent):null);
-        result=await rebuildWithPool(engine,data.document,{captureReferences:true,displayCoarsen:data.displayCoarsen||1,deferMassProperties:data.deferMassProperties===true});
+        const deferMassProperties=data.deferMassProperties==='adaptive'?'adaptive':data.deferMassProperties===true;
+        result=await rebuildWithPool(engine,data.document,{captureReferences:true,displayCoarsen:data.displayCoarsen||1,deferMassProperties});
         if(ticket){
           result.selectionTicket=ticket;
           result.selectionRecovery=resolveViewportSelectionReferences(selectedShape(ticket.intent.bodyId),cadlib,ticket);

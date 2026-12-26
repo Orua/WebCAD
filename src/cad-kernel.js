@@ -1398,8 +1398,9 @@ export class CadKernel {
       const exactGrid=feature.op==='jsWorkbenchSolid' && ['flat-back-v1','radial-v1','bridge-v1','rim-v1'].includes(feature.params.wall?.kind);
       const display=adaptive&&!exactGrid?displayMetadata(shape,faces,edges,this.oc):null;
       const geometry=this.geometryMetrics.get(shape);
-      const measured=display?{...display,...this.displayMassProperties(shape,display.solidCount,deferMassProperties)}:
-        geometry?{...geometry,...this.displayMassProperties(shape,geometry.solidCount,deferMassProperties)}:this.measureBodyGeometry(shape,faces,edges,deferMassProperties);
+      const deferMeasurement=deferMassProperties==='adaptive'?adaptive:deferMassProperties;
+      const measured=display?{...display,...this.displayMassProperties(shape,display.solidCount,deferMeasurement)}:
+        geometry?{...geometry,...this.displayMassProperties(shape,geometry.solidCount,deferMeasurement)}:this.measureBodyGeometry(shape,faces,edges,deferMeasurement);
       const mappedFaces = mesh.faceGroups.map(g => ({ ...g, faceId: faceMap.get(g.faceId),...(adaptive?{exactPolygon:isPlanarPolygon(faces[faceMap.get(g.faceId)])}:{}) }));
       measured.displayReport=meshIntegrity(mesh.vertices,mesh.triangles,{faceCount:faces.length,faceGroups:mappedFaces,brepVolumeMm3:measured.volume});
       if(adaptive)measured.displayReport.edgeSampling=edgeSampling;
@@ -1450,7 +1451,7 @@ export class CadKernel {
       if(entry?.headless!==headless)return null;
       if(entry?.body.displayDeferred&&!deferred.has(id))return null;
       // A deferred first paint cannot satisfy a later request for exact mass.
-      if(entry?.deferredMassRequest&&!deferMassProperties&&entry.body.metricsDeferred)return null;
+      if(entry?.body.metricsDeferred&&entry.deferredMassRequest!==deferMassProperties&&deferMassProperties!==true)return null;
       return entry;
     };
     const signatures = features.map(geometryFeatureSignature);

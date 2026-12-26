@@ -1225,7 +1225,8 @@ async function prepareAndOpenDocument(file,{signal,expectedRevision,mcp,units}){
     next=emptyDocument();const added=await appendModel(next,file,{mcp,units});if(!added)return {status:'cancelled'};
     select=added.id;large=added.large;sourceParts=added.parts;next.name=file.name.replace(/\.[^.]+$/,'');
   }
-  const options={fit:true,newInstance:true,record:false,signal,expectedRevision,deferMassProperties:project,...(select?{select}:{})};
+  const options={fit:true,newInstance:true,record:false,signal,expectedRevision,
+    deferMassProperties:project?'adaptive':false,...(select?{select}:{})};
   const unpackMs=project?performance.now()-unpackStarted:null,rebuildStarted=performance.now();
   show('prepare','准备模型');
   const result=await rebuild(next,{...options,...(large?{hardTimeoutMs:Math.max(getServicesConfig().localTimeoutMs,120000)}:{})});

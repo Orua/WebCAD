@@ -112,3 +112,28 @@ test('freeform and sculpt evidence survives an exact V4 checkpoint without retai
     assert.equal(sculpt(restored.bodies).faceId,undefined);
   }finally{kernel.dispose();reader.dispose();}
 });
+
+test('cold project open restores exact box metrics even after display-only reuse',async()=>{
+  const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
+  const writer=new CadKernel(oc),reader=new CadKernel(oc);
+  const doc={version:4,documentId:'cold-box-metrics',binaryAssets:{},imports:{},
+    features:[{id:'box',op:'box',params:{width:20,depth:20,height:10},refs:[]}]};
+  try{
+    await writer.rebuild(doc);
+    const loaded=await decodeProject(encodeProjectV4(writer.bakeProject(doc,{thresholdMs:0}).document));
+    const exact=await reader.rebuild(loaded,{deferMassProperties:'adaptive'});
+    assert.deepEqual(exact.compiledReuse,['box']);
+    assert.equal(exact.bodies[0].metricsDeferred,false);
+    assert.ok(Math.abs(exact.bodies[0].volume-4000)<1e-8);
+    assert.ok(Math.abs(exact.bodies[0].area-1600)<1e-8);
+
+    const displayOnly=new CadKernel(oc);
+    try{
+      assert.equal((await displayOnly.rebuild(loaded,{deferMassProperties:true})).bodies[0].volume,null);
+      const restored=await displayOnly.rebuild(loaded,{deferMassProperties:'adaptive'});
+      assert.equal(restored.bodies[0].metricsDeferred,false);
+      assert.ok(Math.abs(restored.bodies[0].volume-4000)<1e-8);
+      assert.equal(restored.perFeatureMs[0].reused,true);
+    }finally{displayOnly.dispose();}
+  }finally{writer.dispose();reader.dispose();}
+});
