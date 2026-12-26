@@ -10,7 +10,12 @@ const inputs=['src','scripts','docs','skills','LICENSES','public','contracts','s
   'index.html','package.json','package-lock.json','vite.config.mjs','PROJECT.md',
   'vendor/replicad-opencascadejs/package.json','vendor/replicad-opencascadejs/README.md','vendor/replicad-opencascadejs/LICENSE'];
 const generated=['public/automation','public/docs','public/llms.txt'];
-const excluded=path=>generated.some(prefix=>path===prefix||path.startsWith(prefix+'/'))||/(?:^|\/)__pycache__(?:\/|$)|\.pyc$/.test(path);
+// These ignored handoffs and standalone vendor demo do not participate in
+// the application build. Never exclude ignored files generally: an ignored
+// runtime module must fail the committed-source check.
+const nonBuild=['docs/rounding-upgrade','docs/upgrade-backlog-20261018.md',
+  'services/WebCADServices/AGENTS.md','services/WebCADServices/modules/LogoVector/samples/FrameworkConsole'];
+const excluded=path=>[...generated,...nonBuild].some(prefix=>path===prefix||path.startsWith(prefix+'/'))||/(?:^|\/)__pycache__(?:\/|$)|\.pyc$/.test(path);
 
 export function fingerprintBuildInputs(root){
   const paths=[];
@@ -35,13 +40,25 @@ export function fingerprintBuildInputs(root){
   return {sourceHash:hash.digest('hex'),paths};
 }
 
+function git(root,args){
+  return execFileSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true,maxBuffer:32*1024*1024});
+}
+
+export function uncommittedInputs(root,paths=fingerprintBuildInputs(root).paths,{tests=false}={}){
+  const scope=tests?[...inputs,'tests']:inputs;
+  const tracked=new Set(git(root,['ls-tree','-rz','--name-only','HEAD','--',...scope]).split('\0'));
+  // Compare content to HEAD, not only the index or stat cache. On Windows
+  // generated LF files may have replaced CRLF checkouts without a Git diff.
+  const diff=git(root,['-c','core.safecrlf=false','diff','--name-only','--no-renames','-z','HEAD','--',...scope]);
+  const extra=tests?git(root,['ls-files','--others','--exclude-standard','-z','--','tests']):'';
+  return [...new Set([...diff.split('\0'),...extra.split('\0'),...paths.filter(p=>!tracked.has(p))])]
+    .filter(p=>p&&!excluded(p)).sort();
+}
+
 export function readBuildIdentity(root){
   const {sourceHash,paths}=fingerprintBuildInputs(root);
-  const git=args=>execFileSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true});
-  const commit=git(['rev-parse','HEAD']).trim();
-  const changed=git(['status','--porcelain=v1','-z','--untracked-files=all','--no-renames','--',...inputs]).split('\0')
-    .filter(Boolean).map(row=>row.slice(3).replaceAll('\\','/'));
-  const dirty=changed.some(path=>!excluded(path));
+  const commit=git(root,['rev-parse','HEAD']).trim();
+  const dirty=uncommittedInputs(root,paths).length>0;
   const edition=process.env.WEBCAD_EDITION||'integrated';
   if(!['public','integrated'].includes(edition))throw new Error('Invalid WebCAD edition');
   return {edition,buildId:`${commit}${edition==='public'?'-public':''}-src-${sourceHash.slice(0,16)}${dirty?'-working':''}`,commit,sourceHash,sourceFileCount:paths.length,dirty};

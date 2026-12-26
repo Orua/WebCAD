@@ -29,6 +29,25 @@ async function importStep(CadKernel, oc, file) {
   return kernel;
 }
 
+test('portable continuation locates a real seam, builds a descending face and rejects distant anchors', async () => {
+  const {cad, oc} = await loadKernel();
+  cad.setOC(oc);
+  const stock = cad.makeBox([0, 0, 0], [8, 4, 2]);
+  const settings = {output:'surface', seamAnchorMm:[4, 0, 2], descentDirectionMm:[0, 1, -.35],
+    neighborAnchorMm:[4, 4, 0], sectionLengthMm:2, maxAnchorDistanceMm:.05};
+  try {
+    const face = buildSlopeContinue([stock], settings, cad);
+    try {
+      assert.ok(face instanceof cad.Face);
+      assert.ok(face.slopeContinueReport.seam.distanceMm < 1e-6);
+      assert.equal(face.slopeContinueReport.section.ascentSteps, 0);
+      assert.ok(face.slopeContinueReport.section.heightsMm.length > 1);
+    } finally { face.delete(); }
+    assert.throws(() => buildSlopeContinue([stock], {...settings, seamAnchorMm:[4, 2, 6]}, cad),
+      {code:'SLOPE_SEAM_NO_MATCH'});
+  } finally { stock.delete(); }
+});
+
 test('candidate with vanished seam returns matched:false instead of distant crop edge', cropOptions, async () => {
   const {CadKernel, cad, oc} = await loadKernel();
   const metrics = JSON.parse(fs.readFileSync(path.join(cases, 'case-metrics.json'), 'utf8'));

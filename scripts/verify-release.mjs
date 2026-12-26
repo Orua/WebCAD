@@ -18,6 +18,7 @@ import {AGENT_ONBOARDING} from '../src/agent-onboarding.js';
 import {verifyOperationContracts} from './verify-operation-contracts.mjs';
 import {spawnSync} from 'node:child_process';
 import {unzipSync} from 'three/addons/libs/fflate.module.js';
+import {assertAcceptedCapabilities} from './accepted-capabilities.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const json = async path => JSON.parse(await readFile(resolve(root, path), 'utf8'));
@@ -35,6 +36,7 @@ if(candidateEdition!==(PUBLIC_EDITION?'public':'integrated')){
 const metadata = infoMetadata();
 assertAutomationParity();
 await auditAgentInterfaces(root);
+assertAcceptedCapabilities();
 const currentSourceIdentity=readBuildIdentity(root);
 const [index, manifest, report] = await Promise.all([
   outputJson('automation/index.json'), outputJson('automation/manifest.json'),

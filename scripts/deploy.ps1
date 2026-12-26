@@ -139,7 +139,12 @@ try {
  $identity=$identityText|ConvertFrom-Json
  if($candidate.buildId -notmatch ('-src-'+$identity.sourceHash.Substring(0,16)+'(?:-working)?$')){throw 'Package does not match current source; rebuild once'}
  $receipt.sourceHash=$identity.sourceHash
+ # Check retained behavior on both deployment paths before replacing files.
+ & npm.cmd run test:accepted
+ if($LASTEXITCODE -ne 0){throw 'Accepted capability regression failed'}
  if($LocalOnly){
+  & node scripts/accepted-capabilities.mjs --committed
+  if($LASTEXITCODE -ne 0){throw 'Local deployment requires committed application and test inputs'}
   $receipt.endpoints=@()
   InstallFiles $plan.files $mirror 'localhost'
   VerifyEndpoint 'http://localhost/webcad/'
@@ -181,6 +186,8 @@ try {
  $remaining=@(Git @('diff','HEAD','--name-only','--','src','scripts','docs','skills','public','contracts','services','index.html','package.json','package-lock.json','vite.config.mjs','PROJECT.md'))
  $remaining+=@(Git @('ls-files','--others','--exclude-standard','--','src','scripts','docs','skills','contracts','services'))
  if($remaining.Count){throw 'Build source still has uncommitted files outside -SourcePaths; production not changed'}
+ & node scripts/accepted-capabilities.mjs --committed
+ if($LASTEXITCODE -ne 0){throw 'Release requires committed application and test inputs'}
  Git @('push','origin','HEAD:main')|Out-Host
  $commit=Git @('rev-parse','HEAD')
  $remote=Git @('ls-remote','origin','refs/heads/main')
