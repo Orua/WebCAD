@@ -964,7 +964,7 @@
       "files.export"
     ],
     "method": "execute",
-    "usage": "曲面 → 约束填充曲面。feature.add 的参数使用一个明确的坐标/顶点或模型边闭环、可选内点和导向边、G1/G2 支持面以及输出厚度。refs 按约束的 refIndex 对应当前对象。预览和 getState.bodies[].surfaceFillReport 都可回读实际误差。"
+    "usage": "曲面 → 约束填充曲面。feature.add 的参数支持解析椭圆平面、坐标/顶点闭环或模型边闭环、可选内点和导向边、G1/G2 支持面以及输出厚度。refs 按约束的 refIndex 对应当前对象。预览和 getState.bodies[].surfaceFillReport 都可回读实际误差。"
   },
   "surfaceSculpt": {
     "tools": [

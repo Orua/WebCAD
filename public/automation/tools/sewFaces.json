@@ -713,7 +713,7 @@
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -839,5 +839,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9f554f3589fa543c2db5310a17f10315ac5805e99ff03f5d5fe88ae32970142c"
+  "docsHash": "sha256:65f7de335dea0b0353a87590ea0fbe871be560159efe89951d87aaef4818b81e"
 }

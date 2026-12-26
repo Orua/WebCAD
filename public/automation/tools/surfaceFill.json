@@ -204,6 +204,47 @@
               "kind",
               "edges"
             ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "ellipse"
+              },
+              "centerMm": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000,
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "majorDiameterMm": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 20000
+              },
+              "minorDiameterMm": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 20000
+              }
+            },
+            "required": [
+              "kind",
+              "centerMm",
+              "majorDiameterMm",
+              "minorDiameterMm"
+            ]
           }
         ]
       },
@@ -387,7 +428,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出真实样条面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。",
   "title": "约束填充曲面 / Fill a closed boundary with a smooth constrained surface",
   "category": "surface",
   "synonyms": [
@@ -396,15 +437,21 @@
     "Fill a closed boundary with a smooth constrained surface",
     "surface Fill operation",
     "闭边补面",
+    "椭圆形平面",
+    "椭圆平面",
+    "椭圆面",
+    "解析椭圆",
     "空间点拟合",
     "导向曲线",
     "邻面相切",
     "曲率连续",
+    "elliptical planar face",
+    "ellipse face",
     "surface patch",
     "boundary fill"
   ],
   "description": "约束填充曲面 / Fill a closed boundary with a smooth constrained surface",
-  "schemaHash": "sha256:3d234209d717ce404caae9a302dceff0fed1be706b099b4044f9a5e27d618916",
+  "schemaHash": "sha256:3b86fb803ee4afc0f50df45c32fbf45b0ae76b4534d89670f2657d4fec8cf02d",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -465,7 +512,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出真实样条面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
+    "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -673,7 +720,7 @@
   "contract": {
     "purpose": "约束填充曲面 / Fill a closed boundary with a smooth constrained surface",
     "whenToUse": [
-      "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出真实样条面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
+      "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
     ],
     "whenNotToUse": [
       {
@@ -1021,7 +1068,7 @@
   },
   "purpose": "约束填充曲面 / Fill a closed boundary with a smooth constrained surface",
   "whenToUse": [
-    "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出真实样条面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
+    "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
   ],
   "whenNotToUse": [
     {
@@ -1351,6 +1398,21 @@
     }
   },
   "docs": "api.surface-fill",
+  "ellipseExample": {
+    "boundary": {
+      "kind": "ellipse",
+      "centerMm": [
+        0,
+        0,
+        0
+      ],
+      "majorDiameterMm": 100,
+      "minorDiameterMm": 60
+    },
+    "output": {
+      "kind": "surface"
+    }
+  },
   "relatedDocs": [
     "api.freeform-modeling"
   ],
@@ -1377,7 +1439,7 @@
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。",
+    "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -1543,5 +1605,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0a025132aa236154b4c2540003a411b36ebb6541636a585c66c31f6f0becc706"
+  "docsHash": "sha256:4407393090894c26d617f2d05713dafd845d6f8d3e6c6f423fdd7f441eef06da"
 }

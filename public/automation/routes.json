@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "2.1.8",
-  "buildId": "c6ae110d7377d0c6259d4799a6161e58da61642f-src-8e1af04f8424391b-working",
-  "catalogHash": "sha256:b8ec83e9395f2f0ebad60a42553a84e8fc64fdf0287d2964858c6580b8276f7d",
-  "docsHash": "sha256:5977461ffc9c60135e8c04342076f826801b626699c1cdbcd356f511ae2c738a",
+  "buildId": "b66c94980949e551d6b739ff14c11ec1b12e562e-src-7df3cc891fa05bf2-working",
+  "catalogHash": "sha256:90e53b48533cd926169f72d9f5e1475f24ede26cdc8fab73a4223028cbaab50b",
+  "docsHash": "sha256:9063bd06ea658cda91447caf49657ce16fe8ac31c3f425f4d991a42164e705b3",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -1943,7 +1943,7 @@
         "files.export"
       ],
       "method": "execute",
-      "usage": "曲面 → 约束填充曲面。feature.add 的参数使用一个明确的坐标/顶点或模型边闭环、可选内点和导向边、G1/G2 支持面以及输出厚度。refs 按约束的 refIndex 对应当前对象。预览和 getState.bodies[].surfaceFillReport 都可回读实际误差。"
+      "usage": "曲面 → 约束填充曲面。feature.add 的参数支持解析椭圆平面、坐标/顶点闭环或模型边闭环、可选内点和导向边、G1/G2 支持面以及输出厚度。refs 按约束的 refIndex 对应当前对象。预览和 getState.bodies[].surfaceFillReport 都可回读实际误差。"
     },
     "surfaceSculpt": {
       "tools": [

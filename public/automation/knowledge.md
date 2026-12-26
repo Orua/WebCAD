@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.1.8 · sha256:b8ec83e9395f2f0ebad60a42553a84e8fc64fdf0287d2964858c6580b8276f7d
+API 2.1.8 · sha256:90e53b48533cd926169f72d9f5e1475f24ede26cdc8fab73a4223028cbaab50b
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -2011,7 +2011,7 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 
 先保存最后已提交工程并核对原任务；本地内核确实不可用时才 recoverKernel，不刷新页面、不重放未知命令。
 
-代码：`KERNEL_BUILD_FAILED`、`KERNEL_CRASHED`、`KERNEL_QUEUE_TIMEOUT`、`KERNEL_RECOVERY_REQUESTED`、`KERNEL_RECOVERY_TIMEOUT`、`KERNEL_START_TIMEOUT`、`KERNEL_TIMEOUT`、`MESH_WORKER_FAILED`、`NATIVE_WORKER_FAILED`、`WORKER_FAILED`、`WORKER_MESSAGE_ERROR`、`WORKER_SEND_FAILED`、`WORKER_TERMINATED`、`WORKER_TIMEOUT`、`WORKER_UNAVAILABLE`
+代码：`KERNEL_BUILD_FAILED`、`KERNEL_CRASHED`、`KERNEL_QUEUE_TIMEOUT`、`KERNEL_RECOVERY_REQUESTED`、`KERNEL_RECOVERY_TIMEOUT`、`KERNEL_START_FAILED`、`KERNEL_START_TIMEOUT`、`KERNEL_TIMEOUT`、`MESH_WORKER_FAILED`、`NATIVE_WORKER_FAILED`、`WORKER_FAILED`、`WORKER_MESSAGE_ERROR`、`WORKER_SEND_FAILED`、`WORKER_TERMINATED`、`WORKER_TIMEOUT`、`WORKER_UNAVAILABLE`
 
 ### budget
 
@@ -12211,7 +12211,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.surface-fill
 
-约束填充曲面 surfaceFill 位于曲面 → 曲面生成。先确定一个闭合外圈，再用内点和导向边控制高低。有邻面的边可以分别选 G0（位置）、G1（切向）、G2（曲率）。坐标均为世界 XYZ 毫米。boundary.kind=points 使用按外圈顺序的 points 和 curve=smooth 或 segments，自动闭合。boundary.kind=edges 使用当前真实 edgeId；G1/G2 需在同一 refIndex 指明拥有这条边的 supportFaceId。用 refs 数组携带当前对象 ID，点选顶点以 refIndex、edgeId、nearMm 吸附至唯一的精确端点。points 是可选内点，guideEdges 是可选导向边，均须落在填充后的面内。最多 24 个边界点或边、32 个内点、8 条导向边、16 个来源。默认位置公差 0.01 mm，允许 0.001–0.05 mm；邻接线法向夹角目标 0.01 rad，G2 采样法曲率差上限 0.1/mm。output.kind=surface 输出曲面；thickened 须指定带符号的 thicknessMm，可生成验证过的单一实体。完整闭合外壳也可另用 sewFaces 的 makeSolid。建议 connect({toolIds:["surfaceFill","queryGeometry","preview.start"]})、解析当前拓扑、预览并读取 surfaceFillReport，再提交。报告含边界、内点、导向采样误差及接缝切线和曲率误差。公差或有效性不满足时保留当前工程，调整冲突约束后重新预览。
+约束填充曲面 surfaceFill 位于曲面 → 曲面生成。先确定一个闭合外圈，再用内点和导向边控制高低。有邻面的边可以分别选 G0（位置）、G1（切向）、G2（曲率）。坐标均为世界 XYZ 毫米。椭圆形平面直接使用工具卡 ellipseExample。boundary.kind=ellipse 接受 centerMm、majorDiameterMm、minorDiameterMm 两个整轴尺寸，长轴沿 X 短轴沿 Y，输出 surface 为带解析闭边的独立平面。refs 留空，省略内点和导向边。可在同一批次用 measure 回读面积并用 queryGeometry 核对边类型。boundary.kind=points 使用按外圈顺序的 points 和 curve=smooth 或 segments，自动闭合。boundary.kind=edges 使用当前真实 edgeId；G1/G2 需在同一 refIndex 指明拥有这条边的 supportFaceId。用 refs 数组携带当前对象 ID，点选顶点以 refIndex、edgeId、nearMm 吸附至唯一的精确端点。points 是可选内点，guideEdges 是可选导向边，均须落在填充后的面内。最多 24 个边界点或边、32 个内点、8 条导向边、16 个来源。默认位置公差 0.01 mm，允许 0.001–0.05 mm；邻接线法向夹角目标 0.01 rad，G2 采样法曲率差上限 0.1/mm。output.kind=surface 输出曲面；thickened 须指定带符号的 thicknessMm，可生成验证过的单一实体。完整闭合外壳也可另用 sewFaces 的 makeSolid。建议 connect({toolIds:["surfaceFill","queryGeometry","preview.start"]})、解析当前拓扑、预览并读取 surfaceFillReport，再提交。报告含边界、内点、导向采样误差及接缝切线和曲率误差。公差或有效性不满足时保留当前工程，调整冲突约束后重新预览。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -12792,7 +12792,7 @@ workbench.invokeExtension: contextPolicy=revision
 - fittedSurface：由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。
 - surfaceFairing：用和源 STEP 绑定的高度位移场修顺现有样条面与共边，保留俯视轮廓并回读闭合实体。
 - surfaceSculpt：点选或圈定现有 STEP 样条面的局部区域，沿设定方向软推拉，并锁定面边界。
-- surfaceFill：用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。
+- surfaceFill：精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。
 - blendSolid：在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。
 - variableBridge：两侧各选一条开放边和该边所属的支撑面。顶层 maxAngleDeg 只统计要求切向的边，纯 G0 时为 null。实际裁边角度见 seamQuality.maxAngleDeg。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。
 - reflectLines：选一张面，按世界视向提取所选面或所在对象的可见光滑轮廓线，保留三维坐标。仅返回视向相切轮廓，不包含全部锐边或镜面光带。
@@ -14184,7 +14184,7 @@ workbench.invokeExtension: contextPolicy=revision
       "files.export"
     ],
     "method": "execute",
-    "usage": "曲面 → 约束填充曲面。feature.add 的参数使用一个明确的坐标/顶点或模型边闭环、可选内点和导向边、G1/G2 支持面以及输出厚度。refs 按约束的 refIndex 对应当前对象。预览和 getState.bodies[].surfaceFillReport 都可回读实际误差。"
+    "usage": "曲面 → 约束填充曲面。feature.add 的参数支持解析椭圆平面、坐标/顶点闭环或模型边闭环、可选内点和导向边、G1/G2 支持面以及输出厚度。refs 按约束的 refIndex 对应当前对象。预览和 getState.bodies[].surfaceFillReport 都可回读实际误差。"
   },
   "surfaceSculpt": {
     "tools": [
@@ -32659,7 +32659,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -32785,7 +32785,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:73aee71339f90c414ad4f30598d15087ba9334f38f6ce5d059a7fcc6db4bcf85"
+  "docsHash": "sha256:6700800ac89820f3debf14a421489f393a00a653e19999d52cb59e93dadca58b"
 }
 ```
 
@@ -33718,7 +33718,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "variableBridge",
@@ -33844,7 +33844,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6f14913074c3f55766aae59fe5b69b93508fee148e84bd6860af89a2fe1b773b"
+  "docsHash": "sha256:2a97287d8ffaf54dd71000c568305ce92fe82a46c26f2e440e87aaf3f9d89efe"
 }
 ```
 
@@ -35616,7 +35616,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -35746,7 +35746,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a821f0458df8c969fab773443a1b19fd59771f433ac0eca03b99bc59dfb3ddf3"
+  "docsHash": "sha256:ee0ff94452d734e34b83ce3fdab55553b24c74a3f40f040f471c3aabd1067f30"
 }
 ```
 
@@ -43023,7 +43023,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -43149,7 +43149,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:46cd47a26b61bb07725264bba0f1bf99c59b2b6ee17d360a5bdf5c1544d36cef"
+  "docsHash": "sha256:31b36fd9bfcd5ee76a7f6a059525674317c748925aa86c01ef8efcbb60ed7766"
 }
 ```
 
@@ -51501,7 +51501,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -51627,7 +51627,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0d87251181772691b4a706278008a78335e151a3c6c2689e5713a563f80fc2bc"
+  "docsHash": "sha256:e48ae06a6562b14c8568772284399863249a0334db243e1b19c9686c49143a11"
 }
 ```
 
@@ -52353,7 +52353,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -52479,7 +52479,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9888243d1b0dd16a3573a16f2ecb35a58bed1fed0f24ff170fc03639970fe619"
+  "docsHash": "sha256:b6d88670f12032cf9b4ec9a057808e95d97273a6d8ad0a40fafefb48f63c9dac"
 }
 ```
 
@@ -53184,7 +53184,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -53310,7 +53310,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0d28191043e542bdfa092d5ae593778dd9922bba85e88e574dad89f368bdc625"
+  "docsHash": "sha256:671023d196d2afbc298fa2500e7c91482a57dbcf92516cd0b480eab605ead0d5"
 }
 ```
 
@@ -60470,7 +60470,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -60600,7 +60600,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cc6178ef9a83953400246bbc161d97c97245f018faf4f61cf3dde6a76fa9c0ec"
+  "docsHash": "sha256:33e833c8ad4d5d27d9f71da2386050620e1f4623b2886c0f196667bea393bf98"
 }
 ```
 
@@ -61428,7 +61428,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -61554,7 +61554,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6aebeaac0ec4f032efc4d2c5e799b0c7cafebbf5423d5b14ed86842a84533d84"
+  "docsHash": "sha256:446ef08a0549e38899fc475a27cfe05b1013230148af2803d960a42e744bd868"
 }
 ```
 
@@ -62594,7 +62594,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -62720,7 +62720,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:df68d9cd367db606fa7804cfe2a9c5fe5eba97bfc0dabd635aa8bbcfe61dde9a"
+  "docsHash": "sha256:ee025f256f1bd72145dab4b1b4b1efc33f5183d88b98d3568ea937fea9bade9f"
 }
 ```
 
@@ -64214,7 +64214,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -64344,7 +64344,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6c7e9a7a025243994b9aadb0d797dd7881de9732b5282d2ae14bb3b60d684c43"
+  "docsHash": "sha256:ce3083086251ec9bf1f9e74f62e059541985815d9455ea530eba14f21d4b4460"
 }
 ```
 
@@ -71685,7 +71685,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -71811,7 +71811,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6ff413d073748d14586bcc6d6c8a4eee4221bb43be753aff1b187638a0bfabb4"
+  "docsHash": "sha256:f9e998e9fc0a51a979ccdfa8fd7d003b0466fdc6b441205e46a5f2bbe3455800"
 }
 ```
 
@@ -72681,7 +72681,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -72807,7 +72807,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5f62249e13d3022fd04de3cebf7db92b61655ddf680dbd515f045942774e2136"
+  "docsHash": "sha256:ebb269f51f9d26047bd0c616ebc3abfb28016e8575242745a2fc8e6eafcbad29"
 }
 ```
 
@@ -73679,7 +73679,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -73805,7 +73805,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7f33acfee47019d0ad4f64b789036a2e77a9ca55fe6f8899aa5014546649c72d"
+  "docsHash": "sha256:7dea5b8f74e8d64a11f61c719caa3c67d22ff4d039541bc8c846027c1626a4bc"
 }
 ```
 
@@ -81315,7 +81315,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -81445,7 +81445,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c8865980bc524d2b4090dcc11091cf39276ce1f80a04653164a89affbb2e159d"
+  "docsHash": "sha256:1e6b255a27ec17b9a953c9a195f9c86c5405631314a3df45163d1f1279849977"
 }
 ```
 
@@ -86656,7 +86656,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -86782,7 +86782,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:65b697fa6e98e1cd917871a1877a30bb98858b9284da2e0922eff129378f26ec"
+  "docsHash": "sha256:b68d1f68e89a460c71d284161683323fc36b5452b1717654fdd5c5a1e96708f3"
 }
 ```
 
@@ -90668,7 +90668,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -90794,7 +90794,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:32d168e5f90e12050e68c3e45f7699b20d03bb332821ce580b37cf86544bfc14"
+  "docsHash": "sha256:da979a97e20a27a376a702ad8ba4d72087addf2ae58e3f03cf6f9d302bf288f9"
 }
 ```
 
@@ -91526,7 +91526,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -91652,7 +91652,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:545a852a782f95cb23733651b87e309ad51c025c5cab49f886939b146dcb83a1"
+  "docsHash": "sha256:27be80661589012b5283773563e5acdcc01101a4c77b0128fb497f27ba641f06"
 }
 ```
 
@@ -92384,7 +92384,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -92510,7 +92510,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e3a12384c517fd5b9a73db150406fb0aa59b395f4e66225ab92af3dfd56a0dc7"
+  "docsHash": "sha256:5aaa912008800927243956f035b3e90f4356c1a71aef53695bde8778a8cfedc6"
 }
 ```
 
@@ -95532,7 +95532,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -95662,7 +95662,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bb3319743f3340637059ff07f6f87fe5eed2c844f931d519c993b7e0c1348765"
+  "docsHash": "sha256:f6524bedef53072e1a7789fe4d68222bac7bb863abb3e00a89261f80e1968dd0"
 }
 ```
 
@@ -103890,7 +103890,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -104016,7 +104016,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0a9328c8ce039bcbbdf9d698b59cc12ea6b84c9500f773fe9d5ab9282a24fed5"
+  "docsHash": "sha256:143557fcc5aff17798499b0998fbf22b4d18d6582b41df9eac2e3db3e65f38bd"
 }
 ```
 
@@ -118301,7 +118301,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -118431,7 +118431,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:37f0ee2781b5d822ee0ad2a5ee775f8f24dfd90abd503cc316ca956420ca3eed"
+  "docsHash": "sha256:be02e556901910ede067bfa38d162921de87c98da448777008372b1ab8f10a79"
 }
 ```
 
@@ -121504,7 +121504,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -121630,7 +121630,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:789d943a1c5ad417979b8b80974b6d59012aaa130b09ca767bb23cb3fb9008d8"
+  "docsHash": "sha256:583124b8fe55dc45c5c628593a7afebbe7ec044b7320639562844ef12bd67abb"
 }
 ```
 
@@ -126903,7 +126903,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -127029,7 +127029,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e7256f118a2d5c092ae29816e6a129f894ec523ca3c97f0a04f68300640f5a44"
+  "docsHash": "sha256:779d3edbdd661d8031d34eec54aa4b9da87fb78a56bc349bd2f6a54dab480d83"
 }
 ```
 
@@ -129756,7 +129756,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -129882,7 +129882,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b4cc4f44af749f91152a0ae2221963e7ff60cbddab417c0b0df3e94cc1a1c7e3"
+  "docsHash": "sha256:4379680a0f7397a3ff0c7f1f4770bfefe9989c25990c2379beee70e736315f3e"
 }
 ```
 
@@ -133766,7 +133766,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -133896,7 +133896,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fef8db3eb3865273549ae7da4d138496f7089f86dab423d73f8ad580767cd6a6"
+  "docsHash": "sha256:36c102f5593396a8a32e63e0feadf65f64119304814743fac4919edc4162ec33"
 }
 ```
 
@@ -134618,7 +134618,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -134744,7 +134744,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9f554f3589fa543c2db5310a17f10315ac5805e99ff03f5d5fe88ae32970142c"
+  "docsHash": "sha256:65f7de335dea0b0353a87590ea0fbe871be560159efe89951d87aaef4818b81e"
 }
 ```
 
@@ -135535,7 +135535,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -135669,7 +135669,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2e4b33c63a24b831733ff8a66710f45a74c9ca6692f597f967d9730877055662"
+  "docsHash": "sha256:71d56694c67af9b430b4c9150f315cee19f6631affdb52fc917428a5ddb84563"
 }
 ```
 
@@ -141130,7 +141130,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -141256,7 +141256,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:56adaec4d9f315a7f996218ce867909429ae7677b101a1bf3d4355c8bd1a2a9c"
+  "docsHash": "sha256:674b04fd6bb7b785e1afca3a471aef5402a2eff422f817559d8ddc8baf08ed54"
 }
 ```
 
@@ -143606,7 +143606,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -143732,7 +143732,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:397d3a819cc7863dbdf52707fa0727e6520925e76e48e1ec860d76d6c63e598a"
+  "docsHash": "sha256:e72c39e2a1f282e5a709d09e33af5a1c232e25c9a3969990ad6b77a3837b02bc"
 }
 ```
 
@@ -144619,7 +144619,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -144745,7 +144745,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1faac2408d0483a6cc2f5c76995df2660ffc1230c4c7917fd588a900c292ddc6"
+  "docsHash": "sha256:63a035547f9cb6d2df102087ad530a80baedc0175d5cf08550638d6a77371d40"
 }
 ```
 
@@ -146941,7 +146941,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -147067,7 +147067,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a2916978326620ea0ba1b97e7d81ebd0cc0ee9463398cafa15eb16a5ac3d168b"
+  "docsHash": "sha256:163e8601a8451e99eb8e422b2451a52fa4e5a80b736f711573632489b7d063e1"
 }
 ```
 
@@ -148278,7 +148278,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -148404,7 +148404,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:019fd095811da7245b6c876aeb590b5d671af5f501b50ec2a00f74a9c2f851af"
+  "docsHash": "sha256:3dd92ece8290d671276e2d2fda02dfa56aad8b2e065e2324ba8ae1d3ff8389a0"
 }
 ```
 
@@ -149444,7 +149444,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -149574,7 +149574,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b371ab4a3b35aa76d188465027ef849f651977febb29e8ad7dce9e93af4c2aa9"
+  "docsHash": "sha256:26da08711f838fde1bd69660a7bf2c7e102d2ad24846f73e7493e4219136b55e"
 }
 ```
 
@@ -149787,6 +149787,47 @@ workbench.invokeExtension: contextPolicy=revision
               "kind",
               "edges"
             ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "ellipse"
+              },
+              "centerMm": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000,
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "unit": "mm",
+                "quantityKind": "length",
+                "quantizationPolicy": "none"
+              },
+              "majorDiameterMm": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 20000
+              },
+              "minorDiameterMm": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 20000
+              }
+            },
+            "required": [
+              "kind",
+              "centerMm",
+              "majorDiameterMm",
+              "minorDiameterMm"
+            ]
           }
         ]
       },
@@ -149970,7 +150011,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出真实样条面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。",
   "title": "约束填充曲面 / Fill a closed boundary with a smooth constrained surface",
   "category": "surface",
   "synonyms": [
@@ -149979,15 +150020,21 @@ workbench.invokeExtension: contextPolicy=revision
     "Fill a closed boundary with a smooth constrained surface",
     "surface Fill operation",
     "闭边补面",
+    "椭圆形平面",
+    "椭圆平面",
+    "椭圆面",
+    "解析椭圆",
     "空间点拟合",
     "导向曲线",
     "邻面相切",
     "曲率连续",
+    "elliptical planar face",
+    "ellipse face",
     "surface patch",
     "boundary fill"
   ],
   "description": "约束填充曲面 / Fill a closed boundary with a smooth constrained surface",
-  "schemaHash": "sha256:3d234209d717ce404caae9a302dceff0fed1be706b099b4044f9a5e27d618916",
+  "schemaHash": "sha256:3b86fb803ee4afc0f50df45c32fbf45b0ae76b4534d89670f2657d4fec8cf02d",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -150048,7 +150095,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出真实样条面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
+    "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -150256,7 +150303,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "约束填充曲面 / Fill a closed boundary with a smooth constrained surface",
     "whenToUse": [
-      "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出真实样条面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
+      "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
     ],
     "whenNotToUse": [
       {
@@ -150604,7 +150651,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "约束填充曲面 / Fill a closed boundary with a smooth constrained surface",
   "whenToUse": [
-    "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出真实样条面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
+    "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
   ],
   "whenNotToUse": [
     {
@@ -150934,6 +150981,21 @@ workbench.invokeExtension: contextPolicy=revision
     }
   },
   "docs": "api.surface-fill",
+  "ellipseExample": {
+    "boundary": {
+      "kind": "ellipse",
+      "centerMm": [
+        0,
+        0,
+        0
+      ],
+      "majorDiameterMm": 100,
+      "minorDiameterMm": 60
+    },
+    "output": {
+      "kind": "surface"
+    }
+  },
   "relatedDocs": [
     "api.freeform-modeling"
   ],
@@ -150960,7 +151022,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。",
+    "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -151126,7 +151188,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0a025132aa236154b4c2540003a411b36ebb6541636a585c66c31f6f0becc706"
+  "docsHash": "sha256:4407393090894c26d617f2d05713dafd845d6f8d3e6c6f423fdd7f441eef06da"
 }
 ```
 
@@ -152303,7 +152365,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -152433,7 +152495,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e616fe82d75277a9d981ebac7735b17dac081ee2bfa70b1694468212ecf2cb03"
+  "docsHash": "sha256:bc4c6d3fd45cf244d7be41e81c33c7b5109f9a18137e0c231a48f749b30bf06d"
 }
 ```
 
@@ -153163,7 +153225,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -153289,7 +153351,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3fc35c4fd15e53d5884ffbe6246fb7c11bc3ddf0aa673902e235cbc415b8e11d"
+  "docsHash": "sha256:2031c7e926895f39876eb7a8252449c391e92b2d1c8ca2f5a24eec21fd23f038"
 }
 ```
 
@@ -155861,7 +155923,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -155995,7 +156057,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:14165147662df9ab6098e252ec2fbb493109d4479144289bd51a4b4899b19729"
+  "docsHash": "sha256:330e7723e27643335d33c75a23aeb224b96ad5604df04947181fdd9b0fa33251"
 }
 ```
 
@@ -161097,7 +161159,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -161223,7 +161285,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:98191a3692ff62b61862bbac4a5735bb0b1500e81ebb70029edce2132f6c7d28"
+  "docsHash": "sha256:688e04dadefa86716398990ec541695ad192ad955ee96ca7976d415c228b729d"
 }
 ```
 
@@ -163250,7 +163312,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -163376,7 +163438,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d8a6148b50c8b824c5d32e8e5428c4f951f7c2239a8b7801cc39e684ad9cb901"
+  "docsHash": "sha256:7cfe51bbcbe2c182b76741e9f675902e1c8786ffc928d3e8c4c9e60d0a994403"
 }
 ```
 
@@ -164379,7 +164441,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceFill",
-        "chooseWhen": "用一圈坐标或现有边定外形，叠加内点、导向边和邻面连续性，生成 B 样条面或按厚度成体。"
+        "chooseWhen": "精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。"
       },
       {
         "id": "blendSolid",
@@ -164505,7 +164567,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7bc5021ef4ff0d8a88fb2f2af1b9599fd86e973514c97514db2a37c1da9c6063"
+  "docsHash": "sha256:2b8b09a491ab3d224527efa00900e9f33d23ca4a77d26f791e720610521cbffa"
 }
 ```
 
@@ -215655,7 +215717,7 @@ workbench.invokeExtension: contextPolicy=revision
     "缓存"
   ],
   "inputContract": "connect({queries?:string[],toolIds?:string[],limit?:1..10,includeContracts?:boolean,knownCatalogHash?,knownDocsHash?,knownHashes?,compact?}={}); compact:true 且目录和文档哈希同时匹配才返回精简重连，compactApplied 标识是否生效。onboarding.localCad 指向本机 Python 直传。 queries 最多 4 项，limit 是每项返回条数 1..10（默认 5），不是查询条数。toolIds 最多 20 个且自动附带契约。不修改工程，内核启动期间可用。外部AI首次成功连接自动进入专注画布；用户退出后不因重复查询再次收起。原生AI沿用已有布局。layout与getUILayout回读实际布局。",
-  "outputContract": "当前 context/requestContext、canExecute/blockers/nextAction、版本与迁移说明、实体引用和完整工具契约。搜索自动附带卡最多64000字符，contractIdsOmitted 和 contractReadPolicy 明示省略项；显式 toolIds 与按需 getTools 不受字符预算限制。ready 仅为内核状态；canExecute 也计入忙碌、预览与属性草稿。UI_TASK_ACTIVE 配合 manualTask.kind=propertyDraft、featureId 和 nextAction=FINISH_UI_TASK 指示当前人工草稿阻止写入。仍可发现和读取；由设计人员应用或取消，先核对新状态再提交。详见 api.workflow。",
+  "outputContract": "当前 context/requestContext、canExecute/blockers/nextAction、版本与迁移说明、实体引用和完整工具契约。搜索自动附带卡最多64000字符，contractIdsOmitted 和 contractReadPolicy 明示省略项；显式 toolIds 与按需 getTools 不受字符预算限制。ready 仅为内核状态；canExecute 也计入忙碌、预览与属性草稿。kernelStartup 提供内核下载或初始化阶段。KERNEL_LOADING 时等待页面就绪，不提交建模。KERNEL_START_FAILED 且 nextAction=RECOVER_KERNEL 时先核对有无原任务或未确认写入，再用 recoverKernel 恢复已提交工程；核对新修订后执行尚未尝试的步骤。UI_TASK_ACTIVE 配合 manualTask.kind=propertyDraft、featureId 和 nextAction=FINISH_UI_TASK 指示当前人工草稿阻止写入。仍可发现和读取；由设计人员应用或取消，先核对新状态再提交。详见 api.workflow。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -215766,7 +215828,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:142254040fe7855f7922be3f27746a6e45b0bb23e849b7fbf84540615c3699e7"
+  "docsHash": "sha256:4f8d851a8d795683c27ec8a2f6b7d3317215ad2cd7e8601d2bf429e844d4049c"
 }
 ```
 
