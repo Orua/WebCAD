@@ -1972,7 +1972,7 @@
       "workbench.cancel"
     ],
     "method": "workbench.read",
-    "usage": "打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，检查预览体积、接缝、截面半径误差和切除体积。"
+    "usage": "打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
   },
   "scriptWorkbench": {
     "tools": [

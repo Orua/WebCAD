@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.88.0 · sha256:b1168b5634adb2b52dc18ce0af461684a1373f734187f9d8bca37745fcf52b21
+API 1.88.0 · sha256:9d0f350e15d601bdbd9130d1798c2978fd60b4ad913f2c2498a2a6d41a092b5c
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -15080,7 +15080,7 @@ workbench.invokeExtension: contextPolicy=revision
       "workbench.cancel"
     ],
     "method": "workbench.read",
-    "usage": "打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，检查预览体积、接缝、截面半径误差和切除体积。"
+    "usage": "打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
   },
   "scriptWorkbench": {
     "tools": [
@@ -15716,6 +15716,7 @@ defineWorkbench({apiVersion: 1, title: "接合与通孔检查",
 
 省略 `replaceInputs` 会保留来源的独立显示。指定后，应用结果接管这些来源在最终画布上的位置，原来源和依赖仍在历史中。同一输出键的特征 ID 不变。修改后，用新 `preview.runId` 和源码、参数哈希应用。会重建受影响的下游特征，旧面边序号无法可靠映射时会拒绝并要求重选。预览失败保留当前已提交几何，可用 `status` 回查原运行和提交回执。
 
+局部改动可从 modelReport.reusedSteps 读取本次配方执行复用的前序步骤数。仅在来源 BRep 快照与前序操作一致时复用，末尾摆放和孔规仍重新计算。此缓存只在当前 Worker 保留一份，与可保存的工程检查点独立。
 用原 `runId`、应用键和哈希可回读同次 `apply` 的回执。之后从 `getState()` 取新修订再继续操作。可重算工程保存脚本、输入和配方。默认最终态以最终几何打开，工作台记录可供溯源。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
@@ -241118,8 +241119,8 @@ workbench.invokeExtension: contextPolicy=revision
   "category": "workbench",
   "version": "1.88.0",
   "contextPolicy": "revision",
-  "description": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。",
-  "purpose": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。",
+  "description": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。",
+  "purpose": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。",
   "inputContract": "workbench.preview({context,workbenchId,idempotencyKey})",
   "outputContract": "status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance,inputIds?,replaceInputs?,modelReport?}], rebuiltBodyIds, fields, error{code,message,path,details?}?",
   "argumentKeys": [
@@ -241356,7 +241357,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cf72d0e947ca68280bd373898d566c3b6b3e8dcb50bbd6971633c011ebf0ca47"
+  "docsHash": "sha256:fd17e70325631553f86f4698d7f68417cb8854a55644f6eaccdee394a1953606"
 }
 ```
 

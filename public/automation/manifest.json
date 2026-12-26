@@ -1,9 +1,9 @@
 {
   "version": "1.88.0",
-  "buildId": "5c99046577c17d1a5d481a81468320308160038d-src-91a0484949b0f478",
+  "buildId": "dbc8c4de80d9c011581a90f3344819a13d949c71-src-b111b631e7e65190",
   "searchVersion": "2",
-  "catalogHash": "sha256:b1168b5634adb2b52dc18ce0af461684a1373f734187f9d8bca37745fcf52b21",
-  "docsHash": "sha256:91c9e9f874775cda2db229a0d7c1ec4ab174a250eecdf5af4eadda0b2ea7768f",
+  "catalogHash": "sha256:9d0f350e15d601bdbd9130d1798c2978fd60b4ad913f2c2498a2a6d41a092b5c",
+  "docsHash": "sha256:6a771434d28a158a20db92f1eaa21778855b40e1cdc8eed59ce6599769b5475f",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -3005,7 +3005,7 @@
       "label": "预览工作台构建",
       "category": "workbench",
       "version": "1.88.0",
-      "docsHash": "sha256:cf72d0e947ca68280bd373898d566c3b6b3e8dcb50bbd6971633c011ebf0ca47",
+      "docsHash": "sha256:fd17e70325631553f86f4698d7f68417cb8854a55644f6eaccdee394a1953606",
       "url": "tools/workbench.preview.json"
     },
     {
@@ -3753,7 +3753,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:dd01a7d45dcc74576d6afcd29236d28625aaedbb6a29d8be18b5211cc24835a1",
+      "docsHash": "sha256:61b75165c91f22b06c1119b35ec454b02c2ded6d6e9e8237a763779dfca65b20",
       "url": "docs/api.ui-coverage.md"
     },
     {
@@ -3768,7 +3768,7 @@
     },
     {
       "id": "api.workbench",
-      "docsHash": "sha256:675b40acc56cb09f329a04870df99cecb65c2ea257f02cd89dd7b134553e84d8",
+      "docsHash": "sha256:b3cc3e65e2cd899a5c873cf5463999565e21563958da809d5e14ac0e5ddca276",
       "url": "docs/api.workbench.md"
     },
     {
