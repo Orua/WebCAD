@@ -1,7 +1,7 @@
 import {exportDefinitionPack} from './definition-pack.js';
-import {pairDefinition} from './petal-definitions.js';
+import {pairDefinition,flowerDefinition} from './petal-definitions.js';
 
-const definitions = [pairDefinition];
+const definitions = [pairDefinition,flowerDefinition];
 
 // Return only metadata until a particular version is requested. Project
 // definitions, even those with the same ID, never shadow these examples.

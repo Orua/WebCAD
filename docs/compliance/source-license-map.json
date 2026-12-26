@@ -2284,7 +2284,7 @@
       "files": [
         {
           "path": "public/automation/remote-agent/host-adapter.js",
-          "sha256": "319d5ee30a1a9d8db462c0eb41e4e7877d8cf8fb911eaaf3528c9754e32b51cc"
+          "sha256": "2e4a6461f373cdb015e88da6bee4e082ee73e3eaadd09dca1d4b067670dadb1b"
         },
         {
           "path": "public/automation/remote-agent/layout-planner.py.txt",

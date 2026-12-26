@@ -169,7 +169,7 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
   },
   listDefinitions: {
     title:'搜索脚本库和内置示例',synonyms:['脚本库','listDefinitions'],
-    purpose:'按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（如双瓣接谷），读取不会安装。',input:'workbench.listDefinitions({context,query?,library?})',
+    purpose:'按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花），读取不会安装。',input:'workbench.listDefinitions({context,query?,library?})',
     output:'status:read, items[{definitionId,title,version,apiVersion,latest}], context',
     argumentKeys:['context','query','library'],contextPolicy:'identity',errorCodes:commonErrors,
   },
@@ -332,14 +332,15 @@ export const WORKBENCH_RUNTIME_EXTENSIONS = Object.freeze([
   },
   {
     id:'cad.makeBridgedSolid',scope:'runtime',callable:false,callSite:'build',
-    title:'平背主面局部相切拼接',
-    description:'cad.makeBridgedSolid({grids,joins,baseZ:0}) → shape。2–6 片同列数的有序主面点阵沿行方向串接，总计不超过 10000 点，相邻端行同序重合。每个接界的 before 和 after 是两侧原 U 参数的退让比例，tension 是切向长度系数，不是固定半径。每道接界可选 continuity 为 G1（默认，三次相切）或 G2（五次曲率连续）。G2 各端速度取该端退让比例的两倍乘 tension，保留区不变，过渡内谷深可变。无效接界返回 PARAM_SCHEMA_INVALID，预览核对实体数及接界再应用。',
+    title:'平背主面局部接续与闭环',
+    description:'cad.makeBridgedSolid({grids,joins,baseZ:0}) → shape。2–6 片同列数的有序主面点阵沿行方向串接，总计不超过 10000 点，相邻端行同序重合。每个接界的 before 和 after 是两侧原 U 参数的退让比例，tension 是切向长度系数，不是固定半径。每道接界可选 continuity 为 G1（默认，三次相切）或 G2（五次曲率连续）。G2 各端速度取该端退让比例的两倍乘 tension，保留区不变，过渡内谷深可变。提供 capCenter:[x,y,z] 时最后一道 joins 从末片接回首片，接界数量等于主面数；要求所有根部与中心等高，每圈同向绕中心一次，4–48 列，每圈去重后 8–160 点。内缘与平底各封一张平面。无效接界返回 PARAM_SCHEMA_INVALID，预览核对实体数及接界再应用。',
     inputSchema:{type:'object',additionalProperties:false,required:['grids','joins'],
       properties:{
         grids:{type:'array',minItems:2,maxItems:6,items:{type:'array',minItems:4,maxItems:81,
           items:{type:'array',minItems:4,maxItems:81,
             items:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}}}}},
-        joins:{type:'array',minItems:1,maxItems:5,items:{type:'object',additionalProperties:false,required:['before','after'],
+        capCenter:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}},
+        joins:{type:'array',minItems:1,maxItems:6,items:{type:'object',additionalProperties:false,required:['before','after'],
           properties:{before:{type:'number',minimum:.001,maximum:.45},after:{type:'number',minimum:.001,maximum:.45},
             continuity:{type:'string',enum:['G1','G2'],default:'G1'},tension:{type:'number',minimum:.1,maximum:1,default:.72}}}},
         baseZ:{type:'number',unit:'mm',default:0,minimum:-1e6,maximum:1e6},

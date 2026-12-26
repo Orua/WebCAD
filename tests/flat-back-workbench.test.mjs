@@ -513,3 +513,33 @@ test('height chart clipping preserves the exact backing with measured volume on 
       {code:'WORKBENCH_FLAT_CLIP_INVALID'});
   }finally{close();}
 });
+
+test('closed bridges preserve the root plane when one petal changes and require the last join',async()=>{
+  const {readExample}=await import('../src/workbench/builtin-library.js');
+  const {validateBridge}=await import('../src/workbench/grid-bridge.js');
+  const {source}=readExample('example.free-flower','1');
+  const {outputs:[{net}]}=await runWorkbenchScript({type:'build',source,values:{stage:'五瓣合面',curlA:.2}});
+  const {grids,joins,capCenter}=net.top;
+  assert.equal(grids.length,5);
+  assert.equal(joins.length,5);
+  assert.ok(joins.every(j=>j.continuity==='G2'));
+  assert.deepEqual(capCenter,[0,0,2.71]);
+  const body=buildBSplineSolid(cad,JSON.parse(JSON.stringify(net)));
+  const faces=body.faces;
+  try{
+    assert.ok(body instanceof cad.Solid);
+    assert.equal(faces.length,22);
+    assert.equal(faces.filter(f=>f.geomType==='PLANE').length,2);
+    const check=new oc.BRepCheck_Analyzer(body.wrapped,true,false,false);
+    try{assert.ok(check.IsValid());}finally{check.delete();}
+  }finally{faces.forEach(f=>f.delete());body.delete();}
+  const options={grids,joins,capCenter,baseZ:net.wall.baseZ};
+  const rejects=arg=>assert.throws(()=>validateBridge({...options,...arg},validateFlatBack),{code:'PARAM_SCHEMA_INVALID'});
+  rejects({joins:joins.slice(1)});
+  rejects({capCenter:[0,0,2]});
+  rejects({capCenter:[50,50,2.71]});
+  rejects({grids:grids.concat(grids),joins:joins.concat(joins)});
+  const gap=structuredClone(grids);
+  gap.at(-1).at(-1)[1][2]+=.005;
+  rejects({grids:gap});
+});

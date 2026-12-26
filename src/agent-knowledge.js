@@ -61,7 +61,7 @@ export const KNOWLEDGE_ROUTES = [
   {id:'modeling.mesh-reconstruction',title:'网格曲面重建和 Sculta 参数导入',keywords:['网格重建','网格曲面重建','重建曲面','STL重建','STL曲面','STL 重建','STL 转 STEP','网格转实体','网格转曲面','光顺重建','重建偏差','Sculta','mesh reconstruction','meshReconstruct','inspectMeshReconstruction'],
     docs:['api.mesh-reconstruction','api.mesh-assets','api.freeform-modeling'],tools:['files.import','files.inspectInsert','inspectMeshReconstruction','meshReconstruct','scultaPart','surfaceAnalysis','files.export'],
     note:'先区分源参数、独立闭壳和合并网格。检查组件列表是否截断。按目标选择光顺或尺寸对照，导出时显式选择已核对的重建实体。'},
-  {id:'js-workbench',title:'JS 参数化脚本工作台',keywords:['脚本工作台','workbench','参数化脚本','动态建模','旋转接合','肩部接缝','cad.model','孔规','putScript','listExtensions','动态函数','脚本定义库','内置示例','双瓣接谷','定义版本','点阵封平背','环形主面','周缘桥接'],
+  {id:'js-workbench',title:'JS 参数化脚本工作台',keywords:['脚本工作台','workbench','参数化脚本','动态建模','旋转接合','肩部接缝','cad.model','孔规','putScript','listExtensions','动态函数','脚本定义库','内置示例','双瓣接谷','自由五瓣花','首尾接面','定义版本','点阵封平背','环形主面','周缘桥接'],
     docs:['api.workbench','api.workflow','api.connection'],
     tools:['workbench.modelCapabilities','workbench.list','workbench.read','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.listExtensions','workbench.getExtension','workbench.invokeExtension','workbench.resolveSelection','workbench.locateSource','workbench.locateParameters','workbench.listDefinitions','workbench.readDefinition','workbench.exportDefinition','workbench.importDefinition','workbench.previewUpgrade','workbench.applyUpgrade'],
     note:'读取 modelCapabilities 和 api.workbench，用 getState 查工程来源。putScript→setParameters→preview→apply；使用同一输出键更新，检查体积、接缝、法截面半径、保形裁剪及下游依赖。'},

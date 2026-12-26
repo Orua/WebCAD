@@ -108,14 +108,24 @@ export function flatBackSolid(cad, input, makeSurface, faceFromSurface) {
   try {
     const baseGrid=isBridged?grids[0]:points;
     const basis=isRadial?[center,rings[0][0],rings[0][1]]:[baseGrid[0][0],baseGrid[1][0],baseGrid[0][1]];
+    const capEdges=[];
     const faces=pieces.map(grid=>{
       const top=keep(makeSurface(cad,net(grid.poles,grid.u,grid.v)));
       const pole=isRadial&&grid.poles[0].every(p=>p===grid.poles[0][0]);
       verifyProjection(oc,top,grid,basis,pathPrefix,pole);
+      if(isBridged&&input.capCenter){
+        // Exact V=0 boundary, including the final bridge. Its end heights
+        // and all U poles lie in the plane required by the ring validator.
+        const root=keep(top.VIso(grid.v.knots[0]));
+        const maker=keep(new oc.BRepBuilderAPI_MakeEdge(root));
+        if(!maker.IsDone())throw Error('无法构造闭环内缘');
+        capEdges.push(keep(cad.cast(maker.Edge())));
+      }
       return keep(faceFromSurface(cad,top));
     }),edges=[];
     const first=pieces[0],last=pieces.at(-1);
-    const boundaries=rim?.boundaries??(isRadial&&!isRim?[[last.poles.at(-1),last.v]]:[
+    if(capEdges.length)faces.push(keep(cad.makeFace(keep(cad.assembleWire(capEdges)))));
+    const boundaries=capEdges.length?pieces.map(({poles,u})=>[poles.map(row=>row.at(-1)),u]):rim?.boundaries??(isRadial&&!isRim?[[last.poles.at(-1),last.v]]:[
       [first.poles[0],first.v],
       ...pieces.map(({poles,u})=>[poles.map(row=>row.at(-1)),u]),
       [last.poles.at(-1),last.v],

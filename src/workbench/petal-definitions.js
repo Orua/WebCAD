@@ -66,3 +66,38 @@ export const pairDefinition = example('example.petal-pair','双瓣接谷',[
     }
     if(stage!=='单瓣 B') display('A',A,curlA,1.5,'#efa875');
     if(stage!=='单瓣 A') display('B',B,curlB,-1.5,'#7fc6c3');`);
+
+export const flowerDefinition = example('example.free-flower','自由五瓣花',[
+  {type:'enum',key:'stage',label:'构造阶段',default:'五瓣分开',options:['五瓣分开','原位干拼','三瓣试接','五瓣合面']},
+  {type:'number',key:'span',label:'最大平面跨度 (mm)',default:30,min:25,max:35,step:.1},
+  ...['A','B','C','D','E'].map(curl),
+],`
+    const C = {a:192,b:265,l:8.04,r:6.85,reach:15.72,drift:.028,waist:.48,bend:.068,
+      notch:.33,tip:.58,rise:2.02,twist:1.14,phase:1.72,turn:-.31};
+    const D = {a:265,b:336,l:6.85,r:8.06,reach:14.85,drift:-.019,waist:.72,bend:.113,
+      notch:1.08,tip:.454,rise:2.52,twist:.97,phase:2.58,turn:1};
+    const E = {a:336,b:413,l:8.06,r:7.82,reach:15.19,drift:.006,waist:.66,bend:.138,
+      notch:.60,tip:.51,rise:1.75,twist:.85,phase:3.44,turn:.71};
+    const petals=[A,B,C,D,E],names=['A','B','C','D','E'];
+    const colors=['#eab07b','#84bbb6','#e8a097','#a4b4d6','#d2b583'];
+    const {stage='五瓣分开',span=30}=values;
+    const scale=span/30.09730616083222, baseZ=-.18;
+    const grids=petals.map((p,i)=>grid(p,values['curl'+names[i]]??0)
+      .map(row=>row.map(([x,y,z],j)=>[x*scale,y*scale,j===0?2.71:z])));
+    const joins=petals.map(()=>({before:.04,after:.04,tension:.72,continuity:'G2'}));
+    if(stage==='五瓣分开'||stage==='原位干拼'){
+      grids.forEach((points,i)=>{
+        const part=cad.makeFlatBackSolid({points,baseZ});
+        const angle=(petals[i].a+petals[i].b)*PI/360;
+        const shape=stage==='五瓣分开'?cad.translate(part,[3*cos(angle),3*sin(angle),0]):part;
+        cad.output({key:names[i],shape,name:'花瓣 '+names[i],color:colors[i],parameterPath:'curl'+names[i]});
+      });
+      return;
+    }
+    if(stage==='三瓣试接'){
+      const shape=cad.makeBridgedSolid({grids:grids.slice(0,3),joins:joins.slice(0,2),baseZ});
+      cad.output({shape,key:'three',name:'三瓣 · 两道谷',color:'#edb37d',parameterPath:'stage'});
+      return;
+    }
+    const shell=cad.makeBridgedSolid({grids,joins,baseZ,capCenter:[0,0,2.71]});
+    cad.output({shape:shell,key:'flower',name:'五瓣 · 平背',color:'#edb37d',parameterPath:'stage'});`);

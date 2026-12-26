@@ -1,37 +1,45 @@
+import {validateRadial} from './radial-grid.js';
 import {uniformSurfaceGrid} from '../uniform-surface-grid.js';
 
 // Shared by QuickJS and replay. Grids run in U order with identical V
 // parameters. The last row of each grid meets the first of the next one.
-export function validateBridge(input, validateGrid) {
+export function validateBridge(input, validateGrid, checkRing=validateRadial) {
   const fail=(message,path)=>{throw Object.assign(new Error(message),{code:'PARAM_SCHEMA_INVALID',stage:'build',path});};
-  if(!input||Object.keys(input).some(k=>!['grids','joins','baseZ'].includes(k)))
-    fail('只接受 grids、joins、baseZ','grids');
-  const {grids,joins,baseZ=0}=input;
+  if(!input||Object.keys(input).some(k=>!['grids','joins','baseZ','capCenter'].includes(k)))
+    fail('只接受 grids、joins、baseZ 和可选的 capCenter','grids');
+  const {grids,joins,baseZ=0,capCenter}=input;
+  const closed=capCenter!==undefined;
   if(!Array.isArray(grids)||grids.length<2||grids.length>6||
-     !Array.isArray(joins)||joins.length!==grids.length-1)
-    fail('需要 2–6 片主面，相邻主面之间各设一个过渡','joins');
+     !Array.isArray(joins)||joins.length!==grids.length-(closed?0:1))
+    fail(closed?'闭环需要 2–6 片主面，最后一道过渡从末片接回首片':'需要 2–6 片主面，相邻主面之间各设一个过渡','joins');
   let total=0;
   for(let i=0;i<grids.length;i++){
     const points=grids[i];
     validateGrid({points,baseZ});
     total+=points.length*points[0].length;
     if(total>10000) fail('主面总点数不得超过 10000','grids');
-    if(!i)continue;
-    const previous=grids[i-1].at(-1),next=points[0];
+  }
+  for(let i=0;i<joins.length;i++){
+    const nextIndex=(i+1)%grids.length;
+    const previous=grids[i].at(-1),next=grids[nextIndex][0];
     if(previous.length!==next.length||previous.some((p,j)=>p.some((x,k)=>Math.abs(x-next[j][k])>1e-6)))
-      fail('接界处两行坐标须逐点重合且同序','grids['+i+'][0]');
-    const join=joins[i-1];
+      fail('接界处两行坐标须逐点重合且同序','grids['+nextIndex+'][0]');
+    const join=joins[i];
     if(join?.continuity!==undefined&&!['G1','G2'].includes(join.continuity))
-      fail('接续方式须为 G1 或 G2','joins['+(i-1)+'].continuity');
+      fail('接续方式须为 G1 或 G2','joins['+i+'].continuity');
     if(!join||Object.keys(join).some(k=>!['before','after','tension','continuity'].includes(k))||
        [join.before,join.after].some(t=>!Number.isFinite(t)||t<.001||t>.45)||
        (join.tension!==undefined&&(!Number.isFinite(join.tension)||join.tension<.1||join.tension>1)))
-      fail('退让比例须在 0.001–0.45，切向系数须在 0.1–1','joins['+(i-1)+']');
+      fail('退让比例须在 0.001–0.45，切向系数须在 0.1–1','joins['+i+']');
   }
   // Joining rows through a reversed or overlapping piece can look valid
   // when each grid is considered independently.
   const layout=grids.flatMap((grid,i)=>i===0?grid:grid.slice(1));
-  validateGrid({points:layout,baseZ},layout.length);
+  if(closed){
+    const spokes=layout.slice(0,-1);
+    const rings=spokes[0].map((_,j)=>spokes.map(row=>row[j]));
+    checkRing({center:capCenter,rings,baseZ});
+  }else validateGrid({points:layout,baseZ},layout.length);
 }
 
 function compress(flat) {
@@ -93,22 +101,23 @@ function curvatureRows(grid,atStart,tension){
   return [a,row(1),row(2)];
 }
 
-export function bridgeGrids({grids,joins,baseZ=0},validateGrid){
-  const pieces=[];
-  grids.forEach((points,i)=>{
+export function bridgeGrids({grids,joins,baseZ=0,capCenter},validateGrid){
+  const mains=grids.map((points,i)=>{
     let main=uniformSurfaceGrid(points);
-    if(i>0)main=cut(main,joins[i-1].after,false);
+    if(i||capCenter)main=cut(main,joins.at(i-1).after,false);
     if(i<joins.length)main=cut(main,1-joins[i].before,true);
-    if(i){
-      const left=pieces.at(-1), strength=joins[i-1].tension??.72;
-      const rows=joins[i-1].continuity==='G2'?curvatureRows:endRows;
-      const poles=[...rows(left,false,strength),...rows(main,true,strength).reverse()];
-      // Construction, not a fit: same V basis, shared boundary and
-      // proportional U derivatives at every point along each side.
-      validateGrid({points:poles,baseZ});
-      pieces.push({poles,u:{degree:poles.length-1,knots:[0,1],multiplicities:[poles.length,poles.length]},v:main.v});
-    }
-    pieces.push(main);
+    return main;
   });
+  const pieces=[];
+  for(const [i,left] of mains.entries()){
+    pieces.push(left);
+    const join=joins[i];
+    if(!join)continue;
+    const right=mains[(i+1)%mains.length],strength=join.tension??.72;
+    const rows=join.continuity==='G2'?curvatureRows:endRows;
+    const poles=[...rows(left,false,strength),...rows(right,true,strength).reverse()];
+    validateGrid({points:poles,baseZ});
+    pieces.push({poles,u:{degree:poles.length-1,knots:[0,1],multiplicities:[poles.length,poles.length]},v:left.v});
+  }
   return pieces;
 }
