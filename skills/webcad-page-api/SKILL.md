@@ -3,6 +3,8 @@ name: webcad-page-api
 description: Operate an open WebCAD browser CAD page to create, edit, measure or export models through its public frontend API. Use for WebCAD modeling requests, including short drawing requests on a selected WebCAD tab.
 ---
 
+For Codex local Python, build123d, CadQuery, OCP or text-to-cad geometry exchange (本地建模直传、取回几何), read onboarding.localCad and api.local-cad on the live page. Only a local authorized host targeting the chosen localhost WebCAD tab can use Workspace.show / pull_shape. The integrated kit exports localCadSources from scripts/page-client.mjs. Verify the kit first. Python is never executed by the page.
+
 Use the current WebCAD page's public API and modeling history. Respect the user's chosen browser and target tab; do not reload an existing document to discover tools.
 
 For threaded/interlocked rings, buckles, chains or key rings (穿接、穿串、相扣、内口贴紧、不要悬空), follow the live handshake's `onboarding.knowledge.assemblyDocId` and route to `modeling.interlocked-assembly`. Read that full chapter from the current verified knowledge package before positioning: it defines actual threading, first inner-surface contact under tension, non-penetration, separate solids and measurements. A separated collision-free arrangement is insufficient. This instruction is WebCAD-delivered knowledge after handshake, not a rule to hardcode in the Agent program; no preinstalled skill is required.

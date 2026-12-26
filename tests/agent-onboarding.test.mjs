@@ -23,7 +23,7 @@ test('static onboarding is compact JSON, ordered by actual host discovery, and c
 
 test('runtime discovery and info return isolated onboarding and explain the matching entry documents',()=>{
   const discovery=discoveryMetadata(),info=infoMetadata();
-  assert.match(discovery.pageApiVersion,/^1\.\d+\.\d+$/);assert.equal(info.pageApiVersion,discovery.pageApiVersion);
+  assert.match(discovery.pageApiVersion,/^2\.\d+\.\d+$/);assert.equal(info.pageApiVersion,discovery.pageApiVersion);
   assert.deepEqual(discovery.onboarding,AGENT_ONBOARDING);
   assert.equal(info.knowledge.agentStart,AGENT_ONBOARDING.startUrl);
   assert.equal(info.knowledge.agentBootstrap,AGENT_ONBOARDING.bootstrapUrl);

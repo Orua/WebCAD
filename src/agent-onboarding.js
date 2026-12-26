@@ -1,3 +1,4 @@
+import {LOCAL_CAD} from './local-cad-guidance.js';
 import {AGENT_KNOWLEDGE} from './agent-knowledge.js';
 // Static connection guidance, never a document snapshot or a host capability claim.
 const freeze = value => {
@@ -18,6 +19,7 @@ export const AGENT_ONBOARDING = freeze({
   runtimeDoc: 'api.agent-runtime',
   errorRecoveryDoc:'api.error-recovery',
   knowledge:AGENT_KNOWLEDGE,
+  localCad:LOCAL_CAD,
   localKit: {
     archiveUrl: 'automation/agent-bundle.zip',
     knowledgeManifestUrl: 'automation/agent-knowledge.json',
@@ -34,8 +36,8 @@ export const AGENT_ONBOARDING = freeze({
     fallback: 'report-missing-capability',
   },
   steps: [
-    {id:'bind-tab',action:'Bind the user-selected WebCAD tab using the current host documentation.',check:'Verify the actual tab identity; preserve its current document and do not reload it.'},
-    {id:'list-capabilities',action:'Read tab.capabilities.list() when the current host provides it.',check:'DOM read access alone neither proves nor rules out an authorized page-script channel.'},
+    {id:'bind-tab',action:'Bind the user-selected WebCAD tab.',check:'Verify the actual tab identity; preserve its current document and do not reload it.'},
+    {id:'list-capabilities',action:'Read tab.capabilities.list() when the current host provides it.',check:'Confirm script access separately from DOM access.'},
     {id:'read-cdp-docs',action:'If cdp is listed and authorized, read (await tab.capabilities.get("cdp")).documentation().',check:'Follow the current host API and permission limits; other hosts use their documented equivalent.'},
     {id:'runtime-evaluate',action:'Use documented Runtime.evaluate to call window.webcad.api.connect({queries:["task capability"],limit:2,includeContracts:true}) with awaitPromise:true and returnByValue:true where supported.',check:'Inspect exceptionDetails/result, then canExecute/blockers/requestContext. ready alone is insufficient; wait or request the required preview decision without changing the document.'},
     {id:'knowledge-cache',action:'Install the unified package: fetch automation/agent-knowledge.json, then its single agent-bundle.zip containing the complete manual, modeling guidance, host skill, routing and adapter. Verify ZIP and every extracted file on host storage. Compare the live build/catalog/docs versions at each connection; refresh mismatched or corrupt caches, reuse a matching verified cache without another download.',check:'Report the complete-library installation receipt, not a claim that every chapter was read. For modeling read api.modeling.start, then one modeling.* workflow and selected complete cards. For source facts, use only user-provided material or an explicitly authorized source; no company knowledge service is required. Keep full contents on disk, never bulk context. Report missing storage/download capability.'},
@@ -44,12 +46,12 @@ export const AGENT_ONBOARDING = freeze({
     {id:'readback',action:'Read per-step receipts, current getState(), exact measurements and the matching rendered frame.',check:'Distinguish committed geometry from rendered display; unknown results require inspection before any retry.'},
   ],
   constraints: [
-    'WebCAD is standalone small-hardware CAD software; Agent automation and Services are optional extensions, not prerequisites for manual local modeling.',
-    'Current host documentation takes priority over examples in this metadata.',
-    'A host transport failure does not prove that the WebCAD page API is unavailable.',
-    'Do not reload or replace an existing document to establish a connection.',
-    'Do not install a service, bridge or alternate transport to bypass host restrictions.',
-    'The local kit is optional and installs only after host/user opt-in; it does not grant browser access.',
-    'Do not use the manual JSON debug panel as an automatic connection fallback.',
+    'Manual local CAD works without Agent or Services.',
+    'Follow current host documentation.',
+    'Transport failure does not imply API failure.',
+    'Never reload or replace a document to connect.',
+    'Never bypass host limits with services or bridges.',
+    'Kit installation requires opt-in and grants no browser access.',
+    'No automatic fallback to the JSON debug panel.',
   ],
 });

@@ -147,6 +147,16 @@
       "Kernel timeout and geometry cache checks"
     ]
   },
+  "agentDiscoveryPerformance": {
+    "localImpact": "Local CAD Python batch reads, cached static tool ranking, hash and card metadata, projected discovery state. Group mixedCurve with spatial editing tools to retain six actions or fewer per group.",
+    "servicesImpact": "None.",
+    "nativeImpact": "None.",
+    "logoImpact": "None.",
+    "contractImpact": "Page API 2.1.0 optional compact discovery and api.local-cad workflow.",
+    "documentImpact": "No persisted model, schema or selection changes.",
+    "cacheImpact": "Rebuild discovery, onboarding, routes, local host sources and knowledge archive.",
+    "requiredTests": ["Cold and stale cache", "Complete card and document readback", "Local Python read parity"]
+  },
   "ruledSectionChecks": {
     "localImpact": "Probe horizontal crossings before trimming or on a selected ruled face.",
     "servicesImpact": "None.",

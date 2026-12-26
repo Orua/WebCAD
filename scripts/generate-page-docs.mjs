@@ -79,6 +79,7 @@ await writeFile(resolve(target,'knowledge.md'),knowledge);
 const quickstart = [
   '# WebCAD AI 连接与工具发现', '',
   '首次使用：[AGENT 从这里开始](agent-start.html) · [机器可读入口](agent-start.json) · [本地安装包](agent-kit.json) · [真实操作路由](routes.json)。首次握手的 onboarding 返回相同入口。', '',
+  'Codex 本地 Python / build123d / text-to-cad 精确几何直传见 [api.local-cad](docs/api.local-cad.md)，握手入口 onboarding.localCad。', '',
   CONNECTION_POLICY, '',
   '## 先选后台通道', '',
   '本地可搜索目录：[操作 API 目录](index.html)，按关键词和分类查找页面方法与工具契约；原始索引：[manifest.json](manifest.json)。', '',

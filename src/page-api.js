@@ -11,7 +11,7 @@ import {validateSchema} from './contracts/operation-schema.js';
 import {analysisKeys} from './modeling/freeform/freeform-contracts.js';
 import {layoutDrawing} from './drawing/technical-layout.js';
 import {drawingSVG,drawingDXF,drawingPDF,drawingJPEG} from './drawing/drawing-export.js';
-import {infoMetadata,discoveryMetadata,searchTools,getTools,getTool,readDocs} from './page-api-docs.js';
+import {infoMetadata,discoveryMetadata,cardWireLength,searchTools,getTools,getTool,readDocs} from './page-api-docs.js';
 import {createBrowserFiles} from './browser-files.js';
 import {FILE_ARGUMENT_KEYS} from './browser-file-contracts.js';
 import {validateDisplayPreferences} from './display-preferences.js';
@@ -246,7 +246,8 @@ export function createPageAPI(host){
       check({context:input.context},['context']);return rawFiles.generated({bytes:data,name:input.name||'drawing.'+format,mime:{pdf:'application/pdf',jpg:'image/jpeg',dxf:'application/dxf',svg:'image/svg+xml'}[format],context:s.context});
     }),
     connect:(input={})=>{
-      if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['queries','toolIds','limit','includeContracts','knownCatalogHash','knownDocsHash','knownHashes'].includes(k)))fail('PARAM_SCHEMA_INVALID','Unexpected connect fields');
+      if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['queries','toolIds','limit','includeContracts','knownCatalogHash','knownDocsHash','knownHashes','compact'].includes(k)))fail('PARAM_SCHEMA_INVALID','Unexpected connect fields');
+      if(input.compact!==undefined&&typeof input.compact!=='boolean')fail('PARAM_SCHEMA_INVALID','compact must be boolean');
       const queries=input.queries??[],limit=input.limit??5;
       if(!Array.isArray(queries))fail('PARAM_SCHEMA_INVALID','queries 必须是字符串数组，最多 4 项。');
       if(queries.length>4)fail('PARAM_SCHEMA_INVALID',`connect 的 queries 最多 4 项，当前为 ${queries.length} 项。limit 是每项返回条数（1..10），不是查询条数上限。`);
@@ -256,8 +257,14 @@ export function createPageAPI(host){
       const toolIds=input.toolIds??[];
       if(!Array.isArray(toolIds)||toolIds.length>20||new Set(toolIds).size!==toolIds.length||toolIds.some(id=>typeof id!=='string'||!id.length||id.length>150))fail('PARAM_SCHEMA_INVALID','toolIds must contain up to 20 unique tool IDs');
       for(const k of ['knownCatalogHash','knownDocsHash'])if(input[k]!==undefined&&(typeof input[k]!=='string'||!/^sha256:[a-f0-9]{64}$/.test(input[k])))fail('PARAM_SCHEMA_INVALID',`${k} must be a sha256 hash`);
-      const s=current(),metadata=discoveryMetadata(),{revision,...identity}=s.context;
-      const results=queries.map(query=>({query,...searchTools({query,limit,sessionId:s.context.sessionId},{browserReady:s.summary.kernelReady})}));
+      const s=host.state({compact:true,include:['summary','bodiesLite']}),metadata=discoveryMetadata(),{revision,...identity}=s.context;
+      const compact=input.compact===true&&input.knownCatalogHash===metadata.catalogHash&&input.knownDocsHash===metadata.docsHash;
+      if(input.compact!==undefined)metadata.compactApplied=compact;
+      if(compact){
+        metadata.agentContractHash=metadata.agentProtocol.contractHash;
+        delete metadata.agentProtocol;
+      }
+      const results=queries.map(query=>({query,...searchTools({query,limit,compact,sessionId:s.context.sessionId},{browserReady:s.summary.kernelReady})}));
       // Give each query its best match before spending the automatic card
       // budget on secondary hits. Explicitly named contracts always come first.
       const ranked=Array.from({length:limit},(_,rank)=>results.map(result=>result.items[rank]?.id).filter(Boolean));
@@ -288,7 +295,7 @@ export function createPageAPI(host){
         let reservedChars=0;
         contracts.items=contracts.items.filter(item=>{
           if(toolIds.includes(item.id)||!['read','not_modified'].includes(item.status))return true;
-          const chars=JSON.stringify(item.card??getTool({id:item.id})).length;
+          const chars=cardWireLength(item.id,item.card);
           if(reservedChars+chars>automaticCharBudget){
             if(item.status==='not_modified')return true;
             omissions.push({id:item.id,reason:'CHAR_BUDGET',chars});return false;
@@ -358,7 +365,11 @@ export function createPageAPI(host){
     prepareOperation:guarded(input=>{check(input,['context','op','bodyId','refs','params','face','point','intent','name','placement','preparationId','answers'],'identity');return operationPreparation.prepare(input);}),
     prepareToolCall:guarded(input=>{check(input,['context','toolId','args','callPreparationId','answers'],'identity',true);return toolCallPreparation(input);}),
     applyPreparedOperation:guarded(input=>{check(input,['context','preparationId'],'identity',true);return operationPreparation.apply(input);}),
-    searchTools:input=>searchTools(input&&typeof input==='object'&&!Array.isArray(input)?{...input,sessionId:input.sessionId||current().context.sessionId}:input,{browserReady:current().summary.kernelReady}),getTools,getTool,readDocs,
+    searchTools:input=>{
+      const live=host.state({compact:true,include:['summary']});
+      return searchTools(input&&typeof input==='object'&&!Array.isArray(input)?
+        {...input,sessionId:input.sessionId||live.context.sessionId}:input,{browserReady:live.summary.kernelReady});
+    },getTools,getTool,readDocs,
     execute:async input=>{if(input?.action==='document.reliefDesignReference')return failure(Object.assign(new Error('Use the registered-resource reliefDesignReference method'),{code:'PARAM_SCHEMA_INVALID'}));let request;try{request=normalizeRequest(input);}catch(e){return failure(e);}let submitted=false;try{if(request?.action==='preview.start'&&request.args?.fileImport){const file=request.args.fileImport;if(Object.keys(request.args).some(key=>key!=='fileImport')||!file||typeof file!=='object'||Object.keys(file).some(key=>!['resourceId','name','placement','partIds'].includes(key)))fail('PARAM_SCHEMA_INVALID','File preview takes only fileImport with resourceId and placement');const source=await rawFiles.previewInput({resourceId:file.resourceId});request={...request,args:{fileImport:{...source,resourceId:file.resourceId,placement:file.placement,partIds:file.partIds}}};}if(['feature.add','preview.start'].includes(request.action))request={...request,args:materializeReliefReference(materializeLogo(request.args),reliefCache.get(request.args?.params?.reliefId),current().context.documentInstanceId)};submitted=true;return withErrorRecovery(await host.execute(request));}catch(e){return submitted?withErrorRecovery({...failure(e),status:'unknown',commitState:'unknown',error:{...failure(e).error,recoveryAction:'INSPECT_STATE_BEFORE_RETRY'}}):failure(e);}},queryGeometry:guarded(input=>host.query(input)),
     queryReferences:guarded(async input=>{check(input,['context','bodyIds','kind','filter','limit','offset','requireUnique']);const request=validateReferenceQuery(input),result=await host.references(request);check(input,['context','bodyIds','kind','filter','limit','offset','requireUnique']);return result;}),
     resolvePlacement:guarded(async input=>{check(input,['context','op','params','refs','placement']);if(typeof input.op!=='string'||!Array.isArray(input.refs)||input.refs.some(id=>typeof id!=='string')||!input.params||typeof input.params!=='object')fail('PARAM_SCHEMA_INVALID','op, params and refs required');const result=await host.resolvePlacement(input);check(input,['context','op','params','refs','placement']);return result;}),

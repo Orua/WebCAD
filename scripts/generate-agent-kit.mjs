@@ -19,12 +19,16 @@ export async function generateAgentKit({root,target,metadata,routes}){
     labels:Object.fromEntries(Object.entries(routes).map(([action,route])=>[action,[...new Set([TOOL_LABELS[action],UI_LAYOUT.shortLabels[action],...(route.tools||[]).map(id=>{const tool=getTool({id});return tool.label||tool.title;})].filter(Boolean))].join(' / ')]))};
   const sources=[['SKILL.md','skills/webcad-page-api/SKILL.md'],['references/connection.md','skills/webcad-page-api/references/connection.md'],['scripts/page-client.mjs','skills/webcad-page-api/scripts/page-client.mjs'],['scripts/knowledge-cache.mjs','skills/webcad-page-api/scripts/knowledge-cache.mjs'],['scripts/static-archive.mjs','skills/webcad-page-api/scripts/static-archive.mjs']];
   const outputs=[];
+  // Expose reviewed host sources as inert UTF-8 strings. Never run them at import.
+  const localCadSources=Object.fromEntries(await Promise.all(['webcad.py','exchange.mjs','demo.py'].map(async name=>
+    [name,(await readFile(resolve(rootPath,'scripts/local-cad',name),'utf8')).replaceAll('\r\n','\n')])));
   // Existing installers and verified offline caches require exact file sets.
   // Ship both host modules through the same Node entry, keeping the optional
   // knowledge cache as a sibling and the page bundle free of filesystem code.
   const client=await build({
     absWorkingDir:rootPath,platform:'node',format:'esm',bundle:true,write:false,
     stdin:{resolveDir:rootPath,contents:[
+      'export const localCadSources='+JSON.stringify(localCadSources)+';',
       "export * from './skills/webcad-page-api/scripts/page-client.mjs';",
       "export {stages,sealStage,readStageChain} from './scripts/local-cad/stage-evidence.mjs';",
     ].join('\n')},external:['./knowledge-cache.mjs'],

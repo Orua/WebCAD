@@ -112,18 +112,21 @@ async function dispatch(req){
   const url=new URL(await page.url());
   if(url.origin!=='http://localhost'||!url.pathname.startsWith('/webcad/'))
     throw problem('WRONG_PAGE','Expected http://localhost/webcad/');
-  const state=await page.evaluate(()=>{
+  const state=await page.evaluate(action=>{
     const api=window.webcad.api;
-    const c=api.connect({queries:['files.import','files.export']});
-    const s=api.getState(),caps=api.files.capabilities();
-    const manual=api.getState({compact:true,fields:['manualTask','summary']});
-    return {context:s.context,selection:s.selection,ready:c.canExecute,blockers:c.blockers,
-      manualTask:manual.manualTask??null,preview:s.previewInfo?.owner??null,
-      version:api.info().pageApiVersion,buildId:c.buildId,limits:caps.typedByteBudgets,
-      replace:caps.replaceExactSource,renderRevision:s.display?.rendered?.revision,
-      bodies:s.bodies.map(({id,name,bounds,volume,solidCount})=>({id,name,bounds,volume,solidCount})),
-      features:s.features.map(({id,name,op,refs})=>({id,name,op,refs}))};
-  });
+    const c=api.connect();
+    const basic={context:c.context,ready:c.canExecute,blockers:c.blockers,version:c.pageApiVersion,buildId:c.buildId};
+    if(['run','read','readMany','workbench'].includes(action))return basic;
+    const caps=api.files.capabilities();
+    const full=action==='state';
+    const s=api.getState({compact:!full,include:full?['bodies','features','selection']:
+      action==='update'?['features']:action==='pull'?['bodies']:['summary'],
+      ...(full||action==='update'?{featureFields:['id','name','op','refs']}:{}),
+      ...(full||action==='pull'?{bodyFields:full?['id','name','bounds','volume','solidCount']:['id']}:{} )});
+    return {...basic,selection:s.selection,manualTask:c.manualTask??null,preview:s.previewInfo?.owner??null,
+      limits:caps.typedByteBudgets,replace:caps.replaceExactSource,renderRevision:s.display?.rendered?.revision,
+      bodies:s.bodies??[],features:s.features??[]};
+  },req.action);
   req.sessionId=state.context.sessionId;
   const {revision,documentInstanceId}=state.context;
   if(req.instance&&req.instance!==documentInstanceId)
@@ -131,15 +134,38 @@ async function dispatch(req){
   if(req.revision!=null&&req.revision!==revision)
     throw problem('REVISION_CONFLICT','Read current state before editing.',{revision});
   if(req.action==='state')return state;
-  if(req.action==='read'){
-    if(!discovery.has(req.method)&&!inspection.has(req.method))throw problem('UNKNOWN_ACTION','Not an inspection method');
-    const args={...req.args};
-    if(inspection.has(req.method))args.context=state.context;
-    if(req.method==='surfaceAnalysis'){
-      if(args.mode==='clear')throw problem('UNKNOWN_ACTION','Display changes are not read-only');
-      args.showInView=false;
-    }
-    return page.evaluate(request=>window.webcad.api.invoke(request),{method:req.method,args});
+  if(req.action==='read'||req.action==='readMany'){
+    const many=req.action==='readMany';
+    const requests=many?req.requests:[req];
+    if(!Array.isArray(requests)||requests.length<1||requests.length>20)
+      throw problem('PARAM_SCHEMA_INVALID','Expected 1–20 read requests');
+    const queries=requests.map(({method,args={}})=>{
+      if(!discovery.has(method)&&!inspection.has(method))throw problem('UNKNOWN_ACTION','Not an inspection method');
+      const input={...args};
+      if(inspection.has(method))input.context=state.context;
+      if(method==='surfaceAnalysis'){
+        if(input.mode==='clear')throw problem('UNKNOWN_ACTION','Display changes are not read-only');
+        input.showInView=false;
+      }
+      return {method,args:input};
+    });
+    const receipt=await page.evaluate(async({queries,context})=>{
+      const a=window.webcad.api;
+      const {revision,...identity}=context;
+      const valid=()=>{
+        const live=a.createRequestContext();
+        return live.expectedRevision===revision&&Object.keys(identity).every(k=>live[k]===identity[k]);
+      };
+      const items=[];
+      for(const query of queries){
+        if(!valid())break;
+        items.push(await a.invoke(query));
+      }
+      if(items.length!==queries.length||!valid())
+        return {error:{code:'REVISION_CONFLICT',message:'Document changed during read. Refresh state.'}};
+      return {revision,items};
+    },{queries,context:state.context});
+    return many||receipt.error?receipt:receipt.items[0];
   }
   if(req.action==='workbench'){
     if(req.revision!==revision)throw problem('REVISION_CONFLICT','An explicit revision is required');

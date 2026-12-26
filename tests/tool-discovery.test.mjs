@@ -251,3 +251,47 @@ test('Agent discovery finds the matching operation for design, inspection and re
     assert.equal(library.search(query,{limit:1})[0].id,id,query);
   }
 });
+
+test('new agents discover local geometry exchange and the verified host kit contains its sources',async()=>{
+  const {api}=fixture();
+  const c=api.connect({queries:['build123d'],limit:1});
+  assert.equal(c.onboarding.localCad.docId,'api.local-cad');
+  assert.equal(c.results[0].items[0].id,'files.import');
+  for(const query of ['本地Python','Codex 本地建模','精确形状直传','text-to-cad'])assert.equal(ids(query)[0],'files.import');
+  assert.equal(ids('取回几何')[0],'files.export');
+  const guide=api.readDocs({docId:c.onboarding.localCad.docId});
+  assert.match(guide.text,/pull_shape/);assert.match(guide.text,/UNSAFE_LEGACY_REFERENCE/);
+  assert.equal(guide.nextCursor,null);
+  assert.ok(getTool({id:'files.import'}).additionalDocs.includes(guide.docId));
+  const kit=await import('../public/automation/webcad-page-api/scripts/page-client.mjs');
+  for(const name of ['webcad.py','exchange.mjs','demo.py']){
+    assert.equal(kit.localCadSources[name],(await readFile(new URL('../scripts/local-cad/'+name,import.meta.url),'utf8')).replaceAll('\r\n','\n'));
+  }
+});
+
+test('compact handshake requires both current hashes and preserves live state and explicit contracts',()=>{
+  const {api,state}=fixture();
+  const cold=api.connect({compact:true,queries:['曲面']});
+  assert.ok(cold.agentProtocol);assert.equal(cold.compactApplied,false);
+  const known={knownCatalogHash:cold.catalogHash,knownDocsHash:cold.docsHash};
+  const stale=api.connect({...known,compact:true,knownDocsHash:'sha256:'+'0'.repeat(64)});
+  assert.ok(stale.agentProtocol);assert.equal(stale.compactApplied,false);
+  state.context.revision=12;state.manualTask={kind:'propertyDraft',featureId:'feature-a'};
+  const warm=api.connect({...known,compact:true,queries:['曲面'],toolIds:['hole']});
+  assert.equal(warm.compactApplied,true);assert.equal(warm.agentProtocol,undefined);
+  assert.ok(warm.agentContractHash&&warm.agentContractHash===cold.agentProtocol.contractHash);
+  assert.equal(warm.requestContext.expectedRevision,12);
+  assert.equal(warm.canExecute,false);assert.equal(warm.manualTask.featureId,'feature-a');
+  assert.deepEqual(warm.results[0].items.map(i=>i.id),cold.results[0].items.map(i=>i.id));
+  assert.equal(warm.contracts.items[0].card.id,'hole');
+  const old=api.searchTools({query:'曲面',limit:2});
+  old.items[0].matchedTerms.push('mutated');
+  state.summary.kernelReady=false;
+  const brief=api.searchTools({query:'曲面',compact:true,limit:2});
+  assert.equal(brief.nextCursor,old.nextCursor);
+  assert.equal(brief.items[0].selectionGuide,undefined);
+  assert.ok(!brief.items[0].matchedTerms.includes('mutated'));
+  assert.equal(brief.items[0].runtimeAvailability,'not_ready');
+  assert.throws(()=>api.connect({compact:1}),{code:'PARAM_SCHEMA_INVALID'});
+  assert.throws(()=>api.searchTools({query:'box',compact:'no'}),{code:'PARAM_SCHEMA_INVALID'});
+});

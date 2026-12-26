@@ -131,6 +131,10 @@ class Workspace:
         """Use read-only discovery, measurement and inspection methods."""
         return self._call("read", method=method, args=args)
 
+    def read_many(self, requests, *, revision=None):
+        """Read up to 20 page queries in order in one browser call, rejecting revision drift."""
+        return self._call("readMany", requests=list(requests), revision=revision)
+
     def workbench(self, method, *, revision, **args):
         """Write a native WebCAD script draft, set parameters, preview, apply or cancel."""
         return self._call("workbench", method=method, revision=revision, args=args)

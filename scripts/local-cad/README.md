@@ -49,6 +49,7 @@ shape = w.pull_shape(body, revision=result["revisionAfter"])  # OCP TopoDS_Shape
 ~~~
 
 - w.run(steps, revision=...) 使用原生批次协议。非原子批次可能部分提交，检查 results、status 和当前状态后再决定下一步。w.add 对应其中一个 add 步骤。
+- w.read_many([{"method":"measure","args":{"bodyId":body}},{"method":"surfaceAnalysis","args":{"bodyId":body,"mode":"edgeAudit"}}], revision=result["revisionAfter"]) 在一次浏览器调用中按序读 1–20 项。返回 revision、items，逐项核对错误。跨修订或实例变化时拒绝混用结果。选择或视图可能在同一修订中变化。
 - w.read 可读取 getState、searchTools、getTool、readDocs、measure、queryGeometry、surfaceAnalysis、workbench.read 等。曲面只读复核不覆盖用户正在看的标记。
 - 设计人员要继续改参数时，用 w.workbench 写入 WebCAD 工作台定义，依次 putScript、setParameters、preview、核对后 apply。也可 importDefinition，或 cancel 预览。每次依据上一步回执的 context.revision 提交。原生工作台参数可保留在可编辑工程中。页面不会运行本地 Python。
 - [双孔连接片示例](demo.py) 可在空白页执行 python scripts/local-cad/demo.py 42 p1。会新建并原位替换底件，钻左孔，增加可改直径的右孔，验证严格检查并取回精确体。示例主动检查过期修订及下游保护。要改右孔，打开「创建 → 脚本工作台」选择「可调右孔」，调整孔径、预览、应用，关闭面板后从 w.state() 读取最新实体和修订，再 pull_shape。

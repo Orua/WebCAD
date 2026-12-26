@@ -6,6 +6,7 @@ export const AGENT_KNOWLEDGE = Object.freeze({
   version:2,manifestUrl:'automation/agent-knowledge.json',archiveUrl:'automation/agent-bundle.zip',packageFormat:'zip',bundleRequired:true,routingUrl:'automation/agent-routing.json',
   modeling:{entryDocId:'api.modeling.start',guideDocId:'api.modeling.guide',diagnosisDocId:'api.modeling.problems.diagnosis',routePrefix:'modeling.',loading:'route -> one workflow/method -> selected branch complete cards; never bulk context'},
   assemblyDocId:'api.modeling.methods.interlocked-assembly',
+  localCadDocId:'api.local-cad',
   stageEvidenceDocId:'api.stage-evidence',
   policy:'required-on-first-handshake',cache:'source-base-url + catalogHash + docsHash',
   contextPolicy:'download-to-host-storage; load only selected routes, docs and complete cards',
@@ -13,6 +14,8 @@ export const AGENT_KNOWLEDGE = Object.freeze({
   bootstrapDocIds:['api.reading-map','api.knowledge-cache','api.connection'],
 });
 export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
+  'files.import':['本地Python','本地编程','本地建模','Codex 本地建模','本机编程','Python 直传','精确形状直传','模型直传','内存直传','build123d','CadQuery','OCP','text-to-cad','Workspace.show','BRep 直传'],
+  'files.export':['取回几何','Python 取回','pull_shape','pull_brep','取回实体'],
   inspectMeshReconstruction:['网格拓扑','重建偏差','网格截面','mesh inspection'],
   meshReconstruct:['网格曲面重建','STL重建','光顺重建','mesh reconstruction'],
   scultaPart:['Sculta 参数重建','Sculta 零件'],
@@ -61,6 +64,10 @@ export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
   'reference.setBodyAnchor':['对象锚点','实体锚点'],
 });
 export const KNOWLEDGE_ROUTES = [
+  {id:'local-cad',title:'本机 Python 精确模型直传与双向加工',keywords:['本地Python','本地编程','Codex 本地建模','本地建模','精确形状直传','内存直传','取回几何','build123d','CadQuery','OCP','text-to-cad','Workspace.show','pull_shape'],
+    readFirst:'api.local-cad',docs:['api.local-cad','api.run','api.workbench','api.connection'],
+    tools:['files.register','files.import','files.export','files.read','files.release','getState','run','measure','surfaceAnalysis','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','workbench.read'],
+    note:'仅限授权的本机宿主和指定 localhost 工程。用 Workspace.show 发送内存形状，用页面原生加工，再 pull_shape 取回精确实体。'},
   {id:'modeling.precise-details',title:'干拼、立体叠压、分组加工和局部补口',keywords:['干拼预检','前后遮挡','应留缝','悬起搭接','悬起','遮挡顺序','分组减料','限界圆角','曲边分段','自动选段','渐消圆角','光顺收尾','多站变径','多片圆角','自适应配对','空间补口','滚动球','主曲率半径','多棱交汇','多边补面','外围过渡带','内外联合光顺','角点退让','局部返修','整体光顺','曲率变化','分区补面','分段圆角','局部补口','跨面补口','补面光顺','分段补面','G1','G2','空行程','raisedSpan','boundedFillet','groupedCut','patchOpening'],
     docs:['api.precise-details','api.freeform-modeling','api.stage-evidence'],tools:['inspectFit','measure','raisedSpan','groupedCut','boundedFillet','patchOpening','queryGeometry','preview.start','preview.commit','preview.cancel','getJob','inspectStages'],
     note:'自动选段核对已验证区间。渐消与光顺收尾需要明确的变径要求。滚动球验主曲率偏差，空间补口按壳验收。光顺桥面核对两侧接缝与分界的实测法向差、曲率差。交汇核对中心面，多边补面按 G0 检查，整体光顺核对前后曲率及漂移。确认保护区后提交。'},

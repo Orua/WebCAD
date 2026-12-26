@@ -70,7 +70,7 @@ export const UI_API_ROUTES = Object.freeze({
   surfaceSculpt:{tools:['surfaceSculpt','getState','queryGeometry','preview.start','preview.commit','preview.cancel','history.undo','files.export'],method:'execute',usage:'在精确 B 样条面上按住拖动局部推压，也可点选或依次圈区，feature.add op=surfaceSculpt，refs:[bodyId]，params 包含当前 faceId、scope 世界坐标、方向及带符号的位移和影响范围。预览后应用，getState.bodies[].surfaceSculptReport 读取实际位移和锁边核对。'},
   surfaceFill:{tools:['surfaceFill','getState','queryGeometry','preview.start','preview.commit','preview.cancel','history.undo','files.export'],method:'execute',usage:'曲面 → 约束填充曲面。feature.add 的参数使用一个明确的坐标/顶点或模型边闭环、可选内点和导向边、G1/G2 支持面以及输出厚度。refs 按约束的 refIndex 对应当前对象。预览和 getState.bodies[].surfaceFillReport 都可回读实际误差。'},
   ...constructionRoutes,
-  mixedCurve:{tools:['mixedCurve','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。'},
+  mixedCurve:{tools:['mixedCurve','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'路径 → 空间线编辑 → 双视图空间曲线。将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。'},
   isoCurve:{tools:['isoCurve','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。'},
   wrapCurveOnFace:{tools:['wrapCurveOnFace','queryGeometry','preview.start','preview.commit'],method:'execute',usage:'将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。'},
   faceHole:{tools:['faceHole','feature.edit','queryGeometry','getState'],method:'execute',usage:'孔中心必须落在所选平面内。followFace:true 可随唯一的平行外平面沿法向更新孔心，默认关闭。若移动会改写已绑定坐标则拒绝。读取特征的 point 和 topologyReferences.holePointSupport。'},
