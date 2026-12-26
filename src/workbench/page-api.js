@@ -482,7 +482,7 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
         const receipt = await host.invokeWorkbenchExtension({
           workbenchId: input.workbenchId,
           extensionId: input.extensionId,
-          args: input.args || {},
+          args: input.args,
           expectedSourceHash: input.expectedSourceHash,
         });
         return {...receipt, context: current().context, requestContext: requestContext(current().context)};

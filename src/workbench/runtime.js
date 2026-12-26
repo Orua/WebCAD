@@ -1,5 +1,6 @@
 import {newQuickJSWASMModuleFromVariant, newVariant} from 'quickjs-emscripten-core';
 import wasmVariant from '@jitl/quickjs-wasmfile-release-sync';
+import {contractError, validateSchema} from '../contracts/operation-schema.js';
 import {normalizeScriptExtensions} from './contracts.js';
 import {validateFlatBack} from './flat-back.js';
 import {validateRadial} from './radial-grid.js';
@@ -189,9 +190,16 @@ function bootstrap(apiVersion, normalizeExtensions, checkFlatBack, checkRadial, 
   };
 }
 
-export async function runWorkbenchScript({source, type = 'evaluate', apiVersion = 1, timeoutMs = TIMEOUT_MS, ...inputs}, wasmLocation) {
+export async function runWorkbenchScript({source, type = 'evaluate', apiVersion = 1, timeoutMs = TIMEOUT_MS, argumentSchema, ...inputs}, wasmLocation) {
   if (!['evaluate', 'build', 'invokeExtension'].includes(type)) throw new Error(`Unknown interpreter request ${type}`);
   if (apiVersion !== 1) throw Object.assign(new Error('Unsupported workbench API version'), {code: 'WORKBENCH_API_VERSION'});
+  if (type === 'invokeExtension') {
+    try {
+      validateSchema(argumentSchema ?? {type: 'object'}, Object.hasOwn(inputs, 'args') ? inputs.args : {}, 'args');
+    } catch (error) {
+      contractError('PARAM_SCHEMA_INVALID', error.path ?? 'args', error.message);
+    }
+  }
   wasmModule ??= newQuickJSWASMModuleFromVariant(wasmLocation ? newVariant(wasmVariant, {wasmLocation}) : wasmVariant);
   const module = await wasmModule;
   const runtime = module.newRuntime();

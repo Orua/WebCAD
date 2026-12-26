@@ -550,7 +550,7 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
           stage: 'extension',
         });
       }
-      const result = await interpret('invokeExtension', source, {extensionId, args});
+      const result = await interpret('invokeExtension', source, {extensionId, args, argumentSchema: descriptor.inputSchema});
       return {
         status: 'read',
         workbenchId,

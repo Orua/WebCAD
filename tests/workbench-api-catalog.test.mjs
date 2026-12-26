@@ -114,7 +114,7 @@ defineWorkbench({
       id: 'script.estimateVolumeHint',
       title: '体积提示',
       description: '纯函数估算提示值',
-      inputSchema: {type:'object', properties:{width:{type:'number'}, height:{type:'number'}, depth:{type:'number'}}, required:['width','height','depth']},
+      inputSchema: {type:'object', properties:{width:{type:'number',minimum:1,maximum:10}, height:{type:'number'}, depth:{type:'number'}}, required:['width','height','depth'], additionalProperties:false},
       run(args) {
         return {hintMm3: Number(args.width) * Number(args.height) * Number(args.depth)};
       }
@@ -127,8 +127,14 @@ defineWorkbench({
   assert.equal(cards[0].id, 'script.estimateVolumeHint');
   assert.equal(cards[0].callable, true);
   assert.equal('run' in cards[0], false);
-  const {result} = await runWorkbenchScript({source, type: 'invokeExtension', extensionId: 'script.estimateVolumeHint', args: {width: 2, height: 3, depth: 4}});
+  const invoke = args => runWorkbenchScript({source, type:'invokeExtension', extensionId:cards[0].id, argumentSchema:cards[0].inputSchema, args});
+  const valid = {width:2, height:3, depth:4};
+  const {result} = await invoke(valid);
   assert.deepEqual(result, {hintMm3: 24});
+  for (const [args, path] of [[{}, 'args.width'], [{...valid, width:'2'}, 'args.width'],
+    [{...valid, width:0}, 'args.width'], [{...valid, width:11}, 'args.width'], [{...valid, extra:true}, 'args.extra'], [null, 'args']]) {
+    await assert.rejects(invoke(args), {code:'PARAM_SCHEMA_INVALID', path});
+  }
   assert.throws(() => normalizeScriptExtensions([{id: 'cad.output', run() {}}]), /reserved cad/);
   assert.ok(WORKBENCH_RUNTIME_EXTENSIONS.some(x => x.id === 'cad.output' && x.callable === false));
   assert.equal(typeof sourceHash(source), 'string');

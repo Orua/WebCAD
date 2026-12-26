@@ -244,7 +244,7 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
   invokeExtension: {
     title: '调用脚本扩展函数',
     synonyms: ['调用扩展', 'invokeExtension'],
-    purpose: '在隔离解释器中调用脚本声明的同步纯函数扩展。CAD 运行时扩展仅在 build 内可用。',
+    purpose: '按扩展卡的 inputSchema 校验 args 后，在隔离解释器中调用脚本声明的同步纯函数。CAD 运行时扩展仅在 build 内可用。',
     input: 'workbench.invokeExtension({context,workbenchId,extensionId,args?,idempotencyKey,expectedSourceHash?})',
     output: 'status:read|failed, extensionId, sourceHash, result?, error?, context, requestContext?',
     argumentKeys: ['context', 'workbenchId', 'extensionId', 'args', 'idempotencyKey', 'expectedSourceHash'],
