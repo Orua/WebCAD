@@ -188,26 +188,37 @@ function lockedBox(lo,hi,trim){
 function selectPoles(surface,scope,source,chart,trim,influence,lockedPoints=[],rings=0){
   const picks=[],guardWidth=Math.max(.20,Math.min(influence*.32,.9));
   const us=axis(surface,'U').poles,vs=axis(surface,'V').poles;
-  for(const u of us)for(const v of vs){
-    const low=chart.local([u.min,v.min]),high=chart.local([u.max,v.max]),uv=[u.center,v.center],normalized=chart.local(uv);
-    if(!inside(normalized,trim)||!lockedBox(low,high,trim))continue;
-    if(lockedPoints.length){
-      // Protect every basis function supporting the lock, plus whole rings
-      // around it. Work in knot indices, including nonuniform knot spacing.
-      const near=rings?chart.local([us[Math.max(0,u.id-1-rings)].min,vs[Math.max(0,v.id-1-rings)].min]):low;
-      const far=rings?chart.local([us[Math.min(us.length-1,u.id-1+rings)].max,vs[Math.min(vs.length-1,v.id-1+rings)].max]):high;
-      if(lockedPoints.some(p=>p.every((value,i)=>value>=near[i]-EDGE_PADDING&&value<=far[i]+EDGE_PADDING)))continue;
+  // Every pole in a V row shares the same ray height and support interval.
+  // Keep the exact crossing and padding predicates, but narrow their scans.
+  // Cache only one row at a time to bound memory on heavily trimmed faces.
+  for (const v of vs) {
+    const y = chart.local([chart.u0, v.center])[1];
+    const minY = chart.local([chart.u0, v.min])[1] - EDGE_PADDING;
+    const maxY = chart.local([chart.u0, v.max])[1] + EDGE_PADDING;
+    const crossing = trim.filter(({a,b}) => (a[1] > y) !== (b[1] > y));
+    const nearby = trim.filter(({a,b}) => Math.max(a[1],b[1]) >= minY && Math.min(a[1],b[1]) <= maxY);
+    for (const u of us) {
+      const low=chart.local([u.min,v.min]),high=chart.local([u.max,v.max]),uv=[u.center,v.center],normalized=chart.local(uv);
+      if(!inside(normalized,crossing)||!lockedBox(low,high,nearby))continue;
+      if(lockedPoints.length){
+        // Protect every basis function supporting the lock, plus whole rings
+        // around it. Work in knot indices, including nonuniform knot spacing.
+        const near=rings?chart.local([us[Math.max(0,u.id-1-rings)].min,vs[Math.max(0,v.id-1-rings)].min]):low;
+        const far=rings?chart.local([us[Math.min(us.length-1,u.id-1+rings)].max,vs[Math.min(vs.length-1,v.id-1+rings)].max]):high;
+        if(lockedPoints.some(p=>p.every((value,i)=>value>=near[i]-EDGE_PADDING&&value<=far[i]+EDGE_PADDING)))continue;
+      }
+      const p=source.point(uv),d=scope.distance(normalized,p);
+      if(d>=influence)continue;
+      let clearance=guardWidth;
+      for(const {pa,pb} of trim)clearance=Math.min(clearance,distanceToSegment(p,pa,pb));
+      const weight=ease(1-d/influence)*ease(clearance/guardWidth);
+      if(weight<=1e-8)continue;
+      const pole=surface.Pole(u.id,v.id);
+      try{picks.push({u:u.id,v:v.id,point:xyz(pole),weight,low,high});}finally{pole.delete();}
     }
-    const p=source.point(uv),d=scope.distance(normalized,p);
-    if(d>=influence)continue;
-    let clearance=guardWidth;
-    for(const {pa,pb} of trim)clearance=Math.min(clearance,distanceToSegment(p,pa,pb));
-    const weight=ease(1-d/influence)*ease(clearance/guardWidth);
-    if(weight<=1e-8)continue;
-    const pole=surface.Pole(u.id,v.id);
-    try{picks.push({u:u.id,v:v.id,point:xyz(pole),weight,low,high});}finally{pole.delete();}
   }
-  return picks;
+  // Preserve the control traversal order used by smoothing and displacement.
+  return picks.sort((a,b) => a.u-b.u || a.v-b.v);
 }
 
 function legacyFairingCorrections(surface,us,vs,inner,direction,maxAdjustment){
