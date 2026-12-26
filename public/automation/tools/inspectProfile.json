@@ -2,7 +2,7 @@
   "id": "inspectProfile",
   "title": "inspectProfile",
   "category": "page-method",
-  "version": "1.95.0",
+  "version": "1.96.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -207,5 +207,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7adcb5246e23187fecb60a487fa746995964e1dd8f0637e930bc5b352a4ea753"
+  "docsHash": "sha256:3dfccbd44a2d7c7f69a862b831a7635df93575da53cb32e4219c4b7aadc4c8df"
 }

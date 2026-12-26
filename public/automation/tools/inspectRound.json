@@ -2,7 +2,7 @@
   "id": "inspectRound",
   "title": "inspectRound",
   "category": "page-method",
-  "version": "1.95.0",
+  "version": "1.96.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -208,5 +208,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:e6d06275578ed598ac9ebcfc52107b42642141ae74cf47d94e098f707ae24c31"
+  "docsHash": "sha256:5e61abbdc9b2c503871fa3df7411e73d1d0b199c54b8aa35aee259620f01e228"
 }

@@ -3,7 +3,7 @@
   "title": "高度图浮雕精修",
   "label": "高度图浮雕精修",
   "category": "command",
-  "version": "1.95.0",
+  "version": "1.96.0",
   "description": "发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。",
   "implementationStatus": "implemented",
   "runtimeAvailability": "requires_ready_page",
@@ -129,5 +129,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:06591b972e80899d0556626a5e287688a5a6d3365d3c69b10f0e2e5b703f108a"
+  "docsHash": "sha256:05f2c377939509d9e4cd7d737600c3565badfe234b3d712d9bc6b31e6f3a10ab"
 }

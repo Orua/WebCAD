@@ -8,7 +8,7 @@
   "title": "删除具名基准",
   "description": "args:{frameId,expectedFrameVersion}；已冻结特征不受影响。",
   "category": "command",
-  "version": "1.95.0",
+  "version": "1.96.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -246,5 +246,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5b6e3b43e6f096fa252fc64f60aa5401d4482b70de3f7a49cdad11b497e86492"
+  "docsHash": "sha256:d9face2dee75f172e345ba90b3ba601f2e86adb5edd59c21376717416e3bef1f"
 }

@@ -1411,10 +1411,11 @@
   },
   "renderQuality": {
     "tools": [
-      "setRenderQuality"
+      "setRenderQuality",
+      "getState"
     ],
     "method": "setRenderQuality",
-    "usage": "显式 quality=draft/standard/fine/ultra；getState().renderQuality 读公差、三角面数，不修改 BRep。"
+    "usage": "显式 quality=draft/standard/fine/ultra；getState().renderQuality 读公差、三角面数，bodies[].displayReport.edgeSampling 读边线采样和受限边，不修改 BRep。"
   },
   "downloadResource": {
     "tools": [

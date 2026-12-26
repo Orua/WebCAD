@@ -8,7 +8,7 @@
   "title": "退回工程状态",
   "description": "用 getHistory 返回的状态 ID 恢复当时参数、显隐、外观和基准。导入来源只存一份，历史差异最多100状态/2MiB。恢复自身可撤销。",
   "category": "command",
-  "version": "1.95.0",
+  "version": "1.96.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -271,5 +271,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9a666d0370fa3d79c0640b6a5dcc0ab3f5b3baf26047434a96d9c9385dc6f4ef"
+  "docsHash": "sha256:e78e11061dad6fca7744267cd49d92a656bb7fe86f95ed42050fb418817b728c"
 }

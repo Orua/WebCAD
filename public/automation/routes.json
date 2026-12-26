@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
-  "pageApiVersion": "1.95.0",
-  "buildId": "c770e55d37b020253c8525e81a186c3e44b10241-src-a1d551e3f98ffa4f",
-  "catalogHash": "sha256:7a17b9d5f3b595f40472a6bed18cf203994b56d8929c906e4cfdc8642c3126ad",
-  "docsHash": "sha256:ebdb80be25fe74805f8747b5d6914f49ce6be945c71c5fb89d25a122852d7a11",
+  "pageApiVersion": "1.96.0",
+  "buildId": "0aaa35fb9905be56799c61dfbced139d938649a4-src-a3297609898a86c3",
+  "catalogHash": "sha256:1f441fd67a1b79582548379dbf6f1d32382d2078834448560b1aa8b2fea53771",
+  "docsHash": "sha256:708bbaaf378348a014b86882f0b7a545cb6a8199beac071116cabb05530a0882",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -1534,10 +1534,11 @@
     },
     "renderQuality": {
       "tools": [
-        "setRenderQuality"
+        "setRenderQuality",
+        "getState"
       ],
       "method": "setRenderQuality",
-      "usage": "显式 quality=draft/standard/fine/ultra；getState().renderQuality 读公差、三角面数，不修改 BRep。"
+      "usage": "显式 quality=draft/standard/fine/ultra；getState().renderQuality 读公差、三角面数，bodies[].displayReport.edgeSampling 读边线采样和受限边，不修改 BRep。"
     },
     "replaceExactImport": {
       "tools": [
@@ -2302,7 +2303,7 @@
     "commandSearch": "searchTools",
     "reference.snapNearest": "queryGeometry / 设置参考锚点（工作基准）",
     "reference.alignSelectedFace": "queryGeometry / 设置参考锚点（工作基准）",
-    "renderQuality": "setRenderQuality",
+    "renderQuality": "setRenderQuality / getState",
     "downloadResource": "下载文件",
     "reliefDesign": "设计草稿 / reliefDesignFit / prepareReliefDesignRelief / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / reliefDesignReference / 登记文件资源 / 读取文件字节 / 释放文件资源 / reliefDesignField / 高度图浮雕（网格） / 浮雕设计约束草稿 / getState / 撤销 / 重做 / 保存工程 / 打开工程",
     "reliefSculpt": "精确浮雕精修 / sampleReliefHeight / prepareReliefSculpt / 修改参数或抑制特征 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销",
