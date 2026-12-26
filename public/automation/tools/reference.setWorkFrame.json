@@ -8,7 +8,7 @@
   "title": "设置参考锚点（工作基准）",
   "description": "args:{origin:[x,y,z],quaternion:[x,y,z,w],sourceLabel?}；修改唯一可见插入锚点，不修改固定世界坐标；单位四元数，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
-  "version": "2.1.5",
+  "version": "2.1.6",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -271,5 +271,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5157f5014e13e38a69c13254a7bb27fe159559a8e78a7e7163a182866ad2db72"
+  "docsHash": "sha256:9b1784bcef685f4712d560034724f7a498a9e22cd2e8376de73363b22afc78de"
 }

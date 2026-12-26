@@ -2,7 +2,7 @@
   "id": "createDrawing",
   "title": "createDrawing",
   "category": "page-method",
-  "version": "2.1.5",
+  "version": "2.1.6",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -261,5 +261,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:80b95f0dd7af28827fff4c5b12ba66fd1b596671ae377178cb64d5a3dfc4bac9"
+  "docsHash": "sha256:4c6d04b3c9a04179680a8c9fe9052c747e47a70ce7599dda9a3f6aed4559c22b"
 }

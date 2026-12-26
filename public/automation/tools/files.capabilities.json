@@ -7,7 +7,7 @@
   "id": "files.capabilities",
   "title": "files.capabilities",
   "category": "file",
-  "version": "2.1.5",
+  "version": "2.1.6",
   "contextPolicy": "none",
   "label": "文件能力",
   "synonyms": [
@@ -132,5 +132,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:8f4a442de67adbdd43e4e7d6e9c40ad596cbb1cfe2429050d2f884a0b3f69c5d"
+  "docsHash": "sha256:395f486982eca41408d5dd8af34275824b439b16b95852e758644bec782678aa"
 }

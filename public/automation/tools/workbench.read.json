@@ -15,7 +15,7 @@
     "read"
   ],
   "category": "workbench",
-  "version": "2.1.5",
+  "version": "2.1.6",
   "contextPolicy": "identity",
   "description": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs。直接接面与组合建模的 outputs[].modelReport 为提交时的报告，旧件可重新预览取得。",
   "purpose": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs。直接接面与组合建模的 outputs[].modelReport 为提交时的报告，旧件可重新预览取得。",
@@ -219,5 +219,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4b0796a10bfa0ee4a106fc6c431815111134938b51119adb17a671f18d6bf3af"
+  "docsHash": "sha256:4c4038bf21f88014eabb9ac3084aaba4b40097692e5020d96e0db9bb4cdecb9e"
 }

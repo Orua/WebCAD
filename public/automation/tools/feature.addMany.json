@@ -327,13 +327,13 @@
   "docs": "api.feature-plan",
   "id": "feature.addMany",
   "title": "一次提交多特征",
-  "description": "args:{features:[{key,op,opVersion,schemaHash,params,refs,name?,placement?}]}；1–64项，前序引用{feature:key}。一次重建、一个撤销步骤；读api.feature-plan。api.run 里用 method:addMany（本卡 batchCapable=true，batchMethod=addMany），不要逐步 add。",
+  "description": "api.run 使用 method:addMany，args:{features:[{key,op,params,refs,name?,placement?}]}，省略 opVersion 和 schemaHash，由页面补齐。仅直接调用 execute 的 feature.addMany 时每项须带 opVersion、schemaHash。1–64项，前序引用{feature:key}。一次重建、一个撤销步骤；读api.feature-plan。",
   "category": "command",
-  "version": "2.1.5",
+  "version": "2.1.6",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"feature.addMany\",args}); args:{features:[{key,op,opVersion,schemaHash,params,refs,name?,placement?}]}；1–64项，前序引用{feature:key}。一次重建、一个撤销步骤；读api.feature-plan。api.run 里用 method:addMany（本卡 batchCapable=true，batchMethod=addMany），不要逐步 add。",
+  "inputContract": "execute({context,idempotencyKey,action:\"feature.addMany\",args}); api.run 使用 method:addMany，args:{features:[{key,op,params,refs,name?,placement?}]}，省略 opVersion 和 schemaHash，由页面补齐。仅直接调用 execute 的 feature.addMany 时每项须带 opVersion、schemaHash。1–64项，前序引用{feature:key}。一次重建、一个撤销步骤；读api.feature-plan。",
   "documentLimits": {
     "maxFeatures": 2000,
     "maxBytes": 209715200,
@@ -360,7 +360,7 @@
   "outputContract": "检查 status/revisionAfter/warnings；读回 getState。",
   "batchCapable": true,
   "batchMethod": "addMany",
-  "batchNote": "api.run 的 method 是 addMany（不是 feature.addMany）。一次重建、一个撤销步骤。独立图元优先用它，而不是逐步 add。",
+  "batchNote": "api.run 的 method 是 addMany（不是 feature.addMany）。每项省略 opVersion 和 schemaHash。一次重建、一个撤销步骤。独立图元优先用它，而不是逐步 add。",
   "argsSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -1000,5 +1000,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:74cf9dec72704b69f7fdb478286ede0e9055537a0bd5b12f59d865934ae85c9e"
+  "docsHash": "sha256:a1b27a3fae77675653cb99a35ea6769fb234d64e64170420e179a4674d4eb5c1"
 }
