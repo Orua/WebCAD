@@ -137,6 +137,16 @@
     "cacheImpact": "Bounded per-page request receipts scoped to instance, method, key and arguments. Regenerate the adapter and capability cards.",
     "requiredTests": ["Concurrent and retried imports", "Cancellation and stale instance", "Rejected generic preview commit", "QuickJS source locations"]
   },
+  "cagePlacementFeedback": {
+    "localImpact": "Transform placed SubD witnesses into world coordinates. Keep control cage draft and brush inputs local. Share the placement transform with overlay and handles.",
+    "servicesImpact": "None.",
+    "nativeImpact": "Existing local OCCT and viewport controls.",
+    "logoImpact": "None.",
+    "contractImpact": "Expose inspection.cage on demand, preview scope and finalSurfaceDeviation.coordinateSystem.",
+    "documentImpact": "Optional coordinate metadata in existing checkpoint reports. Legacy local witnesses use the saved source anchor when known.",
+    "cacheImpact": "Keep reports in deferred and headless descriptions, isolate headless display entries from visible bodies.",
+    "requiredTests": ["Rotated translated placement with nonzero source point", "Headless re-open and display", "Browser cage, brush and soft selection readback"]
+  },
   "inspectionFeedback": {
     "localImpact": "Page API returns section coordinates, aligned height values and active relation, surface, pointer, lighting and frame readings on demand. Report-bearing shapes retain their evidence on checkpoint reopen.",
     "servicesImpact": "None. Existing Agent read and measure routes.",

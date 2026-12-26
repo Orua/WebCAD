@@ -886,6 +886,8 @@ await api.execute({
 
 两种剖面对比的 `includePoints:true` 回执直接带 `probe.rows[i]`，每行的 `station` 为剖面第一轴坐标，`first` 和 `second` 为第二轴外廓坐标，`delta` 为第二对象减第一对象，单位 mm。默认索引 `probe.initial` 和面板当前 `cursor.index` 从 0 起，面板显示为第 i+1 站。单件或缺样处差值为 null。有效数在 `probe.valid`，两件的最大绝对同位差为 `probe.maxAbsDeltaMm`。
 
+细分控制笼的 `inspection.cage` 仅在本次编辑期间返回。它包含局部控制笼 `cage`、已加笔刷 `brushes`、选择与固定点、可撤销状态、软选择权重 `weights`、法向 `normalDirection`、放置变换 `frame` 及实际显示点 `displayVerticesWorld`。当前笔刷候选 `brushPreview` 提供局部笔触、影响报告和世界坐标预览点。读取不提交，正式编辑仍按当前特征的局部坐标写入。新计算的 `subdApproximation.finalSurfaceDeviation.worstPoint` 的 reference 和 nearest 均为世界坐标，确认 coordinateSystem 为 world 后才能用于视口定位。旧版缺少放置锚点的记录须重新计算。普通预览也通过 `preview.scope` 及 `getState().previewScope` 提供细分或保形修顺报告。
+
 按需返回的 `inspection.instant` 是当前即时量测，`surface` 保留显示中的曲面检查输入和具体报告，`candidates` 为当前重叠选取列表及焦点下标，`spatialLine` 含空间直线的世界点、长度与角度试算，`framePerformance` 提供当前绘制读数，`lightSweep` 为扫光状态和参数。无活动结果时对应项可为空。通过 `getState({include:["bodies"],bodyFields:["id","workbenchReport","freeformReport","surfaceSculptReport","surfaceFillReport","surfaceFairingReport"]})` 读取工程实体的已有报告。旧文件中未保存的报告无法由空值推断通过。
 
 在峰谷和保护区剖面图上单击、拖动，或用滑块和方向键逐站读取坐标。单件默认定位第一对象的峰，两件默认定位绝对同位差最大的有效站。差值沿剖面第二轴，按第二对象减第一对象计算。两件的峰、谷可能位于不同站，高差损失不能代替同位差。仅在有两件有效采样时显示差值。传 `includePoints:true` 后，保护区使用 `stations[i].deltaMm`，峰谷对比使用相同下标的 `baseline.stations[i].point` 与 `candidate.stations[i].point`。例如 YZ 剖面比较两个点的 Z 分量。空点保留为缺样。移动读数标记只读本次返回的采样，不新增模型特征。

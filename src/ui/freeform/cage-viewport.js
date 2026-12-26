@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { Group,Vector3 } from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { cagePointCenter } from '../../modeling/freeform-editor/cage.js';
 
@@ -41,7 +41,7 @@ export function windowCageElements(cornersById, [x0, y0, x1, y1]) {
     p && p[0] >= minX && p[0] <= maxX && p[1] >= minY && p[1] <= maxY) ? [id] : []);
 }
 
-export function mountCageViewport(viewport, elements, { read, select, onGesture, onTransform, onError }) {
+export function mountCageViewport(viewport, elements, { read, select, onGesture, onTransform, onError, frame }) {
   const { host, controls, scene } = viewport;
   const canvas = viewport.renderer.domElement;
   const layer = canvas.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -73,7 +73,16 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
   viewport.setSelectionMode('view');
   const handle = new TransformControls(viewport.camera, canvas);
   const pivot = viewport.gizmoProxy.clone(false);
-  scene.add(pivot, handle.getHelper());
+  // Work in cage coordinates throughout a drag, including normals and scale.
+  const placement=new Group();
+  if(frame){
+    placement.position.fromArray(frame.origin);
+    placement.quaternion.fromArray(frame.quaternion);
+  }
+  placement.add(pivot);
+  scene.add(placement, handle.getHelper());
+  placement.updateMatrixWorld(true);
+  const toLocal=placement.quaternion.clone().invert();
   handle.setSize(0.72);
   handle.setSpace('world');
   handle.setTranslationSnap(viewport.displayPreferences?.dimensionPrecisionMm ?? 0.01);
@@ -89,12 +98,12 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
     const camera = viewport.camera;
     camera.updateMatrixWorld();
     const project = point => {
-      proxy.fromArray(point).project(camera);
+      proxy.fromArray(point).applyMatrix4(placement.matrixWorld).project(camera);
       if (Math.abs(proxy.z) > 1 || ![proxy.x, proxy.y, proxy.z].every(Number.isFinite)) return null;
       return [(proxy.x + 1) * width / 2, (1 - proxy.y) * height / 2, proxy.z];
     };
     projected = state.vertices.map(project);
-    screenRight.copy(xAxis).applyQuaternion(camera.quaternion);
+    screenRight.copy(xAxis).applyQuaternion(camera.quaternion).applyQuaternion(toLocal);
     brushRings.forEach((ring, i) => {
       const center = state.brushPreview?.centers[i];
       const hit = center && project(center);
@@ -158,7 +167,7 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
     pivot.position.fromArray(center);
     if (state.normalDirection) pivot.quaternion.setFromUnitVectors(xAxis, proxy.fromArray(state.normalDirection));
     else pivot.quaternion.identity();
-    handle.setSpace(state.normalDirection ? 'local' : 'world');
+    handle.setSpace(frame || state.normalDirection ? 'local' : 'world');
     handle.showY = handle.showZ = !state.normalDirection;
     pivot.scale.set(1, 1, 1);
     pivot.updateMatrixWorld();
@@ -289,7 +298,7 @@ export function mountCageViewport(viewport, elements, { read, select, onGesture,
         if (viewport.selectionMode === 'view') viewport.setSelectionMode(previousSelectionMode);
         if (viewport.gizmoMode === 'off' && previousGizmo !== 'off') viewport.setGizmo(previousGizmo);
       }
-      scene.remove(pivot, handle.getHelper());
+      scene.remove(placement, handle.getHelper());
       layer.remove();
       viewport.lastFrameKey = null;
     },

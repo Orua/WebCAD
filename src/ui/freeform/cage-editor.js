@@ -2,6 +2,7 @@ import {
   cageBrushPreview, cageFeaturePatch, cagePointCenter, cageSelectionElements, createCageDraft, selectedCageVertices,
   transformCageVertices, unitDirection,
 } from '../../modeling/freeform-editor/cage.js';
+import { worldPoint } from '../../work-frame.js';
 import { createCageDraftHistory } from '../../modeling/freeform-editor/draft-history.js';
 import { prepareSoftCageMove, softCageWeights } from '../../modeling/freeform-editor/soft-selection.js';
 import { applySubdBrushes } from '../../subd-brushes.js';
@@ -10,7 +11,7 @@ import { createCageBrushPanel } from './cage-brush-panel.js';
 import { applyCageTopology, createCageTopologyPanel } from './cage-topology-panel.js';
 
 /** onCommit edits the existing feature and may reject. A closed task discards its entire local draft. */
-export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog, element, button, onCommit, onDirtyChange, onStateChange }) {
+export function showSubdCageEditor({ feature, frame, viewport, openDialog, closeDialog, element, button, onCommit, onDirtyChange, onStateChange }) {
   const { cage, elements: originalElements, brushes } = createCageDraft(feature.params);
   const dialog = openDialog('编辑控制笼', '拖动三轴手柄，或输入数值后按「调整草稿」。Shift 可多选。', { returnToSelect: true });
   const selected = { vertex: new Set(), edge: new Set(), face: new Set() };
@@ -162,7 +163,16 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
           draftBrushes.length >= 64 ? '已达到 64 笔上限。' : '选择控制点、控制边或控制面定位笔刷中心。') });
     drawing?.update();
     onDirtyChange?.(dirty);
-    onStateChange?.(state());
+    // Materialize arrays only when an Agent explicitly requests inspection.
+    onStateChange?.(state(),()=>{
+      const overlay=viewportState();
+      return structuredClone({...state(),frame,coordinateSystem:'cage-local',
+        cage:{...draftCage,vertices},brushes:draftBrushes,
+        weights:overlay.weights??null,normalDirection:overlay.normalDirection??null,
+        displayVerticesWorld:overlay.vertices.map(point=>worldPoint(frame,point)),
+        brushPreview:planned?{stroke:planned.stroke,report:planned.report,problem:planned.problem,
+          verticesWorld:planned.vertices?.map(point=>worldPoint(frame,point))}:null});
+    });
   }
 
   function setSelection(kind, ids, additive) {
@@ -448,7 +458,7 @@ export function showSubdCageEditor({ feature, viewport, openDialog, closeDialog,
   function mountView() {
     drawing?.close();
     drawing = mountCageViewport(viewport, elements, {
-      read: viewportState,
+      read: viewportState,frame,
       select: setSelection,
       onGesture(action) {
         if (action === 'start') {

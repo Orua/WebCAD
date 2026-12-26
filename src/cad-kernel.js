@@ -109,6 +109,7 @@ import {buildRoundTool,inspectRoundTool} from './modeling/rounding/round-tool.js
 import {buildEndRounding} from './modeling/rounding/end-rounding.js';
 import {buildRounding} from './modeling/rounding/index.js';
 import {rotateVector,worldPoint} from './work-frame.js';
+import {cageFrame,placeSubdivisionReport} from './modeling/freeform-editor/cage-frame.js';
 import {placementPolicy} from './placement-policy.js';
 import {halfLengthPoint} from './arc-length.js';
 import {resolveAlignPose} from './align-mode.js';
@@ -133,6 +134,11 @@ import {measureRegionVolume} from './modeling/inspection/region-volume.js';
 // This adapter owns every BRep handle; displayed topology IDs are array indices,
 // not OpenCascade's transient hash codes. It is also executable in Node tests.
 const dispose = value => { try { value?.delete(); } catch {} };
+function includeModelReports(body,shape){
+  for(const key of ['subdApproximation','surfaceFairingReport','surfaceSculptReport','surfaceFillReport','freeformReport','workbenchReport']){
+    if(shape[key]!==undefined)body[key]=shape[key];
+  }
+}
 function sourcePointForShape(shape,placement){if(placement.sourcePoint!==null)return placement.sourcePoint;const box=shape.boundingBox;try{const [min,max]=box.bounds;return [(min[0]+max[0])/2,(min[1]+max[1])/2,placement.sourceAnchor.kind==='bottom-center'?min[2]:(min[2]+max[2])/2];}finally{dispose(box);}}
 function placeCreation(shape,placement){
   const {frameSnapshot:frame}=placement,sourcePoint=sourcePointForShape(shape,placement);
@@ -141,7 +147,8 @@ function placeCreation(shape,placement){
   if(axisLength>1e-12){const rotated=out.rotate(2*Math.atan2(axisLength,w)*180/Math.PI,[0,0,0],[x/axisLength,y/axisLength,z/axisLength]);dispose(out);out=rotated;}
   const translated=out.translate(...frame.origin);dispose(out);
   if(shape.chainReport)translated.chainReport=shape.chainReport;
-  for(const key of ['ellipsoidReport','guidedLoftReport','subdApproximation','loftReport','variationReport','blendRadiusReport','radiusSearchReport','sourceFreeJunctionReport','sourceJunctionReport','warnings'])if(shape[key]!==undefined)translated[key]=shape[key];
+  for(const key of ['ellipsoidReport','guidedLoftReport','loftReport','variationReport','blendRadiusReport','radiusSearchReport','sourceFreeJunctionReport','sourceJunctionReport','warnings'])if(shape[key]!==undefined)translated[key]=shape[key];
+  if(shape.subdApproximation)translated.subdApproximation=placeSubdivisionReport(shape.subdApproximation,cageFrame(placement,sourcePoint));
   if(shape.threadReport){const r=shape.threadReport;translated.threadReport={...r,axisOrigin:worldPoint(frame,r.axisOrigin.map((v,i)=>v-sourcePoint[i])),axisDirection:rotateVector(frame.quaternion,r.axisDirection),coordinateSystem:'world'};}
   return translated;
 }
@@ -343,6 +350,7 @@ export class CadKernel {
       case 'subdBody': {
         const brushed=applySubdBrushes(resolveCage(p.cage),p.brushes),shape=buildSubdBRep({...p,cage:brushed},cad);
         shape.subdApproximation.brushReport=brushed.brushReport;
+        if(!feature.placement)Object.assign(shape.subdApproximation,placeSubdivisionReport(shape.subdApproximation,cageFrame()));
         shape.warnings=brushed.brushReport.flatMap(item=>item.warning?[item.warning]:[]);
         return shape;
       }
@@ -1394,12 +1402,7 @@ export class CadKernel {
       if(shape.sourceFreeJunctionReport)measured.sourceFreeJunctionReport=shape.sourceFreeJunctionReport;
       if(shape.sourceJunctionReport)measured.sourceJunctionReport=shape.sourceJunctionReport;
       if(shape.warnings)measured.warnings=shape.warnings;
-      if(shape.subdApproximation)measured.subdApproximation=shape.subdApproximation;
-      if(shape.surfaceFairingReport)measured.surfaceFairingReport=shape.surfaceFairingReport;
-      if(shape.surfaceSculptReport)measured.surfaceSculptReport=shape.surfaceSculptReport;
-      if(shape.surfaceFillReport)measured.surfaceFillReport=shape.surfaceFillReport;
-      if(shape.freeformReport)measured.freeformReport=shape.freeformReport;
-      if(shape.workbenchReport)measured.workbenchReport=shape.workbenchReport;
+      includeModelReports(measured,shape);
       measured.displayReport.missingAreaMm2=measured.displayReport.untriangulatedFaceIds.reduce((sum,i)=>sum+cad.measureArea(faces[i]),0);
       this.reportRebuildProgress('edge-polylines','生成显示边线');
       mappedEdges??=wire.edgeGroups.map(g => ({edgeId:edgeMap.get(g.edgeId),positions:Array.from(wire.lines.slice(g.start*3,(g.start+g.count)*3))}));
@@ -1427,6 +1430,7 @@ export class CadKernel {
     const deferred=new Set((document.hidden||[]).filter(id=>!referenced.has(id)));
     const displayCached=id=>{
       const entry=this.renderCache.get(id);
+      if(entry?.headless!==headless)return null;
       if(entry?.body.displayDeferred&&!deferred.has(id))return null;
       // A deferred first paint cannot satisfy a later request for exact mass.
       if(entry?.deferredMassRequest&&!deferMassProperties&&entry.body.metricsDeferred)return null;
@@ -1519,6 +1523,11 @@ export class CadKernel {
               shape=await this.operation(resolved,inputs,document.imports||{},document.features,{sourceFingerprint,
                 workbenchCheckpoint,rebuildVolumes:this.#rebuildVolumes});
             }
+            if(checkpoint&&feature.op==='subdBody'&&shape.subdApproximation&&!shape.subdApproximation.cageToWorld){
+              // Legacy checkpoint witnesses were in the original cage frame.
+              const frame=cageFrame(feature.placement);
+              if(frame)shape.subdApproximation=placeSubdivisionReport(shape.subdApproximation,frame);
+            }
             if(shape&&!checkpoint&&feature.placement&&placementPolicy(feature.op)==='C'){const placed=placeCreation(shape,feature.placement);dispose(shape);shape=placed;}
           } finally {copies.forEach(dispose);}
         }
@@ -1575,7 +1584,9 @@ export class CadKernel {
               ? {faceCount:faces.length,edgeCount:edges.length,snapPoints:[],area:null,...this.bodyDimensions(shape),boundsSource:'exact-brep'}
               : displayMetadata(shape,faces,edges,this.oc);
             const metrics=headless?{volume:metadata.solidCount?immutableVolume(shape,this.oc,this.#rebuildVolumes):null,metricsDeferred:false}:{displayDeferred:true};
-            body={id,name:feature.name||id,...metadata,...metrics,positions:new Float32Array(),normals:new Float32Array(),indices:new Uint32Array(),faceGroups:[],edges:[],loftReport:shape.loftReport,logoProjectionReport:shape.logoProjectionReport,projectedGrooveReport:shape.projectedGrooveReport,transitionReport:shape.transitionReport,alignmentReport:shape.alignmentReport,resizeReport:shape.resizeReport};}
+            body={id,name:feature.name||id,...metadata,...metrics,positions:new Float32Array(),normals:new Float32Array(),indices:new Uint32Array(),faceGroups:[],edges:[],loftReport:shape.loftReport,logoProjectionReport:shape.logoProjectionReport,projectedGrooveReport:shape.projectedGrooveReport,transitionReport:shape.transitionReport,alignmentReport:shape.alignmentReport,resizeReport:shape.resizeReport};
+            includeModelReports(body,shape);
+          }
           finally{faces.forEach(dispose);edges.forEach(dispose);}
         }else body=this.describe(next.get(id), feature,deferMassProperties);
         if(!isAssembly(next.get(id))&&!body.displayDeferred&&(feature.op==='group'||document.surface?.[id]?.solidColors)){
@@ -1585,7 +1596,7 @@ export class CadKernel {
         if(cached&&feature.op==='relief'&&body.reliefReport?.layers&&feature.params.layers)body.reliefReport={...body.reliefReport,layers:body.reliefReport.layers.map((layer,i)=>({...layer,name:feature.params.layers[layer.index??i]?.name??layer.name}))};
         body.name=displayNames.get(id)??body.name;
         if (!cached) body.renderVersion = String(++this.renderVersion);
-        nextRenderCache.set(id, { body, deferredMassRequest:deferMassProperties });
+        nextRenderCache.set(id, { body, headless, deferredMassRequest:deferMassProperties });
         return body;
       });
       this.displayFeatureId=null;

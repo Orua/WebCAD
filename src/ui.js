@@ -1079,7 +1079,7 @@ export function createUI(root,callbacks={}) {
          '平均 '+fmt(d.meanDeviation)+' mm，均方根 '+fmt(d.rmsDeviation)+' mm',
          '有效 '+d.sampleCount+' 点，失败 '+d.failedSamples+' 点',
          d.fitGridOverlap?'与拟合网格重合 '+d.fitGridOverlap+' 点':'',
-         d.worstPoint?'最差面 '+d.worstPoint.faceIndex+'，XYZ ['+d.worstPoint.nearest.map(fmt).join(', ')+'] mm':'',
+         d.worstPoint?'最差面 '+d.worstPoint.faceIndex+'，'+(d.coordinateSystem==='world'?'世界':'控制笼局部')+' XYZ ['+d.worstPoint.nearest.map(fmt).join(', ')+'] mm':'',
          '仅代表采样点到缝合面距离',
        ].filter(Boolean).join('。')));
      area.append(panel);

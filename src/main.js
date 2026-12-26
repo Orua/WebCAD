@@ -30,6 +30,7 @@ import {applyReferenceUpdates} from './apply-reference-updates.js';
 import {featureReferencesCover} from './modeling/feature-references/contract.js';
 import {suppressionPlan,setFeatureSuppression} from './feature-suppression.js';
 import {resolveCage} from './subd-templates.js';
+import {cageFrame} from './modeling/freeform-editor/cage-frame.js';
 import {showSubdCageEditor} from './ui/freeform/cage-editor.js';
 import {mountSplineHandles} from './ui/forms/spline-handles.js';
 import {prepareSurfaceTexture,loadSurfaceImage,validateSurfaceAssets} from './surface-textures.js';
@@ -245,6 +246,7 @@ function waitForServicesDecision(job,{signal}={}){
 }
 servicesClient.setWaitHandler(job=>waitForServicesDecision(job));
 
+let cageReader=null;
 const relationFeedback=createInspectionFeedback(()=>{measurementSeq++;notifyAgentState();});
 const ui=createUI(document.getElementById('app'),{
   publishRelation:relationFeedback.publish,
@@ -258,7 +260,13 @@ const ui=createUI(document.getElementById('app'),{
     const instance=documentInstanceId,baseRevision=revision;
     const original=options.feature;
     const feature={...original,params:{...original.params,cage:resolveCage(original.params.cage)}};
-    return showSubdCageEditor({...options,feature,viewport,onCommit:async(id,patch,{signal}={})=>{
+    const frame=bodies.find(body=>body.id===feature.id)?.subdApproximation?.cageToWorld??cageFrame(feature.placement);
+    if(!frame)throw new Error('缺少旧版控制笼的放置锚点，请先按原参数重新计算该特征。');
+    return showSubdCageEditor({...options,feature,frame,viewport,onStateChange:(value,read)=>{
+      cageReader=read?()=>instance===documentInstanceId&&baseRevision===revision?read():null:null;
+      options.onStateChange?.(value);
+      measurementSeq++;notifyAgentState();
+    },onCommit:async(id,patch,{signal}={})=>{
       assertHumanEditing();
       if(busy||previewNext||previewComputing)throw new Error('请等待运算结束并关闭其他预览。');
       if(instance!==documentInstanceId||revision!==baseRevision||!documentModel.features.some(f=>f.id===id&&f.op==='subdBody'))
@@ -1001,6 +1009,8 @@ async function previewFeature(op,params,explicitRefs,name,placement,identity=nul
     if(op==='surfaceSculpt')previewScopeReport=previewBody?.surfaceSculptReport||null;
     if(op==='surfaceFill')previewScopeReport=previewBody?.surfaceFillReport||null;
     if(previewBody?.freeformReport)previewScopeReport=previewBody.freeformReport;
+    if(previewBody?.surfaceFairingReport)previewScopeReport=previewBody.surfaceFairingReport;
+    if(previewBody?.subdApproximation)previewScopeReport=previewBody.subdApproximation;
     if(op==='fillet'&&previewBody?.blendReport?.wallSegments){
       previewScopeReport=previewBody.blendReport;
     }
@@ -1870,6 +1880,7 @@ const workbenchHost=createWorkbenchHost({
 const pageAPI=createPageAPI({
   inspection:context=>({
     relation:relationFeedback.read(context),
+    cage:cageReader?.()??null,
     surface:clone(viewport.surfaceAnalysis?.inspection??null),
     instant:eInstantMeasure?.read()??null,
     candidates:ePickChooser?.read()??null,
