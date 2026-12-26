@@ -21,9 +21,11 @@ try {
   assert.equal(await page.getByRole('button',{name:'空间直线',exact:true}).count(),0);
   const shortcuts=await page.locator('.viewport-topbar .view-actions > button').evaluateAll(buttons=>buttons.map(button=>({
     name:button.getAttribute('aria-label'),title:button.title,text:button.textContent.trim(),icons:button.querySelectorAll('svg').length,
+    shape:[...button.querySelectorAll('svg path')].map(path=>path.getAttribute('d')).join(' '),
   })));
   assert.equal(shortcuts.length,7);
   assert.ok(shortcuts.every(({name,title,text,icons})=>name&&title&&!text&&icons===1));
+  assert.equal(new Set(shortcuts.map(({shape})=>shape)).size,shortcuts.length);
   const menu=await page.evaluate(()=>window.webcad.api.getUILayout().tabs.find(tab=>tab.id==='path').groups.find(([,actions])=>actions.includes('spatialLine'))?.[0]);
   assert.equal(menu,'导入与绘制');
   const setup = await page.evaluate(async () => {
