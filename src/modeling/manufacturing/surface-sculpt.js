@@ -345,7 +345,8 @@ export function buildSurfaceSculpt(isolated,params,oc){
     const poles=selectPoles(surface,scope,before,chart,segments,params.influenceMm,lockedPoints,options?.lockRings);
     if(poles.length<1)fail('SCULPT_DISPLACEMENT_UNMET','定位太靠近锁定边界，或影响范围内没有可移动控制点');
     if(params.strategy==='fair'){
-      const fairing=fairControlPoles(surface,poles,localDirection,params.amountMm,oc,options);
+      const amount=params.amountMm??0,limit=amount===0?Infinity:amount;
+      const fairing=fairControlPoles(surface,poles,localDirection,limit,oc,options);
       const stations=options?[]:null;
       const boundary=checkBoundaries(segments,before,after,chart),minJacobian=checkFold(poles,segments,before,after,chart,stations);
       oc.BRepTools.Clean(isolated.wrapped);
@@ -353,7 +354,7 @@ export function buildSurfaceSculpt(isolated,params,oc){
         fairing.fairing=options;
         fairing.quality=fairingAudit({original,surface,transform,direction:vector,stations,beforeVolume,
           afterVolume:fairingVolume(isolated,oc),oc,hold});
-        if(fairing.quality.maxDeviationMm>params.amountMm+1e-6)
+        if(fairing.quality.maxDeviationMm>limit+1e-6)
           fail('SCULPT_DISPLACEMENT_UNMET','曲面采样偏差超过修顺限幅。');
       }
       const result=isolated.clone();

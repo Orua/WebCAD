@@ -23,7 +23,7 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
   const strength=number('fairStrength',.65,.01,1),iterations=number('fairIterations',12,1,32);
   const rings=number('lockRings',0,0,8);
   iterations.step=rings.step='1';
-  const fairRows=[label('启用限幅光顺与质量对照',enableFairing),label('整面修顺（点选定向）',wholeFace),
+  const fairRows=[label('启用光顺参数与质量对照',enableFairing),label('整面修顺（点选定向）',wholeFace),
     label('光顺强度',strength),label('迭代次数',iterations),label('保护点外扩圈数',rings)];
   const controls=element('div',{class:'dialog-footer wide'});
   const dragHint=element('p',{class:'property-footnote wide'},
@@ -77,9 +77,10 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
   direction.addEventListener('change',()=>{directionFields();refresh();});directionFields();
   strategy.addEventListener('change',()=>{
     const fair=strategy.value==='fair';
-    amountRow.firstChild.textContent=fair?'修顺最大改变量（mm）':'位移（mm，负数反向）';
-    amount.min=fair?'0.001':'-20';
-    if(fair&&Number(amount.value)<=0)amount.value='.8';
+    amountRow.firstChild.textContent=fair?'修顺限幅（mm，留空自动）':'位移（mm，负数反向）';
+    amount.min=fair?'0':'-20';
+    amount.required=!fair;
+    amount.value=fair?'':'.8';
     changed();
   });
   enableFairing.addEventListener('change',()=>refresh());
@@ -148,7 +149,9 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
     const fairing=strategy.value==='fair'&&enableFairing.checked?{
       strength:Number(strength.value),iterations:Number(iterations.value),wholeFace:wholeFace.checked,lockRings:Number(rings.value)
     }:null;
-    return {...(fairing?{fairing}:{}),faceId:source.faceId,scope,direction:motion,strategy:strategy.value,...(locks.length?{lockPointsMm:locks}:{}),amountMm:Number(amount.value),influenceMm:Number(influence.value),_targetRefs:[source.bodyId]};
+    return {...(fairing?{fairing}:{}),faceId:source.faceId,scope,direction:motion,strategy:strategy.value,
+      ...(locks.length?{lockPointsMm:locks}:{}),...(amount.value===''?{}:{amountMm:Number(amount.value)}),
+      influenceMm:Number(influence.value),_targetRefs:[source.bodyId]};
   });
   d.append(form);refresh();
   const selected=getState().selectedTopology;

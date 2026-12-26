@@ -4,8 +4,8 @@ const mode=(kind,properties={},required=[])=>({type:'object',additionalPropertie
 
 export const surfaceSculptOperation={
   description:'局部曲面变形 / Local soft deformation of an existing STEP face',refs:1,
-  paramsSchema:{type:'object',additionalProperties:false,required:['faceId','scope','direction','amountMm','influenceMm'],properties:{
-    strategy:{enum:['displace','fair'],description:'Default displace applies signed movement. Fair smooths local control heights and treats positive amountMm as the maximum control displacement.'},
+  paramsSchema:{type:'object',additionalProperties:false,required:['faceId','scope','direction','influenceMm'],properties:{
+    strategy:{enum:['displace','fair'],description:'Default displace requires signed movement. Fair smooths local control heights with an optional positive displacement limit.'},
     fairing:{type:'object',additionalProperties:false,description:'Optional controls for strategy=fair. Returns paired D2 quality samples and signed volume change on solids.',properties:{
       strength:{type:'number',minimum:.01,maximum:1,default:.65},
       iterations:{type:'integer',minimum:1,maximum:32,default:12},
@@ -21,10 +21,13 @@ export const surfaceSculptOperation={
       tiltDeg:{type:'number',minimum:0,maximum:90,description:'Tilt away from the outward face normal'},
       azimuthDeg:{type:'number',minimum:-360,maximum:360,description:'Azimuth from the U tangent towards normal cross U'}
     },['tiltDeg','azimuthDeg']),mode('vector',{vector:xyz},['vector'])]},
-    amountMm:{type:'number',minimum:-20,maximum:20,not:{const:0},description:'Signed displacement along the resolved direction in mm'},
+    amountMm:{type:'number',minimum:-20,maximum:20,description:'Signed displacement for displace. In fair mode, omit or use 0 for strength-based smoothing, or pass a positive value to limit the displacement in mm.'},
     influenceMm:{type:'number',minimum:0.15,maximum:60,description:'Distance from the point, or decay width outside the selected region, in mm'}
-  }},
-  notes:'编辑一个有效实体或一张独立面上的 B 样条。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 仅沿给定方向修顺局部控制网，正值 amountMm 限定最大控制点变化，可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。'
+  },anyOf:[
+    {required:['strategy'],properties:{strategy:{const:'fair'},amountMm:{minimum:0}}},
+    {required:['amountMm'],properties:{strategy:{const:'displace'},amountMm:{not:{const:0}}}}
+  ]},
+  notes:'编辑一个有效实体或一张独立面上的 B 样条。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。'
 };
 export const surfaceSculptExample={faceId:0,scope:{kind:'point',pointMm:[12,5,3]},
   direction:{kind:'angled',tiltDeg:30,azimuthDeg:0},amountMm:0.8,influenceMm:4};

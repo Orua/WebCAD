@@ -224,6 +224,18 @@ test('whole-face fairing preserves a protected region and reports the actual BRe
     assert.ok(q.after.rmsCurvaturePerMm<q.before.rmsCurvaturePerMm);
     for(const [point,u,v] of [[lock,.25,.26],[nearLock,.26,.27]])
       at(current,u,v).forEach((x,i)=>near(x,point[i]));
+
+    const {amountMm,...auto}=params;
+    const measureFairing=async args=>{
+      features.at(-1).params=args;
+      const {bodies}=await run();
+      return bodies.find(body=>body.id==='fair').surfaceSculptReport;
+    };
+    const omitted=await measureFairing(auto);
+    const zero=await measureFairing({...auto,amountMm:0});
+    assert.ok(omitted.changedControlPoints>0&&omitted.quality.maxDeviationMm>0);
+    near(omitted.maxControlShiftMm,zero.maxControlShiftMm,1e-9);
+    near(omitted.quality.maxDeviationMm,zero.quality.maxDeviationMm,1e-9);
   }finally{close();kernel.dispose();}
 });
 
