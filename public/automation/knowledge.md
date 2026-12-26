@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.88.0 · sha256:bb0dd7a4a3cea0a6fb350b1e206e4fbf6d7a52eba0cb4b20c472e74cb5c7a7b1
+API 1.88.0 · sha256:de39a0fb2d332422ef336e30bfaf170423972718c455f635b8dc1ab26942d6da
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -15080,7 +15080,7 @@ workbench.invokeExtension: contextPolicy=revision
       "workbench.cancel"
     ],
     "method": "workbench.read",
-    "usage": "打开脚本工作台，修改源码或选择来源、调整参数，检查预览体积、接缝、截面半径误差和切除体积。"
+    "usage": "打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，检查预览体积、接缝、截面半径误差和切除体积。"
   },
   "scriptWorkbench": {
     "tools": [
@@ -15670,7 +15670,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.workbench
 
-脚本工作台页面 API（AI 主入口）。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。闭合环形轮廓用 cad.makeRadialSolid，控制圈同向由内向外，首圈与中心等高；按实面复核轮廓。沿 U 方向相接的同序端行主面用 cad.makeBridgedSolid，每道 joins 给出 before、after 退让比例。continuity 默认 G1，相切接续；改为 G2 时用五次过渡匹配两端曲率，谷深可能变化。实测两侧接界和保形；固定半径加工另用圆角工具。周缘按弧段分接用 cad.makeRimSolid，part 可独立出件，trim=0 检查锐接，非零试接。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；脚本库用 listDefinitions/readDefinition 检索版本，exportDefinition/importDefinition 交换已校验定义，用 previewUpgrade/applyUpgrade 检查差异再更新。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数草稿分别记历史。改稿时源码输出保留 ID 和顺序，重建有依赖的当前实体；需要重开后再改则 files.save({mode:"editable"}) 保留源与加工配方。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
+脚本工作台页面 API（AI 主入口）。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。闭合环形轮廓用 cad.makeRadialSolid，控制圈同向由内向外，首圈与中心等高；按实面复核轮廓。沿 U 方向相接的同序端行主面用 cad.makeBridgedSolid，每道 joins 给出 before、after 退让比例。continuity 默认 G1，相切接续；改为 G2 时用五次过渡匹配两端曲率，谷深可能变化。实测两侧接界和保形；固定半径加工另用圆角工具。周缘按弧段分接用 cad.makeRimSolid，part 可独立出件，trim=0 检查锐接，非零试接。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；脚本库用 listDefinitions/readDefinition 检索版本。两步均传 library:"builtin" 查询内置示例（如双瓣接谷），省略时只查工程定义。用 importDefinition({context,pack,idempotencyKey}) 新建独立实例，read 读回 definitionId、definitionVersion、definitionSourceHash。预览成功后再应用，exportDefinition/importDefinition 交换已校验定义，用 previewUpgrade/applyUpgrade 检查差异再更新。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数草稿分别记历史。改稿时源码输出保留 ID 和顺序，重建有依赖的当前实体；需要重开后再改则 files.save({mode:"editable"}) 保留源与加工配方。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
 
 ## 用工程来源组合精确建模
 
@@ -240218,7 +240218,7 @@ workbench.invokeExtension: contextPolicy=revision
   "description": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs 和提交时的 modelReport。",
   "purpose": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs 和提交时的 modelReport。",
   "inputContract": "workbench.read({context,workbenchId})",
-  "outputContract": "status:read, workbenchId, title, apiVersion, source, activeSource, sourceHash, draftSourceHash, parameters, committedParameters, parameterHash, fields, outputs, provenance, status, error, lastReceipt, context",
+  "outputContract": "status:read, workbenchId, title, apiVersion, source, activeSource, definitionId, definitionVersion, definitionSourceHash, sourceHash, draftSourceHash, parameters, committedParameters, parameterHash, fields, outputs, provenance, status, error, lastReceipt, context",
   "argumentKeys": [
     "context",
     "workbenchId"
@@ -240417,7 +240417,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:774630814e106a6d3a992776f7749533a4236a24f741347d40c69a3ab635f2ff"
+  "docsHash": "sha256:7b1146030e47939294b186aea864b31f75650ea52d0e0b21b1038aeccbc2abc6"
 }
 ```
 
@@ -242664,7 +242664,7 @@ workbench.invokeExtension: contextPolicy=revision
 }
 ```
 
-## 工具 workbench.listDefinitions · 搜索当前工程脚本库
+## 工具 workbench.listDefinitions · 搜索脚本库和内置示例
 
 ```json
 {
@@ -242674,8 +242674,8 @@ workbench.invokeExtension: contextPolicy=revision
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
   "id": "workbench.listDefinitions",
-  "title": "搜索当前工程脚本库",
-  "label": "搜索当前工程脚本库",
+  "title": "搜索脚本库和内置示例",
+  "label": "搜索脚本库和内置示例",
   "synonyms": [
     "脚本库",
     "listDefinitions",
@@ -242685,13 +242685,14 @@ workbench.invokeExtension: contextPolicy=revision
   "category": "workbench",
   "version": "1.88.0",
   "contextPolicy": "identity",
-  "description": "按名称、版本和编号检索当前工程已安装的脚本定义。",
-  "purpose": "按名称、版本和编号检索当前工程已安装的脚本定义。",
-  "inputContract": "workbench.listDefinitions({context,query?})",
+  "description": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（如双瓣接谷），读取不会安装。",
+  "purpose": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（如双瓣接谷），读取不会安装。",
+  "inputContract": "workbench.listDefinitions({context,query?,library?})",
   "outputContract": "status:read, items[{definitionId,title,version,apiVersion,latest}], context",
   "argumentKeys": [
     "context",
-    "query"
+    "query",
+    "library"
   ],
   "unknownFields": "rejected",
   "implementationStatus": "implemented",
@@ -242768,6 +242769,14 @@ workbench.invokeExtension: contextPolicy=revision
       "query": {
         "type": "string",
         "minLength": 1
+      },
+      "library": {
+        "type": "string",
+        "enum": [
+          "project",
+          "builtin"
+        ],
+        "default": "project"
       }
     }
   },
@@ -242878,7 +242887,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dc38ca9f6178003b93bd3c5ce1f6b71233c4cf8ceb89a06c49c21dc657acb697"
+  "docsHash": "sha256:d4f06f297e341b582ccdef9e696ea2d5ce34942a4595d7c26700d0f597474656"
 }
 ```
 
@@ -242903,14 +242912,15 @@ workbench.invokeExtension: contextPolicy=revision
   "category": "workbench",
   "version": "1.88.0",
   "contextPolicy": "identity",
-  "description": "按来源编号与版本读取已校验的定义包。",
-  "purpose": "按来源编号与版本读取已校验的定义包。",
-  "inputContract": "workbench.readDefinition({context,definitionId,version?})",
+  "description": "按编号和版本读取定义包。library 默认 project；builtin 读取内置示例。将 pack 传入 importDefinition 新建实例，预览后再应用。",
+  "purpose": "按编号和版本读取定义包。library 默认 project；builtin 读取内置示例。将 pack 传入 importDefinition 新建实例，预览后再应用。",
+  "inputContract": "workbench.readDefinition({context,definitionId,version?,library?})",
   "outputContract": "status:read, pack, context",
   "argumentKeys": [
     "context",
     "definitionId",
-    "version"
+    "version",
+    "library"
   ],
   "unknownFields": "rejected",
   "implementationStatus": "implemented",
@@ -242995,6 +243005,14 @@ workbench.invokeExtension: contextPolicy=revision
       "version": {
         "type": "string",
         "minLength": 1
+      },
+      "library": {
+        "type": "string",
+        "enum": [
+          "project",
+          "builtin"
+        ],
+        "default": "project"
       }
     }
   },
@@ -243105,7 +243123,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1365bc5014b0d13c64c9b21ebc2bcfe0066d2d5bf695fcb9322cf934e91d609e"
+  "docsHash": "sha256:4fe746a800fa57030f6d10816448939563c2778d9659b6494f58d5fa60916749"
 }
 ```
 

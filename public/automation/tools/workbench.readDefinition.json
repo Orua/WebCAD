@@ -16,14 +16,15 @@
   "category": "workbench",
   "version": "1.88.0",
   "contextPolicy": "identity",
-  "description": "按来源编号与版本读取已校验的定义包。",
-  "purpose": "按来源编号与版本读取已校验的定义包。",
-  "inputContract": "workbench.readDefinition({context,definitionId,version?})",
+  "description": "按编号和版本读取定义包。library 默认 project；builtin 读取内置示例。将 pack 传入 importDefinition 新建实例，预览后再应用。",
+  "purpose": "按编号和版本读取定义包。library 默认 project；builtin 读取内置示例。将 pack 传入 importDefinition 新建实例，预览后再应用。",
+  "inputContract": "workbench.readDefinition({context,definitionId,version?,library?})",
   "outputContract": "status:read, pack, context",
   "argumentKeys": [
     "context",
     "definitionId",
-    "version"
+    "version",
+    "library"
   ],
   "unknownFields": "rejected",
   "implementationStatus": "implemented",
@@ -108,6 +109,14 @@
       "version": {
         "type": "string",
         "minLength": 1
+      },
+      "library": {
+        "type": "string",
+        "enum": [
+          "project",
+          "builtin"
+        ],
+        "default": "project"
       }
     }
   },
@@ -218,5 +227,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1365bc5014b0d13c64c9b21ebc2bcfe0066d2d5bf695fcb9322cf934e91d609e"
+  "docsHash": "sha256:4fe746a800fa57030f6d10816448939563c2778d9659b6494f58d5fa60916749"
 }

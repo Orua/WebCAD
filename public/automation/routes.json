@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.88.0",
-  "buildId": "24257b5b640ebfde83fada6e30ef56eb4db8a45a-src-ab554d2466306799",
-  "catalogHash": "sha256:bb0dd7a4a3cea0a6fb350b1e206e4fbf6d7a52eba0cb4b20c472e74cb5c7a7b1",
-  "docsHash": "sha256:6ace8e645bb745fe2c66593821d6cc7a7ef21f61af6f8856541398b9f3aa86e6",
+  "buildId": "a1dae22ffeed94ea5c1f1c21c7b784509893a85f-src-a5812a82d0bd9529",
+  "catalogHash": "sha256:de39a0fb2d332422ef336e30bfaf170423972718c455f635b8dc1ab26942d6da",
+  "docsHash": "sha256:8985fa8f26353c521c1c56fe85b59a70b52b0b8b19db11f8a3bcf78d4c5e75b3",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -2106,7 +2106,7 @@
         "workbench.cancel"
       ],
       "method": "workbench.read",
-      "usage": "打开脚本工作台，修改源码或选择来源、调整参数，检查预览体积、接缝、截面半径误差和切除体积。"
+      "usage": "打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，检查预览体积、接缝、截面半径误差和切除体积。"
     },
     "workspace": {
       "tools": [
@@ -2359,7 +2359,7 @@
     "fitProfile": "fitProfile",
     "saveEditable": "保存工程",
     "screenshot": "capture / 导出文件",
-    "workbenchPanel": "读取脚本工作台组合建模操作 / 搜索当前工程脚本库 / 读取库中脚本定义 / 导出工作台定义包 / 导入工作台定义包 / 预览定义升级差异 / 应用或拒绝定义升级 / 列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览",
+    "workbenchPanel": "读取脚本工作台组合建模操作 / 搜索脚本库和内置示例 / 读取库中脚本定义 / 导出工作台定义包 / 导入工作台定义包 / 预览定义升级差异 / 应用或拒绝定义升级 / 列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览",
     "scriptWorkbench": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览",
     "jsWorkbench": "列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 列出工作台扩展函数 / 读取扩展函数契约 / 调用脚本扩展函数 / 解析选中实体到来源 / 定位生成源码 / 定位参数记录 / 导出工作台定义包 / 导入工作台定义包 / 预览定义升级差异 / 应用或拒绝定义升级 / getState / searchTools / getTools",
     "fit": "setView",

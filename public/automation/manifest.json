@@ -1,9 +1,9 @@
 {
   "version": "1.88.0",
-  "buildId": "24257b5b640ebfde83fada6e30ef56eb4db8a45a-src-ab554d2466306799",
+  "buildId": "a1dae22ffeed94ea5c1f1c21c7b784509893a85f-src-a5812a82d0bd9529",
   "searchVersion": "2",
-  "catalogHash": "sha256:bb0dd7a4a3cea0a6fb350b1e206e4fbf6d7a52eba0cb4b20c472e74cb5c7a7b1",
-  "docsHash": "sha256:6ace8e645bb745fe2c66593821d6cc7a7ef21f61af6f8856541398b9f3aa86e6",
+  "catalogHash": "sha256:de39a0fb2d332422ef336e30bfaf170423972718c455f635b8dc1ab26942d6da",
+  "docsHash": "sha256:8985fa8f26353c521c1c56fe85b59a70b52b0b8b19db11f8a3bcf78d4c5e75b3",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -2978,7 +2978,7 @@
       "label": "读取脚本工作台",
       "category": "workbench",
       "version": "1.88.0",
-      "docsHash": "sha256:774630814e106a6d3a992776f7749533a4236a24f741347d40c69a3ab635f2ff",
+      "docsHash": "sha256:7b1146030e47939294b186aea864b31f75650ea52d0e0b21b1038aeccbc2abc6",
       "url": "tools/workbench.read.json"
     },
     {
@@ -3064,11 +3064,11 @@
     },
     {
       "id": "workbench.listDefinitions",
-      "title": "搜索当前工程脚本库",
-      "label": "搜索当前工程脚本库",
+      "title": "搜索脚本库和内置示例",
+      "label": "搜索脚本库和内置示例",
       "category": "workbench",
       "version": "1.88.0",
-      "docsHash": "sha256:dc38ca9f6178003b93bd3c5ce1f6b71233c4cf8ceb89a06c49c21dc657acb697",
+      "docsHash": "sha256:d4f06f297e341b582ccdef9e696ea2d5ce34942a4595d7c26700d0f597474656",
       "url": "tools/workbench.listDefinitions.json"
     },
     {
@@ -3077,7 +3077,7 @@
       "label": "读取库中脚本定义",
       "category": "workbench",
       "version": "1.88.0",
-      "docsHash": "sha256:1365bc5014b0d13c64c9b21ebc2bcfe0066d2d5bf695fcb9322cf934e91d609e",
+      "docsHash": "sha256:4fe746a800fa57030f6d10816448939563c2778d9659b6494f58d5fa60916749",
       "url": "tools/workbench.readDefinition.json"
     },
     {
@@ -3753,7 +3753,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:276a56c636f3d802e16fa89e4311c0a0b591f84b68fdee9fe68aaaf918f50a41",
+      "docsHash": "sha256:a0ee25d479af44ec2500c5ef5d6b9104b9f557e823efbabf024d2b9e4d5d0cdf",
       "url": "docs/api.ui-coverage.md"
     },
     {
@@ -3768,7 +3768,7 @@
     },
     {
       "id": "api.workbench",
-      "docsHash": "sha256:2db28f50f005ac4cbe9797dcfbb07395463c66f5d29252263861991b70df4a13",
+      "docsHash": "sha256:56e969e565267b8ffbcfb6427ea929c2771e45a72ee35d25bf323d3acaef7da4",
       "url": "docs/api.workbench.md"
     },
     {

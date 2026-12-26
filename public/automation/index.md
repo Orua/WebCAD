@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.88.0 · 操作目录 sha256:bb0dd7a4a3cea0a6fb350b1e206e4fbf6d7a52eba0cb4b20c472e74cb5c7a7b1
+API 1.88.0 · 操作目录 sha256:de39a0fb2d332422ef336e30bfaf170423972718c455f635b8dc1ab26942d6da
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -500,8 +500,8 @@ API 1.88.0 · 操作目录 sha256:bb0dd7a4a3cea0a6fb350b1e206e4fbf6d7a52eba0cb4b
 - `workbench.resolveSelection` · page-workbench-adapter · 把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。
 - `workbench.locateSource` · page-workbench-adapter · 返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。
 - `workbench.locateParameters` · page-workbench-adapter · 返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。
-- `workbench.listDefinitions` · page-workbench-adapter · 按名称、版本和编号检索当前工程已安装的脚本定义。
-- `workbench.readDefinition` · page-workbench-adapter · 按来源编号与版本读取已校验的定义包。
+- `workbench.listDefinitions` · page-workbench-adapter · 按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（如双瓣接谷），读取不会安装。
+- `workbench.readDefinition` · page-workbench-adapter · 按编号和版本读取定义包。library 默认 project；builtin 读取内置示例。将 pack 传入 importDefinition 新建实例，预览后再应用。
 - `workbench.exportDefinition` · page-workbench-adapter · 导出最小可移植定义包（schema、源码哈希、字段定义）。
 - `workbench.importDefinition` · page-workbench-adapter · 导入已验收定义并创建/更新实例；参数可不同。
 - `workbench.previewUpgrade` · page-workbench-adapter · 预览新增/改名/单位/类型冲突；不提交。类型冲突 canApply=false。
