@@ -3,7 +3,7 @@ import { canonicalJson } from './contracts/operation-schema.js';
 import { workbenchSolidGeometry } from './workbench/model-program.js';
 
 // Numeric selectors are revision-local. Follow actual source refs, not history order.
-const selectors = new Set(['faceId', 'faceIds', 'edgeId', 'edgeIds', 'neutralFaceId']);
+const selectors = new Set(['faceId', 'faceIds', 'edgeId', 'edgeIds', 'neutralFaceId', 'protectedFaceIds']);
 function selectorKeys(value, found = new Set()) {
   if (!value || typeof value !== 'object') return found;
   for (const [key, item] of Object.entries(value)) {

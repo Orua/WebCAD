@@ -295,6 +295,7 @@ import {planBodyAlignment} from './modeling/interaction/align-bodies.js';
 import {AssemblyShape,isAssembly,frameMatrix,isIdentityLocation,unionBounds} from './assembly.js';
 const isCheckpointBrep=shape=>!!shape&&shape.geometryType!=='mesh'&&!isAssembly(shape);
 const hasExactCheckpointInputs=(feature,shapes)=>(feature.refs||[]).every(id=>isCheckpointBrep(shapes.get(id)));
+const legacyIndexedOperations=new Set(['boundedFillet','splitSurface','curveOnSurface','badge']);
 export class CadKernel {
   // Keep volume separate: a Boolean or headless rebuild has not measured area.
   #rebuildVolumes = new WeakMap();
@@ -1509,7 +1510,22 @@ export class CadKernel {
               checkpoint=compiledCheckpointBytes(document,feature,new TextEncoder().encode(legacySource.serialize()));
             }
             if(!checkpoint&&feature.compiledCheckpoint)compiledInvalidated.push(current);
-            if(checkpoint){shape=cad.deserializeShape(new TextDecoder().decode(checkpoint));restoreCheckpointReports(shape,feature.compiledCheckpoint.reports);if(feature.compiledCheckpoint.faceOriginSignatures)restoreFaceOrigins(shape,feature.compiledCheckpoint.faceOriginSignatures,{defer:true});if(feature.compiledCheckpoint.booleanReport)shape.booleanReport=feature.compiledCheckpoint.booleanReport;if(feature.compiledCheckpoint.blendReport)shape.blendReport=feature.compiledCheckpoint.blendReport;if(feature.op==='round')shape.roundReport=feature.compiledCheckpoint.roundReport;if(feature.op==='reliefShoulder')shape.reliefReport=feature.compiledCheckpoint.reliefReport;compiledReuse.push(current);}
+            if(checkpoint){
+              // An old numeric selection can be signed against the same exact
+              // source checkpoint. A newly rebuilt source may have different IDs.
+              if(captureReferences&&feature.topologyReferences===undefined&&legacyIndexedOperations.has(feature.op)&&
+                feature.refs?.length===1&&compiledReuse.includes(feature.refs[0])){
+                resolveRebuildFeature(feature,inputs,cad,referenceUpdates,true);
+              }
+              shape=cad.deserializeShape(new TextDecoder().decode(checkpoint));
+              restoreCheckpointReports(shape,feature.compiledCheckpoint.reports);
+              if(feature.compiledCheckpoint.faceOriginSignatures)restoreFaceOrigins(shape,feature.compiledCheckpoint.faceOriginSignatures,{defer:true});
+              if(feature.compiledCheckpoint.booleanReport)shape.booleanReport=feature.compiledCheckpoint.booleanReport;
+              if(feature.compiledCheckpoint.blendReport)shape.blendReport=feature.compiledCheckpoint.blendReport;
+              if(feature.op==='round')shape.roundReport=feature.compiledCheckpoint.roundReport;
+              if(feature.op==='reliefShoulder')shape.reliefReport=feature.compiledCheckpoint.reliefReport;
+              compiledReuse.push(current);
+            }
             else if(feature.op==='remove'){shape=await this.operation(feature,inputs,document.imports||{},document.features);}
             else if(['copy','transform'].includes(feature.op)&&isAssembly(next.get(feature.refs?.[0]))){
               shape=this.transformAssembly(next.get(feature.refs[0]),feature);

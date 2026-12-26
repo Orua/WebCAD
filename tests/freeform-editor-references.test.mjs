@@ -4,6 +4,9 @@ import test from 'node:test';
 import * as cad from 'replicad';
 import init from 'replicad-opencascadejs';
 import { CadKernel } from '../src/cad-kernel.js';
+import { applyReferenceUpdates } from '../src/apply-reference-updates.js';
+import { patchDocumentParameters } from '../src/named-parameters.js';
+import { encodeProjectV4, decodeProject } from '../src/project-container.js';
 import {
   captureFeatureReferences, featureReferencesCover, rebindFeatureReferences, supportedReferencePaths,
 } from '../src/modeling/feature-references/feature.js';
@@ -133,6 +136,62 @@ test('feature selector coverage rejects unsupported scopes, sources and incomple
   assert.equal(supportedReferencePaths({ ...operation, params: { ...operation.params, selector: { edgeIds: [2] } } }), null);
   assert.equal(supportedReferencePaths({ ...operation, params: { ...operation.params, nested: { neutralFaceId: 4 } } }), null);
   assert.equal(featureReferencesCover(operation, { version: 1, sourceFeatureId: 'hole', bindings: [] }), false);
+});
+
+test('bounded fillet, split surface, on-surface curve and badge follow a named width after cold reopen',async()=>{
+  const kernel=new CadKernel(oc);
+  const cold=new CadKernel(oc);
+  const stock=feature('stock','box',{width:30,depth:20,height:12});
+  const source={version:4,documentId:'named-width',imports:{},binaryAssets:{},features:[stock]};
+  async function commit(instance,doc){
+    const result=await instance.rebuild(doc,{captureReferences:true});
+    const accepted=applyReferenceUpdates(doc,result.referenceUpdates);
+    instance.adoptHistorySignature(accepted);
+    return {accepted,result};
+  }
+  try{
+    await commit(kernel,source);
+    const faces=(await kernel.queryGeometry('stock','face',{})).items;
+    const top=faces.find(row=>near(row.center[2],12)).topologyId;
+    const bottom=faces.find(row=>near(row.center[2],0)).topologyId;
+    const edges=(await kernel.queryGeometry('stock','edge',{})).items;
+    const edge=edges.find(row=>near(row.midpoint[2],12)).topologyId;
+    const cases=[
+      ['boundedFillet',{edgeIds:[edge],protectedFaceIds:[bottom],radius:2,segments:[{from:.15,to:.85}],
+        radiusStations:[[0,0],[.5,2],[1,0]]},[['edgeIds',0],['protectedFaceIds',0]]],
+      ['splitSurface',{target:{refIndex:0,faceId:top},axis:'U',positions:[.5]},[['target','faceId']]],
+      ['curveOnSurface',{target:{refIndex:0,faceId:top},shortestU:false,uvPoints:[[.2,.2],[.8,.2],[.5,.8]],closed:true},
+        [['target','faceId']]],
+      ['badge',{faceId:top,thicknessMm:2},[['faceId']]],
+    ];
+    for(const [op,params,paths] of cases){
+      const legacy={...source,documentId:op,features:[stock,feature('picked',op,params,['stock'])]};
+      const original=patchDocumentParameters(legacy,{parameters:{w:{value:30,unit:'mm'}},bindings:{stock:{width:'w'}}});
+      assert.throws(()=>patchDocumentParameters(original,{parameters:{w:{value:40,unit:'mm'}}}),
+        {code:'UNSAFE_LEGACY_REFERENCE'});
+      const {accepted:captured}=await commit(kernel,original);
+      const downstream=captured.features[1];
+      assert.ok(featureReferencesCover(downstream,downstream.topologyReferences),op);
+      assert.deepEqual(downstream.topologyReferences.bindings.map(row=>row.path),paths);
+
+      const reopened=await decodeProject(encodeProjectV4(original));
+      const {accepted:restored}=await commit(cold,reopened);
+      await kernel.rebuild(original);
+      const baked=kernel.bakeProject(original,{thresholdMs:0}).document;
+      assert.ok(baked.features.every(row=>row.compiledCheckpoint),op);
+      const saved=await decodeProject(encodeProjectV4(baked));
+      const {accepted:retained,result:openResult}=await commit(kernel,saved);
+      assert.deepEqual(openResult.compiledReuse,['stock','picked'],op);
+      assert.ok(featureReferencesCover(retained.features[1],retained.features[1].topologyReferences),op);
+      const adjusted=patchDocumentParameters(restored,{parameters:{w:{value:40,unit:'mm'}}});
+      const {result,accepted}=await commit(cold,adjusted);
+      assert.equal(accepted.features[0].params.width,40,op);
+      assert.ok(result.bodies.some(row=>row.id==='picked'),op);
+      const referenceUpdate=result.referenceUpdates.find(row=>row.featureId==='picked');
+      assert.deepEqual(referenceUpdate.bindings.map(row=>row.path),paths,op);
+      assert.ok(referenceUpdate.bindings.some(row=>row.method==='unique-role'),op);
+    }
+  }finally{cold.dispose();kernel.dispose();}
 });
 
 test('a SubD cage can be edited upstream of a coordinate-defined bore without an invented face binding', async () => {

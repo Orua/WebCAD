@@ -1,5 +1,5 @@
 const scalarKinds = new Map([['edgeId', 'edge'], ['faceId', 'face'], ['neutralFaceId', 'face']]);
-const listKinds = new Map([['edgeIds', 'edge'], ['faceIds', 'face']]);
+const listKinds = new Map([['edgeIds', 'edge'], ['faceIds', 'face'], ['protectedFaceIds', 'face']]);
 const chosenId = value => Number.isInteger(value) && value >= 0;
 const pathKey = path => JSON.stringify(path);
 
@@ -34,6 +34,15 @@ function supportedFeature(feature) {
     if (selected.length !== 1 || pathKey(selected[0].path) !== '["faceId"]' ||
         !Array.isArray(params.point) || params.point.length !== 3 || !params.point.every(Number.isFinite)) return null;
     return selected;
+  }
+  if (op === 'badge') return selected.length === 1 && pathKey(selected[0].path) === '["faceId"]' ? selected : null;
+  if (op === 'splitSurface' || op === 'curveOnSurface') {
+    return params.target?.refIndex === 0 && selected.length === 1 &&
+      pathKey(selected[0].path) === '["target","faceId"]' ? selected : null;
+  }
+  if (op === 'boundedFillet') {
+    return params.edgeIds?.length && selected.every(({path}) =>
+      path.length === 2 && ['edgeIds', 'protectedFaceIds'].includes(path[0])) ? selected : null;
   }
   const amount = params[op === 'fillet' ? 'radius' : 'distance'];
   if (!['fillet', 'chamfer'].includes(op) || params.allEdges === true || params.selector != null || params.blendLaw != null ||

@@ -1,4 +1,4 @@
-import {featureReferencesCover,surfaceBridgeReferenceSlots} from './modeling/feature-references/contract.js';
+import {featureReferencesCover,supportedReferencePaths,surfaceBridgeReferenceSlots} from './modeling/feature-references/contract.js';
 
 // Only accept explicit numeric selector changes from the local kernel. No
 // arbitrary property traversal or replacement of unrelated user parameters.
@@ -11,21 +11,18 @@ export function applyReferenceUpdates(document,updates){
     const {topologyReferences,bindings,holePoint}=update;
     const multi=topologyReferences.version===2;
     const slots=multi?surfaceBridgeReferenceSlots(feature):null;
-    if(multi?(!slots||!feature.refs.every((id,i)=>topologyReferences.sourceFeatureIds?.[i]===id)):
-      topologyReferences.sourceFeatureId!==feature.refs[0])throw new Error('引用来源已变化。');
+    const paths=multi?slots?.map(slot=>slot.path):supportedReferencePaths(feature);
+    if(!paths||(multi?!feature.refs.every((id,i)=>topologyReferences.sourceFeatureIds?.[i]===id):
+      topologyReferences.sourceFeatureId!==feature.refs[0]))throw new Error('引用来源已变化。');
     const params=structuredClone(feature.params);
     for(const {path,oldId,id,sourceFeatureId} of bindings){
       if(!Number.isSafeInteger(id)||id<0)throw new Error('无效的几何引用。');
-      if(multi){
-        const slot=slots.find(item=>item.path.length===path.length&&item.path.every((key,i)=>key===path[i]));
-        if(!slot||slot.sourceFeatureId!==sourceFeatureId||params[path[0]][path[1]]!==oldId)
-          throw new Error('当前引用与重建请求不一致。');
-        params[path[0]][path[1]]=id;
-      }
-      else if(path.length===1&&path[0]==='faceId'&&params.faceId===oldId)params.faceId=id;
-      else if(path.length===2&&path[0]==='edgeIds'&&Number.isInteger(path[1])&&params.edgeIds?.[path[1]]===oldId)
-        params.edgeIds[path[1]]=id;
-      else throw new Error('当前引用与重建请求不一致。');
+      const index=paths.findIndex(keys=>Array.isArray(path)&&keys.length===path.length&&keys.every((key,i)=>key===path[i]));
+      if(index<0||(multi&&slots[index].sourceFeatureId!==sourceFeatureId))throw new Error('当前引用与重建请求不一致。');
+      const acceptedPath=paths[index],key=acceptedPath.at(-1);
+      const parent=acceptedPath.slice(0,-1).reduce((value,part)=>value[part],params);
+      if(parent[key]!==oldId)throw new Error('当前引用与重建请求不一致。');
+      parent[key]=id;
     }
     if(holePoint){
       if(feature.op!=='faceHole'||!params.followFace||!Array.isArray(holePoint)||
@@ -33,7 +30,7 @@ export function applyReferenceUpdates(document,updates){
       params.point=[...holePoint];
     }
     const updated={...feature,params,topologyReferences};
-    if(multi&&!featureReferencesCover(updated,topologyReferences))throw new Error('引用证据未覆盖重建后的配方。');
+    if(!featureReferencesCover(updated,topologyReferences))throw new Error('引用证据未覆盖重建后的配方。');
     return updated;
   });
   return {...document,features};
