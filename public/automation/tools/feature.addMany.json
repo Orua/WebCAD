@@ -329,7 +329,7 @@
   "title": "一次提交多特征",
   "description": "api.run 使用 method:addMany，args:{features:[{key,op,params,refs,name?,placement?}]}，省略 opVersion 和 schemaHash，由页面补齐。仅直接调用 execute 的 feature.addMany 时每项须带 opVersion、schemaHash。1–64项，前序引用{feature:key}。一次重建、一个撤销步骤；读api.feature-plan。",
   "category": "command",
-  "version": "2.1.12",
+  "version": "2.1.13",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -1000,5 +1000,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5c17c46c2fa0a82c9942d65f5ebc44813d361948ee764cd99886ed4111441781"
+  "docsHash": "sha256:97fdfc9c2110f9d7ca05e2efe800f5b41129de4f798f8c6caf782cf8a4013a5b"
 }

@@ -2,7 +2,7 @@
   "id": "surfaceAnalysis",
   "title": "surfaceAnalysis",
   "category": "page-method",
-  "version": "2.1.12",
+  "version": "2.1.13",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -1140,5 +1140,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:09d9582d50deb5f45f416b9f1e22a6d9c7c6a4957fec8b38c151dc94caa38f2a"
+  "docsHash": "sha256:15df9bd33dcd595511f2ae18f2bcc68cc45ecb51da09c709508990b65e841a36"
 }

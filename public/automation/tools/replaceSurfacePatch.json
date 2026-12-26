@@ -905,7 +905,7 @@
       },
       {
         "id": "curveOnSurface",
-        "chooseWhen": "按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线至少需要三个不同的面上点，首尾点不重复。"
+        "chooseWhen": "按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线至少需要三个不同的面上点，其 UV 参数点不能全部共线，首尾点不重复。"
       },
       {
         "id": "waterlines",
@@ -999,5 +999,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:eb5e4ec39511096f78f0fed9caddffc0a19626e349b67b61381794410ba88a60"
+  "docsHash": "sha256:11a97b3089afb269113826a2484c4e39ed9c2793ad8f77a1e3f1656dffe3ab35"
 }

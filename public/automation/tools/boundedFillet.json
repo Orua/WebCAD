@@ -286,7 +286,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。固定半径倒圆超出支承范围时返回 BLEND_BUILD_FAILED，指定保护面受影响时返回 PROTECTED_FACE_CHANGED。",
   "title": "限界圆角 / Bounded fillet",
   "category": "modification",
   "synonyms": [
@@ -296,7 +296,7 @@
     "bounded Fillet operation"
   ],
   "description": "限界圆角 / Bounded fillet",
-  "schemaHash": "sha256:db5d859665221e040b14e9cf605efccd2729610e73ed35c53575970194e7d604",
+  "schemaHash": "sha256:85038f95073eaece104f693ebba942ef8f3cfc08ef979fee0106efc84be59973",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -357,7 +357,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。"
+    "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。固定半径倒圆超出支承范围时返回 BLEND_BUILD_FAILED，指定保护面受影响时返回 PROTECTED_FACE_CHANGED。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -410,6 +410,7 @@
     "GEOMETRY_INVALID",
     "SIZE_LIMIT",
     "ADJACENT_TARGETS",
+    "BLEND_BUILD_FAILED",
     "BLEND_FACE_NOT_ISOLATED",
     "BLEND_HISTORY_LOST",
     "BOOLEAN_FAILED",
@@ -498,7 +499,7 @@
   "contract": {
     "purpose": "限界圆角 / Bounded fillet",
     "whenToUse": [
-      "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。"
+      "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。固定半径倒圆超出支承范围时返回 BLEND_BUILD_FAILED，指定保护面受影响时返回 PROTECTED_FACE_CHANGED。"
     ],
     "whenNotToUse": [
       {
@@ -696,6 +697,11 @@
       },
       {
         "code": "ADJACENT_TARGETS",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "BLEND_BUILD_FAILED",
         "when": "输入违反该操作源码的校验或几何约束",
         "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       },
@@ -1077,7 +1083,7 @@
   },
   "purpose": "限界圆角 / Bounded fillet",
   "whenToUse": [
-    "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。"
+    "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。固定半径倒圆超出支承范围时返回 BLEND_BUILD_FAILED，指定保护面受影响时返回 PROTECTED_FACE_CHANGED。"
   ],
   "whenNotToUse": [
     {
@@ -1150,6 +1156,11 @@
     },
     {
       "code": "ADJACENT_TARGETS",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "BLEND_BUILD_FAILED",
       "when": "输入违反该操作源码的校验或几何约束",
       "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     },
@@ -1795,7 +1806,7 @@
       },
       {
         "id": "curveOnSurface",
-        "chooseWhen": "按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线至少需要三个不同的面上点，首尾点不重复。"
+        "chooseWhen": "按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线至少需要三个不同的面上点，其 UV 参数点不能全部共线，首尾点不重复。"
       },
       {
         "id": "waterlines",
@@ -1893,5 +1904,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4dfb380ada119656ad8e87b99c54612722f8719a58841f74cdecb8ca43f38a00"
+  "docsHash": "sha256:366d3d3fd50fe7b5b6f4a8fca04a4ef06d5a43caab70b64fb0deeb74def3d411"
 }

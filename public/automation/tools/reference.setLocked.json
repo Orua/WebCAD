@@ -8,7 +8,7 @@
   "title": "锁定参考锚点（工作基准）",
   "description": "args:{locked:boolean}；锁定后禁止设置、重置或激活工作基准，并停用自动避让。可撤销。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
-  "version": "2.1.12",
+  "version": "2.1.13",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -238,5 +238,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:28e970bdd921bba784615f892bf9bd9a4fd4395ce918516e4450546a11082de9"
+  "docsHash": "sha256:8de274b56cc1f30fcc27bc9a69a3e23002e0259ea810a9082df1fd5bde696fb1"
 }

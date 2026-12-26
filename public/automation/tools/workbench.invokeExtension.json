@@ -13,7 +13,7 @@
     "workbench.invokeExtension"
   ],
   "category": "workbench",
-  "version": "2.1.12",
+  "version": "2.1.13",
   "contextPolicy": "revision",
   "description": "按扩展卡的 inputSchema 校验 args 后，在隔离解释器中调用脚本声明的同步纯函数。CAD 运行时扩展仅在 build 内可用。",
   "purpose": "按扩展卡的 inputSchema 校验 args 后，在隔离解释器中调用脚本声明的同步纯函数。CAD 运行时扩展仅在 build 内可用。",
@@ -247,5 +247,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6911a56388d947625d9f14405a0e5e2dd3fb1225ea7a2a3518a987966fd24358"
+  "docsHash": "sha256:1166e6b87f3dfa39e3f4ad3ce81ac88787efe0a976c443ea4686ba4b4352ad49"
 }

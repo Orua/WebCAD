@@ -2,7 +2,7 @@
   "id": "getJob",
   "title": "getJob",
   "category": "page-method",
-  "version": "2.1.12",
+  "version": "2.1.13",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -127,5 +127,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0a6ff9cbf2241bc1e6640aeb0cfda80d7fa2ea89ab47200f098e0d7929c45ba5"
+  "docsHash": "sha256:94e9d433374ad20fde5bf2823b0d53d842ab1ac377775443120e601443bf0646"
 }
