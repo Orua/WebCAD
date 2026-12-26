@@ -124,6 +124,36 @@ try {
     return api.getState().features.length;
   });
   assert.equal(afterUndo, 0);
+  const replay = await page.evaluate(async () => {
+    const api = window.webcad.api;
+    const context = () => api.createRequestContext();
+    const redo = await api.execute({context: context(), idempotencyKey: crypto.randomUUID(),
+      action: 'history.redo', args: {}});
+    const {context: before, features} = api.getState();
+    const saved = await api.files.save({context: context(), name: 'e-precision.webcad', mode: 'editable'});
+    if (saved.status === 'failed') throw new Error(saved.error.message);
+    const data = await api.files.read({resourceId: saved.resourceId, as: 'bytes'});
+    const resource = await api.files.register({name: 'e-precision.webcad', data});
+    const opened = await api.files.open({context: context(), resourceId: resource.resourceId, unsaved: 'discard'});
+    if (opened.status === 'failed') throw new Error(opened.error.message);
+    const state = api.getState();
+    const restored = state.features.find(item => item.op === 'sketchProfile');
+    const exact = await api.queryGeometry({context: context(), bodyId: restored.id, kind: 'edge', limit: 20});
+    return {redo: redo.status, featureCount: features.length, instanceChanged: before.documentInstanceId !== state.context.documentInstanceId,
+      revision: state.context.revision, exact, params: restored.params, artifactSize: data.byteLength};
+  });
+  assert.equal(replay.redo, 'committed');
+  assert.equal(replay.featureCount, 1);
+  assert.equal(replay.instanceChanged, true);
+  assert.deepEqual(replay.params, result.feature.params);
+  assert.equal(replay.exact.status, 'read');
+  for (const [index, edge] of replay.exact.items.entries()) {
+    close(edge.lengthMm, result.geometry.items[index].lengthMm);
+    for (const key of ['startPoint', 'endPoint']) {
+      edge[key].forEach((value, axis) => close(value, result.geometry.items[index][key][axis]));
+    }
+  }
+  if (evidence) await writeFile(join(evidence, 'E01-reopened.json'), JSON.stringify(replay, null, 2));
   console.log(JSON.stringify({revision: result.revision, entities, exactEdges: result.geometry.total ?? 3}));
 } finally {
   await browser.close();
