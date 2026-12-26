@@ -106,6 +106,10 @@ export function showSectionResult(result,report){
     rows.push(report.missing?'橙色竖线表示缺样，不能判为整段通过。':'仅反映所选站位，采样间可能存在更大偏差。');
   }
   result.textContent=rows.join('\n');
-  if(report.stations)result.append(chart(report));
+  if(report.stations){
+    const limit=Math.max(report.maxAbsDeltaMm??0,1e-9);
+    if(report.compared)result.append(document.createTextNode('\n差值纵轴 ±'+formatDelta(limit)+' mm'));
+    result.append(chart(report));
+  }
   return true;
 }

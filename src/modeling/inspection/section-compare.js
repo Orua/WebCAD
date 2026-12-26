@@ -5,6 +5,17 @@ function invalid(path,message){
   throw Object.assign(Error(message),{code:'PARAM_SCHEMA_INVALID',path});
 }
 
+// Only direct imports have an unambiguous pair of insertion frames.
+// Report their relative placement, never silently reposition either body.
+export function compareImportFrames(features,first,second){
+  const frame=id=>features?.find(f=>f.id===id&&f.op==='import')?.placement?.frameSnapshot;
+  const a=frame(first),b=frame(second);
+  if(!a?.origin||!b?.origin||!a.quaternion||!b.quaternion)return null;
+  const deltaMm=b.origin.map((x,i)=>x-a.origin[i]);
+  const rotationDiffers=Math.min(...[1,-1].map(sign=>Math.hypot(...b.quaternion.map((x,i)=>x-sign*a.quaternion[i]))))>1e-10;
+  return {deltaMm,rotationDiffers,different:rotationDiffers||Math.hypot(...deltaMm)>1e-7};
+}
+
 export function sectionOptions(input){
   const {plane,offset=0,startMm,endMm,side='max',samples=41,includePoints=false}=input;
   if(!Object.hasOwn(axes,plane))invalid('plane','请选择 XY、XZ 或 YZ 剖面');
@@ -17,6 +28,9 @@ export function sectionOptions(input){
   for(const key of ['first','second']){
     if(!['body','face'].includes(input[key]?.kind))invalid(key,'剖面对比只支持实体或有限面');
   }
+  if(input.first.bodyId&&input.first.bodyId===input.second.bodyId&&
+     input.first.kind===input.second.kind&&input.first.topologyId===input.second.topologyId)
+    invalid('second','两个对象相同，请选择另一实体或不同的面');
   return {plane,offset,startMm,endMm,side,samples,includePoints};
 }
 

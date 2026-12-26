@@ -78,3 +78,14 @@ test('kernel: extrude holes, planeSample and rayHits on exact B-Rep',async()=>{
     await assert.rejects(()=>kernel.rebuild({version:2,features:[{id:'bad',op:'extrude',params:{profile:'rectangle',width:10,depth:10,height:2,holes:[{radius:4,center:[4,0]}]},refs:[]}]}),e=>/EXTRUDE_HOLE_INVALID|孔轮廓/.test(`${e.code} ${e.message}`));
   }finally{kernel.dispose();}
 });
+
+test('section comparison reports import frame offsets and rejects a self comparison',async()=>{
+  const {compareImportFrames,sectionOptions}=await import('../src/modeling/inspection/section-compare.js');
+  const item=(id,z,q)=>({id,op:'import',placement:{frameSnapshot:{origin:[0,0,z],quaternion:q}}});
+  const features=[item('a',0,[0,0,0,1]),item('b',9.05,[0,0,0,-1]),item('c',0,[0,1,0,0])];
+  assert.deepEqual(compareImportFrames(features,'a','b'),{deltaMm:[0,0,9.05],different:true,rotationDiffers:false});
+  assert.equal(compareImportFrames(features,'a','c').rotationDiffers,true);
+  assert.equal(compareImportFrames(features,'a','other'),null);
+  const first={bodyId:'a',kind:'body'};
+  assert.throws(()=>sectionOptions({first,second:first,plane:'YZ',startMm:1,endMm:2}),{path:'second'});
+});

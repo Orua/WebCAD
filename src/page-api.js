@@ -1,4 +1,4 @@
-import {sectionOptions} from './modeling/inspection/section-compare.js';
+import {sectionOptions,compareImportFrames} from './modeling/inspection/section-compare.js';
 import {reviewStages} from './stage-review.js';
 import {EDITION_CAPABILITIES,PUBLIC_EDITION,requireIntegratedCapability} from './edition.js';
 import {getMetalMaterials,DEFAULT_METAL_CONFIG,validateMetalMaterials} from './metal-presets.js';
@@ -580,7 +580,8 @@ export function createPageAPI(host){
       }
       else if(!validRef(input.first)||!validRef(input.second))fail('STALE_REFERENCE','需要两个当前有效的实体或拓扑引用');
       const result=await host.measureRelation(input);check(input,keys);
-      return {status:'read',source:['planeSample','sectionCompare'].includes(input.mode)?'exact-section-sampled':'exact-brep',units:{length:'mm',angle:'degrees',area:'mm2'},context:current().context,...result};
+      const placement=input.mode==='sectionCompare'?compareImportFrames(current().features,input.first.bodyId,input.second.bodyId):null;
+      return {status:'read',...(placement?{importFrames:placement}:{}),source:['planeSample','sectionCompare'].includes(input.mode)?'exact-section-sampled':'exact-brep',units:{length:'mm',angle:'degrees',area:'mm2'},context:current().context,...result};
     }),
     sampleReliefHeight:guarded(async input=>{
       const s=check(input,['context','featureId','point','draft','layerIndex','samples','patchId']);
