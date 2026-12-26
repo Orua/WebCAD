@@ -117,6 +117,7 @@ import {buildSketchProfile} from './profile-model.js';
 import {repairProfile} from './profile-repair.js';
 import {buildProfileOffset} from './profile-offset.js';
 import {buildProfileExtrude} from './profile-extrude.js';
+import {SectionCache} from './modeling/inspection/section-compare.js';
 import {measureRelationExact} from './relation-measure.js';
 import {buildHoleWizard} from './hole-wizard.js';
 import {buildDraftFaces,inspectDraftExact} from './draft-tools.js';
@@ -1600,6 +1601,7 @@ export class CadKernel {
         else retain(this.rigidInstances?.get(shape)?.source);
       };
       next.forEach(retain);for(const [key,base]of this.importBases||[])if(!retainedBases.has(base)){dispose(base);this.importBases.delete(key);}
+      this.sectionCache?.retain(new Set(next.values()));
       this.rememberConstructionCosts(perFeatureMs,compiledInvalidated);
       this.reportRebuildProgress('complete','重建完成',{featureCount:features.length,reused:reused.size,recomputed:features.length-reused.size});
       const checkpointCandidates=this.checkpointCandidates(features);
@@ -1824,7 +1826,7 @@ export class CadKernel {
     const {bodyId}=input;
     return analyzeSlopeContinueExact(this.activeShape(bodyId),cad,this.oc,input);
   }
-  measureRelation(input){return measureRelationExact(input,id=>this.activeShape(id),this.oc,cad);}
+  measureRelation(input){return measureRelationExact(input,id=>this.activeShape(id),this.oc,cad,this.sectionCache??=new SectionCache());}
   inspectDraft(input){return inspectDraftExact(this.activeShape(input.bodyId),input);}
   inspectRound(input){return {bodyId:input.bodyId,...inspectRoundTool(this.activeShape(input.bodyId),input.params)};}
   probeBlendRadius(input){
@@ -1890,7 +1892,7 @@ export class CadKernel {
       return {data:binaryStl(mesh),mime:'model/stl',extension:'stl',report};
     } finally {dispose(combined);owned.forEach(dispose);}
   }
-  dispose() { this.constructionCosts?.clear();this.workbenchPrefix=null;this.importBases?.forEach(dispose);this.importBases?.clear();this.featureFingerprints=new Map();this.shapes.forEach(dispose); this.shapes.clear(); this.active.clear(); this.renderCache.clear();this.reliefLayerCache.clear();this.#rebuildVolumes=new WeakMap();this.geometryMetrics=new WeakMap();this.bodyMeasurements=new WeakMap();this.bodyDimensionCache=new WeakMap(); this.historySignature = []; this.importsSignature = ''; }
+  dispose() { this.sectionCache?.clear();this.constructionCosts?.clear();this.workbenchPrefix=null;this.importBases?.forEach(dispose);this.importBases?.clear();this.featureFingerprints=new Map();this.shapes.forEach(dispose); this.shapes.clear(); this.active.clear(); this.renderCache.clear();this.reliefLayerCache.clear();this.#rebuildVolumes=new WeakMap();this.geometryMetrics=new WeakMap();this.bodyMeasurements=new WeakMap();this.bodyDimensionCache=new WeakMap(); this.historySignature = []; this.importsSignature = ''; }
 }
 
 

@@ -880,6 +880,8 @@ await api.execute({
 
 在「检查 → 关系测量」里，峰谷高差检查单件，峰谷保形对比使用两件。两者均用 `measureRelation({context,mode:"reliefProfile",first,second,plane:"YZ",offset:0,peakRangeMm:[-6,-4],valleyRangeMm:[-4,-2],samples:257,side:"max",includePoints:true})`。单件省略 second。沿平面第一轴从两个区间的最低坐标等距采样到最高坐标。第二轴取最大或最小外廓，峰朝外、谷朝内。返回 baseline、candidate、lossMm（原高差减新高差）和 decision。minReliefMm 检查当前件最低高差，双件可用 maxLossMm 设置损失上限。不设限值时只报告读数。任一区间缺样、不足三站或极值在区间边缘均要求复核。仅检查取样位置，不能证明整个曲面。按世界坐标对齐后比较。
 
+对同一实体连续使用峰谷检查和保护区剖面对比时，内核保留最近四条实体剖切结果。平面和偏移量相同即可改变采样范围、点数、方向或阈值重新量测。内核每次都会重新采样和判断，实体改变后旧剖切结果失效。
+
 在精确关系测量中选择「保护区剖面对比」。`measureRelation({context,mode:"sectionCompare",first,second,plane:"YZ",offset:0,startMm:4,endMm:14,samples:41,side:"max",includePoints:true})` 使用两个当前实体或面引用。如果对照两份直接导入的模型，先核对 importFrames.deltaMm、rotationDiffers 和 different。两件来源共用原点时，分别在 files.import 指定 placement:{version:1,frame:{kind:"world"},sourceAnchor:{kind:"model-origin"}}。默认工作基准会随已放入零件改变。对比只读取实际位置，未自动对齐。YZ 表示固定 X=offset，沿 Y 取站，比较 Z。XY 和 XZ 同理。side 取 max 或 min。先截取有限 B-Rep 曲线，再在相同世界坐标取外廓。stations 记录两侧坐标和第二对象减第一对象的差。缺样时 complete=false，missing 给出数量。比较区间有断口或多重交点时只能代表抽样的外廓，不能代替整个保护面的偏差上界。
 
 「轮廓圆边检查」对应 `measureRelation({context,mode:"outlineRadius",first,plane:"XY",offset:0})`。first 仅支持一个实体引用。工具读取该平面内的解析圆边，按圆心和半径分组，回读各边编号、相接端点和无向切线角。complete=false 表示端点缺配或歧义。maxSupportDeviationMm 是每条边 301 个位置的三维边与支撑面回算偏差，无法核对时为 null。轮廓圆边半径不代表全部截面为恒定半径。

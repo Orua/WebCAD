@@ -109,3 +109,39 @@ test('peak and valley comparison rejects flattened relief and returns review for
   assert.throws(()=>reliefOptions({...query,maxLossMm:.1}),{path:'second'});
   assert.throws(()=>reliefOptions({...query,peakRangeMm:[1,0]}),{path:'peakRangeMm'});
 });
+
+test('body sections resample after edits and undo, and evict the least recently used section',async()=>{
+  const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
+  const cad=await import('replicad'),kernel=new CadKernel(oc);
+  const model=height=>({version:2,features:[5,height].map((h,i)=>({
+    id:'b'+i,op:'box',params:{width:30,depth:16,height:h},refs:[]
+  }))});
+  const query={mode:'sectionCompare',first:{kind:'body',bodyId:'b0'},second:{kind:'body',bodyId:'b1'},
+    plane:'XZ',offset:1,startMm:1,endMm:3,includePoints:true,samples:11};
+  const held=[];
+  try{
+    await kernel.rebuild(model(10));
+    const baseline=kernel.measureRelation(query);
+    assert(Math.abs(baseline.worst.deltaMm-5)<1e-7);
+    const take=(id,offset)=>{
+      const section=kernel.sectionCache.acquire(kernel.activeShape(id),{plane:'XZ',offset},cad);
+      held.push(section);
+      return section.wrapped;
+    };
+    const first=take('b0',1),second=take('b1',1);
+    assert(first.IsSame(take('b0',1)));
+    assert(!first.IsSame(take('b0',2)));
+    take('b0',3);take('b0',4);
+    assert(first.IsSame(take('b0',1)));
+    assert(!second.IsSame(take('b1',1)));
+    assert.equal(kernel.measureRelation({...query,offset:30}).compared,0);
+    assert.equal(kernel.measureRelation({...query,samples:23}).stations.length,23);
+    await kernel.rebuild(model(12));
+    assert(first.IsSame(take('b0',1)));
+    assert(Math.abs(kernel.measureRelation(query).worst.deltaMm-7)<1e-7);
+    await kernel.rebuild(model(10));
+    assert.deepEqual(kernel.measureRelation(query),baseline);
+    kernel.sectionCache.clear();
+    assert(!first.IsSame(take('b0',1)));
+  }finally{held.forEach(item=>item.delete());kernel.dispose();}
+});

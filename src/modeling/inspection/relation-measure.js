@@ -28,7 +28,7 @@ export function orderRayHits(points,origin,direction,tolerance=1e-6){
   return hits.filter((h,i)=>i===0||Math.abs(h.distanceMm-hits[i-1].distanceMm)>tolerance||norm(delta(h.pointWorld,hits[i-1].pointWorld))>tolerance);
 }
 
-export function measureRelationExact(input,getShape,oc,cad){
+export function measureRelationExact(input,getShape,oc,cad,sectionCache){
   const owned=[],hold=value=>{owned.push(value);return value;};
   const part=ref=>{if(!ref||typeof ref.bodyId!=='string'||!['body','edge','face'].includes(ref.kind))throw new Error('关系测量需要明确的当前实体、边或面');const shape=getShape(ref.bodyId);if(ref.kind==='body')return shape;const pieces=shape[ref.kind==='edge'?'edges':'faces'];if(!Number.isSafeInteger(ref.topologyId)||ref.topologyId<0||ref.topologyId>=pieces.length){pieces.forEach(dispose);throw new Error('关系测量的拓扑编号已失效');}const selected=pieces[ref.topologyId];pieces.forEach((piece,i)=>{if(i!==ref.topologyId)dispose(piece);});return hold(selected);};
   const extrema=(a,b)=>{const query=hold(new oc.BRepExtrema_DistShapeShape());query.LoadS1(a.wrapped);query.LoadS2(b.wrapped);query.Perform();if(!query.IsDone()||query.NbSolution()<1)throw new Error('精确距离计算未收敛');const p1=hold(query.PointOnShape1(1)),p2=hold(query.PointOnShape2(1));return {distanceMm:query.Value(),witnessPoints:[vec(p1),vec(p2)]};};
@@ -43,8 +43,8 @@ export function measureRelationExact(input,getShape,oc,cad){
     if(input.mode==='parallelFaces'){
       if(input.first?.kind!=='face'||input.second?.kind!=='face')throw new Error('法向距离须选择两个有限平面');const a=part(input.first),b=part(input.second);if(a.geomType!=='PLANE'||b.geomType!=='PLANE')throw new Error('法向距离只适用于真实平面面片');const an=hold(a.normalAt()),bn=hold(b.normalAt()),ac=hold(a.center),bc=hold(b.center),n=an.toTuple(),other=bn.toTuple();if(Math.abs(dot(n,other))<1-1e-6)throw new Error('两张面不平行');const normalDistanceMm=Math.abs(dot(delta(bc.toTuple(),ac.toTuple()),n)),shortest=extrema(a,b);return {mode:'parallelFaces',normalDistanceMm,shortestDistanceMm:shortest.distanceMm,witnessPoints:shortest.witnessPoints,finiteOverlap:shortest.distanceMm<=normalDistanceMm+1e-6,scope:'finite-trimmed-faces'};
     }
-    if(input.mode==='reliefProfile')return measureReliefProfile(input,part(input.first),input.second?part(input.second):null,oc,cad);
-    if(input.mode==='sectionCompare')return compareSections(input,part(input.first),part(input.second),oc,cad);
+    if(input.mode==='reliefProfile')return measureReliefProfile(input,part(input.first),input.second?part(input.second):null,oc,cad,sectionCache);
+    if(input.mode==='sectionCompare')return compareSections(input,part(input.first),part(input.second),oc,cad,sectionCache);
     if(input.mode==='outlineRadius'){
       if(input.first?.kind!=='body'||input.second!==undefined)fail('轮廓圆边检查需要一个实体','first');
       return {first:input.first,...outlineRadii(part(input.first),input.plane,input.offset??0,oc)};

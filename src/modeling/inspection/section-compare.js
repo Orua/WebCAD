@@ -1,5 +1,31 @@
 import {extractPlaneSection} from '../../reference-curves.js';
 
+// Only body-owned sections survive this measurement. Face wrappers are
+// short-lived. Never retain them or key by user-visible body IDs.
+export class SectionCache {
+  #entries=[];
+  acquire(shape,{plane,offset},cad){
+    const index=this.#entries.findIndex(item=>item.shape===shape&&item.plane===plane&&item.offset===offset);
+    if(index>=0){
+      const [item]=this.#entries.splice(index,1);
+      this.#entries.push(item);
+      return item.section.clone();
+    }
+    const section=extractPlaneSection(shape,{plane,offset},cad);
+    this.#entries.push({shape,plane,offset,section});
+    if(this.#entries.length>4)this.#entries.shift().section.delete();
+    return section.clone();
+  }
+  retain(shapes){
+    this.#entries=this.#entries.filter(item=>{
+      if(shapes.has(item.shape))return true;
+      item.section.delete();
+      return false;
+    });
+  }
+  clear(){this.retain(new Set());}
+}
+
 const axes={XY:[0,1],XZ:[0,2],YZ:[1,2]};
 function invalid(path,message){
   throw Object.assign(Error(message),{code:'PARAM_SCHEMA_INVALID',path});
@@ -36,7 +62,7 @@ export function sectionOptions(input){
 
 // Bracket intersections independently on each finite section edge. Do not
 // bridge holes, compare tessellated meshes or assume equal curve parameters.
-function profile(shape,options,oc,cad) {
+function profile(shape,options,oc,cad,cache) {
   const {plane,offset,startMm,endMm,samples,side}=options;
   const [x,y]=axes[plane],step=(endMm-startMm)/(samples-1);
   const values=Array(samples).fill(null);
@@ -46,7 +72,7 @@ function profile(shape,options,oc,cad) {
   };
   let section,edges=[];
   try{
-    try{section=extractPlaneSection(shape,{plane,offset},cad);}
+    try{section=cache?cache.acquire(shape,{plane,offset},cad):extractPlaneSection(shape,{plane,offset},cad);}
     catch(error){
       if(/截面没有交线|截面未穿过实体/.test(error.message))return values;
       throw error;
@@ -91,10 +117,11 @@ function profile(shape,options,oc,cad) {
   return values;
 }
 
-export function compareSections(input,first,second,oc,cad){
+export function compareSections(input,first,second,oc,cad,cache){
   const options=sectionOptions(input);
   const {samples,plane,offset,side,startMm,endMm,includePoints}=options;
-  const a=profile(first,options,oc,cad),b=profile(second,options,oc,cad);
+  const sample=(shape,ref)=>profile(shape,options,oc,cad,ref.kind==='body'?cache:null);
+  const a=sample(first,input.first),b=sample(second,input.second);
   const y=axes[plane][1];
   let worst=null,compared=0;
   const stations=a.map((p,i)=>{
@@ -150,10 +177,10 @@ export function summarizeRelief(points,options){
     ...(options.includePoints?{stations}:{})};
 }
 
-export function measureReliefProfile(input,first,second,oc,cad){
+export function measureReliefProfile(input,first,second,oc,cad,cache){
   const options=reliefOptions(input);
-  const sample=shape=>summarizeRelief(profile(shape,options,oc,cad),options);
-  return reliefDecision(input,options,sample(first),second?sample(second):null);
+  const sample=(shape,ref)=>summarizeRelief(profile(shape,options,oc,cad,ref.kind==='body'?cache:null),options);
+  return reliefDecision(input,options,sample(first,input.first),second?sample(second,input.second):null);
 }
 
 export function reliefDecision(input,options,baseline,candidate){
