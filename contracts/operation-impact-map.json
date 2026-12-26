@@ -1,4 +1,14 @@
 {
+  "spatialLineToolbarPlacement": {
+    "localImpact": "Open the spatial straight-line placement panel from the Path ribbon. Viewport shortcuts keep their actions and accessible names with icon-only buttons.",
+    "servicesImpact": "None.",
+    "nativeImpact": "None.",
+    "logoImpact": "None.",
+    "contractImpact": "The UI action advertises the existing sketchProfile run route and inspection.spatialLine state.",
+    "documentImpact": "The same editable sketchProfile line and single undo step are committed.",
+    "cacheImpact": "Regenerate UI route and layout metadata.",
+    "requiredTests": ["Path ribbon placement and viewport icon-only presentation", "Localhost line drafting, cancel, commit, undo, redo and editable reopen"]
+  },
   "legacyPanelReadback": {
     "localImpact": "Bind quick drawing, fit, layout check and printability to live UI drafts and results. Vector face creation submits the checked profile via the local CommandService with a trusted human source.",
     "servicesImpact": "None.",

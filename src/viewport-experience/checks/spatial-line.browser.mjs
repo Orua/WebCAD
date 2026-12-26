@@ -5,7 +5,7 @@ import {join} from 'node:path';
 
 const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.E_PLAYWRIGHT_ROOT || 'playwright');
-const browser = await chromium.launch({channel: process.env.E_BROWSER_CHANNEL || 'msedge',
+const browser = await chromium.launch({...(process.env.E_BROWSER_EXECUTABLE?{executablePath:process.env.E_BROWSER_EXECUTABLE}:{channel:process.env.E_BROWSER_CHANNEL || 'msedge'}),
   headless: true, args: ['--enable-unsafe-swiftshader']});
 const evidence = process.env.E_EVIDENCE_DIR;
 const near = (a, b) => a.forEach((value, index) =>
@@ -17,6 +17,15 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(process.env.E_APP_URL || 'http://127.0.0.1:16768/');
   await page.waitForFunction(() => window.webcad?.api?.getState()?.summary.kernelReady);
+  assert.equal(await page.locator('#viewport .viewport-e-spatial > button').count(),0);
+  assert.equal(await page.getByRole('button',{name:'空间直线',exact:true}).count(),0);
+  const shortcuts=await page.locator('.viewport-topbar .view-actions > button').evaluateAll(buttons=>buttons.map(button=>({
+    name:button.getAttribute('aria-label'),title:button.title,text:button.textContent.trim(),icons:button.querySelectorAll('svg').length,
+  })));
+  assert.equal(shortcuts.length,7);
+  assert.ok(shortcuts.every(({name,title,text,icons})=>name&&title&&!text&&icons===1));
+  const menu=await page.evaluate(()=>window.webcad.api.getUILayout().tabs.find(tab=>tab.id==='path').groups.find(([,actions])=>actions.includes('spatialLine'))?.[0]);
+  assert.equal(menu,'导入与绘制');
   const setup = await page.evaluate(async () => {
     const api = window.webcad.api;
     const context = () => api.createRequestContext();
@@ -42,7 +51,12 @@ try {
       camera: {target, position: target.map((n, i) => n + delta[i]), up: [0, 0, 1], orthographicHeightMm: 24}});
   }, {target, delta});
   await view(setup.start, [20, -30, 23]);
-  const toggle = page.getByRole('button', {name: '空间直线', exact: true});
+  await page.getByRole('tab',{name:'路径',exact:true}).click();
+  const toggle=page.locator('.ribbon').getByRole('button',{name:'空间直线',exact:true});
+  if(evidence){
+    await mkdir(evidence,{recursive:true});
+    await page.screenshot({path:join(evidence,'path-menu.png')});
+  }
   const panel = page.getByRole('region', {name: '空间直线输入'});
   const picker = async () => {
     const box = await page.locator('#viewport canvas').boundingBox();
@@ -55,12 +69,14 @@ try {
   const readDraft = () => page.evaluate(() => (window.webcad.api.getState().view.experience?.spatialLine ?? window.webcadViewportExperience.spatialLine.read()));
 
   await toggle.click();
+  assert.equal(await page.evaluate(()=>window.webcad.api.getState({fields:['inspection']}).inspection.spatialLine.active),true);
   await picker();
   await panel.getByRole('button', {name: '提交线段'}).waitFor();
   near((await readDraft()).start, setup.start);
   await panel.getByRole('textbox', {name: '世界 X', exact: true}).fill('15');
   await page.keyboard.press('Escape');
   assert.equal(await panel.isVisible(), false);
+  assert.equal(await toggle.evaluate(button=>button===document.activeElement),true);
   assert.equal(await page.evaluate(() => window.webcad.api.getState().context.revision), setup.revision);
 
   await toggle.click();
@@ -129,7 +145,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  if (evidence) await writeFile(join(evidence, 'E01-space-line.json'), JSON.stringify({setup, saved}, null, 2));
+  if (evidence) await writeFile(join(evidence, 'E01-space-line.json'), JSON.stringify({menu, shortcuts, setup, saved}, null, 2));
   console.log(JSON.stringify({start: setup.start, offPlane, snappedEnd: setup.last, reopened: saved.reopenedInstance}));
 } finally {
   await browser.close();

@@ -34,6 +34,7 @@ export const ACTION_ICONS={
  roundEnd:['M4 6h9a6 6 0 0 1 0 12H4 M13 6v12 M18 3l3 3 M18 21l3-3'],rounding:['M3 19h18 M4 13l5-7h11l-5 7Z M7 16h2 M12 16h2 M17 16h2'],
  servicesSettings:['M4 3h16v7H4Z M4 14h16v7H4Z M7 6h.1 M7 17h.1 M11 6h6 M11 17h6 M12 10v4'],profileConstraints:['M3 5h14v14H3Z M6 2v6 M2 9h6 M11 8v8 M8 12h6 M19 11l3 3-3 3'],
  // Path commands have distinct silhouettes rather than the generic fallback diamond.
+ spatialLine:['M6 18L18 6 M3.5 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0 M15.5 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0'],
  vectorImport:['M4 3h9l5 5v4 M13 3v5h5 M4 3v13','M2 17h4v4H2Z M18 17h4v4h-4Z M6 19h12','M12 10v6 M9 13l3 3 3-3'],
  pathEdit:['M3 5h10 M3 5v14h7','M11 17l8-8 3 3-8 8-4 1Z M17 11l3 3'],
  pathTrim:['M7 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M7 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0','M6 8l15 13 M6 16L21 3 M16 3v4 M16 10v4 M16 17v4'],

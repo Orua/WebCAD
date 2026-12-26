@@ -1347,6 +1347,7 @@ async function rebuildLargeImport(next,options){
 async function performAction(action,params={}){
   if(action==='markLocation'){const result=await pageAPI.markLocation({context:pageAPI.getState().context,active:true});if(result.status==='failed'){const error=result.error;if(error.code==='AGENT_COMPOSER_UNAVAILABLE')error.userMessage=error.message;reportError(error);}return result;}
   if(!['save','saveEditable','downloadResource'].includes(action))assertHumanEditing();
+  if(action==='spatialLine')return eSpatialLine.open();
   if(['copySelection','pasteSelection'].includes(action))return performShortcut(action);
   if(action==='downloadResource'){const result=await pageAPI.files.download({resourceId:params.resourceId});setStatus('下载已发起；请在浏览器下载记录中确认。');return result;}
   if(action==='performanceSettings'){const result=await pageAPI.configurePerformance({context:pageAPI.createRequestContext(),settings:params});if(result.status==='failed')throw new Error(result.error.message);return result;}

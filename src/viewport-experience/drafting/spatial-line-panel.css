@@ -5,20 +5,9 @@
   pointer-events: none;
   font: 12px system-ui, sans-serif;
 }
-.viewport-e-spatial > button {
-  position: absolute;
-  right: 12px;
-  top: 52px;
-  pointer-events: auto;
-  padding: 4px 8px;
-  border: 1px solid #a4b2c2;
-  border-radius: 5px;
-  background: white;
-  color: #213c50;
-}
 .viewport-e-spatial section {
   position: absolute;
-  top: 84px;
+  top: 52px;
   right: 12px;
   width: min(255px, calc(100% - 8px));
   box-sizing: border-box;

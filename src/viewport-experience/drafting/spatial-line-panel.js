@@ -63,11 +63,9 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
   const canvas = viewport.renderer.domElement;
   const root = document.createElement('div');
   root.className = 'viewport-e-spatial';
-  const toggle = button('空间直线');
-  toggle.setAttribute('aria-expanded', 'false');
+  root.hidden = true;
   const panel = document.createElement('section');
   panel.setAttribute('aria-label', '空间直线输入');
-  panel.hidden = true;
   const mode = document.createElement('select');
   mode.setAttribute('aria-label', '空间输入方式');
   const fields = document.createElement('div');
@@ -78,12 +76,13 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
   const apply = button('确认起点');
   const done = button('结束');
   panel.append(stage, mode, fields, status, apply, done);
-  root.append(toggle, panel);
+  root.append(panel);
   viewport.host.append(root);
 
   const listeners = new AbortController();
   const signal = listeners.signal;
   let draft;
+  let launcher;
   let inputs = [];
   let pointerDown;
   let serial = 0;
@@ -130,12 +129,12 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
     pending = false;
     draft?.preview.dispose();
     draft = undefined;
-    panel.hidden = true;
-    toggle.setAttribute('aria-expanded', 'false');
+    root.hidden = true;
     apply.disabled = done.disabled = false;
     status.textContent = '';
     viewport.lastFrameKey = null;
-    if (focus) toggle.focus({preventScroll: true});
+    if (focus) (launcher?.isConnected ? launcher : canvas).focus({preventScroll: true});
+    launcher = undefined;
   }
 
   function check() {
@@ -145,16 +144,12 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
 
   function open() {
     if (draft) return close(true);
-    if (!canStart()) {
-      toggle.title = '请先结束当前操作并切回单视图';
-      return;
-    }
+    if (!canStart()) throw Object.assign(new Error('请先结束当前操作并切回单视图。'),{code:'UI_TASK_ACTIVE'});
+    launcher = document.activeElement;
     const frame = structuredClone(getFrame());
     spatialFrame(frame);
     draft = {frame, context: getContext(), preview: linePreview(scene), candidates: [], candidate: 0};
-    toggle.setAttribute('aria-expanded', 'true');
-    toggle.removeAttribute('title');
-    panel.hidden = false;
+    root.hidden = false;
     status.textContent = '';
     configureFields();
     positionPanel();
@@ -257,7 +252,6 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
     }
   }
 
-  toggle.addEventListener('click', open, {signal});
   done.addEventListener('click', () => close(true), {signal});
   apply.addEventListener('click', () => void accept(), {signal});
   mode.addEventListener('change', () => { configureFields(mode.value); draw(); }, {signal});
@@ -312,7 +306,7 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
   }, {signal, capture: true});
   canvas.addEventListener('pointercancel', () => { pointerDown = undefined; }, {signal});
   return {
-    check, active: () => Boolean(draft),
+    open, check, active: () => Boolean(draft),
     read: () => ({active:!!draft,start:draft?.start,previous:draft?.previous,pending:Boolean(pending),
       ...(draft?{mode:mode.value,readout:draft.readout??null,message:status.textContent}:{})}),
     dispose() { listeners.abort(); close(); root.remove(); },
