@@ -62,11 +62,11 @@ try {
     await page.keyboard.up('Alt');
     await chooser.waitFor();
   };
-  const choose = async (kind, topologyId) => {
+  const choose = async (kind, topologyId, bodyId = geometry.body) => {
     await chooser.getByRole('option', {name: new RegExp(`· ${kind} ${topologyId}$`)}).click();
     const selected = await page.evaluate(() => window.webcad.api.getState().selection.topology);
     assert.deepEqual(selected.ids, [topologyId]);
-    assert.equal(selected.bodyId, geometry.body);
+    assert.equal(selected.bodyId, bodyId);
   };
   await aim(geometry.round.lengthMidpoint, [Math.sign(geometry.round.lengthMidpoint[0]) * 30, 0, 0], 'edge', 3);
   await altClick();
@@ -90,6 +90,74 @@ try {
     await mkdir(evidence, {recursive: true});
     await page.screenshot({path: join(evidence, 'E03-mechanical-combined.png')});
     await writeFile(join(evidence, 'E03-mechanical-combined.json'), JSON.stringify({geometry, candidates}, null, 2));
+  }
+  const rebuilt = await page.evaluate(async previous => {
+    const api = window.webcad.api;
+    const context = () => api.createRequestContext();
+    const cut = await api.run({context: context(), idempotencyKey: crypto.randomUUID(), steps: [{
+      id: 'second-bore', method: 'add', args: {op: 'hole', refs: [previous],
+        params: {radius: 1, depth: 7, x: -4, y: 6, z: 6, axis: 'Z', direction: -1}},
+    }]});
+    if (cut.status !== 'completed') throw new Error(JSON.stringify(cut));
+    const body = api.getState().features.at(-1).id;
+    const [faces, edges, obsolete] = await Promise.all([
+      api.queryGeometry({context: context(), bodyId: body, kind: 'face'}),
+      api.queryGeometry({context: context(), bodyId: body, kind: 'edge'}),
+      api.queryGeometry({context: context(), bodyId: previous, kind: 'face'}),
+    ]);
+    return {body, obsolete: obsolete.status, revision: api.getState().context.revision,
+      round: edges.items.find(item => Math.abs(item.radiusMm - .35) < 1e-6),
+      wall: faces.items.find(item => Math.abs(item.cylinder?.radiusMm - 2) < 1e-6)};
+  }, geometry.body);
+  assert.notEqual(rebuilt.body, geometry.body);
+  assert.equal(rebuilt.obsolete, 'failed');
+  assert.ok(rebuilt.revision > geometry.revision);
+  assert.ok(rebuilt.round?.lengthMidpoint && rebuilt.wall?.pointOnFace);
+  assert.equal(await chooser.count(), 0, 'a rebuild must close the old candidate set');
+  const roundedPoint = rebuilt.round.lengthMidpoint;
+  await aim(roundedPoint, [Math.sign(roundedPoint[0]) * 30, 0, 0], 'edge', 3);
+  await altClick();
+  await choose('边', rebuilt.round.edgeId, rebuilt.body);
+  await page.waitForFunction(() => Math.abs(window.webcadViewportExperience.instantMeasure.read()?.radius - .35) < 1e-6);
+  const wallPoint = rebuilt.wall.pointOnFace;
+  await aim(wallPoint, [8 - wallPoint[0], 4 - wallPoint[1], 22], 'face', 12, [0, 1, 0]);
+  await altClick();
+  await choose('面', rebuilt.wall.faceId, rebuilt.body);
+
+  const overlap = await page.evaluate(async () => {
+    const api = window.webcad.api;
+    const context = () => api.createRequestContext();
+    const names = ['下层重叠边', '上层重叠边'];
+    const output = await api.run({context: context(), idempotencyKey: crypto.randomUUID(),
+      steps: names.map((name, index) => ({
+        id: 'block-' + index, method: 'add', args: {op: 'box', refs: [], name,
+          params: {width: 12, depth: 10, height: 1},
+          placement: {version: 1, frame: {kind: 'snapshot', origin: [54, 0, 2 + index * 6],
+            quaternion: [0, 0, 0, 1]}, sourceAnchor: {kind: 'model-origin'}}},
+      }))});
+    if (output.status !== 'completed') throw new Error(JSON.stringify(output));
+    const state = api.getState();
+    const body = state.bodies.find(candidate => candidate.name === names[0]);
+    const report = await api.queryGeometry({context: context(), bodyId: body.id, kind: 'edge'});
+    const reference = report.items.find(edge => Math.abs(edge.lengthMm - 12) < 1e-6);
+    return {names, body: body.id, reference, revision: state.context.revision};
+  });
+  await aim(overlap.reference.lengthMidpoint, [0, 0, 55], 'edge', 22, [0, 1, 0]);
+  await altClick();
+  const edgeCandidates = await chooser.getByRole('option').allTextContents();
+  for (const name of overlap.names) assert.ok(edgeCandidates.some(item => item.startsWith(name)), JSON.stringify(edgeCandidates));
+  await chooser.getByRole('option', {name: overlap.names[0] + ' · 边 ' + overlap.reference.edgeId, exact: true}).click();
+  const exactPick = await page.evaluate(() => {
+    const state = window.webcad.api.getState();
+    return {topology: state.selection.topology, revision: state.context.revision};
+  });
+  assert.equal(exactPick.topology.bodyId, overlap.body);
+  assert.deepEqual(exactPick.topology.ids, [overlap.reference.edgeId]);
+  assert.equal(exactPick.revision, overlap.revision);
+  if (evidence) {
+    await page.screenshot({path: join(evidence, 'E03-overlapping-edges.png')});
+    await writeFile(join(evidence, 'E03-topology-refresh.json'),
+      JSON.stringify({original: geometry, rebuilt, overlap, edgeCandidates, exactPick}, null, 2));
   }
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({radius: geometry.round.radiusMm, hole: geometry.wall.cylinder.radiusMm, candidates}));
