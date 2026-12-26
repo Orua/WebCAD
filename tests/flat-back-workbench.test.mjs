@@ -752,6 +752,33 @@ test('patch rim matching works on a copy, limits displacement and protects its m
   }finally{close();}
 });
 
+test('workbench matches coincident rims with nonuniform spatial speed in their parameters',async()=>{
+  const kernel=new CadKernel(oc),{hold,close}=scope();
+  const corners=[[4,4],[4,16],[16,16],[16,4]];
+  const aperture=corners.map((point,i)=>({poles:[point,corners[(i+1)%4]],axis:{degree:1,knots:[0,1],multiplicities:[2,2]}}));
+  const axis={degree:3,knots:Array.from({length:8},(_,i)=>i/7),multiplicities:[4,1,1,1,1,1,1,4]};
+  try {
+    for(const shift of [0,5e-9]){
+      const poles=Array.from({length:10},(_,i)=>Array.from({length:10},(_,j)=>[4+12*i/9,4+12*j/9,10+shift]));
+      const params={support:{uv:[10,10],pointMm:[10,10,10]},aperture,
+        matchRims:{vMinEdge:3,vMaxEdge:1,maxPoleShiftMm:.000012}};
+      const source=`defineWorkbench({apiVersion:1,fields(){return []},build(v,cad){
+        const stock=cad.model('box',{width:20,depth:20,height:10});
+        const patch=cad.model('splineFace',${JSON.stringify({poles,u:axis,v:axis})});
+        cad.output({key:'main',shape:cad.model('replaceFaceRegion',${JSON.stringify(params)},[stock,patch])});
+      }});`;
+      const {outputs:[{program}]}=await runWorkbenchScript({type:'build',source});
+      const body=hold(await kernel.operation({op:'jsWorkbenchSolid',id:'rim-match',refs:[],params:{program}},new Map(),{}));
+      const result=body.workbenchReport.checks.find(row=>row.op==='replaceFaceRegion');
+      assert.equal(result.strictValid,true);
+      assert.equal(result.contactEdgeCount,4);
+      assert.equal(result.rimMatch.refinedUPoles,10);
+      assert.ok(result.rimMatch.rims.every(rim=>rim.poleBoundMm===0&&Math.abs(rim.afterGapMm-shift)<1e-10));
+      assert.ok(Math.abs(signedVolume(body,oc)-4000)<1e-5);
+    }
+  } finally {close();kernel.dispose();}
+});
+
 test('fixed bridge sections distinguish unavailable, partial and invalid requests',async()=>{
   const {readExample}=await import('../src/workbench/builtin-library.js');
   const {source}=readExample('example.petal-pair','2');
