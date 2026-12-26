@@ -162,11 +162,13 @@ export function mountSurfaceSculptDrag(viewport, {read, onPick, onAmount, onFini
   scene.add(overlay);
 
   let closed = false, active = null, picked = null, patch = null, frame = null;
+  // Split cells have their own cameras. Never project a drag using the full canvas.
+  const blocked = () => viewport.interactionLocked || viewport.callbacks?.isExperienceSplit?.();
   function update() {
     frame = null;
     if (closed) return;
     const draft = read();
-    const eligible = picked && draft.source?.bodyId === picked.id && draft.source?.faceId === picked.topologyId &&
+    const eligible = !blocked() && picked && draft.source?.bodyId === picked.id && draft.source?.faceId === picked.topologyId &&
       draft.point?.every((value, index) => value === picked.point[index]) &&
       picked.mesh.parent?.visible && Number.isFinite(draft.radius) && draft.radius > 0;
     overlay.visible = !!eligible;
@@ -201,7 +203,7 @@ export function mountSurfaceSculptDrag(viewport, {read, onPick, onAmount, onFini
 
   function down(event) {
     const draft = read();
-    if (closed || active || !draft.enabled || event.target !== canvas || event.button !== 0 ||
+    if (closed || active || blocked() || !draft.enabled || event.target !== canvas || event.button !== 0 ||
         event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const hit = pickSculptSurface(viewport, event);
     const axis = hit && axisFor(hit, draft.direction);
@@ -223,6 +225,7 @@ export function mountSurfaceSculptDrag(viewport, {read, onPick, onAmount, onFini
   function move(event) {
     if (active?.id !== event.pointerId) return;
     event.stopImmediatePropagation();
+    if (blocked()) return finish(true);
     const dx = event.clientX - active.x, dy = event.clientY - active.y;
     if (!active.moved && Math.hypot(dx, dy) < dragThresholdPx) return;
     active.moved = true;

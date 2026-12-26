@@ -172,6 +172,15 @@ test('surface drag uses the logical pick mesh, keeps click values, and cleans up
   assert.equal(viewport.controls.enabled, true);
   emit('pointerdown');
   emit('pointerup', 200, 250);
+  viewport.callbacks = {isExperienceSplit:() => true};
+  emit('pointerdown');
+  assert.equal(captures.size, 0);
+  viewport.callbacks = {};
+  emit('pointerdown');
+  viewport.interactionLocked = true;
+  emit('pointerup', 200, 125);
+  assert.equal(viewport.controls.enabled, true);
+  assert.deepEqual(finished, [false,true,false,true]);
   assert.deepEqual(amounts, [.5,-.5]);
   controller.close();
   assert.equal(captures.size, 0);
