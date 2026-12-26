@@ -8,7 +8,7 @@
   "title": "工程渲染 金属色",
   "description": "设置当前工程材质覆盖，null 跟随全局默认，仅影响未单独指定材质的实体。",
   "category": "command",
-  "version": "1.91.0",
+  "version": "1.93.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -310,5 +310,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:64ff3875af18bf054412aaa9ab66b5099f4fc9d8bfd7fa378c8d25518c7e2a8c"
+  "docsHash": "sha256:008061f0c17c4e630d2cd07c3003b465200303aefdc6f04158e152ac9c9a9210"
 }

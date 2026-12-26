@@ -2,7 +2,7 @@
   "id": "inspectPrintability",
   "title": "inspectPrintability",
   "category": "page-method",
-  "version": "1.91.0",
+  "version": "1.93.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -21,7 +21,7 @@
     "支撑面积"
   ],
   "inputContract": "inspectPrintability({context,bodyId,angleLimitDeg?:45}); angleLimitDeg 在 0 与 90 度之间。",
-  "outputContract": "status=read、当前 context、精确 B-Rep 元数据及显示网格的六方向悬垂面积和支撑柱体粗估；不判定工艺合格。",
+  "outputContract": "status=read、当前 context、精确 B-Rep 元数据及显示网格的六方向悬垂面积和支撑柱体粗估；不判定工艺合格。已打开面板的阈值和报告可用 getState.fields:[\"inspection\"] 的 printability 回读。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -209,5 +209,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:367278af1b7fe65410243c6104016d8a415052b42f4e9b07e1f4781fdf8a7058"
+  "docsHash": "sha256:a9064ecc933d0e8f167f12b0ef64fe6296fe20f7ec885450e5a4ce8e7919bf0d"
 }

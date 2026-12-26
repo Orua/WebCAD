@@ -249,8 +249,12 @@ servicesClient.setWaitHandler(job=>waitForServicesDecision(job));
 
 let cageReader=null;
 const relationFeedback=createInspectionFeedback(()=>{measurementSeq++;notifyAgentState();});
+const inspectionChanged=()=>{measurementSeq++;notifyAgentState();};
 const ui=createUI(document.getElementById('app'),{
   publishRelation:relationFeedback.publish,
+  inspectionChanged,
+  inspectionContext:()=>({sessionId:pageSessionId,documentId:documentModel.documentId,documentInstanceId,revision}),
+  onCreateVectorFace:(profile,context)=>runEditorAction('feature.add',{op:'sketchProfile',name:'导入矢量轮廓',params:profile,refs:[]},{fromUI:true,context}),
   initialDocumentName:documentModel.name,
   onAction:(action,params)=>traceDebug('ui',action,params,()=>performAction(action,params)).catch(error=>{reportError(error);return false;}),
   onRoundGuide:(report,handlers)=>viewport.setRoundGuide(report,handlers),
@@ -530,11 +534,10 @@ function pick(hit,additive){
     request('measure',{bodyId:hit.id,topologyType:'face',topologyId:hit.topologyId}).then(info=>{if(selectedTopology===target&&revision===atRevision){target.geomType=info.geomType;refresh();}}).catch(()=>{});
   }
 }
-async function runEditorAction(action,args,{fromUI=false}={}){
+async function runEditorAction(action,args,{fromUI=false,context=pageAPI.createRequestContext()}={}){
   assertHumanEditing();
-  const {revision:r,...context}=pageAPI.getState().context;
-  const input={context:{...context,expectedRevision:r},idempotencyKey:crypto.randomUUID(),action,args},result=fromUI?await commandService.execute(input,{fromUI:true}):await pageAPI.execute(input);
-  if(['failed','unknown'].includes(result.status))throw Object.assign(new Error(result.error.message),result.error);
+  const input={context,idempotencyKey:crypto.randomUUID(),action,args},result=fromUI?await commandService.execute(input,{fromUI:true}):await pageAPI.execute(input);
+  if(['failed','unknown'].includes(result.status))throw Object.assign(new Error(result.error.message),result.error,{result});
   return result;
 }
 function clearSelection(){selectedIds=[];selectedTopology=null;viewport.setSelection([]);}
@@ -1880,6 +1883,7 @@ const workbenchHost=createWorkbenchHost({
   clearDocumentPreview:clearWorkbenchDocumentPreview,
 });
 const pageAPI=createPageAPI({
+  manualTask:()=>ui.readPropertyTask(),
   inspection:context=>({
     relation:relationFeedback.read(context),
     cage:cageReader?.()??null,
@@ -1889,6 +1893,8 @@ const pageAPI=createPageAPI({
     commands:eContextMenu?.read()??null,
     profile:ui.readProfile(),
     propertyImpact:ui.getPanels().right&&!ui.hasActiveTask()?featureImpact(documentModel.features,ui.propertyFeature()):null,
+    propertyDraft:ui.readPropertyDraft(context),
+    ...ui.readPanelInspection(context),
     spatialLine:clone(eSpatialLine?.read()??null),
     framePerformance:clone(eFramePerformance?.read()??null),
     comparison:eComparison.read(),

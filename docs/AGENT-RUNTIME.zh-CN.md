@@ -17,6 +17,8 @@ WebCAD 维护 CAD 适配器、方法契约和有限数值规划器；Agent 保�
 
 页面仍是工程权威。宿主只保存有界只读投影，协议见 `contracts/native-state-sync.json`。精确同源（含端口）、实际窗口、路径和通道均验证后可使用 direct；其他情况继续使用已有的认证 postMessage bridge。必须收到 subscribed 回执后才显示同步已确认；订阅先于首次摘要读取，退出和文档切换释放旧订阅。
 
+从 Page API 1.93.0 起，`connect` 在属性草稿阻止写入时返回 `UI_TASK_ACTIVE`、`manualTask` 和 `FINISH_UI_TASK`。继续用 `getState({compact:true,fields:["inspection","manualTask"]})` 读 `inspection.propertyDraft`，由设计人员决定应用或取消。草稿输入不属于已提交特征。该投影也读取 `inspection.quickDrawing`、`fit`、`layoutCheck` 和 `printability` 的当前参数、状态、结果与错误。用 `quickDrawing.result.drawingId` 和 `quickDrawing.params` 导出与当前范围、纸张和尺寸勾选一致的图纸。新输入会清除不再匹配的检查结果，关闭面板或更换工程修订后旧面板回读为空。面板变化不提升几何修订。
+
 `getState` 的 `stateSeq` 在页面实例内递增，覆盖几何修订之外的选择、拓扑引用、工作坐标系、预览和忙碌变化。空闲事件订阅不读取完整状态。`sinceRevision` 的 unchanged 只表示几何修订未变，仍返回 stateSeq；需要选择时应读取相应投影。旧页面没有 stateSeq 时按兼容模式处理，不宣称有序同步。
 
 宿主在用户发送时冻结 context、摘要、轻量实体、选择及参考信息，随消息和原幂等键一起发送；同一请求重试不换选中对象。coverage 只列实际存在的字段，缺少 bodies 不等于零实体。仅在后端声明支持该协议时携带新字段。512 KiB 上限之外改为按需精确查询，不携带 BRep、网格或历史快照。

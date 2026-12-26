@@ -7,7 +7,7 @@
   "id": "files.export",
   "title": "files.export",
   "category": "file",
-  "version": "1.91.0",
+  "version": "1.93.0",
   "contextPolicy": "revision",
   "label": "导出文件",
   "synonyms": [
@@ -218,5 +218,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:edd60e7385ea6954efa57b3211dbfb3b2a9a27d6e4a66a08f4cc156981302998"
+  "docsHash": "sha256:67e9d929badd48511b12d1625340b154a92f3c07e8b07c83230b8065848fbadf"
 }

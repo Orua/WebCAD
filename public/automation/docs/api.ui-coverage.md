@@ -1139,12 +1139,13 @@
   },
   "quickDrawing": {
     "tools": [
+      "getState",
       "createDrawing",
       "exportDrawing",
       "files.download"
     ],
     "method": "createDrawing",
-    "usage": "选择1–40个bodyIds，创建精确三视图及最多3个截面；按drawingId导出PDF/JPG/DXF/SVG，下载走files.download。DWG暂不可用。"
+    "usage": "选择1–40个bodyIds，创建精确三视图及最多3个截面；当前纸张、图名、选中尺寸、drawingId和导出状态由 getState.fields:[\"inspection\"] 的 quickDrawing 回读；按同一 ID 导出 PDF/JPG/DXF/SVG，下载走 files.download。DWG暂不可用。"
   },
   "drawingCreate": {
     "tools": [
@@ -1293,7 +1294,7 @@
       "sketchProfile"
     ],
     "method": "readVector",
-    "usage": "选择文件或粘贴矢量文本，框选完整轮廓；connectVector 诊断和组环，sketchProfile 经同一命令服务成面。"
+    "usage": "选择文件或粘贴矢量文本，框选完整轮廓；connectVector 诊断和组环，人工生成按钮与 AI 的 sketchProfile 共用命令服务及事务校验。人工按钮只提交本面板已验证的轮廓，失败保留原工程。"
   },
   "modelLibraryEdit": {
     "tools": [
@@ -1558,7 +1559,7 @@
       "readDocs"
     ],
     "method": "connect",
-    "usage": "设置→Agent 配置为软件配置弹窗；兼容setView({context,workspace:\"agent\"})打开，workspace:\"modeling\"关闭；getUILayout().current.agentSettingsOpen读回。connect({queries,includeContracts:true}) 返回当前 canExecute/blockers、requestContext 与完整卡；onboarding 提供首次连接步骤、本地安装包和真实操作路由；readDocs({docId:\"api.connection\"}) 说明宿主能力检查。knownHashes 只缓存完整工具卡，不缓存实体身份。"
+    "usage": "设置→Agent 配置为软件配置弹窗；兼容setView({context,workspace:\"agent\"})打开，workspace:\"modeling\"关闭；getUILayout().current.agentSettingsOpen读回。connect({queries,includeContracts:true}) 返回当前 canExecute/blockers、requestContext 与完整卡；属性未应用时带 UI_TASK_ACTIVE 和 manualTask，getState.fields:[\"inspection\"].propertyDraft 读回当前属性输入；onboarding 提供首次连接步骤、本地安装包和真实操作路由；readDocs({docId:\"api.connection\"}) 说明宿主能力检查。knownHashes 只缓存完整工具卡，不缓存实体身份。"
   },
   "agentPanel": {
     "tools": [
@@ -1856,10 +1857,11 @@
   },
   "inspectPrintability": {
     "tools": [
+      "getState",
       "inspectPrintability"
     ],
     "method": "inspectPrintability",
-    "usage": "选定当前 bodyId 与 angleLimitDeg；返回网格悬垂事实和六个摆放方向，不判定工艺合格。"
+    "usage": "选定当前 bodyId 与 angleLimitDeg；getState.fields:[\"inspection\"].printability 回读当前面板参数与六方向结果；不判定工艺合格。"
   },
   "inspectProfile": {
     "tools": [
@@ -1894,14 +1896,15 @@
       "getState"
     ],
     "method": "inspectFit",
-    "usage": "选择最多八个单实体，用同一修订读取每体实面范围，逐对声明留缝、接触、搭接或指定位置的前后遮挡。读取 passes、distanceMm、baseOverlapMm2、probe、locationMm。失败项保持未确认。"
+    "usage": "选择最多八个单实体，用同一修订读取每体实面范围，逐对声明留缝、接触、搭接或指定位置的前后遮挡。读取 passes、distanceMm、baseOverlapMm2、probe、locationMm。getState.fields:[\"inspection\"].layoutCheck 回读当前锁定对象、全部配对、预期和复核统计；失败项保持未确认。"
   },
   "inspectFit": {
     "tools": [
+      "getState",
       "inspectFit"
     ],
     "method": "inspectFit",
-    "usage": "显式给两个当前单实体 bodyId、mm 接触容差；在独立 BREP 副本上求交与测最短距离，不修改来源、历史或显示修订。"
+    "usage": "显式给两个当前单实体 bodyId、mm 接触容差；在独立 BREP 副本上求交与测最短距离；getState.fields:[\"inspection\"].fit 回读当前界面容差、报告和定位状态。"
   },
   "inspectFitLocate": {
     "tools": [
@@ -1980,7 +1983,7 @@
       "workbench.cancel"
     ],
     "method": "workbench.read",
-    "usage": "workbench.status 不传 runId 查询最近运行与 active。打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，用 outputs[].modelReport.checks 检查接界间隙、法向差、法曲率差与同源保护点，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
+    "usage": "workbench.status 不传 runId 查询最近运行与 active。打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，用 outputs[].modelReport.checks 检查接界间隙、法向差、法曲率差、同源保护点及 G2 保留中段对 G1 的偏移和曲率峰值，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
   },
   "scriptWorkbench": {
     "tools": [

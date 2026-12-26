@@ -262,13 +262,14 @@ export function createPageAPI(host){
       // budget on secondary hits. Explicitly named contracts always come first.
       const ranked=Array.from({length:limit},(_,rank)=>results.map(result=>result.items[rank]?.id).filter(Boolean));
       const ids=[...new Set([...toolIds,...ranked.flat()])];
-      const blockers=[...(!s.summary.kernelReady?['KERNEL_LOADING']:[]),...(s.summary.busy?['BUSY']:[]),...(s.preview?.active||s.preview?.computing?['PREVIEW_ACTIVE']:[])];
+      const manualTask=host.manualTask?.();
+      const blockers=[...(!s.summary.kernelReady?['KERNEL_LOADING']:[]),...(s.summary.busy?['BUSY']:[]),...(s.preview?.active||s.preview?.computing?['PREVIEW_ACTIVE']:[]),...(manualTask?['UI_TASK_ACTIVE']:[])];
       const response={product:'WebCAD',buildId:host.buildId,transport:'in-page',...metadata,edition:EDITION_CAPABILITIES,
         context:{...s.context},requestContext:{...identity,expectedRevision:revision},
         ...(s.referenceSystem?.workFrame?{reference:{version:1,workFrame:{origin:[...s.referenceSystem.workFrame.origin],quaternion:[...s.referenceSystem.workFrame.quaternion],locked:s.referenceSystem.workFrame.locked,frameVersion:s.referenceSystem.workFrame.frameVersion},placementVersion:1}}:{}),
         ready:s.summary.kernelReady,busy:s.summary.busy,preview:{active:s.preview?.active===true,computing:s.preview?.computing===true},
-        canExecute:blockers.length===0, blockers,
-        nextAction:blockers.includes('PREVIEW_ACTIVE')?'FINISH_PREVIEW':blockers.length?'WAIT_AND_RECONNECT':ids.length?'READ_CONTRACTS_AND_PLAN':'SEARCH_CAPABILITIES',
+        canExecute:blockers.length===0, blockers,...(manualTask?{manualTask}:{}),
+        nextAction:manualTask?'FINISH_UI_TASK':blockers.includes('PREVIEW_ACTIVE')?'FINISH_PREVIEW':blockers.length?'WAIT_AND_RECONNECT':ids.length?'READ_CONTRACTS_AND_PLAN':'SEARCH_CAPABILITIES',
         bodies:(s.bodies||[]).slice(0,20).map(({id,name,kind})=>({id,...(name?{name}:{}),...(kind?{kind}:{})})),
         bodyCount:(s.bodies||[]).length,bodiesTruncated:(s.bodies||[]).length>20,
         cache:{catalogChanged:input.knownCatalogHash!==metadata.catalogHash,docsChanged:input.knownDocsHash!==metadata.docsHash},
@@ -336,12 +337,13 @@ export function createPageAPI(host){
       // compact omits the heavy display descriptor (agents only need it for capture/redraw).
       let out=stateInput.compact?{...state,stateSeq:stateObserver.version(),requestContext:req}:{...state,stateSeq:stateObserver.version(),requestContext:req,display:host.display()};
       if(host.performanceSummary)out.performance=host.performanceSummary();
+      if(host.manualTask)out.manualTask=host.manualTask();
       // Explicit reads bypass the revision-only summary. A probe can move
       // without a geometry commit and a full profile may contain 512 rows.
       if(fields?.includes('inspection'))out.inspection=host.inspection?.(state.context)??null;
       if(sinceRevision!==undefined){
         if(sinceRevision===out.context?.revision)return {status:'read',unchanged:true,unchangedScope:'geometry',context:out.context,requestContext:req,stateSeq:out.stateSeq,sinceRevision,
-          ...Object.fromEntries(['summary','selection','preview','referenceSystem','references','hostControl','kernelProgress','performance','inspection'].filter(key=>out[key]!==undefined).map(key=>[key,out[key]]))};
+          ...Object.fromEntries(['summary','selection','preview','referenceSystem','references','hostControl','kernelProgress','performance','manualTask','inspection'].filter(key=>out[key]!==undefined).map(key=>[key,out[key]]))};
         out={...out,sinceRevision,changes:bodyChanges(sinceRevision,state)};
       }
       if(fields)out=Object.fromEntries(Object.entries(out).filter(([k])=>['status','context','requestContext','stateSeq','changes','sinceRevision'].includes(k)||fields.includes(k)));

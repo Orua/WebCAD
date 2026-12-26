@@ -29,7 +29,7 @@ const fixture = () => {
   const state = {context:{sessionId:'page-a',documentId:'doc-a',documentInstanceId:'instance-a',revision:8},
     summary:{kernelReady:true,busy:false},preview:{active:false,computing:false},bodies:[{id:'body-a',name:'Part'}]};
   let writes=0;
-  const api=createPageAPI({buildId:'test',state:()=>state,display:()=>({status:'rendered'}),execute:()=>{writes++;},files:()=>{writes++;},confirmSaved:async()=>({saved:true})});
+  const api=createPageAPI({buildId:'test',state:()=>state,manualTask:()=>state.manualTask??null,display:()=>({status:'rendered'}),execute:()=>{writes++;},files:()=>{writes++;},confirmSaved:async()=>({saved:true})});
   return {api,state,writes:()=>writes};
 };
 
@@ -219,6 +219,15 @@ test('handshake reads known contracts directly and reports execution blockers wi
   assert.equal(c.protocol.legacySurface,false);
   assert.deepEqual(c.contracts.items.map(x=>x.status),['read','read','error']);
   assert.deepEqual(c.results,[]);
+  state.manualTask={kind:'propertyDraft',featureId:'body-a',context:state.context};
+  const blocked=api.connect();
+  assert.equal(blocked.canExecute,false);
+  assert.equal(blocked.nextAction,'FINISH_UI_TASK');
+  assert.deepEqual(blocked.blockers,['UI_TASK_ACTIVE']);
+  assert.deepEqual(blocked.manualTask,state.manualTask);
+  assert.deepEqual(api.getState({sinceRevision:8,fields:['manualTask']}).manualTask,state.manualTask);
+  state.manualTask=null;
+  assert.equal(api.connect().canExecute,true);
   state.summary.busy=true;
   const busy=api.connect();assert.equal(busy.ready,true);assert.equal(busy.canExecute,false);assert.deepEqual(busy.blockers,['BUSY']);
   state.preview.active=true;assert.equal(api.connect().nextAction,'FINISH_PREVIEW');

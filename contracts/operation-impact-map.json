@@ -1,4 +1,14 @@
 {
+  "legacyPanelReadback": {
+    "localImpact": "Bind quick drawing, fit, layout check and printability to live UI drafts and results. Vector face creation submits the checked profile via the local CommandService with a trusted human source.",
+    "servicesImpact": "None.",
+    "nativeImpact": "Uses the current browser Worker.",
+    "logoImpact": "None.",
+    "contractImpact": "Page API 1.93.0 adds manualTask and property draft readback, UI_TASK_ACTIVE handshake guidance and on-demand inspection groups.",
+    "documentImpact": "Panel state is transient. Vector face creation adds one editable sketchProfile transaction.",
+    "cacheImpact": "Publish matching tool cards and knowledge. Panel reports are bound to the original document instance and geometry revision.",
+    "requiredTests": ["Localhost property draft blocking, cancel, apply and Agent retry", "SVG face creation, undo and redo", "Live panel draft, result, failure, invalidation and close readback"]
+  },
   "workbenchModelProgram": {
     "localImpact": "QuickJS emits ordered, bounded CAD recipes. The existing local OCCT Worker resolves project inputs and builds, previews and validates the output.",
     "servicesImpact": "The jsWorkbenchSolid operation keeps its existing local routing.",

@@ -2,7 +2,7 @@
   "id": "reliefDesignField",
   "title": "reliefDesignField",
   "category": "page-method",
-  "version": "1.91.0",
+  "version": "1.93.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -270,5 +270,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:657a0d2280de5c65817dcaa071027ebc2710492e1a83ad0a80e27a7e3aa0ab04"
+  "docsHash": "sha256:a929aecf5fbbaa931cb289ef79a5456d97c887550537d1e286741f659d0a8e98"
 }
