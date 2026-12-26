@@ -596,7 +596,7 @@ export class CadKernel {
         const solid = p.program ? await buildWorkbenchProgram(cad, p.program, refs, sources, (op, params, inputs) => {
           const localRefs = inputs.map((_, i) => `input_${i}`);
           return this.operation({id: feature.id, op, params, refs: localRefs}, new Map(localRefs.map((id, i) => [id, inputs[i]])), {});
-        }) : placeWorkbenchShape(buildBSplineSolid(cad,{top:p.top,wall:p.wall,mirror:!!p.mirror}),p.placement);
+        },execution.workbenchCheckpoint) : placeWorkbenchShape(buildBSplineSolid(cad,{top:p.top,wall:p.wall,mirror:!!p.mirror}),p.placement);
         if(p.color) solid.color=p.color;
         return solid;
       }
@@ -1390,6 +1390,9 @@ export class CadKernel {
     // A coarser display retry must not reuse the previous (failed or finer) render cache.
     if((this.displayCoarsen||1)!==displayCoarsen){this.displayCoarsen=displayCoarsen;this.renderCache=new Map();}
     if (!document || ![1,2,3,4].includes(document.version) || !Array.isArray(document.features)) throw new Error('无效的 WebCAD 工程');
+    // A downstream failure must not publish a prefix from a rejected batch.
+    const workbenchStore=this.workbenchPrefix?.documentId===document.documentId
+      ?{...this.workbenchPrefix}:{documentId:document.documentId};
     this.rebuildStarted=performance.now();
     this.phaseTimings={};this.phaseClock=null;this.featureProgress=null;this.displayFeatureId=null;this.validatedShapes??=new WeakSet();this.reportRebuildProgress('prepare','准备模型');
     this.binaryAssets=document.binaryAssets||{};
@@ -1487,7 +1490,12 @@ export class CadKernel {
                 copies.push(copy);inputs.set(id,copy);
               }
               const resolved=resolveRebuildFeature(feature,inputs,cad,referenceUpdates,captureReferences);
-              shape=await this.operation(resolved,inputs,document.imports||{},document.features,{sourceFingerprint,rebuildVolumes:this.#rebuildVolumes});
+              const workbenchCheckpoint=feature.op==='jsWorkbenchSolid'&&feature.params.program?{
+                store:workbenchStore,featureId:current,
+                snapshots:(feature.refs??[]).map(id=>this.geometrySourceSnapshot(next.get(id)))
+              }:undefined;
+              shape=await this.operation(resolved,inputs,document.imports||{},document.features,{sourceFingerprint,
+                workbenchCheckpoint,rebuildVolumes:this.#rebuildVolumes});
             }
             if(shape&&!checkpoint&&feature.placement&&placementPolicy(feature.op)==='C'){const placed=placeCreation(shape,feature.placement);dispose(shape);shape=placed;}
           } finally {copies.forEach(dispose);}
@@ -1561,6 +1569,7 @@ export class CadKernel {
       this.displayFeatureId=null;
       this.shapes.forEach((shape, id) => { if (!reused.has(id) && !next.has(id)) dispose(shape); });
       this.shapes.forEach((shape, id) => { if (next.has(id) && next.get(id) !== shape && !reused.has(id)) dispose(shape); });
+      this.workbenchPrefix=workbenchStore;
       this.shapes = next; this.active = active; this.historySignature = signatures; this.importsSignature = importsSignature; this.renderCache = nextRenderCache;
       this.featureFingerprints=fingerprints;
       const retainedBases=new Set(),retain=shape=>{
@@ -1865,7 +1874,7 @@ export class CadKernel {
       return {data:binaryStl(mesh),mime:'model/stl',extension:'stl',report};
     } finally {dispose(combined);owned.forEach(dispose);}
   }
-  dispose() { this.importBases?.forEach(dispose);this.importBases?.clear();this.featureFingerprints=new Map();this.shapes.forEach(dispose); this.shapes.clear(); this.active.clear(); this.renderCache.clear();this.reliefLayerCache.clear();this.#rebuildVolumes=new WeakMap();this.geometryMetrics=new WeakMap();this.bodyMeasurements=new WeakMap();this.bodyDimensionCache=new WeakMap(); this.historySignature = []; this.importsSignature = ''; }
+  dispose() { this.workbenchPrefix=null;this.importBases?.forEach(dispose);this.importBases?.clear();this.featureFingerprints=new Map();this.shapes.forEach(dispose); this.shapes.clear(); this.active.clear(); this.renderCache.clear();this.reliefLayerCache.clear();this.#rebuildVolumes=new WeakMap();this.geometryMetrics=new WeakMap();this.bodyMeasurements=new WeakMap();this.bodyDimensionCache=new WeakMap(); this.historySignature = []; this.importsSignature = ''; }
 }
 
 

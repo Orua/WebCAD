@@ -639,3 +639,34 @@ test('same-parameter repair leaves the original cylinder and its spatial edges u
     assert.throws(()=>repairCurveParameters(cad,body,{maxEdgeShiftMm:1}),{code:'WORKBENCH_PCURVE_REPAIR_FAILED'});
   }finally{close();}
 });
+
+test('workbench prefix reuse reruns the gauge, restores after rejection and invalidates on source or upstream edit',async()=>{
+  const kernel=new CadKernel(cad.getOC());
+  const run=async program=>{
+    const doc=makeProject(program);
+    await kernel.rebuild(doc,{headless:true});
+    return kernel.activeShape('output').workbenchReport;
+  };
+  try{
+    const base=await planModel(1.1);
+    assert.equal((await run(base)).reusedSteps,0);
+    const check=structuredClone(base);
+    const gauge=check.nodes.find(n=>n.op==='cylinder');
+    gauge.params.radius=3.2;
+    const hot=await run(check);
+    assert.equal(hot.reusedSteps,4);
+    assert.equal(hot.checks.at(-1).overlapMm3,0);
+    const prior=kernel.activeShape('output').serialize();
+    gauge.params.radius=4.2;
+    await assert.rejects(run(check),{code:'WORKBENCH_CLEARANCE_FAILED'});
+    assert.equal(kernel.activeShape('output').serialize(),prior);
+    gauge.params.radius=3.1;
+    assert.equal((await run(check)).reusedSteps,4);
+    const update=await planModel(1.25);
+    assert.equal((await run(update)).reusedSteps,0);
+    const newSource=makeProject(update);
+    newSource.features[0].params.width=11;
+    await kernel.rebuild(newSource,{headless:true});
+    assert.equal(kernel.activeShape('output').workbenchReport.reusedSteps,0);
+  }finally{kernel.dispose();}
+});

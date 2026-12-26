@@ -1,3 +1,4 @@
+import {workbenchCheckpoint} from './program-checkpoint.js';
 import {canonicalJson} from '../contracts/operation-schema.js';
 import {releaseNativeBoolean} from '../modeling/io/native-boolean-lifetime.js';
 import {preciseVolume} from '../modeling/precise-volume.js';
@@ -175,14 +176,22 @@ export function placeWorkbenchShape(shape, placement = {}) {
   return shape;
 }
 
-export async function buildWorkbenchProgram(cad, program, refs, sources, execute) {
+export async function buildWorkbenchProgram(cad, program, refs, sources, execute, context) {
   const programRefs = checkWorkbenchProgram(program);
   if (canonicalJson(refs) !== canonicalJson(programRefs)) fail('工作台配方来源与历史引用不一致。', 'HISTORY_INVALID');
   const bound = new Map(refs.map((id, i) => [id, sources[i]]));
+  const checkpoint=workbenchCheckpoint(program.nodes,refs,context);
+  const saved=checkpoint?.read();
   const built = [];
-  const checks = [];
+  const checks = saved?.checks??[];
+  const reusedSteps=saved?checkpoint.cut+1:0;
   try {
-    for (const [index, {op, params, inputs}] of program.nodes.entries()) {
+    if(saved){
+      built.length=checkpoint.cut;
+      built.push(cad.deserializeShape(saved.brep));
+    }
+    for(let index=reusedSteps;index<program.nodes.length;index++){
+      const {op,params,inputs}=program.nodes[index];
       const shapes = inputs.map(i => built[i]);
       let shape, report;
       try {
@@ -233,8 +242,9 @@ export async function buildWorkbenchProgram(cad, program, refs, sources, execute
           default: shape = await execute(op, params, shapes);
         }
         if (!shape || shape.isNull) fail('操作生成空几何。');
-        built.push(shape);
         if (report) checks.push({node: index, op, ...report});
+        if(index===checkpoint?.cut)checkpoint.stage(shape,checks);
+        built.push(shape);
       } catch (error) {
         dispose(shape);
         if (error instanceof WebAssembly.RuntimeError) throw error;
@@ -245,7 +255,9 @@ export async function buildWorkbenchProgram(cad, program, refs, sources, execute
     }
     const output = built.at(-1);
     solidVolume(output, cad);
-    output.workbenchReport = {version: 1, stepCount: built.length, inputIds: [...refs], checks};
+    checkpoint?.commit();
+    output.workbenchReport = {version: 1, stepCount: built.length, inputIds: [...refs], checks,
+      ...(checkpoint?{reusedSteps}:{})};
     built.pop();
     return output;
   } finally { built.reverse().forEach(dispose); }

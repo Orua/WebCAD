@@ -29,6 +29,7 @@ export function describeWorkbenchOutput(item) {
   const title = `${item.name || item.key} · Zmax ${z} mm · ${volume} mm³`;
   if (!item.modelReport) return title;
   return [title, `${item.modelReport.stepCount} 步 · ${item.inputIds.length} 个来源`,
+    ...(item.modelReport.reusedSteps?['本次复用前 '+item.modelReport.reusedSteps+' 步，后续重新计算']:[]),
     ...previewMeasurements(item.modelReport)].join('\n');
 }
 

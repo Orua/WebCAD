@@ -1163,6 +1163,8 @@ getState().kernelPerformance 含 workerTiming、phaseTimings、snapshotStats、r
 
 页面入口：`window.webcad.api.connect()` → `searchTools({query:'workbench'})` / `getTools({ids:['workbench.putScript', ...]})` 读取完整卡片（含参数 schema、可执行状态、阻塞原因）。卡片由 `src/workbench/contracts.js` 单一注册源生成，与 `attachWorkbenchAPI` 实表用 `assertWorkbenchMethodsRegistered` 对齐。
 
+同一工作台仅修改末尾摆放或孔规时，可在预览 `outputs[].modelReport.reusedSteps` 读取本次建模执行复用的前序步数。来源、步骤或参数变化即重新计算。仅保留一份内存快照，Worker 终止时释放。孔规检查和末尾摆放仍按当前输入执行。历史输出中的报告记录的是生成该结果时的执行情况。
+
 从「创建 → 脚本工作台」选择内置示例，点「从示例新建」。系统创建独立实例并预览，点击应用后才写入几何。双瓣接谷可以分别调 A、B 的卷边并选择 G1 或 G2。修改源码时展开「编辑源码」。已有实例保留自己的源码和字段。
 
 页面 API 用 `workbench.listDefinitions({context,library:"builtin",query:"双瓣"})`，取返回的 definitionId、version，调用 `workbench.readDefinition({context,library:"builtin",definitionId,version})`。将 pack 交给 `workbench.importDefinition({context,pack,idempotencyKey})`。省略 library 只查当前工程。读回实例的 definitionId、definitionVersion、definitionSourceHash 可核对版本。编号或版本不存在时返回 WORKBENCH_DEFINITION_NOT_FOUND。未写入的源码需先写入，避免创建示例时丢失编辑。
