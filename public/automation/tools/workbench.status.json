@@ -19,7 +19,7 @@
     "查询运行编号"
   ],
   "category": "workbench",
-  "version": "1.90.0",
+  "version": "1.91.0",
   "contextPolicy": "identity",
   "description": "查询当前工程的预览回执。省略 runId 时返回指定工作台或当前工程的最近一次运行，尚无运行时 run 为 null。",
   "purpose": "查询当前工程的预览回执。省略 runId 时返回指定工作台或当前工程的最近一次运行，尚无运行时 run 为 null。",
@@ -220,5 +220,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:529208478b60b7d40f8e527297ae7856a46e32ce3166c3fb047e9bcee85be723"
+  "docsHash": "sha256:f199f805548c268ceaf16d6c83134299423a7f864e0f689c2bc3e012f5825be1"
 }

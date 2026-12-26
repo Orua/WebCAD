@@ -8,7 +8,7 @@
   "title": "删除对象锚点",
   "description": "args:{bodyId,anchorId,expectedAnchorVersion}；仅删除元数据。",
   "category": "command",
-  "version": "1.90.0",
+  "version": "1.91.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -254,5 +254,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c35190bbb0074942b9c9ea1e4b301d0821d536cdc16f8323330168977cfb9a11"
+  "docsHash": "sha256:17fe764c556bcb7dfbc256472b3dfa5389850195258671b92f904c140d564391"
 }

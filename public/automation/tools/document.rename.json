@@ -8,7 +8,7 @@
   "title": "工程改名",
   "description": "修改工程名称，保留几何。",
   "category": "command",
-  "version": "1.90.0",
+  "version": "1.91.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -294,5 +294,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d36cc2492318cf4ab2279a8d4b2b80e242aa68275c9d5590f1851266f085960b"
+  "docsHash": "sha256:26e5d0cedb71eeca59b9e4dfd6afc0255f638f356e0bcbb695835bf7951d087e"
 }

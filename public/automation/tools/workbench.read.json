@@ -15,10 +15,10 @@
     "read"
   ],
   "category": "workbench",
-  "version": "1.90.0",
+  "version": "1.91.0",
   "contextPolicy": "identity",
-  "description": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs 和提交时的 modelReport。",
-  "purpose": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs 和提交时的 modelReport。",
+  "description": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs。直接接面与组合建模的 outputs[].modelReport 为提交时的报告，旧件可重新预览取得。",
+  "purpose": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs。直接接面与组合建模的 outputs[].modelReport 为提交时的报告，旧件可重新预览取得。",
   "inputContract": "workbench.read({context,workbenchId})",
   "outputContract": "status:read, workbenchId, title, apiVersion, source, activeSource, definitionId, definitionVersion, definitionSourceHash, sourceHash, draftSourceHash, parameters, committedParameters, parameterHash, fields, outputs, provenance, status, error, lastReceipt, context",
   "argumentKeys": [
@@ -219,5 +219,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5020f3607a2a0dd04c12628d21ac1b3ac6250e926ed391324cee0d2528d5610b"
+  "docsHash": "sha256:995084a4f7218741437f6cbd9c8d368aaf32b75deb31c05b86d888067b06d008"
 }

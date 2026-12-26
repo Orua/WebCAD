@@ -2,7 +2,7 @@
   "id": "recoverUnsaved",
   "title": "recoverUnsaved",
   "category": "page-method",
-  "version": "1.90.0",
+  "version": "1.91.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -157,5 +157,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e6ac7a2c99ee0ee6028b289d8264cd323a6fc61d7d4fd4aaac85cf350697cebe"
+  "docsHash": "sha256:bdd10d35de0d1840544e743a4e6dbf69d1c7e376095bfb7c42a3080629e70908"
 }

@@ -15,7 +15,7 @@
     "工作台扩展"
   ],
   "category": "workbench",
-  "version": "1.90.0",
+  "version": "1.91.0",
   "contextPolicy": "identity",
   "description": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
   "purpose": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
@@ -161,7 +161,7 @@
       "callable": false,
       "callSite": "build",
       "title": "沿环形主面分段接合",
-      "description": "cad.makeRimSolid({center,rings,attachments,part?,baseZ:0}) → shape。环形核心同 makeRadialSolid。各接件从第 start 列开始，区间跨度为控制行点数减一，按环向递增排列，不可重叠或跨闭合缝，至少隔一跨。rows 自根向外，首行不含共边，所有接件合计不超过 10000 点。part=0 单出主体，1 起单出接件，省略生成整件。trim=0 留锐接，否则按原参数退让。handle 调节主体侧切向长度。限有序单平背。无效接界返回 PARAM_SCHEMA_INVALID，须先验局部过渡和各片轮廓，自交检查另做。",
+      "description": "cad.makeRimSolid({center,rings,attachments,part?,baseZ:0}) → shape。环形核心同 makeRadialSolid。各接件从第 start 列开始，区间跨度为控制行点数减一，按环向递增排列，不可重叠或跨闭合缝，至少隔一跨。rows 自根向外，首行不含共边，所有接件合计不超过 10000 点。part=0 单出主体，1 起单出接件，省略生成整件。trim=0 留锐接，否则按原参数退让。handle 调节主体侧切向长度。限有序单平背。预览 outputs[].modelReport.checks 读取 seams 与 protectedRegions。无效接界返回 PARAM_SCHEMA_INVALID，须先验局部过渡和各片轮廓，自交检查另做。",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -788,5 +788,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8b48601eb5f1e3280b6df7e59b1ece33670c2f714289c38291b6e8f5278ab747"
+  "docsHash": "sha256:c2a4c310df1c5947ac35f0740f4a688d7bbcd70536eb20eb15d27bd09a2b2b0a"
 }

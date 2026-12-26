@@ -15,10 +15,10 @@
     "提交脚本实体"
   ],
   "category": "workbench",
-  "version": "1.90.0",
+  "version": "1.91.0",
   "contextPolicy": "revision",
-  "description": "核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
-  "purpose": "核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
+  "description": "outputs[].modelReport 保留接面实测。核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
+  "purpose": "outputs[].modelReport 保留接面实测。核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
   "inputContract": "workbench.apply({context,workbenchId,runId,expectedSourceHash?,expectedParameterHash?,idempotencyKey})",
   "outputContract": "status:committed, createdBodyIds, createdFeatureIds, rebuiltBodyIds, outputs, sourceHash, parameterHash, context, requestContext",
   "argumentKeys": [
@@ -248,5 +248,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f996b50367e2eb31a4e6bfeb3622117a0dc7878ecf596ef01c354548f827f0b5"
+  "docsHash": "sha256:7d06d294bbbe9d9d369465dd93206936cd7009c7d70add7d390f09259205b90f"
 }

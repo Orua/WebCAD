@@ -2,7 +2,7 @@
   "id": "getModelLibrary",
   "title": "getModelLibrary",
   "category": "page-method",
-  "version": "1.90.0",
+  "version": "1.91.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -118,5 +118,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f37bc81773a5111fc296d866c47bb7d6c786ce1673e345bb3de762c5e3f1d509"
+  "docsHash": "sha256:4958dbd2d57105729a9cf8741731c4deb0249126f0bf8bab4b5e2fb0db0ba92c"
 }

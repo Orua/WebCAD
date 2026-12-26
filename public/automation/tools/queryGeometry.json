@@ -2,7 +2,7 @@
   "id": "queryGeometry",
   "title": "queryGeometry",
   "category": "page-method",
-  "version": "1.90.0",
+  "version": "1.91.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -207,5 +207,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:29639e9be64065cd00d9cc4d8e8c394e33af9f7b28567ad397daa7b20cdf8d36"
+  "docsHash": "sha256:d5b74ffdae79a11d8373ba0969990675dfdc49895d16bf90cbfbae4e5d24c883"
 }

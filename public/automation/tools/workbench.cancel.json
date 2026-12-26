@@ -15,7 +15,7 @@
     "停止脚本预览"
   ],
   "category": "workbench",
-  "version": "1.90.0",
+  "version": "1.91.0",
   "contextPolicy": "revision",
   "description": "取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。",
   "purpose": "取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。",
@@ -219,5 +219,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cdfe7007ba8cd94a3d44f5c96d9843df4547dfad0fcd83f8e278d1d4b3f515bf"
+  "docsHash": "sha256:f5d5c4c84a3eb91a2b87f9548a7f245a6997a3d569114cd7cc7f7a0fa33cbe28"
 }

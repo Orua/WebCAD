@@ -8,7 +8,7 @@
   "id": "files.confirmWritten",
   "title": "files.confirmWritten",
   "category": "file",
-  "version": "1.90.0",
+  "version": "1.91.0",
   "contextPolicy": "none",
   "label": "confirmWritten",
   "synonyms": [
@@ -165,5 +165,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:9e62b45a2d32dae87cc3102afd1a8d4bfe48b4e6f0205a6034c01b65aa70e772"
+  "docsHash": "sha256:43a30c7ecb001728be04923bd21312c28a9c5b550114a82eb79e97adcb1a241c"
 }
