@@ -2,31 +2,99 @@ import {releaseNativeBoolean} from './io/native-boolean-lifetime.js';
 import * as cad from 'replicad';
 const dispose=v=>{try{v?.delete?.();}catch{}};
 const pendingOrigins=new WeakMap();
-function ensureOrigins(shape){const signatures=pendingOrigins.get(shape);if(signatures){pendingOrigins.delete(shape);restoreFaceOrigins(shape,signatures);}}
-function key(face){
-  const center=face.center,box=face.boundingBox;
-  try{return JSON.stringify([face.geomType,...center.toTuple(),cad.measureArea(face),...box.bounds.flat()].map(x=>typeof x==='number'?Math.round(x*1e7)/1e7:x));}
-  finally{dispose(center);dispose(box);}
+const quantize=x=>typeof x==='number'?Math.round(x*1e7)/1e7:x;
+
+function areaOf(face){
+  // Same integration as cad.measureArea. Release the native properties now.
+  const properties=cad.measureShapeSurfaceProperties(face);
+  try{return properties.area;}finally{dispose(properties);}
+}
+function key(face,area){
+  let center,box;
+  try{
+    center=face.center;box=face.boundingBox;
+    return JSON.stringify([face.geomType,...center.toTuple(),area??areaOf(face),...box.bounds.flat()].map(quantize));
+  }finally{dispose(center);dispose(box);}
+}
+function faceKeys(shape){
+  const faces=shape.faces;
+  try{return faces.map(face=>key(face));}finally{faces.forEach(dispose);}
+}
+function ensureOrigins(shape){
+  const saved=pendingOrigins.get(shape);
+  if(saved){
+    const keys=faceKeys(shape);
+    shape.faceOrigins=matchOrigins(keys,saved);
+    pendingOrigins.delete(shape);
+    return keys;
+  }
+}
+function signaturesFor(shape,keys){
+  return keys.map((key,i)=>({key,origin:shape.faceOrigins?.[i]??null}));
 }
 export function originSignatures(shape){
-  ensureOrigins(shape);
-  const faces=shape.faces;try{return faces.map((f,i)=>({key:key(f),origin:shape.faceOrigins?.[i]??null}));}finally{faces.forEach(dispose);}
+  return signaturesFor(shape,ensureOrigins(shape)??faceKeys(shape));
 }
 export function restoreFaceOrigins(shape,signatures,{defer=false}={}){
   if(defer){pendingOrigins.set(shape,signatures);return;}
+  shape.faceOrigins=matchOrigins(faceKeys(shape),signatures);
+  pendingOrigins.delete(shape);
+}
+function matchOrigins(keys,signatures){
   const map=new Map(),duplicates=new Set();for(const row of signatures||[]){if(map.has(row.key))duplicates.add(row.key);else map.set(row.key,row.origin);}
   const parsed=(signatures||[]).map(row=>({...row,values:JSON.parse(row.key)}));
-  const faces=shape.faces;try{shape.faceOrigins=faces.map(f=>{
-    const k=key(f);if(duplicates.has(k))return null;if(map.has(k))return map.get(k);
+  return keys.map(k=>{
+    if(duplicates.has(k))return null;if(map.has(k))return map.get(k);
     // BRep serialization can round a surface centroid across the quantization
     // boundary. Surface-area integration also drifts after serialization (it
     // has squared length units). Require a unique match with 1 um coordinate
     // tolerance and 1 ppm area tolerance, never saved face ordering.
     const values=JSON.parse(k),matches=parsed.filter(row=>row.values.length===values.length&&row.values.every((v,i)=>typeof v==='number'?Math.abs(v-values[i])<=Math.max(1e-6,Math.abs(v)*(i===4?1e-6:1e-9)):v===values[i]));
     return matches.length===1?matches[0].origin:null;
-  });}finally{faces.forEach(dispose);}
+  });
 }
-export function copyFaceOrigins(source,target){ensureOrigins(source);if(source.faceOrigins)restoreFaceOrigins(target,originSignatures(source));return target;}
+
+// A Replicad clone wraps the same oriented, located OCCT topology. Prove
+// identity face by face, never infer it from ordinals across a BRep read.
+// Equal signature keys require equal quantized area, so only ties need the
+// full centroid / exact box to preserve the ambiguous-key rejection.
+function copyIdenticalOrigins(source,target){
+  if(!source.isEqual(target))return false;
+  const faces=source.faces;
+  let clones;
+  try{
+    clones=target.faces;
+    if(faces.length!==clones.length||!faces.every((face,i)=>face.isEqual(clones[i])))return false;
+    const groups=new Map(),areas=faces.map(areaOf);
+    const labels=faces.map((_,i)=>{
+      const area=JSON.stringify(quantize(areas[i]));
+      if(!groups.has(area))groups.set(area,[]);
+      groups.get(area).push(i);
+      return source.faceOrigins[i]??null;
+    });
+    for(const indices of groups.values()){
+      if(indices.length<2)continue;
+      const first=new Map();
+      for(const i of indices){
+        const k=key(faces[i],areas[i]);
+        if(first.has(k))labels[i]=labels[first.get(k)]=null;
+        else first.set(k,i);
+      }
+    }
+    target.faceOrigins=labels;
+    pendingOrigins.delete(target);
+    return true;
+  }finally{faces.forEach(dispose);clones?.forEach(dispose);}
+}
+export function copyFaceOrigins(source,target){
+  const keys=ensureOrigins(source);
+  if(source.faceOrigins){
+    if(!keys&&copyIdenticalOrigins(source,target))return target;
+    const signatures=signaturesFor(source,keys??faceKeys(source));
+    restoreFaceOrigins(target,signatures);
+  }
+  return target;
+}
 export function faceOriginIds(shape){
   ensureOrigins(shape);
   return [...new Set((shape.faceOrigins||[]).flatMap(row=>row?.featureIds||(row?.featureId?[row.featureId]:[])))];
