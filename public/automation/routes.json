@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.97.0",
-  "buildId": "61552721b7cfa3eb25202a4371069091897f1379-src-893c243e09c02a6c",
-  "catalogHash": "sha256:c40e42ba1d7beab55ffb9aab21679225777504346bca5d16ab90c87d063dbe4d",
-  "docsHash": "sha256:3c8d797343633c6cf322e03f2938dd0ca3acd8f2ff2c86a6b0025e035256d0cf",
+  "buildId": "5aa34c9a210f64eccb426b4f1b3b587a88467edd-src-dcb977058ebd08fb",
+  "catalogHash": "sha256:f6724687dbbdd7b91ef6c32fdcb7288590a034651b695584cf364ee596818279",
+  "docsHash": "sha256:be445bcde39f7067bb352162d008072bbf79654d983e4e2ef28537aebe27e294",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -1828,6 +1828,17 @@
       "method": "setDisplayPreferences",
       "usage": "全局 themeColor 与 snapThresholdMm 在当前浏览器持久化。"
     },
+    "spatialLine": {
+      "tools": [
+        "sketchProfile",
+        "run",
+        "getState",
+        "queryGeometry",
+        "history.undo"
+      ],
+      "method": "run",
+      "usage": "路径 → 导入与绘制 → 空间直线。点选或用世界/工作坐标定义线段；每段通过 sketchProfile 提交。AI 按世界端点构造放置平面和局部直线，走 run add sketchProfile。getState.fields:[\"inspection\"].spatialLine 回读人工草稿和读数，geometry 用 queryGeometry 验证端点。"
+    },
     "spatialSpline": {
       "tools": [
         "spatialSpline",
@@ -2311,6 +2322,7 @@
     "reliefSculpt": "精确浮雕精修 / sampleReliefHeight / prepareReliefSculpt / 修改参数或抑制特征 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销",
     "suppressFeature": "修改参数或抑制特征 / getState / 撤销 / 重做",
     "editSubdCage": "细分曲面体 / prepareCageEdit / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数或抑制特征 / getState / getHistory / getDebugReport",
+    "spatialLine": "绘制轮廓 / run / getState / queryGeometry / 撤销",
     "inspectSurfaceQuality": "曲面光顺检查 / surfaceAnalysis / getState",
     "inspectWallThicknessMap": "壁厚色图 / surfaceAnalysis / getState",
     "inspectSlopeContinue": "半坡续面 / analyzeSlopeContinue / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",

@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.97.0 · sha256:c40e42ba1d7beab55ffb9aab21679225777504346bca5d16ab90c87d063dbe4d
+API 1.97.0 · sha256:f6724687dbbdd7b91ef6c32fdcb7288590a034651b695584cf364ee596818279
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -14667,6 +14667,17 @@ workbench.invokeExtension: contextPolicy=revision
     ],
     "method": "execute",
     "usage": "subdBody 可选 conversionMode=adaptive，按 fittingTolerance 检查最终采样偏差，读取 conversion.adaptive。prepareCageEdit 读取控制笼或试算软选、拓扑和笔刷，用返回的 featureEdit 预览后提交。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getState({fields:[\"inspection\"]}) 的 inspection.cage 读取局部草稿、软权重、笔刷预览和世界显示点。getState 回读实体 subdApproximation 与最终偏差的世界坐标。"
+  },
+  "spatialLine": {
+    "tools": [
+      "sketchProfile",
+      "run",
+      "getState",
+      "queryGeometry",
+      "history.undo"
+    ],
+    "method": "run",
+    "usage": "路径 → 导入与绘制 → 空间直线。点选或用世界/工作坐标定义线段；每段通过 sketchProfile 提交。AI 按世界端点构造放置平面和局部直线，走 run add sketchProfile。getState.fields:[\"inspection\"].spatialLine 回读人工草稿和读数，geometry 用 queryGeometry 验证端点。"
   },
   "inspectSurfaceQuality": {
     "tools": [
