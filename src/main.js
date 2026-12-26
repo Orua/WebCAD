@@ -254,7 +254,10 @@ const ui=createUI(document.getElementById('app'),{
   publishRelation:relationFeedback.publish,
   inspectionChanged,
   inspectionContext:()=>({sessionId:pageSessionId,documentId:documentModel.documentId,documentInstanceId,revision}),
-  onCreateVectorFace:(profile,context)=>runEditorAction('feature.add',{op:'sketchProfile',name:'导入矢量轮廓',params:profile,refs:[]},{fromUI:true,context}),
+  onCreateVectorFace:(profile,context)=>{
+    const card=getOperation('sketchProfile');
+    return runEditorAction('feature.add',{op:card.id,opVersion:card.version,schemaHash:card.schemaHash,name:'导入矢量轮廓',params:profile,refs:[]},{fromUI:true,context});
+  },
   initialDocumentName:documentModel.name,
   onAction:(action,params)=>traceDebug('ui',action,params,()=>performAction(action,params)).catch(error=>{reportError(error);return false;}),
   onRoundGuide:(report,handlers)=>viewport.setRoundGuide(report,handlers),
