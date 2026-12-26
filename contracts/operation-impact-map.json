@@ -4273,6 +4273,31 @@
   },
   "changes": [
     {
+      "operation": "workbench.cut-sew-rims",
+      "sourcePaths": [
+        "src/modeling/face-origins.js",
+        "src/cad-kernel.js",
+        "src/surface-repair.js",
+        "src/workbench/match-patch-rims.js",
+        "src/workbench/model-guide.js"
+      ],
+      "localImpact": "Preserve raw Boolean topology on revolution surfaces, reject an empty cut before volume integration, sew a closed single-face shell, and match patch rims by geometric projection.",
+      "servicesImpact": "Existing local WASM and workbench execution paths.",
+      "nativeImpact": "Use the existing browser OCCT bindings.",
+      "logoImpact": "No logo processing changes.",
+      "contractImpact": "Empty cut receipt explains that no solid remains. Full spherical patches can be sewn without a cap. An already matching patch retains its control net, and displacement limits still apply to any adjustment.",
+      "documentImpact": "Saved workbench recipes keep their existing format. Failed candidates leave the committed document intact.",
+      "cacheImpact": "Regenerate the tool cards, route links and knowledge package for the new patch version.",
+      "requiredTests": [
+        "tests/flat-back-workbench.test.mjs",
+        "tests/surface-repair.test.mjs",
+        "tests/face-origin-copy.test.mjs",
+        "tests/face-origin-restore.test.mjs",
+        "tests/boolean-result-selection.test.mjs"
+      ],
+      "manualChecks": ["Reproduce the four reported workbench scenarios at the deployed localhost entry."]
+    },
+    {
       "operation": "viewport.panelMenu",
       "sourcePaths": ["src/ui.js", "src/ui/config/ui-layout.js", "src/workspace-upgrade.css"],
       "localImpact": "The file menu opens the display, same-camera comparison and camera bookmark panels from labeled icon buttons.",
