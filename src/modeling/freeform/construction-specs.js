@@ -73,7 +73,9 @@ export const specs={
   },
   curveOnSurface:{
     name:'面上参数曲线',result:'edge',aliases:['UV 画线','curve on surface'],
-    notes:'按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。',
+    notes:'按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线至少需要三个不同的面上点，首尾点不重复。',
+    constraint:{not:{properties:{closed:{const:true},uvPoints:{maxItems:2}},
+      description:'闭合面上曲线至少需要三个不同的点。'}},
     fields:{target:face('选目标面'),
       shortestU:{kind:'choice',label:'圆柱 U 跨缝',min:0,options:{false:'按原参数',true:'短向跨缝'},value:false,schema:{type:'boolean'}},
       uvPoints:{label:'U, V 比例，每行一点',kind:'points',value:[[.1,.2],[.5,.8],[.9,.2]],schema:list(list({type:'number',minimum:0,maximum:1},2,2),2,64)},
@@ -118,7 +120,7 @@ export const constructionContracts=mapTools(s=>{
   const fields=Object.entries(s.fields);
   const properties=Object.fromEntries(fields.map(([name,field])=>[name,{...field.schema,description:field.label}]));
   return {description:s.name+' / '+s.aliases.at(-1),refs:{min:s.minRefs??1,max:16},notes:s.notes,
-    paramsSchema:{type:'object',additionalProperties:false,properties,required:fields.filter(([,f])=>f.min!==0).map(([key])=>key)}};
+    paramsSchema:{type:'object',additionalProperties:false,properties,required:fields.filter(([,f])=>f.min!==0).map(([key])=>key),...s.constraint}};
 });
 export const examples=mapTools(s=>Object.fromEntries(Object.entries(s.fields).map(([k,f])=>[k,f.value])));
 export const constructionRoutes=mapTools((s,id)=>({tools:[id,'queryGeometry','preview.start','preview.commit'],method:'execute',usage:s.notes}));

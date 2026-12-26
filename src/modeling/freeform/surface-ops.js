@@ -199,6 +199,15 @@ function curveOnSurface(p,ctx){
   const {hold,oc,cad}=ctx;
   const {face,surface,u,v}=targetSurface(ctx.sources,p.target,cad,hold,new Map());
   const data=p.uvPoints.map(([x,y])=>[x,y,0]);
+  if(p.closed){
+    const distinct=[];
+    for(const [x,y] of data){
+      const point=tuple(hold(surface.Value(u(x),v(y))));
+      if(!distinct.some(other=>distance(other,point)<=1e-7))distinct.push(point);
+      if(distinct.length===3)break;
+    }
+    need(distinct.length===3,'闭合面上曲线至少需要三个不同的点。');
+  }
   if(p.shortestU){
     need(!p.closed&&face.geomType==='CYLINDRE'&&Math.abs(u(1)-u(0)-2*Math.PI)<1e-8,
       '短向跨缝仅适用于完整一周圆柱面上的开放线。');

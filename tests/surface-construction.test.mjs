@@ -131,6 +131,24 @@ test('periodic U explicitly chooses the short direction while old paths retain t
  }finally{dispose(...faces,shaft);}
 });
 
+test('closed surface curves require three distinct points on the actual cylinder',()=>{
+  const shaft=cad.makeCylinder(10,20),faces=shaft.faces;
+  const faceId=faces.findIndex(face=>face.geomType==='CYLINDRE');
+  const draw=(uvPoints,closed)=>run('curveOnSurface',[shaft],{target:f(0,faceId),uvPoints,closed});
+  try {
+    assert.throws(()=>draw([[.2,.2],[.5,.5]],true),{code:'FREEFORM_CURVE'});
+    assert.throws(()=>draw([[0,.2],[.5,.5],[1,.2]],true),{code:'FREEFORM_CURVE'});
+    const open=draw([[.2,.2],[.5,.5]],false);
+    const loop=draw([[.2,.2],[.5,.5],[.3,.7]],true);
+    try {
+      assert.ok(open.length>0&&validShape(open,oc));
+      const a=loop.startPoint,b=loop.endPoint;
+      try {near(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),0);assert.ok(validShape(loop,oc));}
+      finally {dispose(a,b);}
+    } finally {dispose(open,loop);}
+  } finally {dispose(...faces,shaft);}
+});
+
 test('variable bridges reject crossed rails whose middle collapses even with neutral weights',()=>{
   const supports=[0,8].map(y=>cad.makePolygon([[0,y,0],[12,y,0],[12,y,4],[0,y,4]]));
   const rails=supports.map((face,refIndex)=>{
