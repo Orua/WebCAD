@@ -1997,7 +1997,7 @@
       "workbench.cancel"
     ],
     "method": "workbench.read",
-    "usage": "workbench.status 不传 runId 查询最近运行与 active。打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，用 outputs[].modelReport.checks 检查接界间隙、法向差、法曲率差、同源保护点及 G2 保留中段对 G1 的偏移和曲率峰值，用 profiles[].sections 比较固定截面的最低点与极值数，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
+    "usage": "workbench.status 不传 runId 查询最近运行与 active。打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，用 outputs[].modelReport.checks 的 rims 核对孔口修正，检查接界间隙、法向差、法曲率差、同源保护点及 G2 保留中段对 G1 的偏移和曲率峰值，用 profiles[].sections 比较固定截面的最低点与极值数，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
   },
   "scriptWorkbench": {
     "tools": [

@@ -3,7 +3,7 @@
   "title": "IGES/IGS 导入",
   "description": "当前静态版不含原本的本机 IGES 转换。可先在现有 CAD 工具中离线转 STEP。",
   "category": "unavailable",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "implementationStatus": "unavailable",
   "contractStatus": "unavailable",
   "runtimeAvailability": "unavailable",
@@ -66,5 +66,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:aad5bedaefe1ab88bc83223fbe363443b256c20e5937589c42a91e764b2c3dcb"
+  "docsHash": "sha256:9fc2a5808254633cd68f314a81ab8e5bee0829d1a090549e3bf37d78ac76c30e"
 }

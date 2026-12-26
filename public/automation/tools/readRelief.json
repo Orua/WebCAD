@@ -2,7 +2,7 @@
   "id": "readRelief",
   "title": "readRelief",
   "category": "page-method",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -370,5 +370,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:22c96e02aa5a843e958308d9480a747aef78a06821e7c7935f70dd74b12e9ac0"
+  "docsHash": "sha256:a2f8ddcdbb7688110ce71dcf2900a552c8e1585ddb50ca5fec247632792b633a"
 }

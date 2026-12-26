@@ -2,7 +2,7 @@
   "id": "resolveModelLibrary",
   "title": "resolveModelLibrary",
   "category": "page-method",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -216,5 +216,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b725f8178d45b6ac764c9dd3c21bacf3480b7df1d5dd8ee74cc041d99c6221d0"
+  "docsHash": "sha256:0d9ec0894bf133f19938041662299e67d66fe046eeafa231bdb72f9643a72421"
 }

@@ -2,7 +2,7 @@
   "id": "getUILayout",
   "title": "getUILayout",
   "category": "page-method",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -149,5 +149,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:04384ccb0ac16e2a88050c42ff237b83b7461d3a0e95a07548f27af128d97c70"
+  "docsHash": "sha256:01c2b42ffcad105c877899be1912f4352ccda64564c30a6c15dd0f3b06da6599"
 }

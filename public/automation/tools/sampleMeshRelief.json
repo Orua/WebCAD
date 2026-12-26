@@ -2,7 +2,7 @@
   "id": "sampleMeshRelief",
   "title": "sampleMeshRelief",
   "category": "page-method",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -228,5 +228,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:7e54d4f0c0dd41d4b58969feaa31701654c33fc18c2c4cf629c4449528f8b1fa"
+  "docsHash": "sha256:f0df52f991ce8181e100cc0e0e3f427c11661cfc7a4fc53888e379284d98fc0f"
 }
