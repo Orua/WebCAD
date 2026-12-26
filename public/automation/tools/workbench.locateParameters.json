@@ -14,7 +14,7 @@
     "locateParameters"
   ],
   "category": "workbench",
-  "version": "1.93.0",
+  "version": "1.95.0",
   "contextPolicy": "identity",
   "description": "返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。",
   "purpose": "返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。",
@@ -242,5 +242,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2786307bff8eaed91ad27d9aeb5f8444c2c81cd76132ce0a7875d2d26095664f"
+  "docsHash": "sha256:afba0c90170db2e925f582f2ddbfab871e054174ec66c3ec82488143ec62e561"
 }

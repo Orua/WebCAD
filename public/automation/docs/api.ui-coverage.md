@@ -452,7 +452,7 @@
       "getState"
     ],
     "method": "workbench.preview",
-    "usage": "脚本工作台从工程选取精确来源，在 build 中组合旋转、放样、布尔、局部曲面接补、G1 或 G2 主面接续及等高内缘闭环、平台浮面、变半径过渡、参数域裁剪、周期边局部修正、裁线同参修正和孔规检查。画布预览后应用，按输出键原位更新。"
+    "usage": "脚本工作台从工程选取精确来源，在 build 中组合旋转、放样、布尔、局部曲面接补（replaceFaceRegion.matchRims 可贴合两条补片边并回读 rimMatch）、G1 或 G2 主面接续及等高内缘闭环、平台浮面、变半径过渡、参数域裁剪、周期边局部修正、裁线同参修正和孔规检查。画布预览后应用，按输出键原位更新。"
   },
   "linearPattern": {
     "tools": [
@@ -1983,7 +1983,7 @@
       "workbench.cancel"
     ],
     "method": "workbench.read",
-    "usage": "workbench.status 不传 runId 查询最近运行与 active。打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，用 outputs[].modelReport.checks 检查接界间隙、法向差、法曲率差、同源保护点及 G2 保留中段对 G1 的偏移和曲率峰值，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
+    "usage": "workbench.status 不传 runId 查询最近运行与 active。打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，用 outputs[].modelReport.checks 检查接界间隙、法向差、法曲率差、同源保护点及 G2 保留中段对 G1 的偏移和曲率峰值，用 profiles[].sections 比较固定截面的最低点与极值数，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
   },
   "scriptWorkbench": {
     "tools": [

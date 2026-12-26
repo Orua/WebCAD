@@ -2,7 +2,7 @@
   "id": "invoke",
   "title": "invoke",
   "category": "page-method",
-  "version": "1.93.0",
+  "version": "1.95.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -96,5 +96,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5c939c1105f14ce2d2dd0af79ad724ae90c4ac637295c36418d3f892b7aefcc4"
+  "docsHash": "sha256:d3d5ce38e98ad1731156912785f24de019e0de42b843680ddb5edbc0d2c08b73"
 }

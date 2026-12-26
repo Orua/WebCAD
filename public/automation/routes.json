@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
-  "pageApiVersion": "1.93.0",
-  "buildId": "16005bb63c774dd52a1185565b69850eda876e0b-src-22beac34500f2358",
-  "catalogHash": "sha256:9a529fc7003b23536fde0b8f942b1a9159f49a73aa6514456abc190a296752f0",
-  "docsHash": "sha256:fd7d18ef4e38a65f2a9df88e5ab44aa660267cf29515096e2a795399f1af53bb",
+  "pageApiVersion": "1.95.0",
+  "buildId": "c770e55d37b020253c8525e81a186c3e44b10241-src-a1d551e3f98ffa4f",
+  "catalogHash": "sha256:7a17b9d5f3b595f40472a6bed18cf203994b56d8929c906e4cfdc8642c3126ad",
+  "docsHash": "sha256:ebdb80be25fe74805f8747b5d6914f49ce6be945c71c5fb89d25a122852d7a11",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -806,7 +806,7 @@
         "getState"
       ],
       "method": "workbench.preview",
-      "usage": "脚本工作台从工程选取精确来源，在 build 中组合旋转、放样、布尔、局部曲面接补、G1 或 G2 主面接续及等高内缘闭环、平台浮面、变半径过渡、参数域裁剪、周期边局部修正、裁线同参修正和孔规检查。画布预览后应用，按输出键原位更新。"
+      "usage": "脚本工作台从工程选取精确来源，在 build 中组合旋转、放样、布尔、局部曲面接补（replaceFaceRegion.matchRims 可贴合两条补片边并回读 rimMatch）、G1 或 G2 主面接续及等高内缘闭环、平台浮面、变半径过渡、参数域裁剪、周期边局部修正、裁线同参修正和孔规检查。画布预览后应用，按输出键原位更新。"
     },
     "language": {
       "tools": [
@@ -2117,7 +2117,7 @@
         "workbench.cancel"
       ],
       "method": "workbench.read",
-      "usage": "workbench.status 不传 runId 查询最近运行与 active。打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，用 outputs[].modelReport.checks 检查接界间隙、法向差、法曲率差、同源保护点及 G2 保留中段对 G1 的偏移和曲率峰值，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
+      "usage": "workbench.status 不传 runId 查询最近运行与 active。打开脚本工作台，从示例新建（listDefinitions/readDefinition 传 library:\"builtin\"，importDefinition 传 pack）或修改源码、选择来源、调整参数，用 outputs[].modelReport.checks 检查接界间隙、法向差、法曲率差、同源保护点及 G2 保留中段对 G1 的偏移和曲率峰值，用 profiles[].sections 比较固定截面的最低点与极值数，检查预览体积、复用步数、接缝、截面半径误差和切除体积。"
     },
     "workspace": {
       "tools": [

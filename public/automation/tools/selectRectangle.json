@@ -2,7 +2,7 @@
   "id": "selectRectangle",
   "title": "selectRectangle",
   "category": "page-method",
-  "version": "1.93.0",
+  "version": "1.95.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -247,5 +247,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:24d66eebd180f9ec021fb45083223420d4fee0f77c2ae479358f269f1ab8729a"
+  "docsHash": "sha256:452e3b52dabf6cdba6b958068b4778f01166887fa8211a8a78b2a04e77a1723b"
 }

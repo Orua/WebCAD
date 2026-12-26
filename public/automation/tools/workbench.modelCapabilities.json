@@ -11,6 +11,10 @@
     "组合建模",
     "动态三维代码",
     "局部曲面接补",
+    "补片贴合",
+    "边缘贴合",
+    "修顺裁线",
+    "matchRims",
     "周期边局部修正",
     "裁线同参修正",
     "变半径",
@@ -28,10 +32,10 @@
     "孔规"
   ],
   "category": "workbench",
-  "version": "1.93.0",
+  "version": "1.95.0",
   "contextPolicy": "identity",
-  "description": "读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
-  "purpose": "读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
+  "description": "读取 build 内的精确建模操作、参数和输入数量，包括 replaceFaceRegion.matchRims 补片边缘贴合、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
+  "purpose": "读取 build 内的精确建模操作、参数和输入数量，包括 replaceFaceRegion.matchRims 补片边缘贴合、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
   "inputContract": "workbench.modelCapabilities({context})",
   "outputContract": "status:read, programVersion, limits, operations[{op,paramsSchema,minInputs,maxInputs}], context",
   "argumentKeys": [
@@ -229,5 +233,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9e303e6a858fd5533289bbbbe535643cb0e0f5e4235698fbf6748ea30e5253fb"
+  "docsHash": "sha256:aa30ee0c48337e96c7c5fc1c4069fca8fecf3f8135c8d7607090a59c49c14e3d"
 }

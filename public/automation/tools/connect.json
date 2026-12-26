@@ -2,7 +2,7 @@
   "id": "connect",
   "title": "connect",
   "category": "page-method",
-  "version": "1.93.0",
+  "version": "1.95.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -126,5 +126,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:722d07d7e8e89a4ea8681fa8f845376dbfdd7a5c91fb80e3ec1f60bbb2a0d2b4"
+  "docsHash": "sha256:8f8346efd5d3f53c9a23facbcbfaa54df0651d26010027c8827722135c1f47d9"
 }

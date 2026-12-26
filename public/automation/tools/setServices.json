@@ -2,7 +2,7 @@
   "id": "setServices",
   "title": "setServices",
   "category": "page-method",
-  "version": "1.93.0",
+  "version": "1.95.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -141,5 +141,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a75a33e331811ac0d8f0e32ea4ae2717b85a1af71312f12c7cc7a6f7dddc1175"
+  "docsHash": "sha256:71f77868193bcc6c684b56e2404cc21615de19c509bb67ea69a0c0521cffec57"
 }

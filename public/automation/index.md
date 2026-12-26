@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.93.0 · 操作目录 sha256:9a529fc7003b23536fde0b8f942b1a9159f49a73aa6514456abc190a296752f0
+API 1.95.0 · 操作目录 sha256:7a17b9d5f3b595f40472a6bed18cf203994b56d8929c906e4cfdc8642c3126ad
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -490,12 +490,12 @@ API 1.93.0 · 操作目录 sha256:9a529fc7003b23536fde0b8f942b1a9159f49a73aa6514
 - `files.write` · browser-file-adapter · write({resourceId,handle}); previously authorized FileSystemFileHandle.
 - `files.confirmWritten` · browser-file-adapter · confirmWritten({resourceId,size,sha256}); only after the authorized client has written and read back this native project artifact. Exact size and hash must match the retained generated resource.
 - `files.release` · browser-file-adapter · release({resourceId}); current page resource ID.
-- `workbench.modelCapabilities` · page-workbench-adapter · 读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。
+- `workbench.modelCapabilities` · page-workbench-adapter · 读取 build 内的精确建模操作、参数和输入数量，包括 replaceFaceRegion.matchRims 补片边缘贴合、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。
 - `workbench.list` · page-workbench-adapter · 列出当前工程中的脚本工作台实例及源码/参数哈希与输出键。
 - `workbench.read` · page-workbench-adapter · 按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs。直接接面与组合建模的 outputs[].modelReport 为提交时的报告，旧件可重新预览取得。
 - `workbench.putScript` · page-workbench-adapter · 创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。
 - `workbench.setParameters` · page-workbench-adapter · 替换草稿参数对象或按顶层键合并 patch。按条目 ID 在当前列表中找到要更新的记录后提交新列表。
-- `workbench.preview` · page-workbench-adapter · 在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差、protectedRegions 保护区偏移和 profiles 对 G1 中段的同参偏差，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。
+- `workbench.preview` · page-workbench-adapter · 在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。接补启用 matchRims 时读 modelReport.checks[].rimMatch 的实际位移上界、贴合前后偏差和受保护 V 范围，超限查 error.details。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差、protectedRegions 保护区偏移和 profiles 对 G1 中段的同参偏差及可选 sections 固定截面下陷，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。
 - `workbench.status` · page-workbench-adapter · 查询当前工程的预览回执。省略 runId 时返回指定工作台或当前工程的最近一次运行，尚无运行时 run 为 null。
 - `workbench.cancel` · page-workbench-adapter · 取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。
 - `workbench.apply` · page-workbench-adapter · outputs[].modelReport 保留接面实测。核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。

@@ -15,7 +15,7 @@
     "list"
   ],
   "category": "workbench",
-  "version": "1.93.0",
+  "version": "1.95.0",
   "contextPolicy": "identity",
   "description": "列出当前工程中的脚本工作台实例及源码/参数哈希与输出键。",
   "purpose": "列出当前工程中的脚本工作台实例及源码/参数哈希与输出键。",
@@ -212,5 +212,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:63b26da3d3507ed8f975cb8bccc936c8c51c9bbf614a011f6a214ec35e85ebbb"
+  "docsHash": "sha256:70eaa9af38f1cefb266d02b5ba017b677cf8af1ea473a827ca8f46a049067c2e"
 }
