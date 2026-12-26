@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.88.0 · sha256:9d0f350e15d601bdbd9130d1798c2978fd60b4ad913f2c2498a2a6d41a092b5c
+API 1.88.0 · sha256:aeb1ec021c9bcb7ed9c47edf51e616424db23ef661386372850e6a53a664f3b7
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -3378,6 +3378,8 @@ workbench.invokeExtension: contextPolicy=revision
 surfaceAnalysis({context,mode,bodyId,...}) 使用当前修订号。zebra 在视图中按法向生成反光条纹，zebraDirection 为 vertical 或 horizontal，stripes 为 6–36。comb 指定 edgeId，可用 8–64 点取样，返回实际采样位置、曲率和曲率向量。thickness 指定 1–4 张当前 faceIds、每方向采样数 grid 及可选的 thresholdMm 和世界方向 direction；总候选点不超过 100。使用每个点首次离开连续材料的厚度，回读 thinnest、belowThreshold、outside 和 unresolved。按已测出的点着色，最薄值以实际测点为范围。showInView:false 仅返回数据，mode=clear 清除临时覆盖。进入预览或更新几何后重新检查。
 
 draft 拔模色图、rainbow 彩虹角度、isophote 等倾角纹传世界方向 direction。draft 的 thresholdDeg 为临界角，红负、绿正、黄临界。isophote 的 stripes 指条纹数。按渲染法向显示，不证明整件能脱模。可传 probe={faceId,pointMm} 定位实面内一点，读取有符号 draftDeg、angleDeg 及投影残差。
+
+使用 surfaceAnalysis({context,mode:"edgeAudit",bodyId}) 对整个精确对象做严格有效性检查。未选边时只在失败面定位超差；传 edgeId 则只测该边在各面的使用，strictValid 仍指整件。samples 指每处的采样数，范围 33 至 4097，默认 1201。采样总预算 500000 点，最多 512 处。overruns 给出三维边和面上裁线按相同参数回算的最大采样偏差与位置。红点标示这些位置。退化、不同参数、未覆盖边界等未测情况见 unresolved。omittedUses 为超过预算未检查的处数。unlocatedFaceIds 表示严格检查失败但未定位超差见证点的面。未采到超差不能代替严格结论。只读检查不提高边公差、不修改模型。
 
 pathNormals 传 faceIds、pathMm（世界坐标）和可选 direction，沿指定方向投影到实际裁剪面。均匀按测线弧长采样，返回法向、相邻变化、最差位置和未解站位。seams 传 edgeId/edgeIds，可给 faceIds 限定正面及 intentionalEdgeIds 标注设计棱。faceRoles 可标注已确认为 front、side、back 或 detail 的面；每条边仍输出实测夹角及未解点。用实面 pcurve 与 D1 量两侧法向、间隙、端点，保留范围外边与失解报告。
 
@@ -12805,7 +12807,7 @@ workbench.invokeExtension: contextPolicy=revision
 - inspectDesign：按显式验收要求检查尺寸、材料点或实体数等；不猜产品合格标准。
 - inspectFit：检查两体干涉/配合关系；不是单体壁厚。
 - inspectThickness：沿明确射线测局部厚度；不代表整件最小壁厚证明。
-- surfaceAnalysis：用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。
+- surfaceAnalysis：用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。
 - analyzeSlopeContinue：按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。
 - slopeContinue：沿共边两侧原边界续面，验证下降截面和孔区贯通，预览或提交唯一闭合实体。
 - inspectDraft：按指定脱模方向检查拔模；不是修改斜度。
@@ -14590,7 +14592,7 @@ workbench.invokeExtension: contextPolicy=revision
       "surfaceAnalysis"
     ],
     "method": "surfaceAnalysis",
-    "usage": "通过 mode=draft/rainbow/isophote、direction 和 probe 检查拔模及倾角。mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。pathNormals 检查选面上的实际法向测线，seams 检查实面接界，continuity 返回采样间隙 mm、法向夹角 °、横向法曲率差 mm⁻¹、最差位置及缺测原因。mode=clear 清除视图分析。"
+    "usage": "通过 mode=draft/rainbow/isophote、direction 和 probe 检查拔模及倾角。mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。edgeAudit 按整个对象做严格边面检查，按失败面或所选 edgeId 定位超差，samples 控制采样数。pathNormals 检查选面上的实际法向测线，seams 检查实面接界，continuity 返回采样间隙 mm、法向夹角 °、横向法曲率差 mm⁻¹、最差位置及缺测原因。mode=clear 清除视图分析。"
   },
   "inspectWallThicknessMap": {
     "tools": [
@@ -137191,7 +137193,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceAnalysis",
-        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
         "id": "analyzeSlopeContinue",
@@ -137217,7 +137219,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0929083ef122b95b01b30c94bd9caac8c53d670a8bdcd9a5282be81445c3bfa0"
+  "docsHash": "sha256:a63aa9709e1472670ea9d9ffcc8d27dbfe5217b43320b2cf5da8bb7e627f1ab2"
 }
 ```
 
@@ -215630,7 +215632,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceAnalysis",
-        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
         "id": "analyzeSlopeContinue",
@@ -215672,7 +215674,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1f0ff289729cb9398fb884f335c94a98e74ee77c3a5b6e83fdf1f6f5fc6a1c74"
+  "docsHash": "sha256:cef832283d2f03cbb5ccc9b3b2d176da7a9fcac53fbf598cfc8dd520634dd7b6"
 }
 ```
 
@@ -215848,7 +215850,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceAnalysis",
-        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
         "id": "analyzeSlopeContinue",
@@ -215878,7 +215880,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a9fd989a9baae6285734addb43bc85f643b95c80bcb2cd13fc4a6a624b41808f"
+  "docsHash": "sha256:4a5ef05790abb8ab4fca8faed17886a6e424bad22511bd7f3a38f667732ce3f9"
 }
 ```
 
@@ -216718,7 +216720,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceAnalysis",
-        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
         "id": "analyzeSlopeContinue",
@@ -216748,7 +216750,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c1fd359b8d4d25b0b622dffd8014f0665f0ae489cba0c782b6dba6a74e8fbf6f"
+  "docsHash": "sha256:2b9bcd10b728326be04f094a33df30072a8ef6399311f135f0fabe1cd11c6e18"
 }
 ```
 
@@ -217107,7 +217109,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceAnalysis",
-        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
         "id": "analyzeSlopeContinue",
@@ -217137,7 +217139,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fb0bb227333a045161599b1fd537ee62d4ef5ae8a938c51501aa2d81d1a7bd6f"
+  "docsHash": "sha256:131ea929c24db7f7974ac6e12a1a4bde8c92648b3381c75d40ebfc29e03cfe7f"
 }
 ```
 
@@ -217510,7 +217512,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceAnalysis",
-        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
         "id": "analyzeSlopeContinue",
@@ -217540,7 +217542,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:31f24fc8c059c957fccdf6cc4ed36d0c06b58e4f4099406cc5de24ce7238b911"
+  "docsHash": "sha256:2dcd46e7a6a5c7f50722c17167cccd05ad54e11e1cf5b2597d034071edac1a3d"
 }
 ```
 
@@ -217732,7 +217734,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceAnalysis",
-        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
         "id": "analyzeSlopeContinue",
@@ -217758,7 +217760,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1cdbc686112f04caf9a148897fc899dcba1e9eb1df40e74aac39b9a653c6bb44"
+  "docsHash": "sha256:114d6a11e0e18e9b8811b17aa9f744416e4280e5d7d424ffd4aba9e7071d055b"
 }
 ```
 
@@ -217940,7 +217942,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceAnalysis",
-        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
         "id": "analyzeSlopeContinue",
@@ -217974,7 +217976,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6ca0a2a7ce4360bf43989c8cd1ac1bcf45e6d4c271256bcc3f577ed91fa8bdfd"
+  "docsHash": "sha256:df83f7c8786f692c427cd22ac78e25250a819373e2c2af1225220adfa9a05695"
 }
 ```
 
@@ -218422,7 +218424,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceAnalysis",
-        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
         "id": "analyzeSlopeContinue",
@@ -218456,7 +218458,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e8e131bc88784e219bc5cf2064d1ccf83a5a280d8dc622fe4edb1fcc2c96befd"
+  "docsHash": "sha256:1719b4246517c3444874b1dba6000c862f668f72d74f21d5a37edd616b161b32"
 }
 ```
 
@@ -218949,7 +218951,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceAnalysis",
-        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
         "id": "analyzeSlopeContinue",
@@ -218979,7 +218981,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:602fcdc48225678fd78585f00a88c188a52e7703d5ede755540c3cbd9060d671"
+  "docsHash": "sha256:1453521eb7a13d10fa7399e80e49b603fbb6396b63113e44daf6ca765b63f94a"
 }
 ```
 
@@ -219379,6 +219381,68 @@ workbench.invokeExtension: contextPolicy=revision
             "type": "integer",
             "minimum": 6,
             "maximum": 36
+          }
+        },
+        "required": [
+          "context",
+          "mode",
+          "bodyId"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "context": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sessionId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentInstanceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expectedRevision": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "sessionId",
+              "documentId",
+              "documentInstanceId"
+            ]
+          },
+          "mode": {
+            "const": "edgeAudit"
+          },
+          "bodyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "showInView": {
+            "type": "boolean"
+          },
+          "edgeId": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "samples": {
+            "type": "integer",
+            "minimum": 33,
+            "maximum": 4097
           }
         },
         "required": [
@@ -219854,22 +219918,25 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "surfaceAnalysis",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。mode=clear 仅发 context 与 mode。",
+  "description": "surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。edgeAudit 整件严格检查，默认定位失败面或显式指定 edgeId，samples 为 33–4097（默认 1201）。mode=clear 仅发 context 与 mode。",
   "synonyms": [
     "surfaceAnalysis",
+    "严格边面检查",
+    "边面超差",
     "斑马纹",
     "曲率梳",
     "壁厚色图",
     "拔模角",
     "彩虹角度",
     "等倾角纹",
+    "edgeAudit",
     "曲面光顺检查",
     "zebra",
     "curvature comb",
     "thickness map"
   ],
-  "inputContract": "surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。mode=clear 仅发 context 与 mode。",
-  "outputContract": "read、viewApplied、采样与最薄测点。seams 的 continuity 及 edges[].continuity 返回 maxGapMm、maxAngleDeg、maxCurvatureDeltaPerMm、worst、coverage、missingSamples 和 reasons。diagnostics.regions 含高亮区域、范围与修复建议。仅为采样，缺测不可判通过。按当前修订绑定对象与拓扑，显示层不参与几何提交。",
+  "inputContract": "surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。edgeAudit 整件严格检查，默认定位失败面或显式指定 edgeId，samples 为 33–4097（默认 1201）。mode=clear 仅发 context 与 mode。",
+  "outputContract": "read、viewApplied、采样与最薄测点。edgeAudit 返回 strictValid、failedFaceIds、unlocatedFaceIds、overruns、unresolved 和 omittedUses。超差点含 edgeId、faceId、gapMm、toleranceMm、pointMm。seams 的 continuity 及 edges[].continuity 返回 maxGapMm、maxAngleDeg、maxCurvatureDeltaPerMm、worst、coverage、missingSamples 和 reasons。diagnostics.regions 含高亮区域、范围与修复建议。仅为采样，缺测不可判通过。按当前修订绑定对象与拓扑，显示层不参与几何提交。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -219909,7 +219976,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "inspection",
     "groupTitle": "测量、拓扑与质量检查",
-    "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。",
+    "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。",
     "alternatives": [
       {
         "id": "measure",
@@ -219967,7 +220034,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2dc630b4ce33a93dad6a322289f0834bab4e7380d807201bf421a2a25ce1c998"
+  "docsHash": "sha256:30bbace89df6efc3b6dace8b3afe5981329d222e007aa52900302e7d9c60272c"
 }
 ```
 
@@ -220169,7 +220236,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceAnalysis",
-        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
         "id": "slopeContinue",
@@ -220195,7 +220262,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:833175c909470d7bdaac2a4e6732c0f6e6f6ca7e4e7cc680fcedc63beb05992b"
+  "docsHash": "sha256:d552f2826a18dc26312ac636257402de82fdfc58d06ecc85594025608c3bcb56"
 }
 ```
 
@@ -220439,7 +220506,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceAnalysis",
-        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
         "id": "analyzeSlopeContinue",
@@ -220469,7 +220536,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:41874f476d682dce6b65588dfc5064dfd18d49109b23f6e4f230b9ee7d98b9a6"
+  "docsHash": "sha256:41124108157d6bab5ae30d687968d824b190cb872017582cfbcb418d0e7181a2"
 }
 ```
 
@@ -220679,7 +220746,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceAnalysis",
-        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
         "id": "analyzeSlopeContinue",
@@ -220713,7 +220780,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:468bf7e67847b5a9bfc19c2df429cdd4818e282f96dd1ea5d1472e3e145270c9"
+  "docsHash": "sha256:0057fce03156cf75c554b9c4fbb0bcc8ccf9e5e7e84e135aca7818c350f6c0bf"
 }
 ```
 

@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.88.0",
-  "buildId": "dbc8c4de80d9c011581a90f3344819a13d949c71-src-b111b631e7e65190",
-  "catalogHash": "sha256:9d0f350e15d601bdbd9130d1798c2978fd60b4ad913f2c2498a2a6d41a092b5c",
-  "docsHash": "sha256:6a771434d28a158a20db92f1eaa21778855b40e1cdc8eed59ce6599769b5475f",
+  "buildId": "6f16f75c92edfb5e8566c41e44d4457c8e194f16-src-656208b3288d5ae8",
+  "catalogHash": "sha256:aeb1ec021c9bcb7ed9c47edf51e616424db23ef661386372850e6a53a664f3b7",
+  "docsHash": "sha256:d7adabb30b3fdb80b4cfaaa8ce538a74e887067a9a8025aa0d4314821045ccf1",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -708,7 +708,7 @@
         "surfaceAnalysis"
       ],
       "method": "surfaceAnalysis",
-      "usage": "通过 mode=draft/rainbow/isophote、direction 和 probe 检查拔模及倾角。mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。pathNormals 检查选面上的实际法向测线，seams 检查实面接界，continuity 返回采样间隙 mm、法向夹角 °、横向法曲率差 mm⁻¹、最差位置及缺测原因。mode=clear 清除视图分析。"
+      "usage": "通过 mode=draft/rainbow/isophote、direction 和 probe 检查拔模及倾角。mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。edgeAudit 按整个对象做严格边面检查，按失败面或所选 edgeId 定位超差，samples 控制采样数。pathNormals 检查选面上的实际法向测线，seams 检查实面接界，continuity 返回采样间隙 mm、法向夹角 °、横向法曲率差 mm⁻¹、最差位置及缺测原因。mode=clear 清除视图分析。"
     },
     "inspectThickness": {
       "tools": [

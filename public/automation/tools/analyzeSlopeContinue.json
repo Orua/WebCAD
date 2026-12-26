@@ -193,7 +193,7 @@
       },
       {
         "id": "surfaceAnalysis",
-        "chooseWhen": "用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
       },
       {
         "id": "slopeContinue",
@@ -219,5 +219,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:833175c909470d7bdaac2a4e6732c0f6e6f6ca7e4e7cc680fcedc63beb05992b"
+  "docsHash": "sha256:d552f2826a18dc26312ac636257402de82fdfc58d06ecc85594025608c3bcb56"
 }

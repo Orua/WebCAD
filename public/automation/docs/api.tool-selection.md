@@ -263,7 +263,7 @@
 - inspectDesign：按显式验收要求检查尺寸、材料点或实体数等；不猜产品合格标准。
 - inspectFit：检查两体干涉/配合关系；不是单体壁厚。
 - inspectThickness：沿明确射线测局部厚度；不代表整件最小壁厚证明。
-- surfaceAnalysis：用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。
+- surfaceAnalysis：用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。
 - analyzeSlopeContinue：按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。
 - slopeContinue：沿共边两侧原边界续面，验证下降截面和孔区贯通，预览或提交唯一闭合实体。
 - inspectDraft：按指定脱模方向检查拔模；不是修改斜度。
