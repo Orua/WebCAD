@@ -53,7 +53,7 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
   let shift = false;
   let suppress = false;
   let nearby;
-  let committing = false;
+  let committing = false, witness=null;
 
   function buildFields() {
     inputs = fields[mode.value].map(label => {
@@ -112,6 +112,7 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
   }
 
   function draw() {
+    witness=null;
     indicator.draw(candidate());
     if (!start || !pointer) {
       overlay.style.display = 'none';
@@ -121,7 +122,8 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
     marker.setAttribute('cx', start[0]);
     marker.setAttribute('cy', -start[1]);
     try {
-      const {endMm: [x, y], lengthMm, angleDeg, worldEndMm} = solution();
+      witness=solution();
+      const {endMm: [x, y], lengthMm, angleDeg, worldEndMm} = witness;
       aid.setAttribute('d', `M ${start[0]} ${-start[1]} H ${x} V ${-y}`);
       preview.setAttribute('d', `M ${start[0]} ${-start[1]} L ${x} ${-y}`);
       const world = mode.value.startsWith('world') ? ` · 世界 ${worldEndMm.map(format).join(', ')} mm` : '';
@@ -164,6 +166,7 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
         draw();
       }
     } catch (error) {
+      witness=null;
       measure.textContent = error.message;
       onError?.(error);
     } finally {
@@ -268,7 +271,14 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
 
   surface.addEventListener('pointerleave', () => indicator.draw(null), options);
   reset();
-  return {reset, setEntities: engine.setEntities, circleCenter(event) {
+  function inspect(){
+    const snap=indicator.read();
+    if(!active())return {snap};
+    return structuredClone({snap,mode:mode.value,startMm:start??null,pointerMm:pointer??null,gridMm:gridPoint??null,
+      values:inputs.map(input=>input.value),restricted:shift,snapDisabled:suppress,committing,
+      line:witness,error:!witness&&start&&pointer?measure.textContent:null});
+  }
+  return {reset, inspect, setEntities: engine.setEntities, circleCenter(event) {
     const raw = pointerPoint(event);
     const snap = engine.update({point: raw, project, disabled: event.ctrlKey, preferCenter: true});
     const center = snap?.kind === 'center' ? {...snap, kind: 'concentric', label: '同心'} : snap;

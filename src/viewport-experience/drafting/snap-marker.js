@@ -23,8 +23,10 @@ export function createSnapMarker(svg) {
   root.append(guide, glyph, label);
   svg.append(root);
 
+  let shown=null;
   function draw(candidate) {
     const matrix = svg.getScreenCTM();
+    shown=matrix?candidate??null:null;
     if (!candidate || !matrix) {
       root.setAttribute('display', 'none');
       root.removeAttribute('data-snap-kind');
@@ -47,5 +49,5 @@ export function createSnapMarker(svg) {
     label.textContent = candidate.label;
   }
   draw(null);
-  return {draw, dispose: () => root.remove()};
+  return {draw, read:()=>structuredClone(shown), dispose: () => root.remove()};
 }

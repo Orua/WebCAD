@@ -167,6 +167,16 @@
     "cacheImpact": "Keep reports in deferred and headless descriptions, isolate headless display entries from visible bodies.",
     "requiredTests": ["Rotated translated placement with nonzero source point", "Headless re-open and display", "Browser cage, brush and soft selection readback"]
   },
+  "draftingFeedback": {
+    "localImpact": "Read the open profile draft, snap evidence, plane and world line measurements, and visible context commands.",
+    "servicesImpact": "None.",
+    "nativeImpact": "No pushed fields. Use the existing getState read route on demand.",
+    "logoImpact": "None.",
+    "contractImpact": "Optional inspection.profile and inspection.commands in Page API state.",
+    "documentImpact": "No changes. Discard transient measurements on edit close.",
+    "cacheImpact": "Regenerate tool cards and discovery metadata.",
+    "requiredTests": ["Precision line and snap controls", "Localhost live profile gesture, invalid and closed states"]
+  },
   "inspectionFeedback": {
     "localImpact": "Page API returns section coordinates, aligned height values and active relation, surface, pointer, lighting and frame readings on demand. Report-bearing shapes retain their evidence on checkpoint reopen.",
     "servicesImpact": "None. Existing Agent read and measure routes.",

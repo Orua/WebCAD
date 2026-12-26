@@ -23,7 +23,7 @@ export function mountContextMenu({viewport, getContext, getEntries, run, storage
     // Optional browser storage does not gate command access.
   }
   let menu;
-  let session;
+  let session,visibleCommands=null;
   let down;
   let openHandlers;
   const save = () => {
@@ -35,7 +35,7 @@ export function mountContextMenu({viewport, getContext, getEntries, run, storage
     openHandlers = undefined;
     menu?.remove();
     menu = undefined;
-    session = undefined;
+    session = undefined;visibleCommands=null;
     if (focus) canvas.focus({preventScroll: true});
   }
   function check() {
@@ -79,6 +79,7 @@ export function mountContextMenu({viewport, getContext, getEntries, run, storage
 
     function render() {
       const entries = contextCommands(getEntries(), {type: context.type, query: search.value, ...settings});
+      visibleCommands={type:context.type,entries:entries.map(({id,label})=>({id,label,favorite:settings.favorites.includes(id)}))};
       list.replaceChildren();
       for (const {id, label} of entries) {
         const row = document.createElement('div');
@@ -148,7 +149,8 @@ export function mountContextMenu({viewport, getContext, getEntries, run, storage
     down = undefined;
   }, options);
   canvas.addEventListener('pointercancel', () => { down = undefined; }, options);
-  return {check, close, dispose() {
+  const read=()=>menu&&session===getContext().key?structuredClone(visibleCommands):null;
+  return {check, close, read, dispose() {
     handlers.abort();
     close();
   }};

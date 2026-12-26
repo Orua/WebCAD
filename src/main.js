@@ -1885,6 +1885,8 @@ const pageAPI=createPageAPI({
     surface:clone(viewport.surfaceAnalysis?.inspection??null),
     instant:eInstantMeasure?.read()??null,
     candidates:ePickChooser?.read()??null,
+    commands:eContextMenu?.read()??null,
+    profile:ui.readProfile(),
     spatialLine:clone(eSpatialLine?.read()??null),
     framePerformance:clone(eFramePerformance?.read()??null),
     comparison:eComparison.read(),
