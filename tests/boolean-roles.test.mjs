@@ -26,6 +26,12 @@ test('intersection accepts ordinary common and rolls back a valid but oversized 
     const initial=await kernel.rebuild({version:1,features:base,imports:{}});
     let result=await kernel.rebuild({version:1,features:[...base,common],imports:{}});
     assert.ok(Math.abs(result.bodies[0].volume-100)<1e-6);
+    for(const x of [10,16]){
+      const separated=[...base.slice(0,2),{...base[2],params:{x}},common];
+      await assert.rejects(kernel.rebuild({version:1,features:separated,imports:{}}),
+        error=>error.code==='GEOMETRY_INVALID'&&error.details?.reason==='NO_COMMON_SOLID'&&/公共实体/.test(error.message));
+      assert.ok(Math.abs(kernel.measure('result').volume-100)<1e-6);
+    }
     // Complete containment is a legal intersection with unchanged volume.
     result=await kernel.rebuild({version:1,features:[...base,{...common,refs:['target','tool']}],imports:{}});
     assert.ok(Math.abs(result.bodies[0].volume-1000)<1e-6);

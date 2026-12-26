@@ -38,5 +38,25 @@ test('faceGroove rejects a curved wall, shifts with offsets, and remaps a signed
 });
 test('curved face, stale index, no material and invalid params fail preserving source',()=>{
  const source=cad.makeCylinder(5,10),before=source.serialize(),faces=source.faces;let curved;try{curved=faces.findIndex(f=>f.geomType==='CYLINDRE');}finally{faces.forEach(dispose);}const top=faceWithNormal(source,[0,0,1]);
- try{for(const p of [{faceId:curved,diameterMm:4,depthMm:2},{faceId:999,diameterMm:4,depthMm:2},{faceId:top,diameterMm:4,depthMm:0},{faceId:top,diameterMm:4,depthMm:2,x:1}])assert.throws(()=>buildFaceMachining(source,p,'innerTurn',oc,cad));assert.throws(()=>buildFaceMachining(source,{faceId:top,diameterMm:20,depthMm:2},'outerTurn',oc,cad));assert.equal(source.serialize(),before);}finally{dispose(source);}
+ try{for(const p of [{faceId:curved,diameterMm:4,depthMm:2},{faceId:999,diameterMm:4,depthMm:2},{faceId:top,diameterMm:4,depthMm:0},{faceId:top,diameterMm:4,depthMm:2,x:1}])assert.throws(()=>buildFaceMachining(source,p,'innerTurn',oc,cad));assert.throws(()=>buildFaceMachining(source,{faceId:top,diameterMm:20,depthMm:2},'outerTurn',oc,cad),{code:'NO_MATERIAL_REMOVED',path:'params.diameterMm'});assert.equal(source.serialize(),before);}finally{dispose(source);}
+});
+
+test('a groove missing one quarter reports both volumes, while a flush cut stays quiet',()=>{
+ const stock=cad.makeBox([0,0,0],[10,10,10]);
+ try{
+  const faceId=faceWithNormal(stock,[0,0,1]);
+  for(const offsetXMm of [3,4]){
+   const cut=buildFaceMachining(stock,{faceId,lengthMm:4,widthMm:4,depthMm:2,offsetXMm},'faceGroove',oc,cad);
+   try{
+    valid(cut,offsetXMm===3?968:976);
+    if(offsetXMm===3)assert.equal(cut.warnings,undefined);
+    else{
+     const warning=cut.warnings[0];
+     assert.equal(warning.code,'PARTIAL_RECESS');
+     assert.equal(warning.expectedVolumeMm3,32);
+     assert.ok(Math.abs(warning.removedVolumeMm3-24)<1e-6);
+    }
+   }finally{dispose(cut);}
+  }
+ }finally{dispose(stock);}
 });

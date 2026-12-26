@@ -13,6 +13,8 @@ test('every tool card batchCapable matches the runtime batch allowlist',()=>{
   assert.equal(cards.filter(card=>card.batchCapable).length,BATCH_METHODS.length-1);
   const addMany=cards.find(card=>card.id==='feature.addMany');
   assert.equal(addMany.batchCapable,true);assert.equal(addMany.batchMethod,'addMany');
+  assert.match(addMany.description,/method:addMany.*省略 opVersion 和 schemaHash/);
+  assert.match(addMany.batchNote,/省略 opVersion 和 schemaHash/);
   assert.equal(cards.find(card=>card.id==='getDebugReport').batchCapable,false);
   assert.equal(cards.find(card=>card.id==='files.read').batchCapable,false);
   assert.equal(cards.find(card=>card.id==='files.save').batchCapable,true);

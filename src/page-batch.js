@@ -86,7 +86,9 @@ export function createPageBatch(api,{display,revisionStamp}={}){
         unattemptedStepIds:(Array.isArray(input?.steps)?input.steps:[]).filter(step=>typeof step?.id==='string'&&!attempted.has(step.id)).map(step=>step.id)},
       recovery:status==='completed'?null:{action:status==='unknown'?'INSPECT_STATE_BEFORE_RETRY':'READ_STATE_AND_REPLAN_REMAINING',
         message:'Earlier committed steps remain. Read current state; do not recreate them. Use a new key for a revised remainder. An identical request/key only retrieves the original receipt.'},
-      ...(error?{error:{code:error.code||'BATCH_FAILED',message:error.message||String(error)||'Batch step failed',...(error.path?{path:error.path}:{}),...(error.commitState?{commitState:error.commitState}:{}),...(error.jobId||error.pageJobId?{jobId:error.jobId||error.pageJobId}:{}),...(error.requestId?{requestId:error.requestId}:{}),...(error.featureId?{featureId:error.featureId}:{}),...(error.details?{details:error.details}:{}),...(error.affectedFeatureIds?{affectedFeatureIds:error.affectedFeatureIds,changedFeatureIds:error.changedFeatureIds}:{}),...(error.recoveryAction?{recoveryAction:error.recoveryAction}: {})}}:{}),
+      ...(error?{error:{code:error.code||'BATCH_FAILED',message:error.message||String(error)||'Batch step failed',...(error.path?{path:error.path}:{}),...(error.commitState?{commitState:error.commitState}:{}),
+        ...(error.budgetExhausted===true?{budgetExhausted:true}:{}),
+        ...(error.featureFailure?{featureFailure:error.featureFailure}:{}),...(error.jobId||error.pageJobId?{jobId:error.jobId||error.pageJobId}:{}),...(error.requestId?{requestId:error.requestId}:{}),...(error.featureId?{featureId:error.featureId}:{}),...(error.details?{details:error.details}:{}),...(error.affectedFeatureIds?{affectedFeatureIds:error.affectedFeatureIds,changedFeatureIds:error.changedFeatureIds}:{}),...(error.recoveryAction?{recoveryAction:error.recoveryAction}: {})}}:{}),
       elapsedMs:Math.round(performance.now()-startedAt),context:s.context,bodyBounds:touchedBounds(s),
       summary:s.summary,display:s.display,
       displayMatchesContext:s.display?.status==='rendered'&&['documentId','documentInstanceId','revision'].every(k=>s.display.rendered?.[k]===s.context[k])});
@@ -209,7 +211,12 @@ export function createPageBatch(api,{display,revisionStamp}={}){
           }else if(['add','addMany','execute'].includes(step.method)&&permanentFailureCodes.has(result.error?.code)){
             failedAttempts.set(inputFingerprint,{key,stepId:step.id,status:'failed',code:result.error.code});
           }
-          const receipt=finish(result.status==='unknown'?'unknown':results.length>1?'partial':'failed',result.error||new Error('Step failed'));
+          // Preserve the failed step's commit state without marking the whole
+          // batch uncommitted: an earlier operation can already be in history.
+          const error=typeof result.error==='string'?{message:result.error}:result.error||{message:'Step failed'};
+          const uncertain=result.status==='unknown'||[result.commitState,error.commitState,error.serviceCommitState].includes('unknown');
+          const commitState=uncertain?'unknown':result.commitState??error.commitState??error.serviceCommitState;
+          const receipt=finish(uncertain?'unknown':results.length>1?'partial':'failed',{...error,message:error.message,commitState});
           if(makeReceiptRoom())receipts.set(key,{fingerprint,result:structuredClone(receipt)});return receipt;
         }
         // Advance only using this step's receipt, never silently adopt another writer's revision.

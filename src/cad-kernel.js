@@ -829,6 +829,15 @@ export class CadKernel {
             const upper = feature.op === 'union' ? before+toolVolume : feature.op === 'cut' ? before : Math.min(before,toolVolume);
             const next = feature.op==='cut'?cutWithFaceOrigins(out,tool):feature.op==='union'?orderedFuseWithFaceOrigins(out,tool):out.intersect(tool);
             try {
+              if(feature.op==='intersect'){
+                // Empty or touching operands have no common solid to integrate.
+                const solids=next.isNull?[]:next.solids;
+                try{
+                  if(!solids.length)throw Object.assign(new Error('求交未生成公共实体。请检查各对象是否有体积重叠，仅接触面、边或点不能生成实体。'),{
+                    code:'GEOMETRY_INVALID',details:{reason:'NO_COMMON_SOLID'},recoveryAction:'CORRECT_PARAMETERS'
+                  });
+                }finally{solids.forEach(dispose);}
+              }
               const volume = measure(next);
               // Valid topology can still contain the wrong material. Apply the
               // same GK integration tolerance to every Boolean's volume bounds.

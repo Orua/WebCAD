@@ -279,3 +279,23 @@ test('run.add passes a single selection token through to feature.add without ena
    assert.equal(g.count,0);
  }
 });
+
+test('batch recovery follows the failed operation without erasing earlier commits',async()=>{
+ for(const mode of ['failed','partial','budget','unknown']){
+  const f=fixture(),input=f.request(),original=f.api.execute;
+  input.steps=[...(mode==='partial'?[input.steps[0]]:[]),{id:'pitch',method:'add',args:{op:'coil',params:{pitchMm:0.8}}}];
+  f.api.execute=req=>req.args.op!=='coil'?original(req):{
+    status:'failed',commitState:mode==='unknown'?'unknown':'not_committed',
+    error:{code:'GEOMETRY_INVALID',message:'invalid pitch',budgetExhausted:mode==='budget',featureFailure:{operation:'coil'}}
+  };
+  const r=await f.run(input),failed=r.results.at(-1).result;
+  assert.equal(r.status,mode==='budget'?'failed':mode);
+  assert.equal(r.error.commitState,failed.commitState);
+  assert.equal(r.error.featureFailure.operation,'coil');
+  assert.equal(r.error.recovery.candidate.eligible,mode==='failed'||mode==='partial');
+  assert.equal(r.error.recovery.stop,failed.error.recovery.stop);
+  assert.equal(r.error.recovery.candidate.allowed,false);
+  if(mode==='partial')assert.equal(r.facts.commitState,'partial');
+  if(mode==='unknown')assert.equal(r.recovery.action,'INSPECT_STATE_BEFORE_RETRY');
+ }
+});

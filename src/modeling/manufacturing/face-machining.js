@@ -26,11 +26,25 @@ export function buildFaceMachining(source,p,kind,oc,cad){
   else{
    box=copy.boundingBox;const [min,max]=box.bounds;const corners=Array.from({length:8},(_,i)=>[i&1?max[0]:min[0],i&2?max[1]:min[1],i&4?max[2]:min[2]]);
    const radius=Math.max(...corners.map(v=>{const r=v.map((n,i)=>n-origin[i]);return Math.hypot(dot(r,x),dot(r,y));}))+1;
-   if(p.diameterMm/2>=radius)fail('车削直径没有切入现有外形');
+   if(p.diameterMm/2>=radius)contractError('NO_MATERIAL_REMOVED','params.diameterMm','车削直径没有切入现有外形','READ_STATE_AND_REPLAN');
    outer=cad.makeCylinder(radius,height,start,axis);inner=cad.makeCylinder(p.diameterMm/2,height+2*epsilon,add(start,mul(axis,-epsilon)),axis);cutter=outer.cut(inner);
   }
   const before=cad.measureVolume(copy);result=copy.cut(cutter);let check;const pieces=result.solids;
-  try{check=new oc.BRepCheck_Analyzer(result.wrapped,true,false,false);if(pieces.length!==1||!check.IsValid())fail('加工结果须保留一个有效实体');const after=cad.measureVolume(result);const removed=before-after;if(!(after>1e-9)||removed<=Math.max(1e-7,before*1e-9))contractError('NO_MATERIAL_REMOVED','params','加工没有实际去除材料或删除了整个实体','READ_STATE_AND_REPLAN');if(kind==='faceGroove'){const expected=p.lengthMm*p.widthMm*p.depthMm;if(Number.isFinite(expected)&&expected>0&&removed+1e-4<expected*0.5)result.warnings=[{code:'PARTIAL_RECESS',message:'锣槽未完全落在平面内，实际去除体积小于长×宽×深。深度仍沿平面法向均匀；请用 offsetXMm/offsetYMm 把槽移回面内，或缩小长宽。'}];}}finally{pieces.forEach(dispose);dispose(check);}
+  try{
+   check=new oc.BRepCheck_Analyzer(result.wrapped,true,false,false);
+   if(pieces.length!==1||!check.IsValid())fail('加工结果须保留一个有效实体');
+   const after=cad.measureVolume(result),removed=before-after;
+   const tolerance=Math.max(1e-7,before*1e-9);
+   if(!(after>1e-9)||removed<=tolerance)contractError('NO_MATERIAL_REMOVED','params','加工没有实际去除材料或删除了整个实体','READ_STATE_AND_REPLAN');
+   if(kind==='faceGroove'){
+    // A smaller cut may also come from an existing void or a shallow wall.
+    const expected=p.lengthMm*p.widthMm*p.depthMm;
+    if(Number.isFinite(expected)&&expected-removed>Math.max(tolerance,expected*1e-7)){
+     result.warnings=[{code:'PARTIAL_RECESS',expectedVolumeMm3:expected,removedVolumeMm3:removed,
+       message:'锣槽实际去料小于长×宽×深。请核对面边界、已有孔槽和局部厚度。'}];
+    }
+   }
+  }finally{pieces.forEach(dispose);dispose(check);}
   return result;
  }catch(error){dispose(result);throw error;}finally{[copy,cutter,outer,inner,normal,center,box,sketch,plane,...faces].forEach(dispose);}
 }
