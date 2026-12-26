@@ -581,6 +581,11 @@
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -672,5 +677,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dcbbabd06ba91ecfa03ba79bb51e2cad4932ff351b6be3c78dee5715d125041c"
+  "docsHash": "sha256:a764f287b0aeeefa984b0d889d2f6685ff3f548fe0d2e5dd7acba6530fa2436e"
 }

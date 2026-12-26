@@ -705,6 +705,11 @@
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -734,7 +739,7 @@
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -918,5 +923,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b1acce9b753e28774d2b89af93ba02272273b9f5d32204b02325136023032e93"
+  "docsHash": "sha256:94f67a2ff54b796d1d14711f6758ad0ba42fc027bfb8484ac964ee93ae51a4f3"
 }

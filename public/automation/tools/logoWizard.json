@@ -2,7 +2,7 @@
   "id": "logoWizard",
   "title": "logoWizard",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -368,5 +368,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:1954b7cdbd223ffab2348d646052887c776ea5aecd4453418cb6d2362c431dae"
+  "docsHash": "sha256:478a2b9b5f89416d53e4bc1baaec8d76619901fb5c44c1428c3151edf2632c72"
 }

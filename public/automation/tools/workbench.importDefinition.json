@@ -14,7 +14,7 @@
     "importDefinition"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "description": "导入已验收定义并创建/更新实例；参数可不同。",
   "purpose": "导入已验收定义并创建/更新实例；参数可不同。",
@@ -243,5 +243,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cd0d9cd1712ae8a8917eb07192cd528fb9972d58ff17ce1246d37114c7ade3d6"
+  "docsHash": "sha256:418db9bd3113865992740b62d5fb1085e1ac6340d6a47b0e20df33345a43fe71"
 }

@@ -2,7 +2,7 @@
   "id": "reviewLogo",
   "title": "reviewLogo",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -219,5 +219,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:6ab6a6c00ecb6b01d0758aabafd06c4110315f78ee5ec473c5753748fceec0a3"
+  "docsHash": "sha256:d5aa9338f70eddab70ab80193fde833f07b0feb5e0364875f2eb257acca935d9"
 }

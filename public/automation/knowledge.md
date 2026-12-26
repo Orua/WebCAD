@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.1.3 · sha256:77d9002165235751cb84aeb05d787329924b874c79f1fc4be1202b91f18e073c
+API 2.1.4 · sha256:26b4687eb480d89eaa09cb32f7dae8fdb510c52ef5a274e815caed6c9a2c63bc
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -10,7 +10,7 @@ API 2.1.3 · sha256:77d9002165235751cb84aeb05d787329924b874c79f1fc4be1202b91f18e
 
 先 connect，比较 pageApiVersion/catalogHash/docsHash，下载并校验 onboarding.knowledge 的完整包；只缓存静态合同。每次写入使用最新 requestContext，实体和拓扑编号必须来自当前工程修订。
 
-1. 建模操作：工具卡 inputSchema 验证 params，refsSchema 验证 refs；api.run 步骤用 method:add、args:{op,params,refs,name?,placement?}。template.* 是发现 ID，实际 op:quickModel、params.kind，不能将发现 ID 当建模 op。
+1. 建模操作：工具卡 inputSchema 验证 params，refsSchema 验证 refs；api.run 步骤用 method:add、args:{op,params,refs,name?,placement?,selectionToken?}。template.* 是发现 ID，实际 op:quickModel、params.kind，不能将发现 ID 当建模 op。
 2. 编辑命令：mcpCall.action 对应 execute 的 action；argsSchema 验证内层 args，callSchema 验证完整 {context,idempotencyKey,action,args}。prepareToolCall 接收内层 args，不再嵌套 action/context。其 prepared.nextCall 含稳定的命令幂等键；读取同一准备单不生成另一条写入。MCP 外层 requestKey 由宿主管理，与页面幂等键不同。
 3. 页面方法：按 mcpCall.tool/method 调用。batchCapable 只说明该准确 method 能否成为 api.run 步骤，不代表任意工具 ID 都能作为 method。capture、recoverKernel 和 run 自身不能嵌入 run。batchCapable:false 也不表示不能通过工具卡 mcpCall 直调。
 4. 文件：按 mcpCall 区分公开入口与 host-only。files.read 必须传 as:bytes/text/blob；bytes 返回 Uint8Array，blob 返回 Blob，不能把普通 JSON.stringify 的结果当成文件字节。资源生成、下载发起、磁盘写入和哈希校验是不同回执；不绕过宿主文件句柄权限。
@@ -7090,7 +7090,7 @@ connect({queries:[本次能力]})或connect({toolIds:[已选ID]})获得当前状
 
 先选方法再拿工具卡；版本与参数以当前页面为准。模板卡template.tube等是具体结构视图，执行使用卡中minimalExample的op:quickModel及params.kind，不能把template ID当op，也不能把子卡schemaHash当父操作schemaHash。api.run的add适配器填当前操作版本/哈希。
 
-几何调用结构：api.run({context:新鲜requestContext,idempotencyKey:本次唯一键,steps:[{id,method:'add',args:{op,params,refs,name?,placement?}}]})。独立创建显式refs:[]；后续用当前回执的{$ref:'part.createdBodyIds.0'}。显式world/model-origin是测试约定；用户工程按确认的工作锚点/快照定位。长等待、人工编辑或REVISION_CONFLICT后重读状态。
+几何调用结构：api.run({context:新鲜requestContext,idempotencyKey:本次唯一键,steps:[{id,method:'add',args:{op,params,refs,name?,placement?,selectionToken?}}]})。独立创建显式refs:[]；后续用当前回执的{$ref:'part.createdBodyIds.0'}。显式world/model-origin是测试约定；用户工程按确认的工作锚点/快照定位。长等待、人工编辑或REVISION_CONFLICT后重读状态。
 
 批次完成不等于每个设计要求通过。检查逐步status、progress、partial/unknown和实际几何。unknown先读getBatchReceipt/原job与状态，不重做已成功部件。幂等键是确认同一请求的手段，不是继续执行或绕过失败的开关。
 
@@ -11281,7 +11281,7 @@ AI 应通过宿主已授权的页面脚本通道在后台调用 window.webcad.ap
 宿主完整示例：webcad_submit({method:"run",requestKey:"host-request-unique",args:{context:当前requestContext,idempotencyKey:"cad-batch-unique",steps:[{id:"rename",method:"execute",args:{action:"document.rename",args:{name:"示例工程"}}}]}})。页面直接调用：api.run(上述args)。
 一次提交最多 40 步。禁止 JS/eval、路径读写和隐式选择。
 请求 {context:{sessionId,documentId,documentInstanceId,expectedRevision},idempotencyKey:"唯一键",steps:[{id:"ring",method:"add",args:{op:"torus",params:{majorRadius:15,minorRadius:2.5}}},{id:"size",method:"measure",args:{bodyId:{"$ref":"ring.createdBodyIds.0"}}}]}。context 必须来自本页 getState()；revision 转为 expectedRevision。线径5、内径25：minorRadius=2.5，majorRadius=15，外径35。
-add 是 feature.add 的适配器，自动读取当前工具版本/schemaHash，接受 op/params/refs/name；几何参数、来源与实体引用仍须先读工具卡。advisory 操作并未因此升级为严格契约。refs 可用已有 body ID，或同批对象引用 {"$ref":"stepId.createdBodyIds.0"}。字符串别名（美元符号加步骤名、step:、井号、@）不会解析。
+add 是 feature.add 的适配器，自动读取当前工具版本/schemaHash，接受 op/params/refs/name/placement/selectionToken。仅支持选择令牌的操作可传当前修订、对应实体的 args.selectionToken；addMany 不接受令牌。几何参数、来源与实体引用仍须先读工具卡。advisory 操作并未因此升级为严格契约。refs 可用已有 body ID，或同批对象引用 {"$ref":"stepId.createdBodyIds.0"}。字符串别名（美元符号加步骤名、step:、井号、@）不会解析。
 可用方法：add、execute、info、getState、getQuickModelUsage、searchTools、getTool、readDocs、queryGeometry、queryReferences、resolvePlacement、measure、measureRelation、inspectProfile、prepareCageEdit、prepareProfileEdit、projectProfile、inspectFit、inspectThickness、inspectDraft、fitProfile、inspectPrintability、setView、setRenderQuality、setDisplayPreferences、redraw、files.capabilities/register/import/save/export/release。execute 接受 action/args；context 和每步幂等键由批次提供。已有就绪预览时允许显式 preview.update/commit/cancel，仍须核对 previewId/generation；忙碌或计算中继续拒绝。preview.start 单步批次 completed 表示该预览步骤完成，内部回执 previewing 不代表建模已提交。files.register 使用 {name,base64,mime?}；输入大小受批次 3 MiB 限制。LOGO 轮廓可直接放入建模 params.regions，无需点文件选择器；PDF/SVG 字节不是闭合轮廓。
 每步可添加 stage（1..80字符的阶段名，例如来源确认/主面/浮雕/收边/检查），回执保留输入 SHA256、选择条件、耗时及原始结果。未请求项不加入步骤；检查阶段用 inspectDesign 等返回实际证据。相同文档 revision、方法和解析后的参数已失败时，换 key 仍返回 PREVIOUS_ATTEMPT_FAILED，结果未知则返回 PREVIOUS_ATTEMPT_UNKNOWN；先读取原任务/当前状态，真正改变几何、选择或策略后再提交。中间阶段失败或取消，completedStepIds 与 unattemptedStepIds 指导仅续接剩余步骤，不重复创建已成功的主面。步骤可省略 args。同一批次的 steps[].id 必须各不相同，不能重复；id 使用字母开头的 1..40 位字母数字下划线连字符；缺失、格式无效或重复均在执行任何步骤前拒绝，并返回对应 steps[index].id 路径。批次 key 最多80字符，当前文档实例最多保留100份回执。失败立即停止，completed/partial/failed/unknown 必须区分，atomic=false 表示先前成功步骤保留，可用 history.undo 逐步撤销。重新提交完全相同 key/请求返回原回执而不重复建模；更改请求需新 key；幂等仅本页面文档实例有效，重载后先读状态。
 files.save/export 名称可省略扩展名，按实际字节格式补齐。直接页面调用返回 generated 资源，未证明磁盘保存；可选兼容 Agent 宿主若提供批次附件交付，可将 run 内的保存/导出逐项送达附件（包括后续步骤失败前的检查点），分别检查 attachment 与 saveConfirmation；是否需要拆成独立工具调用，以当前宿主完整卡及实际回执为准；脚本客户端再 files.read/download/write，面板使用“下载”按钮只证明发起下载。新建/打开工程和截图使用专用页面 API，不属于批次。几何修改由旧有命令队列执行，其他 UI/客户端插入修改后批次停止，不自动接受新 revision。
@@ -28886,6 +28886,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -28910,7 +28915,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -28962,7 +28967,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:26a1c2ea60320675bee3a412392efe0204e3166928d6b32d3b99fafdb7e0f955"
+  "docsHash": "sha256:2257df84e4b45c950539f7ba5d9053b0e6223d0e9e5006796527a97fc711d46d"
 }
 ```
 
@@ -29911,6 +29916,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -29935,7 +29945,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -30023,7 +30033,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:01af9ca212d5dc183ead375a5fc783ccb1c3dbe09f01497fcb6a04c8bbb115d3"
+  "docsHash": "sha256:b7f36314079f7cfbdf2ee12253f0b954d4120a48701b53e29847c001c15984c2"
 }
 ```
 
@@ -30672,6 +30682,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -30696,7 +30711,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -30764,7 +30779,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:ceb2b8dbc65550baba54741fddf8cd84e2fdaaf3b6760cb1812b8d78a1c36d49"
+  "docsHash": "sha256:724d39fa9eda46c428c2d57fd4ad3b8e40cdc83bd96678a132dd4d9e1e287ab4"
 }
 ```
 
@@ -31529,6 +31544,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -31553,7 +31573,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -31621,7 +31641,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:193ad01a61f69d51c6d0d8243c684e7582460e744167b4082862fa29a819ceec"
+  "docsHash": "sha256:a0cdcc96a3002eadb58fc1f4c33afa31406eea435c2f9a3229f1d8a0e0b4a608"
 }
 ```
 
@@ -32548,6 +32568,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -32576,7 +32601,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -32760,7 +32785,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6eceadcbd2c3dd41b2308717ee8f1c8ce5a2e01cfa6e9755515f8eb116b2006d"
+  "docsHash": "sha256:537efdf043407b8cb39fc94eeb9d0a7ad8a2010a8b7b0a5f546ef0db34ce675d"
 }
 ```
 
@@ -33602,6 +33627,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -33630,7 +33660,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -33814,7 +33844,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9d51d61899d80fc8dd7728d5cc28f03d06d3632dd0831f36f74b4375058c4507"
+  "docsHash": "sha256:df36b4862f9c5507c28b32e2f3873263134ea90a8bb49cd01330bb15795afbcc"
 }
 ```
 
@@ -35498,6 +35528,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -35527,7 +35562,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -35711,11 +35746,11 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:00f5b8b423659321486d0f6140d8bf23c567a5f5ee9e28a7858b5ec02935a6aa"
+  "docsHash": "sha256:fcc206492a385947a23e41cefc480a3b7fe3dc4aefc6445cc2b178fd05381fb7"
 }
 ```
 
-## 工具 box · Box from local [0,0,0] to [width,depth,height] before placement
+## 工具 box · Box: omitted placement centers the bottom on the work frame. Explicit placement without sourceAnchor uses the local minimum corner.
 
 ```json
 {
@@ -35787,17 +35822,17 @@ workbench.invokeExtension: contextPolicy=revision
     "scale": "dimensionless"
   },
   "coordinateConvention": "World [0,0,0] to [width,depth,height], all in mm.",
-  "title": "Box from local [0,0,0] to [width,depth,height] before placement",
+  "title": "Box: omitted placement centers the bottom on the work frame. Explicit placement without sourceAnchor uses the local minimum corner.",
   "category": "creation",
   "synonyms": [
     "box",
-    "Box from local [0,0,0] to [width,depth,height] before placement",
+    "Box: omitted placement centers the bottom on the work frame. Explicit placement without sourceAnchor uses the local minimum corner.",
     "box operation",
     "长方体",
     "安装板",
     "plate"
   ],
-  "description": "Box from local [0,0,0] to [width,depth,height] before placement",
+  "description": "Box: omitted placement centers the bottom on the work frame. Explicit placement without sourceAnchor uses the local minimum corner.",
   "schemaHash": "sha256:d082303b846c478cc1d8b09298f7bb401e917a0e4859bb8fcc62832cdd1ba85c",
   "apiCompatibility": [
     "page-v2"
@@ -35926,7 +35961,7 @@ workbench.invokeExtension: contextPolicy=revision
     "kernel": "See test run report; card generation is not proof of kernel execution."
   },
   "contract": {
-    "purpose": "Box from local [0,0,0] to [width,depth,height] before placement",
+    "purpose": "Box: omitted placement centers the bottom on the work frame. Explicit placement without sourceAnchor uses the local minimum corner.",
     "whenToUse": [
       "Local solid starts at the model origin. Omitted placement puts the bottom center on the current work frame, which starts at world [0,0,0]. A user insert may lift that frame 0.05 mm in +Z when the vertical column is occupied. Agent/API inserts do not move the frame. Read getState().referenceSystem.workFrame.origin and body bounds before assuming the next solid is still at world origin."
     ],
@@ -36084,14 +36119,14 @@ workbench.invokeExtension: contextPolicy=revision
     ],
     "synonyms": [
       "box",
-      "Box from local [0,0,0] to [width,depth,height] before placement",
-      "Box from local [0,0,0] to [width,depth,height] before placement",
+      "Box: omitted placement centers the bottom on the work frame. Explicit placement without sourceAnchor uses the local minimum corner.",
+      "Box: omitted placement centers the bottom on the work frame. Explicit placement without sourceAnchor uses the local minimum corner.",
       "box operation"
     ],
     "status": "experimental",
     "sourcePaths": []
   },
-  "purpose": "Box from local [0,0,0] to [width,depth,height] before placement",
+  "purpose": "Box: omitted placement centers the bottom on the work frame. Explicit placement without sourceAnchor uses the local minimum corner.",
   "whenToUse": [
     "Local solid starts at the model origin. Omitted placement puts the bottom center on the current work frame, which starts at world [0,0,0]. A user insert may lift that frame 0.05 mm in +Z when the vertical column is occupied. Agent/API inserts do not move the frame. Read getState().referenceSystem.workFrame.origin and body bounds before assuming the next solid is still at world origin."
   ],
@@ -36367,6 +36402,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -36391,7 +36431,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -36439,7 +36479,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3b6984ef6c534c4e356fdee847968a2ba10d0d30dee14292b12acc1d604a85a3"
+  "docsHash": "sha256:f7bb7c5e13b3b92098c0b54f6e1ead17f55c72ad0d5dcb3629f2ac6a5749c901"
 }
 ```
 
@@ -37281,6 +37321,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -37305,7 +37350,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -37373,7 +37418,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:1e3eddc095a56b82288eb1dad65f31589d8a6ff78a130ffd847077bdafd4ccbe"
+  "docsHash": "sha256:77b1bd769d21b2a8642f7bd4378dc40bd5a678a4cbd1b4dbb2ddb34ab6591348"
 }
 ```
 
@@ -38253,6 +38298,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -38277,7 +38327,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -38345,7 +38395,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:d1ba95ca16642de89e4692b976d1d25ce5e0ba79596c62cbf90b3684c5a13057"
+  "docsHash": "sha256:fd821de34d6c40c9ddb32d33d8ffabddcecb038bbc6529bb58920913d7cfdbd0"
 }
 ```
 
@@ -39091,6 +39141,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -39115,7 +39170,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -39175,7 +39230,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:54043675797b07c2558bb42e68bc722a2727da7125aa4b5746f8e867b30cf413"
+  "docsHash": "sha256:7173b37679f8ad5ac77dbd4cf8dcaed688bc198c78ebeae8830603726ab86e7a"
 }
 ```
 
@@ -39867,6 +39922,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -39892,7 +39952,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -39984,7 +40044,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7854a6b831a594802b60d273652a7f8008f05735a5ed20aa6dbc4da70d0e9dfd"
+  "docsHash": "sha256:ff7463ca07cfa989a694c0f422582ff15b235e7e40c2b213bbd61018f5759ece"
 }
 ```
 
@@ -40662,6 +40722,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -40686,7 +40751,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -40734,7 +40799,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6197ae5f0a23b24f23bd4872f0450d00014cb84cfa5d9e98751d2651ead59167"
+  "docsHash": "sha256:6f301d4c7b8d3a3112594d05a5e871ba056273985823cd0e251de744db76d2d0"
 }
 ```
 
@@ -41864,6 +41929,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -41888,7 +41958,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -41948,7 +42018,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9c9779e7d0b2fb7a42d8d3d8740f4db24a22ff08b3753f99a8a736986997211f"
+  "docsHash": "sha256:e1759e85067952311cdda5fdeed9fc8b805ad042ad1c2f35eb03d862726e7b2f"
 }
 ```
 
@@ -42812,6 +42882,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -42840,7 +42915,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -43024,7 +43099,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2a1d1db580460fa926b9d953a29a62810d2ace3a9fcc5a0779936e0bf8dd3d3d"
+  "docsHash": "sha256:aad0c75f1407f7cee97f7607821042a5345bdb339965ff59d7f5f3c559914213"
 }
 ```
 
@@ -44922,6 +44997,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -44946,7 +45026,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -44998,7 +45078,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:84df0979860270eb6f8fa415a4d8c81c305e1af143f1a7d4ddfeead8357eb07b"
+  "docsHash": "sha256:44f2b9f0295e607e0e988c0600abc7eeddac3898286c5b2a29f3087ad44bcd61"
 }
 ```
 
@@ -46167,6 +46247,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -46191,7 +46276,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -46299,7 +46384,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:0531ee664c7801b9dbb9989a76f66c822f70988355469626e6dc829ab3452f9f"
+  "docsHash": "sha256:e3a8e6725154ee34b0b68defad12789b91bb69d5adcd45961ab85ec41097e34b"
 }
 ```
 
@@ -47084,6 +47169,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -47108,7 +47198,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -47184,7 +47274,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:65711c77b7ea79897044dfce9d2ca5eecb56c5ed77f814776a17b67adfd14c4a"
+  "docsHash": "sha256:4139df5beee6ecfb54a382494890468d81fe5b1eb739c7baff7600f771f2504d"
 }
 ```
 
@@ -47815,6 +47905,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -47839,7 +47934,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -47899,7 +47994,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2acff3e402716894eb6063eef0e89c3a87e45cefbbebe3b2720cd4350b34b21f"
+  "docsHash": "sha256:9ed7882502456ab757dd5672699b3faeb35e4d56716044f111815d02c41df38a"
 }
 ```
 
@@ -48710,6 +48805,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -48735,7 +48835,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -48827,7 +48927,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6a57dc41e903607d713727d1630a82fef4ea7256dbc32aa93806e1ad3e05fa89"
+  "docsHash": "sha256:c34f3448effac54c4b78fd17d55357f3534e78900d26242806b79043b0aea115"
 }
 ```
 
@@ -49579,6 +49679,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -49603,7 +49708,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -49695,7 +49800,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cecea365ccd97ebaac747b735be58f74031b27e49ad24796f9fe9b1d2566ffb5"
+  "docsHash": "sha256:aaed91f677c61780ac67e7dffcd9c167b2cf452f640298cc009083872530c6b4"
 }
 ```
 
@@ -50354,6 +50459,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -50378,7 +50488,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -50426,7 +50536,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:74283673c5a2eef83a6b8e7f3242a0dd5fb7ab5b0f7798d8e207deb05ba1d714"
+  "docsHash": "sha256:2727fa6a008a5a87ada7388ad141af280c264bb8e5233c0f3525a33841016c57"
 }
 ```
 
@@ -51250,6 +51360,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -51278,7 +51393,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -51462,7 +51577,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bc255d208d8750790648dbf145c38b1af87a919fe23ed7114b7b70372eadbe9b"
+  "docsHash": "sha256:354ca46d446375cbc9502cf3a106fa35e8ecc6f8251e48d86346949b074de339"
 }
 ```
 
@@ -52101,6 +52216,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -52125,7 +52245,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -52309,7 +52429,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:16f1b92118ef0487d9ad05d4f4bbbab67a1bd13a15fc86e366042e143d8c9a2f"
+  "docsHash": "sha256:4cfa372d2eba666bd3a81260ac65a48efd96d23950e20fda82670df8d12d3ec2"
 }
 ```
 
@@ -52927,6 +53047,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -52951,7 +53076,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -53135,7 +53260,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c4ae719125ba605b72eea7981fd424f3813be28ee4ae2946d97315542c2f3d7f"
+  "docsHash": "sha256:00df0540ec763335af549192013f6e30b076c388d5669552291c027252097962"
 }
 ```
 
@@ -53767,6 +53892,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -53791,7 +53921,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -53859,7 +53989,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:d478b706f34c69cfa93a37bffb0eca49b728511532d8737e801bc736c172d06b"
+  "docsHash": "sha256:2e9a43e4733b27b1913dd33a4b4ef1da9dff31e3352de7042b5b9d040b0e9f0f"
 }
 ```
 
@@ -54775,6 +54905,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -54799,7 +54934,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -54855,7 +54990,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9c25275a6f5fe79e603ee7f20a9c31abcf1a1108cd5af97f9bbdeb39c11eb7ab"
+  "docsHash": "sha256:a1158db328fa4330d77d4dfde59688522c433b307d49fa834280df1dd310425d"
 }
 ```
 
@@ -55485,6 +55620,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -55509,7 +55649,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -55589,7 +55729,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d7ad37d49aa4e2c1ffacab89865d37128c93c88db67f85399bf093db6f852d23"
+  "docsHash": "sha256:5128818d2c4c8067b711db7086a377ae4ba438233c70a41b43cd83fd1fa01054"
 }
 ```
 
@@ -56222,6 +56362,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -56246,7 +56391,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -56290,7 +56435,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a09ea6379b60df342b13b1745a7b52e297e8381068641d8e7c022bef1c35f472"
+  "docsHash": "sha256:4caf60a2de4f19665fe59e973a6a0b810e670a77e7d70d0838c90cea8079b7de"
 }
 ```
 
@@ -57069,6 +57214,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -57094,7 +57244,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -57182,7 +57332,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:af8d9432e2d307d1efa1ed1f214737a42d65f59b41ea9d2243dac363c2118589"
+  "docsHash": "sha256:b2ffd246522032b14c58f752aabe2f278965c4df6f04c6fdd236a3b0a773e87d"
 }
 ```
 
@@ -58008,6 +58158,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -58032,7 +58187,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -58120,7 +58275,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:83485dc7f71070d88a98930431bd81c0dee043e3feaf9ac6e35323979389f66e"
+  "docsHash": "sha256:77ae2503b6cf6982107757778ee46a32ab136a9bd5e9c01423297ff4ce6a7bb0"
 }
 ```
 
@@ -59206,6 +59361,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -59234,7 +59394,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -59302,7 +59462,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:fbcc3e591aad5e702fce4e3cd779adc348e14d043cd1978a57a3f5875eee6df0"
+  "docsHash": "sha256:97fb87662ec695f8ffdef3851eef11b5e3f9eba9f16c099a79139f13a0794fc2"
 }
 ```
 
@@ -60177,6 +60337,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -60201,7 +60366,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -60385,7 +60550,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:af75a51d1f0c0fbf98846942ed628a1c58436d1f555b528182608c8514f46df9"
+  "docsHash": "sha256:5575dea3e46e8f9e5e9a1486ef781225208bd05380039ecfbd0e154a9ad70084"
 }
 ```
 
@@ -61122,6 +61287,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -61150,7 +61320,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -61334,7 +61504,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:276790f2de53e98c56193d7f600230d079364dee51cca24cded25a54526e6190"
+  "docsHash": "sha256:198ce4891293203deb08fa8674291257e8f608f7f17559e27d2dc47f89a92be4"
 }
 ```
 
@@ -62283,6 +62453,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -62311,7 +62486,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -62495,7 +62670,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3f484c7a0f91e62aa47aabf9fcff310dbd7d9acf9115d571b808b485dbfbf218"
+  "docsHash": "sha256:95a176b14bb5c6300d4ae2e0f8448449916ab3df385c38d2b4ebfaba99650bf8"
 }
 ```
 
@@ -63086,6 +63261,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -63110,7 +63290,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -63182,7 +63362,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:a0816ea148e2c9341b91176c45b7510c528025e3f9c57e6ec20c47384f228cc6"
+  "docsHash": "sha256:fd33eed6ad6457be58456bfa0dbd8b9e7a39df925b9faba1062d86e57589442e"
 }
 ```
 
@@ -63896,6 +64076,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -63925,7 +64110,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -64109,7 +64294,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b1acce9b753e28774d2b89af93ba02272273b9f5d32204b02325136023032e93"
+  "docsHash": "sha256:94f67a2ff54b796d1d14711f6758ad0ba42fc027bfb8484ac964ee93ae51a4f3"
 }
 ```
 
@@ -65499,6 +65684,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -65523,7 +65713,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -65575,7 +65765,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:81288e3abfa6f0316cba0fdf2b54668b34ea1a529a2f78eb8e4fe36821aa8416"
+  "docsHash": "sha256:95ba8c2898ef686ca34a4e5b8457ec2cb2d483315fea6b04b095d7a5e4b33095"
 }
 ```
 
@@ -66244,6 +66434,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -66269,7 +66464,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -66361,7 +66556,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:504ab4e5637e3e7f6c72bfced9ef695b0aec4e6929620b880199c4834622eea9"
+  "docsHash": "sha256:3a58750eeff34abe8bf33910b690a8251118d8bdf7be5845fb48d81211c4f2ba"
 }
 ```
 
@@ -67145,6 +67340,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -67169,7 +67369,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -67257,7 +67457,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c7849fd5f679db923d1051d7a23f17b5982e07ec237177e53b50be78f782b454"
+  "docsHash": "sha256:4d58f12d0de43ea7f92654d09fd374018eea9963f6d52fb89c5d94dc1c422655"
 }
 ```
 
@@ -68195,6 +68395,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -68219,7 +68424,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -68315,7 +68520,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:673e4a0965ae10099e6dcd5309849b3ddb76c37181e2c5f6dd2ce963c349742f"
+  "docsHash": "sha256:c5d34254ca60c59303793e7cba56c81a276f9f9fc0d84a062701da59eb754df4"
 }
 ```
 
@@ -68887,6 +69092,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -68970,7 +69180,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b47be5c6d0c095e5380ad593e70c508c7924f9c19d6f94ec6652f32508aac920"
+  "docsHash": "sha256:8657c3b2186d6ceed97e3a28ad4c456d7cec7b56b449fe577f5a1d2c7212ec59"
 }
 ```
 
@@ -69696,6 +69906,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -69721,7 +69936,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -69809,7 +70024,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b4767e80003b99ed3775309791d7be040acac20e3a72b4a8c026fbb1df6e880c"
+  "docsHash": "sha256:089c472b5ec4bf34d2dce87b02258d92e1f86c0403aa89f18584ac0af8146989"
 }
 ```
 
@@ -70435,6 +70650,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -70459,7 +70679,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -70527,7 +70747,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:701a54b463900a4382c132e837edc96b4043325450a6a49a68dae493ddf4f1de"
+  "docsHash": "sha256:946e3fbd59994fb0e232ae4d96f58efb76ec83c4d2581ba709726932a894a238"
 }
 ```
 
@@ -71313,6 +71533,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -71341,7 +71566,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -71525,7 +71750,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:18d3f67f7b03358d39c9070ce518d1a26331f074133f3a9df9ada3fbcdb28046"
+  "docsHash": "sha256:875bc066190f9e7165150900c62119e2077e86f633e6acbb674fbf0769dd9b74"
 }
 ```
 
@@ -72304,6 +72529,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -72332,7 +72562,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -72516,7 +72746,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bce662412f14885a98a432ba42c69f96123c2fc9320f744101c341513c00ca80"
+  "docsHash": "sha256:25f67683df81e74b398cdf65f5634caed6169171bd7cc9c6ac5e62c39e80552b"
 }
 ```
 
@@ -73297,6 +73527,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -73325,7 +73560,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -73509,7 +73744,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0f17d5bf1c7d69c401000efcfc1b78e8d5b7d3161e2348a61251aff05aac247d"
+  "docsHash": "sha256:d1d8e6c3f4aabaf1ac5c5f93b4925df9216d2d982a73f458691134430ba631d9"
 }
 ```
 
@@ -74607,6 +74842,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -74631,7 +74871,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -74739,7 +74979,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8f8f227e0cc2b2f0907781f32e277b641d5ce17424992ae4fa6275f31b621c68"
+  "docsHash": "sha256:74ff142290487f36991ec3e8e83990b21d793bdf4e69f04d7eb0f4ae8b97abd3"
 }
 ```
 
@@ -75439,6 +75679,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -75463,7 +75708,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -75523,7 +75768,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7b0569c7f438bbbaacdd5129c59f52706c2f75c612d235d5faa4a0e2ab6c9c26"
+  "docsHash": "sha256:6c6aa36bbad9b764ed275230505a36cd92532e3d1aeae2fd35190e001349f2ff"
 }
 ```
 
@@ -76298,6 +76543,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -76322,7 +76572,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -76374,7 +76624,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:3dab6ecdd86771e1b60ab27476a7df42162f113f77df3609d99bcebcc8361708"
+  "docsHash": "sha256:c1d78d20deb789c643053028e788c9d6e28326eb39ec157d0387070821d253ce"
 }
 ```
 
@@ -77834,6 +78084,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -77858,7 +78113,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -77966,7 +78221,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:01ef4121c36e3326ecbb8e665bb5e296361ae316c09cd10aba8afaf8b3e674d8"
+  "docsHash": "sha256:f1024189468239ba81143d2b09521f505c303f5fffceb3fea805032e88b74526"
 }
 ```
 
@@ -78714,6 +78969,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -78738,7 +78998,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -78806,7 +79066,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:e62f0baa77c3feeaf6c9de25f84fbe219ce7b132b5a476341416fdb1f7025c98"
+  "docsHash": "sha256:fc389f5392e86a8c9862fa0cd36b5ef0c328bae12310d008899f5c4b9ef0ac33"
 }
 ```
 
@@ -79895,6 +80155,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -79919,7 +80184,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -80027,7 +80292,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:c81afb38dab9c5f88a2a9e079212af3651aac0788cf5323847a1cb319b87949a"
+  "docsHash": "sha256:e176fbeec7b55e49e7caec9ffe708b4dca8326457cbe1825ef8a1de95b1964a9"
 }
 ```
 
@@ -80905,6 +81170,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -80930,7 +81200,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -81114,7 +81384,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:94b77e1551b99f2497bc10e48e20779d1bd32e081c519bbdd7acc704f05b76f7"
+  "docsHash": "sha256:d2b95f95ec804440738a0bac94025e8565040deaa1eae5c4430809453fd44e1b"
 }
 ```
 
@@ -83402,6 +83672,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -83426,7 +83701,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -83534,7 +83809,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:b198b4da7ffffcf6721fa971582a6d6664a6999444a88d48b157a2e79151939f"
+  "docsHash": "sha256:5997c69424f73332ff72045cc4604aa770afaa09fa159b973a1e17f828bbd06d"
 }
 ```
 
@@ -84359,6 +84634,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -84383,7 +84663,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -84491,7 +84771,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:ef31e1364fccfaa3d26c738b3ca2b057e31dd7a4a44aa63657bbb45c3e1e2885"
+  "docsHash": "sha256:8161675f0308f7a62e065e064310aab4a372e5682285fdad325b4da624c7c95e"
 }
 ```
 
@@ -85223,6 +85503,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -85247,7 +85532,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -85307,7 +85592,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9c804145a131e8136f9c3800f0354af3cba40226ff45d52a595d82e4686c08de"
+  "docsHash": "sha256:f43b94063ac994f521f81d06e9846c92a6765898c3a4edd93bd48b2c5527de42"
 }
 ```
 
@@ -86219,6 +86504,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -86247,7 +86537,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -86431,7 +86721,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9c19c945124bdfa868782355e18170db999a23f38ccbf20caf42fe7ab613d65f"
+  "docsHash": "sha256:2adc91d44572513433a34e9757cb73d29b30c8482c167d433fa2a076d68412a2"
 }
 ```
 
@@ -87244,6 +87534,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -87268,7 +87563,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -87356,7 +87651,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d18552b381c83cefe033be17ad223795f53736d9812a7b84ade39bc732e99fef"
+  "docsHash": "sha256:45f63394f8be61b37e0160436e3d3008e7649a96af8823b7969020e8bb8f4ab4"
 }
 ```
 
@@ -88232,6 +88527,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -88256,7 +88556,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -88344,7 +88644,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fd10b88c7f9eaa4cd0d17f2a1b440af7c28d75a8114c267e42ef1716cd0d372b"
+  "docsHash": "sha256:611d179b6cd7393a00eebab3c260d3ebc11db9f46325ed34d585358d289de021"
 }
 ```
 
@@ -89206,6 +89506,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -89230,7 +89535,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -89318,7 +89623,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4f9e7fc22237365376ed566112a57c5d350478a5b6e3d3f4e391aef3b9bbdbdd"
+  "docsHash": "sha256:8aac0b91684d14e3cff6aff561bddba3fb8a0bb948069fa81716f51965219998"
 }
 ```
 
@@ -90211,6 +90516,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -90239,7 +90549,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -90423,7 +90733,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4d5bb43b155d629bb55f2c2cf805f6601c758c5a29229536dd7d25a852a2a0f3"
+  "docsHash": "sha256:e545908f744f65c8d0af24235bc44797b2f2879153dc87b66a1c82e82dfcaebf"
 }
 ```
 
@@ -91067,6 +91377,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -91092,7 +91407,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -91276,7 +91591,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7ddb05f51052eed6e99a817658242abddbe07e34b3c3531898d5bac6cf13f96b"
+  "docsHash": "sha256:13d4be6f835bcb2cecf9bab9e57e039ad447bcdaec81777e5661bbde13e1096a"
 }
 ```
 
@@ -91920,6 +92235,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -91945,7 +92265,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -92129,7 +92449,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dfdea92d6398d02106878023609b0e8ba30ca7b1d2982a321afe561709128090"
+  "docsHash": "sha256:f02046337f6b9bdafdbba9fc15a514eae237990c70cdc3bf51f0c708e334015f"
 }
 ```
 
@@ -92855,6 +93175,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -92880,7 +93205,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -92968,7 +93293,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fb4d83f00d0b1f180b7c15aa054b28e28e6b1ca61f88ac03576e071c876df25a"
+  "docsHash": "sha256:cb83944ba798c1ef7972bb1930e4bfbd1854d5bafae22d83dfaa8f07d2aeb49f"
 }
 ```
 
@@ -95058,6 +95383,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -95087,7 +95417,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -95271,7 +95601,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:545cfd45566c433727dc0cce73e9c78b1660f80d06e056fb1cb17f7e07a11ec9"
+  "docsHash": "sha256:d7a41758c0a2ebc03c7aa5a7cb0627369cc7c90c47e1b00f5290950c7c4187e6"
 }
 ```
 
@@ -95939,6 +96269,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -95963,7 +96298,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -96043,7 +96378,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4b8073dfcbc23ac87ee3d4549fa272cf2846e33f5b74c21e1197d0af71edf172"
+  "docsHash": "sha256:d983af33939f0c08368b00066736ae124117a6a676d733031924272cc9c3b36c"
 }
 ```
 
@@ -97597,6 +97932,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -97622,7 +97962,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -97710,7 +98050,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c6ad0925ea4de3b7820613a2509bc5420185ff5248d37fb552ebd2ec71b53e49"
+  "docsHash": "sha256:ffecdb7af926acda21b6ef0bad3d6b033d70d8df87157f105c09c05f604c3212"
 }
 ```
 
@@ -98478,6 +98818,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -98503,7 +98848,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -98559,7 +98904,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6950e8132658dc1d545331ec6ae5b4e068b0d80c6129a9fb71b6b7e747ed43d2"
+  "docsHash": "sha256:659609354bb46d583b64d944f8a0506396580f5026682136e33993aa7b09127a"
 }
 ```
 
@@ -99231,6 +99576,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -99256,7 +99606,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -99308,7 +99658,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:90156a245420b8d63126d1294b6aac44a393c31178c2ad1b282ac9c717fff32f"
+  "docsHash": "sha256:3fa1877686679b88e80e7b85a6cf6b4c1c0e9caaebf12c96c0261c332277bf11"
 }
 ```
 
@@ -99999,6 +100349,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -100023,7 +100378,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -100103,7 +100458,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5ff19a8470ca5df5c9c4998e935640eb4e08f45bdf5545ba59f513c5fb0162a4"
+  "docsHash": "sha256:5fbcd030ebe24bef7a99ccff139ed27770f158fd914b6e79f4471f358400bca1"
 }
 ```
 
@@ -100744,6 +101099,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -100769,7 +101129,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -100853,7 +101213,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:00b282acb07d9bcb0bdfeb4fffe9baa4e4678683c7eef0f64be94245929aa368"
+  "docsHash": "sha256:2ac72cd8ebdb75e7e3abc4f83feb75f61ed163176e92562bade5603cd4f28e97"
 }
 ```
 
@@ -101636,6 +101996,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -101661,7 +102026,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -101705,7 +102070,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5835a23dec2b59774c784e5f06191d81c78132843b34c4f8e388f7ac859ba760"
+  "docsHash": "sha256:01062e4b4fe003692285b93793af8bc3323d48d18db9fdac93cfa3f89f3bbd29"
 }
 ```
 
@@ -102416,6 +102781,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -102441,7 +102811,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -102493,7 +102863,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:caf1f37e032031fe3317af5b1a9d1226dcbab39f470d705988e193969b47657d"
+  "docsHash": "sha256:ad22a96455352e5ea17e450077316e47e78c94248c1d073e6a1cf1c8fb03f922"
 }
 ```
 
@@ -103368,6 +103738,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -103396,7 +103771,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -103580,7 +103955,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:08118aec0c23245ede615343cd1c228faeb6b152f51a8ddd907281af05a8e791"
+  "docsHash": "sha256:768b7378e10a9e1097d6b111562ad0a74b2fb7a8713885fad8d1fa74cb749a87"
 }
 ```
 
@@ -104649,6 +105024,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -104673,7 +105053,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -104761,7 +105141,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:90172a588eb5640a0965860fafb4f708a2bfd837d658c8a235f008f46b0e36e3"
+  "docsHash": "sha256:509a89cedcff9fae5eb9cbd97b5f692a61dc359c239bdcc31561658f0bf5ee6c"
 }
 ```
 
@@ -116371,6 +116751,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -116395,7 +116780,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -116443,7 +116828,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:86767566e7b79debaea479ba471f047210ad7f7d616e83fbe7226145143c0949"
+  "docsHash": "sha256:8c05c3862fd029d91dea5ddfdbdefa0b6042c6e95557bbbb1fc15a358eec1eb1"
 }
 ```
 
@@ -117767,6 +118152,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -117796,7 +118186,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -117980,7 +118370,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:727c76b252eb44816e246352d11b2c9cfe61371389bc7c7d04f513d0d2008b60"
+  "docsHash": "sha256:8ed215c767729d7f416749a491e5d0ab780f14bffd63237e06a73433eafe0562"
 }
 ```
 
@@ -118637,6 +119027,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -118661,7 +119056,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -118705,7 +119100,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8422de4ff17253a1b2c5ddc16601a29e1a3ea047720f4adb4d805c99b33a17e5"
+  "docsHash": "sha256:33ef14a61a02eff4a9f43bfa2ed54a36e3c8f67211d44b1d4791141e5462d4ed"
 }
 ```
 
@@ -119321,6 +119716,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -119345,7 +119745,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -119397,7 +119797,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:f59c478497d6da9eecd67a2958296b34c952e278c6e85de5778364ea2542e19b"
+  "docsHash": "sha256:baea8178c6cc311248791059bc087f7435e1a5e778432fb36e92221711cd7224"
 }
 ```
 
@@ -120037,6 +120437,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -120062,7 +120467,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -120130,7 +120535,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:affb521eb24646b28757ae277ac2c73e446679c65b4746d23babcb38876b43ba"
+  "docsHash": "sha256:480112ba9e53a0b8bf3cd95cf1cb4c32b56b3acf9783a38bc137c86bb1a8b2a5"
 }
 ```
 
@@ -120947,6 +121352,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -120975,7 +121385,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -121159,7 +121569,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7c487af5be835e89a3d66303a28a7a7f3b605b9ab84829a03f75414ac78babc8"
+  "docsHash": "sha256:44e1cf463cf508b1284a49125a7fb8fa0479efededa37c4d1078ad26c94e1720"
 }
 ```
 
@@ -123775,6 +124185,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -123800,7 +124215,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -123908,7 +124323,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:193bb3c6fc01d8ffd49e6e7a1b57aaeb46f49129d1f8218bf7539af54d3bc2b0"
+  "docsHash": "sha256:53e736ece0a1840e6b6377f3416dceb4c61247274cdb1f6fffb702e0af86a22f"
 }
 ```
 
@@ -124728,6 +125143,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -124752,7 +125172,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -124860,7 +125280,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:4826610e2b11da233b6363295545eb0fc53a1daf3df42c5a6d11a318c3293d82"
+  "docsHash": "sha256:26fc338c4acbb0bdb3c6ea92d0e29eda0fd8e9c63f908831add9fb2ccbc532c6"
 }
 ```
 
@@ -125440,6 +125860,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -125535,7 +125960,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:58ad975fb5658ab54f5a1372aef4d3f408c398de54bfbc2b2595bda59f3dc4ca"
+  "docsHash": "sha256:16f779f1a67e1240d6ae2fd519598ff5df372e745ece73dc5f1418bd5c8a44c3"
 }
 ```
 
@@ -126326,6 +126751,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -126354,7 +126784,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -126538,7 +126968,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:60922e3a7d398f6a006dd2963d6bcb71e1c89175328c50d51210fa802558ea36"
+  "docsHash": "sha256:c1314d7ba105d7da1b6c994bb826550bcd69ed92f779cf1d435ea6d193fe7a17"
 }
 ```
 
@@ -127383,6 +127813,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -127407,7 +127842,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -127451,7 +127886,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:62de56d2761c40201eb0f3c2509262fbfb9665cc499a5f1907248f6e24261595"
+  "docsHash": "sha256:276132a2bd97898f747b10f55640a349bd188459d9106df755883900fb83a391"
 }
 ```
 
@@ -128115,6 +128550,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -128140,7 +128580,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -128208,7 +128648,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:ccab4902d1c1a32f3d956add83f6e766850472b7d18b6a3aa5f002f9adc18c45"
+  "docsHash": "sha256:b8b5eb39dfe7cd21a1646ddc28cf9b100881624e155c979d347ccc9eee6398c3"
 }
 ```
 
@@ -129164,6 +129604,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -129192,7 +129637,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -129376,7 +129821,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dd8f94d2e1088e1e3f52ba443734bc9556b1ad0dc1be0ed6f065461878de2034"
+  "docsHash": "sha256:c28a8d028b0bbf731dc5ba2d410d7254788502ed72d2420f2f08ddc52d628460"
 }
 ```
 
@@ -130296,6 +130741,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -130320,7 +130770,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -130388,7 +130838,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:87d22fa6a03c3a6a05ec2df64bcb927896cec5c026f0607c1a0f328af53ff38f"
+  "docsHash": "sha256:6cfca04464dfd4181e2eaa65331f99fa63924f66467218752fa59eb1d00b0487"
 }
 ```
 
@@ -131174,6 +131624,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -131198,7 +131653,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -131266,7 +131721,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:898d7e372ef4e883fdb7e66e8825fcc7f5c21d432757707fdfc7f78b9cc28dc0"
+  "docsHash": "sha256:4689e36bc057b8f8dfafca672d336a3c40bb889898d6570132a532d5a1d54fe4"
 }
 ```
 
@@ -132419,6 +132874,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -132443,7 +132903,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -132511,7 +132971,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:37052361ab9c53cda1301c7d70397850c588af9b6048b9581e4de417c7bdecb2"
+  "docsHash": "sha256:32b415e85fd224dc6740bc358f24227b09ba1baeb361ff7bd14e994fcef119e6"
 }
 ```
 
@@ -133161,6 +133621,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -133186,7 +133651,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -133370,7 +133835,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:013ba3082f18054747185a4c7c41c7bffe59e5ea5ac15d18fb081302b0702e04"
+  "docsHash": "sha256:eb99e1c21189aa02dc702a6ffb7d97f77f152c91acbcfbbfee811d24332544aa"
 }
 ```
 
@@ -134005,6 +134470,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -134029,7 +134499,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -134213,7 +134683,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ca23d280ad7159ababf5c2fe273689b20adc905303207be849a7297042dbd22d"
+  "docsHash": "sha256:e8cf31c44cf29aa9d3964d24f51c5db96e09bd974f7866318ab21328f8969bc8"
 }
 ```
 
@@ -134917,6 +135387,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -134941,7 +135416,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -135133,7 +135608,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:15f5e203aa486edc104f568ed2880be036fced48ea95e13c2d898da17ddec92c"
+  "docsHash": "sha256:9ee5600142d6eb3d62293c77d73a4ac247c54862a680dfe2ab618513ca3eb337"
 }
 ```
 
@@ -136256,6 +136731,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -136281,7 +136761,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -136369,7 +136849,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:483db25081cf4629677f781a92cc375460aa49552e9e79ddcc3ddeb2c2a5e93a"
+  "docsHash": "sha256:351e016430ab6b8eae6ecf18a029d1236b2a6f152567b21bfe29465fea7fbea3"
 }
 ```
 
@@ -137365,6 +137845,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -137393,7 +137878,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -137469,7 +137954,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0b230ae384723ceb3135707794ee919481298d5e80d22da3f90dd0999e909a04"
+  "docsHash": "sha256:2edbf9f4cfd03935f8c3f6a25acb5c6eb41e329852aa2aa2921576d4310a1652"
 }
 ```
 
@@ -138256,6 +138741,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -138280,7 +138770,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -138368,7 +138858,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c78755bdaf1a6530a4db9dc41d19a0bc0efb1d4d4a3511e227d7ae0148715d28"
+  "docsHash": "sha256:d905882abf3b9166ab309952189db207423098d3d13627477e28add811da6dd2"
 }
 ```
 
@@ -139322,6 +139812,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -139346,7 +139841,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -139414,7 +139909,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:cb45df412560b1627a47c8e83814a078f57fcbf5ec0e7a8d4bca0e1c53686c7d"
+  "docsHash": "sha256:4385eb3a0026039673d8841cb2ddaf02d3565d6a97381b9fed835132c7b3af6a"
 }
 ```
 
@@ -140472,6 +140967,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -140500,7 +141000,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -140684,7 +141184,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2161a98a92104c51008039d5ec599336f00604981067476e4997e694abe96d04"
+  "docsHash": "sha256:6ab777b607de9b9bb3e1efb3396ec2bc8b9cf2b858adf94ecffa38bac427cbf6"
 }
 ```
 
@@ -141292,6 +141792,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -141316,7 +141821,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -141364,7 +141869,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8f702b69494a6413436c7d3444c0befcf7a1a6c69ff3445a2fb8462a9e54a9f6"
+  "docsHash": "sha256:39ef864aa0a2f5b655188f0c35a1afcb67cc15f365faea0d6a012b75d8839c71"
 }
 ```
 
@@ -142001,6 +142506,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -142025,7 +142535,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -142093,7 +142603,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:354caaf38953e7595bb4cd284a984992e826c7f6931dbc2959d895c749981549"
+  "docsHash": "sha256:086af9626c4e3fb80b718a234c95594f5b60df4d5e6d73fc10292b5f3c3a62b6"
 }
 ```
 
@@ -142933,6 +143443,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -142961,7 +143476,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -143145,7 +143660,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8328618d194c9a8c431f49d63d92e9bf42e42cead6311043af34361966f32d72"
+  "docsHash": "sha256:2f3923c172429b3782eac20a792e22b1aafb585a5bde41401f18b719c79310fe"
 }
 ```
 
@@ -143941,6 +144456,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -143969,7 +144489,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -144153,7 +144673,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1e3d5af4849256bcbd48c109121be3547abdf534493cffb27a316094c88f8245"
+  "docsHash": "sha256:4287a7a53c1f1b98263c0ec80767d3e59449a16cd91aaf6eb45a368942c3c8fe"
 }
 ```
 
@@ -146262,6 +146782,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -146286,7 +146811,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -146470,7 +146995,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9c2474023f464d4081efe23e5de6e0cfa4c42411dacf0ed0507548607b396947"
+  "docsHash": "sha256:a23938aa0155982968b9fc930434e810cdca67a2f5b3ffab178315ada011c939"
 }
 ```
 
@@ -147590,6 +148115,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -147618,7 +148148,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -147802,7 +148332,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:233c8be30fa680ab6ec9d48602443b93ea9011e52c2425f533e99b4c8954b75f"
+  "docsHash": "sha256:efffef6b12bd599e8c89c7627c3f97bc64b230c356ad893801bff752f58fa8a2"
 }
 ```
 
@@ -148755,6 +149285,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -148783,7 +149318,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -148967,7 +149502,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4c17cd310e6b998664775c277be97a86754ccf5c3f6853a3e79d3ad12dde5a2f"
+  "docsHash": "sha256:96c1a4d5223f2bd772fb32720b3c28d099e436b856e7de357c3839d7c817b5b8"
 }
 ```
 
@@ -150302,6 +150837,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -150330,7 +150870,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -150514,7 +151054,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:29d632da4ef6c03b6e119692fa4d4fa83e7ab8a7cc55572ee9612a2508f4465e"
+  "docsHash": "sha256:073d269f0eaf2dffa6649e1157cb9ed0dbacd69d0229b86fc23270fbb59260ab"
 }
 ```
 
@@ -151604,6 +152144,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -151632,7 +152177,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -151816,7 +152361,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9941efc014ec1913b50dc73573261f3fc2b6cb578466bdca77895a3f978a285f"
+  "docsHash": "sha256:20283814817126921e8c7a5763806b332aab1373d7c988fa7f7e1b81b5732f1a"
 }
 ```
 
@@ -152459,6 +153004,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -152483,7 +153033,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -152667,7 +153217,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bb6f173ea9f4fdd1eb7babfebf7ec6b59c81d8fb20762371984267284cc04c23"
+  "docsHash": "sha256:88784877678c60cde3a5ce98cd03ad6df4c9a0b02231f3da3bee3f98ebb8375e"
 }
 ```
 
@@ -153489,6 +154039,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -153513,7 +154068,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -153565,7 +154120,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:f0cdc6fcbf4c244adaec330fdecde1b417c723318d646107b35cd82e8e7202dc"
+  "docsHash": "sha256:978932bc314ff6b40a7462a13361d4bdff6dbbe0ecfded6d04cacc7d9084d7c3"
 }
 ```
 
@@ -154384,6 +154939,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -154408,7 +154968,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -154504,7 +155064,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a010288e620559462f5c567b420b428e9964819f0872e2cf4ed332df7915b92c"
+  "docsHash": "sha256:a2548120e00cfe98ed875e2006fb0d8ded134080e2f97486da531c5089779625"
 }
 ```
 
@@ -155142,6 +155702,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -155166,7 +155731,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -155358,7 +155923,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e3ba51363685c27923a7fbc05b40ab14706082d70b9e0de2cdf8f21a2a101eb8"
+  "docsHash": "sha256:0b30e27c8d2693534df355426e4faa0f11873e571eb5dcc57a049f67dd244228"
 }
 ```
 
@@ -156132,6 +156697,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -156157,7 +156727,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -156253,7 +156823,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b4183b9dc42d9b284adc0bd625b46825dd0d294f4cc857b25524db41d8c229c1"
+  "docsHash": "sha256:4d068c47eb4b242e878764cdf01b93d540b153ffc531fea678d354aeb5c7d08b"
 }
 ```
 
@@ -156900,6 +157470,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -156924,7 +157499,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -156984,7 +157559,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:09269f67cd20142a54bf1f7a2e49e70c9aacf5b20e17d96ed4513fe5d542c2e6"
+  "docsHash": "sha256:b4edd710b6ba0804d63afe5d8dff952a7ed7991366ee9b778beaf7e354d401f2"
 }
 ```
 
@@ -158126,6 +158701,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -158151,7 +158731,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -158219,7 +158799,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f742cadb6be67ad2b45c5d015babdb1d6699ea58aefc3e00add3315eace75769"
+  "docsHash": "sha256:08ca72618530d58916671dbb5cdad333d27103a17160372fa760d661deeef0f3"
 }
 ```
 
@@ -159013,6 +159593,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -159037,7 +159622,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -159109,7 +159694,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:5a5736c3db56a1665356d32b8bdd96568a0ff85648812d20779e1a181d2db82e"
+  "docsHash": "sha256:dadc466f3ea95b768ac0c60f39cd64a39af6c7673f49a0c93540263dd5bebe26"
 }
 ```
 
@@ -160348,6 +160933,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -160376,7 +160966,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -160560,7 +161150,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:57f33d280e23ff24281ff9b590dcdde962ea57402d17cad75fd4d18937549d49"
+  "docsHash": "sha256:3f033c2567c71da4df83c2db96ef5afa9086b70899e9b942c78d5b6456d67b8a"
 }
 ```
 
@@ -161479,6 +162069,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -161503,7 +162098,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -161591,7 +162186,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2b64572bb4e25005e3b5c04d85a356d32509fd857d88dfb4e062d92f19b7ba0b"
+  "docsHash": "sha256:ff7789ce7df058031d4c325eebad199370d845d5f2da170869146a34636d49c8"
 }
 ```
 
@@ -162491,6 +163086,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -162519,7 +163119,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -162703,7 +163303,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b45bba8e426844d66e85d88931ac7676a136e3b3f43a58437792854681f8e57d"
+  "docsHash": "sha256:d4cdac49483d9d3c90d580bb18af31984c8bd213895c9ce46d9dbe691a525fb4"
 }
 ```
 
@@ -163615,6 +164215,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -163643,7 +164248,7 @@ workbench.invokeExtension: contextPolicy=revision
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -163827,7 +164432,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bc5475baca7032ca18dabdf7f5845e2c7b1a4e80042f7b44f89f96d803e77c45"
+  "docsHash": "sha256:25370631280b41817e45e26271d9a424f1e24e92e3d53f46b6c9b347ac97336c"
 }
 ```
 
@@ -163839,7 +164444,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "高度图浮雕精修",
   "label": "高度图浮雕精修",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "description": "发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。",
   "implementationStatus": "implemented",
   "runtimeAvailability": "requires_ready_page",
@@ -163965,7 +164570,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:1f9579ca57ab219d1b55b47e78593085acc84e32cf5a10856de27e850c26318b"
+  "docsHash": "sha256:8a29261bce5bdb48b5f9a31fee4151d1a2daba50c7f9e71764347534b6fd0027"
 }
 ```
 
@@ -163977,7 +164582,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "精确浮雕精修",
   "label": "精确浮雕精修",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "description": "发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。",
   "implementationStatus": "implemented",
   "runtimeAvailability": "requires_ready_page",
@@ -164103,7 +164708,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:0d856aa52517d2d86039be6feb5fa5ee7863fea46bcc9b28e49e06bef517bffd"
+  "docsHash": "sha256:0a3109f6182fc07f2181c9297dbfdd5c4a3f9a8a62bd71adfb653ff8a40f4dbb"
 }
 ```
 
@@ -164605,6 +165210,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -164703,7 +165313,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cc19b703b1a1da6eec7dc1c24f35a56d0529947d9f72bce9180922225d79b111"
+  "docsHash": "sha256:f9349f138c289b47ac43754306dcc14da70db7b23fec513631417fc741a676b7"
 }
 ```
 
@@ -165207,6 +165817,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -165297,7 +165912,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b70fbffef6eef2703c1b9f9b6ee9a09afcd3e620d85dbac4a3f5fc7121d14933"
+  "docsHash": "sha256:dba90e8dd293ebf18ac6845684b37ba5be6d08167945f3e0870f353794a94754"
 }
 ```
 
@@ -165785,6 +166400,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -165870,7 +166490,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2d89f8fceb21e2947e94e313ee9cf47434f897428e49779e6a326faa1c619bb8"
+  "docsHash": "sha256:1f114ceb1294df346dacf15c8f17297364b3fd521f2d675fd40144c09f241579"
 }
 ```
 
@@ -166404,6 +167024,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -166496,7 +167121,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a136c7cadafb760291c6ecb0a856c391c5b75749d65b29dc4572d00fdc1fc080"
+  "docsHash": "sha256:d6a93f977e8922ef656243ca7d9154c9729d4b8b8b4d3c91629bfea2229ed75a"
 }
 ```
 
@@ -167064,6 +167689,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -167169,7 +167799,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7a6d98ea3ffb36b0721bcb3fceab99f5d6bee967eae7da2981592ff48b27595a"
+  "docsHash": "sha256:daf665afc749328fbae038ae0d19f6c276f5a87b67804c8f11705a4fbbe11cf5"
 }
 ```
 
@@ -167687,6 +168317,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -167786,7 +168421,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:812e9ce5314562ec4715ea6d5af6b2926cef704b3f86259ad7bfe6d62cbf6a7b"
+  "docsHash": "sha256:c8a8fa1ab0dafe112003f8819dbfcdaa46bd3e2330df5a44a3a3adecaf76b969"
 }
 ```
 
@@ -168354,6 +168989,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -168455,7 +169095,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5a9c5156260ce9ed0ba7e6bf37612177e873d728d75d2a6db590765a3ce5415a"
+  "docsHash": "sha256:b7a1cb74aeeecc6618f3d06ae7d0fd778131ba1fb67c7e954abe4c61d3d86955"
 }
 ```
 
@@ -168957,6 +169597,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -169059,7 +169704,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2419a32b5ec2af9389a6682bf6c63bd91312554d2d077cddc46fc142098fe88d"
+  "docsHash": "sha256:49015db18d4463886cb365dbd90d73fdedb6ac26b320b28937dbd137c47a5416"
 }
 ```
 
@@ -169614,6 +170259,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -169723,7 +170373,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2b518d1bb5acdb9367f0a2d31711f797642573347a8a8ad2f68ec0556fae9716"
+  "docsHash": "sha256:05b2ce25048cfa63110416bfc65e66294c44704be7c0c01c5e9834d6919b789b"
 }
 ```
 
@@ -170291,6 +170941,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -170373,7 +171028,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:11ee6c880b13eb659355d436e047c4fe65d861b35b987b6d395137d297047806"
+  "docsHash": "sha256:a28d935de8d6381b97bf3166e4418073b185b3680af49aebac7b63a6c24232ed"
 }
 ```
 
@@ -170957,6 +171612,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -171040,7 +171700,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:75a2d57c546431e8335ceb19fc76d0d60a0ff4aebb7dc7c87d14c8939e8a4b87"
+  "docsHash": "sha256:cf7b52bc40c91ac6f67d7e7a0d1eeabecf4e0c668a2c20ce1de2d831649dc597"
 }
 ```
 
@@ -171640,6 +172300,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -171723,7 +172388,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5a08e0b58b56feb11cac88dd1ee9f09665bd1319c720c3e8915794d701ad934b"
+  "docsHash": "sha256:93543981c0ca8a995e637e9f28f88fd949e013422cc26262fcdb6e23f75c8f48"
 }
 ```
 
@@ -172257,6 +172922,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -172337,7 +173007,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5e4d85e5d8bf819fced1c0913a17ac234fca2ee97981685ffa37e5136e6369eb"
+  "docsHash": "sha256:82003b5db534092db300cb333c115143196b22142ce963c1164f0876f26abb15"
 }
 ```
 
@@ -172921,6 +173591,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -173020,7 +173695,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f835986d9c1cff8eee88a9d834b189d2b4ba05197186fa6b8ed7b57e8ce85e83"
+  "docsHash": "sha256:8c081c8e341015050029edd8b23dc36089d53ac74a3dab50a002d88419b5b345"
 }
 ```
 
@@ -173620,6 +174295,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -173719,7 +174399,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4e32179d5566b397293ed63d9d2c270d1e4702a34f337ddd9fa72b6f80777165"
+  "docsHash": "sha256:5024f8166c69eff8fd410bee8399dbb4b2439e14fc2a688b012a09c3f5afdffc"
 }
 ```
 
@@ -174271,6 +174951,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -174370,7 +175055,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c81d6c1fa5f3e06e88d9eff028971f6d21ebb629a3e76d3b002cbf849384e33d"
+  "docsHash": "sha256:5dbf3143fd25523843df0c61531a1716d515b1c28ea0e1ce6f842d1a4ad37475"
 }
 ```
 
@@ -174970,6 +175655,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -175073,7 +175763,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6f0205093af94ad05e38407a7b7166fc8c26fbecd26067cf084410675d044d00"
+  "docsHash": "sha256:558ea5c966ac3196afce29bad4a060a9698015419abd09fe1e7b459e2e94452a"
 }
 ```
 
@@ -175575,6 +176265,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -175673,7 +176368,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:02050bb92e25c24b22d95b1b1ee0f4387f47615e473f1a7d014a913d2b3e5c9c"
+  "docsHash": "sha256:ae9f133312ea9df76253993f6d45db83934038f095a24dd40130c3b1c3f6336a"
 }
 ```
 
@@ -176207,6 +176902,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -176307,7 +177007,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fe0dd58a9704d387d8473e825f682e2cb0a928bc1eca9496a7bee2b6dd771abd"
+  "docsHash": "sha256:e1c77e815c5389ed3ad0d734349757a46f6521d603c692257da279a1604ecdf6"
 }
 ```
 
@@ -176907,6 +177607,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -176999,7 +177704,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1b9de5aa77a8f31e4e83e7cf41b3933324f8f0979adbabf39dd33a7e6d130c1d"
+  "docsHash": "sha256:791b51e973aafa71a151310fb57fb1b1aa450b1b6b26caaaa1faeaf37d5394c4"
 }
 ```
 
@@ -177683,6 +178388,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -177835,7 +178545,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a6c08d069248ac9f713b4b5ed4fcc193178726b13f7a1328b64fa950bf8f326d"
+  "docsHash": "sha256:2dc2baa6f1c68a7c299350330d8d2da2c2a04e4444102f42e9d29f8fde3141c2"
 }
 ```
 
@@ -178435,6 +179145,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -178526,7 +179241,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d56676c92f9c9c5f20fba76aa2516bd112a24ac4f7de174dead967bccb52490c"
+  "docsHash": "sha256:3aa1045b75250f279318e4f68f449032a83655f40009af83699862849bd19c7b"
 }
 ```
 
@@ -179060,6 +179775,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -179148,7 +179868,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d14f127e4571a7a5c3ea6c26da32263d7610352b8e0fde3d89dfec500fa5f42a"
+  "docsHash": "sha256:f993c56abd4426a79dd35063f5f182bb5d9e26f019e001a6b19f2b5b1a943646"
 }
 ```
 
@@ -179746,6 +180466,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -179838,7 +180563,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3fb7d6cb12c599f437fe5e017ea8890bb5af235a2e0f073c3770eaf4d2a32204"
+  "docsHash": "sha256:4e69402eaded26a8ea4f5435ba410c6c4584e76fc140524ed66382d4b5c269ab"
 }
 ```
 
@@ -180440,6 +181165,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -180532,7 +181262,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:78da4a8f96178cc71fcff6259d9846eba43b737be33c607e89731244dd56723c"
+  "docsHash": "sha256:dab58ddcd5f4be8228058ce56821b7de63c184ce430b2488309e8fb247f71ec7"
 }
 ```
 
@@ -181108,6 +181838,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -181221,7 +181956,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ef07cf8c8da396e3ba766127e793bc0ca3ea8df1758ac11ed32fe2babf17bbc3"
+  "docsHash": "sha256:7a5de24b8493c4387b377bbcf83cd42e115e9fc068663255d67a75766f36a092"
 }
 ```
 
@@ -181781,6 +182516,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -181894,7 +182634,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a8125d1e5caa7a34490821a7d2f6317df03b38d164debacc8ef69f496b98a28c"
+  "docsHash": "sha256:fdd6158e24df891b887eae7665b1547d8f5d7ecb9a3f074f44e19a837b6b0d76"
 }
 ```
 
@@ -182470,6 +183210,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -182584,7 +183329,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b83fb7269c5a451876e7c5cba23afc92bb75bd05ecfb3e7e7d90b987dad030d2"
+  "docsHash": "sha256:170a749ea6e6ebc36ca897dddc7aa7b7434881a7579d12a187ee9fcf43e0e026"
 }
 ```
 
@@ -183174,6 +183919,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -183289,7 +184039,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a8b34cc40deb1d38238a32945db70dd273ca01945acf700e988cf31a52d0927f"
+  "docsHash": "sha256:6da92a71f080db11dc0cd421e7cfe32e88f55a47922130beab7702e09f854cd5"
 }
 ```
 
@@ -183966,6 +184716,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -184084,7 +184839,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:52fac406b115baaa4b2239a5c9dd525750db5677c0553d45ca8ee4b04c807203"
+  "docsHash": "sha256:5a37e59d872ee87541d5a42e1799969c7ac991697d3ffbc6a99051bfd1cbffb1"
 }
 ```
 
@@ -184712,6 +185467,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -184829,7 +185589,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6bcf364e29e0777ef258f3e1b15f8888b9e820d7958379f8ee0fd4613caf039e"
+  "docsHash": "sha256:adf18737b4ed758b05660db0ae1219d3a7da4dc81b19ca9ef7ca791f49f7d36c"
 }
 ```
 
@@ -185585,6 +186345,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -185673,7 +186438,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cc2a3d0595f6cbc68725b3d5da9fdf60f1c659acb084cf9a92309972cb4d66fb"
+  "docsHash": "sha256:2d0cb337251b2d328d7f3448b3329db3ed07300a75298874511de94eeeb203c9"
 }
 ```
 
@@ -186218,6 +186983,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -186306,7 +187076,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:62f15a2bc732337460675b27d89bd1fe67088e28debbca6a369a0019cc14e556"
+  "docsHash": "sha256:31ac50bc39571e68448c294b8ab2f408eb0f1beb65f97b8d277fb79de6fcd3e6"
 }
 ```
 
@@ -186934,6 +187704,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -187027,7 +187802,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c5f40f302b18e6db749d44ef4994fdfc45f084b4489cfb2469b352bbb79643c3"
+  "docsHash": "sha256:44ea2bedb0226bb6b453f3c0840c4a01cd6f5bf5247f05ce2f2c1b4bbb785138"
 }
 ```
 
@@ -187617,6 +188392,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -187708,7 +188488,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dcbbabd06ba91ecfa03ba79bb51e2cad4932ff351b6be3c78dee5715d125041c"
+  "docsHash": "sha256:a764f287b0aeeefa984b0d889d2f6685ff3f548fe0d2e5dd7acba6530fa2436e"
 }
 ```
 
@@ -188247,6 +189027,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -188343,7 +189128,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4f9e43fdd3453dd2b692379476379f475ac33684bf9f3a9b8b5c9f60abc211f7"
+  "docsHash": "sha256:52c484fff6c327d9066c621a3cf615e98f0c6424971204c4a98040526b447e47"
 }
 ```
 
@@ -188989,6 +189774,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -189090,7 +189880,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a347a2e0060dd1525d17ca8f8d5b71d90937c8ea94fffd9eac411c02d7ea07a5"
+  "docsHash": "sha256:eeb109b29b19eebbeb2d34a74cd7edf06f231693c814975f127b86dada4e9623"
 }
 ```
 
@@ -189672,6 +190462,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -189783,7 +190578,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:aba33547e56c3c6a3c6ef964dc1f0c6c8cbae37005869a12ffd831ef30c5457d"
+  "docsHash": "sha256:84390aeebdf283deb76f8ca075ee20543e6b033f9625ef1e4c0849784a19770f"
 }
 ```
 
@@ -190365,6 +191160,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -190476,7 +191276,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ed6fe88921024eb4713262732bdb3d9902069f1d095a3380398566e69ff9bad1"
+  "docsHash": "sha256:5e64cb425aa513374bcef96956bb9061b80aa200911e447718e8dfcfee2f3848"
 }
 ```
 
@@ -191120,6 +191920,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -191240,7 +192045,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2bde8f0b7e0c76e6e93963cb548ce8eeb0518fe38bee35437a90a7cd070e926d"
+  "docsHash": "sha256:f1f35467da6f6fa9e7efeabe1020d4537815a3737e41488ef744edcbeff9acd2"
 }
 ```
 
@@ -191874,6 +192679,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -191971,7 +192781,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8651898caee43fdd3745d8fd1453e651d674cf740fc2b93aff1b4e9e20f986d9"
+  "docsHash": "sha256:a35af53a9b01b607039418e108ca1d501f03b3a9917bafc319ac12f15672f237"
 }
 ```
 
@@ -192500,6 +193310,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -192600,7 +193415,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1e841b73288bebd7b38bb8dda209e6e76c6914c63e3dc57f38109b1c312adca6"
+  "docsHash": "sha256:25f7e8996a9cd2fa686e383675db2a2b2900f2d6cdca40fdd0e2242fe9e9fecb"
 }
 ```
 
@@ -193133,6 +193948,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -193229,7 +194049,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a912d9c34c531038949c0187409d4c543833dde702c06cce750d52ab3f802d3f"
+  "docsHash": "sha256:ddad59edf5d6f5f906efd28116f712011481f40b3dddad5e3cf56b2135b04eb7"
 }
 ```
 
@@ -193966,6 +194786,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -194053,7 +194878,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:efef52d06d27025a2550c58311ad8816364bb70dfd4f41b63d72678610d80b9a"
+  "docsHash": "sha256:fdf597eb9fc2cccbeb8e36a5717e8bd08721b0865222fcea7653088f252eab45"
 }
 ```
 
@@ -194756,6 +195581,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -194841,7 +195671,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a4830e65c94db3d263f3b08311cabefff57f003023e5f0202c2b822a4c2d9b8b"
+  "docsHash": "sha256:38578e56c4831963e966b6887d746d3021cd6ddb2c71d83bbd0a8f1f9d00d9ca"
 }
 ```
 
@@ -195669,6 +196499,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -195774,7 +196609,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cbfa9f165b249f14c0dedbd70f117977603bdaa4fe18eaa01d05299a82ca173b"
+  "docsHash": "sha256:40709be8fabfaa2f4cf4f4f9fc2db1e30301f96ecbf0c2a0d458b9d237b50448"
 }
 ```
 
@@ -196563,6 +197398,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -196666,7 +197506,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d05ce3d540dad41cc52e29961a9686ace286f1a226657656d1c56497b692a42e"
+  "docsHash": "sha256:ee748623f388cbc71c18a0417a809cc47535805b9a84de871b544bff0eaba8ff"
 }
 ```
 
@@ -197289,6 +198129,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -197367,7 +198212,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3fce295b89a937f53d275c13768d40a520fa67ddd744579bf1a50b4b54f7294f"
+  "docsHash": "sha256:943a6ffc74d4e3e22c66acdb34c5cf495e24daacca3ede65021ba0183320b5cb"
 }
 ```
 
@@ -197990,6 +198835,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -198068,7 +198918,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:65d9004cd9979273bad54acb679391d5292e411f5f075d09f6621b9fa88808ae"
+  "docsHash": "sha256:946c58e3dc96c990c81b1e447d2af36f8a9bdc2eb7e32727b5702185df556169"
 }
 ```
 
@@ -198727,6 +199577,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -198807,7 +199662,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:01cb7727afa8aa0625d7e73d477417b61924c5bba891cac7c047857eb2b14655"
+  "docsHash": "sha256:c5f2b6ae5301a4201d1ed2350929611bc616faf9c76c32fa6d8476ebccb02849"
 }
 ```
 
@@ -199357,6 +200212,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -199453,7 +200313,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2ff36211450b635ba25c1c706e7a769af01788659b92787715396b64e8fb2ac1"
+  "docsHash": "sha256:a68a70d36ba0370a409f8cf02be5831f539cca9ced77d5c0c6eb11ae2178d019"
 }
 ```
 
@@ -200039,6 +200899,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -200154,7 +201019,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6337677a0875ddbf6fe8398fef39d5f0bca5028cdef1f45f9750d1a3f721d8d5"
+  "docsHash": "sha256:c3c0762d61f568e1929dd0fb9c3e034e3f838b656abfd75da949134758b1206f"
 }
 ```
 
@@ -200756,6 +201621,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -200880,7 +201750,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:52fe75cbafed0721ea59aef7d84df86b279d7119a06a7e21ca9da850bc5f6903"
+  "docsHash": "sha256:7805af5f9f11f773cf38fc6b21258a808128e95b481b8324285562d50328f78b"
 }
 ```
 
@@ -201500,6 +202370,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -201625,7 +202500,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:72c7ad27989c42daf846c83ce30db1cb74058888f80f10f7993260a0ea1df8a2"
+  "docsHash": "sha256:d6b224f52fc3cbd14724bead7f448fb406eaa77eeae24b5369b287e9e17b482e"
 }
 ```
 
@@ -202179,6 +203054,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -202276,7 +203156,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6f2992ed241ce02cbe098471f383b0a72abe8ada8707b4a80b170c0bcbdeebca"
+  "docsHash": "sha256:ee685f18b7b4d9389f52b070b60c543a589333ef700c2fa821ac9b08f1861eff"
 }
 ```
 
@@ -202878,6 +203758,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -202978,7 +203863,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c7a40eb88bea42ec6bc01667b8b7efc2074d8380a9081d1ba9f449ae7086089f"
+  "docsHash": "sha256:7f5ff84c6d9fcc3f22dcc944c3d0176d25cfc0bfabb463ded97df9013d70382a"
 }
 ```
 
@@ -203564,6 +204449,11 @@ workbench.invokeExtension: contextPolicy=revision
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -203663,7 +204553,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4c5108333c7e39e2c8ab5b19ff8e29ca8157b7493cb091bf06d56c4794b6d0fc"
+  "docsHash": "sha256:2dad1892efeec2813371ccfdd9e0f026ab7ca6efda04a8fad973731416af5c15"
 }
 ```
 
@@ -203674,7 +204564,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectStages",
   "title": "inspectStages",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -203884,7 +204774,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:48ca46de6a5acb673151474656e5d57b79b212edde62a3249f485257027968c3"
+  "docsHash": "sha256:33c4fd54d14943121ddeeb1f87f07d50e9ebdd2054b446d1e1e3171e2b226fbc"
 }
 ```
 
@@ -203895,7 +204785,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectMeshReconstruction",
   "title": "inspectMeshReconstruction",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -204271,7 +205161,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:956941ae2c12432ed0de332022cffdd266cec24a361238cbe6836149b644904b"
+  "docsHash": "sha256:346cf2129d7324ccd9ee46fb66e35de821d3cebae575f28cf54664fc98f30b40"
 }
 ```
 
@@ -204282,7 +205172,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "reliefWizard",
   "title": "reliefWizard",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -204584,7 +205474,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:6eb3dc1e045f4827ce6c88fae0acf4238aa992eebf06014a5911ed975cc9972a"
+  "docsHash": "sha256:e156419cfe871dec5713ff696b562491e5a398649aed265bc8982fe1d065c050"
 }
 ```
 
@@ -204595,7 +205485,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareToolCall",
   "title": "prepareToolCall",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -204786,7 +205676,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:34edf74a31a3d9dcee8a152690dc5875f5684e2ad393ced0e371b3b06fc4c86d"
+  "docsHash": "sha256:e7e50397953a339739852f27b7adb697fc20cf9145934d5e38c6f7bc4417564e"
 }
 ```
 
@@ -204797,7 +205687,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareOperation",
   "title": "prepareOperation",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -205228,7 +206118,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:09be88ff40862118121a59eac0c19f42c9acfc5361eac3935585fa5778953241"
+  "docsHash": "sha256:be0fff6e93401131b279ea1fffff059de9585a8c8205ae8e170b9cfe88bd3c4c"
 }
 ```
 
@@ -205239,7 +206129,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "applyPreparedOperation",
   "title": "applyPreparedOperation",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -205442,7 +206332,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:411c78cbf06dd8fa5f9dd2391855a1ef13c16cd6a3c0dc80f94f0f25a6114897"
+  "docsHash": "sha256:517a46023964651f5c8459161cd028838bc6f3082752c910ae3dec7db9e29525"
 }
 ```
 
@@ -205453,7 +206343,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getDebugReport",
   "title": "getDebugReport",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -205555,7 +206445,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e8a07fe40877d1273fda0b97b6f621b9df602319e2f3ab4a8723a28c1e8f0461"
+  "docsHash": "sha256:aaf3a57917938288125a99901191fa2531b14eb1bc5bbf038f92349bbfeddd91"
 }
 ```
 
@@ -205566,7 +206456,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setDebugPanel",
   "title": "setDebugPanel",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -205668,7 +206558,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f4ce71a9f213b98ae4920bffcf3e7b90f1f03c2752e578fcfebb7772780b5062"
+  "docsHash": "sha256:5ad1cbadf164ba67add0fc816123bc07c246a93f96a5158fc5afaa870cdfd1fc"
 }
 ```
 
@@ -205679,7 +206569,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getMetalMaterials",
   "title": "getMetalMaterials",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -205812,7 +206702,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a197ae988f6e0891d69da962a7f8b61fb616687c2d10bd71aefad85045728f1a"
+  "docsHash": "sha256:dfb12f280cae3bfc354a8ad2eb4e8f4b1cbc599af7f05d2ecb4e94abb7db0417"
 }
 ```
 
@@ -205823,7 +206713,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setMetalMaterials",
   "title": "setMetalMaterials",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -205999,7 +206889,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7387901f16cc8fa94f9417d58aba96747ec79d8819435f520006c9820e8d2b87"
+  "docsHash": "sha256:6addfee05b2f47fd1708613edf4a7e64ba79f1ef99a23650162d5a94cbe90427"
 }
 ```
 
@@ -206010,7 +206900,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getMaterials",
   "title": "getMaterials",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -206076,7 +206966,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c2c2523f5fa8282bb9cd7a73fed85fc13ddff9736eb2b4d5eb5eca21fb6139a7"
+  "docsHash": "sha256:7c40c5dc48994bb9aaf4cd6a463a38ef4da9894e86473331860b264d3296c830"
 }
 ```
 
@@ -206087,7 +206977,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "measureMass",
   "title": "measureMass",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -206178,7 +207068,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6107a714da29b93d96abbd01a3feb4ed2f4d943f3fa42eeacc3719f1749f8fe4"
+  "docsHash": "sha256:b00b1a7ac81caa1b133ddba9c49e9645964e58f84732140392670e224c170a95"
 }
 ```
 
@@ -206189,7 +207079,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "reliefDesignFit",
   "title": "reliefDesignFit",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -206465,7 +207355,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:23d5b89af893f6c21ffbc2bf39a3b4f729edacc29fba2ffec71c2dc81b798489"
+  "docsHash": "sha256:ec366021320146f0b1ce8cd6b2eaf5dfe4cd689f737cdc702e5394fb7fd42cc1"
 }
 ```
 
@@ -206476,7 +207366,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareReliefDesignRelief",
   "title": "prepareReliefDesignRelief",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -206899,7 +207789,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:f5c7608f0f881b46365a2c1e2c449441d0eb7cd8a692a81c5de4e8c30802da78"
+  "docsHash": "sha256:09b3ac226af0eca94753b13b403ddbf00c5a18a161555966e422f6bf8bd78bb0"
 }
 ```
 
@@ -206910,7 +207800,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "reliefDesignReference",
   "title": "reliefDesignReference",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -207124,7 +208014,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:297d158d25019ab5855a9a2ada61e4d4fb70d0c0bb6b00abc1bd5b717bf5c168"
+  "docsHash": "sha256:e49338fdc252295532d44ee49f959483e4b0fae4c448e86d368da21062dc3b26"
 }
 ```
 
@@ -207135,7 +208025,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "reliefDesignField",
   "title": "reliefDesignField",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -207403,7 +208293,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:c8c076a0b58416fd8f79f2840d1226b43af16f23f2a623ce10ad4c727885d217"
+  "docsHash": "sha256:8287c54b6d88bd38e8f95b58dfd7ef454cce35c27f9d40909600dd48cfe2bb73"
 }
 ```
 
@@ -207414,7 +208304,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "readLogo",
   "title": "readLogo",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -207755,7 +208645,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:067d9b3931c12d71f80e29709f4727dc64937e4f7fb20d3d28ff1a7755f82088"
+  "docsHash": "sha256:20952f4d1446439b590a18f648272bd21291eb0715d9190a556f236a0ea8f94c"
 }
 ```
 
@@ -207766,7 +208656,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "reviewLogo",
   "title": "reviewLogo",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -207983,7 +208873,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:6ab6a6c00ecb6b01d0758aabafd06c4110315f78ee5ec473c5753748fceec0a3"
+  "docsHash": "sha256:d5aa9338f70eddab70ab80193fde833f07b0feb5e0364875f2eb257acca935d9"
 }
 ```
 
@@ -207994,7 +208884,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "logoWizard",
   "title": "logoWizard",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -208360,7 +209250,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:1954b7cdbd223ffab2348d646052887c776ea5aecd4453418cb6d2362c431dae"
+  "docsHash": "sha256:478a2b9b5f89416d53e4bc1baaec8d76619901fb5c44c1428c3151edf2632c72"
 }
 ```
 
@@ -208371,7 +209261,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getBatchReceipt",
   "title": "getBatchReceipt",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -208484,7 +209374,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4b66070819916f8841bf5e985a9c27c23e5ffaa005f58402c2be82d5b9b46085"
+  "docsHash": "sha256:0f3572f87d8b22a4486b2bb2c2ebf2c6f9ac04ba5d80764eb75227347fe3c41e"
 }
 ```
 
@@ -208495,7 +209385,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "probeBlendRadius",
   "title": "probeBlendRadius",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -208770,7 +209660,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:9fddc256904f10afbba22dbc7bcd94ae8332a0429ac830d71b8a0e74eb89308b"
+  "docsHash": "sha256:5910a10fb371701f0a477fd69cfbaba2eeb2498fbbd7906fa02c5024c223d562"
 }
 ```
 
@@ -208781,7 +209671,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "recoverUnsaved",
   "title": "recoverUnsaved",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -208936,7 +209826,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9f1689d984f210e41a50e47e07f5739fd824ee4fd28b453e516e200d25cb423d"
+  "docsHash": "sha256:7053fa5ef914367d77d36e1d8233253062350c2954282f2f981d5155493effa4"
 }
 ```
 
@@ -208947,7 +209837,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "recoverKernel",
   "title": "recoverKernel",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -209135,7 +210025,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8483d67609c5df5aa235e4b2045a2c2127047275fffbfdf3559a539df53d2d70"
+  "docsHash": "sha256:63d324928ee0c96ca7900dd8cfd9b19f81f739149a8dcd409c6d0c88219c84d5"
 }
 ```
 
@@ -209146,7 +210036,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "sampleMeshRelief",
   "title": "sampleMeshRelief",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -209372,7 +210262,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:e3e9e75a889886438d8093c4dcd0ee9ec5a5a9359f91df6e1271e6f396aff83d"
+  "docsHash": "sha256:3e20c6a661cc69a27aec3f530408539da94ad8234dcbe6aad869f86581f983bd"
 }
 ```
 
@@ -209383,7 +210273,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getModelLibrary",
   "title": "getModelLibrary",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -209499,7 +210389,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:68bc390a3c6f30732ee2730a6558e9536c980bc33996d99bfe53f5f19494507b"
+  "docsHash": "sha256:42915ce8bd90e0db15242cbc963b2d8498a9203b0eb6816bd11f681f3df9a1fc"
 }
 ```
 
@@ -209510,7 +210400,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "updateModelLibrary",
   "title": "updateModelLibrary",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -209741,7 +210631,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e952fcef262d5226d0e11de6cf79c7f012a93deb5772748a1a4c33f37c1b61c1"
+  "docsHash": "sha256:57fbc2ffafa3188b78c18087fa373e133046e275192ffb19b9d341a373ff8a29"
 }
 ```
 
@@ -209752,7 +210642,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "resolveModelLibrary",
   "title": "resolveModelLibrary",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -209966,7 +210856,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d6d04d18525afae511247d409d944c7581dc0fabfce9b5f497edd89b9604d29a"
+  "docsHash": "sha256:185a61efc50c5cbad5e6084afac71a3a2fdfee235bb34ee4a5eefa5ed5461aba"
 }
 ```
 
@@ -209977,7 +210867,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "planPatternMachining",
   "title": "planPatternMachining",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -210281,7 +211171,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:3c033657b675cfb463d61b4b4a54a9fa89f5983d3fa22374f35963d99f8b1787"
+  "docsHash": "sha256:e9833ed8241a2dd16fc22bb91002d74846932e82f60f97d70d521e789187c4d9"
 }
 ```
 
@@ -210292,7 +211182,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "decideServicesWait",
   "title": "decideServicesWait",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -210427,7 +211317,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:431d76a1669dca8507f17b652aa11bf70580c9dc1a39b369034875422a96ca66"
+  "docsHash": "sha256:f8681ca34a4846ed58338b6725e1485b9787529f907a35aea02474dc64b5e77f"
 }
 ```
 
@@ -210438,7 +211328,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "recoverServicesJob",
   "title": "recoverServicesJob",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -210578,7 +211468,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bd26b4cf6873a7cde98da5bf404f3205e19117d727983c8b8fb058d4aafbb584"
+  "docsHash": "sha256:90a1f0a5ca0e48eeae93b7f824d0e0939beb3d345b3cc5700f97962de1535af7"
 }
 ```
 
@@ -210589,7 +211479,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareReliefTopologyUpgrade",
   "title": "prepareReliefTopologyUpgrade",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -210739,7 +211629,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:64df42f531909f135a4d466cc0b1de8936a8084ae1c6e9ed5832b8a42450883f"
+  "docsHash": "sha256:c28d5f950bf7e7ed18443543a476c86dbde9da52cf5f8f433da178cd04d73847"
 }
 ```
 
@@ -210750,7 +211640,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "sampleReliefHeight",
   "title": "sampleReliefHeight",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -211033,7 +211923,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:a35eac7a8178b6402093154002b2e71264ad7d2aa4cebbd3a1e1a036928c5bdb"
+  "docsHash": "sha256:049dc054c3fd5a58ab03dfb2a380e4afafa7edb9718f3f1af2535e1ace9d42f2"
 }
 ```
 
@@ -211044,7 +211934,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareReliefSculpt",
   "title": "prepareReliefSculpt",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -211294,7 +212184,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:f58d6209ebb2b67d9b2457e908dba408c90aa8255d4b7b3a914c753df61c18c2"
+  "docsHash": "sha256:418f47379f31fd60743b637f3cf2abbd482122646264670472eb70b920deba1d"
 }
 ```
 
@@ -211305,7 +212195,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "readRelief",
   "title": "readRelief",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -211673,7 +212563,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:da4968a7d6ef0d806d5cf43a3912a8b34760aad6b81dd6981da0a82d186a9a51"
+  "docsHash": "sha256:4ce178fa72f27c97291507a11b24b3816af6758dbc8edb8161e3a60172c51ff9"
 }
 ```
 
@@ -211684,7 +212574,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getHistory",
   "title": "getHistory",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -211785,7 +212675,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:35553e8f1520ca640dfd6b650f389ac2c7d106bb247d7d67ecc0977c8dc0ba8b"
+  "docsHash": "sha256:a79b24f5763f12fe7f1a1b4497fa6808ccd74e3edc6185dd47e139cfb27770df"
 }
 ```
 
@@ -211796,7 +212686,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "planAlignment",
   "title": "planAlignment",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -212071,7 +212961,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1a014549c4db6be82514d1521f427df00f382f573ce6faac6de905702b735da3"
+  "docsHash": "sha256:374b2bd8247cd20b8e4417d01ee1f014a7d26f74009ab6f0f3c1d9d0ab752958"
 }
 ```
 
@@ -212082,7 +212972,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "selectRectangle",
   "title": "selectRectangle",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -212327,7 +213217,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cf8c04d72b69de8a90f706e42d2cd0f1056a8622e75a2fa5ed86c828052fd5b7"
+  "docsHash": "sha256:407eef9bfbf0c4d37de0fbc233b367688b500f0e09860e3ca4f292c0ed7b0140"
 }
 ```
 
@@ -212338,7 +213228,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "createDrawing",
   "title": "createDrawing",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -212597,7 +213487,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:37b774d1a508a393712c0dbe1c2b1b1fc07d1731608a8fca47e47495474ce7a6"
+  "docsHash": "sha256:5e637a8b988b2837e8aeea012941419d42095b75fb03635117d3c88232b79591"
 }
 ```
 
@@ -212608,7 +213498,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "exportDrawing",
   "title": "exportDrawing",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -212817,7 +213707,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:857a3e094dbd15afb46509ad5fcd55c03e391d34c2d91344054833990c256621"
+  "docsHash": "sha256:ecad2d47b02345c398e23c1269d658ca5cd02eaa78c0105b0b9e650d2a768c83"
 }
 ```
 
@@ -212828,7 +213718,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getQuickModelUsage",
   "title": "getQuickModelUsage",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -212938,7 +213828,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e930decc1ca593456d1819a49d5cf8bb6ffd6adc603abd2bfbb12095378a0659"
+  "docsHash": "sha256:b03c0379bfa2f6ecfff05795a4245346d9067bf8dcc2a0c98f2f8e9e7605b092"
 }
 ```
 
@@ -212949,7 +213839,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "copySelection",
   "title": "copySelection",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -213154,7 +214044,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:08e15fe143eecb6410e1790729e08601cca205f437574437d884bca16335f665"
+  "docsHash": "sha256:63b22d568b8435a1e8c29ae6343def53d0c08d63be738d20a2a28527b1455f41"
 }
 ```
 
@@ -213165,7 +214055,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "pasteSelection",
   "title": "pasteSelection",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -213354,7 +214244,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2073dfd889ea88af93eecb557b6aa4553848a71595182116d1c3cf169fcbba19"
+  "docsHash": "sha256:4328c74abeb296519200f601fc53920ca13c72132ebb1fe98811db636d597d67"
 }
 ```
 
@@ -213365,7 +214255,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "createRequestContext",
   "title": "createRequestContext",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -213468,7 +214358,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ec86818176b3e0db06fb0bb2f37a08ab2015b3ca1e76057b7cdcac852bbc6a9d"
+  "docsHash": "sha256:b47ea3a8df1319e5f3a69d038cebeeabcec47ff69d13d84236778d0503320843"
 }
 ```
 
@@ -213479,7 +214369,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getUILayout",
   "title": "getUILayout",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -213626,7 +214516,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:52f0b6a8c2e43f68a37de4e4bcb4c069c5d1c5a4e941aa878696676c4c5092a9"
+  "docsHash": "sha256:fc8dc74e8ccc31c6b68ef64f64efebb68ded7ee3e427516eb9ba22d9e3cac943"
 }
 ```
 
@@ -213637,7 +214527,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setRenderQuality",
   "title": "setRenderQuality",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -213865,7 +214755,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6ebf796c57ab28377dbf528b10d97635bb80b2394f29a442fa08fb2d3b12a97f"
+  "docsHash": "sha256:7c7b8ef3e0da3dabd905b76aa5685a19784afb198f2ff8f94c5c4a315bb7936d"
 }
 ```
 
@@ -213876,7 +214766,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "invoke",
   "title": "invoke",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -213970,7 +214860,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e8ad6458fb053153f51c895155ea87de36acd54d4e12f15d72d67b023ed8ba6e"
+  "docsHash": "sha256:96071721fefb11c927fc9ef31f7c115149bf9ba3f84fb00502ee2831c45f9202"
 }
 ```
 
@@ -213981,7 +214871,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "submit",
   "title": "submit",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -214079,7 +214969,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:10b4b2fc5ecbf5669d2b8a21ae1834ce4adec6f5fa155f847c1a65fdf675ff5a"
+  "docsHash": "sha256:87b58d653ed539d229fddf2528b7c568fe6a39f8f7fde318372abf2a4c7d8ce7"
 }
 ```
 
@@ -214090,7 +214980,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getJob",
   "title": "getJob",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -214215,7 +215105,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a5b3484b41c82eeeeabf5fa5044c773fcff016a66ef6eb9954df30f0ff1693c5"
+  "docsHash": "sha256:734b43e0f51aeecd4806185a36fc02a1e9cf2c1dc07f8a0cbe0c6a3c3297d9b5"
 }
 ```
 
@@ -214226,7 +215116,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "cancelJob",
   "title": "cancelJob",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -214341,7 +215231,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1042ba65861296b9babfb2bbb88b69f9aa37202ec9ab37cba150664676001d4d"
+  "docsHash": "sha256:c45d1d7a2f6dada10724920577e387b983560b02f90177cc48b2a2d4fdcb2017"
 }
 ```
 
@@ -214352,7 +215242,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "waitFor",
   "title": "waitFor",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -214537,7 +215427,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5551400362816cce350cc59b267872e7d6aa25363c3b72a58b22bad39a5a23c2"
+  "docsHash": "sha256:5e967835f7054f3c33315de3be3dfe30b71c42131a72558bdfc1afacaa7f8590"
 }
 ```
 
@@ -214548,7 +215438,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "awaitJob",
   "title": "awaitJob",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -214662,7 +215552,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:51be6df57f327f3052ab65bc8a7ea1f9db83c03aecee5f5c54a46e7fb7cd4008"
+  "docsHash": "sha256:56629a3c1531566a9c71eaa78fb70b458439960225e080efb19661770d8a0227"
 }
 ```
 
@@ -214673,7 +215563,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "connect",
   "title": "connect",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -214803,7 +215693,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cd022f93e37a8b499be7709a07f2200fc7ee956a4a0a1e3f85b8684fe9c8488c"
+  "docsHash": "sha256:ae66220e7e55af54ad13c6ea11827ad39c166a454952d0710addfc61dc934353"
 }
 ```
 
@@ -214814,7 +215704,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "info",
   "title": "info",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -214917,7 +215807,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9f1f3f716c1046846a40955f84397099ac34f48d87ea9eb33b0411491e8d87db"
+  "docsHash": "sha256:3ab0d8cd1b9feabd9246eccf3159996dd614ae9d1a0d572e3f14bb167a05abc8"
 }
 ```
 
@@ -214928,7 +215818,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getState",
   "title": "getState",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -215139,7 +216029,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7db2a11192df2c1412cbbb42f02c19ee2afcc28463959e46126a5f520e7c8d58"
+  "docsHash": "sha256:b8a48b0f6184c76ceac59a2eb37fc3cbe30bfbc0bd0e4f17289590fdb8a6b18e"
 }
 ```
 
@@ -215150,7 +216040,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "searchTools",
   "title": "searchTools",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -215304,7 +216194,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:68ed6f894f46c27b1705cd719b41f3decc27132a6d90f5422c91d26e541bec90"
+  "docsHash": "sha256:8cd15e8b832fef8d87c93460717f6ce7aad27631c88086528601ee9b8b60b3f9"
 }
 ```
 
@@ -215315,7 +216205,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getTools",
   "title": "getTools",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -215476,7 +216366,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ba8f2037e5da7dd4305b11091b95864c658a509ff6cd2d763be53b77c3d52077"
+  "docsHash": "sha256:46e87edbeb68eda52c7433681243ab44de45709dd4c0e57e3ab288d5cdd9c07f"
 }
 ```
 
@@ -215487,7 +216377,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getTool",
   "title": "getTool",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -215617,7 +216507,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ebdcfd866ad21ceb9e8eaf7dbbc04f404e7432e49a90340794f5003e3fac45c9"
+  "docsHash": "sha256:52c08f96b7dabe547a552cb16cdd3b23210338ce2e47cde58be514c8d871cb3b"
 }
 ```
 
@@ -215628,7 +216518,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "readDocs",
   "title": "readDocs",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -215760,7 +216650,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:047dc88c219555a8bb65b5c3c144b7c5ec110743a9d6ed1d043c6c43022282ad"
+  "docsHash": "sha256:5130135f2b0145aefbe4afe8010d7ecf5e94197ab73cb0fea37dd6e17c3f16eb"
 }
 ```
 
@@ -215771,7 +216661,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "queryGeometry",
   "title": "queryGeometry",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -215976,7 +216866,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f15a96c1fd806475e584a8e4562a8016ba345093eb20cf07cae6b5ee9d0470d6"
+  "docsHash": "sha256:e14b2e227a543a56fa3c7eab7508bf24388c6c3f540028dddb0e9d79cce90f10"
 }
 ```
 
@@ -215987,7 +216877,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "queryReferences",
   "title": "queryReferences",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -216182,7 +217072,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2c0f12d4a6401a95219d0d992e0373e0738bdb555de1af9435aebc83d57cd441"
+  "docsHash": "sha256:88edc3ed6cb04ffac256b55716b9c90582b39f80d74603d8eae779f377769937"
 }
 ```
 
@@ -216193,7 +217083,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "resolvePlacement",
   "title": "resolvePlacement",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -216537,7 +217427,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9f774db1984f9800aaffe9c7c7dfc4ad513b639309fc86d557686d9d4ddfc8bc"
+  "docsHash": "sha256:0fe3eea91c024383d0fbcd5cbceb3f6834c368c335e5868c9024e7d3f6cebf65"
 }
 ```
 
@@ -216548,7 +217438,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "execute",
   "title": "execute",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -216756,7 +217646,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:253bcf655cbe9d43a229990b435283dd353a2439406da63d819a9c62c92874c0"
+  "docsHash": "sha256:ba0f950a5c40d2375c6d24fa73fe6ba5a82938dfacbea8638b68c18d9a54ff1a"
 }
 ```
 
@@ -216767,7 +217657,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "measure",
   "title": "measure",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -217052,7 +217942,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:04656aaf68ca85231f4031cf6b57fa63699016abcd3fd14fe341611646bcc690"
+  "docsHash": "sha256:3599d49cd0b1c9ac351f1d0c869baa90cc1ea6616d0544c07cc640144e8adb4e"
 }
 ```
 
@@ -217063,7 +217953,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "measureRelation",
   "title": "measureRelation",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -217445,7 +218335,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:df6e300bb1cb54d6b3a2ee4bcd6bbbe268fa85c269e99668b235b173ffa7caef"
+  "docsHash": "sha256:0751b8da90fd4845738ce1dd4e859de3b7a779705fb1d10fb6ab8cc335db1676"
 }
 ```
 
@@ -217456,7 +218346,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectDesign",
   "title": "inspectDesign",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -217848,7 +218738,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0a6fe00ce1db1c7b0a6ab7948cef03d20e53215f75058f779f26dc90294356a9"
+  "docsHash": "sha256:1c24454c40681932f91b70cb98b211d8ba1fab5e324d3f9ce5590cbb257cf88f"
 }
 ```
 
@@ -217859,7 +218749,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectPrintability",
   "title": "inspectPrintability",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -218066,7 +218956,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0d96f316061f367e1382aa468d704ba7b95f839c9b8736fe76dc680cc393f5cb"
+  "docsHash": "sha256:b223cb0e5e82ee6bcc2600c9ca3032c4966cc61d8d1f7666e46083203165368d"
 }
 ```
 
@@ -218077,7 +218967,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectProfile",
   "title": "inspectProfile",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -218282,7 +219172,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a7397f2a1fba7fb5adbfac3abc3889bd529916b7971e4f6a7f1323b324d871be"
+  "docsHash": "sha256:562aecb9bea19da6ea3a8c8ff213b215cc8ed412c0bd800f5319502e3e74bab8"
 }
 ```
 
@@ -218293,7 +219183,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareCageEdit",
   "title": "prepareCageEdit",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -219037,7 +219927,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b35447ac7a5fef2df938908a70ac34dd719ee04c158b11d39b565512fd4a9042"
+  "docsHash": "sha256:8464df687798a6c9caab22c020e2380871999ee3e29c3b35da419a511cf24bb8"
 }
 ```
 
@@ -219048,7 +219938,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareProfileEdit",
   "title": "prepareProfileEdit",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -219297,7 +220187,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:becc3bd1c23f5fb0c13c797474f713c64f66b3e6cf3774b3933ea9e94e77eb44"
+  "docsHash": "sha256:5c3d803955b8d0a292173bdf9f7c8a6c726ff67c5204398668ca63bc863b56ab"
 }
 ```
 
@@ -219308,7 +220198,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectConstraints",
   "title": "inspectConstraints",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -219523,7 +220413,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dc4849a10591159ffe0da4ac73f7daf67bdc7f798d61456421b4440c88c9418b"
+  "docsHash": "sha256:52873f24074481e8d7a658837a242a493d32b308a5611cb5501ddebd70153a90"
 }
 ```
 
@@ -219534,7 +220424,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "projectProfile",
   "title": "projectProfile",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -219774,7 +220664,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9776a949c1004d4070af02b103ba20c0ca79bdaf09e35223a1c1181aac0ce26c"
+  "docsHash": "sha256:1235896dcd9acf136c59a1f296753b46716d422a039ac70202557ccfcd6f0a23"
 }
 ```
 
@@ -219785,7 +220675,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectFit",
   "title": "inspectFit",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -220050,7 +220940,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:21c61c7c3e517921c7e3da1c1c8720a5ac98cd1ae18899f12f07616b79c46d34"
+  "docsHash": "sha256:f3941094521a44aed9e9c13d599d640012bb356a277a71faa7d5b3818cd979fa"
 }
 ```
 
@@ -220061,7 +220951,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "surfaceAnalysis",
   "title": "surfaceAnalysis",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -221199,7 +222089,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:42baed1acedc306e04573c3f5f98e95a2426a891c9b8977a5ccd813166ce2922"
+  "docsHash": "sha256:ea8040e28f58901e715256a6adf124a5b30bdc5aaff02878618a8e7dd9c07739"
 }
 ```
 
@@ -221210,7 +222100,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "analyzeSlopeContinue",
   "title": "analyzeSlopeContinue",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -221427,7 +222317,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:99d9ca7cf2a0e7ba51aa7f21bccd6c2c8b2c3e4fc2e082ea181700a20149764a"
+  "docsHash": "sha256:40ab477aae03b9ad17d1f209302ed0c3cc78708d6f56dc53c8ffe600c5bccc37"
 }
 ```
 
@@ -221438,7 +222328,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectThickness",
   "title": "inspectThickness",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -221701,7 +222591,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3535f7b42b1d67ca01dcf0066ce9ec3350314278939000d96a40a3a379b7c0bf"
+  "docsHash": "sha256:599691ae982cda1200824e1f4371b71ce06550e6e7e90d79f7b35219642a48bd"
 }
 ```
 
@@ -221712,7 +222602,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectDraft",
   "title": "inspectDraft",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -221945,7 +222835,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:93b6ecc0f6b6777b09f1653b8dd8488a1f9b7e6bf31bc16b4faeae9c0b343f1d"
+  "docsHash": "sha256:7f06b88331488a392724ddf6a6bb2838a1d5a258630738dfd634432d4ab9d5e0"
 }
 ```
 
@@ -221956,7 +222846,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectRound",
   "title": "inspectRound",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -222162,7 +223052,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:8e117dd66db075b4f2215c89909d0cb01835d80c6c8dd5b2a64c1eee6af572cc"
+  "docsHash": "sha256:6249a5a8fc2f3865f67a9307ebd31f09a47213f1cfaaf35cc6e834d832197d0f"
 }
 ```
 
@@ -222173,7 +223063,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "readVector",
   "title": "readVector",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -222393,7 +223283,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3a3413bddfd1d5f9d0dd1cd616ff93ba5b99f1e136587ae6769a6c82fe3f8cd5"
+  "docsHash": "sha256:6a6fb3bb3766104cbb60828ba650b5f8e51fc46e6503df80f323ca1e70ee845f"
 }
 ```
 
@@ -222404,7 +223294,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "connectVector",
   "title": "connectVector",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -222632,7 +223522,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:73532c92e27ccb0250677dae4885b5ca10f26a6a5789398c56de8cdbd86e1cb1"
+  "docsHash": "sha256:41a3a4cb85c92f891369dede204973119dcb2ed5e09147eb0f27e7d3ef7acbff"
 }
 ```
 
@@ -222643,7 +223533,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "fitProfile",
   "title": "fitProfile",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -222877,7 +223767,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5f7ae941535a700400cae085f39a52cb73f7d3c005a42e9e446c13d987d40c99"
+  "docsHash": "sha256:11e4f9df28f633c1b8c18c05f59e0266750ae5fa0ddc0fcd4d9cb7be4ba3d502"
 }
 ```
 
@@ -222888,7 +223778,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "traceTwinWindow",
   "title": "traceTwinWindow",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -223105,7 +223995,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:857f0df31e591b4060919003fb3c000bb36c4601e0b19ff05e0319d29288f6ad"
+  "docsHash": "sha256:ffd3a77879a159c2ce37c1dae8db4604e6a80e0b6a37005972b7128201a7facd"
 }
 ```
 
@@ -223116,7 +224006,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "executeText",
   "title": "executeText",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -223235,7 +224125,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bb6399d7fb51afbadc335e4a579f6c7b1a0118efe15268ba07b6f479421bfa9d"
+  "docsHash": "sha256:c541000ff15c2eea242868165a5aede4fa89f96893034b3101784112dcc7f028"
 }
 ```
 
@@ -223246,7 +224136,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setDisplayPreferences",
   "title": "setDisplayPreferences",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -223463,7 +224353,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:02476bbad82f45f7ba62f126113c48373c0801d528ec98f3cff3724091cb532f"
+  "docsHash": "sha256:341c9ce58cf7fdcc7a3833a77fbe91db176d15d8531902212a55eb2f41bd4aa0"
 }
 ```
 
@@ -223474,7 +224364,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getAgentPanel",
   "title": "getAgentPanel",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -223546,7 +224436,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bec5abe42afc55b85db381dc3994a91f67364dfc6764fdbac42a8ec43c54a061"
+  "docsHash": "sha256:bcc609faabb0420c7aa9ec69731be6b327e978d9015351ad7f309d17f51ff869"
 }
 ```
 
@@ -223557,7 +224447,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "configureAgentPanel",
   "title": "configureAgentPanel",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -223621,7 +224511,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1bd198169a5da6f31855f8762f2210cd620e5544e5dd32abaeeb3463ec09d6bd"
+  "docsHash": "sha256:60ffd54b4d66b045a784bd2f9b5f379da74ed11c549f17a3848414749a72cea6"
 }
 ```
 
@@ -223632,7 +224522,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setAgentPanel",
   "title": "setAgentPanel",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -223705,7 +224595,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7aa1b080c1fa4bc78304a26c283a53a5c35b98d6d8e7e8063e8909d06ab9fd4b"
+  "docsHash": "sha256:cae6801cf5a6716e4313581ecd83560ff072ed752ae1b77c6be7630def3c262c"
 }
 ```
 
@@ -223716,7 +224606,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "markLocation",
   "title": "markLocation",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -223880,7 +224770,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:64e80f20bb842818efdfea28f08e9640ea59ca664a8decef41d092d5e0da2223"
+  "docsHash": "sha256:f274dfe8a5e5a0ebaa375991a2d3de0141712c91eef9b6ec410d90930d89b2ed"
 }
 ```
 
@@ -223891,7 +224781,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getServices",
   "title": "getServices",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224029,7 +224919,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b2ae2d667c8715e1fbabb25774717f1ae187cb82d4b03f6fc2dd9a8eb5f6d186"
+  "docsHash": "sha256:2c79e7dd8385693f744e7e65ea91f0258795f4e4c41c935888e26b39582786de"
 }
 ```
 
@@ -224040,7 +224930,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setServices",
   "title": "setServices",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224179,7 +225069,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e8da60746f7cfa4e08f92bedf653bbd25006d37cd29bbe7c45d53f4cbeb5e80a"
+  "docsHash": "sha256:3852f2430e4dc14b5db6abca6289a4b8b52ad8b4678895b7f134236332fb6020"
 }
 ```
 
@@ -224190,7 +225080,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getServicesCapabilities",
   "title": "getServicesCapabilities",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224333,7 +225223,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:07915050395d2a65382b620addbc848778d4a46cdd207acdd204ad6b295bbc7b"
+  "docsHash": "sha256:ad229bcf4e308660edba0ec30274a8f7ddfcd4a930da63b8592b5b8a6c3fdeab"
 }
 ```
 
@@ -224344,7 +225234,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getServicesRouting",
   "title": "getServicesRouting",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -224482,7 +225372,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:24b289a3161114450f7b5bba8fec5a89263918ee296bd0a1298dd2d99433bbfe"
+  "docsHash": "sha256:7340e11180de84e1af5123e1b0f50551a6bf05030cb33eb48e13da942efa3375"
 }
 ```
 
@@ -224493,7 +225383,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "clearServicesCredential",
   "title": "clearServicesCredential",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224627,7 +225517,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f404e8b6f028f74ef5c721a7744fb0c2adaca3175425775e2e6df873de2847d2"
+  "docsHash": "sha256:b0091ff4df7a753e9de7f2bc45d945843ed6a596b03bbf38ba83ca91a7b435fd"
 }
 ```
 
@@ -224638,7 +225528,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getServicesJob",
   "title": "getServicesJob",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224779,7 +225669,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b21c3a614919c4c43d9b419339ee65ad2a12d52103fd0096f5ed71bde9a358e2"
+  "docsHash": "sha256:1887d69d2f7847fb277cc090ae8224b967ddd934307a1d1ae2166064e28d58b8"
 }
 ```
 
@@ -224790,7 +225680,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getServicesRequest",
   "title": "getServicesRequest",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224932,7 +225822,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0f0c9af93574abd3c02a4019f611fa3d47bbeef4b723660682f5c8dfba179f18"
+  "docsHash": "sha256:fd271bf119d4ec073bd19c45dfaf25fd4f3eae642ad28ac882a2fefabc004195"
 }
 ```
 
@@ -224943,7 +225833,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "cancelServicesJob",
   "title": "cancelServicesJob",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -225089,7 +225979,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:330f134c69d211a5d3956ea92ba610bcc41c40568c46e07e51fdd13f102c3190"
+  "docsHash": "sha256:3d0cbc2414ae754530f3a2d96053a75333aa61b571137ed999b0ad666f494b2c"
 }
 ```
 
@@ -225100,7 +225990,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getLogoConverter",
   "title": "getLogoConverter",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -225231,7 +226121,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:3d4fea04700259dacebfff61b4ff03d52f5c8a4ea5f9921b77fab9d910bc0ab3"
+  "docsHash": "sha256:d734f20c45b1b52e2ef10acdcba769b43b995ff7f9c0b2eaa765f9f75a490d01"
 }
 ```
 
@@ -225242,7 +226132,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setLogoConverter",
   "title": "setLogoConverter",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -225378,7 +226268,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:d2143ac1d01c915af7eb5b23ec4dc099c1bcf4d92b415efaef85856514464477"
+  "docsHash": "sha256:d4a88ce18afd7b78928a4d0df4ec45f459a2d3787b717b3c3369f06e8ae315f1"
 }
 ```
 
@@ -225389,7 +226279,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "convertLogoPdf",
   "title": "convertLogoPdf",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -225539,7 +226429,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:c8c9308163b2885458082aba3a7ed7b324eab990184f489988f0ed067162cbe9"
+  "docsHash": "sha256:3eb66022d03ced2f922537663d64a9ce348b90af765ff3d90c9fe4285a41f51e"
 }
 ```
 
@@ -225550,7 +226440,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setView",
   "title": "setView",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -226356,7 +227246,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4279a0c439a1ed2d50a5a9764c9f5549351cc9532f98ef7ef9beeb7ebec29f09"
+  "docsHash": "sha256:e89a18b06d4aac82d5892e55de1f861baa9d844d63ac38fc07acc942cb34eb22"
 }
 ```
 
@@ -226367,7 +227257,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "redraw",
   "title": "redraw",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -226572,7 +227462,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dc2416828d9a74803464c0db1da2b5068333753483087c76b03c9052ea7a7f93"
+  "docsHash": "sha256:3e2544baa0914d7789a66a140d322a8eff315ddf35e3c1610bbd1209024dc6e8"
 }
 ```
 
@@ -226583,7 +227473,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "capture",
   "title": "capture",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -226798,7 +227688,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f7ee19a43b00ce6a45ac336e634bfeda568d44d01d7f4165797ac60ab0234d2e"
+  "docsHash": "sha256:dc67c0522dd155cef35b673637dada5f334bd0718c034da7d50e72c7e7ae9b00"
 }
 ```
 
@@ -226809,7 +227699,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getEvidenceImage",
   "title": "getEvidenceImage",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -227040,7 +227930,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e59af548846e5dcc92fddeac7e93743ab0300c46a674e98c5809242485073bf3"
+  "docsHash": "sha256:fc12f8535cb802cdc1f8ecfbedeb3896bb2342815d84a0e3cec6c68323aaa70a"
 }
 ```
 
@@ -227051,7 +227941,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "run",
   "title": "run",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -227321,6 +228211,11 @@ workbench.invokeExtension: contextPolicy=revision
             "version",
             "frame"
           ]
+        },
+        "selectionToken": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
         }
       },
       "required": [
@@ -227621,7 +228516,7 @@ workbench.invokeExtension: contextPolicy=revision
       }
     }
   },
-  "description": "run({context,idempotencyKey,steps}); 每步必须有唯一 id 和 method，可选 args/stage。add.args 只接受 op/params/refs/name/placement，不接受 opVersion/schemaHash；版本字段由页面补充。执行前必须取得 api.run 的本上下文代完整正文并读取所用操作完整卡；executionWorkflows 已提供完整 api.run 时直接复用，仅缺失或分页未完时 readDocs({docId:\"api.run\"}) 补齐；本卡概览不替代完整执行契约。不要传 atomic：atomic:true 会被 PARAM_SCHEMA_INVALID 拒绝。api.run 始终 atomic:false，中途失败会保留已经提交的步骤。需要同一修订里原子提交多个特征时用 feature.addMany，见 api.feature-plan。",
+  "description": "run({context,idempotencyKey,steps}); 每步必须有唯一 id 和 method，可选 args/stage。add.args 只接受 op/params/refs/name/placement/selectionToken，不接受 opVersion/schemaHash；版本字段由页面补充。执行前必须取得 api.run 的本上下文代完整正文并读取所用操作完整卡；executionWorkflows 已提供完整 api.run 时直接复用，仅缺失或分页未完时 readDocs({docId:\"api.run\"}) 补齐；本卡概览不替代完整执行契约。不要传 atomic：atomic:true 会被 PARAM_SCHEMA_INVALID 拒绝。api.run 始终 atomic:false，中途失败会保留已经提交的步骤。需要同一修订里原子提交多个特征时用 feature.addMany，见 api.feature-plan。",
   "synonyms": [
     "run",
     "批量",
@@ -227630,7 +228525,7 @@ workbench.invokeExtension: contextPolicy=revision
     "指令",
     "无CLI"
   ],
-  "inputContract": "run({context,idempotencyKey,steps}); 每步必须有唯一 id 和 method，可选 args/stage。add.args 只接受 op/params/refs/name/placement，不接受 opVersion/schemaHash；版本字段由页面补充。执行前必须取得 api.run 的本上下文代完整正文并读取所用操作完整卡；executionWorkflows 已提供完整 api.run 时直接复用，仅缺失或分页未完时 readDocs({docId:\"api.run\"}) 补齐；本卡概览不替代完整执行契约。不要传 atomic：atomic:true 会被 PARAM_SCHEMA_INVALID 拒绝。api.run 始终 atomic:false，中途失败会保留已经提交的步骤。需要同一修订里原子提交多个特征时用 feature.addMany，见 api.feature-plan。",
+  "inputContract": "run({context,idempotencyKey,steps}); 每步必须有唯一 id 和 method，可选 args/stage。add.args 只接受 op/params/refs/name/placement/selectionToken，不接受 opVersion/schemaHash；版本字段由页面补充。执行前必须取得 api.run 的本上下文代完整正文并读取所用操作完整卡；executionWorkflows 已提供完整 api.run 时直接复用，仅缺失或分页未完时 readDocs({docId:\"api.run\"}) 补齐；本卡概览不替代完整执行契约。不要传 atomic：atomic:true 会被 PARAM_SCHEMA_INVALID 拒绝。api.run 始终 atomic:false，中途失败会保留已经提交的步骤。需要同一修订里原子提交多个特征时用 feature.addMany，见 api.feature-plan。",
   "outputContract": "completed/partial/failed/unknown、逐步回执、progress/recovery、elapsedMs、回执时的 context/requestContext/summary/display；atomic=false，失败保留前序已提交步骤。后续操作前核对实时状态。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
@@ -227713,7 +228608,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1661f6461156339ddfce794809a44bdde703673043355426a25cdbcfc8bd4878"
+  "docsHash": "sha256:1798d8855e8ac6c52730feb8c9aec067c3c2ddc74171f301a98440bb7dc16754"
 }
 ```
 
@@ -227724,7 +228619,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getPerformanceState",
   "title": "getPerformanceState",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -227856,7 +228751,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7bb1732a452864e43de28177c7344ccb7bac60b419dfd3f87e0760c5e2be0682"
+  "docsHash": "sha256:743fb085e23fabae195ff7fb45612c07dd0074dae2683239d2ddd6c18766158f"
 }
 ```
 
@@ -227867,7 +228762,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "configurePerformance",
   "title": "configurePerformance",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -228082,7 +228977,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5108f657329bd89419bb08ba692c330623eafa1c8644f9aa47d2bf5df6b5fae6"
+  "docsHash": "sha256:3465aa286a71cd6a0ebbd7d95c98ab44428f819389933c47f52e8aa7e0615cdc"
 }
 ```
 
@@ -228093,7 +228988,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "acknowledgePerformanceAdvisory",
   "title": "acknowledgePerformanceAdvisory",
   "category": "page-method",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -228274,7 +229169,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9c397d19def22d18847cd3c75b200917ff574100f0ee0c688696817cfce9aa08"
+  "docsHash": "sha256:526e96fffcfbb298fc1269c06db8fb13f408deedc5c98d9c81756776f7de6989"
 }
 ```
 
@@ -228291,7 +229186,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "材料密度与重量",
   "description": "设置参考密度g/cm³、默认材料和对象材料映射，保存工程、可撤销；新工程记住浏览器默认值，与电镀外观独立。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -228526,7 +229421,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:36d0de581a80b9e970aabfce8ceb40581f538ca385a7300164f9d7e8ba300909"
+  "docsHash": "sha256:206c350a50cc3a6a0acb6766aa42796c062d1425705abbcabe8709e9a1e3dae0"
 }
 ```
 
@@ -228543,7 +229438,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "Services 原特征编译",
   "description": "按服务能力执行世界坐标纯平移、均匀柱面凸雕层、多刀具 cut 或带一边旧R的矩形面完整边界 round。round 仅支持一个无孔矩形面、六个正交支撑面和一条完整同R旧圆角；四侧精确R，四角光滑自由曲面，保留4个孤立终止点。cut 的 refs 首项为目标，其余 1–32 项为刀具，各来源必须是已提交单实体，结果须为非空单实体；keepTools 保持原历史语义。全部来源按顺序校验，单项限 20 MiB、合计 64 MiB。浮雕通过几何意图匹配原宿主面，保留轮廓与孔，显式刀具策略不重试。验证精确结果后原子安装原特征，保留 op/参数/依赖。原生任务成功不等于工程提交。若修改来源会使下游复杂运算失效，先移除下游步骤、完成来源修改后重新执行，禁止转到本地偷算。失败保留真实错误码、jobId、stage、diagnosticsRef 和 commitState；等待中断保留原任务查询信息，不自动重算。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -228843,7 +229738,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:202ce1744376d77a664ff6d07e3a61db70c552086d0784e9b188929e6b752edd"
+  "docsHash": "sha256:890d025729142f9828fe93b139d18671be9b95ede68b1b98d505ca7dbdde39bb"
 }
 ```
 
@@ -228860,7 +229755,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "快速对齐",
   "description": "按世界轴平移对齐。与 planAlignment 共同按需读取参与对象的正式几何范围。完整例 args:{bodyIds:[移动实体ID],target:{kind:\"body\",bodyId:基准实体ID},axes:[\"Y\"],sourceSide:\"center\",targetSide:\"center\",group:true,gapMm:[0,0,0]}；axes为X/Y/Z数组，侧为min/center/max，group为布尔，gapMm必须是三个毫米数值的数组（不是标量）。基准实体不能同时在bodyIds内。默认 axes=[X,Y,Z]、两侧center、group=true、gapMm=[0,0,0]。group 语义必须先按用户意图确认：group=true 把全部 bodyIds 当作一个整体，按它们的联合包围盒对齐并保持彼此相对位置（整体平移）；group=false 每个实体分别按自身包围盒对齐到目标（例如多个件各自居中到同一中心线）。“分别/各自/每个都对齐”必须用 group:false，不要先 group:true 再补偏移。run 回执的 bodyBounds 给出移动后实体的 center/size，可直接核对，无需再读 getState。提交后移动件ID可能替换：用回执replacements中的{before,after}或createdBodyIds绑定后续measure，不能继续测量已替换的旧ID。no_change时保留原ID。一次原子历史操作。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -229329,7 +230224,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ae8fefe3bf295ea6f364080bb8946b8ae9c1541221df9170b7a3d51661418632"
+  "docsHash": "sha256:654b45b7ad292a7b2665bf485d9a07f35ad045ff8d8f81ff19a81d5a9448924c"
 }
 ```
 
@@ -229346,7 +230241,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "退回工程状态",
   "description": "用 getHistory 返回的状态 ID 恢复当时参数、显隐、外观和基准。导入来源只存一份，历史差异最多100状态/2MiB。恢复自身可撤销。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -229609,7 +230504,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:77aafec18979d8a1d1546bf4a3f58d3053661c23b6b97ea5ade7dd9d2c47eaae"
+  "docsHash": "sha256:2c1447ebf5c36f1357ea1b4235b5e2a6c07b6253b9cc008febe156ebc97c416b"
 }
 ```
 
@@ -229626,7 +230521,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "浮雕设计约束草稿",
   "description": "保存人工设计约束到当前工程，支持撤销、历史和工程重开。id最多64字符；新建expectedDraftRevision=0，编辑/删除传当前草稿revision；remove:true删除，不能同时传draft。draft完整替换：schemaVersion:1、name、support(circle/rect)、throughHoles/protectedZones各最多32区域、heightRangeMm:[min,max](-100..100)、points最多256项{id,pointMm:[x,y],heightMm}。区域均有centerMm，circle有radiusMm，rect有widthMm/heightMm。点须在支撑内、孔与保护区外。最多16草稿。heightSource可选{source,depthMm,edgeKeepoutMm?,edgeFadeMm?,weight?}：source为浏览器转换生成的高度来源记录（原图sha256、转换设置及哈希、u16le网格≤1025²）；照片须带derivedFrom及用户确认“我确认此结果为我制作的高度图”，否则MACHINING_SOURCE_CONFLICT；高度图覆盖支撑外接矩形，亮=高，按depthMm映射到最低高度之上，作为求解观测。fieldSettings可选servicesQuality:{mode:adaptive/off,maxControlSide:16–1025}（纯图像无人工点/局部编辑时默认adaptive/1025，Services自动选控制网，结果报告实际ladder和误差；off保留旧拟合），以及machiningPrecisionMm(0.01–0.5 mm，默认0.05，可调：小于该值的起伏/噪声/台阶以C1平滑方式去除，边缘与基线平齐，记入草稿指纹)、columns/rows(9–129)、smoothWeight、maxIterations(1–20000)、toleranceMm及edits笔刷数组(最多256笔，按顺序执行)。每笔显式mode:raise/lower/flatten/smooth、centerMm:[x,y]、radiusMm:0.001..10000；strength可选0..1默认1；raise/lower必填amountMm:0..100，flatten必填targetMm:-100..100，smooth为一次邻域平滑。坐标与草稿支撑同一毫米坐标系；孔、边缘固定节点及保护区保持基线，高度不超heightRangeMm。UI新增/更新/移除笔画会连同当前其他有效表单字段一次保存，Agent等价传整份draft并携带expectedDraftRevision；原图reference及其他既有设置必须保留。随工程保留可重算设计。使用reliefDesignField求解/残差回读和保留圆/矩形支撑、孔与作者保护基线的采样闭网格候选（边界近似，不是精确圆）；不从原图亮度推断设计高度。getState({include:[\"reliefDesigns\"]})读取。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -229951,7 +230846,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:1a53130faedc7d8d17ace25f0cc6e9b7fa186900ddaba3d275725dd4862bfc09"
+  "docsHash": "sha256:5e32d2c3d466cbc04d4a51320d5ae142b293bc0c90711b968e8a56e59dda7fb0"
 }
 ```
 
@@ -229966,13 +230861,13 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "id": "document.rename",
   "title": "工程改名",
-  "description": "修改工程名称，保留几何。",
+  "description": "修改工程名称，保留几何。设置未变时返回 no_change，不占撤销记录。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"document.rename\",args}); 修改工程名称，保留几何。",
+  "inputContract": "execute({context,idempotencyKey,action:\"document.rename\",args}); 修改工程名称，保留几何。设置未变时返回 no_change，不占撤销记录。",
   "fields": [
     "name"
   ],
@@ -230254,7 +231149,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:88cd0c02da8bb1387668ed50181109684f0a40198ac059dc7a93864320c43511"
+  "docsHash": "sha256:2e4efbdd13c89d1e04ccc1b47e8f46b5f35aaa141e83f17ff5304f663377d8fa"
 }
 ```
 
@@ -230269,13 +231164,13 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "id": "feature.rename",
   "title": "特征改名 实体名称",
-  "description": "修改历史步骤及同 ID 实体名称，导入件也可使用。",
+  "description": "修改历史步骤及同 ID 实体名称，导入件也可使用。设置未变时返回 no_change，不占撤销记录。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"feature.rename\",args}); 修改历史步骤及同 ID 实体名称，导入件也可使用。",
+  "inputContract": "execute({context,idempotencyKey,action:\"feature.rename\",args}); 修改历史步骤及同 ID 实体名称，导入件也可使用。设置未变时返回 no_change，不占撤销记录。",
   "fields": [
     "featureId",
     "name"
@@ -230567,7 +231462,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e19f691204569e03669c1efce9cdd3c0b80d643e1d09d7cbde51bf7a63a4eccd"
+  "docsHash": "sha256:1e9b90a6684439b395d93be40989361dc8d258403dca68b31aae701a15a502a0"
 }
 ```
 
@@ -230582,13 +231477,13 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "id": "body.visibility",
   "title": "显示 隐藏实体",
-  "description": "显隐指定当前实体，不删除几何。",
+  "description": "显隐指定当前实体，不删除几何。设置未变时返回 no_change，不占撤销记录。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"body.visibility\",args}); 显隐指定当前实体，不删除几何。",
+  "inputContract": "execute({context,idempotencyKey,action:\"body.visibility\",args}); 显隐指定当前实体，不删除几何。设置未变时返回 no_change，不占撤销记录。",
   "fields": [
     "bodyIds",
     "visible"
@@ -230854,7 +231749,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:59575c460e8f9905190c4ae7eee7e7e47f49f011563a4c2dc5b8567318710bd9"
+  "docsHash": "sha256:1e3024602e73961a2f362264c42eb3ec8fc658688b9e90044aa0f2c1852d95f5"
 }
 ```
 
@@ -230879,13 +231774,13 @@ workbench.invokeExtension: contextPolicy=revision
   "appearanceGuide": "金属颜色由 finish 预设选择；仅修改 color 并使用 design 是普通原色。使用 allowedFinishes 中已有的金属无需先读取或重写全局材质配置。",
   "id": "body.appearance",
   "title": "实体原色 颜色 金属 材质",
-  "description": "color 为 #RRGGBB 或 null 恢复默认；finish 为材质键或 null 跟随工程。仅改 color 不改变金属设置；需显示原色时同时设 finish:design。roughness 0–1（null 恢复 0.42 默认）只作用于 design 饰面的该实体，例如 0.9 做哑光漆，随工程保存；金属饰面忽略。opacity 0–1 为不透明度；transmission 0–1、ior 1–2.5、thicknessMm 0–10000 表达玻璃透射。texture 为 PNG/JPEG/WebP dataUrl（约4.5MiB以内、4096像素以内），或当前工程assetHash+mime；mapping box/xy/xz/yz、sizeMm二元毫米尺寸、offsetMm二元偏移、rotationDeg。平面投射可指定 side=positive|negative|both，按外法向与有限图幅贴花，negative 侧可用 backRotationDeg 独立定向。opacity 控制普通透明，transmission>0 开启额外场景绘制的折射通道。null清除对应覆盖。整实体投射只改外观；图片随工程保存且可撤销。任一可见实体用金属饰面时全场切到金属光照（ACES、较暗灯强），design 实体会变暗；回执警告 METAL_LIGHTING_GLOBAL，getState().display.metalRendering.sceneLighting 读回。",
+  "description": "color 为 #RRGGBB 或 null 恢复默认；finish 为材质键或 null 跟随工程。仅改 color 不改变金属设置；需显示原色时同时设 finish:design。roughness 0–1（null 恢复 0.42 默认）只作用于 design 饰面的该实体，例如 0.9 做哑光漆，随工程保存；金属饰面忽略。opacity 0–1 为不透明度；transmission 0–1、ior 1–2.5、thicknessMm 0–10000 表达玻璃透射。texture 为 PNG/JPEG/WebP dataUrl（约4.5MiB以内、4096像素以内），或当前工程assetHash+mime；mapping box/xy/xz/yz、sizeMm二元毫米尺寸、offsetMm二元偏移、rotationDeg。平面投射可指定 side=positive|negative|both，按外法向与有限图幅贴花，negative 侧可用 backRotationDeg 独立定向。opacity 控制普通透明，transmission>0 开启额外场景绘制的折射通道。null清除对应覆盖。整实体投射只改外观；图片随工程保存且可撤销。设置未变时返回 no_change，不占撤销记录。任一可见实体用金属饰面时全场切到金属光照（ACES、较暗灯强），design 实体会变暗；回执警告 METAL_LIGHTING_GLOBAL，getState().display.metalRendering.sceneLighting 读回。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"body.appearance\",args}); color 为 #RRGGBB 或 null 恢复默认；finish 为材质键或 null 跟随工程。仅改 color 不改变金属设置；需显示原色时同时设 finish:design。roughness 0–1（null 恢复 0.42 默认）只作用于 design 饰面的该实体，例如 0.9 做哑光漆，随工程保存；金属饰面忽略。opacity 0–1 为不透明度；transmission 0–1、ior 1–2.5、thicknessMm 0–10000 表达玻璃透射。texture 为 PNG/JPEG/WebP dataUrl（约4.5MiB以内、4096像素以内），或当前工程assetHash+mime；mapping box/xy/xz/yz、sizeMm二元毫米尺寸、offsetMm二元偏移、rotationDeg。平面投射可指定 side=positive|negative|both，按外法向与有限图幅贴花，negative 侧可用 backRotationDeg 独立定向。opacity 控制普通透明，transmission>0 开启额外场景绘制的折射通道。null清除对应覆盖。整实体投射只改外观；图片随工程保存且可撤销。任一可见实体用金属饰面时全场切到金属光照（ACES、较暗灯强），design 实体会变暗；回执警告 METAL_LIGHTING_GLOBAL，getState().display.metalRendering.sceneLighting 读回。",
+  "inputContract": "execute({context,idempotencyKey,action:\"body.appearance\",args}); color 为 #RRGGBB 或 null 恢复默认；finish 为材质键或 null 跟随工程。仅改 color 不改变金属设置；需显示原色时同时设 finish:design。roughness 0–1（null 恢复 0.42 默认）只作用于 design 饰面的该实体，例如 0.9 做哑光漆，随工程保存；金属饰面忽略。opacity 0–1 为不透明度；transmission 0–1、ior 1–2.5、thicknessMm 0–10000 表达玻璃透射。texture 为 PNG/JPEG/WebP dataUrl（约4.5MiB以内、4096像素以内），或当前工程assetHash+mime；mapping box/xy/xz/yz、sizeMm二元毫米尺寸、offsetMm二元偏移、rotationDeg。平面投射可指定 side=positive|negative|both，按外法向与有限图幅贴花，negative 侧可用 backRotationDeg 独立定向。opacity 控制普通透明，transmission>0 开启额外场景绘制的折射通道。null清除对应覆盖。整实体投射只改外观；图片随工程保存且可撤销。设置未变时返回 no_change，不占撤销记录。任一可见实体用金属饰面时全场切到金属光照（ACES、较暗灯强），design 实体会变暗；回执警告 METAL_LIGHTING_GLOBAL，getState().display.metalRendering.sceneLighting 读回。",
   "fields": [
     "bodyIds",
     "color",
@@ -231607,7 +232502,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:39964f56e953cc8264c00d40c57fed4a052f962614cdaa65fb144e1723a321ef"
+  "docsHash": "sha256:89b30237f692427fd628551b946e9acd722d4613dee4cb0d27140546047c8357"
 }
 ```
 
@@ -231622,13 +232517,13 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "id": "document.appearance",
   "title": "工程渲染 金属色",
-  "description": "设置当前工程材质覆盖，null 跟随全局默认，仅影响未单独指定材质的实体。",
+  "description": "设置当前工程材质覆盖，null 跟随全局默认，仅影响未单独指定材质的实体。设置未变时返回 no_change，不占撤销记录。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"document.appearance\",args}); 设置当前工程材质覆盖，null 跟随全局默认，仅影响未单独指定材质的实体。",
+  "inputContract": "execute({context,idempotencyKey,action:\"document.appearance\",args}); 设置当前工程材质覆盖，null 跟随全局默认，仅影响未单独指定材质的实体。设置未变时返回 no_change，不占撤销记录。",
   "fields": [
     "finish"
   ],
@@ -231926,7 +232821,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a6391bba927771c3ddaeb432bb93fe17da45456db99d3d574e684e00ef8cf728"
+  "docsHash": "sha256:1eba84b70d5b2448a07432a5ad65719401b84c0c7a8b548f625a1ba256734356"
 }
 ```
 
@@ -231943,7 +232838,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "组合拆散 多实体分解",
   "description": "将含 2–500 个封闭体的组合拆成独立实体；一个撤销步骤。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -232205,7 +233100,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:3e2054c9dca71243c3e4b13c83aab586470f6d23bcce1b51d2c79b05a94637da"
+  "docsHash": "sha256:0fa3ea8b96fe3551ca70d2a45064434031e1d7824e81d5bb02619bbaa9a411fa"
 }
 ```
 
@@ -232222,7 +233117,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "设置参考锚点（工作基准）",
   "description": "args:{origin:[x,y,z],quaternion:[x,y,z,w],sourceLabel?}；修改唯一可见插入锚点，不修改固定世界坐标；单位四元数，锁定时拒绝。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -232484,7 +233379,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c3f6792d7d4ed8d4cf06a0235141fae098d97d68bc7b19e3c8949afeebbb8ac1"
+  "docsHash": "sha256:703bc020f0bde9c10f2d4b637ed3351b45601af467a4f9d3f2a62aaf2581eeb8"
 }
 ```
 
@@ -232501,7 +233396,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "重置参考锚点（工作基准）",
   "description": "args:{scope:\"position\"|\"orientation\"|\"all\"}；只重置指定部分。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -232731,7 +233626,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2bc1a2c287c34950691795b2a7815433c2a9d82951efa1c8d0870b1cfd73e105"
+  "docsHash": "sha256:588271791b0c692808ab099b2d77ca28129bae6a45f5e5bc42e4af4c04d1d621"
 }
 ```
 
@@ -232748,7 +233643,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "锁定参考锚点（工作基准）",
   "description": "args:{locked:boolean}；可撤销的元数据操作。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -232978,7 +233873,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a6daf417d86780ae3a6cf63c0713e2c492f84c0564c588920141478a54f4b28e"
+  "docsHash": "sha256:ea067538d7e1e7d10612d53448e5b8299a5051a1896429f17d61b6cdcaf682b8"
 }
 ```
 
@@ -232995,7 +233890,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "保存具名基准",
   "description": "args:{name,frame:{origin,quaternion},frameId?,expectedFrameVersion?}；更新需版本匹配。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -233241,7 +234136,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:23d9f8e898ffd0c86482c95e0f79f2be3fb85df374ccf503751eb7c127732bdd"
+  "docsHash": "sha256:1d42e5d97b2519a6bf401133657bb3f4642e0e6cd6b14e844465731b034ec6b7"
 }
 ```
 
@@ -233258,7 +234153,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "激活具名基准",
   "description": "args:{frameId,expectedFrameVersion}；复制快照到当前工作基准。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -233496,7 +234391,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a563de7fba5e6133397b8d8ed17d61e19cd7e13612fbeb6921afe0946bdddf67"
+  "docsHash": "sha256:13ff67420d56c86bb9e376973106eb965b3ace3af3a5d4933c53c9811c98b70c"
 }
 ```
 
@@ -233513,7 +234408,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "重命名具名基准",
   "description": "args:{frameId,expectedFrameVersion,name}。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -233759,7 +234654,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9790599fbd8b090497feb3edae3a538cda008023e8e93b40feb38e0a29e89e6c"
+  "docsHash": "sha256:bc64c718031d978f1b231c4618b1f869912a92bbf2dc465e6441a40be8899208"
 }
 ```
 
@@ -233776,7 +234671,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "删除具名基准",
   "description": "args:{frameId,expectedFrameVersion}；已冻结特征不受影响。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -234014,7 +234909,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fed29fad00a5a52200c01320fdee606d9bf4b7d732ed9ea9f12c1b648547227b"
+  "docsHash": "sha256:966d78a4c6cbbc319c37492f2646a9e8829c7269b00df0327dd5ac52718ba15c"
 }
 ```
 
@@ -234031,7 +234926,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "对象锚点",
   "description": "args:{bodyId,name,referenceId,quaternion,anchorId?,expectedAnchorVersion?}；referenceId 来自当前 queryReferences 精确点，绑定 B-Rep 指纹。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -234297,7 +235192,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f455c4ffa1f5e0d562e2d1f0a75c0782cc29200103f665878b9ee42ff858bc1e"
+  "docsHash": "sha256:926d6226d76d60605258848bc2cea79ddb945b006b0f7c3fc2f5223c3a25da56"
 }
 ```
 
@@ -234314,7 +235209,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "删除对象锚点",
   "description": "args:{bodyId,anchorId,expectedAnchorVersion}；仅删除元数据。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -234560,7 +235455,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:eb519b39045fd06455aebfa43680539410968b8b5c0f78047859c948277bc52f"
+  "docsHash": "sha256:f43a2b14348e85ed7d03fa17ee0b224d67bb0acccf27c0e19418d472e7120bbe"
 }
 ```
 
@@ -234575,13 +235470,13 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "id": "feature.add",
   "title": "新增几何",
-  "description": "args:{op,opVersion,schemaHash,params,refs,name?,placement?}；先 getTool 读取操作卡，按 placementPolicy 判断定位。",
+  "description": "args:{op,opVersion,schemaHash,params,refs,name?,placement?,selectionToken?}；先 getTool 读取操作卡，按 placementPolicy 判断定位。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"feature.add\",args}); args:{op,opVersion,schemaHash,params,refs,name?,placement?}；先 getTool 读取操作卡，按 placementPolicy 判断定位。",
+  "inputContract": "execute({context,idempotencyKey,action:\"feature.add\",args}); args:{op,opVersion,schemaHash,params,refs,name?,placement?,selectionToken?}；先 getTool 读取操作卡，按 placementPolicy 判断定位。",
   "documentLimits": {
     "maxFeatures": 2000,
     "maxBytes": 209715200,
@@ -234851,7 +235746,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4aa8001fe71e244ecac6f706081367e84da03c60c621b4484c979cb2c60fe881"
+  "docsHash": "sha256:a64d4b0ca907b2a2d6894b05caf8ab84e396ac57b3aef2e8ffcfa09ef0dce8ad"
 }
 ```
 
@@ -235189,7 +236084,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "一次提交多特征",
   "description": "args:{features:[{key,op,opVersion,schemaHash,params,refs,name?,placement?}]}；1–64项，前序引用{feature:key}。一次重建、一个撤销步骤；读api.feature-plan。api.run 里用 method:addMany（本卡 batchCapable=true，batchMethod=addMany），不要逐步 add。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -235860,7 +236755,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a64894ea41d2d3997b41ed9236f459479a78be5fc12e82e4ff591cee7502341d"
+  "docsHash": "sha256:541b4d3c51c4a50029df76cd3915f66a38a714b45f9cdcbb58b9169c7430dd33"
 }
 ```
 
@@ -235877,7 +236772,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "修改参数或抑制特征",
   "description": "args:{featureId,params,name?,placement?,opVersion?,schemaHash?,suppressed?}；省略 opVersion/schemaHash 时按被编辑特征的 op 当前工具卡自动补齐，显式传入且不一致才报错。params 为补丁，placement 提供时完整替换。规范化后参数、名称与放置均未变时返回 no_change，不增加修订或撤销记录。编辑及抑制回执不推断材料增减，需对照加工前后的实体测量。单独发送 params:{} 和 suppressed:true 暂停该步骤及依赖项，false 恢复自己的开关。回执 suppression 提供 paused、resumed、blockedBy。getState({include:[\"features\"]}) 中 suppressionState 给出 explicit 和 blockedBy。保存配方使用 mode=editable。features[].refs 是上游依赖，topologyReferences 为受支持选择保存定位依据。重建失败时可读 error.featureFailure 的 operation、sourceIds、affectedFeatureIds、stage 和 recoverySuggestion。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -236163,7 +237058,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:aeaf899e8d87a369627b35911315ce8240b86f5809b01f07bd82f9556f9334ab"
+  "docsHash": "sha256:ac7389fbee79c4a286c638c91c07c24a3dc8cdda9bff41861c698704f9792193"
 }
 ```
 
@@ -236180,7 +237075,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "删除实体",
   "description": "args:{bodyIds}，不可使用历史已替换 ID。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -236422,7 +237317,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:1e66e53461dc5508f65bd6a87300ab6ddef4bc95274991b88289b659dda7d8e1"
+  "docsHash": "sha256:dab619a8d4ae5b9f8086b3691a0a47cba015ebe100af3c1f26345490537aaecb"
 }
 ```
 
@@ -236439,7 +237334,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "撤销",
   "description": "args:{}；撤销一个已提交步骤。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -236661,7 +237556,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5f105ab0b556b7c3acefd5a9d3938579f42ff15910f122d75c9a0fde6576318d"
+  "docsHash": "sha256:9df170c85c1eba5f84c3d9b5eefb948dbf1db7ab43976c6cdae006bc56b30393"
 }
 ```
 
@@ -236678,7 +237573,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "重做",
   "description": "args:{}；重做一个步骤。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -236900,7 +237795,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:afd2a5fb88d484caf4c8176837070a9ba569c63c6c8f5f91360abfd10ef5cb2b"
+  "docsHash": "sha256:fedfada93f41989e60927f53de89d574cb9ccc0dcb784d51ef89dad65438e5a7"
 }
 ```
 
@@ -236917,7 +237812,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "重建工程",
   "description": "args:{}；重建当前历史。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -237151,7 +238046,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f977c3d34c802cb3c2da7428b8e522b581a9b21466a350619944a21848ef19d1"
+  "docsHash": "sha256:d8899389ae4257acc4db0a2281ccd52fe1fca3a4fe5e454bcef6f47a65514aa8"
 }
 ```
 
@@ -237168,7 +238063,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "预览模型、原特征编辑或文件插入",
   "description": "普通特征 args 同 feature.add；原特征编辑 args:{featureEdit:{featureId,params,name?}}，保留原 ID/位置/引用，精确重建当前宿主及邻层；文件插入 args:{fileImport:{resourceId,placement}}。预览编号在 result.preview.previewId，同时在回执顶层提供 previewId、generation、baseRevision 别名。提交前工程 revision 不变。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -237406,7 +238301,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:97ba0f87246bf4715e0cbe73110112f8feca2be437a8916bc0ac78b290d9d5f0"
+  "docsHash": "sha256:85d21bf531af7e4bf492184b7961106e9c199e8625c3c63ab8bc76c2912d7bf1"
 }
 ```
 
@@ -237423,7 +238318,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "更新预览",
   "description": "args:{previewId,expectedGeneration,patch:{params?,placement?}}；文件预览仅可更新 placement。旧代次拒绝，不修改工程 revision。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -237649,7 +238544,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c5a69d1ffa40c75420813fcdae2bd9d35cbfb2290987da262dfa4ca46522254c"
+  "docsHash": "sha256:7c6fed18d63f934ea7e6b1a2965480a38c33a0164667c1431e905a5aae17e7d4"
 }
 ```
 
@@ -237666,7 +238561,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "应用预览",
   "description": "仅用于普通预览。previewInfo.owner 为 workbench 时必须使用 workbench.apply 或 workbench.cancel。新版 args:{previewId,expectedGeneration}。preview.start 回执的 generation 可作为 expectedGeneration 的别名。字段名错误时 error.details.unknownField 与 expected 会指出应使用的字段。仅旧版 UI 预览允许 args:{}。提交为一个撤销步骤，并复用预览已算出的形状。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -237884,7 +238779,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ca0046ea5fdcadb4a35b459f5caa15e07b9d2ae786eb8978ace691a7e8328958"
+  "docsHash": "sha256:9a1f1bd06f0bce983119fd0e8467e00ebf24601be603207d7695c7464e13a0f3"
 }
 ```
 
@@ -237901,7 +238796,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "取消预览",
   "description": "新版 args:{previewId,expectedGeneration}。generation 是 expectedGeneration 的别名。仅旧版 UI 预览允许 args:{}。取消不增加 revision。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -238127,7 +239022,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f72c0e95e8f9c54281bac36f6816a4e52841952891ddbc7d477e6dbc5b720671"
+  "docsHash": "sha256:3319609f46329c5bb3f853a98683451ca3e550f2ea778bc35731149beeeb4b84"
 }
 ```
 
@@ -238138,7 +239033,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "document.parameters",
   "title": "命名参数与尺寸联动",
   "category": "document",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "mcpCall": {
     "tool": "webcad_submit",
     "method": "execute",
@@ -238425,7 +239320,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ad4a5b6a87f748294023cfc44bac50a7d4f50cc56bcc23ec26ee95c433036c2e"
+  "docsHash": "sha256:0ce87f93612d52ebbca5c6ed118c99118c433ddcb6fedb1f8026413836c4a77f"
 }
 ```
 
@@ -238441,7 +239336,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.capabilities",
   "title": "files.capabilities",
   "category": "file",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "label": "文件能力",
   "synonyms": [
@@ -238566,7 +239461,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:b4a76f26f9c647a1e953c7b74cfaab5794550993091eaba7ebc875ddf0d327fb"
+  "docsHash": "sha256:fcddff0e34668022c6752e124a02603a306fcb837d55a29ef03ba9d27774e8a2"
 }
 ```
 
@@ -238583,7 +239478,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.register",
   "title": "files.register",
   "category": "file",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "label": "登记文件资源",
   "synonyms": [
@@ -238730,7 +239625,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:c65b7d6ca5b63f0d961644b538d94e1160c2409285801e120da57736e79142a1"
+  "docsHash": "sha256:06a2d2971b51fbb2f19b7a7262663e0a79787a22d6b85fae4756e085972f14a1"
 }
 ```
 
@@ -238747,7 +239642,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.new",
   "title": "files.new",
   "category": "file",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "label": "新建工程",
   "synonyms": [
@@ -238958,7 +239853,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:4c0f44a3842d4e66881720c54d35a6d4a80e371666f7707703694acccbe6af98"
+  "docsHash": "sha256:0a450db37809f1ce0bc960a0603ab100079296e51810028c76f4edf3aa023290"
 }
 ```
 
@@ -238975,7 +239870,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.open",
   "title": "files.open",
   "category": "file",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "label": "打开工程",
   "synonyms": [
@@ -239223,7 +240118,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:571052e697c911dff8b2aa9a6636cca6acd21c2bca8dcea9482ea2828d5c5c20"
+  "docsHash": "sha256:54e23bf3149f01718cb4c5412cf455df3736b85b102e7b9c2ed301e8b4de74cc"
 }
 ```
 
@@ -239239,7 +240134,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.import",
   "title": "files.import",
   "category": "file",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "label": "导入",
   "synonyms": [
@@ -239523,7 +240418,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:1ba284ebba058188ef4eb89a8ce3bec3e83f1d95de04a9587e6a2923add3aca2"
+  "docsHash": "sha256:b8895b006cb271e852c8d4afd80a087041410ca8de4409e393aa407c23acccff"
 }
 ```
 
@@ -239539,7 +240434,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.inspectInsert",
   "title": "files.inspectInsert",
   "category": "file",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "label": "inspectInsert",
   "synonyms": [
@@ -239759,7 +240654,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:19cad793cd5aafe2874e377868ae09061222f499d5812d2c92c8966fd66153d6"
+  "docsHash": "sha256:8be8b3511e22c870523dd3eb90f3631e143272fd8da19d5e9c0a9e6921d5e79e"
 }
 ```
 
@@ -239775,7 +240670,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.save",
   "title": "files.save",
   "category": "file",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "label": "保存工程",
   "synonyms": [
@@ -239996,7 +240891,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:136d6575e4533b2998f2aa47af53023ff7969526b341d391d3a6423a06774162"
+  "docsHash": "sha256:ad93e0029828479d7488304c0f47e0949e71ef7e8678de618035d2c2aa4db0ec"
 }
 ```
 
@@ -240012,7 +240907,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.export",
   "title": "files.export",
   "category": "file",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "label": "导出文件",
   "synonyms": [
@@ -240229,7 +241124,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:fee82040b71fbcd0c1ff235a443a6100a253b1fb3ae044ffff245370523cf7a9"
+  "docsHash": "sha256:b229dc07cbc2b74a4f54ba424e0ac2aab168b7ceea0887cba358f3a136a00867"
 }
 ```
 
@@ -240245,7 +241140,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.reattach",
   "title": "files.reattach",
   "category": "file",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "label": "reattach",
   "synonyms": [
@@ -240454,7 +241349,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:38daba7435546896e3ebf64bd9fa4810146f9a89651e508ca1e895d2e446141d"
+  "docsHash": "sha256:619db7df522b7730ca40a292e58c18f5ae4a3a40afa46f36f08c14e4f0e0b352"
 }
 ```
 
@@ -240471,7 +241366,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.read",
   "title": "files.read",
   "category": "file",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "label": "读取文件字节",
   "synonyms": [
@@ -240624,7 +241519,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:3c58be09d4a8e8af4a21237b514c928555ce264e2c7ed7e7fb1da74589519ee3"
+  "docsHash": "sha256:cd988575d03b30ef2a9a7096ffc11f05b84ae51d4be207ff961c1a70dd3c01e6"
 }
 ```
 
@@ -240641,7 +241536,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.download",
   "title": "files.download",
   "category": "file",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "label": "下载文件",
   "synonyms": [
@@ -240786,7 +241681,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:a1529f3964f65b0dacf1e57e5611d0a14c3519411a94ee7f2d8f35af85654c97"
+  "docsHash": "sha256:3e32b8247c39eae95d58115193bb72d675fea6504d33a3883f828b0f72f2146b"
 }
 ```
 
@@ -240803,7 +241698,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.write",
   "title": "files.write",
   "category": "file",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "label": "写入文件",
   "synonyms": [
@@ -240957,7 +241852,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:b671521d01e1c35193c9aa5564daad18d16fc3e0f2202b39efad146adbdff261"
+  "docsHash": "sha256:54a7af51b90a1e85131ef7d7259e2e78c87a3f3344e03399c821f37da374f076"
 }
 ```
 
@@ -240974,7 +241869,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.confirmWritten",
   "title": "files.confirmWritten",
   "category": "file",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "label": "confirmWritten",
   "synonyms": [
@@ -241132,7 +242027,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:af59253a094f7c63100a64bbf87df99657467e5b5446908dc0df048007047450"
+  "docsHash": "sha256:5246dc9a674b65a75f22906b93d34001a29ef71cde28ce2c62e4c7ace79deb44"
 }
 ```
 
@@ -241149,7 +242044,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.release",
   "title": "files.release",
   "category": "file",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "none",
   "label": "释放文件资源",
   "synonyms": [
@@ -241290,7 +242185,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:d1aecadc69b083f2806ea879588b3d8e4e2ba8c19fda04ca6596dac82be88348"
+  "docsHash": "sha256:b7c6f6d0db2a10c70f14e2eede67c9a9cab5f5e70430b20b5286aa8367c38c0f"
 }
 ```
 
@@ -241332,7 +242227,7 @@ workbench.invokeExtension: contextPolicy=revision
     "孔规"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "description": "读取 build 内的精确建模操作、参数和输入数量，包括 replaceFaceRegion.matchRims 补片边缘贴合、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
   "purpose": "读取 build 内的精确建模操作、参数和输入数量，包括 replaceFaceRegion.matchRims 补片边缘贴合、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
@@ -241533,7 +242428,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c929d1d551511fe5d961de78bc42aad4410e2995baf6f992fe1d6e6971a31028"
+  "docsHash": "sha256:0df20bb1f59af4b046e41d740bdd5455beea145b56a4c50d3fd1d363b85139a0"
 }
 ```
 
@@ -241557,7 +242452,7 @@ workbench.invokeExtension: contextPolicy=revision
     "list"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "description": "列出当前工程中的脚本工作台实例及源码/参数哈希与输出键。",
   "purpose": "列出当前工程中的脚本工作台实例及源码/参数哈希与输出键。",
@@ -241754,7 +242649,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d98780a2aaeac310d566de31b018860ad8a865e3f1eccb33c73261a9cd53f4f5"
+  "docsHash": "sha256:608e200cc77be42fa60f64532ae10e258dce771c89a8aa69a6c26ea4c77720c3"
 }
 ```
 
@@ -241778,7 +242673,7 @@ workbench.invokeExtension: contextPolicy=revision
     "read"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "description": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs。直接接面与组合建模的 outputs[].modelReport 为提交时的报告，旧件可重新预览取得。",
   "purpose": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs。直接接面与组合建模的 outputs[].modelReport 为提交时的报告，旧件可重新预览取得。",
@@ -241982,7 +242877,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:552d1d6805df25feb86c7f0ee522fe3749e224453874444adc64644a351f9c96"
+  "docsHash": "sha256:1322616e9962d8409bbb84bf23df3b093c5393d7edb73b9a425699b717673fc9"
 }
 ```
 
@@ -242008,7 +242903,7 @@ workbench.invokeExtension: contextPolicy=revision
     "js workbench"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "description": "创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。",
   "purpose": "创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。",
@@ -242250,7 +243145,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:12ef2cc86ba3a1d5092adc3bf2ef08921d336441d1ec0c5aaf266d497eacafa4"
+  "docsHash": "sha256:0a7ce0fdbab634f052f1dcdd9dd3a0a2a19d6b3c2a5d93f4f5b7ef42b10f30f1"
 }
 ```
 
@@ -242274,7 +243169,7 @@ workbench.invokeExtension: contextPolicy=revision
     "setParameters"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "description": "替换草稿参数对象或按顶层键合并 patch。按条目 ID 在当前列表中找到要更新的记录后提交新列表。",
   "purpose": "替换草稿参数对象或按顶层键合并 patch。按条目 ID 在当前列表中找到要更新的记录后提交新列表。",
@@ -242525,7 +243420,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d92409c107af912cf416205b20541b3a5eb0fbb83409d4691f02f042fd03306c"
+  "docsHash": "sha256:963cc5c792a2d23f2b785ef6bbdd5dcb3049a873741bf3f62df4339659e326ff"
 }
 ```
 
@@ -242561,7 +243456,7 @@ workbench.invokeExtension: contextPolicy=revision
     "脚本预览"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "description": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。径向内窗检查 removedVolumeMm3 和 seamShift。新建样条原坯用 cylinder 连续切孔或切拱，孔口修正见 modelReport.checks[].rims 和 strictValid。严格检查未通过但原结果闭合且常规有效时，保留原结果并返回 reviewReason。接补启用 matchRims 时读 modelReport.checks[].rimMatch 的实际位移上界、贴合前后偏差和受保护 V 范围，超限查 error.details。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差、protectedRegions 保护区偏移和 profiles 对 G1 中段的同参偏差及可选 sections 固定截面下陷，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。",
   "purpose": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。径向内窗检查 removedVolumeMm3 和 seamShift。新建样条原坯用 cylinder 连续切孔或切拱，孔口修正见 modelReport.checks[].rims 和 strictValid。严格检查未通过但原结果闭合且常规有效时，保留原结果并返回 reviewReason。接补启用 matchRims 时读 modelReport.checks[].rimMatch 的实际位移上界、贴合前后偏差和受保护 V 范围，超限查 error.details。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差、protectedRegions 保护区偏移和 profiles 对 G1 中段的同参偏差及可选 sections 固定截面下陷，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。",
@@ -242805,7 +243700,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:36665348d22cd85590c58488b19b5623d90bf6f3dfbff7f25223644aba304bcf"
+  "docsHash": "sha256:82088e31ada6b52ce351b9afc66fde158d397595c07637f6dc772df867119cc5"
 }
 ```
 
@@ -242833,7 +243728,7 @@ workbench.invokeExtension: contextPolicy=revision
     "查询运行编号"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "description": "查询当前工程的预览回执。省略 runId 时返回指定工作台或当前工程的最近一次运行，尚无运行时 run 为 null。",
   "purpose": "查询当前工程的预览回执。省略 runId 时返回指定工作台或当前工程的最近一次运行，尚无运行时 run 为 null。",
@@ -243034,7 +243929,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c49864e81aea927e2d2b8f6cee51cd0be0229dd4641d27e671001982c3675b60"
+  "docsHash": "sha256:2d191ecc4ad40ca3f1e7eb72d201fe8ad86b8c5e15f8049e4b82ddf609811765"
 }
 ```
 
@@ -243058,7 +243953,7 @@ workbench.invokeExtension: contextPolicy=revision
     "停止脚本预览"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "description": "取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。",
   "purpose": "取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。",
@@ -243262,7 +244157,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6b99ffa32d167e7e65fa88236ca6af671162d67a70f2bd251d450a77e8fe5973"
+  "docsHash": "sha256:3e81cc60a79c713c2d0403ecab24fff008af7ba26dc5f5bcc40bce2da4f13ce5"
 }
 ```
 
@@ -243286,7 +244181,7 @@ workbench.invokeExtension: contextPolicy=revision
     "提交脚本实体"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "description": "outputs[].modelReport 保留接面实测。核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
   "purpose": "outputs[].modelReport 保留接面实测。核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
@@ -243519,7 +244414,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c052111d1173dd93b352f7bf1cdc0d19b97c68a65b7ac637207d27a8a1d644ee"
+  "docsHash": "sha256:da30b77fb5ff081916f5d83771ec0f76ad121968b131d9f95ee5314eb1aeadf5"
 }
 ```
 
@@ -243543,7 +244438,7 @@ workbench.invokeExtension: contextPolicy=revision
     "resolveSelection"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "description": "把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。",
   "purpose": "把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。",
@@ -243759,7 +244654,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:54929cdfd6bc04733df068cb995f886a4d9525327771bd617f23832ac6e88911"
+  "docsHash": "sha256:61196ae3a992e7ad5c34f92a85c7aea6060e1f968e189ed5122f34e5c563f98b"
 }
 ```
 
@@ -243782,7 +244677,7 @@ workbench.invokeExtension: contextPolicy=revision
     "locateSource"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "description": "返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。",
   "purpose": "返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。",
@@ -244002,7 +244897,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8a04adc62c8cbf445edf7b37f9668169d6859961886ff46b4478194c8a8344d4"
+  "docsHash": "sha256:c3ed88c35ff36cb758adaf3b9848d9b99a815d2b4c98f00414170e5fab3cf6da"
 }
 ```
 
@@ -244025,7 +244920,7 @@ workbench.invokeExtension: contextPolicy=revision
     "locateParameters"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "description": "返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。",
   "purpose": "返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。",
@@ -244253,7 +245148,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f7beeff137a1974daee3115a8548f2f31b7066bdd024a7ddbddebcad8a4d71df"
+  "docsHash": "sha256:faa676be3e196ca9ae38d5a92e5277ffef9f2e4eca9b4e4bb03882dde1672ed6"
 }
 ```
 
@@ -244282,7 +245177,7 @@ workbench.invokeExtension: contextPolicy=revision
     "裁线同参修正"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "description": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正、裁线同参修正），读取不会安装。",
   "purpose": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正、裁线同参修正），读取不会安装。",
@@ -244486,7 +245381,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fe7a62f836a18253d782d85bd753556170e429e9b1d1015855514edec6a14850"
+  "docsHash": "sha256:c954051873fac6bffab964157ef22a62f1dbe53378bb523463791b323dbc82c3"
 }
 ```
 
@@ -244509,7 +245404,7 @@ workbench.invokeExtension: contextPolicy=revision
     "readDefinition"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "description": "按编号和版本读取定义包。library 默认 project；builtin 读取内置示例。将 pack 传入 importDefinition 新建实例，预览后再应用。",
   "purpose": "按编号和版本读取定义包。library 默认 project；builtin 读取内置示例。将 pack 传入 importDefinition 新建实例，预览后再应用。",
@@ -244722,7 +245617,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:73fe2cd577018332878761bd17b8e7ab01cc1fb2210812297692c1f4fe5b85a7"
+  "docsHash": "sha256:0d79f8654265adc93ddf4ad4a853e8c04e6b57b4bcd56b87baef3311477e3c9a"
 }
 ```
 
@@ -244745,7 +245640,7 @@ workbench.invokeExtension: contextPolicy=revision
     "exportDefinition"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "description": "导出最小可移植定义包（schema、源码哈希、字段定义）。",
   "purpose": "导出最小可移植定义包（schema、源码哈希、字段定义）。",
@@ -244956,7 +245851,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7b7081d164a00d495f55c802b4a7a3cb0aba14eb0bdd11223d43d5d84f807982"
+  "docsHash": "sha256:03ddce9e781c6dd5fe0c15c28e443aecc824d59bc7bff2e54b54f1813cba6645"
 }
 ```
 
@@ -244979,7 +245874,7 @@ workbench.invokeExtension: contextPolicy=revision
     "importDefinition"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "description": "导入已验收定义并创建/更新实例；参数可不同。",
   "purpose": "导入已验收定义并创建/更新实例；参数可不同。",
@@ -245208,7 +246103,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cd0d9cd1712ae8a8917eb07192cd528fb9972d58ff17ce1246d37114c7ade3d6"
+  "docsHash": "sha256:418db9bd3113865992740b62d5fb1085e1ac6340d6a47b0e20df33345a43fe71"
 }
 ```
 
@@ -245232,7 +246127,7 @@ workbench.invokeExtension: contextPolicy=revision
     "previewUpgrade"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "description": "预览新增/改名/单位/类型冲突；不提交。类型冲突 canApply=false。",
   "purpose": "预览新增/改名/单位/类型冲突；不提交。类型冲突 canApply=false。",
@@ -245446,7 +246341,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:939413fa80a591609c371b9e5c08b49530756d98cbe4bf8e600520831ba18153"
+  "docsHash": "sha256:7dbe3eea0a30a69d993d97c2245c24663c3583c6034f4076db03adf04787a24b"
 }
 ```
 
@@ -245470,7 +246365,7 @@ workbench.invokeExtension: contextPolicy=revision
     "applyUpgrade"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "description": "只升级所选实例；accept:false 拒绝；成功后可用 history.undo 撤销。",
   "purpose": "只升级所选实例；accept:false 拒绝；成功后可用 history.undo 撤销。",
@@ -245710,7 +246605,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e40032db592574ac350ec735aa5d6e5d9e05f346f403971860c971127e13daf9"
+  "docsHash": "sha256:b4b71ca9b84b51e623ebbb5c84951fe11b75c75e971f964accba824993d62fad"
 }
 ```
 
@@ -245734,7 +246629,7 @@ workbench.invokeExtension: contextPolicy=revision
     "工作台扩展"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "description": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
   "purpose": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
@@ -246537,7 +247432,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1869c85cd0add1b0c7787fa52fe15307654595bdca775b1822a304e1b23098a7"
+  "docsHash": "sha256:2a3a93fa245628e0de9c5bb8fc6f591e5a5d95142c7b68edd19b51651dc2a66d"
 }
 ```
 
@@ -246560,7 +247455,7 @@ workbench.invokeExtension: contextPolicy=revision
     "getExtension"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "description": "按 extensionId 读取完整扩展卡（参数 schema、可调用性、阻塞原因）。",
   "purpose": "按 extensionId 读取完整扩展卡（参数 schema、可调用性、阻塞原因）。",
@@ -246774,7 +247669,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7b56ef279c6bcac57f7ae185de2ead3740d9467090c905ea78517932e1b001fb"
+  "docsHash": "sha256:6efad62bbd7ecc97c027e9ecf7796cc7f04bc82a7fb4beb72f1d18e5d0e22c74"
 }
 ```
 
@@ -246796,7 +247691,7 @@ workbench.invokeExtension: contextPolicy=revision
     "workbench.invokeExtension"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "revision",
   "description": "在隔离解释器中调用脚本声明的同步纯函数扩展。CAD 运行时扩展仅在 build 内可用。",
   "purpose": "在隔离解释器中调用脚本声明的同步纯函数扩展。CAD 运行时扩展仅在 build 内可用。",
@@ -247030,7 +247925,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:76f81a0edde2a17943a48dc42d46d5ad307102023a3638571733f6a71ff16591"
+  "docsHash": "sha256:80b5e5509f3b386300c6285e388dd928a91bf919366c6f8d377cd2f42df36774"
 }
 ```
 
@@ -247042,7 +247937,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "IGES/IGS 导入",
   "description": "当前静态版不含原本的本机 IGES 转换。可先在现有 CAD 工具中离线转 STEP。",
   "category": "unavailable",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "unavailable",
   "contractStatus": "unavailable",
   "runtimeAvailability": "unavailable",
@@ -247105,7 +248000,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f62ae1f332be9303418f408950b09bb3791bc32104f6a0906ff263886efcd3af"
+  "docsHash": "sha256:a0b8620d3b397853bfefcd73b4ec1064a00cff762794f651bcae21df56a31387"
 }
 ```
 
@@ -247117,7 +248012,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "SVG/DWG/DXF/PDF/AI 服务端矢量转换",
   "description": "当前静态版不含原本的本机矢量转换服务；浏览器已有的直接输入能力以运行时界面为准。",
   "category": "unavailable",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "unavailable",
   "contractStatus": "unavailable",
   "runtimeAvailability": "unavailable",
@@ -247180,6 +248075,6 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6a7dab61ce37492f9fbbb4802a59154709c8c841726cb08a3d19b751dce70402"
+  "docsHash": "sha256:0482838ceed46a2a63dff3cceed5b2490d866dd70d3793bb84715b40a7e5d8cb"
 }
 ```

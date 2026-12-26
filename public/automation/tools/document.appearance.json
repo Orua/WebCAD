@@ -6,13 +6,13 @@
   },
   "id": "document.appearance",
   "title": "工程渲染 金属色",
-  "description": "设置当前工程材质覆盖，null 跟随全局默认，仅影响未单独指定材质的实体。",
+  "description": "设置当前工程材质覆盖，null 跟随全局默认，仅影响未单独指定材质的实体。设置未变时返回 no_change，不占撤销记录。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"document.appearance\",args}); 设置当前工程材质覆盖，null 跟随全局默认，仅影响未单独指定材质的实体。",
+  "inputContract": "execute({context,idempotencyKey,action:\"document.appearance\",args}); 设置当前工程材质覆盖，null 跟随全局默认，仅影响未单独指定材质的实体。设置未变时返回 no_change，不占撤销记录。",
   "fields": [
     "finish"
   ],
@@ -310,5 +310,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a6391bba927771c3ddaeb432bb93fe17da45456db99d3d574e684e00ef8cf728"
+  "docsHash": "sha256:1eba84b70d5b2448a07432a5ad65719401b84c0c7a8b548f625a1ba256734356"
 }

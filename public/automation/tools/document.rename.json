@@ -6,13 +6,13 @@
   },
   "id": "document.rename",
   "title": "工程改名",
-  "description": "修改工程名称，保留几何。",
+  "description": "修改工程名称，保留几何。设置未变时返回 no_change，不占撤销记录。",
   "category": "command",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"document.rename\",args}); 修改工程名称，保留几何。",
+  "inputContract": "execute({context,idempotencyKey,action:\"document.rename\",args}); 修改工程名称，保留几何。设置未变时返回 no_change，不占撤销记录。",
   "fields": [
     "name"
   ],
@@ -294,5 +294,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:88cd0c02da8bb1387668ed50181109684f0a40198ac059dc7a93864320c43511"
+  "docsHash": "sha256:2e4efbdd13c89d1e04ccc1b47e8f46b5f35aaa141e83f17ff5304f663377d8fa"
 }

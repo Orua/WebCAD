@@ -14,7 +14,7 @@
     "locateSource"
   ],
   "category": "workbench",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "contextPolicy": "identity",
   "description": "返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。",
   "purpose": "返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。",
@@ -234,5 +234,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8a04adc62c8cbf445edf7b37f9668169d6859961886ff46b4478194c8a8344d4"
+  "docsHash": "sha256:c3ed88c35ff36cb758adaf3b9848d9b99a815d2b4c98f00414170e5fab3cf6da"
 }

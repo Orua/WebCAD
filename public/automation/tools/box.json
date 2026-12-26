@@ -67,17 +67,17 @@
     "scale": "dimensionless"
   },
   "coordinateConvention": "World [0,0,0] to [width,depth,height], all in mm.",
-  "title": "Box from local [0,0,0] to [width,depth,height] before placement",
+  "title": "Box: omitted placement centers the bottom on the work frame. Explicit placement without sourceAnchor uses the local minimum corner.",
   "category": "creation",
   "synonyms": [
     "box",
-    "Box from local [0,0,0] to [width,depth,height] before placement",
+    "Box: omitted placement centers the bottom on the work frame. Explicit placement without sourceAnchor uses the local minimum corner.",
     "box operation",
     "长方体",
     "安装板",
     "plate"
   ],
-  "description": "Box from local [0,0,0] to [width,depth,height] before placement",
+  "description": "Box: omitted placement centers the bottom on the work frame. Explicit placement without sourceAnchor uses the local minimum corner.",
   "schemaHash": "sha256:d082303b846c478cc1d8b09298f7bb401e917a0e4859bb8fcc62832cdd1ba85c",
   "apiCompatibility": [
     "page-v2"
@@ -206,7 +206,7 @@
     "kernel": "See test run report; card generation is not proof of kernel execution."
   },
   "contract": {
-    "purpose": "Box from local [0,0,0] to [width,depth,height] before placement",
+    "purpose": "Box: omitted placement centers the bottom on the work frame. Explicit placement without sourceAnchor uses the local minimum corner.",
     "whenToUse": [
       "Local solid starts at the model origin. Omitted placement puts the bottom center on the current work frame, which starts at world [0,0,0]. A user insert may lift that frame 0.05 mm in +Z when the vertical column is occupied. Agent/API inserts do not move the frame. Read getState().referenceSystem.workFrame.origin and body bounds before assuming the next solid is still at world origin."
     ],
@@ -364,14 +364,14 @@
     ],
     "synonyms": [
       "box",
-      "Box from local [0,0,0] to [width,depth,height] before placement",
-      "Box from local [0,0,0] to [width,depth,height] before placement",
+      "Box: omitted placement centers the bottom on the work frame. Explicit placement without sourceAnchor uses the local minimum corner.",
+      "Box: omitted placement centers the bottom on the work frame. Explicit placement without sourceAnchor uses the local minimum corner.",
       "box operation"
     ],
     "status": "experimental",
     "sourcePaths": []
   },
-  "purpose": "Box from local [0,0,0] to [width,depth,height] before placement",
+  "purpose": "Box: omitted placement centers the bottom on the work frame. Explicit placement without sourceAnchor uses the local minimum corner.",
   "whenToUse": [
     "Local solid starts at the model origin. Omitted placement puts the bottom center on the current work frame, which starts at world [0,0,0]. A user insert may lift that frame 0.05 mm in +Z when the vertical column is occupied. Agent/API inserts do not move the frame. Read getState().referenceSystem.workFrame.origin and body bounds before assuming the next solid is still at world origin."
   ],
@@ -647,6 +647,11 @@
       "placement": {
         "type": "object",
         "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
       }
     },
     "required": [
@@ -671,7 +676,7 @@
     "api.modeling-pitfalls",
     "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
   "batchCapable": false,
   "preparation": {
     "method": "prepareOperation",
@@ -719,5 +724,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3b6984ef6c534c4e356fdee847968a2ba10d0d30dee14292b12acc1d604a85a3"
+  "docsHash": "sha256:f7bb7c5e13b3b92098c0b54f6e1ead17f55c72ad0d5dcb3629f2ac6a5749c901"
 }
