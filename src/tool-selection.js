@@ -109,6 +109,7 @@ const groups = [
     fitProfile:'从显式采样点拟合直线或圆，读回误差；不是保真复用原始精确曲线。',
     traceTwinWindow:'根据明确轮廓控制数据追踪双窗轮廓；不等于完成三维建模。',
     projectProfile:'将当前选定边投影为派生解析轮廓，保留来源关系。',
+    prepareCageEdit:'从当前细分特征读取控制笼，按选择和固定点试算变形、笔刷或拓扑候选；不会写入工程。',
     prepareProfileEdit:'计算修剪/延伸/圆角等轮廓编辑候选；须再按回执提交修改。',
   }],
   ['extrusion','拉伸与旋转成型',{

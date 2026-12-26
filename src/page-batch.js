@@ -8,11 +8,11 @@ import {withErrorRecovery} from './error-recovery.js';
 import {batchFacts} from './commit-facts.js';
 import {compactWriteReceipt} from './receipt-compact.js';
 const methods = new Set(['add','execute','connect','info','getState','searchTools','getTools','getTool','readDocs',
-  'getQuickModelUsage','queryGeometry','queryReferences','resolvePlacement','measure','measureRelation','inspectProfile','prepareProfileEdit','inspectConstraints','projectProfile','inspectFit','inspectThickness','inspectDraft','readVector','connectVector','fitProfile','inspectPrintability','setView','setRenderQuality','setDisplayPreferences','redraw','files.capabilities','files.register',
+  'getQuickModelUsage','queryGeometry','queryReferences','resolvePlacement','measure','measureRelation','inspectProfile','prepareCageEdit','prepareProfileEdit','inspectConstraints','projectProfile','inspectFit','inspectThickness','inspectDraft','readVector','connectVector','fitProfile','inspectPrintability','setView','setRenderQuality','setDisplayPreferences','redraw','files.capabilities','files.register',
   'files.import','files.inspectInsert','files.save','files.export','files.release']);
 methods.add('readLogo');
 methods.add('reviewLogo');methods.add('logoWizard');methods.add('reliefDesignField');methods.add('reliefDesignReference');
-const contextual = new Set(['execute','queryGeometry','queryReferences','resolvePlacement','measure','measureRelation','inspectProfile','prepareProfileEdit','inspectConstraints','projectProfile','inspectFit','inspectThickness','inspectDraft','readVector','connectVector','fitProfile','inspectPrintability','setView','setRenderQuality','setDisplayPreferences','redraw','files.import','files.inspectInsert','files.save','files.export']);
+const contextual = new Set(['execute','queryGeometry','queryReferences','resolvePlacement','measure','measureRelation','inspectProfile','prepareCageEdit','prepareProfileEdit','inspectConstraints','projectProfile','inspectFit','inspectThickness','inspectDraft','readVector','connectVector','fitProfile','inspectPrintability','setView','setRenderQuality','setDisplayPreferences','redraw','files.import','files.inspectInsert','files.save','files.export']);
 contextual.add('readLogo');
 contextual.add('reviewLogo');contextual.add('logoWizard');contextual.add('reliefDesignField');contextual.add('reliefDesignReference');
 methods.add('inspectDesign');

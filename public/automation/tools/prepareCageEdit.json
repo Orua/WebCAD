@@ -1,0 +1,750 @@
+{
+  "id": "prepareCageEdit",
+  "title": "prepareCageEdit",
+  "category": "page-method",
+  "version": "1.90.0",
+  "contextPolicy": "revision",
+  "invocation": "page-or-batch",
+  "batchCapable": true,
+  "batchNote": "此方法可以放进 api.run，也可以页面直调。",
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "prepareCageEdit",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "description": "prepareCageEdit({context,featureId,selection?:{vertexIds?,edges?,faceIds?},pinnedVertexIds?,edit?})。传当前 expectedRevision，控制笼顶点和面从 0 编号，边传两端顶点编号。省略 edit 读取局部控制笼与边表。edit.kind 可取 move、rotate、scale、insert、slide、subdivide、extrude、crease、symmetry、boundary、weld、brush。位移在控制笼局部坐标中，软选择用 move.soft，笔刷用 brush.stroke。拓扑 amount 依次对应插入比、滑动比、内收比、挤出毫米、锐边权重、配对容差毫米、沿轴位移毫米、焊接容差毫米。",
+  "synonyms": [
+    "prepareCageEdit",
+    "控制笼试算",
+    "软选择",
+    "权重",
+    "顶点",
+    "锐边",
+    "笔刷",
+    "滑动边环",
+    "插入边环",
+    "四边细分",
+    "挤出控制面",
+    "焊接",
+    "对称",
+    "软选择权重",
+    "局部细分",
+    "调整锐边",
+    "笔刷预览"
+  ],
+  "inputContract": "prepareCageEdit({context,featureId,selection?:{vertexIds?,edges?,faceIds?},pinnedVertexIds?,edit?})。传当前 expectedRevision，控制笼顶点和面从 0 编号，边传两端顶点编号。省略 edit 读取局部控制笼与边表。edit.kind 可取 move、rotate、scale、insert、slide、subdivide、extrude、crease、symmetry、boundary、weld、brush。位移在控制笼局部坐标中，软选择用 move.soft，笔刷用 brush.stroke。拓扑 amount 依次对应插入比、滑动比、内收比、挤出毫米、锐边权重、配对容差毫米、沿轴位移毫米、焊接容差毫米。",
+  "outputContract": "status:read、cage、brushes、edges、frame、displayVerticesWorld、selectedVertexIds、pinnedVertexIds 及可选 weights、normalDirection、brushReport、vertexIndexMap、changedVertexIds、previewVertices、patch、featureEdit。只读，未拟合曲面。用 preview.start 的 args:{featureEdit} 复核几何与下游，再决定 preview.commit 或 preview.cancel。",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-method",
+  "runtimeAvailability": "requires_page",
+  "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "PARAM_RANGE_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "STALE_REFERENCE",
+    "GEOMETRY_INVALID",
+    "CAPABILITY_UNAVAILABLE"
+  ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId",
+          "expectedRevision"
+        ]
+      },
+      "featureId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "pinnedVertexIds": {
+        "type": "array",
+        "uniqueItems": true,
+        "maxItems": 256,
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        }
+      },
+      "selection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "vertexIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 256,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          },
+          "faceIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 256,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          },
+          "edges": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 2
+            }
+          }
+        },
+        "required": []
+      },
+      "edit": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "move"
+              },
+              "deltaMm": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "soft": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "radiusMm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "strength": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "falloff": {
+                    "enum": [
+                      "linear",
+                      "smooth"
+                    ]
+                  },
+                  "alongNormals": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "radiusMm"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "deltaMm"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "rotate"
+              },
+              "axis": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "angleDeg": {
+                "type": "number"
+              },
+              "pivotMm": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "axis",
+              "angleDeg"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "scale"
+              },
+              "factors": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "pivotMm": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "factors"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "insert"
+              },
+              "amount": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "amount"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "slide"
+              },
+              "amount": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "amount"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "subdivide"
+              },
+              "amount": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "amount"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "extrude"
+              },
+              "amount": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "amount"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "crease"
+              },
+              "amount": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "amount"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "weld"
+              },
+              "amount": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "amount"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "boundary"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "axis": {
+                "enum": [
+                  "x",
+                  "y",
+                  "z"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "amount",
+              "axis"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "symmetry"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "axis": {
+                "enum": [
+                  "x",
+                  "y",
+                  "z"
+                ]
+              },
+              "offsetMm": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "amount",
+              "axis"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "brush"
+              },
+              "stroke": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "centerMm",
+                  "radiusMm"
+                ],
+                "properties": {
+                  "centerMm": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "radiusMm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "strength": {
+                    "type": "number",
+                    "description": "push/inflate: signed maximum displacement in mm; smooth, flatten and pinch: dimensionless factor in [0,1]."
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "push",
+                      "smooth",
+                      "inflate",
+                      "move",
+                      "flatten",
+                      "pinch"
+                    ]
+                  },
+                  "planeNormal": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "description": "Nonzero normal to a flatten plane through centerMm."
+                  },
+                  "mirror": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "axis"
+                    ],
+                    "properties": {
+                      "axis": {
+                        "enum": [
+                          "x",
+                          "y",
+                          "z"
+                        ]
+                      },
+                      "offsetMm": {
+                        "type": "number",
+                        "default": 0
+                      }
+                    }
+                  },
+                  "protectCreaseVertices": {
+                    "type": "boolean",
+                    "description": "Exclude endpoints of all positive creases."
+                  },
+                  "deltaMm": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "description": "Maximum displacement vector for mode:move, in the same coordinate frame as the cage. Distance falloff multiplies the entire vector."
+                  },
+                  "falloff": {
+                    "type": "string",
+                    "enum": [
+                      "smooth",
+                      "linear"
+                    ]
+                  },
+                  "protectVertexIds": {
+                    "type": "array",
+                    "maxItems": 256,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "description": "Original cage vertex indices held fixed for this brush only. Adjacent unlisted handles may still move, so the fitted or limit surface around a pinned handle can change. This is not a surface lock or a face-region mask."
+                  }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "mode",
+                      "deltaMm"
+                    ],
+                    "properties": {
+                      "mode": {
+                        "const": "move"
+                      }
+                    },
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "strength"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "planeNormal"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "required": [
+                      "strength"
+                    ],
+                    "properties": {
+                      "mode": {
+                        "enum": [
+                          "push",
+                          "smooth",
+                          "inflate"
+                        ]
+                      }
+                    },
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "deltaMm"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "planeNormal"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "required": [
+                      "mode",
+                      "strength"
+                    ],
+                    "properties": {
+                      "mode": {
+                        "const": "pinch"
+                      },
+                      "strength": {
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "deltaMm"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "planeNormal"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "required": [
+                      "mode",
+                      "strength",
+                      "planeNormal"
+                    ],
+                    "properties": {
+                      "mode": {
+                        "const": "flatten"
+                      },
+                      "strength": {
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "not": {
+                      "required": [
+                        "deltaMm"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "stroke"
+            ]
+          }
+        ]
+      }
+    },
+    "required": [
+      "context",
+      "featureId"
+    ]
+  },
+  "argumentKeys": [
+    "context",
+    "featureId",
+    "pinnedVertexIds",
+    "selection",
+    "edit"
+  ],
+  "unknownFields": "rejected",
+  "docs": "api.freeform-modeling",
+  "relatedTools": [
+    "subdBody",
+    "preview.start",
+    "preview.commit",
+    "preview.cancel",
+    "feature.edit",
+    "getState"
+  ],
+  "units": {
+    "length": "mm",
+    "angle": "degrees"
+  },
+  "minimalExample": {
+    "context": {
+      "sessionId": "<live>",
+      "documentId": "<live>",
+      "documentInstanceId": "<live>",
+      "expectedRevision": 0
+    },
+    "featureId": "<subd feature>",
+    "selection": {
+      "vertexIds": [
+        0
+      ]
+    },
+    "edit": {
+      "kind": "move",
+      "deltaMm": [
+        0,
+        0,
+        0.2
+      ],
+      "soft": {
+        "radiusMm": 5
+      }
+    }
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "prepareCageEdit",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "profiles",
+    "groupTitle": "轮廓创建、提取与修复",
+    "chooseWhen": "从当前细分特征读取控制笼，按选择和固定点试算变形、笔刷或拓扑候选；不会写入工程。",
+    "alternatives": [
+      {
+        "id": "sketchProfile",
+        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+      },
+      {
+        "id": "vectorProfile",
+        "chooseWhen": "从闭合矢量区域及孔环直接生成面或实体，不创建图元约束。"
+      },
+      {
+        "id": "arcProfile",
+        "chooseWhen": "由明确的 XY 直线/圆弧闭边界及孔拉伸；不是自由曲面或像素追踪。"
+      },
+      {
+        "id": "faceBoundary",
+        "chooseWhen": "提取已有面的外环或全部边界线框；选 outer 会排除内孔。"
+      },
+      {
+        "id": "planeSection",
+        "chooseWhen": "取实体与指定平面的真实交线；不是表面边界或剖切显示。"
+      },
+      {
+        "id": "profileOffset",
+        "chooseWhen": "对闭合平面来源做等距偏移或带状轮廓，不改变实体全部表面。"
+      },
+      {
+        "id": "profileRepair",
+        "chooseWhen": "在明确最大位移内移动指定端点修复来源；不是自动修补任意坏轮廓。"
+      },
+      {
+        "id": "profileConstraints",
+        "chooseWhen": "求解已保存直线/圆的尺寸及关系，产生派生轮廓；不是只读诊断。"
+      },
+      {
+        "id": "readVector",
+        "chooseWhen": "读取已登记矢量资源/文本并解析来源，尚未创建实体。"
+      },
+      {
+        "id": "connectVector",
+        "chooseWhen": "将显式解析图元连接成闭环；不读取文件，不猜缺失边。"
+      },
+      {
+        "id": "fitProfile",
+        "chooseWhen": "从显式采样点拟合直线或圆，读回误差；不是保真复用原始精确曲线。"
+      },
+      {
+        "id": "traceTwinWindow",
+        "chooseWhen": "根据明确轮廓控制数据追踪双窗轮廓；不等于完成三维建模。"
+      },
+      {
+        "id": "projectProfile",
+        "chooseWhen": "将当前选定边投影为派生解析轮廓，保留来源关系。"
+      },
+      {
+        "id": "prepareProfileEdit",
+        "chooseWhen": "计算修剪/延伸/圆角等轮廓编辑候选；须再按回执提交修改。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:b973357869c087e1950965755e487d64e1a56aaa8c2a38778a078988e8e88c7d"
+}

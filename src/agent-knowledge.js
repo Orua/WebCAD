@@ -25,6 +25,7 @@ export const KNOWLEDGE_TOOL_SYNONYMS = Object.freeze({
   'template.keyRing':['钥匙圈','钥匙环','匙圈','双层钥匙圈','双层扁线匙圈','split key ring'],
   cut:['差集','减法','布尔相减','布尔差集','布尔切削','布尔切除','boolean cut','subtract'],
   curveSweep:['截面站','stations','sections','截面扫掠','pipe','圆管','沿路径圆管','弯曲渐缩体','变截面弯曲','滚转'],
+  prepareCageEdit:['控制笼试算','滑动边环','插入边环','软选择权重','局部细分','调整锐边','笔刷预览'],
   subdBody:['误差加密','自适应拟合','特殊顶点','adaptive subdivision','有机造型','有机体块','立体雕刻','不对称体块','控制笼','局部拖拽','方向笔刷','subd cage','organic sculpt'],
   surfaceFairing:['曲面保形修顺','原STEP修面','沿Z修顺','共边重拟合','去短波','height field fairing'],
   surfaceSculpt:['局部曲面变形','软编辑','定向推拉','STEP 曲面局部抬高','锁边雕刻','point deform','soft edit'],

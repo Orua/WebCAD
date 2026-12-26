@@ -880,6 +880,25 @@ await api.execute({
 
 在「检查 → 关系测量」里，峰谷高差检查单件，峰谷保形对比使用两件。两者均用 `measureRelation({context,mode:"reliefProfile",first,second,plane:"YZ",offset:0,peakRangeMm:[-6,-4],valleyRangeMm:[-4,-2],samples:257,side:"max",includePoints:true})`。单件省略 second。沿平面第一轴从两个区间的最低坐标等距采样到最高坐标。第二轴取最大或最小外廓，峰朝外、谷朝内。返回 baseline、candidate、lossMm（原高差减新高差）和 decision。minReliefMm 检查当前件最低高差，双件可用 maxLossMm 设置损失上限。不设限值时只报告读数。任一区间缺样、不足三站或极值在区间边缘均要求复核。仅检查取样位置，不能证明整个曲面。按世界坐标对齐后比较。
 
+### 让 Agent 直接试算控制笼
+
+Page API 1.90.0 提供 `webcad_read` 方法 `prepareCageEdit`。输入取已提交且未抑制的 subdBody 特征及原修订。位置、旋转轴和笔刷均为控制笼局部坐标。用 `frame` 换算世界坐标，`displayVerticesWorld` 是原控制点的位置，`previewVertices` 是候选笔刷重放后的局部点。未解出旧锚点时世界数据可为空。要读设计人员还没提交的草稿，使用 `getState({fields:["inspection"]}).inspection.cage`。
+
+```js
+const context = api.createRequestContext()
+const result = await api.prepareCageEdit({
+  context, featureId, selection: {vertexIds: [0]}, pinnedVertexIds: [1],
+  edit: {kind: "move", deltaMm: [0, 0, 0.2], soft: {radiusMm: 5, falloff: "smooth"}}
+})
+if (result.status === "read" && result.featureEdit) {
+  const receipt = await api.execute({context, action: "preview.start",
+    args: {featureEdit: result.featureEdit}, idempotencyKey: crypto.randomUUID()})
+  console.log(receipt.status, receipt.preview?.scope, receipt.error)
+}
+```
+
+省略 edit 先读取控制笼、锐边、笔刷及边表。selection 可含 vertexIds、edges、faceIds。下标从 0 起，边传两个端点编号。move 可设置软选择，rotate 和 scale 可设 pivotMm。insert 与 slide 选一条边，subdivide 和 extrude 选一个面，crease 与 boundary 选控制边，weld 选两个点，symmetry 指定轴、配对容差及可选平面偏移，brush 传原 subdBody 的单笔 stroke。试算只校验控制笼。核对 preview.scope 的拟合质量和下游几何后，用同一个 previewId 与 generation 调用 preview.commit 或 preview.cancel。试算不改工程，不替用户关闭面板或提交草稿。
+
 ### Agent 读取扫光和同机位对比
 
 通过 `webcad_view` 调用 `setView`。每次只传一条 experience 操作。先设定单视图和所需机位，再用 `{action:"lightSweep",operation:"set",settings:{azimuth:-65,elevation:23,width:0.11,strength:1.6,environmentRotation:0}}` 启动并设置。角度单位为度，方位与环境转角为 ±180，高度为 ±80，灯条宽 0.025–0.5，强度 0.1–4。可只调一个参数。单独的 start、play、pause、reverse、reset、stop 不带 settings。结束时用 stop 释放机位。用 `getState().view.experience.lightSweep` 核对。

@@ -106,3 +106,43 @@ test('built-in definitions are separate from project scripts and remain editable
   assert.deepEqual(joined.outputs[0].net.top.grids[0],pair.outputs[0].net.top.points);
   assert.notDeepEqual(joined.outputs[0].net.top.grids[1],pair.outputs[1].net.top.points);
 });
+
+test('Agent prepares read-only cage edits from the committed feature with zero-based elements and protected vertices',async()=>{
+  const {SUBD_EXAMPLE}=await import('../src/subd-contract.js');
+  const {getTool}=await import('../src/page-api-docs.js');
+  const context={sessionId:'s',documentId:'d',documentInstanceId:'i',revision:7};
+  const feature={id:'cage',op:'subdBody',refs:[],params:structuredClone(SUBD_EXAMPLE)};
+  const api=createPageAPI({
+    files:assert.fail,confirmSaved:assert.fail,execute:assert.fail,
+    state:()=>({context,summary:{busy:false,kernelReady:true},preview:{active:false},features:[feature],bodies:[{id:feature.id}]})
+  });
+  const request={context:api.createRequestContext(),featureId:feature.id};
+  const call=args=>api.invoke({method:'prepareCageEdit',args:{...request,...args}});
+  assert.equal(getTool({id:'prepareCageEdit'}).mcpCall.tool,'webcad_read');
+  const read=await call({});
+  assert.equal(read.status,'read');
+  assert.equal(read.edges.length,12);assert.equal(read.featureEdit,null);
+  const selection={vertexIds:[0]},edit={kind:'move',deltaMm:[0,0,.5],soft:{radiusMm:30}};
+  const moved=await call({selection,edit,pinnedVertexIds:[1]});
+  assert.equal(moved.weights[0],1);assert.equal(moved.weights[1],0);
+  assert.equal(moved.featureEdit.params.cage.vertices[0][2],-9.5);
+  assert.deepEqual(moved.featureEdit.params.cage.vertices[1],SUBD_EXAMPLE.cage.vertices[1]);
+  assert.deepEqual(Object.keys(moved.featureEdit).sort(),['featureId','params']);
+  const insert=await call({selection:{edges:[[0,1]]},edit:{kind:'insert',amount:.5}});
+  assert.equal(insert.status,'read',JSON.stringify(insert.error));
+  assert.equal(insert.patch.cage.faces.length,10);
+  const extrude=await call({selection:{faceIds:[1]},edit:{kind:'extrude',amount:2}});
+  assert.equal(extrude.patch.cage.faces.length,10);
+  const stroke={mode:'move',centerMm:[10,10,10],radiusMm:6,deltaMm:[0,0,.4]};
+  const brush=await call({edit:{kind:'brush',stroke}});
+  assert.deepEqual(brush.changedVertexIds,[6]);
+  assert.equal(brush.brushReport.affectedControlPoints,1);
+  assert.equal(brush.featureEdit.params.brushes.length,1);
+  const invalid=await call({selection:{edges:[[0,6]]},edit:{kind:'insert',amount:.5}});
+  assert.equal(invalid.error.code,'STALE_REFERENCE');
+  assert.equal((await call({selection,edit,pinnedVertexIds:[0]})).status,'failed');
+  assert.equal((await call({selection,edit:{...edit,other:true}})).status,'failed');
+  assert.equal((await call({context:{...request.context,expectedRevision:6}})).error.code,'REVISION_CONFLICT');
+  assert.deepEqual(feature.params,SUBD_EXAMPLE);
+  assert.equal(context.revision,7);
+});

@@ -1,3 +1,5 @@
+import {prepareCageEdit} from './modeling/freeform-editor/prepare-cage.js';
+import {CAGE_EDIT_SCHEMA} from './cage-edit-schema.js';
 import {sectionReadings} from './modeling/inspection/section-readings.js';
 import {sectionOptions,compareImportFrames,reliefOptions} from './modeling/inspection/section-compare.js';
 import {reviewStages} from './stage-review.js';
@@ -443,6 +445,18 @@ export function createPageAPI(host){
       const result=host.inspectProfile(input.bodyId);
       check(input,['context','bodyId']);
       return {status:'read',source:'saved-analytic-profile',units:{length:'mm'},context:current().context,bodyId:input.bodyId,...result};
+    }),
+    prepareCageEdit:guarded(async input=>{
+      const state=check(input,Object.keys(CAGE_EDIT_SCHEMA.properties));
+      validateSchema(CAGE_EDIT_SCHEMA,input,'args');
+      try{
+        const result=prepareCageEdit(state,input);
+        const featureEdit=result.patch?{featureId:input.featureId,params:result.patch}:null;
+        return {status:'read',readOnly:true,commitState:'not_committed',context:state.context,...result,featureEdit};
+      }catch(error){
+        if(error.code)throw error;
+        fail(error instanceof RangeError?'PARAM_RANGE_INVALID':'PARAM_SCHEMA_INVALID',error.message,'edit');
+      }
     }),
     prepareProfileEdit:guarded(async input=>{
       const allowed=['context','bodyId','mode','entityId','targetId','edgeIds','endpoint','candidateId','startCandidateId','endCandidateId','keepSide','radiusMm','arcId','output'];check(input,allowed);
