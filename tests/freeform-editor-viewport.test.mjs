@@ -71,7 +71,7 @@ test('surface drag uses signed screen motion, with an up/down fallback for face-
 test('surface drag overlay moves only local display triangles and freezes outer and hole vertices', () => {
   const {mesh, group} = sculptMesh();
   const source = mesh.geometry.getAttribute('position').array.slice();
-  const patch = prepareSculptDisplayPatch({mesh,group,point:[2,2,0]});
+  const patch = prepareSculptDisplayPatch({mesh,group,point:[2,2,0]}, 3);
   const x = new Vector3(0,0,1);
   const raised = sculptDisplayPositions(patch, x, 3, .75);
   const lowered = sculptDisplayPositions(patch, x, 3, -.75);
@@ -90,6 +90,25 @@ test('surface drag overlay moves only local display triangles and freezes outer 
     assert.ok(heights(lowered, ...point).every(value => value === -expected));
   }
   assert.deepEqual(mesh.geometry.getAttribute('position').array, source);
+});
+
+test('small brush previews remain available on dense selected faces', () => {
+  const size = 181, positions = [], indices = [];
+  for (let y=0; y<size; y++) for (let x=0; x<size; x++) {
+    positions.push(x/10, y/10, 0);
+    if (y+1===size || x+1===size) continue;
+    const a=y*size+x;
+    indices.push(a,a+1,a+size+1, a,a+size+1,a+size);
+  }
+  const geo = new BufferGeometry();
+  geo.setAttribute('position',new Float32BufferAttribute(positions,3));
+  geo.setIndex(indices);
+  const mesh = new Mesh(geo);
+  const patch = prepareSculptDisplayPatch({mesh,group:{start:0,count:indices.length},point:[9,9,0]}, 1);
+  assert.ok(indices.length/3>60000);
+  assert.ok(patch.triangles.length>200 && patch.triangles.length<1500);
+  const deformed = sculptDisplayPositions(patch,new Vector3(0,0,1),1,.35);
+  assert.ok(deformed.some(value=>Math.abs(value-.35)<1e-6));
 });
 
 test('surface drag uses the logical pick mesh, keeps click values, and cleans up interrupted gestures', () => {

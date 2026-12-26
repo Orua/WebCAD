@@ -1,5 +1,5 @@
 import {
-  BufferAttribute, BufferGeometry, DoubleSide, Group, Line, LineBasicMaterial,
+  Box3, BufferAttribute, BufferGeometry, DoubleSide, Group, Line, LineBasicMaterial,
   LineLoop, Matrix3, Mesh, MeshBasicMaterial, Vector3,
 } from 'three';
 import {worldUnitsPerPixel} from '../../viewport/edge-picking.js';
@@ -48,12 +48,21 @@ export function sculptDragAmount({point, axis, camera, width, height}) {
   return (dx, dy) => (dx * direction.x + dy * direction.y) * mmPerPixel;
 }
 
-export function prepareSculptDisplayPatch(hit) {
+export function prepareSculptDisplayPatch(hit, radius) {
   const {mesh, group, point} = hit;
-  if (group.count / 3 > maxPreviewTriangles || !mesh.geometry.index) return null;
+  if (!(radius > 0) || !mesh.geometry.index) return null;
   const original = mesh.geometry.getAttribute('position'), index = mesh.geometry.index;
   const vertices = [], triangles = [], byIndex = new Map(), edges = new Map();
   const center = new Vector3().fromArray(point);
+  // Cull to the current local brush before applying the triangle budget. A
+  // densely tessellated face can still have a small, fast editable region.
+  const extent = new Vector3().setScalar(2.3 * radius);
+  const bounds = new Box3().setFromCenterAndSize(center, extent).applyMatrix4(mesh.matrixWorld.clone().invert());
+  const within = id => {
+    const x = original.getX(id), y = original.getY(id), z = original.getZ(id);
+    return x >= bounds.min.x && x <= bounds.max.x &&
+      y >= bounds.min.y && y <= bounds.max.y && z >= bounds.min.z && z <= bounds.max.z;
+  };
   function vertex(id) {
     if (!byIndex.has(id)) {
       byIndex.set(id, vertices.length);
@@ -69,12 +78,15 @@ export function prepareSculptDisplayPatch(hit) {
     else edges.set(key, {a, b, count:1});
   }
   for (let offset = group.start; offset < group.start + group.count; offset += 3) {
-    const a = vertex(index.getX(offset)), b = vertex(index.getX(offset + 1)), c = vertex(index.getX(offset + 2));
+    const first = index.getX(offset), second = index.getX(offset + 1), third = index.getX(offset + 2);
+    if (!within(first) && !within(second) && !within(third)) continue;
+    if (triangles.length === maxPreviewTriangles) return null;
+    const a = vertex(first), b = vertex(second), c = vertex(third);
     triangles.push([a, b, c]);
     edge(a, b); edge(b, c); edge(c, a);
   }
-  // Open half edges of this rendered face include the outer rim and inner
-  // trims. Keep those display vertices fixed in the transient overlay.
+  // Keep outer rims, inner trims, and the boundary of the retained patch
+  // pinned. The latter lies outside the active falloff.
   for (const {a, b, count} of edges.values()) {
     if (count === 2) continue;
     vertices[a].protected = vertices[b].protected = true;
@@ -99,11 +111,18 @@ export function sculptDisplayPositions(patch, axis, radius, amount) {
 }
 
 function setPositions(object, positions) {
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(positions, 3));
-  object.geometry.dispose();
-  object.geometry = geometry;
   object.visible = positions.length > 0;
+  if (!object.visible) return;
+  const previous = object.geometry.getAttribute('position');
+  if (previous?.array.length === positions.length) {
+    previous.array.set(positions);
+    previous.needsUpdate = true;
+    object.geometry.boundingSphere = null;
+  } else {
+    object.geometry.dispose();
+    object.geometry = new BufferGeometry();
+    object.geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  }
 }
 
 function radiusPositions(center, normal, radius) {
@@ -160,9 +179,11 @@ export function mountSurfaceSculptDrag(viewport, {read, onPick, onAmount, onFini
       if (moving) {
         const end = point.clone().addScaledVector(axis, amount);
         setPositions(axisLine, Float32Array.from([...point.toArray(), ...end.toArray()]));
-        patch ??= prepareSculptDisplayPatch(picked) ?? false;
+        if (patch?.radius !== draft.radius) {
+          patch = {radius:draft.radius, mesh:prepareSculptDisplayPatch(picked, draft.radius)};
+        }
         deformation.material.color.set(amount < 0 ? negative : positive);
-        setPositions(deformation, sculptDisplayPositions(patch, axis, draft.radius, amount));
+        setPositions(deformation, sculptDisplayPositions(patch.mesh, axis, draft.radius, amount));
       }
     }
     viewport.lastFrameKey = null;
