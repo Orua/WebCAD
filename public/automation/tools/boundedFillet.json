@@ -1770,7 +1770,7 @@
       },
       {
         "id": "surfaceSculpt",
-        "chooseWhen": "点选或圈定现有 STEP 样条面的局部区域，沿设定方向软推拉，并锁定面边界。"
+        "chooseWhen": "点选或圈定当前模型 B 样条面的局部区域，沿设定方向软推拉，并锁定面边界。"
       },
       {
         "id": "surfaceFill",
@@ -1904,5 +1904,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:366d3d3fd50fe7b5b6f4a8fca04a4ef06d5a43caab70b64fb0deeb74def3d411"
+  "docsHash": "sha256:936eb612239515d69ad8c190a2b3a58260987ecabebd98424db36549f4c75a6b"
 }

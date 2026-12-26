@@ -8,7 +8,7 @@
   "title": "新增几何",
   "description": "args:{op,opVersion,schemaHash,params,refs,name?,placement?,selectionToken?}；先 getTool 读取操作卡，按 placementPolicy 判断定位。",
   "category": "command",
-  "version": "2.1.13",
+  "version": "2.1.14",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -282,5 +282,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:088d0518d592c4661063dbe67646d92991e2d562c04cd2c60ed94f101b1a3031"
+  "docsHash": "sha256:8681b39ebc250387213788ce21015f90fa03341a89a18f22974b746937f9ffc6"
 }

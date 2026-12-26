@@ -2,7 +2,7 @@
   "id": "getDebugReport",
   "title": "getDebugReport",
   "category": "page-method",
-  "version": "2.1.13",
+  "version": "2.1.14",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -104,5 +104,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ec129181fd1c21e9e058bd4e88b1e2b321408f4f6334243b9613721a9c88ce31"
+  "docsHash": "sha256:31a35640043b82657b607a6e0c73cec3266493bac2cbeb3cb92e758bd2ea5fdb"
 }

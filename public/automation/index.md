@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 2.1.13 · 操作目录 sha256:3eb5a322acfa96a98f43c2ff4fe2dcca312fdcc4ce4a25eaaa39452fa2eccc71
+API 2.1.14 · 操作目录 sha256:14beb0abaf14e23547cbdd95567daeecf0cba274dc037755db90f7a9d51adb0c
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -266,7 +266,7 @@ API 2.1.13 · 操作目录 sha256:3eb5a322acfa96a98f43c2ff4fe2dcca312fdcc4ce4a25
 - `surfaceBridge` · migrated · 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints
 - `surfaceFairing` · migrated · 曲面保形修顺 / Fair a source-bound Z displacement field and refit STEP faces and seams
 - `surfaceFill` · migrated · 约束填充曲面 / Fill a closed boundary with a smooth constrained surface
-- `surfaceSculpt` · migrated · 局部曲面变形 / Local soft deformation of an existing STEP face
+- `surfaceSculpt` · migrated · 局部曲面变形 / Local soft deformation of a B-spline face
 - `surfaceTrim` · advisory · 按顺序选两个对象：第一个为待修剪面所在对象，第二个为实体刀具。填写第一对象的面编号；intersect 保留实体内部，cut 保留外部。保留源对象；不是任意曲线修剪或自动补面。
 - `sweep` · advisory · Sweep profile along a 3D polyline
 - `tap` · migrated · Tap a blind threaded hole perpendicular to a planar face

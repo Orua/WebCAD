@@ -280,13 +280,13 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑一个有效实体或一张独立面上的 B 样条。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。",
-  "title": "局部曲面变形 / Local soft deformation of an existing STEP face",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。",
+  "title": "局部曲面变形 / Local soft deformation of a B-spline face",
   "category": "surface",
   "synonyms": [
     "surfaceSculpt",
     "局部曲面变形",
-    "Local soft deformation of an existing STEP face",
+    "Local soft deformation of a B-spline face",
     "surface Sculpt operation",
     "软编辑",
     "定向推拉",
@@ -295,8 +295,8 @@
     "point deform",
     "soft edit"
   ],
-  "description": "局部曲面变形 / Local soft deformation of an existing STEP face",
-  "schemaHash": "sha256:9f63e084523d7a660a98fd34db6099ae52997d8362375133dd2f5fa5b74f0725",
+  "description": "局部曲面变形 / Local soft deformation of a B-spline face",
+  "schemaHash": "sha256:056fa243846a31ccfe63f04a68dc742a9840276f7e56114066d38ec0fce5ba06",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -357,7 +357,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "编辑一个有效实体或一张独立面上的 B 样条。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+    "编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -472,16 +472,17 @@
   "testIds": [
     "tests/operation-registry.test.mjs",
     "tests/operation-contract.test.mjs",
-    "tests/freeform-quality.test.mjs"
+    "tests/freeform-quality.test.mjs",
+    "tests/freeform-tools.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
     "kernel": "See test run report; card generation is not proof of kernel execution."
   },
   "contract": {
-    "purpose": "局部曲面变形 / Local soft deformation of an existing STEP face",
+    "purpose": "局部曲面变形 / Local soft deformation of a B-spline face",
     "whenToUse": [
-      "编辑一个有效实体或一张独立面上的 B 样条。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+      "编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。"
     ],
     "whenNotToUse": [
       {
@@ -532,7 +533,7 @@
         ]
       },
       "scope": {
-        "meaning": "scope: 局部曲面变形 / Local soft deformation of an existing STEP face",
+        "meaning": "scope: 局部曲面变形 / Local soft deformation of a B-spline face",
         "unit": "none",
         "range": [
           null,
@@ -540,7 +541,7 @@
         ]
       },
       "direction": {
-        "meaning": "direction: 局部曲面变形 / Local soft deformation of an existing STEP face",
+        "meaning": "direction: 局部曲面变形 / Local soft deformation of a B-spline face",
         "unit": "1",
         "range": [
           null,
@@ -776,7 +777,7 @@
     "synonyms": [
       "surfaceSculpt",
       "局部曲面变形",
-      "Local soft deformation of an existing STEP face",
+      "Local soft deformation of a B-spline face",
       "surface Sculpt operation"
     ],
     "status": "experimental",
@@ -788,9 +789,9 @@
       "src/modeling/freeform/exact-input.js"
     ]
   },
-  "purpose": "局部曲面变形 / Local soft deformation of an existing STEP face",
+  "purpose": "局部曲面变形 / Local soft deformation of a B-spline face",
   "whenToUse": [
-    "编辑一个有效实体或一张独立面上的 B 样条。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域以当前实体的世界坐标毫米输入，投影到精确选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、共享同一曲面支撑的多个面和超出容量的范围会明确拒绝。"
+    "编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。"
   ],
   "whenNotToUse": [
     {
@@ -1161,7 +1162,7 @@
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "点选或圈定现有 STEP 样条面的局部区域，沿设定方向软推拉，并锁定面边界。",
+    "chooseWhen": "点选或圈定当前模型 B 样条面的局部区域，沿设定方向软推拉，并锁定面边界。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -1327,5 +1328,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:efb2c4446806af077067083c08a9e30798492c48d2dcdf79dc72db8a78a85507"
+  "docsHash": "sha256:f6999a19595af3743516272258e013437510831df090b51dcbe49425b9e6075a"
 }

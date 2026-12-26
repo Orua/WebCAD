@@ -2,7 +2,7 @@
   "id": "getLogoConverter",
   "title": "getLogoConverter",
   "category": "page-method",
-  "version": "2.1.13",
+  "version": "2.1.14",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -133,5 +133,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:90323443cdaa5998be17a101105ebce1bbb65518fcf68db6cb9b5ff3b9c515df"
+  "docsHash": "sha256:ae8ae85180dd535dcb53b853c707b3059987fa4aac350eaa63aec1477511d9ed"
 }

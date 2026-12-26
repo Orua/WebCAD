@@ -892,7 +892,7 @@
           "exactRegular",
           "adaptive"
         ],
-        "description": "Omit for legacy fitting. adaptive refines high-error spans once (up to 17 stations per axis) before applying the final volume gate. The accepted result, including any fallback, must meet fittingTolerance and have less than 2% relative volume error. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason."
+        "description": "fitted (default) fits limit samples independently and refits shared boundaries if the first sewing leaves free or nonmanifold edges on a smooth cage. Read conversion.initialSewing and conversion.seams if refitting occurs. adaptive refines high-error spans once (up to 17 stations per axis) before applying the final volume gate. The accepted result, including any fallback, must meet fittingTolerance and have less than 2% relative volume error. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason."
       },
       "sampleDepth": {
         "type": "integer",
@@ -974,7 +974,7 @@
     "organic sculpt"
   ],
   "description": "细分曲面体 / Catmull–Clark cage to sewn B-spline solid",
-  "schemaHash": "sha256:0f988d19d3b344656ed37e6c2889251312d16e573888ef2f362a400e75fc06ea",
+  "schemaHash": "sha256:40385b53b8c960ad151b4d3db54c99cc5ab07c47c11a9cc3c6d3ccdc90bd3560",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -1382,7 +1382,7 @@
         }
       },
       "conversionMode": {
-        "meaning": "Omit for legacy fitting. adaptive refines high-error spans once (up to 17 stations per axis) before applying the final volume gate. The accepted result, including any fallback, must meet fittingTolerance and have less than 2% relative volume error. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason.",
+        "meaning": "fitted (default) fits limit samples independently and refits shared boundaries if the first sewing leaves free or nonmanifold edges on a smooth cage. Read conversion.initialSewing and conversion.seams if refitting occurs. adaptive refines high-error spans once (up to 17 stations per axis) before applying the final volume gate. The accepted result, including any fallback, must meet fittingTolerance and have less than 2% relative volume error. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason.",
         "unit": "none",
         "range": [
           null,
@@ -2183,7 +2183,7 @@
       },
       {
         "id": "surfaceSculpt",
-        "chooseWhen": "点选或圈定现有 STEP 样条面的局部区域，沿设定方向软推拉，并锁定面边界。"
+        "chooseWhen": "点选或圈定当前模型 B 样条面的局部区域，沿设定方向软推拉，并锁定面边界。"
       },
       {
         "id": "surfaceFill",
@@ -2313,5 +2313,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:545cd1b4892f92e3f87165f3105aebb9fc6d98e671c6f337a9d26207e5ae5b6a"
+  "docsHash": "sha256:cc390b536702446d047d6a6b6376c5229127d20a7f61b47fa9f295083f59aff2"
 }

@@ -2,7 +2,7 @@
   "id": "readVector",
   "title": "readVector",
   "category": "page-method",
-  "version": "2.1.13",
+  "version": "2.1.14",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -222,5 +222,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:12818e19afc74966aa42ea5e45d47527a1f510db434ff09cdf0589e5a8e9b757"
+  "docsHash": "sha256:e35135f0ecdd3eeb72725888fbdd24378397aa924389dc77b6a8340ea6b8c871"
 }
