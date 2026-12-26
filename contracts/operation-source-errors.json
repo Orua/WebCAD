@@ -818,7 +818,8 @@
     ],
     "testIds": [
       "tests/operation-contract.test.mjs",
-      "tests/freeform-quality.test.mjs"
+      "tests/freeform-quality.test.mjs",
+      "tests/freeform-tools.test.mjs"
     ],
     "codes": [
       "FREEFORM_CURVE",

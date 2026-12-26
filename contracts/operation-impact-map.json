@@ -1,4 +1,15 @@
 {
+  "featureTopologyReferences20261227": {
+    "sourcePaths": ["src/modeling/feature-references/contract.js", "src/apply-reference-updates.js", "src/history-edit-safety.js", "src/cad-kernel.js"],
+    "localImpact": "Resolve saved edge, face, nested target and protected-face selections for boundedFillet, splitSurface, curveOnSurface and badge during normal history rebuild.",
+    "servicesImpact": "Fixed local WASM execution.",
+    "nativeImpact": "Uses existing browser OCCT bindings.",
+    "logoImpact": "None.",
+    "contractImpact": "Named parameter edits use the saved exact or unique topology match. Unproven correspondence still requires reselection.",
+    "documentImpact": "Stores source-bound reference records in editable history and restores records from reproducible legacy geometry.",
+    "cacheImpact": "Reference evidence remains part of the existing recipe fingerprint.",
+    "requiredTests": ["tests/freeform-editor-references.test.mjs", "tests/freeform-editor-references-curves.test.mjs", "tests/named-parameters.test.mjs", "tests/history-edit-safety.test.mjs"]
+  },
   "workbenchAndSurfaceRegression20261226": {
     "localImpact": "Validate script extension calls, explain suppressed workbench outputs and failed seam fillets, clip planar-backed grid solids, and repair SubD, trimmed spline splitting, fairing and positional bridges.",
     "servicesImpact": "Fixed local WASM operations and browser page adapters.",
@@ -153,7 +164,7 @@
     ]
   },
   "largeProjectColdOpen": {
-    "localImpact": "Opening a saved project defers whole-body BRep area and volume until requested. Exact topology validation remains on the open path. Standard project-open edge display samples the original exact curves at the existing linear and angular deflections and avoids a second surface tessellation. Per-request hard-stop diagnostics retain phase and object ID.",
+    "localImpact": "Opening a saved project restores area and volume for visible standard BReps. Adaptive-display bodies keep on-demand measurements. Exact topology validation remains on the open path. Standard project-open edge display samples the original exact curves at the existing linear and angular deflections and avoids a second surface tessellation. Per-request hard-stop diagnostics retain phase and object ID.",
     "servicesImpact": "None. Existing Services routing and timeout configuration are reused.",
     "logoImpact": "None. Logo construction and validation use the same exact geometry.",
     "nativeImpact": "None. Existing browser OCCT integration is reused.",
@@ -163,6 +174,7 @@
     "requiredTests": [
       "Cold real project open twice with rendered picking and orbit",
       "Exact area and volume writeback plus saved project cold reopen",
+      "tests/local-checkpoint.test.mjs",
       "Kernel timeout and geometry cache checks"
     ]
   },
@@ -3840,7 +3852,7 @@
         "src/modeling/freeform/quality/fairing-audit.js",
         "src/modeling/freeform/quality/fairing-corrections.js"
       ],
-      "localImpact": "Point or polygon soft deformation of a trimmed B-spline face, with locked shared trim and local WASM execution.",
+    "localImpact": "Point or polygon soft deformation of a trimmed B-spline face, including selection after a split. Only the picked spline support changes, with adjacent faces and original trims protected.",
       "servicesImpact": "Bounded local operation; no backend or Native worker algorithm change.",
       "logoImpact": "None; no logo or extrusion preparation.",
       "contractImpact": "Strict v2 operation with explicit face, spatial samples, signed displacement and direction; UI, preview and generated tool card. Opt-in bounded fairing and paired differential quality report with protected rings.",
@@ -3848,10 +3860,11 @@
       "cacheImpact": "Current face and displacement are part of the feature signature; static catalog, docs and knowledge hashes are regenerated together. The local fairing strategy and protected point constraints are part of the geometry recipe.",
       "requiredTests": [
         "tests/operation-contract.test.mjs",
-        "tests/freeform-quality.test.mjs"
+      "tests/freeform-quality.test.mjs",
+      "tests/freeform-tools.test.mjs"
       ],
       "manualChecks": [
-        "Use a repaired STEP in localhost WebCAD, select the exact freeform face, preview and commit a directional displacement, then export and independently verify the trim and closed solid."
+      "Split a filled face in localhost WebCAD, displace or fair one piece, and verify the adjacent surface and both trims."
       ]
     },
     {
@@ -3970,7 +3983,7 @@
       "localImpact": "Bounded Catmull-Clark cage evaluation, B-spline fitting and exact OCCT shell sewing; explicit approximation evidence",
       "servicesImpact": "Local bounded 200000 refined-face budget; no unadvertised remote algorithm",
       "logoImpact": "none; no glyph conversion",
-      "contractImpact": "Closed quad cage, persistent crease weights and replayable spatial brushes; subdApproximation readback Optional exactRegular conversion, parametric cages, mirrored brushes, sampled deviation, seam and fallback evidence. Editing control vertices retains brush replay and uses feature.edit. Optional adaptive mode verifies the final sampled tolerance, checks incident faces and reports bounded refinement.",
+    "contractImpact": "Closed quad cage, persistent crease weights and replayable spatial brushes. Fitted conversion can refit a smooth cage with shared boundaries at the original tolerance when independent fitting cannot sew, and reports both attempts. ExactRegular and adaptive keep their sampled deviation and seam evidence. Editing control vertices retains brush replay and uses feature.edit.",
       "documentImpact": "Cage/brush recipe remains editable; standard BRep export and self-contained cache",
       "cacheImpact": "Catalog/docs and local recipe hashes change",
       "requiredTests": [
