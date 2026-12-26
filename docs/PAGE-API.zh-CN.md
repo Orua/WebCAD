@@ -1248,7 +1248,7 @@ getState().kernelPerformance 含 workerTiming、phaseTimings、snapshotStats、r
 
 - `workbench.listExtensions({context, workbenchId?})`
 - `workbench.getExtension({context, workbenchId?, extensionId, scope?})`
-- `workbench.invokeExtension({context, workbenchId, extensionId, args?, idempotencyKey, expectedSourceHash?})`（在隔离解释器中运行脚本声明的同步扩展）
+- `workbench.invokeExtension({context, workbenchId, extensionId, args?, idempotencyKey, expectedSourceHash?})` 按扩展卡的 `inputSchema` 校验 `args` 后，在隔离解释器中运行同步扩展。校验失败返回 `PARAM_SCHEMA_INVALID` 及字段路径。
 
 文件菜单中的「替换所选导入件」通过 files.import 的 replaceFeatureId 原位更新无下游引用的 STEP/BRep 导入件。需读当前 context，使用独立幂等键，保持导入件位置和视角。成功回读 inserted.replacedFeatureId。
 

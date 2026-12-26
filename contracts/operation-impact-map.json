@@ -1,4 +1,23 @@
 {
+  "workbenchAndSurfaceRegression20261226": {
+    "localImpact": "Validate script extension calls, explain suppressed workbench outputs and failed seam fillets, clip planar-backed grid solids, and repair SubD, trimmed spline splitting, fairing and positional bridges.",
+    "servicesImpact": "Fixed local WASM operations and browser page adapters.",
+    "nativeImpact": "No standalone native worker changes.",
+    "logoImpact": "No logo changes.",
+    "contractImpact": "Workbench input schemas are enforced. files.new requires revision context. api.run records deterministic modeling and surface analysis failures. Closed UV curves require three distinct surface points. Fairing accepts a missing or zero cap. Positional bridges report null angles.",
+    "documentImpact": "Existing workbench recipes and explicit suppression flags are retained. New results are built in the normal document transaction.",
+    "cacheImpact": "Batch failure fingerprints include document instance, revision and resolved inputs. Regenerate catalog, documentation and knowledge indices from source.",
+    "requiredTests": [
+      "tests/workbench-api-catalog.test.mjs",
+      "tests/feature-suppression.test.mjs",
+      "tests/flat-back-workbench.test.mjs",
+      "tests/page-context-policy.test.mjs",
+      "tests/page-batch.test.mjs",
+      "tests/subd-core-adaptive.test.mjs",
+      "tests/surface-construction.test.mjs",
+      "tests/freeform-quality.test.mjs"
+    ]
+  },
   "spatialLineToolbarPlacement": {
     "localImpact": "Open the spatial straight-line placement panel from the Path ribbon. Viewport shortcuts keep their actions and accessible names with icon-only buttons.",
     "servicesImpact": "None.",
