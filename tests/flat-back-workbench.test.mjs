@@ -109,6 +109,54 @@ test('bridges trim only the facing ends and match both tangent planes',async()=>
   assert.throws(()=>validateBridge(input,validateFlatBack),{code:'PARAM_SCHEMA_INVALID'});
 });
 
+test('editing one curved grid preserves the opposite face and both oriented bridge tangents', async () => {
+  const sector = (start, sweep, lift) => Array.from({length: 9}, (_, i) =>
+    Array.from({length: 6}, (_, j) => {
+      const t = i / 8, angle = start + sweep * t, r = 2 + j;
+      return [r * Math.cos(angle), r * Math.sin(angle), 2 + j * lift * t * (1 - t)];
+    }));
+  const fixed = sector(0, .8, 1);
+  const owned = [];
+  const keep = item => { owned.push(item); return item; };
+  const point = keep(new oc.gp_Pnt()), du = keep(new oc.gp_Vec()), dv = keep(new oc.gp_Vec());
+  function topFaces(top, kind) {
+    const body = keep(buildBSplineSolid(cad, {top, wall: {kind, baseZ: 0}}));
+    assert.ok(body instanceof cad.Solid);
+    return body.faces.map(keep).map(face => {
+      const surface = keep(new oc.BRepAdaptor_Surface(face.wrapped, true));
+      const lo = surface.FirstUParameter(), hi = surface.LastUParameter();
+      const at = (u, v) => {
+        surface.D1(u, v, point, du, dv);
+        const normal = du.Crossed(dv);
+        try {
+          const scale = (face.orientation === 'forward' ? 1 : -1) / normal.Magnitude();
+          return [point.X(), point.Y(), point.Z(), normal.X()*scale, normal.Y()*scale, normal.Z()*scale];
+        } finally { normal.delete(); }
+      };
+      return {lo, hi, at};
+    }).filter(f => f.at((f.lo + f.hi) / 2, .5)[5] > 1e-6);
+  }
+  const equalSample = (a, b) => a.forEach((x, i) => assert.ok(Math.abs(x - b[i]) < 1e-8,
+    `position or oriented normal differs at component ${i}: ${x} vs ${b[i]}`));
+  try {
+    const [original] = topFaces({points: fixed}, 'flat-back-v1');
+    for (const lift of [.8, 1.4]) {
+      const grids = [sector(-1, 1, lift), fixed];
+      const faces = topFaces({grids, joins: [{before: .09, after: .06}]}, 'bridge-v1');
+      assert.equal(faces.length, 3);
+      const left = faces.find(f => f.hi < 1), right = faces.find(f => f.lo > 0);
+      const bridge = faces.find(f => f !== left && f !== right);
+      assert.ok(Math.abs(left.at(.5, .6)[2] - (2 + .75 * lift)) < 1e-8);
+      for (let i = 0; i <= 20; i++) {
+        const v = i / 20;
+        equalSample(left.at(.91, v), bridge.at(0, v));
+        equalSample(bridge.at(1, v), right.at(.06, v));
+        for (const u of [.06, .3, .7, 1]) equalSample(original.at(u, v), right.at(u, v));
+      }
+    }
+  } finally { owned.reverse().forEach(item => item.delete()); }
+});
+
 test('radial attachments are separate for dry fit, and leave one bottom on assembly',async()=>{
  const ring=r=>Array.from({length:36},(_,i)=>[r*Math.cos(Math.PI*i/18),r*Math.sin(Math.PI*i/18),r<=2?4:3]);
  const input={center:[0,0,4],rings:[1,2,3,4].map(ring),attachments:[3,20].map(start=>({
