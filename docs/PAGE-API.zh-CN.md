@@ -911,6 +911,8 @@ if (result.status === "read" && result.featureEdit) {
 
 两种剖面对比的 `includePoints:true` 回执直接带 `probe.rows[i]`，每行的 `station` 为剖面第一轴坐标，`first` 和 `second` 为第二轴外廓坐标，`delta` 为第二对象减第一对象，单位 mm。默认索引 `probe.initial` 和面板当前 `cursor.index` 从 0 起，面板显示为第 i+1 站。单件或缺样处差值为 null。有效数在 `probe.valid`，两件的最大绝对同位差为 `probe.maxAbsDeltaMm`。
 
+通过 `getState({include:["features"],featureIds:[id],featureFields:["impact","suppressionState"]})` 按指定特征回读影响范围。impact.inputs 是直接输入，direct 是直接使用它的步骤，dependents 是所有下游步骤。它们是历史依赖，包含已抑制项。suppressionState.blockedBy 给出直接阻断来源。用 inspection.propertyImpact 核对当前属性区选中的特征，点开历史步骤后该特征可能与视口选择不同。
+
 使用 `inspection.profile` 获取轮廓编辑器在当前修订的未提交草稿。params 含图元与路径，edit 提供源、目标、交点、选中交点和修剪参考，canvas.precision 包含吸附 snap、尺寸模式、当前输入和 line。line 以 mm 和度给出局部起终点、长度、角度、世界起终点与世界增量。无有效线段时 line 为空，不能当作零长度。指针变化不产生几何修订，需按需重读。关闭任务后 profile 为空。重叠选取和快捷菜单分别从 `inspection.candidates` 和 `inspection.commands` 读取，菜单只提供当前可用的操作与收藏标记。
 
 细分控制笼的 `inspection.cage` 仅在本次编辑期间返回。它包含局部控制笼 `cage`、已加笔刷 `brushes`、选择与固定点、可撤销状态、软选择权重 `weights`、法向 `normalDirection`、放置变换 `frame` 及实际显示点 `displayVerticesWorld`。当前笔刷候选 `brushPreview` 提供局部笔触、影响报告和世界坐标预览点。读取不提交，正式编辑仍按当前特征的局部坐标写入。新计算的 `subdApproximation.finalSurfaceDeviation.worstPoint` 的 reference 和 nearest 均为世界坐标，确认 coordinateSystem 为 world 后才能用于视口定位。旧版缺少放置锚点的记录须重新计算。普通预览也通过 `preview.scope` 及 `getState().previewScope` 提供细分或保形修顺报告。

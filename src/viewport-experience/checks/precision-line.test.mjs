@@ -11,6 +11,8 @@ test('dimensioned chain keeps the requested length and signed angles', () => {
     previousAngleDeg: first.angleDeg, mode: 'relative', values: ['12', '90'], frame});
   const third = resolveLine({start: second.endMm, pointer: [24, 26],
     previousAngleDeg: second.angleDeg, mode: 'relative', values: ['8.125', '-45'], frame});
+  assert.deepEqual(first.worldStartMm,frame.origin);
+  assert.deepEqual(second.worldStartMm,first.worldEndMm);
   close(first.lengthMm, 25);
   close(first.angleDeg, 35);
   close(second.lengthMm, 12);

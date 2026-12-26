@@ -1,3 +1,4 @@
+import {featureImpact} from './feature-dependencies.js';
 import {createInspectionFeedback} from './inspection-feedback.js';
 import {createExperienceControls} from './viewport/experience-controls.js';
 import {createCrossingTransparency} from './viewport-experience/rendering/crossing-transparency.js';
@@ -1887,6 +1888,7 @@ const pageAPI=createPageAPI({
     candidates:ePickChooser?.read()??null,
     commands:eContextMenu?.read()??null,
     profile:ui.readProfile(),
+    propertyImpact:ui.getPanels().right&&!ui.hasActiveTask()?featureImpact(documentModel.features,ui.propertyFeature()):null,
     spatialLine:clone(eSpatialLine?.read()??null),
     framePerformance:clone(eFramePerformance?.read()??null),
     comparison:eComparison.read(),

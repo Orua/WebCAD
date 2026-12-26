@@ -16,7 +16,7 @@ function reject(message,path='edit',code='PARAM_SCHEMA_INVALID'){
 export function prepareCageEdit(state,input){
   const {featureId,edit,pinnedVertexIds:pins=[]}=input;
   const feature=state.features.find(row=>row.id===featureId);
-  if(feature?.op!=='subdBody'||feature.suppressed)reject('请选择当前未抑制的细分特征。','featureId','STALE_REFERENCE');
+  if(feature?.op!=='subdBody'||feature.suppression||feature.suppressionState)reject('请选择当前未抑制的细分特征。','featureId','STALE_REFERENCE');
   const selection={vertexIds:[],edges:[],faceIds:[],...input.selection};
   const params=feature.params;
   const {cage,elements,brushes}=createCageDraft({...params,cage:resolveCage(params.cage)});

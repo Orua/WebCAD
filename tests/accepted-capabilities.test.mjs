@@ -144,5 +144,10 @@ test('Agent prepares read-only cage edits from the committed feature with zero-b
   assert.equal((await call({selection,edit:{...edit,other:true}})).status,'failed');
   assert.equal((await call({context:{...request.context,expectedRevision:6}})).error.code,'REVISION_CONFLICT');
   assert.deepEqual(feature.params,SUBD_EXAMPLE);
+  feature.suppression={version:1,enabled:false};
+  assert.equal((await call({})).error.code,'STALE_REFERENCE');
+  delete feature.suppression;
+  feature.suppressionState={explicit:false,blockedBy:['input']};
+  assert.equal((await call({})).error.code,'STALE_REFERENCE');
   assert.equal(context.revision,7);
 });

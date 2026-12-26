@@ -377,3 +377,25 @@ test('generic preview commands cannot consume an unbound workbench candidate',as
  }
  assert.equal(writes,0);
 });
+
+test('feature projection returns direct and transitive impact including suppressed branches without unrelated params',()=>{
+ const {service,state}=setup();
+ state.features=[
+   {id:'plate',op:'box',refs:[],params:{width:2}},
+   {id:'drill',op:'cylinder',refs:[],params:{radius:1}},
+   {id:'hole',op:'cut',refs:['plate','drill'],suppression:{version:1,enabled:false}},
+   {id:'round',op:'fillet',refs:['hole']},
+   {id:'other',op:'copy',refs:['plate']},
+ ];
+ const base={sessionId:'s',include:['features'],featureFields:['impact','suppressionState']};
+ const read=service.getState({...base,featureIds:['plate','hole','round','missing']});
+ assert.equal(read.status,'read');
+ assert.deepEqual(read.features[0].impact.direct,['hole','other']);
+ assert.deepEqual(read.features[0].impact.dependents,['hole','round','other']);
+ assert.equal(read.features[0].params,undefined);
+ assert.deepEqual(read.features[1].impact.inputs,['plate','drill']);
+ assert.deepEqual(read.features[2].suppressionState,{explicit:false,blockedBy:['hole']});
+ assert.deepEqual(read.featuresRead.missingIds,['missing']);
+ assert.equal(service.getState(base).error.path,'featureIds');
+ assert(!('impact' in service.getState({sessionId:'s',include:['features']}).features[0]));
+});

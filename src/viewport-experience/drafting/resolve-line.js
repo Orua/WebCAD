@@ -32,7 +32,7 @@ export function lineMetrics(start, end, frame = identityFrame) {
   return {
     lengthMm: Math.hypot(dx, dy),
     angleDeg: Math.atan2(dy, dx) / radians,
-    worldEndMm,
+    worldStartMm,worldEndMm,
     worldDeltaMm: worldEndMm.map((value, index) => value - worldStartMm[index]),
   };
 }

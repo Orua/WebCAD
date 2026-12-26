@@ -3,6 +3,7 @@ import { assertOperationContract, normalizeOperationParams, normalizeOperationPa
 import { EDITOR_ACTIONS, INTERNAL_EDITOR_ACTIONS, validateEditorAction } from './editor-actions.js';
 import {REFERENCE_ACTIONS,applyReferenceAction} from './reference-contracts.js';
 import {resolvePlacement,describeResolvedPlacement,newFeaturePlacement,SPATIAL_MODE_PLACEMENT_MESSAGE} from './work-frame.js';
+import {featureImpact} from './feature-dependencies.js';
 import {describeSuppression,suppressionPlan} from './feature-suppression.js';
 import { assertHistoryEditSafe } from './history-edit-safety.js';
 import {assertFeatureCapacity} from './document-limits.js';
@@ -139,7 +140,16 @@ export function createCommandService(adapter) {
       if(include.includes('summary'))r.summary={name:s.documentName,featureCount:s.features.length,bodyCount:s.bodies.length,busy:s.busy,kernelReady:s.kernelReady,dirty:!!s.dirty,...(s.restoredFrom?{restoredFrom:clone(s.restoredFrom)}:{})};
       if(include.includes('reliefDesigns'))r.reliefDesigns=clone(s.reliefDesigns||[]);
       validateStateProjection(input);
-      if(include.includes('features'))r.features=projectStateRows(describeSuppression(s.features),input.featureIds,input.featureFields);
+      if(include.includes('features')){
+        let features=describeSuppression(s.features);
+        if(input.featureFields?.some(field=>field==='impact'||field.startsWith('impact.'))){
+          // Computing every transitive closure is unbounded for long histories.
+          if(!input.featureIds)fail('PARAM_SCHEMA_INVALID','featureIds','读取影响范围时请指定目标特征。');
+          const selected=new Set(input.featureIds);
+          features=features.filter(row=>selected.has(row.id)).map(row=>({...row,impact:featureImpact(s.features,row.id)}));
+        }
+        r.features=projectStateRows(features,input.featureIds,input.featureFields);
+      }
       if(include.includes('bodies'))r.bodies=projectStateRows(s.bodies,input.bodyIds,input.bodyFields);
       if(include.includes('bodiesLite'))r.bodies=(s.bodies||[]).map(({id,name,kind,bounds,metricsDeferred})=>({id,...(name?{name}:{}),...(kind?{kind}:{}),...(bounds?{bounds:clone(bounds)}:{}),...(metricsDeferred===true?{metricsDeferred:true}:{})}));
       r.coverageDetails={

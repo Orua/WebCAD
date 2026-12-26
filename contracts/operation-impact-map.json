@@ -167,6 +167,16 @@
     "cacheImpact": "Keep reports in deferred and headless descriptions, isolate headless display entries from visible bodies.",
     "requiredTests": ["Rotated translated placement with nonzero source point", "Headless re-open and display", "Browser cage, brush and soft selection readback"]
   },
+  "featureImpactFeedback": {
+    "localImpact": "Expose the same dependency calculation used in the properties pane for up to 50 named features. Do not prepare edits for suppressed cages.",
+    "servicesImpact": "None. Uses getState.",
+    "nativeImpact": "No change.",
+    "logoImpact": "None.",
+    "contractImpact": "Optional impact in featureFields and inspection.propertyImpact, plus worldStartMm on draft lines.",
+    "documentImpact": "No new persisted fields.",
+    "cacheImpact": "Compute from the current history only; omit from normal snapshots.",
+    "requiredTests": ["Direct and transitive dependents, suppression, missing feature and world frame", "Current model history and revision readback"]
+  },
   "draftingFeedback": {
     "localImpact": "Read the open profile draft, snap evidence, plane and world line measurements, and visible context commands.",
     "servicesImpact": "None.",
