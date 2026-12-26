@@ -62,13 +62,23 @@ try {
   const control = page.locator('.viewport-e-render-modes > summary');
   const idleOff = await idle('64 rings, idle policy off');
   const baselineImage = await signature();
+  const baselineDisplay = await snapshot();
   await control.click();
   await page.getByLabel('空闲时按需绘制').check();
   await control.click();
   const idleOn = await idle('64 rings, idle policy on');
   assert.ok(idleOn.skipped > 0, JSON.stringify(idleOn));
   assert.ok(idleOn.cpuTotalMs < idleOff.cpuTotalMs, JSON.stringify({idleOff, idleOn}));
-  assert.equal(await signature(), baselineImage, 'idle quality differs from the same unthrottled camera');
+  const settledImage = await signature();
+  if (settledImage !== baselineImage && evidence) {
+    await mkdir(evidence, {recursive: true});
+    const writeImage = (name, url) => writeFile(join(evidence, name), Buffer.from(url.split(',')[1], 'base64'));
+    await writeImage('E10-idle-mismatch-before.png', baselineImage);
+    await writeImage('E10-idle-mismatch-after.png', settledImage);
+    await writeFile(join(evidence, 'E10-idle-mismatch.json'), JSON.stringify(
+      {baselineDisplay, current: await snapshot(), idleOff, idleOn}, null, 2));
+  }
+  assert.ok(settledImage === baselineImage, 'idle quality differs from the same unthrottled camera');
 
   const first = await snapshot();
   const box = await canvas.boundingBox();
