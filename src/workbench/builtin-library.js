@@ -1,7 +1,26 @@
 import {exportDefinitionPack} from './definition-pack.js';
 import {pairDefinition,flowerDefinition} from './petal-definitions.js';
 
-const definitions = [pairDefinition,flowerDefinition];
+const repairFields=[
+  {type:'body',key:'stock',label:'待修正的单实体'},
+  {type:'integer',key:'expectedEdges',label:'预期超差边数',min:1,max:8,default:1},
+  {type:'number',key:'halfWidthU',label:'局部半宽（U 参数）',min:.000001,max:1e6,step:.05,default:.5},
+  {type:'number',key:'maxShiftMm',label:'控制点位移上限 (mm)',min:1e-9,max:1e-5,step:1e-7,default:.000008},
+];
+const boundaryDefinition={
+  title:'周期边局部修正',definitionId:'example.periodic-boundary',version:'1',apiVersion:1,
+  fields:repairFields,
+  source:`defineWorkbench({
+    apiVersion:1,title:'周期边局部修正',
+    fields(){return ${JSON.stringify(repairFields,null,2)};},
+    build({stock,expectedEdges=1,halfWidthU=.5,maxShiftMm=.000008},cad){
+      if(!stock)throw Error('请选择待修正的精确实体');
+      const shape=cad.model('matchPeriodicBoundary',{halfWidthU,maxShiftMm,expectedEdges},[cad.input(stock)]);
+      cad.output({shape,key:'corrected',name:'周期边修正',parameterPath:'stock',replaceInputs:[stock]});
+    }
+  });`
+};
+const definitions = [pairDefinition,flowerDefinition,boundaryDefinition];
 
 // Return only metadata until a particular version is requested. Project
 // definitions, even those with the same ID, never shadow these examples.

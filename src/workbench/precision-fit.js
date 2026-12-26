@@ -40,7 +40,7 @@ export function fitCubicSpans({from,to,evaluate,derivative,error,tolerance,maxSp
   };
 }
 
-function basisAt(knots,p,count,t){
+export function basisAt(knots,p,count,t){
   let low=p,high=count;
   if(t>=knots[count])low=count-1;
   else while(high-low>1){const i=(high+low)>>1;if(t<knots[i])high=i;else low=i;}

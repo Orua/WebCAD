@@ -8,6 +8,10 @@ function previewMeasurements(report){
       lines.push('接缝间隙 '+check.maxGapMm.toPrecision(3)+' mm，最大法向差 '+check.maxNormalAngleDeg.toFixed(4)+'°');
     } else if(check.op==='filletLaw'){
       lines.push('截面最大半径偏差 '+check.maxRadiusErrorMm.toPrecision(3)+' mm');
+    } else if(check.op==='matchPeriodicBoundary'){
+      lines.push('本步严格检查通过 · '+check.repairs.length+' 条边',
+        '最大控制点位移 '+check.maxPoleShiftMm.toPrecision(4)+' mm',
+        '修正后最大采样偏差 '+check.maxGapMm.toPrecision(4)+' mm');
     } else if(check.op==='clipFlatBack'){
       lines.push('裁去 '+check.removedVolumeMm3.toPrecision(5)+' mm³，保留 '+check.trimWireCount+' 个边界环');
     }
@@ -203,7 +207,11 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
       if(closed)return;
       await loadInstances(written.workbenchId);
       editor.open=false;
-      if(!closed)queuePreview(controls.getValues(),0);
+      if(!closed){
+        const values=controls.getValues();
+        if(fields.some(f=>f.type==='body'&&!values[f.key]))setStatus('请选择工程来源，确认修正范围后查看预览。');
+        else queuePreview(values,0);
+      }
     }catch(error){setStatus('示例创建失败。'+failureSummary(error));}
     finally{
       createExample.disabled=instances.disabled=examples.disabled=false;

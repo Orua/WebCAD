@@ -567,3 +567,51 @@ test('cap reliefs share one seat, reject overlapping, detached or raised rims an
   raised.rings.at(-2)[2][2]+=.03;
   assert.throws(()=>build([raised]),{code:'PARAM_SCHEMA_INVALID',path:'capReliefs[0].rings'});
 });
+
+test('periodic trim correction keeps the space curve, tolerance and remote face fixed',async()=>{
+  const {sewFaces}=await import('../src/surface-repair.js');
+  const {matchPeriodicBoundary}=await import('../src/workbench/periodic-boundary.js');
+  const {scope}=await import('../src/modeling/freeform/exact-input.js');
+  const {hold,close}=scope();
+  try{
+    const arr=(T,v)=>{
+      const a=hold(new T(1,v.length));
+      v.forEach((x,i)=>a.SetValue(i+1,x));
+      return a;
+    };
+    const poles=hold(new oc.NCollection_Array2_gp_Pnt(1,6,1,16));
+    for(let i=1;i<=6;i++)for(let j=1;j<=16;j++){
+      const angle=Math.PI*j/8;
+      poles.SetValue(i,j,hold(new oc.gp_Pnt(2*Math.cos(angle),2*Math.sin(angle),i-1)));
+    }
+    const knots=v=>arr(oc.NCollection_Array1_double,v),mult=v=>arr(oc.NCollection_Array1_int,v);
+    const surface=hold(new oc.Geom_BSplineSurface(poles,knots([0,1]),knots(Array.from({length:17},(_,i)=>i)),
+      mult([6,6]),mult(Array(17).fill(1)),5,4,false,true));
+    const wall=hold(cad.cast(hold(new oc.BRepBuilderAPI_MakeFace(surface,0,.8,0,16,1e-7)).Face()));
+    const ends=[0,.8].map(u=>{
+      const maker=hold(new oc.BRepBuilderAPI_MakeEdge(hold(surface.UIso(u))));
+      return hold(cad.makeFace(hold(cad.assembleWire([hold(cad.cast(maker.Edge()))]))));
+    });
+    const source=hold(sewFaces({faces:[wall,...ends],makeSolid:true},cad));
+    const face=source.faces.map(hold).find(f=>f.geomType==='BSPLINE_SURFACE');
+    const support=hold(oc.BRep_Tool.Surface(face.wrapped)),p=hold(support.Pole(6,7));
+    p.SetZ(p.Z()+6e-6);
+    support.SetPole(6,7,p);
+    const bytes=source.serialize();
+    const opts={expectedEdges:1,halfWidthU:.125,maxShiftMm:8e-6};
+    assert.throws(()=>matchPeriodicBoundary(cad,source,{...opts,maxShiftMm:1e-9}));
+    const {shape,report}=matchPeriodicBoundary(cad,source,opts);
+    hold(shape);
+    assert.equal(report.strictValid,true);
+    assert.equal(source.serialize(),bytes);
+    const [item]=report.repairs;
+    assert.ok(item.beforeGapMm>item.edgeToleranceMm&&item.afterGapMm<=item.edgeToleranceMm);
+    assert.ok(item.maxPoleShiftMm<=opts.maxShiftMm);
+    const fixed=shape.faces.map(hold).find(f=>f.geomType==='BSPLINE_SURFACE');
+    const modified=hold(oc.BRep_Tool.Surface(fixed.wrapped));
+    for(const t of [0,3,6,9,12,16]){
+      assert.ok(hold(modified.Value(.25,t)).Distance(hold(support.Value(.25,t)))<1e-10);
+    }
+    assert.throws(()=>matchPeriodicBoundary(cad,shape,opts));
+  }finally{close();}
+});

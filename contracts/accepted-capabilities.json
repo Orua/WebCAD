@@ -945,7 +945,8 @@
     "replaceFaceRegion",
     "filletLaw",
     "replaceCutWindow",
-    "clipFlatBack"
+    "clipFlatBack",
+    "matchPeriodicBoundary"
   ],
   "workbenchTools": [
     "workbench.modelCapabilities",

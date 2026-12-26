@@ -41,8 +41,8 @@ const writeErrors = Object.freeze([
 export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
   modelCapabilities: {
     title: '读取脚本工作台组合建模操作',
-    synonyms: ['组合建模', '动态三维代码', '局部曲面接补', '变半径', '浮雕裁剪', 'cad.model', '模型配方'],
-    purpose: '读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。',
+    synonyms: ['组合建模', '动态三维代码', '局部曲面接补', '周期边局部修正', '变半径', '浮雕裁剪', 'cad.model', '模型配方'],
+    purpose: '读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。',
     input: 'workbench.modelCapabilities({context})',
     output: 'status:read, programVersion, limits, operations[{op,paramsSchema,minInputs,maxInputs}], context',
     argumentKeys: ['context'],
@@ -104,7 +104,7 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
     output: 'status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance,inputIds?,replaceInputs?,modelReport?}], rebuiltBodyIds, fields, error{code,message,path,details?}?',
     argumentKeys: ['context', 'workbenchId', 'idempotencyKey'],
     contextPolicy: 'revision',
-    errorCodes: [...writeErrors, 'PARAM_RANGE_INVALID', 'STALE_REFERENCE', 'HISTORY_INVALID', 'UNSAFE_LEGACY_REFERENCE', 'GEOMETRY_INVALID', 'BLEND_BUILD_FAILED', 'SCOPE_EXPANSION_REQUIRED', 'SELECTOR_EMPTY', 'WORKBENCH_CLEARANCE_FAILED', 'WORKBENCH_BUILD_FAILED', 'WORKBENCH_DUPLICATE_OUTPUT', 'WORKBENCH_OUTPUT', 'WORKBENCH_CANCELLED', 'KERNEL_BUSY'],
+    errorCodes: [...writeErrors, 'PARAM_RANGE_INVALID', 'STALE_REFERENCE', 'HISTORY_INVALID', 'UNSAFE_LEGACY_REFERENCE', 'GEOMETRY_INVALID', 'BLEND_BUILD_FAILED', 'SCOPE_EXPANSION_REQUIRED', 'SELECTOR_EMPTY', 'WORKBENCH_CLEARANCE_FAILED', 'WORKBENCH_PCURVE_REPAIR_FAILED', 'WORKBENCH_BUILD_FAILED', 'WORKBENCH_DUPLICATE_OUTPUT', 'WORKBENCH_OUTPUT', 'WORKBENCH_CANCELLED', 'KERNEL_BUSY'],
     minimalExample: {context: {sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>',expectedRevision:0}, workbenchId: '<wb_…>', idempotencyKey: '<uuid>'},
   },
   status: {
@@ -169,7 +169,7 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
   },
   listDefinitions: {
     title:'搜索脚本库和内置示例',synonyms:['脚本库','listDefinitions'],
-    purpose:'按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花），读取不会安装。',input:'workbench.listDefinitions({context,query?,library?})',
+    purpose:'按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正），读取不会安装。',input:'workbench.listDefinitions({context,query?,library?})',
     output:'status:read, items[{definitionId,title,version,apiVersion,latest}], context',
     argumentKeys:['context','query','library'],contextPolicy:'identity',errorCodes:commonErrors,
   },
