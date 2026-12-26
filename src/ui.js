@@ -292,7 +292,14 @@ export function createUI(root,callbacks={}) {
    dismiss.addEventListener('click',()=>{reveal(null);fileSummary.focus();});
    panel.querySelector('section').prepend(dismiss);
    panel.addEventListener('toggle',()=>{
-    if(!panel.open&&!panel.hidden){reveal(null);fileSummary.focus();}
+    if(panel.open&&panel.hidden){
+     reveal(panel);
+     dismiss.focus();
+    }else if(!panel.open&&!panel.hidden){
+     panel.hidden=true;
+     launcher.setAttribute('aria-expanded','false');
+     if(panel.contains(document.activeElement)||document.activeElement===document.body)fileSummary.focus();
+    }
    });
    launchers.append(launcher);
    return {panel,launcher};
