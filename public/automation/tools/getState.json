@@ -2,7 +2,7 @@
   "id": "getState",
   "title": "getState",
   "category": "page-method",
-  "version": "1.97.0",
+  "version": "1.98.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -213,5 +213,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f2a1767b7a2338811f8e0fd1cdb2551cf50d74f9cdc19c7d1af3bebb9a893426"
+  "docsHash": "sha256:617338a2890caa97a343d8f6cc14b352ffbd9b765699f836ff4ac90e3237c862"
 }

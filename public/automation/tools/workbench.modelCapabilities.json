@@ -11,6 +11,7 @@
     "组合建模",
     "动态三维代码",
     "局部曲面接补",
+    "刀具自交预检",
     "补片贴合",
     "边缘贴合",
     "修顺裁线",
@@ -32,7 +33,7 @@
     "孔规"
   ],
   "category": "workbench",
-  "version": "1.97.0",
+  "version": "1.98.0",
   "contextPolicy": "identity",
   "description": "读取 build 内的精确建模操作、参数和输入数量，包括 replaceFaceRegion.matchRims 补片边缘贴合、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
   "purpose": "读取 build 内的精确建模操作、参数和输入数量，包括 replaceFaceRegion.matchRims 补片边缘贴合、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
@@ -233,5 +234,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d3737e21caa662a8aa55c7f73e8145a9e9c48f0b36c7f61786065a7c2c6b0605"
+  "docsHash": "sha256:5b63df18d01c96685775e7f97973680e15deee6060bf66667833c8b7b899f6f9"
 }

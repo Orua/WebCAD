@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.97.0 · 操作目录 sha256:f6724687dbbdd7b91ef6c32fdcb7288590a034651b695584cf364ee596818279
+API 1.98.0 · 操作目录 sha256:4c4df3e106e978e6b9fe22ff8faa03161ed34555cfb1f69c57932a7028a248d7
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -410,7 +410,7 @@ API 1.97.0 · 操作目录 sha256:f6724687dbbdd7b91ef6c32fdcb7288590a034651b6955
 - `inspectConstraints` · page-method · inspectConstraints({context,bodyId})；当前保存的 sketchProfile 或 profileConstraints 派生轮廓。只读诊断已有关系；矩形转换为明确四条解析边并保留形状关系。
 - `projectProfile` · page-method · projectProfile({context,bodyId,edgeIds:[当前边索引],frame?:{origin,quaternion}})；或用 pointWorld:[x,y,z] 投影明确坐标点。
 - `inspectFit` · page-method · inspectFit({context,bodyAId,bodyBId,toleranceMm?:0.00001,volumeThresholdMm3?:0.000001,expectation?,minGapMm?,probeXY?})。指定两个当前单一封闭实体。干拼可逐对给 clearance 留缝、contact 接触、allowOverlap 允许搭接、inFront 前方遮挡。仅留缝和遮挡可指定 minGapMm。遮挡必填 probeXY:[x,y]，从 +Z 看 A 是否在 B 前。
-- `surfaceAnalysis` · page-method · surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,sideAt?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。edgeAudit 整件严格检查，默认定位失败面或显式指定 edgeId，samples 为 33–4097（默认 1201）。mode=clear 仅发 context 与 mode。
+- `surfaceAnalysis` · page-method · surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,sideAt?,zLevelsMm?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。edgeAudit 整件严格检查，默认定位失败面或显式指定 edgeId，samples 为 33–4097（默认 1201）。mode=clear 仅发 context 与 mode。
 - `analyzeSlopeContinue` · page-method · analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,maxAnchorDistanceMm?,neighborAnchorMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})
 - `inspectThickness` · page-method · inspectThickness({context,bodyId,mode:"ray",point:[x,y,z],direction:[dx,dy,dz]})；或 mode:"faces",faceAId,faceBId,point；两面须平行且射线穿过连续材料。
 - `inspectDraft` · page-method · inspectDraft({context,bodyId,pullDirection:[0,0,1],thresholdDeg:2})；用户决定阈值。

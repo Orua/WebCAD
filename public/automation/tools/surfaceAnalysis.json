@@ -2,7 +2,7 @@
   "id": "surfaceAnalysis",
   "title": "surfaceAnalysis",
   "category": "page-method",
-  "version": "1.97.0",
+  "version": "1.98.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -397,6 +397,82 @@
           "context",
           "mode",
           "bodyId"
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "context": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sessionId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "documentInstanceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expectedRevision": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "sessionId",
+              "documentId",
+              "documentInstanceId"
+            ]
+          },
+          "mode": {
+            "const": "ruledSections"
+          },
+          "bodyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "showInView": {
+            "type": "boolean"
+          },
+          "faceIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 1,
+            "maxItems": 1,
+            "uniqueItems": true
+          },
+          "zLevelsMm": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "type": "number",
+              "minimum": -1000000,
+              "maximum": 1000000
+            }
+          }
+        },
+        "required": [
+          "context",
+          "mode",
+          "bodyId",
+          "faceIds",
+          "zLevelsMm"
         ]
       },
       {
@@ -938,9 +1014,11 @@
     "method": "surfaceAnalysis",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,sideAt?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。edgeAudit 整件严格检查，默认定位失败面或显式指定 edgeId，samples 为 33–4097（默认 1201）。mode=clear 仅发 context 与 mode。",
+  "description": "surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,sideAt?,zLevelsMm?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。edgeAudit 整件严格检查，默认定位失败面或显式指定 edgeId，samples 为 33–4097（默认 1201）。mode=clear 仅发 context 与 mode。",
   "synonyms": [
     "surfaceAnalysis",
+    "直纹面截线自交",
+    "刀具自交",
     "接缝折返",
     "同侧",
     "异侧",
@@ -963,8 +1041,8 @@
     "curvature comb",
     "thickness map"
   ],
-  "inputContract": "surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,sideAt?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。edgeAudit 整件严格检查，默认定位失败面或显式指定 edgeId，samples 为 33–4097（默认 1201）。mode=clear 仅发 context 与 mode。",
-  "outputContract": "read、viewApplied、采样与最薄测点。edgeAudit 返回 strictValid、failedFaceIds、unlocatedFaceIds、overruns、unresolved 和 omittedUses。超差点含 edgeId、faceId、gapMm、toleranceMm、pointMm。seams 可传 sideAt（0–1 内部归一化曲线参数）指定复查站，省略时取内部最大法向差站。getState({fields:[\"inspection\"]}) 读 surfacePanel。seams 的 edges[].sideCheck 在两张相邻面最大法向差的有效内部站读 relation（same 同侧需查折返、opposite 异侧、angled 斜交、unresolved 未解）、inward、transverseDot、pointMm、angleDeg。单站不判整边。seams 的 continuity 及 edges[].continuity 返回 maxGapMm、maxAngleDeg、maxCurvatureDeltaPerMm、worst、coverage、missingSamples 和 reasons。diagnostics.regions 含高亮区域、范围与修复建议。仅为采样，缺测不可判通过。按当前修订绑定对象与拓扑，显示层不参与几何提交。",
+  "inputContract": "surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,sideAt?,zLevelsMm?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。edgeAudit 整件严格检查，默认定位失败面或显式指定 edgeId，samples 为 33–4097（默认 1201）。mode=clear 仅发 context 与 mode。",
+  "outputContract": "read、viewApplied、采样与最薄测点。edgeAudit 返回 strictValid、failedFaceIds、unlocatedFaceIds、overruns、unresolved 和 omittedUses。超差点含 edgeId、faceId、gapMm、toleranceMm、pointMm。ruledSections 传 faceIds:[面号] 和 zLevelsMm:[0,0.05]。仅支持非有理非周期且 V 向两列一次、两端各自等高的直纹样条面。sections[].crossings 返回 uA、uB、v、pointMm、residualMm、crossingAngleDeg，complete 表示采样是否完成，不保证全域无自交。seams 可传 sideAt（0–1 内部归一化曲线参数）指定复查站，省略时取内部最大法向差站。getState({fields:[\"inspection\"]}) 读 surfacePanel。seams 的 edges[].sideCheck 在两张相邻面最大法向差的有效内部站读 relation（same 同侧需查折返、opposite 异侧、angled 斜交、unresolved 未解）、inward、transverseDot、pointMm、angleDeg。单站不判整边。seams 的 continuity 及 edges[].continuity 返回 maxGapMm、maxAngleDeg、maxCurvatureDeltaPerMm、worst、coverage、missingSamples 和 reasons。diagnostics.regions 含高亮区域、范围与修复建议。仅为采样，缺测不可判通过。按当前修订绑定对象与拓扑，显示层不参与几何提交。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -1062,5 +1140,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4ea2bdfe9dee9ac5613bf9fe1939a9b3e36db640454d96ec895c75b955235fe0"
+  "docsHash": "sha256:78c8a9ada3c1458ba6cc50c89ff5952c1428f0cc42c61da9df06baa7c1307d0a"
 }

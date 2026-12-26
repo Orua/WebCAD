@@ -41,6 +41,8 @@ surfaceAnalysis({context,mode,bodyId,...}) 使用当前修订号。zebra 在视�
 
 draft 拔模色图、rainbow 彩虹角度、isophote 等倾角纹传世界方向 direction。draft 的 thresholdDeg 为临界角，红负、绿正、黄临界。isophote 的 stripes 指条纹数。按渲染法向显示，不证明整件能脱模。可传 probe={faceId,pointMm} 定位实面内一点，读取有符号 draftDeg、angleDeg 及投影残差。
 
+用 surfaceAnalysis({context,mode:"ruledSections",bodyId,faceIds:[0],zLevelsMm:[0,0.05]}) 检查选中直纹样条面的水平截线。V 向两列一次，端边各自等高，非周期非有理，每次 1–5 个 Z 高度。每个 U 结点区间取 16 段寻找相交种子，再用原生 D1 双参数求交。sections[].status 分 crossing、outside、incomplete、none-sampled。每层最多列 16 处，limited 或 unresolved 需复查。未采到不能排除相切、重合或更小的回环。
+
 使用 surfaceAnalysis({context,mode:"edgeAudit",bodyId}) 对整个精确对象做严格有效性检查。未选边时只在失败面定位超差；传 edgeId 则只测该边在各面的使用，strictValid 仍指整件。samples 指每处的采样数，范围 33 至 4097，默认 1201。采样总预算 500000 点，最多 512 处。overruns 给出三维边和面上裁线按相同参数回算的最大采样偏差与位置。红点标示这些位置。退化、不同参数、未覆盖边界等未测情况见 unresolved。omittedUses 为超过预算未检查的处数。unlocatedFaceIds 表示严格检查失败但未定位超差见证点的面。未采到超差不能代替严格结论。只读检查不提高边公差、不修改模型。
 
 pathNormals 传 faceIds、pathMm（世界坐标）和可选 direction，沿指定方向投影到实际裁剪面。均匀按测线弧长采样，返回法向、相邻变化、最差位置和未解站位。seams 传 edgeId/edgeIds，可给 faceIds 限定正面及 intentionalEdgeIds 标注设计棱。faceRoles 可标注已确认为 front、side、back 或 detail 的面；每条边仍输出实测夹角及未解点。用实面 pcurve 与 D1 量两侧法向、间隙、端点，保留范围外边与失解报告。两张不同邻面另读 edges[].sideCheck，默认选法向夹角最大的有效内部采样站，sideAt 可指定复查位置（0–1 开区间归一化曲线参数，不是弧长比例，指定时 distanceMm 为 null）。沿两侧 UV 裁线横向以 0.0002 mm 名义步长探测。用原生面内判定选出各自的内向，再扣除共边切向，得到 inward 和横向点积 transverseDot。点积 ≥0.999 为 same（同侧，检查折返），≤−0.999 为 opposite（异侧），中间为 angled，不同参、该站边面超差或无法唯一判定为 unresolved 并给 reason。位置 t、distanceMm、pointMm 和该站 angleDeg 单独回传。单站不能证明整段无折返，不改变设计棱排除或原 G0/G1/G2 筛查。
