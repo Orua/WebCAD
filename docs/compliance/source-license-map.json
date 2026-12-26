@@ -2334,7 +2334,7 @@
         },
         {
           "path": "src/page-input-contracts.js",
-          "normalizedSha256": "79ff5bedcef56cad794551bc1a9762110741f6bcba2b43b616b63de41fa828f5"
+          "normalizedSha256": "caba7f18143fd1c7f1b97fc2a69e9d761b4c708070b2073bef8d52ed82862b30"
         },
         {
           "path": "src/agent/layout-planner.py",
