@@ -1466,7 +1466,7 @@
       "history.redo"
     ],
     "method": "execute",
-    "usage": "feature.edit 传 featureId、params:{} 和 suppressed 布尔值。按依赖暂停与恢复，保留参数。读取 features[].suppressionState.blockedBy 和回执 suppression。"
+    "usage": "feature.edit 传 featureId、params:{} 和 suppressed 布尔值。按依赖暂停与恢复，保留参数。getState 传 include:[\"features\"]、featureIds:[id]、featureFields:[\"impact\",\"suppressionState\"] 读取上游、直接下游、全部依赖和阻断源。再核对回执 suppression。"
   },
   "editSubdCage": {
     "tools": [

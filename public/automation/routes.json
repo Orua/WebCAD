@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.90.0",
-  "buildId": "72b555fd7f41dc9cd3268f2b49f673bd4bd835ed-src-e43a90a2ce080e01",
-  "catalogHash": "sha256:3b47466ef8d111662041e99bb2701cf73769ebeb3efca2569809bd9fa82dfef7",
-  "docsHash": "sha256:dde9f8770ab1a458995a3943ba3ef363be8a31e3d36f9b4591eb331d652686f6",
+  "buildId": "db4086d06313f32ba8fc53cd8ad7df4843d27ee6-src-bc25804e23553d8c",
+  "catalogHash": "sha256:ed9ab8a24e869955651c3ecd3b1ae875a38fbeee80127ce540162bb3d56a0be3",
+  "docsHash": "sha256:5e563e05aff14dfab1e253ed7e02d33c9b07cccc87c6df032628af9a87ff7dd6",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -1882,7 +1882,7 @@
         "history.redo"
       ],
       "method": "execute",
-      "usage": "feature.edit 传 featureId、params:{} 和 suppressed 布尔值。按依赖暂停与恢复，保留参数。读取 features[].suppressionState.blockedBy 和回执 suppression。"
+      "usage": "feature.edit 传 featureId、params:{} 和 suppressed 布尔值。按依赖暂停与恢复，保留参数。getState 传 include:[\"features\"]、featureIds:[id]、featureFields:[\"impact\",\"suppressionState\"] 读取上游、直接下游、全部依赖和阻断源。再核对回执 suppression。"
     },
     "surfaceAnalysis": {
       "tools": [
