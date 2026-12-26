@@ -2,7 +2,7 @@
   "id": "searchTools",
   "title": "searchTools",
   "category": "page-method",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -156,5 +156,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2c3ab36a03f8eff7463c7e4d00e10dd715a295a73c8ec0b14aba8bbd04a8c8d5"
+  "docsHash": "sha256:68ed6f894f46c27b1705cd719b41f3decc27132a6d90f5422c91d26e541bec90"
 }

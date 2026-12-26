@@ -33,7 +33,7 @@
     "孔规"
   ],
   "category": "workbench",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "contextPolicy": "identity",
   "description": "读取 build 内的精确建模操作、参数和输入数量，包括 replaceFaceRegion.matchRims 补片边缘贴合、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
   "purpose": "读取 build 内的精确建模操作、参数和输入数量，包括 replaceFaceRegion.matchRims 补片边缘贴合、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
@@ -234,5 +234,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b62a0a1bcd95b6130672ad839069368c5c69af64f8b6dcc0716b1685e09dd4dd"
+  "docsHash": "sha256:c929d1d551511fe5d961de78bc42aad4410e2995baf6f992fe1d6e6971a31028"
 }
