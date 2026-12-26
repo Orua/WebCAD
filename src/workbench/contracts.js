@@ -103,10 +103,10 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
     synonyms: ['预览', 'preview', '试跑', '接缝间隙', '法曲率差', '保护区', '双瓣接谷', '五瓣接缝', '保留中段', '谷深', '接谷保形', '固定截面', '谷底高度', '截面下陷'],
     purpose: '在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。径向内窗检查 removedVolumeMm3 和 seamShift。新建样条原坯用 cylinder 连续切孔或切拱，孔口修正见 modelReport.checks[].rims 和 strictValid。严格检查未通过但原结果闭合且常规有效时，保留原结果并返回 reviewReason。接补启用 matchRims 时读 modelReport.checks[].rimMatch 的实际位移上界、贴合前后偏差和受保护 V 范围，超限查 error.details。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差、protectedRegions 保护区偏移和 profiles 对 G1 中段的同参偏差及可选 sections 固定截面下陷，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。',
     input: 'workbench.preview({context,workbenchId,idempotencyKey})',
-    output: 'status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance,inputIds?,replaceInputs?,modelReport?}], rebuiltBodyIds, fields, error{code,message,path,details?}?',
+    output: 'status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance,inputIds?,replaceInputs?,modelReport?}], rebuiltBodyIds, fields, error{code,message,path,details?}?。输出或上游特征被抑制时，error.details.suppressedOutputs 提供特征和阻塞来源。',
     argumentKeys: ['context', 'workbenchId', 'idempotencyKey'],
     contextPolicy: 'revision',
-    errorCodes: [...writeErrors, 'PARAM_RANGE_INVALID', 'STALE_REFERENCE', 'HISTORY_INVALID', 'UNSAFE_LEGACY_REFERENCE', 'GEOMETRY_INVALID', 'BLEND_BUILD_FAILED', 'SCOPE_EXPANSION_REQUIRED', 'SELECTOR_EMPTY', 'WORKBENCH_CLEARANCE_FAILED', 'FREEFORM_INSPECTION', 'WORKBENCH_PATCH_INVALID', 'WORKBENCH_PCURVE_REPAIR_FAILED', 'WORKBENCH_BUILD_FAILED', 'WORKBENCH_DUPLICATE_OUTPUT', 'WORKBENCH_OUTPUT', 'WORKBENCH_CANCELLED', 'KERNEL_BUSY'],
+    errorCodes: [...writeErrors, 'PARAM_RANGE_INVALID', 'STALE_REFERENCE', 'HISTORY_INVALID', 'UNSAFE_LEGACY_REFERENCE', 'GEOMETRY_INVALID', 'BLEND_BUILD_FAILED', 'SCOPE_EXPANSION_REQUIRED', 'SELECTOR_EMPTY', 'WORKBENCH_CLEARANCE_FAILED', 'FREEFORM_INSPECTION', 'WORKBENCH_PATCH_INVALID', 'WORKBENCH_PCURVE_REPAIR_FAILED', 'WORKBENCH_BUILD_FAILED', 'WORKBENCH_DUPLICATE_OUTPUT', 'WORKBENCH_OUTPUT', 'WORKBENCH_OUTPUT_SUPPRESSED', 'WORKBENCH_CANCELLED', 'KERNEL_BUSY'],
     minimalExample: {context: {sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>',expectedRevision:0}, workbenchId: '<wb_…>', idempotencyKey: '<uuid>'},
   },
   status: {

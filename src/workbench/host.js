@@ -1,4 +1,5 @@
 import {assertHistoryEditSafe} from '../history-edit-safety.js';
+import {suppressionPlan} from '../feature-suppression.js';
 import {canonicalJson} from '../contracts/operation-schema.js';
 import {assertWorkbenchRecipes, putScript, setParameters, ensureWorkbenches, saveDefinitionPack, exportDefinitionPack, validateDefinitionPack, bindWorkbenchDefinition, diffFieldDefinitions, upgradeInstanceParameters, ensureDefinitions} from './service.js';
 import {resolveBodyProvenance, refreshProvenance, excerptForRange, buildProvenanceRecord} from './provenance.js';
@@ -242,9 +243,19 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
         const plan = await planBuild(wb);
         checkPreview();
         const {next, outputIds, changed} = buildCandidate(doc, wb, plan);
+        const ids = [...outputIds.values()];
+        if (next.features.some(feature => feature.suppression !== undefined)) {
+          const {disabled} = suppressionPlan(next.features);
+          const suppressedOutputs = ids.filter(id => disabled.has(id)).map(featureId => ({featureId, ...disabled.get(featureId)}));
+          if (suppressedOutputs.length) {
+            throw Object.assign(new Error('工作台输出或其上游特征已被抑制。请恢复相应特征后重新预览。'), {
+              code: 'WORKBENCH_OUTPUT_SUPPRESSED', details: {suppressedOutputs},
+            });
+          }
+        }
         const candidate = await showDocumentPreview(next, {
           owner: 'workbench', workbenchId, previewId: runId,
-          outputIds: [...outputIds.values()],
+          outputIds: ids,
         });
         checkPreview();
         if (!candidate) throw Object.assign(new Error('工作台画布预览已取消。'), {code: 'WORKBENCH_CANCELLED'});
