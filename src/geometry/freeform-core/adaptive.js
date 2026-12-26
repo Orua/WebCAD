@@ -3,34 +3,36 @@ import { refinementPlan } from './adaptive-grid.js';
 import { fitExtraordinary } from './extraordinary.js';
 
 function summary(solid, start) {
-  const { finalSurfaceDeviation: d, conversion: { seams } } = solid.subdApproximation;
+  const { finalSurfaceDeviation: d, volumeRelativeError, conversion: { seams } } = solid.subdApproximation;
   return {
     maxDeviation: d.maxDeviation, rmsDeviation: d.rmsDeviation, sampleCount: d.sampleCount,
-    failedSamples: d.failedSamples, maxNormalDeg: seams.maxNormalDeg, maxGapMm: seams.maxGapMm,
+    failedSamples: d.failedSamples, volumeRelativeError, maxNormalDeg: seams.maxNormalDeg, maxGapMm: seams.maxGapMm,
     elapsedMs: performance.now() - start
   };
 }
 
 // One refinement only. Retain the initial OCCT solid until the candidate
 // passes all construction and comparison gates. No tolerance escalation.
-export function buildAdaptive({ cage, sampler, regular, fitGrid, tolerance, build, conversion, adaptive }) {
+export function buildAdaptive({ cage, sampler, regular, fitGrid, tolerance, build, volumeFailure, conversion, adaptive }) {
   const start = performance.now();
   const plan = refinementPlan(cage, regular, adaptive.initialGrid, tolerance);
-  const construct = (stations, inspection) => {
+  const construct = (stations, options) => {
     const fitted = fitExtraordinary(cage, sampler, regular, fitGrid, stations);
     const report = { ...conversion, tangentPlanes: fitted.tangentPlanes,
       interpolationGrid: fitted.interpolationGrid, adaptive };
-    return build(fitted.patches, report, regular, inspection);
+    return build(fitted.patches, report, regular, options);
   };
   let initial, refined;
   try {
-    initial = construct(null, plan);
+    initial = construct(null, {inspection:plan, provisional:true});
     const before = adaptive.before = summary(initial, start);
     if (before.failedSamples || !before.sampleCount) throw new Error('Incomplete initial SubD deviation measurement');
-    const usable = before.maxDeviation <= tolerance;
+    const massError = volumeFailure(before.volumeRelativeError);
+    const usable = !massError && before.maxDeviation <= tolerance;
     const stations = plan.stations();
     const marked = stations.filter(Boolean);
     if (!marked.length) {
+      if (massError) throw new Error(massError);
       if (!usable) throw new Error(`SubD station budget exhausted, sampled error ${before.maxDeviation} mm`);
       adaptive.status = 'within-tolerance';
     } else {
@@ -39,7 +41,7 @@ export function buildAdaptive({ cage, sampler, regular, fitGrid, tolerance, buil
       adaptive.addedStations = marked.reduce((n, [u,v]) => n + u.length * v.length - adaptive.initialGrid ** 2, 0);
       const refinementStart = performance.now();
       try {
-        refined = construct(stations, {});
+        refined = construct(stations, {inspection:{}});
         const after = adaptive.after = summary(refined, refinementStart);
         if (after.failedSamples || after.sampleCount !== before.sampleCount || !(after.maxDeviation <= tolerance)) {
           throw new Error(`SubD refined measurement incomplete or exceeds tolerance (${after.maxDeviation} mm)`);

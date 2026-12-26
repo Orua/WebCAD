@@ -14,6 +14,9 @@ const dispose = value => { try { value?.delete?.(); } catch {} };
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const volumeFailure = error => error >= .02
+  ? `SubD BRep volume differs from the refined limit-surface reference by ${(error * 100).toFixed(3)}% (limit 2%)`
+  : null;
 
 function validateCageOrientation(cage) {
   const directed = new Map();
@@ -85,7 +88,7 @@ export function buildSubdBRep(params, cad) {
     maxLimitSampleError = Math.max(maxLimitSampleError, distance(sampler.sample(fi, i / 4, j / 4), sampler.sample(fi, i / 4, j / 4, sampleDepth + 1)));
   }
 
-  function build(patches, conversion, regular, inspection) {
+  function build(patches, conversion, regular, {inspection, provisional = false} = {}) {
     const faces = [];
     let solid;
     try {
@@ -108,14 +111,15 @@ export function buildSubdBRep(params, cad) {
           ![areaRelativeError, volumeRelativeError].every(Number.isFinite))) {
         throw new Error('Non-finite or invalid SubD mass properties');
       }
-      if (volumeRelativeError >= .02) throw new Error(`SubD BRep volume differs from the refined limit-surface reference by ${(volumeRelativeError * 100).toFixed(3)}% (limit 2%)`);
+      const massError = volumeFailure(volumeRelativeError);
+      if (massError && !provisional) throw new Error(massError);
       const finalSurfaceDeviation = measureFinalDeviation(cad, solid, faces, sampler, conversion?.interpolationGrid ?? fitGrid, inspection);
       if (patches && !inspection && (finalSurfaceDeviation.failedSamples || finalSurfaceDeviation.maxDeviation > fittingTolerance)) {
         throw new Error(`SubD tensor patch measurement: ${finalSurfaceDeviation.failedSamples} failures, max ${finalSurfaceDeviation.maxDeviation} mm, limit ${fittingTolerance} mm`);
       }
       // An out-of-budget initial fit can only drive refinement. Run incident
       // sections on admissible adaptive results, including a legacy fallback.
-      const checkContacts = adaptiveMode && !finalSurfaceDeviation.failedSamples &&
+      const checkContacts = adaptiveMode && !massError && !finalSurfaceDeviation.failedSamples &&
         Number.isFinite(finalSurfaceDeviation.maxDeviation) && finalSurfaceDeviation.maxDeviation <= fittingTolerance;
       if (checkContacts) {
         conversion.intersectionScreen ??= screenPatchIntersections(cage, null, faces, cad);
@@ -159,7 +163,7 @@ export function buildSubdBRep(params, cad) {
       const accepted = { ...conversion, exactPatchCount: regularPatchCount, fittedPatchCount: patches.length - regularPatchCount };
       if (accepted.fittedPatchCount) {
         if (adaptiveMode) return buildAdaptive({ cage, sampler, regular: patches, fitGrid, tolerance: fittingTolerance,
-          build, conversion: accepted, adaptive: conversion.adaptive });
+          build, volumeFailure, conversion: accepted, adaptive: conversion.adaptive });
         const fitted = fitExtraordinary(cage, sampler, patches, fitGrid);
         return build(fitted.patches, { ...accepted, tangentPlanes: fitted.tangentPlanes, interpolationGrid: fitted.interpolationGrid }, patches);
       }
@@ -179,7 +183,7 @@ export function buildSubdBRep(params, cad) {
   if (!adaptiveMode) return build(null, conversion);
   let fallback;
   try {
-    fallback = build(null, conversion, null, {});
+    fallback = build(null, conversion, null, {inspection:{}});
     const d = fallback.subdApproximation.finalSurfaceDeviation;
     if (d.failedSamples || !d.sampleCount || !Number.isFinite(d.maxDeviation) || d.maxDeviation > fittingTolerance) {
       throw new Error('Incomplete or out-of-tolerance final surface measurement');

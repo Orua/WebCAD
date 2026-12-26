@@ -65,6 +65,20 @@ function verify(cage) {
 test('adaptive local interpolation near two five-valent stars', () => verify(fiveValent()));
 test('adaptive local interpolation near three-valent corners', () => verify(SUBD_EXAMPLE.cage));
 
+test('a five-station cage is refined before applying the final volume gate',()=>{
+  const {cage}=SUBD_EXAMPLE;
+  const solid=buildSubdBRep({cage,conversionMode:'adaptive',sampleDepth:3,fitGrid:5,fittingTolerance:.05},cad);
+  try {
+    const {conversion:{adaptive},volumeRelativeError,finalSurfaceDeviation}=solid.subdApproximation;
+    assert.equal(adaptive.status,'accepted');
+    assert.equal(adaptive.initialGrid,5);
+    assert.ok(adaptive.refinedPatchCount>0 && adaptive.maxGrid<=17);
+    assert.ok(adaptive.before.volumeRelativeError>=.02);
+    assert.equal(adaptive.after.volumeRelativeError,volumeRelativeError);
+    assert.ok(volumeRelativeError<.02 && finalSurfaceDeviation.maxDeviation<=.05);
+  } finally {solid.delete();}
+});
+
 test('an opened refinement shell retains the verified original surface without a tolerance change', () => {
   const tolerances = [], runtime = Object.create(oc);
   runtime.BRepBuilderAPI_Sewing = function(...args) {
