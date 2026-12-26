@@ -281,7 +281,7 @@ const groups = [
   ['references','插入锚点与对象参考',{
     'reference.setWorkFrame':'设置后续插入的工作锚点位置/方向，不移动已有实体。',
     'reference.resetWorkFrame':'只重置指定的位置、方向或全部工作锚点。',
-    'reference.setLocked':'锁定工作锚点的自动避让，仍为可撤销参考元数据。',
+    'reference.setLocked':'锁定后工作锚点不自动避让，也不能设置、重置或激活其他基准。解锁需明确操作。',
     'reference.saveFrame':'将明确标架保存为具名参考，不等于激活。',
     'reference.activateFrame':'将具名标架快照复制到当前工作锚点，不修改历史已冻结定位。',
     'reference.renameFrame':'只改具名标架名称，须用当前标架版本。',

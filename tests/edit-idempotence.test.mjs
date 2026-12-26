@@ -57,3 +57,15 @@ test('unchanged parameter and material tables ignore map ordering and preserve m
  assert.ok(same(Object.fromEntries(Object.entries(materialSettings).reverse())));
  assert.equal(same({...materialSettings,bodyMaterials:{b:'steel'}}),false);
 });
+
+test('locked work frame diagnostics match the published command cards',async()=>{
+ const {getTool}=await import('../src/page-api-docs.js');
+ const state=applyReferenceAction(createReferenceSystem(),'reference.setLocked',{locked:true});
+ for(const [action,args] of [['reference.setWorkFrame',identityFrame()],['reference.resetWorkFrame',{scope:'all'}],['reference.activateFrame',{frameId:'fixture',expectedFrameVersion:1}]]){
+   assert.throws(()=>applyReferenceAction(state,action,args),{code:'REFERENCE_LOCKED'});
+   const card=getTool({id:action});
+   assert.ok(card.errorCodes.includes('REFERENCE_LOCKED'));
+   assert.match(card.description,/REFERENCE_LOCKED/);
+ }
+ assert.equal(getTool({id:'reference.setLocked'}).errorCodes.includes('REFERENCE_LOCKED'),false);
+});
