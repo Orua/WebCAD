@@ -162,6 +162,7 @@ Object.assign(labels,{sketchProfile:'绘制轮廓',profileOffset:'等距偏移 /
 const pending=new Map();
 let loadingDepth=0;const loadingTracker=createLoadingTracker();
 let worker,recoveryPromise=null,kernelProgress=null,kernelPerformance=null,pendingServicesWait=null,displayCoarsen=1;
+let kernelStartup={status:'loading',phase:'worker-start',receivedBytes:0};
 let workerAssets=new Set(),recoveryState=null,historyPerformance={},openingDocument=null;
 let measurementSeq=0;
 const bodyMeasurementRequests=new WeakMap();
@@ -174,7 +175,16 @@ function rejectPending(error){for(const job of pending.values()){job.clock?.fini
 function createWorker(){
   workerAssets=new Set();
   const instance=new Worker(new URL('./cad-worker.js',import.meta.url),{type:'module'});
-  instance.onmessage=event=>{if(instance!==worker)return;const result=event.data,job=pending.get(result.requestId);if(!job)return;if(result.kind==='started'){job.start(result.queueMs);return;}if(result.kind==='progress'){
+  instance.onmessage=event=>{if(instance!==worker)return;const result=event.data,job=pending.get(result.requestId);if(!job)return;if(result.kind==='started'){job.start(result.queueMs);return;}
+  if(result.kind==='startup'){
+    const progress=result.progress;
+    job.clock.startupProgress(progress);
+    if(progress.phase!==kernelStartup.phase)debugJournal.record('kernel','startup-phase',progress);
+    kernelStartup={status:'loading',...progress};
+    setStatus(progress.phase==='download'?`正在下载建模内核 · ${(progress.receivedBytes/1048576).toFixed(1)} MiB`:'正在初始化建模内核…');
+    return;
+  }
+  if(result.kind==='progress'){
     const {partial,...progress}=result.progress;
     const recovery=recoveryState?.status==='running'?{operationId:recoveryState.operationId,cause:recoveryState.cause,failedPhase:recoveryState.failedPhase,failedFeatureId:recoveryState.failedFeatureId,retainedRevision:recoveryState.retainedRevision,parentRequestId:recoveryState.parentRequestId}:null;
     kernelProgress=displayOpenProgress({...progress,requestId:result.requestId,operationId:recovery?.operationId??result.requestId,revision,documentInstanceId,updatedAt:Date.now(),...(recovery?{recovery:{...recovery,targetName:recoveryState.targetName}}:{})});job.pulse();
@@ -190,23 +200,29 @@ function createWorker(){
 }
 debugJournal.setContextProvider(()=>({documentId:documentModel.documentId,documentInstanceId,revision}));
 worker=createWorker();
-function request(type,payload={},{hardTimeoutMs}={}){return traceDebug('kernel',type,{requestId:requestSequence+1,document:payload.document?{revision,featureCount:payload.document.features?.length}:undefined},()=>new Promise((resolve,reject)=>{
+function request(type,payload={},{hardTimeoutMs,startupBudgetMs}={}){return traceDebug('kernel',type,{requestId:requestSequence+1,document:payload.document?{revision,featureCount:payload.document.features?.length}:undefined},()=>new Promise((resolve,reject)=>{
   if(type==='rebuild'&&displayCoarsen>1&&payload.displayCoarsen===undefined)payload={...payload,displayCoarsen};
   const requestId=++requestSequence,instance=worker,enqueuedAt=Date.now();
   const snapshotBase=committedFinalSources,snapshotContext={documentId:payload.document?.documentId??documentModel.documentId,documentInstanceId,revision,requestId};
   // Queued document requests include their assets so an earlier completion may
   // safely release assets no longer retained by that document/history.
   const packet=payload.document?packWorkerDocument(payload.document,[...pending.values()].some(j=>j.hasDocument)?new Set():workerAssets):null;
-  const clock=createKernelRequestClock(type,{localTimeoutMs:getServicesConfig().localTimeoutMs,hardTimeoutMs,onSoft:ms=>setStatus(`本地计算已超过 ${ms/1000} 秒，仍在执行原任务；可停止并保存已提交工程。`),onStop:({reason,timeoutMs})=>{
+  if(type==='ready')kernelStartup={status:'loading',phase:'worker-start',receivedBytes:0};
+  const clock=createKernelRequestClock(type,{localTimeoutMs:getServicesConfig().localTimeoutMs,hardTimeoutMs,startupBudgetMs,onSoft:ms=>setStatus(`本地计算已超过 ${ms/1000} 秒，仍在执行原任务；可停止并保存已提交工程。`),onStop:({reason,timeoutMs,phase,receivedBytes,queueMs,executionMs})=>{
     if(instance!==worker||!pending.has(requestId))return;
     const code=reason==='startup'?'KERNEL_START_TIMEOUT':reason==='queue'?'KERNEL_QUEUE_TIMEOUT':'KERNEL_TIMEOUT';
-    const error=Object.assign(new Error(`本地${reason==='queue'?'排队':'计算'}超过 ${Math.round(timeoutMs/1000)} 秒，内核已终止；本次操作未提交`),{code,commitState:'not_committed',timeoutMs,operation:type,requestId});
+    const seconds=Math.round(timeoutMs/1000);
+    const message=reason==='startup'?`建模内核${phase==='download'?'资源下载':'初始化'}超过 ${seconds} 秒的等待限制；尚未开始建模`:
+      `本地${reason==='queue'?'排队':'计算'}超过 ${seconds} 秒，内核已终止；本次操作未提交`;
+    const error=Object.assign(new Error(message),{code,commitState:'not_committed',timeoutMs,operation:type,requestId});
     const lastProgress=job.progress;
-    error.details={requestId,operation:type,phase:lastProgress?.phase??null,featureId:lastProgress?.featureId??payload.bodyId??null,elapsedMs:lastProgress?.elapsedMs??null,timeoutMs};
+    error.details={requestId,operation:type,reason,phase:phase??lastProgress?.phase??null,featureId:lastProgress?.featureId??payload.bodyId??null,elapsedMs:lastProgress?.elapsedMs??null,timeoutMs,queueMs,executionMs,...(reason==='startup'?{receivedBytes}:{})};
     debugJournal.record('kernel','hard-stop',error.details,'error');
     instance.terminate();rejectPending(error);kernelReady=false;
   }});
-  const job={resolve,reject,clock,enqueuedAt,hasDocument:!!packet,snapshotBase,snapshotContext,bodyBase:bodies,start(queueMs){job.queueMs=queueMs;clock.started();},pulse(){}};
+  const job={resolve:value=>{if(type==='ready')kernelStartup={...kernelStartup,status:'ready'};resolve(value);},
+    reject:error=>{if(type==='ready')kernelStartup={...kernelStartup,status:'failed',errorCode:error.code||'KERNEL_START_FAILED'};reject(error);},
+    clock,enqueuedAt,hasDocument:!!packet,snapshotBase,snapshotContext,bodyBase:bodies,start(queueMs){job.queueMs=queueMs;clock.started();},pulse(){}};
   pending.set(requestId,job);
   try{instance.postMessage({requestId,type,...payload,...packet,...(type==='rebuild'?{knownSourceHashes:[...new Set(snapshotLeafSources(snapshotBase).map(s=>s.sourceHash))],knownRenderVersions:Object.fromEntries(bodies.map(b=>[b.id,b.renderVersion])),snapshotContext}:{})});}
   catch(error){clock.finish();pending.delete(requestId);reject(Object.assign(error,{code:error.code||'WORKER_SEND_FAILED',commitState:'not_committed'}));}
@@ -221,7 +237,7 @@ function restartWorker(error){
   recoveryState={status:'running',operationId:crypto.randomUUID(),parentRequestId:error.requestId??requestSequence,cause:error.code,failedPhase,failedFeatureId,startedAt:Date.now(),retainedRevision:revision,targetName:documentModel.name,targetDocumentId:documentModel.documentId};
   kernelProgress=displayOpenProgress({kind:'rebuild',phase:'recovery',label:'恢复已提交工程',elapsedMs:0,operationId:recoveryState.operationId,recovery:{targetName:recoveryState.targetName}});loadingTracker.update(kernelProgress);ui.setBusyProgress?.(null,loadingTracker.state);
   const recovering=(async()=>{
-    await request('ready',{},{hardTimeoutMs:45000});const remaining=120000-(Date.now()-recoveryState.startedAt);if(remaining<=0)throw Object.assign(new Error('Recovery deadline exceeded'),{code:'KERNEL_RECOVERY_TIMEOUT'});
+    await request('ready',{},{startupBudgetMs:90000});const remaining=120000-(Date.now()-recoveryState.startedAt);if(remaining<=0)throw Object.assign(new Error('Recovery deadline exceeded'),{code:'KERNEL_RECOVERY_TIMEOUT'});
     const result=await request('rebuild',{document:documentModel,deferMassProperties},{hardTimeoutMs:remaining});
     bodies=result.bodies;committedFinalSources=result.finalSources;selectedIds=selectedIds.filter(id=>bodies.some(body=>body.id===id));selectedTopology=null;
     // A new kernel invalidates old topology selections; keep geometry and history.
@@ -1644,7 +1660,7 @@ function debugState(){
  return {release:{buildId:info.buildId,pageApiVersion:info.pageApiVersion,catalogHash:info.catalogHash,docsHash:info.docsHash},
   environment:{page:location.href,userAgent:navigator.userAgent,online:navigator.onLine},
   document:{documentId:documentModel.documentId,documentInstanceId,revision,name:documentModel.name,dirty,persistenceCheckpoint,featureCount:documentModel.features.length,features:documentModel.features.slice(-50).map(f=>({id:f.id,op:f.op,name:f.name,refs:f.refs,params:f.params})),featureScope:'last 50 features; geometry and arrays are summarized'},
-  runtime:{busy,kernelReady,pendingRequests:pending.size,previewComputing,previewActive:!!previewNext,kernelProgress,kernelPerformance,recovery:recoveryState},
+  runtime:{busy,kernelReady,kernelStartup,pendingRequests:pending.size,previewComputing,previewActive:!!previewNext,kernelProgress,kernelPerformance,recovery:recoveryState},
   selection:{selectedIds,selectedTopology},bodies:bodies.slice(-50).map(b=>({id:b.id,name:b.name,bounds:b.bounds,volume:b.volume,area:b.area,faceCount:b.faceCount,edgeCount:b.edgeCount})),
   ui:ui.debugState(),logoWizard:{open:wizard.open,step:wizard.step,busy:wizard.busy,parameters:wizard.parameters,placement:wizard.placement,errorDetails:wizard.errorDetails,machiningReadiness:wizard.machiningReadiness,review:logo?{revision:wizard.review.revision,reviewRequired:wizard.review.reviewRequired,name:logo.name,sizeMm:logo.sizeMm,source:logo.source,regions:logo.regions.length,holes:logo.regions.reduce((n,r)=>n+(r.holes?.length||0),0)}:null},
   services:safe(getServicesConfig),agent:safe(()=>window.webcad.assistantPanel.get()),uiErrors:errorAuditSnapshot()};
@@ -1949,7 +1965,7 @@ const pageAPI=createPageAPI({
   buildId:__WEBCAD_BUILD__,
   revisionKey:()=>JSON.stringify([documentInstanceId,revision,dirty,busy,kernelReady,!!previewNext,previewComputing,previewIdentity,selectedIds,selectedTopology,documentModel.referenceSystem?.workFrame,measurementSeq]),
   subscribeState:listener=>{agentStateListeners.add(listener);return ()=>agentStateListeners.delete(listener);},
-  state:(input={})=>({hostControl:hostControl.get(),kernelProgress:clone(kernelProgress),kernelPerformance:clone(kernelPerformance),recovery:clone(recoveryState),...commandService.getState({sessionId:pageSessionId,...(input.compact?{}:{include:['summary','features','bodies','selection','capabilities','references']}),...input}),referenceSystem:clone(documentModel.referenceSystem),previewInfo:previewIdentity?clone(previewIdentity):null,previewScope:previewScopeReport?clone(previewScopeReport):null,renderQuality:qualityState(),parameters:clone(documentModel.parameters||{}),parameterValues:evaluateNamedParameters(documentModel.parameters||{}),hidden:[...documentModel.hidden],appearance:clone(documentModel.appearance||{}),surface:clone(documentModel.surface||{}),colors:clone(documentModel.colors||{}),renderFinish:documentModel.renderFinish??null,displayPreferences:clone(viewport.displayPreferences),view:{experience:{...viewExperience.state(),spatialLine:spatialLineState()},errorPoints:clone(viewport.errorPoints),workspaceLayout:ui.getWorkspaceLayout(),anchorVisible:viewport.anchorVisible,panels:ui.getPanels(),clipboard:{available:modelClipboard?.documentInstanceId===documentInstanceId,bodyIds:modelClipboard?.documentInstanceId===documentInstanceId?[...modelClipboard.ids]:[]},display:viewport.mode,projection:viewport.camera.isOrthographicCamera?'orthographic':'perspective',grid:viewport.grid.visible,snap:viewport.snapEnabled,gizmo:viewport.gizmoMode,transform:viewport.getTransformState(),selectionMode:viewport.selectionMode,language:getLanguage(),camera:viewport.cameraPose(),section:clone(viewport.sectionState||{axis:'Z',position:0,enabled:false}),temporaryDisplay:viewport.temporaryDisplay}}),
+  state:(input={})=>({hostControl:hostControl.get(),kernelStartup:clone(kernelStartup),kernelProgress:clone(kernelProgress),kernelPerformance:clone(kernelPerformance),recovery:clone(recoveryState),...commandService.getState({sessionId:pageSessionId,...(input.compact?{}:{include:['summary','features','bodies','selection','capabilities','references']}),...input}),referenceSystem:clone(documentModel.referenceSystem),previewInfo:previewIdentity?clone(previewIdentity):null,previewScope:previewScopeReport?clone(previewScopeReport):null,renderQuality:qualityState(),parameters:clone(documentModel.parameters||{}),parameterValues:evaluateNamedParameters(documentModel.parameters||{}),hidden:[...documentModel.hidden],appearance:clone(documentModel.appearance||{}),surface:clone(documentModel.surface||{}),colors:clone(documentModel.colors||{}),renderFinish:documentModel.renderFinish??null,displayPreferences:clone(viewport.displayPreferences),view:{experience:{...viewExperience.state(),spatialLine:spatialLineState()},errorPoints:clone(viewport.errorPoints),workspaceLayout:ui.getWorkspaceLayout(),anchorVisible:viewport.anchorVisible,panels:ui.getPanels(),clipboard:{available:modelClipboard?.documentInstanceId===documentInstanceId,bodyIds:modelClipboard?.documentInstanceId===documentInstanceId?[...modelClipboard.ids]:[]},display:viewport.mode,projection:viewport.camera.isOrthographicCamera?'orthographic':'perspective',grid:viewport.grid.visible,snap:viewport.snapEnabled,gizmo:viewport.gizmoMode,transform:viewport.getTransformState(),selectionMode:viewport.selectionMode,language:getLanguage(),camera:viewport.cameraPose(),section:clone(viewport.sectionState||{axis:'Z',position:0,enabled:false}),temporaryDisplay:viewport.temporaryDisplay}}),
   quality:quality=>changeDisplayQuality(quality),
   metalMaterials:configuration=>{
     const next=validateMetalMaterials(configuration),ids=new Set(next.materials.map(m=>m.id));

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {rebuildHardTimeoutMs,kernelRequestTimers,REBUILD_HARD_TIMEOUT} from '../src/kernel-timeout.js';
+import {createKernelRequestClock,rebuildHardTimeoutMs,kernelRequestTimers,REBUILD_HARD_TIMEOUT} from '../src/kernel-timeout.js';
 
 test('ordinary rebuild gets a terminating deadline above the soft reminder',()=>{
   assert.equal(rebuildHardTimeoutMs(60000),180000);
@@ -12,6 +12,36 @@ test('ordinary rebuild gets a terminating deadline above the soft reminder',()=>
   assert.deepEqual(kernelRequestTimers('measure',{localTimeoutMs:60000}),{softMs:60000,startMs:null,hardMs:null});
   assert.deepEqual(kernelRequestTimers('rebuild',{localTimeoutMs:60000,hardTimeoutMs:30000}),{softMs:null,startMs:null,hardMs:30000});
   assert.deepEqual(kernelRequestTimers('ready',{localTimeoutMs:60000}),{softMs:null,startMs:45000,hardMs:null});
+});
+
+test('only startup byte progress postpones the idle watchdog within an absolute startup budget',()=>{
+  function clock(type,options={}){
+    let ms=0;const timers=new Map(),stops=[];
+    const request=createKernelRequestClock(type,{...options,now:()=>ms,onStop:e=>stops.push(e),
+      schedule(fn,delay){const key=Symbol();timers.set(key,{at:ms+delay,fn});return key;},cancel:key=>timers.delete(key)});
+    const advance=to=>{
+      for(;;){const first=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];if(!first||first[1].at>to)break;
+        const [key,timer]=first;ms=timer.at;timers.delete(key);timer.fn();}
+      ms=to;
+    };
+    return {request,advance,stops};
+  }
+  for(const mode of ['complete','stall','bounded','execution']){
+    const {request,advance,stops}=clock(mode==='execution'?'rebuild':'ready',{hardTimeoutMs:45000,startupBudgetMs:110000});
+    request.started();
+    advance(40000);request.startupProgress({phase:'download',receivedBytes:100});
+    if(mode==='execution'){advance(45000);assert.equal(stops[0].reason,'execution');continue;}
+    advance(45001);assert.equal(stops.length,0);
+    if(mode==='stall'){
+      request.startupProgress({phase:'download',receivedBytes:100});
+      advance(85000);assert.equal(stops[0].phase,'download');continue;
+    }
+    advance(80000);request.startupProgress({phase:'download',receivedBytes:200});
+    if(mode==='complete'){
+      advance(85000);request.startupProgress({phase:'initialize',receivedBytes:400});
+      advance(100000);request.finish();advance(150000);assert.deepEqual(stops,[]);
+    }else{advance(110000);assert.equal(stops[0].phase,'download');assert.equal(stops[0].timeoutMs,110000);}
+  }
 });
 
 test('main rebuild passes the hard deadline and restores the committed kernel on timeout',()=>{

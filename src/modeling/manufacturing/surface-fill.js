@@ -161,10 +161,19 @@ export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_M
   try {
     const {boundary, output} = params;
     const toleranceMm = params.toleranceMm ?? 0.01;
+    const ellipse=boundary.kind==='ellipse';
+    if(ellipse&&(sources.length||params.points?.length||params.guideEdges?.length))
+      fail('SURFACE_FILL_BOUNDARY','椭圆平面只接受中心和长短轴尺寸。');
     const points = (params.points??[]).map(resolvePoint);
     const guides = (params.guideEdges??[]).map(edgeFor);
     let entries, outlinePoints = [];
-    if (boundary.kind==='points') {
+    if(ellipse){
+      const {centerMm,majorDiameterMm,minorDiameterMm}=boundary;
+      if(![majorDiameterMm,minorDiameterMm].every(d=>Number.isFinite(d)&&d>=.001&&d<=20000)||minorDiameterMm>majorDiameterMm)
+        fail('SURFACE_FILL_BOUNDARY','长轴尺寸须不小于短轴尺寸，均在 0.001–20000 mm 内。');
+      const edge=majorDiameterMm===minorDiameterMm?cad.makeCircle(majorDiameterMm/2,centerMm):cad.makeEllipse(majorDiameterMm/2,minorDiameterMm/2,centerMm);
+      entries=[{edge:hold(edge),kind:'G0'}];
+    } else if (boundary.kind==='points') {
       outlinePoints = boundary.points.map(resolvePoint);
       if (outlinePoints.some((p,i) => outlinePoints.slice(0,i).some(q => distance(p,q)<=JOIN_MM))) {
         fail('SURFACE_FILL_BOUNDARY','边界点重复。闭合边界会自动连接末点和首点。');
@@ -196,18 +205,25 @@ export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_M
     const orders = {G0:order.GeomAbs_C0,G1:order.GeomAbs_G1,G2:order.GeomAbs_C1};
     const degree = ordered.some(item => item.kind==='G2') ? 4 : 3;
     const samples = ordered.length===1 ? 36 : 16;
-    const builder = hold(new oc.BRepOffsetAPI_MakeFilling(
-      degree,samples,3,false,1e-5,toleranceMm/4,ANGLE_RAD,CURVATURE_PER_MM,8,12,
-    ));
-    for (const {edge,kind,support} of ordered) {
-      if (support) builder.Add(edge.wrapped,support.wrapped,orders[kind],true);
-      else builder.Add(edge.wrapped,orders[kind],true);
+    const sourceWire = hold(cad.assembleWire(ordered.map(item => item.edge)));
+    let solverDeviationMm=0;
+    if(ellipse){
+      face=cad.makeFace(sourceWire);
+    }else{
+      const builder = hold(new oc.BRepOffsetAPI_MakeFilling(
+        degree,samples,3,false,1e-5,toleranceMm/4,ANGLE_RAD,CURVATURE_PER_MM,8,12,
+      ));
+      for (const {edge,kind,support} of ordered) {
+        if (support) builder.Add(edge.wrapped,support.wrapped,orders[kind],true);
+        else builder.Add(edge.wrapped,orders[kind],true);
+      }
+      guides.forEach(edge => builder.Add(edge.wrapped,orders.G0,false));
+      points.forEach(point => builder.Add(hold(new oc.gp_Pnt(...point))));
+      builder.Build(hold(new oc.Message_ProgressRange()));
+      if (!builder.IsDone()) fail('SURFACE_FILL_SOLVER','无法在这些约束下生成曲面，请检查边界形状和导向位置。');
+      face=cad.cast(builder.Shape());
+      solverDeviationMm=builder.G0Error();
     }
-    guides.forEach(edge => builder.Add(edge.wrapped,orders.G0,false));
-    points.forEach(point => builder.Add(hold(new oc.gp_Pnt(...point))));
-    builder.Build(hold(new oc.Message_ProgressRange()));
-    if (!builder.IsDone()) fail('SURFACE_FILL_SOLVER','无法在这些约束下生成曲面，请检查边界形状和导向位置。');
-    face = cad.cast(builder.Shape());
     const check = hold(new oc.BRepCheck_Analyzer(face.wrapped,true,false,false));
     if (!(face instanceof cad.Face) || !check.IsValid() || !(cad.measureArea(face)>1e-8)) {
       fail('SURFACE_FILL_SOLVER','约束生成的面无效，请检查边界是否交叉或有过急的起伏。');
@@ -215,14 +231,12 @@ export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_M
     const trim = hold(new cad.Wire(oc.BRepTools.OuterWire(face.wrapped)));
     const trimEdges = trim.edges.map(hold);
     const curvePoints = edges => edges.flatMap(edge => edgeSamples(edge,oc,12));
-    const sourceWire = hold(cad.assembleWire(ordered.map(item => item.edge)));
     const boundaryDeviationMm = Math.max(
       maxDistance([...outlinePoints,...curvePoints(ordered.map(item => item.edge))],trim,cad),
       maxDistance(curvePoints(trimEdges),sourceWire,cad),
     );
     const pointDeviationMm = maxDistance(points,face,cad);
     const guideDeviationMm = maxDistance(curvePoints(guides),face,cad);
-    const solverDeviationMm = builder.G0Error();
     const {angleRad,curvatureError} = measureSeams(ordered,face,oc,toleranceMm,hold);
     const deviation = Math.max(boundaryDeviationMm,pointDeviationMm,guideDeviationMm,solverDeviationMm);
     if (!Number.isFinite(deviation) || deviation>toleranceMm) {
@@ -237,6 +251,7 @@ export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_M
     }
     const result = solid ?? face;
     result.surfaceFillReport = {
+      ...(ellipse?{method:'analytic-ellipse'}:{}),
       boundaryEdgeCount:ordered.length, guideCount:guides.length, pointCount:points.length,
       g1EdgeCount:ordered.filter(c => c.kind==='G1').length,
       g2EdgeCount:ordered.filter(c => c.kind==='G2').length,

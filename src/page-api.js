@@ -270,13 +270,15 @@ export function createPageAPI(host){
       const ranked=Array.from({length:limit},(_,rank)=>results.map(result=>result.items[rank]?.id).filter(Boolean));
       const ids=[...new Set([...toolIds,...ranked.flat()])];
       const manualTask=host.manualTask?.();
-      const blockers=[...(!s.summary.kernelReady?['KERNEL_LOADING']:[]),...(s.summary.busy?['BUSY']:[]),...(s.preview?.active||s.preview?.computing?['PREVIEW_ACTIVE']:[]),...(manualTask?['UI_TASK_ACTIVE']:[])];
+      const startupFailure=!s.summary.kernelReady&&s.kernelStartup?.status==='failed';
+      const blockers=[...(!s.summary.kernelReady?[startupFailure?'KERNEL_START_FAILED':'KERNEL_LOADING']:[]),...(s.summary.busy?['BUSY']:[]),...(s.preview?.active||s.preview?.computing?['PREVIEW_ACTIVE']:[]),...(manualTask?['UI_TASK_ACTIVE']:[])];
       const response={product:'WebCAD',buildId:host.buildId,transport:'in-page',...metadata,edition:EDITION_CAPABILITIES,
         context:{...s.context},requestContext:{...identity,expectedRevision:revision},
         ...(s.referenceSystem?.workFrame?{reference:{version:1,workFrame:{origin:[...s.referenceSystem.workFrame.origin],quaternion:[...s.referenceSystem.workFrame.quaternion],locked:s.referenceSystem.workFrame.locked,frameVersion:s.referenceSystem.workFrame.frameVersion},placementVersion:1}}:{}),
         ready:s.summary.kernelReady,busy:s.summary.busy,preview:{active:s.preview?.active===true,computing:s.preview?.computing===true},
+        ...(!s.summary.kernelReady&&s.kernelStartup?{kernelStartup:s.kernelStartup}:{}),
         canExecute:blockers.length===0, blockers,...(manualTask?{manualTask}:{}),
-        nextAction:manualTask?'FINISH_UI_TASK':blockers.includes('PREVIEW_ACTIVE')?'FINISH_PREVIEW':blockers.length?'WAIT_AND_RECONNECT':ids.length?'READ_CONTRACTS_AND_PLAN':'SEARCH_CAPABILITIES',
+        nextAction:manualTask?'FINISH_UI_TASK':blockers.includes('PREVIEW_ACTIVE')?'FINISH_PREVIEW':startupFailure&&!s.summary.busy?'RECOVER_KERNEL':blockers.length?'WAIT_AND_RECONNECT':ids.length?'READ_CONTRACTS_AND_PLAN':'SEARCH_CAPABILITIES',
         bodies:(s.bodies||[]).slice(0,20).map(({id,name,kind})=>({id,...(name?{name}:{}),...(kind?{kind}:{})})),
         bodyCount:(s.bodies||[]).length,bodiesTruncated:(s.bodies||[]).length>20,
         cache:{catalogChanged:input.knownCatalogHash!==metadata.catalogHash,docsChanged:input.knownDocsHash!==metadata.docsHash},

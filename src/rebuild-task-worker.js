@@ -1,5 +1,4 @@
-import initOpenCascade from 'replicad-opencascadejs';
-import wasmURL from 'replicad-opencascadejs/wasm?url';
+import {loadKernelWasm} from './kernel-wasm.js';
 import {CadKernel} from './cad-kernel.js';
 import {originSignatures} from './modeling/face-origins.js';
 import {checkpointReports} from './local-checkpoint-reports.js';
@@ -7,7 +6,7 @@ import {boundedDiagnosticReport} from './modeling/diagnostic-report.js';
 
 let ocPromise;
 const directOperations=new Set(['box','sphere','cylinder','cone','torus','curveSweep','advancedLoft','subdBody','bumpSet','transform','copy','union','cut','intersect','smoothTransition','fillet','chamfer']);
-const openCascade=()=>ocPromise??=initOpenCascade({locateFile:()=>wasmURL});
+const openCascade=()=>ocPromise??=loadKernelWasm();
 
 export async function runRebuildTask({document,featureId}){
  const oc=await openCascade(),started=performance.now(),kernel=new CadKernel(oc);

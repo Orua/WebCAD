@@ -6,6 +6,7 @@ import * as cad from 'replicad';
 import {CadKernel} from '../src/cad-kernel.js';
 import {buildSurfaceFill} from '../src/modeling/manufacturing/surface-fill.js';
 import {surfaceFillExample} from '../src/modeling/manufacturing/surface-fill-contract.js';
+import {getTool,searchTools} from '../src/page-api-docs.js';
 
 let oc;
 before(async () => {
@@ -21,6 +22,24 @@ function expectValid(shape,kind) {
     assert.ok(shape instanceof kind);
   } finally {check.delete();}
 }
+
+test('Agent can discover and build an exact planar ellipse in one fill operation',async()=>{
+  assert.equal(searchTools({query:'做一个椭圆形平面',limit:1}).items[0]?.id,'surfaceFill');
+  assert.equal(getTool({id:'surfaceFill'}).ellipseExample.boundary.kind,'ellipse');
+  const params={boundary:{kind:'ellipse',centerMm:[2,-3,5],majorDiameterMm:100,minorDiameterMm:60},output:{kind:'surface'}};
+  const kernel=new CadKernel(oc);
+  try{
+    const {bodies}=await kernel.rebuild({version:2,imports:{},features:[{id:'oval',op:'surfaceFill',params,refs:[]}]});
+    assert.equal(bodies[0].solidCount,0);
+    const face=kernel.shapes.get('oval');
+    expectValid(face,cad.Face);
+    assert.equal(face.geomType,'PLANE');
+    assert.ok(Math.abs(cad.measureArea(face)-1500*Math.PI)<1e-7);
+    const edges=face.edges;
+    try{assert.deepEqual(edges.map(edge=>edge.geomType),['ELLIPSE']);}finally{edges.forEach(edge=>edge.delete());}
+    assert.throws(()=>buildSurfaceFill([],{...params,points:[[2,-3,7]]},cad),{code:'SURFACE_FILL_BOUNDARY'});
+  }finally{kernel.dispose();}
+});
 
 test('the document worker keeps a smooth XYZ outline and makes a new solid',async () => {
   const kernel = new CadKernel(oc);

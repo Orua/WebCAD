@@ -1,5 +1,4 @@
-import initOpenCascade from 'replicad-opencascadejs';
-import wasmURL from 'replicad-opencascadejs/wasm?url';
+import {loadKernelWasm} from './kernel-wasm.js';
 import {encodeProjectV4,decodeProject,decodedProjectTransfers} from './project-container.js';
 import { CadKernel } from './cad-kernel.js';
 import {upgradeSphereSelections} from './modeling/io/step-history.js';
@@ -17,7 +16,7 @@ import {finalStateProject} from './project-final-state.js';
 import * as cadlib from 'replicad';
 import {captureViewportSelectionReferences,resolveViewportSelectionReferences} from './modeling/feature-references/selection.js';
 
-const kernel = initOpenCascade({ locateFile: () => wasmURL }).then(oc => { cadlib.setOC(oc); return new CadKernel(oc); });
+let kernel;
 // Serialize requests: imports await file reads, so onmessage alone is not a lock.
 let queue = Promise.resolve();
 const assetCache=new Map();
@@ -27,6 +26,8 @@ self.onmessage = ({ data }) => {
     const { requestId, type } = data;
     const startedAt=performance.now();self.postMessage({requestId,kind:'started',queueMs:startedAt-enqueuedAt});
     try {
+      kernel??=loadKernelWasm(progress=>self.postMessage({requestId,kind:'startup',progress}))
+        .then(oc=>{cadlib.setOC(oc);return new CadKernel(oc);});
       const engine = await kernel;
       if(data.document)data.document=unpackWorkerDocument(data,assetCache);
       engine.onProgress=progress=>{const p=progress.partial;self.postMessage({requestId,kind:'progress',progress},p?[p.positions.buffer,p.normals.buffer,p.indices.buffer]:[]);};

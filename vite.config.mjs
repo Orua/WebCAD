@@ -1,6 +1,7 @@
 import {editionBuildPlugin} from './scripts/edition-build.mjs';
 import { defineConfig } from 'vite';
-import {mkdir,copyFile} from 'node:fs/promises';
+import {mkdir,copyFile,readdir,readFile,writeFile} from 'node:fs/promises';
+import {gzipSync} from 'node:zlib';
 import {resolve} from 'node:path';
 import {readBuildIdentity} from './scripts/build-identity.mjs';
 import {openSourcePlugin} from './scripts/generate-open-source.mjs';
@@ -22,6 +23,15 @@ export default defineConfig({
       const files=[...runtime.map(file=>[`cad-viewer/${file}`,`cad-viewer/${file}`]),
         ...['MIT.txt','GPL-3.0-or-later.txt'].map(file=>[`LICENSES/${file}`,`cad-viewer/LICENSES/${file}`])];
       for(const [source,target] of files){const destination=resolve(outputDirectory,target);await mkdir(resolve(destination,'..'),{recursive:true});await copyFile(resolve(root,source),destination);}
+    },
+  },{
+    name:'compressed-kernel-wasm',
+    async closeBundle(){
+      const assets=resolve(outputDirectory,'assets');
+      const names=(await readdir(assets)).filter(name=>/^replicad_single-[\w-]+\.wasm$/.test(name));
+      if(names.length!==1)throw new Error('Expected one content-addressed OpenCascade WASM asset');
+      const wasm=resolve(assets,names[0]);
+      await writeFile(wasm+'.gzip.wasm',gzipSync(await readFile(wasm),{level:9}));
     },
   },openSourcePlugin(root,identity),editionBuildPlugin(root,identity)],
   define:{__WEBCAD_BUILD__:JSON.stringify(buildId),__WEBCAD_EDITION__:JSON.stringify(identity.edition)},
