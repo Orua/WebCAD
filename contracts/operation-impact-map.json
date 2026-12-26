@@ -127,6 +127,16 @@
       "Kernel timeout and geometry cache checks"
     ]
   },
+  "workbenchGuidedBridge": {
+    "localImpact": "Optional C2 quintic end transitions retain the center of the cubic guide.",
+    "servicesImpact": "None.",
+    "nativeImpact": "None.",
+    "logoImpact": "None.",
+    "contractImpact": "Page API 1.92.0 joins[].preserveCenter and profiles on makeBridgedSolid.",
+    "documentImpact": "Optional G2 flag. Existing definitions and defaults unchanged.",
+    "cacheImpact": "Geometry key includes joins, regenerate knowledge and cards.",
+    "requiredTests": ["G1 rejection", "G2 guide retention", "Petal profile and peak comparison"]
+  },
   "workbenchBridgeInspection": {
     "localImpact": "Sample sewn bridge contacts and retained main faces with OCCT D2 and D0.",
     "servicesImpact": "None. Existing local workbench route.",

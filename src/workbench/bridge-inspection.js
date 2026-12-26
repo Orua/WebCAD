@@ -6,7 +6,7 @@ const fail=(path,message,details)=>{throw Object.assign(new Error(message),{path
 
 // Evaluate the sewn solid in construction UV, before placement. Do not rely on
 // face order, which sewing and solid orientation can both change.
-export function inspectBridge(oc,solid,patches,{grids,joins},original){
+export function inspectBridge(oc,solid,patches,{grids,joins},original,guide){
   const owned=solid.faces;
   const faces=[...owned], keep=value=>{owned.push(value);return value;};
   try{
@@ -70,6 +70,33 @@ export function inspectBridge(oc,solid,patches,{grids,joins},original){
       }
       return row;
     });
-    return {op:'makeBridgedSolid',stations,seams,protectedRegions};
+    // Compare at identical patch parameters. This is not nearest-point
+    // distance or a section taken at constant world radius.
+    const profiles=joins.map((join,joinIndex)=>{
+      const face=actual[2*joinIndex+1],ref=guide(joinIndex);
+      const row={joinIndex,preserveCenter:join.preserveCenter===true,
+        uRange:[.35,.65],centerSamples:0,maxCenterDriftMm:-1,minCenterDeltaZMm:Infinity,
+        curvatureSamples:0,maxAbsCurvaturePerMm:-1};
+      for(let j=0;j<=60;j++){
+        const v=j/60;
+        for(let i=0;i<=40;i++){
+          const u=i/40,{p,curvature}=sample(face,u,v);
+          if(!Number.isFinite(curvature))fail('joins['+joinIndex+']','过渡面法曲率退化',{u,v});
+          row.curvatureSamples++;
+          if(Math.abs(curvature)>row.maxAbsCurvaturePerMm){
+            row.maxAbsCurvaturePerMm=Math.abs(curvature);
+            row.peakUV=[u,v];
+          }
+          if(u<.35||u>.65)continue;
+          const q=at(ref,u,v),drift=distance(p,q);
+          if(!Number.isFinite(drift))fail('joins['+joinIndex+']','中段对照采样失败',{u,v});
+          row.centerSamples++;
+          if(drift>row.maxCenterDriftMm){row.maxCenterDriftMm=drift;row.worstUV=[u,v];}
+          if(p[2]-q[2]<row.minCenterDeltaZMm){row.minCenterDeltaZMm=p[2]-q[2];row.lowestDeltaUV=[u,v];}
+        }
+      }
+      return row;
+    });
+    return {op:'makeBridgedSolid',stations,seams,protectedRegions,profiles};
   }finally{for(const item of owned.reverse())item.delete();}
 }

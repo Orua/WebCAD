@@ -27,7 +27,10 @@ export function validateBridge(input, validateGrid, checkRing=validateRadial) {
     const join=joins[i];
     if(join?.continuity!==undefined&&!['G1','G2'].includes(join.continuity))
       fail('接续方式须为 G1 或 G2','joins['+i+'].continuity');
-    if(!join||Object.keys(join).some(k=>!['before','after','tension','continuity'].includes(k))||
+    if(join?.preserveCenter!==undefined &&
+       (typeof join.preserveCenter!=='boolean'||(join.preserveCenter&&join.continuity!=='G2')))
+      fail('保留中段仅用于 G2 接续','joins['+i+'].preserveCenter');
+    if(!join||Object.keys(join).some(k=>!['before','after','tension','continuity','preserveCenter'].includes(k))||
        [join.before,join.after].some(t=>!Number.isFinite(t)||t<.001||t>.45)||
        (join.tension!==undefined&&(!Number.isFinite(join.tension)||join.tension<.1||join.tension>1)))
       fail('退让比例须在 0.001–0.45，切向系数须在 0.1–1','joins['+i+']');
@@ -115,6 +118,35 @@ function curvatureRows(grid,atStart,tension){
   return [a,row(1),row(2)];
 }
 
+// Keep the cubic guide exactly on [0.35,0.65]. Raise its degree twice,
+// insert C2 breaks and change only the end acceleration basis functions.
+// Their supports end at the first and last interior knot respectively.
+function guidedBridge(left,right,strength){
+  const h=.35;
+  const blend=(a,b,t)=>a.map((p,j)=>p.map((x,k)=>x+t*(b[j][k]-x)));
+  let poles=[...endRows(left,false,strength),...endRows(right,true,strength).reverse()];
+  for(const degree of [4,5]){
+    poles=[poles[0],...poles.slice(1).map((row,i)=>blend(row,poles[i],(i+1)/degree)),poles.at(-1)];
+  }
+  const knots=[...Array(6).fill(0),...Array(6).fill(1)];
+  for(const t of [h,1-h]){
+    for(let s=0;s<3;s++){
+      const k=knots.findLastIndex(x=>x<=t);
+      const next=poles.slice(0,k-4);
+      for(let i=k-4;i<=k-s;i++){
+        next.push(blend(poles[i-1],poles[i],(t-knots[i])/(knots[i+5]-knots[i])));
+      }
+      poles=next.concat(poles.slice(k-s));
+      knots.splice(k+1,0,t);
+    }
+  }
+  // Relative to the source derivative, guide speed is tension*trim. curvatureRows
+  // uses 2*tension*trim in the local parameter of a single span.
+  poles[2]=curvatureRows(left,false,.5*h*strength)[2];
+  poles[poles.length-3]=curvatureRows(right,true,.5*h*strength)[2];
+  return {poles,u:{degree:5,knots:[0,h,1-h,1],multiplicities:[6,3,3,6]},v:left.v};
+}
+
 export function bridgeGrids({grids,joins,baseZ=0,capCenter},validateGrid){
   const mains=grids.map((points,i)=>{
     let main=uniformSurfaceGrid(points);
@@ -128,6 +160,12 @@ export function bridgeGrids({grids,joins,baseZ=0,capCenter},validateGrid){
     const join=joins[i];
     if(!join)continue;
     const right=mains[(i+1)%mains.length],strength=join.tension??.72;
+    if(join.preserveCenter){
+      const piece=guidedBridge(left,right,strength);
+      validateGrid({points:piece.poles,baseZ});
+      pieces.push(piece);
+      continue;
+    }
     const rows=join.continuity==='G2'?curvatureRows:endRows;
     const poles=[...rows(left,false,strength),...rows(right,true,strength).reverse()];
     validateGrid({points:poles,baseZ});

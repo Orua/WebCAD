@@ -49,13 +49,14 @@ ${geometry}${body}
 export const pairDefinition = example('example.petal-pair','双瓣接谷',[
   {type:'enum',key:'stage',label:'构造阶段',default:'分开看',options:['单瓣 A','单瓣 B','分开看','原位干拼','接一道谷']},
   curl('A'),curl('B'),
-  {type:'enum',key:'continuity',label:'接续方式',default:'G2',options:['G2','G1']},
+  {type:'enum',key:'continuity',label:'接续方式',default:'G2',options:['G2','G1','G2 保留中段']},
 ],`
     const {stage='分开看',curlA=0,curlB=0,continuity='G2'}=values;
     const baseZ=-.18;
     if (stage==='接一道谷') {
       const shape=cad.makeBridgedSolid({grids:[grid(A,curlA),grid(B,curlB)],baseZ,
-        joins:[{before:.04,after:.04,tension:.72,continuity}]});
+        joins:[{before:.04,after:.04,tension:.72,
+          ...(continuity==='G2 保留中段'?{continuity:'G2',preserveCenter:true}:{continuity})}]});
       cad.output({shape,key:'pair',name:'A + B · 径向瓣谷',color:'#edb37d',parameterPath:'continuity'});
       return;
     }
@@ -65,7 +66,7 @@ export const pairDefinition = example('example.petal-pair','双瓣接谷',[
       cad.output({shape,key,color,name:'花瓣 '+key,parameterPath:'curl'+key});
     }
     if(stage!=='单瓣 B') display('A',A,curlA,1.5,'#efa875');
-    if(stage!=='单瓣 A') display('B',B,curlB,-1.5,'#7fc6c3');`);
+    if(stage!=='单瓣 A') display('B',B,curlB,-1.5,'#7fc6c3');`,'2');
 
 export const flowerDefinition = example('example.free-flower','自由五瓣花',[
   {type:'enum',key:'stage',label:'构造阶段',default:'五瓣分开',options:['五瓣分开','原位干拼','三瓣试接','五瓣合面','花心与八蕊','整花']},

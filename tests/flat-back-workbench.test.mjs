@@ -541,7 +541,7 @@ test('height chart clipping preserves the exact backing with measured volume on 
 test('sewn petal pair distinguishes G1 from G2 on both sides',async()=>{
   const {readExample}=await import('../src/workbench/builtin-library.js');
   const {source}=readExample('example.petal-pair');
-  for(const continuity of ['G1','G2']){
+  for(const continuity of ['G1','G2','G2 保留中段']){
     const values={stage:'接一道谷',continuity};
     const {outputs:[{net}]}=await runWorkbenchScript({type:'build',source,values});
     const solid=buildBSplineSolid(cad,net);
@@ -552,6 +552,21 @@ test('sewn petal pair distinguishes G1 from G2 on both sides',async()=>{
       for(const s of check.seams){
         assert.ok(s.maxGapMm<1e-6 && s.maxNormalAngleDeg<.02);
         assert.ok(continuity==='G1'?s.maxCurvatureJumpPerMm>1:s.maxCurvatureJumpPerMm<1e-7);
+      }
+      const [profile]=check.profiles;
+      assert.equal(profile.centerSamples,793);
+      assert.equal(profile.curvatureSamples,2501);
+      assert.ok(profile.maxAbsCurvaturePerMm>0);
+      if(continuity==='G2'){
+        assert.ok(profile.maxCenterDriftMm>.01 && profile.minCenterDeltaZMm<-.01);
+      }else{
+        assert.ok(profile.maxCenterDriftMm<1e-9);
+      }
+      if(continuity==='G2 保留中段'){
+        assert.equal(profile.preserveCenter,true);
+        const invalid=structuredClone(net);
+        invalid.top.joins[0].continuity='G1';
+        assert.throws(()=>buildBSplineSolid(cad,invalid),{code:'PARAM_SCHEMA_INVALID',path:'joins[0].preserveCenter'});
       }
       assert.equal(check.protectedRegions[1].samples,210);
       assert.ok(check.protectedRegions[1].maxDriftMm<1e-6);

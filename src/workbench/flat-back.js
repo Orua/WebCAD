@@ -2,7 +2,7 @@ import {uniformSurfaceGrid} from '../uniform-surface-grid.js';
 import {sewFaces} from '../surface-repair.js';
 import {radialGrid,validateRadial} from './radial-grid.js';
 import {inspectBridge} from './bridge-inspection.js';
-import {bridgeGrids,validateBridge} from './grid-bridge.js';
+import {bridgeGrids,validateBridge,endRows} from './grid-bridge.js';
 import {rimPieces,validateRim} from './rim-bridge.js';
 // The same validation must run for scripts and for recipes read from disk.
 // This function is serialized into the isolated interpreter, so keep it pure.
@@ -173,7 +173,14 @@ export function flatBackSolid(cad, input, makeSurface, faceFromSurface) {
           const {poles,u,v}=uniformSurfaceGrid(points);
           return keep(makeSurface(cad,net(poles,u,v)));
         };
-        const check=inspectBridge(oc,solid,faces.slice(0,pieces.length),input,original);
+        const guide=index=>{
+          const left=pieces[2*index],right=pieces[(2*index+2)%pieces.length];
+          const tension=input.joins[index].tension??.72;
+          const poles=[...endRows(left,false,tension),...endRows(right,true,tension).reverse()];
+          const u={degree:3,knots:[0,1],multiplicities:[4,4]};
+          return keep(makeSurface(cad,net(poles,u,left.v)));
+        };
+        const check=inspectBridge(oc,solid,faces.slice(0,pieces.length),input,original,guide);
         solid.workbenchReport={version:1,stepCount:1,inputIds:[],checks:[check]};
       }catch(error){solid.delete();throw error;}
     }

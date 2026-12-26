@@ -11,6 +11,12 @@ function previewMeasurements(report){
         '最大间隙 '+maximum(seams,'maxGapMm')+' mm · 法向差 '+maximum(seams,'maxNormalAngleDeg')+'°',
         '最大法曲率差 '+maximum(seams,'maxCurvatureJumpPerMm')+' mm⁻¹',
         '相对本次原面最大偏移 '+maximum(protectedRegions,'maxDriftMm')+' mm');
+      if(check.profiles?.length){
+        const rows=check.profiles;
+        lines.push('相对 G1 中段最大偏移 '+maximum(rows,'maxCenterDriftMm')+' mm',
+          '中段最小 ΔZ '+Math.min(...rows.map(r=>r.minCenterDeltaZMm)).toPrecision(3)+' mm',
+          '过渡面法曲率绝对峰值 '+maximum(rows,'maxAbsCurvaturePerMm')+' mm⁻¹');
+      }
       if(protectedRegions[0]?.sameSourceAsPrevious!==undefined){
         const count=protectedRegions.reduce((n,r)=>n+(r.sameSourceAsPrevious?r.samples:0),0);
         lines.push('与上次同源的保留区 '+count+' 点');
