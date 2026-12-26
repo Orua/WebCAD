@@ -5,6 +5,27 @@ import {resolveBodyProvenance, refreshProvenance, excerptForRange, buildProvenan
 import {WORKBENCH_RUNTIME_EXTENSIONS, WORKBENCH_API_VERSION} from './contracts.js';
 import {checkWorkbenchProgram, WORKBENCH_MODEL_LIMITS, workbenchSolidGeometry} from './model-program.js';
 
+// Only compare a retained main patch with the same output, placement and
+// untrimmed source. A changed patch still has its current source drift.
+function outputReport(report,previous,current){
+  if(!report || current?.wall?.kind!=='bridge-v1')return report;
+  const result=structuredClone(report);
+  const check=result.checks.find(c=>c.op==='makeBridgedSolid');
+  if(!check || previous?.wall?.kind!=='bridge-v1')return result;
+  const sameFrame=!!previous.mirror===!!current.mirror &&
+    canonicalJson(previous.placement??{})===canonicalJson(current.placement??{});
+  const {grids,joins,capCenter}=previous.top;
+  for(const row of check.protectedRegions){
+    const i=row.gridIndex;
+    const lower=(i||capCenter)?joins.at(i-1)?.after:0;
+    const upper=i<joins.length?1-joins[i].before:1;
+    row.sameSourceAsPrevious=Boolean(sameFrame && grids[i] &&
+      lower<=row.uRange[0] && upper>=row.uRange[1] &&
+      canonicalJson(grids[i])===canonicalJson(current.top.grids[i]));
+  }
+  return result;
+}
+
 function assertWorkbenchParameters(values,fields){
   for(const field of fields||[]){
     if(field.type==='group'){assertWorkbenchParameters(values,field.fields);continue;}
@@ -240,8 +261,12 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
           if (!(body?.solidCount===1 && body.volume>0)) {
             throw Object.assign(new Error('工作台输出未生成有效实体。'), {code: 'WORKBENCH_OUTPUT'});
           }
+          const previous=doc.features.find(f=>f.id===body.id)?.params;
+          const current=next.features.find(f=>f.id===body.id)?.params;
+          const modelReport=outputReport(body.workbenchReport,previous,current);
           return {key, name, color, provenance, volume: body.volume, bounds: body.bounds, solidCount: body.solidCount,
-            ...(program ? {inputIds: refs, replaceInputs: program.replaceInputs, modelReport: body.workbenchReport} : {})};
+            ...(program ? {inputIds: refs, replaceInputs: program.replaceInputs} : {}),
+            ...(modelReport ? {modelReport} : {})};
         });
         preview.outputs = outputs;
         setStatus?.(`工作台预览 ${outputs.length} 个输出（画布未提交）`);
@@ -274,7 +299,7 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
       wb.outputs = outputs.map(({key, color, provenance, inputIds, replaceInputs, modelReport}) => {
         const featureId = outputIds.get(key);
         return {key, ...(color === undefined ? {} : {color}), featureId, provenance: {...provenance, featureId, bodyId: featureId},
-          ...(inputIds ? {inputIds, replaceInputs, modelReport} : {})};
+          ...(inputIds ? {inputIds, replaceInputs} : {}), ...(modelReport ? {modelReport} : {})};
       });
       const createdFeatureIds = wb.outputs.map(item => item.featureId);
       const createdBodyIds = createdFeatureIds.filter(id => visibleIds.has(id));

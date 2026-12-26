@@ -67,7 +67,7 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
   read: {
     title: '读取脚本工作台',
     synonyms: ['工作台读取', 'workbench read', '源码参数'],
-    purpose: '按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs 和提交时的 modelReport。',
+    purpose: '按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs。直接接面与组合建模的 outputs[].modelReport 为提交时的报告，旧件可重新预览取得。',
     input: 'workbench.read({context,workbenchId})',
     output: 'status:read, workbenchId, title, apiVersion, source, activeSource, definitionId, definitionVersion, definitionSourceHash, sourceHash, draftSourceHash, parameters, committedParameters, parameterHash, fields, outputs, provenance, status, error, lastReceipt, context',
     argumentKeys: ['context', 'workbenchId'],
@@ -100,8 +100,8 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
   },
   preview: {
     title: '预览工作台构建',
-    synonyms: ['预览', 'preview', '试跑'],
-    purpose: '在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。',
+    synonyms: ['预览', 'preview', '试跑', '接缝间隙', '法曲率差', '保护区', '双瓣接谷', '五瓣接缝'],
+    purpose: '在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差和 protectedRegions 保护区偏移，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。',
     input: 'workbench.preview({context,workbenchId,idempotencyKey})',
     output: 'status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance,inputIds?,replaceInputs?,modelReport?}], rebuiltBodyIds, fields, error{code,message,path,details?}?',
     argumentKeys: ['context', 'workbenchId', 'idempotencyKey'],
@@ -132,7 +132,7 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
   apply: {
     title: '应用成功预览',
     synonyms: ['提交', 'apply', '应用工作台'],
-    purpose: '核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。',
+    purpose: 'outputs[].modelReport 保留接面实测。核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。',
     input: 'workbench.apply({context,workbenchId,runId,expectedSourceHash?,expectedParameterHash?,idempotencyKey})',
     output: 'status:committed, createdBodyIds, createdFeatureIds, rebuiltBodyIds, outputs, sourceHash, parameterHash, context, requestContext',
     argumentKeys: ['context', 'workbenchId', 'runId', 'expectedSourceHash', 'expectedParameterHash', 'idempotencyKey'],
@@ -316,7 +316,7 @@ export const WORKBENCH_RUNTIME_EXTENSIONS = Object.freeze([
   {
     id:'cad.makeRimSolid',scope:'runtime',callable:false,callSite:'build',
     title:'沿环形主面分段接合',
-    description:'cad.makeRimSolid({center,rings,attachments,part?,baseZ:0}) → shape。环形核心同 makeRadialSolid。各接件从第 start 列开始，区间跨度为控制行点数减一，按环向递增排列，不可重叠或跨闭合缝，至少隔一跨。rows 自根向外，首行不含共边，所有接件合计不超过 10000 点。part=0 单出主体，1 起单出接件，省略生成整件。trim=0 留锐接，否则按原参数退让。handle 调节主体侧切向长度。限有序单平背。无效接界返回 PARAM_SCHEMA_INVALID，须先验局部过渡和各片轮廓，自交检查另做。',
+    description:'cad.makeRimSolid({center,rings,attachments,part?,baseZ:0}) → shape。环形核心同 makeRadialSolid。各接件从第 start 列开始，区间跨度为控制行点数减一，按环向递增排列，不可重叠或跨闭合缝，至少隔一跨。rows 自根向外，首行不含共边，所有接件合计不超过 10000 点。part=0 单出主体，1 起单出接件，省略生成整件。trim=0 留锐接，否则按原参数退让。handle 调节主体侧切向长度。限有序单平背。预览 outputs[].modelReport.checks 读取 seams 与 protectedRegions。无效接界返回 PARAM_SCHEMA_INVALID，须先验局部过渡和各片轮廓，自交检查另做。',
     inputSchema:{type:'object',additionalProperties:false,required:['center','rings','attachments'],
       properties:{
         center:{type:'array',minItems:3,maxItems:3,items:{type:'number',unit:'mm',minimum:-1e6,maximum:1e6}},

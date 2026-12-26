@@ -1,6 +1,7 @@
 import {uniformSurfaceGrid} from '../uniform-surface-grid.js';
 import {sewFaces} from '../surface-repair.js';
 import {radialGrid,validateRadial} from './radial-grid.js';
+import {inspectBridge} from './bridge-inspection.js';
 import {bridgeGrids,validateBridge} from './grid-bridge.js';
 import {rimPieces,validateRim} from './rim-bridge.js';
 // The same validation must run for scripts and for recipes read from disk.
@@ -165,7 +166,18 @@ export function flatBackSolid(cad, input, makeSurface, faceFromSurface) {
     }
     const wire=keep(cad.assembleWire(edges));
     faces.push(keep(cad.makeFace(wire)));
-    return sewFaces({faces,tolerance:1e-6,makeSolid:true},cad);
+    const solid=sewFaces({faces,tolerance:1e-6,makeSolid:true},cad);
+    if(isBridged){
+      try{
+        const original=points=>{
+          const {poles,u,v}=uniformSurfaceGrid(points);
+          return keep(makeSurface(cad,net(poles,u,v)));
+        };
+        const check=inspectBridge(oc,solid,faces.slice(0,pieces.length),input,original);
+        solid.workbenchReport={version:1,stepCount:1,inputIds:[],checks:[check]};
+      }catch(error){solid.delete();throw error;}
+    }
+    return solid;
   } finally {
     for (const item of owned.reverse()) item.delete?.();
   }

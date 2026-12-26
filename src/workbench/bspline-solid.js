@@ -105,7 +105,11 @@ export function buildBSplineSolid(cad, {top, wall, mirror = false}) {
       wall.kind==='radial-v1'?{center:top.center,rings:top.rings}:
       wall.kind==='bridge-v1'?{grids:top.grids,joins:top.joins,capCenter:top.capCenter,capReliefs:top.capReliefs}:{points:top.points};
     const solid=flatBackSolid(cad,{...input,baseZ:wall.baseZ},makeSurface,faceFromSurface);
-    return mirror ? mirrorYZTranslate(solid) : solid;
+    if(!mirror)return solid;
+    const report=solid.workbenchReport;
+    const mirrored=mirrorYZTranslate(solid);
+    if(report)mirrored.workbenchReport=report;
+    return mirrored;
   }
   const topSurf = makeSurface(cad, top);
   const wallSurf = makeSurface(cad, wall);

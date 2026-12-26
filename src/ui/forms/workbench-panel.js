@@ -4,7 +4,18 @@ import {createWorkbenchLibrary} from './workbench-definition-library.js';
 function previewMeasurements(report){
   const lines=[];
   for(const check of report.checks){
-    if(check.op==='replaceFaceRegion'||check.op==='replaceCutWindow'){
+    if(check.op==='makeBridgedSolid'){
+      const {seams,stations,protectedRegions}=check;
+      const maximum=(rows,key)=>Math.max(...rows.map(row=>row[key])).toPrecision(3);
+      lines.push(seams.length+' 条接界 · 每条 '+stations+' 站',
+        '最大间隙 '+maximum(seams,'maxGapMm')+' mm · 法向差 '+maximum(seams,'maxNormalAngleDeg')+'°',
+        '最大法曲率差 '+maximum(seams,'maxCurvatureJumpPerMm')+' mm⁻¹',
+        '相对本次原面最大偏移 '+maximum(protectedRegions,'maxDriftMm')+' mm');
+      if(protectedRegions[0]?.sameSourceAsPrevious!==undefined){
+        const count=protectedRegions.reduce((n,r)=>n+(r.sameSourceAsPrevious?r.samples:0),0);
+        lines.push('与上次同源的保留区 '+count+' 点');
+      }
+    } else if(check.op==='replaceFaceRegion'||check.op==='replaceCutWindow'){
       lines.push('接缝间隙 '+check.maxGapMm.toPrecision(3)+' mm，最大法向差 '+check.maxNormalAngleDeg.toFixed(4)+'°');
     } else if(check.op==='filletLaw'){
       lines.push('截面最大半径偏差 '+check.maxRadiusErrorMm.toPrecision(3)+' mm');
@@ -28,7 +39,7 @@ export function describeWorkbenchOutput(item) {
   const volume = item.volume?.toFixed(3) ?? '—';
   const title = `${item.name || item.key} · Zmax ${z} mm · ${volume} mm³`;
   if (!item.modelReport) return title;
-  return [title, `${item.modelReport.stepCount} 步 · ${item.inputIds.length} 个来源`,
+  return [title, `${item.modelReport.stepCount} 步 · ${item.inputIds?.length??0} 个来源`,
     ...(item.modelReport.reusedSteps?['本次复用前 '+item.modelReport.reusedSteps+' 步，后续重新计算']:[]),
     ...previewMeasurements(item.modelReport)].join('\n');
 }

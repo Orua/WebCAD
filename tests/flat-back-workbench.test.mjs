@@ -338,6 +338,30 @@ test('editable Workbench output validates, cold-rebuilds and preserves strict in
         assert.throws(() => validateProject(decoded), {code, path, featureId});
       });
     }
+    await t.test('whole flower tracks unchanged patch sources through V4 reopen', async()=>{
+      const {readExample}=await import('../src/workbench/builtin-library.js');
+      const {source}=readExample('example.free-flower','2');
+      const {workbenchId}=await host.mutateWorkbench({action:'putScript',source});
+      for(const curlA of [0,.2]){
+        const parameters={stage:'整花',curlA};
+        const {parameterHash}=await host.mutateWorkbench({action:'setParameters',workbenchId,parameters});
+        const runId='flower-'+curlA;
+        const preview=await host.previewWorkbench({workbenchId,runId});
+        const {modelReport}=preview.outputs[0];
+        const [check]=modelReport.checks;
+        assert.equal(check.seams.length,10);
+        assert.ok(check.seams.every(s=>s.maxGapMm<1e-6 && s.maxNormalAngleDeg<.02 && s.maxCurvatureJumpPerMm<1e-7));
+        assert.ok(check.protectedRegions.every(r=>r.maxDriftMm<1e-6));
+        const same=check.protectedRegions.filter(r=>r.sameSourceAsPrevious);
+        assert.deepEqual(same.map(r=>r.gridIndex),curlA?[1,2,3,4]:[]);
+        assert.equal(same.reduce((sum,r)=>sum+r.samples,0),curlA?840:0);
+        const applied=await host.applyWorkbench({workbenchId,runId,sourceHash:preview.sourceHash,parameterHash});
+        assert.deepEqual(applied.outputs[0].modelReport,modelReport);
+        document=await decodeProject(encodeProjectV4(document,{includeTimeline:false}));
+        assert.equal(validateProject(document).paramSchemas,true);
+        assert.deepEqual(document.workbenches[workbenchId].outputs[0].modelReport,modelReport);
+      }
+    });
   } finally {
     kernel.dispose();
     if (undoWorker === undefined) delete globalThis.Worker;
@@ -512,6 +536,27 @@ test('height chart clipping preserves the exact backing with measured volume on 
     assert.throws(()=>buildFlatBackClip(cad,stock,{axis:'X',keep:'lower',coordinateMm:3}),
       {code:'WORKBENCH_FLAT_CLIP_INVALID'});
   }finally{close();}
+});
+
+test('sewn petal pair distinguishes G1 from G2 on both sides',async()=>{
+  const {readExample}=await import('../src/workbench/builtin-library.js');
+  const {source}=readExample('example.petal-pair');
+  for(const continuity of ['G1','G2']){
+    const values={stage:'接一道谷',continuity};
+    const {outputs:[{net}]}=await runWorkbenchScript({type:'build',source,values});
+    const solid=buildBSplineSolid(cad,net);
+    try{
+      const [check]=solid.workbenchReport.checks;
+      assert.equal(check.stations,501);
+      assert.deepEqual(check.seams.map(s=>s.side),['before','after']);
+      for(const s of check.seams){
+        assert.ok(s.maxGapMm<1e-6 && s.maxNormalAngleDeg<.02);
+        assert.ok(continuity==='G1'?s.maxCurvatureJumpPerMm>1:s.maxCurvatureJumpPerMm<1e-7);
+      }
+      assert.equal(check.protectedRegions[1].samples,210);
+      assert.ok(check.protectedRegions[1].maxDriftMm<1e-6);
+    }finally{solid.delete();}
+  }
 });
 
 test('closed bridges preserve the root plane when one petal changes and require the last join',async()=>{

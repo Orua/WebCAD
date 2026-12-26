@@ -170,9 +170,11 @@ function clearance(cad, inputs, limit = 1e-9) {
 }
 
 export function placeWorkbenchShape(shape, placement = {}) {
+  const report=shape.workbenchReport;
   const {rotationDeg, xMm = 0, yMm = 0, zMm = 0} = placement;
   if (rotationDeg) shape = shape.rotate(rotationDeg, [0, 0, 0], [0, 0, 1]);
   if (xMm || yMm || zMm) shape = shape.translate([xMm, yMm, zMm]);
+  if(report)shape.workbenchReport=report;
   return shape;
 }
 
@@ -198,7 +200,7 @@ export async function buildWorkbenchProgram(cad, program, refs, sources, execute
         switch (op) {
           case 'input': shape = bound.get(params.bodyId).clone(); break;
           case 'place': shape = placeWorkbenchShape(shapes[0].clone(), params); break;
-          case 'splineSolid': shape = buildBSplineSolid(cad, params); break;
+          case 'splineSolid': shape = buildBSplineSolid(cad, params); report=shape.workbenchReport?.checks[0]; break;
           case 'ellipse': {
             const {center, normal, xDirection, majorRadius, minorRadius} = params;
             const n = Math.hypot(...normal), x = Math.hypot(...xDirection);
