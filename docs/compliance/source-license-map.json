@@ -2342,7 +2342,7 @@
         },
         {
           "path": "src/agent/protocol.js",
-          "normalizedSha256": "ae63327e03bfa9a2f058231ddadd0892cbf303539c9eef0a24302e32e1f4c1ee"
+          "normalizedSha256": "6addeb1f72902dbd55b22c9b19347ef507193ab5f6c94c9a931d00f48815d77b"
         },
         {
           "path": "src/page-input-contracts.js",

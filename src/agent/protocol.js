@@ -3,7 +3,7 @@ import {LIMITS} from '../limits.js';
 import {contextPolicy} from '../page-context-policy.js';
 import {PAGE_METHOD_SCHEMAS,validatePageInput} from '../page-input-contracts.js';
 import {errorRecovery} from '../error-recovery.js';
-import {WORKBENCH_METHODS, WORKBENCH_IDENTITY_METHODS} from '../workbench/contracts.js';
+import {WORKBENCH_METHOD_CONTRACTS, WORKBENCH_IDENTITY_METHODS, WORKBENCH_DOCUMENT_EDITS} from '../workbench/contracts.js';
 export const PROTOCOL = 'goldenluck.webcad/1';
 export const IDENTITY_KEYS = Object.freeze(['sessionId','documentId','documentInstanceId']);
 export const READ_METHODS = new Set(['getBatchReceipt','connect','info','getState','waitFor','getAgentPanel','getHistory','searchTools','getTools','getTool','readDocs',
@@ -40,10 +40,15 @@ READ_METHODS.add('probeBlendRadius');
 READ_METHODS.add('files.inspectInsert');
 JOB_METHODS.add('files.inspectInsert');
 
-for (const name of WORKBENCH_METHODS) {
+const workbenchSchemas={};
+for (const [name, spec] of Object.entries(WORKBENCH_METHOD_CONTRACTS)) {
   const id = `workbench.${name}`;
+  workbenchSchemas[id]=spec.inputSchema;
   if (WORKBENCH_IDENTITY_METHODS.includes(name)) READ_METHODS.add(id);
-  else JOB_METHODS.add(id);
+  else {
+    EDIT_METHODS.add(id);
+    JOB_METHODS.add(id);
+  }
 }
 for(const method of ['getServices','getServicesCapabilities','getServicesRouting','readLogo'])READ_METHODS.add(method);
 for(const method of ['reviewLogo','logoWizard','reliefDesignField','reliefDesignReference','reliefDesignFit']){READ_METHODS.add(method);JOB_METHODS.add(method);}
@@ -76,7 +81,7 @@ const contract={schemaVersion:1,adapterVersion:2,protocol:PROTOCOL,hostImportVer
     hostOnly:'该方法由宿主管理，不通过 invoke/submit 包装绕过。若工具卡给出 alternative，使用该公开入口；convertLogoPdf 的 PDF 转换由 webcad_read readLogo({context,sessionFileId,page,allowUpload:true})公开支持，不得把旧适配器 host-only 误报为 PDF 不可用。无公开替代时报告具体方法未开放。',
     notExposed:'当前绑定契约没有开放此方法；有页面文档不等于 MCP 可执行。核对 methodTools 和工具卡 mcpCall；同一版本无新证据时停止换入口/重连/反复查卡。'
   },
-  methodSchemas:PAGE_METHOD_SCHEMAS,contextPolicies:Object.fromEntries([...READ_METHODS,...VIEW_METHODS,...EDIT_METHODS,...EXPORT_METHODS,...WORKBENCH_METHODS.map(n=>`workbench.${n}`),'run','add','addMany'].map(name=>[name,contextPolicy(name)])),
+  methodSchemas:{...PAGE_METHOD_SCHEMAS,...workbenchSchemas},contextPolicies:Object.fromEntries([...READ_METHODS,...VIEW_METHODS,...EDIT_METHODS,...EXPORT_METHODS,'run','add','addMany'].map(name=>[name,contextPolicy(name)])),
   methodTools:Object.fromEntries([...READ_METHODS,...VIEW_METHODS,...EXPORT_METHODS,...JOB_METHODS].map(name=>[name,VIEW_METHODS.has(name)?'webcad_view':EXPORT_METHODS.has(name)?'webcad_artifact':READ_METHODS.has(name)?'webcad_read':'webcad_submit']))};
 export const AGENT_CONTRACT=Object.freeze({...contract,contractHash:contractHash(contract)});
 // A task may think/read for minutes; only a command that changes the document
@@ -84,6 +89,7 @@ export const AGENT_CONTRACT=Object.freeze({...contract,contractHash:contractHash
 export function editsDocument(payload) {
   if(payload?.method==='reliefDesignReference')return ['attach','detach'].includes(payload.args?.action);
   if(payload?.method==='run')return (payload.args?.steps||[]).some(editsDocument);
+  if(payload?.method?.startsWith('workbench.'))return WORKBENCH_DOCUMENT_EDITS.includes(payload.method.slice(10));
   return ['add','addMany','execute','files.import','pasteSelection','setMetalMaterials','applyPreparedOperation'].includes(payload?.method);
 }
 export function failure(code, message) { const error=Object.assign(new Error(message), {code});const recovery=errorRecovery(error);return Object.assign(error,{userMessage:recovery.userMessage,recovery}); }
@@ -128,6 +134,7 @@ export function validatePayload(payload, binding, scopes) {
     const ids=new Set();
     for(const step of args.steps) {
       if (!plain(step) || !['args,id,method','args,id,method,stage'].includes(Object.keys(step).sort().join(',')) || (step.stage!==undefined&&(typeof step.stage!=='string'||!step.stage.trim()||step.stage.length>80)) || typeof step.id!=='string' || !step.id.length || ids.has(step.id) || step.method==='run') throw failure('PARAM_SCHEMA_INVALID','Unique bounded steps required');
+      if (typeof step.method==='string' && step.method.startsWith('workbench.')) throw failure('method_not_allowed','Call workbench methods directly with their documented Agent tool.');
       ids.add(step.id);
       validatePayload({method:step.method,args:{...step.args,context:args.context}},binding,scopes);
     }

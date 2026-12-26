@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHostAdapter} from '../src/agent/host-adapter.js';
-import {validatePayload} from '../src/agent/protocol.js';
+import {AGENT_CONTRACT, editsDocument, validatePayload} from '../src/agent/protocol.js';
 import {READ_METHODS, VIEW_METHODS, JOB_METHODS, EDIT_ACTIONS, HOST_ONLY_METHODS} from '../src/agent/protocol.js';
 import {infoMetadata} from '../src/page-api-docs.js';
 import {EDITOR_ACTIONS} from '../src/editor-actions.js';
@@ -31,6 +31,30 @@ const requestContext={...context,expectedRevision:0};delete requestContext.revis
 const session={cadSessionId:'cad',leaseEpoch:1,binding:context,scopes:['cad.read','cad.edit','cad.export']};
 const envelope=payload=>({protocol:'goldenluck.webcad/1',cadSessionId:'cad',leaseEpoch:1,taskId:'task',commandId:'a'.repeat(32),requestHash:'hash',deadline:Date.now()/1000+30,payload});
 const payload={method:'run',args:{context:requestContext,idempotencyKey:'first',steps:[{id:'part',method:'add',args:{op:'box',params:{},refs:[]}}]}};
+
+test('workbench methods advertise their executable permissions and preserve the edit boundary',()=>{
+ const {revision,...identityContext}=context;
+ for(const [method,policy] of Object.entries(AGENT_CONTRACT.contextPolicies)){
+  if(!method.startsWith('workbench.'))continue;
+  assert.ok(AGENT_CONTRACT.methodSchemas[method], method);
+  const args={context:requestContext};
+  if(policy==='identity'){
+   assert.equal(AGENT_CONTRACT.methodTools[method],'webcad_read');
+   assert.doesNotThrow(()=>validatePayload({method,args:{context:identityContext}},context,['cad.read']));
+  }else{
+   assert.equal(AGENT_CONTRACT.methodTools[method],'webcad_submit');
+   assert.ok(AGENT_CONTRACT.jobMethods.includes(method),method);
+   assert.ok(AGENT_CONTRACT.editMethods.includes(method),method);
+   assert.throws(()=>validatePayload({method,args},context,['cad.read']),{code:'scope_denied'});
+   assert.doesNotThrow(()=>validatePayload({method,args},context,session.scopes));
+   assert.throws(()=>validatePayload({method,args:{context:identityContext}},context,session.scopes),{code:'PARAM_SCHEMA_INVALID'});
+  }
+ }
+ assert.equal(editsDocument({method:'workbench.importDefinition'}),true);
+ assert.equal(editsDocument({method:'workbench.apply'}),true);
+ assert.equal(editsDocument({method:'workbench.preview'}),false);
+ assert.throws(()=>validatePayload({...payload,args:{...payload.args,steps:[{id:'wb',method:'workbench.preview',args:{}}]}},context,session.scopes),{code:'method_not_allowed'});
+});
 
 test('dispatch expiry and released control have separate receipts and never invoke CAD',async()=>{
  for(const released of [false,true]){

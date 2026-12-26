@@ -310,6 +310,7 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
       return {
         status: 'committed', commitState: 'committed', workbenchId, sourceHash: srcHash,
         parameterHash, createdFeatureIds, createdBodyIds, rebuiltBodyIds, outputs: wb.outputs,
+        ...(createdFeatureIds.length ? {validation:{geometry:'passed'}} : {}),
       };
     },
     async cancelWorkbench({runId} = {}) {

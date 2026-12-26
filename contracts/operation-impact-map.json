@@ -4254,6 +4254,17 @@
   },
   "changes": [
     {
+      "operation": "agent.workbench",
+      "sourcePaths": ["src/agent/protocol.js", "src/workbench/contracts.js", "src/workbench/host.js"],
+      "localImpact": "Authorized Agent commands can read definitions, prepare candidates and apply checked workbench output through page jobs.",
+      "servicesImpact": "None. Workbench modeling still uses the local worker.",
+      "logoImpact": "None.",
+      "contractImpact": "Publish workbench method schemas and edit permissions, with revision guards on workbench jobs and geometry validation on committed apply receipts.",
+      "documentImpact": "Same definition, draft and compiled geometry persistence.",
+      "cacheImpact": "Regenerate Agent contract, routes and knowledge metadata.",
+      "requiredTests": ["tests/remote-agent-adapter.test.mjs", "tests/workbench-api-catalog.test.mjs", "tests/flat-back-workbench.test.mjs", "tests/agent-interface-coverage.test.mjs"]
+    },
+    {
       "operation": "kernel.startup",
       "sourcePaths": ["src/kernel-timeout.js", "src/kernel-wasm.js", "src/cad-worker-bootstrap.js", "src/cad-worker.js", "src/rebuild-task-worker.js"],
       "localImpact": "Stream compressed WASM and distinguish download inactivity, initialization, and model execution.",

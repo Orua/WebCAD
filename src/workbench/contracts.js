@@ -284,6 +284,7 @@ for (const [name, spec] of Object.entries(WORKBENCH_METHOD_CONTRACTS)) {
   };
 }
 export const WORKBENCH_METHODS = Object.freeze(Object.keys(WORKBENCH_METHOD_CONTRACTS));
+export const WORKBENCH_DOCUMENT_EDITS = Object.freeze(['putScript', 'setParameters', 'apply', 'importDefinition', 'applyUpgrade']);
 
 export const WORKBENCH_ARGUMENT_KEYS = Object.freeze(Object.fromEntries(
   WORKBENCH_METHODS.map(name => [name, Object.freeze([...(WORKBENCH_METHOD_CONTRACTS[name].argumentKeys || [])])])
