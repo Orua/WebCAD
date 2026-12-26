@@ -1,3 +1,4 @@
+import {checkPeriodicVolume} from './modeling/periodic-volume.js';
 import {immutableVolume,observedIntegratedVolume,preciseVolume} from './modeling/precise-volume.js';
 import {reconstructMesh,inspectMeshSource,auditMeshReconstruction,traceMeshReconstructionSection} from './mesh/reconstruction/reconstruct-mesh.js';
 import {buildScultaFeature} from './mesh/reconstruction/sculta-transaction.js';
@@ -1234,7 +1235,10 @@ export class CadKernel {
     const cached=stable&&this.bodyMeasurements.get(source);
     if(cached)return cached;
     const volume=solidCount?(stable?immutableVolume(source,this.oc,this.#rebuildVolumes):preciseVolume(source,this.oc)):null;
-    const measured={volume,area:surfaceArea(source,this.oc)};
+    const volumeCheck=solidCount===1&&observedIntegratedVolume(source)===undefined
+      ?checkPeriodicVolume(source,this.oc,volume):null;
+    const measured={volume:volumeCheck?volumeCheck.volumeMm3??null:volume,area:surfaceArea(source,this.oc),
+      ...(volumeCheck?{volumeCheck}:{})};
     if(stable)this.bodyMeasurements.set(source,measured);
     return measured;
   }

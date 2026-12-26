@@ -927,7 +927,7 @@ async function measureCurrentGeometry({bodyId,kind,topologyId,minMm,maxMm}){
     if((body.metricsDeferred||body.boundsSource!=='exact-brep')&&measured.source!=='authoritative-mesh'){
       const {bounds,volume,area,solidCount,shellCount}=measured;
       const assembly=measured.source==='logical-assembly';
-      Object.assign(body,{bounds,volume,area,solidCount,shellCount,metricsDeferred:false,measurementStatus:assembly?measured.source:'exact-brep',boundsSource:assembly?'authoritative-assembly-bounds':'exact-brep'});
+      Object.assign(body,{bounds,volume,area,solidCount,shellCount,...(measured.volumeCheck?{volumeCheck:measured.volumeCheck}:{}),metricsDeferred:false,measurementStatus:assembly?measured.source:'exact-brep',boundsSource:assembly?'authoritative-assembly-bounds':'exact-brep'});
       if(body.displayReport){
         const ratio=measured.volume>0?Math.abs(body.displayReport.meshVolumeMm3-measured.volume)/measured.volume:null;
         body.displayReport={...body.displayReport,brepVolumeMm3:measured.volume,volumeErrorRatio:ratio};

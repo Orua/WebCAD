@@ -10,6 +10,7 @@ function describe(result) {
     case 'body': return [
       result.dimensions && `尺寸 ${result.dimensions.map(number).join(' × ')} mm`,
       Number.isFinite(result.volume) && `体积 ${number(result.volume)} mm³`,
+      result.volumeCheck && (result.volumeCheck.status==='converged'?'周期面已复核':'周期面体积未确认'),
     ].filter(Boolean).join(' · ') || '无可用实体度量';
     case 'circle':
     case 'arc': return [

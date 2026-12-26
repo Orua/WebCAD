@@ -870,6 +870,9 @@ await api.execute({
 
 ## 实测、视图与真实画面
 
+单实体精确量测 `measure({context,bodyId,kind:"body"})` 遇到超出原始 U 参数域的周期样条裁剪面时，会以 Z=0 为参考面，用实际边界和周期展开的结点分段复核有向体积。所有相关面收敛后才替换相同参考面的局部贡献。原始自适应读数见 `volumeCheck.rawVolumeMm3`，最终体积见 `volume`。复核结果保留 `volumeCheck.faces` 的 faceId、uRange、period、refinementDeltaMm3、rawFluxMm3 和 fluxMm3。只在当前修订内使用面编号。超出支持范围或积分未收敛时 `volume=null`，`volumeCheck.status="uncertain"`，另附 reason。一般实体不增加此字段。复核不写回原始几何或裁线，不用于区域布尔、网格、整套装配或建模过程的体积推断。
+
+
 `measure({context,bodyId,kind?,topologyId?})` 从精确 B-Rep 读取当前实体的体积和包围尺寸，或面/边测量。面/边请求需 `kind:'face'|'edge'` 与非负整数 `topologyId`；返回单位、`source:'exact-brep'` 与实际内核结果。`setView({context,direction?,projection?,fit?,selectedIds?,section?})` 支持方向 `top/bottom/front/back/left/right/side/iso`、正交/透视、适配、当前实体选择和 `section:{axis:'X'|'Y'|'Z',position:有限数字,enabled:boolean}`。section 只是画面裁剪，不切割 B-Rep；相机/裁剪改变不增加建模 revision。显式相机可传 position、target、up 和正交模式下的 orthographicHeightMm。可见高度以毫米计，须为有限正数。省略高度时，新取景距离按 35° 视角换算，同距离换方向或平移保留滚轮缩放。getState().view.camera 返回当前位姿及正交有效高度，可把它传回 setView 复现取景。`redraw({context})` 重绘当前模型；`capture({context})` 等待画面版本与工程 revision 一致后返回 `image/png` 的真实 `dataUrl`、context 和 display，画面不匹配时返回 `DISPLAY_FAILED`。宿主若只能返回文本，需使用其已有的合法图像工具，不能声称 AI 已看到图片。
 
 ```js

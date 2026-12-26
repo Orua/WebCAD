@@ -127,3 +127,76 @@ test('failed GK integration rolls back and the same feature ID recomputes on ret
   assert.ok(Math.abs(kernel.measure('a').volume-48)<1e-9);
   assert.equal(stats.calls,3);
 });
+
+// A quarter of a conical frustum. Its rational periodic U domain spans
+// four quarter arcs. The selected quarter straddles the parameter seam.
+function sector(oc,cad,sewFaces){
+  const owned=[],keep=value=>{owned.push(value);return value;};
+  const array=(Type,values)=>{
+    const result=keep(new Type(1,values.length));
+    values.forEach((value,i)=>result.SetValue(i+1,value));
+    return result;
+  };
+  try{
+    const poles=keep(new oc.NCollection_Array2_gp_Pnt(1,8,1,2));
+    const weights=keep(new oc.NCollection_Array2_double(1,8,1,2));
+    const circle=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+    for(const [i,[x,y]] of circle.entries())for(const [j,r] of [3,1].entries()){
+      poles.SetValue(i+1,j+1,keep(new oc.gp_Pnt(x*r,y*r,2*j)));
+      weights.SetValue(i+1,j+1,i%2?Math.SQRT1_2:1);
+    }
+    const s=keep(new oc.Geom_BSplineSurface(poles,weights,
+      array(oc.NCollection_Array1_double,[0,1,2,3,4]),array(oc.NCollection_Array1_double,[0,1]),
+      array(oc.NCollection_Array1_int,[2,2,2,2,2]),array(oc.NCollection_Array1_int,[2,2]),2,1,true,false));
+    const a=3.5,b=4.5;
+    const maker=keep(new oc.BRepBuilderAPI_MakeFace(s,a,b,0,1,1e-7));
+    const faces=[keep(cad.cast(maker.Face()))];
+    const coords=(u,v)=>{const p=keep(s.Value(u,v));return [p.X(),p.Y(),p.Z()];};
+    const line=(a,b)=>keep(cad.makeLine(a,b));
+    const plane=edges=>faces.push(keep(cad.makeFace(keep(cad.assembleWire(edges)))));
+    for(const v of [0,1]){
+      const arc=keep(cad.cast(keep(new oc.BRepBuilderAPI_MakeEdge(keep(s.VIso(v)),a,b)).Edge()));
+      const o=[0,0,v*2];
+      plane([arc,line(coords(b,v),o),line(o,coords(a,v))]);
+    }
+    for(const u of [a,b]){
+      const loop=[[0,0,0],coords(u,0),coords(u,1),[0,0,2]];
+      plane(loop.map((p,i)=>line(p,loop[(i+1)%4])));
+    }
+    return sewFaces({faces,makeSolid:true},cad);
+  }finally{owned.reverse().forEach(x=>x.delete());}
+}
+
+test('a trimmed periodic frustum keeps its analytic volume and pcurves across both seam charts',async()=>{
+  const {sewFaces}=await import('../src/surface-repair.js');
+  const kernel=new CadKernel(oc);
+  const body=sector(oc,cad,sewFaces);
+  const faces=body.faces,face=faces.find(f=>f.geomType==='BSPLINE_SURFACE');
+  try{
+    for(const turn of [0,-1,1]){
+      if(turn){
+        const shift=new oc.gp_Vec2d(4*turn,0);
+        for(const e of face.edges){
+          const c=new oc.BRepAdaptor_Curve2d(e.wrapped,face.wrapped);
+          const curve=c.Curve();
+          try{curve.Translate(shift);}finally{curve.delete();c.delete();e.delete();}
+        }
+        shift.delete();
+      }
+      const before=body.serialize();
+      const {volume,volumeCheck}=kernel.exactMassProperties(body,1);
+      assert.equal(volumeCheck.status,'converged');
+      assert.equal(volumeCheck.faces.length,1);
+      assert.ok(Math.abs(volumeCheck.faces[0].fluxMm3-5*Math.PI/3)<1e-9);
+      assert.ok(Math.abs(volume-13*Math.PI/6)<1e-9);
+      assert.equal(body.serialize(),before);
+    }
+    const block=cad.makeBox([0,0,0],[8,7,6]),tool=cad.makeCylinder(1,9,[4,3,-1]);
+    const drilled=block.cut(tool);
+    try{
+      const result=kernel.exactMassProperties(drilled,1);
+      assert.equal(result.volumeCheck,undefined);
+      assert.ok(Math.abs(result.volume-(336-6*Math.PI))<1e-9);
+    }finally{drilled.delete();tool.delete();block.delete();}
+  }finally{faces.forEach(f=>f.delete());body.delete();kernel.dispose();}
+});

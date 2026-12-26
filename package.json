@@ -13,7 +13,7 @@
     "webcad": "node scripts/webcad.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "test": "node scripts/test.mjs portable",
-    "test:accepted": "node --test --test-concurrency=1 tests/accepted-capabilities.test.mjs tests/flat-back-workbench.test.mjs tests/workbench-api-catalog.test.mjs tests/workbench-isolation.test.mjs tests/agent-interface-coverage.test.mjs tests/adaptive-scene-batching.test.mjs tests/viewport-experience.test.mjs tests/slope-continue.test.mjs tests/logo-export.test.mjs tests/build-identity.test.mjs",
+    "test:accepted": "node --test --test-concurrency=1 tests/accepted-capabilities.test.mjs tests/precise-volume-cache.test.mjs tests/flat-back-workbench.test.mjs tests/workbench-api-catalog.test.mjs tests/workbench-isolation.test.mjs tests/agent-interface-coverage.test.mjs tests/adaptive-scene-batching.test.mjs tests/viewport-experience.test.mjs tests/slope-continue.test.mjs tests/logo-export.test.mjs tests/build-identity.test.mjs",
     "test:contracts": "node scripts/test.mjs contracts",
     "test:agent-benchmark": "node webcad-skills/benchmark/cli.mjs",
     "test:agent-benchmark:selftest": "node --test webcad-skills/benchmark/selftest.test.mjs && node webcad-skills/tests/model-session.test.mjs",

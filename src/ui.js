@@ -1132,6 +1132,13 @@ export function createUI(root,callbacks={}) {
      row.append(element('span',{},estimate?'估算 '+label:label),element('strong',{},text));stats.append(row);
    }
    details.append(stats);
+   if(body.volumeCheck){
+     const {status,rawVolumeMm3,faces,reason}=body.volumeCheck;
+     const summary=status==='converged'
+       ?'已分段复核 '+faces.length+' 张周期裁剪面。'
+       :'周期面体积未确认（'+reason+'），请检查裁剪范围。';
+     details.append(element('p',{class:'property-footnote'},summary+'原始读数 '+rawVolumeMm3.toFixed(6)+' mm³。'));
+   }
    if(body.metricsDeferred){
      requireUIRoute('measure');
      const calculate=button('计算精确尺寸、面积与体积',async()=>{
