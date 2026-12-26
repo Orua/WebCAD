@@ -1,0 +1,38 @@
+.viewport-e-spatial {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  font: 12px system-ui, sans-serif;
+}
+.viewport-e-spatial > button {
+  position: absolute;
+  right: 12px;
+  top: 52px;
+  pointer-events: auto;
+  padding: 4px 8px;
+  border: 1px solid #a4b2c2;
+  border-radius: 5px;
+  background: white;
+  color: #213c50;
+}
+.viewport-e-spatial section {
+  position: absolute;
+  top: 84px;
+  right: 12px;
+  width: min(255px, calc(100% - 8px));
+  box-sizing: border-box;
+  padding: 7px;
+  pointer-events: auto;
+  border: 1px solid #a4b2c2;
+  border-radius: 6px;
+  background: white;
+  color: #213c50;
+  box-shadow: 0 5px 14px #213c5022;
+}
+.viewport-e-spatial section p { margin: 0 0 5px; }
+.viewport-e-spatial section select { width: 100%; }
+.viewport-e-spatial-fields { display: flex; gap: 4px; margin-top: 4px; }
+.viewport-e-spatial-fields input { flex: 1 1 0; width: 0; min-width: 0; }
+.viewport-e-spatial output { display: block; padding: 4px 0; min-height: 1.1em; }
+.viewport-e-spatial section button { margin-right: 4px; }

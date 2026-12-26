@@ -1,0 +1,20 @@
+.viewport-e-multiview {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  pointer-events: none;
+}
+.viewport-e-multiview[hidden] { display: none; }
+.viewport-e-multiview[data-layout="quad"] { grid-template-rows: 1fr 1fr; }
+.viewport-e-multiview > span {
+  box-sizing: border-box;
+  border: 1px solid #8e9ba9;
+  padding: 11px 8px;
+  color: #36495a;
+  font: 12px system-ui, sans-serif;
+}
+.viewport-e-multiview[data-layout="quad"] > span:nth-child(-n+2),
+.viewport-e-multiview[data-layout="dual"] > span { padding-top: 50px; text-align: right; }
+[data-e-multi-active="true"] :is(.location-labels,.cad-anchor-orb) { visibility: hidden; }

@@ -1,0 +1,38 @@
+.viewport-e-render-modes {
+  position: absolute;
+  right: 134px;
+  bottom: 12px;
+  z-index: 9;
+  font: 12px system-ui, sans-serif;
+}
+.viewport-e-render-modes summary, .viewport-e-render-modes section {
+  border: 1px solid #a6b5c4;
+  border-radius: 6px;
+  color: #244051;
+  background: white;
+}
+.viewport-e-render-modes summary { padding: 5px 9px; cursor: pointer; }
+.viewport-e-render-modes section {
+  display: grid;
+  gap: 5px;
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 5px);
+  width: min(150px, calc(100vw - 146px));
+  padding: 8px;
+  box-sizing: border-box;
+}
+[data-e-render-mode]:not([data-e-render-mode="modeling"])[data-e-guides="false"]
+  :is(.location-labels, .cad-anchor-orb, .viewport-entity-status, .viewport-e-instant-measure) { visibility: hidden; }
+.viewport-e-render-modes section:has(.viewport-e-sweep[open]) { width: min(227px, calc(100vw - 146px)); }
+.viewport-e-render-modes .viewport-e-sweep summary { padding: 2px 5px; }
+.viewport-e-sweep fieldset { padding: 4px; margin: 3px 0 0; border: 1px solid #b4c4d2; }
+.viewport-e-sweep fieldset > label {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 64px) 44px;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.viewport-e-sweep input { min-width: 0; width: 100%; box-sizing: border-box; }
+.viewport-e-sweep output { display: block; }

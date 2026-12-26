@@ -1,0 +1,16 @@
+.viewport-e-instant-measure {
+  position: absolute;
+  left: 12px;
+  top: 50px;
+  z-index: 7;
+  max-width: calc(100% - 24px);
+  padding: 5px 8px;
+  box-sizing: border-box;
+  border: 1px solid #b4c4d2;
+  border-radius: 5px;
+  background: #fffe;
+  color: #223b4b;
+  pointer-events: none;
+  font: 12px system-ui, sans-serif;
+}
+.viewport-e-instant-measure[hidden] { display: none; }

@@ -1,0 +1,35 @@
+.viewport-e-bookmarks {
+  position: absolute;
+  z-index: 9;
+  right: 14px;
+  bottom: 12px;
+  color: #244051;
+  font: 12px system-ui, sans-serif;
+}
+.viewport-e-bookmarks summary {
+  width: max-content;
+  margin-left: auto;
+  padding: 5px 9px;
+  border: 1px solid #a6b5c4;
+  border-radius: 5px;
+  background: white;
+  cursor: pointer;
+}
+.viewport-e-bookmarks section {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 5px);
+  display: grid;
+  width: min(230px, calc(100vw - 28px));
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid #a6b5c4;
+  border-radius: 6px;
+  background: white;
+  box-shadow: 0 4px 14px #14213326;
+}
+.viewport-e-bookmarks input[type="text"] { grid-column: 1 / 3; min-width: 0; }
+.viewport-e-bookmarks :is(label, output) { grid-column: 1 / -1; }
+.viewport-e-bookmarks button { white-space: nowrap; }
