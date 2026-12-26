@@ -408,6 +408,25 @@ test('compiled programs only use declared operations and preceding reachable geo
   assert.throws(() => checkWorkbenchProgram(altered), {code:'PARAM_SCHEMA_INVALID'});
 });
 
+test('a failed corner seam fillet is diagnosed after a valid union', async()=>{
+  const source=radius=>`defineWorkbench({apiVersion:1,fields(){return []},build(v,cad){
+    const box=cad.model('box',{width:20,depth:20,height:10});
+    const cylinder=cad.model('cylinder',{center:[0,0,5],direction:[0,0,1],radius:5,height:15});
+    cad.output({key:'main',shape:cad.model('union',${JSON.stringify(radius?{seamRadiusMm:radius}:{})},[box,cylinder])});
+  }});`;
+  const build=async radius=>{
+    const {outputs:[{program}]}=await runWorkbenchScript({source:source(radius),type:'build'});
+    return buildWorkbenchProgram(cad,program,[],[],(op,{width,depth,height})=>{
+      assert.equal(op,'box');
+      return cad.makeBox([0,0,0],[width,depth,height]);
+    });
+  };
+  const fused=await build();
+  try {assert.ok(Math.abs(cad.measureVolume(fused)-5079.922474671487)<1e-6);}
+  finally {fused.delete();}
+  await assert.rejects(()=>build(1),{code:'BLEND_BUILD_FAILED',message:/接缝圆角/});
+});
+
 test('persisted programs reject stale bindings, mixed recipes and foreign operations before replay', async () => {
   const doc = makeProject(await planModel(1.1));
   validateProject(doc);

@@ -4,7 +4,6 @@ import {workbenchCheckpoint} from './program-checkpoint.js';
 import {canonicalJson} from '../contracts/operation-schema.js';
 import {releaseNativeBoolean} from '../modeling/io/native-boolean-lifetime.js';
 import {preciseVolume} from '../modeling/precise-volume.js';
-import {checkShape} from '../reference-profile-wires.js';
 import {topologyDetails} from '../modeling/rounding/topology.js';
 import {measureGeneratedSurfaceRadius} from '../modeling/rounding/section-metrics.js';
 import {buildSurfaceFill} from '../modeling/manufacturing/surface-fill.js';
@@ -21,15 +20,18 @@ import {replaceCutWindow} from './surface-window.js';
 const dispose = value => { try { value?.delete?.(); } catch {} };
 const fail = (message, code = 'GEOMETRY_INVALID') => { throw Object.assign(new Error(message), {code}); };
 
-function solidVolume(shape, cad) {
-  checkShape(shape, cad, '工作台实体');
-  const solids = shape.solids;
+function solidVolume(shape, cad, label = '工作台实体', code = 'GEOMETRY_INVALID') {
+  if (shape.isNull) fail(`${label}为空。`, code);
+  const analyzer = new (cad.getOC().BRepCheck_Analyzer)(shape.wrapped, true, false, false);
+  let solids = [];
   try {
-    if (solids.length !== 1) fail('工作台要求一个有效封闭实体。');
+    if (!analyzer.IsValid()) fail(`${label}未通过拓扑有效性检查。`, code);
+    solids = shape.solids;
+    if (solids.length !== 1) fail(`${label}须为单个封闭实体。`, code);
     const volume = preciseVolume(shape, cad.getOC());
-    if (!Number.isFinite(volume) || volume <= 1e-9) fail('工作台实体须有正体积。');
+    if (!Number.isFinite(volume) || volume <= 1e-9) fail(`${label}须有正体积。`, code);
     return volume;
-  } finally { solids.forEach(dispose); }
+  } finally { [analyzer, ...solids].forEach(dispose); }
 }
 
 function runBoolean(cad, ctor, [stock, tool], read) {
@@ -87,7 +89,7 @@ function roundSeam(cad, stock, edges, radiusMm, stockVolume) {
     fillet.Build(progress);
     if (!fillet.IsDone()) fail('内核未完成指定半径的接缝圆角。', 'BLEND_BUILD_FAILED');
     result = cad.cast(fillet.Shape());
-    const volumeChangeMm3 = solidVolume(result, cad) - stockVolume;
+    const volumeChangeMm3 = solidVolume(result, cad, '融合接缝圆角结果', 'BLEND_BUILD_FAILED') - stockVolume;
     if (Math.abs(volumeChangeMm3) <= 1e-8) fail('接缝倒圆没有改变材料体积。', 'BLEND_BUILD_FAILED');
     faces = result.faces;
     const generated = new Set();
