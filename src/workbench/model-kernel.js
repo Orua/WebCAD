@@ -180,6 +180,23 @@ export function placeWorkbenchShape(shape, placement = {}) {
   return shape;
 }
 
+// Restrict reprocessing to locally generated blanks. Imported faces and
+// user-selected topology on other feature trees must remain untouched.
+function cylinderChain(nodes,index){
+  let node=nodes[index];
+  while(node?.op==='cut'&&nodes[node.inputs[1]]?.op==='cylinder')node=nodes[node.inputs[0]];
+  return node?.op==='splineSolid';
+}
+
+function centeredRadialTool(stock,tool){
+  if(stock.op!=='splineSolid'||tool.op!=='splineSolid')return false;
+  const a=stock.params,b=tool.params;
+  if(a.wall?.kind!=='radial-v1'||b.wall?.kind!=='radial-v1'||a.mirror||b.mirror)return false;
+  const [x,y,z]=a.top.center,[tx,ty,tz]=b.top.center;
+  return x===tx&&y===ty&&b.wall.baseZ<a.wall.baseZ&&tz>z&&
+    b.top.rings.every(row=>row.every(p=>p[2]===tz));
+}
+
 export async function buildWorkbenchProgram(cad, program, refs, sources, execute, context) {
   const programRefs = checkWorkbenchProgram(program);
   if (canonicalJson(refs) !== canonicalJson(programRefs)) fail('工作台配方来源与历史引用不一致。', 'HISTORY_INVALID');
@@ -235,9 +252,29 @@ export async function buildWorkbenchProgram(cad, program, refs, sources, execute
           }
           case 'cut': {
             shape=await execute(op,params,shapes);
-            // Only a fresh spline blank and its own cylindrical tool. Never
-            // reinterpret edges on imported or previously machined bodies.
-            if(program.nodes[inputs[0]].op==='splineSolid'&&program.nodes[inputs[1]].op==='cylinder'){
+            const [stock,tool]=inputs.map(i=>program.nodes[i]);
+            if(centeredRadialTool(stock,tool)){
+              const before=solidVolume(shapes[0],cad);
+              let removedVolumeMm3=before-solidVolume(shape,cad);
+              const epsilon=1e-7+before*1e-8;
+              let seamShift=0;
+              if(removedVolumeMm3<=epsilon){
+                // Coincident parameter seams can yield a valid but uncut
+                // body. Re-index the exact periodic control rings, not XYZ.
+                const {top,wall}=tool.params;
+                seamShift=Math.floor(top.rings[0].length/4);
+                const rings=top.rings.map(row=>row.slice(seamShift).concat(row.slice(0,seamShift)));
+                const alternate=buildBSplineSolid(cad,{wall,top:{...top,rings}});
+                try{
+                  dispose(shape);shape=null;
+                  shape=await execute(op,params,[shapes[0],alternate]);
+                  removedVolumeMm3=before-solidVolume(shape,cad);
+                  if(removedVolumeMm3<=epsilon)fail('内窗切除没有产生可核实的材料变化。');
+                }finally{dispose(alternate);}
+              }
+              report={removedVolumeMm3,seamShift};
+            }
+            if(cylinderChain(program.nodes,inputs[0])&&tool.op==='cylinder'){
               const fixed=refineHoleRims(cad,shape);
               report=fixed?.report;
               if(fixed?.shape){

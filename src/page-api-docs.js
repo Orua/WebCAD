@@ -52,7 +52,7 @@ import {
 } from './workbench/contracts.js';
 import {WORKBENCH_MODEL_GUIDE} from './workbench/model-guide.js';
 import {LOCAL_CAD_GUIDE} from './local-cad-guidance.js';
-const PAGE_DOC_VERSION = '2.1.1';
+const PAGE_DOC_VERSION = '2.1.2';
 const EXAMPLE_CONTEXT={sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>',expectedRevision:0};
 const RECTANGLE_PROFILE_EXAMPLE = {
   op:'sketchProfile',refs:[],params:{profileVersion:1,

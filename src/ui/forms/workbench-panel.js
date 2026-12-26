@@ -4,7 +4,9 @@ import {createWorkbenchLibrary} from './workbench-definition-library.js';
 function previewMeasurements(report){
   const lines=[];
   for(const check of report.checks){
-    if(check.op==='cut'&&check.strictValid===false){
+    if(check.op==='cut'&&Number.isFinite(check.removedVolumeMm3)){
+      lines.push('内窗切除 '+check.removedVolumeMm3.toFixed(4)+' mm³'+(check.seamShift?' · 周期控制圈起点移动 '+check.seamShift+' 位':''));
+    } else if(check.op==='cut'&&check.strictValid===false){
       lines.push('闭合实体，常规检查通过。严格边面检查有待复核，保留原切孔结果。',check.reviewReason);
     } else if(check.op==='cut'&&check.rims){
       lines.push('孔口交线严格检查通过');

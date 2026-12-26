@@ -147,6 +147,16 @@
       "Kernel timeout and geometry cache checks"
     ]
   },
+  "curvedWindowMaterial": {
+    "localImpact": "Check actual radial window removal and open cylinder intersections on local generated blanks.",
+    "servicesImpact": "None.",
+    "nativeImpact": "None.",
+    "logoImpact": "None.",
+    "contractImpact": "Workstation cut reports removedVolumeMm3, seamShift and open or closed rim details.",
+    "documentImpact": "Existing parameters, no source control point displacement.",
+    "cacheImpact": "New kernel and guide.",
+    "requiredTests": ["Periodic window opening", "Cylinder chain and open arches", "STEP readback"]
+  },
   "workbenchHoleRims": {
     "localImpact": "Check a fresh spline blank cut by a cylinder. Reconstruct a failed closed intersection on a copy.",
     "servicesImpact": "None.",

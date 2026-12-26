@@ -46,8 +46,10 @@ function refit(edge,skin,wall,oc,hold){
     requireFit(false,'孔口交线没有收敛。',{t});
   }
   const ends=[solve(from).value,solve(to).value];
-  requireFit(Math.abs(Math.abs(ends[1][5]-ends[0][5])-2*Math.PI)<1e-7,
-    '该边不是单圈闭合孔口。');
+  const closed=distance(ends[0].slice(0,3),ends[1])<=1e-7;
+  const arc=Math.abs(ends[1][5]-ends[0][5]);
+  requireFit(closed?Math.abs(arc-2*Math.PI)<1e-7:arc>1e-7&&arc<2*Math.PI,
+    '圆柱交线参数范围不适用。');
   for(const [i,t] of [from,to].entries()){
     space.D0(t,xyz);
     requireFit(distance(tuple(xyz),ends[i])<1e-7,'交线端点不符，保留原件。');
@@ -77,6 +79,8 @@ function refit(edge,skin,wall,oc,hold){
     space.D0(t,xyz);
     trims[0].D0(t,uv);surface.D0(uv.X(),uv.Y(),p);
     beforeGapMm=Math.max(beforeGapMm,p.Distance(xyz));
+    trims[1].D0(t,uv);cylinder.D0(uv.X(),uv.Y(),p);
+    beforeGapMm=Math.max(beforeGapMm,p.Distance(xyz));
     curve.D0(t,q);
     maxCorrectionMm=Math.max(maxCorrectionMm,q.Distance(xyz));
     for(const [j,s] of [surface,cylinder].entries()){
@@ -84,8 +88,9 @@ function refit(edge,skin,wall,oc,hold){
       afterGapMm=Math.max(afterGapMm,q.Distance(p));
     }
   }
-  const report={samples,beforeGapMm,afterGapMm,maxCorrectionMm,edgeToleranceMm:tolerance,spans:axis.knots.length-1};
-  requireFit(afterGapMm<=target*2&&maxCorrectionMm<=Math.min(.01,2*tolerance),'孔口修正偏离原交线过大。',report);
+  if(beforeGapMm<=tolerance)return null;
+  const report={closed,samples,beforeGapMm,afterGapMm,maxCorrectionMm,edgeToleranceMm:tolerance,spans:axis.knots.length-1};
+  requireFit(afterGapMm<=target*2&&maxCorrectionMm<=Math.min(.01,2*beforeGapMm),'孔口修正偏离原交线过大。',report);
   const edit=hold(new oc.BRep_Builder());
   edit.UpdateEdge(edge.wrapped,curve,tolerance);
   for(const [i,face] of [skin,wall].entries())edit.UpdateEdge(edge.wrapped,lines[i],face.wrapped,tolerance);
@@ -113,9 +118,8 @@ export function refineHoleRims(cad,body){
       const pair=adjacent.map(i=>faces[i]);
       const skin=pair.find(f=>f.geomType==='BSPLINE_SURFACE'),wall=pair.find(f=>['CYLINDRE','CYLINDER'].includes(f.geomType));
       if(!skin||!wall)continue;
-      const start=hold(edge.startPoint),end=hold(edge.endPoint);
-      if(distance(start.toTuple(),end.toTuple())>1e-7)continue;
-      rims.push({edgeId,...refit(edge,skin,wall,oc,hold)});
+      const rim=refit(edge,skin,wall,oc,hold);
+      if(rim)rims.push({edgeId,...rim});
     }
     requireFit(rims.length&&hold(new oc.BRepCheck_Analyzer(shape.wrapped,true,false,true)).IsValid(),
       '切孔后的实体未通过严格边面复核。',{rims});

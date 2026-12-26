@@ -777,6 +777,32 @@ test('cylinder through a ribbed spline blank retains its circular rim and passes
   }finally{close();kernel.dispose();}
 });
 
+test('coincident periodic seam cannot silently leave a radial window uncut',async()=>{
+  const source=`defineWorkbench({apiVersion:1,fields(){return []},build(v,cad){
+    const {cos,sin,PI}=Math;
+    function blank(tool){
+      const rings=Array.from({length:tool?5:24},(_,i)=>Array.from({length:120},(_,j)=>{
+        const u=(i+1)/(tool?5:24),a=j*2*PI/120;
+        const r=u*(tool?9.1*(1+.13*cos(3*a+.6)):16.4+2.05*cos(3*a)-.66*sin(6*a));
+        const z=1.5+2.2*sin(PI*u)+2.6*u*(.4+.6*sin(PI*u))*(.5+.5*cos(3*a+4.6*(1-u)))+.55*u*sin(6*a+.7);
+        return [1.06*r*cos(a),r*sin(a),tool?10:(i===0?1.8:z)];
+      }));
+      return cad.makeRadialSolid({center:[0,0,tool?10:1.8],rings,baseZ:tool?-1:0});
+    }
+    cad.output({key:'frame',shape:cad.model('cut',{},[blank(false),blank(true)])});
+  }})`;
+  const {outputs:[{program}]}=await runWorkbenchScript({type:'build',source,values:{}});
+  const kernel=new CadKernel(oc),{hold,close}=scope();
+  try{
+    const shape=hold(await kernel.operation({op:'jsWorkbenchSolid',id:'test',refs:[],params:{program}},new Map(),{}));
+    assert.ok(shape.workbenchReport.checks[0].removedVolumeMm3>1000);
+    assert.equal(shape.faces.map(hold).length,4);
+    assert.ok(hold(new oc.BRepCheck_Analyzer(shape.wrapped,true,false,true)).IsValid());
+    const gauge=hold(cad.makeCylinder(5,12,[0,0,-2]));
+    assert.equal(hold(shape.intersect(gauge)).solids.map(hold).length,0);
+  }finally{close();kernel.dispose();}
+});
+
 test('same-parameter repair leaves the original cylinder and its spatial edges untouched by default',async()=>{
   const {repairCurveParameters}=await import('../src/workbench/repair-pcurve.js');
   const {scope}=await import('../src/modeling/freeform/exact-input.js');
