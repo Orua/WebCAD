@@ -1247,11 +1247,12 @@
   },
   "pathEdit": {
     "tools": [
+      "getState",
       "inspectProfile",
       "feature.edit"
     ],
     "method": "execute",
-    "usage": "选择明确的 sketchProfile 原始路径，修改完整 params 后 feature.edit 提交；保留原 placement，重建后续特征。编辑器支持端点、长度/角度、删除段、闭合和线框输出。"
+    "usage": "getState({fields:[\"inspection\"]}) 读 profile 草稿、吸附点与精确连线。选择明确的 sketchProfile 原始路径，修改完整 params 后 feature.edit 提交；保留原 placement，重建后续特征。编辑器支持端点、长度/角度、删除段、闭合和线框输出。"
   },
   "pathTrim": {
     "tools": [

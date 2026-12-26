@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.90.0",
-  "buildId": "704be65d3f8350e6ebb8d4d8ddc1be6d5916f706-src-12775db195849f43",
-  "catalogHash": "sha256:977638c9865d5991713c1407cc157d96cfc3350ba6a873072612136f950e5760",
-  "docsHash": "sha256:bdabcf47951937211bd58c88c225c9198a966badca726bd933113be442393d22",
+  "buildId": "72b555fd7f41dc9cd3268f2b49f673bd4bd835ed-src-e43a90a2ce080e01",
+  "catalogHash": "sha256:3b47466ef8d111662041e99bb2701cf73769ebeb3efca2569809bd9fa82dfef7",
+  "docsHash": "sha256:dde9f8770ab1a458995a3943ba3ef363be8a31e3d36f9b4591eb331d652686f6",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -1166,11 +1166,12 @@
     },
     "pathEdit": {
       "tools": [
+        "getState",
         "inspectProfile",
         "feature.edit"
       ],
       "method": "execute",
-      "usage": "选择明确的 sketchProfile 原始路径，修改完整 params 后 feature.edit 提交；保留原 placement，重建后续特征。编辑器支持端点、长度/角度、删除段、闭合和线框输出。"
+      "usage": "getState({fields:[\"inspection\"]}) 读 profile 草稿、吸附点与精确连线。选择明确的 sketchProfile 原始路径，修改完整 params 后 feature.edit 提交；保留原 placement，重建后续特征。编辑器支持端点、长度/角度、删除段、闭合和线框输出。"
     },
     "pathExtend": {
       "tools": [
@@ -2278,7 +2279,7 @@
     "fillet": "圆角 / 修改参数或抑制特征 / 预览模型、原特征编辑或文件插入 / 更新预览 / 应用预览 / 取消预览",
     "rounding": "自动打磨 / 修改参数或抑制特征 / 预览模型、原特征编辑或文件插入 / 更新预览 / 应用预览 / 取消预览",
     "roundEnd": "端头圆润 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数或抑制特征",
-    "pathEdit": "编辑路径 / inspectProfile / 修改参数或抑制特征",
+    "pathEdit": "编辑路径 / getState / inspectProfile / 修改参数或抑制特征",
     "pathTrim": "修剪 / prepareProfileEdit / 修改参数或抑制特征",
     "pathExtend": "延伸 / prepareProfileEdit / 修改参数或抑制特征",
     "pathFillet": "二维圆角 / prepareProfileEdit / 修改参数或抑制特征",

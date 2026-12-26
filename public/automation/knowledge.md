@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.90.0 · sha256:977638c9865d5991713c1407cc157d96cfc3350ba6a873072612136f950e5760
+API 1.90.0 · sha256:3b47466ef8d111662041e99bb2701cf73769ebeb3efca2569809bd9fa82dfef7
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -14430,11 +14430,12 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "pathEdit": {
     "tools": [
+      "getState",
       "inspectProfile",
       "feature.edit"
     ],
     "method": "execute",
-    "usage": "选择明确的 sketchProfile 原始路径，修改完整 params 后 feature.edit 提交；保留原 placement，重建后续特征。编辑器支持端点、长度/角度、删除段、闭合和线框输出。"
+    "usage": "getState({fields:[\"inspection\"]}) 读 profile 草稿、吸附点与精确连线。选择明确的 sketchProfile 原始路径，修改完整 params 后 feature.edit 提交；保留原 placement，重建后续特征。编辑器支持端点、长度/角度、删除段、闭合和线框输出。"
   },
   "pathTrim": {
     "tools": [
@@ -214949,7 +214950,7 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "getState",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "getState({include?,compact?,fields?,sinceRevision?,featureIds?,featureFields?,bodyIds?,bodyFields?}={}); featureIds/bodyIds 限定1..50个对象，featureFields/bodyFields指定字段路径（如 params.depthMm），只返回这些对象与字段，不带其他LOGO轮廓。原生Agent优先读取有效同步快照，缺失分组才按需读取；compact不会携带全量特征。 不接收 context 或其他字段；include 可选 summary/features/bodies/bodiesLite/selection/capabilities/references/reliefDesigns；外观用 fields:[\"appearance\",\"colors\",\"renderFinish\"]，appearance 不是 include 分组。按需调用 getState({compact:true,fields:[\"inspection\"]}) 读取当前 inspection。relation 为面板输入、结果或失败及当前 cursor，instant 为即时读数，surface 为显示中的曲面检查输入与完整报告，cage 为当前控制笼的局部草稿和 frame、displayVerticesWorld、weights、brushPreview，subdApproximation.finalSurfaceDeviation.coordinateSystem 标明最差点坐标系，lightSweep 为扫光状态，spatialLine 为空间线读数，candidates 为重叠选取列表，framePerformance 为显示性能。面板未打开或已失效时对应结果为空。bodies 可按字段读取 workbenchReport、freeformReport、surfaceFillReport、surfaceFairingReport、surfaceSculptReport。compact:true 只给摘要/轻量实体/选择；fields:[顶层字段名] 只返回这些字段（context/requestContext/status 总是返回）；打开工程时，BRep 面积和体积可延后。bodies 的 metricsDeferred:true 和 area/volume:null 表示待计算，bodiesLite 用 metricsDeferred 提示。measure(kind:body) 按当前对象和修订计算并回填，stateSeq 更新，revision 和 dirty 无变化。导出按当前实体 id 选择，不用体积筛选。布尔结果体默认保留目标实体名，hidden 只含仍存在的实体。sinceRevision:n 在修订未变时返回 unchanged:true，否则附 changes:{addedBodyIds,removedBodyIds,changedBodyIds}（相对该修订，页面保留最近 32 个修订的实体指纹）。",
+  "description": "getState({include?,compact?,fields?,sinceRevision?,featureIds?,featureFields?,bodyIds?,bodyFields?}={}); featureIds/bodyIds 限定1..50个对象，featureFields/bodyFields指定字段路径（如 params.depthMm），只返回这些对象与字段，不带其他LOGO轮廓。原生Agent优先读取有效同步快照，缺失分组才按需读取；compact不会携带全量特征。 不接收 context 或其他字段；include 可选 summary/features/bodies/bodiesLite/selection/capabilities/references/reliefDesigns；外观用 fields:[\"appearance\",\"colors\",\"renderFinish\"]，appearance 不是 include 分组。按需调用 getState({compact:true,fields:[\"inspection\"]}) 读取当前 inspection。relation 为面板输入、结果或失败及当前 cursor，instant 为即时读数，surface 为显示中的曲面检查输入与完整报告，cage 为当前控制笼的局部草稿和 frame、displayVerticesWorld、weights、brushPreview，subdApproximation.finalSurfaceDeviation.coordinateSystem 标明最差点坐标系，lightSweep 为扫光状态，spatialLine 为空间线读数，candidates 为重叠选取列表，commands 为当前快捷菜单，profile 为轮廓草稿、候选交点及 canvas.precision 里的吸附、长度、角度和局部与世界点，framePerformance 为显示性能。面板未打开或已失效时对应结果为空。bodies 可按字段读取 workbenchReport、freeformReport、surfaceFillReport、surfaceFairingReport、surfaceSculptReport。compact:true 只给摘要/轻量实体/选择；fields:[顶层字段名] 只返回这些字段（context/requestContext/status 总是返回）；打开工程时，BRep 面积和体积可延后。bodies 的 metricsDeferred:true 和 area/volume:null 表示待计算，bodiesLite 用 metricsDeferred 提示。measure(kind:body) 按当前对象和修订计算并回填，stateSeq 更新，revision 和 dirty 无变化。导出按当前实体 id 选择，不用体积筛选。布尔结果体默认保留目标实体名，hidden 只含仍存在的实体。sinceRevision:n 在修订未变时返回 unchanged:true，否则附 changes:{addedBodyIds,removedBodyIds,changedBodyIds}（相对该修订，页面保留最近 32 个修订的实体指纹）。",
   "synonyms": [
     "getState",
     "工程状态",
@@ -214963,7 +214964,7 @@ workbench.invokeExtension: contextPolicy=revision
     "扫光",
     "控制笼"
   ],
-  "inputContract": "getState({include?,compact?,fields?,sinceRevision?,featureIds?,featureFields?,bodyIds?,bodyFields?}={}); featureIds/bodyIds 限定1..50个对象，featureFields/bodyFields指定字段路径（如 params.depthMm），只返回这些对象与字段，不带其他LOGO轮廓。原生Agent优先读取有效同步快照，缺失分组才按需读取；compact不会携带全量特征。 不接收 context 或其他字段；include 可选 summary/features/bodies/bodiesLite/selection/capabilities/references/reliefDesigns；外观用 fields:[\"appearance\",\"colors\",\"renderFinish\"]，appearance 不是 include 分组。按需调用 getState({compact:true,fields:[\"inspection\"]}) 读取当前 inspection。relation 为面板输入、结果或失败及当前 cursor，instant 为即时读数，surface 为显示中的曲面检查输入与完整报告，cage 为当前控制笼的局部草稿和 frame、displayVerticesWorld、weights、brushPreview，subdApproximation.finalSurfaceDeviation.coordinateSystem 标明最差点坐标系，lightSweep 为扫光状态，spatialLine 为空间线读数，candidates 为重叠选取列表，framePerformance 为显示性能。面板未打开或已失效时对应结果为空。bodies 可按字段读取 workbenchReport、freeformReport、surfaceFillReport、surfaceFairingReport、surfaceSculptReport。compact:true 只给摘要/轻量实体/选择；fields:[顶层字段名] 只返回这些字段（context/requestContext/status 总是返回）；打开工程时，BRep 面积和体积可延后。bodies 的 metricsDeferred:true 和 area/volume:null 表示待计算，bodiesLite 用 metricsDeferred 提示。measure(kind:body) 按当前对象和修订计算并回填，stateSeq 更新，revision 和 dirty 无变化。导出按当前实体 id 选择，不用体积筛选。布尔结果体默认保留目标实体名，hidden 只含仍存在的实体。sinceRevision:n 在修订未变时返回 unchanged:true，否则附 changes:{addedBodyIds,removedBodyIds,changedBodyIds}（相对该修订，页面保留最近 32 个修订的实体指纹）。",
+  "inputContract": "getState({include?,compact?,fields?,sinceRevision?,featureIds?,featureFields?,bodyIds?,bodyFields?}={}); featureIds/bodyIds 限定1..50个对象，featureFields/bodyFields指定字段路径（如 params.depthMm），只返回这些对象与字段，不带其他LOGO轮廓。原生Agent优先读取有效同步快照，缺失分组才按需读取；compact不会携带全量特征。 不接收 context 或其他字段；include 可选 summary/features/bodies/bodiesLite/selection/capabilities/references/reliefDesigns；外观用 fields:[\"appearance\",\"colors\",\"renderFinish\"]，appearance 不是 include 分组。按需调用 getState({compact:true,fields:[\"inspection\"]}) 读取当前 inspection。relation 为面板输入、结果或失败及当前 cursor，instant 为即时读数，surface 为显示中的曲面检查输入与完整报告，cage 为当前控制笼的局部草稿和 frame、displayVerticesWorld、weights、brushPreview，subdApproximation.finalSurfaceDeviation.coordinateSystem 标明最差点坐标系，lightSweep 为扫光状态，spatialLine 为空间线读数，candidates 为重叠选取列表，commands 为当前快捷菜单，profile 为轮廓草稿、候选交点及 canvas.precision 里的吸附、长度、角度和局部与世界点，framePerformance 为显示性能。面板未打开或已失效时对应结果为空。bodies 可按字段读取 workbenchReport、freeformReport、surfaceFillReport、surfaceFairingReport、surfaceSculptReport。compact:true 只给摘要/轻量实体/选择；fields:[顶层字段名] 只返回这些字段（context/requestContext/status 总是返回）；打开工程时，BRep 面积和体积可延后。bodies 的 metricsDeferred:true 和 area/volume:null 表示待计算，bodiesLite 用 metricsDeferred 提示。measure(kind:body) 按当前对象和修订计算并回填，stateSeq 更新，revision 和 dirty 无变化。导出按当前实体 id 选择，不用体积筛选。布尔结果体默认保留目标实体名，hidden 只含仍存在的实体。sinceRevision:n 在修订未变时返回 unchanged:true，否则附 changes:{addedBodyIds,removedBodyIds,changedBodyIds}（相对该修订，页面保留最近 32 个修订的实体指纹）。",
   "outputContract": "当前 context、stateSeq、referenceSystem、parameters、parameterValues、view 和 display；stateSeq 在页面实例内递增，覆盖选择/拓扑/工作坐标系/预览/就绪变化；sinceRevision 的 unchanged 只表示几何修订未变。kernelPerformance 返回最近成功重建的 totalMs、perFeatureMs、slowest 前10项、compiledReuse 和 compiledInvalidated。view.transform 为 {mode,bodyIds,attached,canDrag,blocker}，读回移动/旋转手柄与当前不可拖原因。不会默认返回导入源字节。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
@@ -215052,7 +215053,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9f40ca24aa2b792e7abaf0691d830ac8b783491887efd33a85265dd1942485c5"
+  "docsHash": "sha256:2f77b8c823e5c728b95021718a4615c702097a983338ade603c9ec0172e268d3"
 }
 ```
 
