@@ -4,7 +4,9 @@ import {createWorkbenchLibrary} from './workbench-definition-library.js';
 function previewMeasurements(report){
   const lines=[];
   for(const check of report.checks){
-    if(check.op==='cut'&&check.rims){
+    if(check.op==='cut'&&check.strictValid===false){
+      lines.push('闭合实体，常规检查通过。严格边面检查有待复核，保留原切孔结果。',check.reviewReason);
+    } else if(check.op==='cut'&&check.rims){
       lines.push('孔口交线严格检查通过');
       for(const rim of check.rims)lines.push('边 '+rim.edgeId+' 偏差 '+rim.beforeGapMm.toPrecision(4)+
         ' → '+rim.afterGapMm.toPrecision(4)+' mm，原公差 '+rim.edgeToleranceMm.toPrecision(4)+' mm');

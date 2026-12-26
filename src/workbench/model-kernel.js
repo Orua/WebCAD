@@ -239,9 +239,10 @@ export async function buildWorkbenchProgram(cad, program, refs, sources, execute
             // reinterpret edges on imported or previously machined bodies.
             if(program.nodes[inputs[0]].op==='splineSolid'&&program.nodes[inputs[1]].op==='cylinder'){
               const fixed=refineHoleRims(cad,shape);
-              if(fixed){
+              report=fixed?.report;
+              if(fixed?.shape){
                 dispose(shape);
-                ({shape,report}=fixed);
+                shape=fixed.shape;
               }
             }
             break;

@@ -3,7 +3,7 @@ import {fitCubicSpans} from './precision-fit.js';
 import {makeParameterSpline} from './local-region.js';
 
 function requireFit(ok,message,details){
-  if(!ok)throw Object.assign(new Error(message),{code:'GEOMETRY_INVALID',details});
+  if(!ok)throw Object.assign(new Error(message),{code:'GEOMETRY_INVALID',rimFitFailed:true,details});
 }
 
 // Reconstruct a through-hole rim from the two unchanged support surfaces.
@@ -119,6 +119,16 @@ export function refineHoleRims(cad,body){
     }
     requireFit(rims.length&&hold(new oc.BRepCheck_Analyzer(shape.wrapped,true,false,true)).IsValid(),
       '切孔后的实体未通过严格边面复核。',{rims});
-    return {shape:shape.clone(),report:{rims,strictValid:true}};
+    return {shape:shape.clone(),report:{rims,strictValid:true,refinementApplied:true}};
+  }catch(error){
+    // A failed optional refinement must not make an otherwise valid cut
+    // unusable. Never retain the working copy or swallow kernel failures.
+    if(!error.rimFitFailed)throw error;
+    const solids=body.solids.map(hold);
+    const shells=Array.from(cad.iterTopo(body.wrapped,'shell'),hold);
+    if(solids.length!==1||!shells.length||!shells.every(s=>oc.BRep_Tool.IsClosed(s))||
+       !hold(new oc.BRepCheck_Analyzer(body.wrapped,true,false,false)).IsValid())throw error;
+    return {report:{strictValid:false,standardValid:true,closed:true,refinementApplied:false,
+      reviewReason:error.message,details:error.details??null}};
   }finally{close()}
 }
