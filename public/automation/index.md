@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.88.0 · 操作目录 sha256:8e3b348dfd4bb485ceb8f60282e9e4f9bad61877132e749d05a33a04bae4e862
+API 1.89.0 · 操作目录 sha256:6124c433358a738591e45bee5b7270be62546e4bbe1be43d120975663bd7e0d9
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -390,7 +390,7 @@ API 1.88.0 · 操作目录 sha256:8e3b348dfd4bb485ceb8f60282e9e4f9bad61877132e74
 - `awaitJob` · page-method · awaitJob({jobId,timeoutMs?})。timeoutMs 0..25000，默认25000；作业结束即返回（页面内推送，不轮询 getState）。超时只返回当前快照，不取消、不重放。
 - `connect` · page-method · connect({queries?:string[],toolIds?:string[],limit?:1..10,includeContracts?:boolean,knownCatalogHash?,knownDocsHash?,knownHashes?}={}); queries 最多 4 项，limit 是每项返回条数 1..10（默认 5），不是查询条数。toolIds 最多 20 个且自动附带契约。不修改工程，内核启动期间可用。外部AI首次成功连接自动进入专注画布；用户退出后不因重复查询再次收起。原生AI沿用已有布局。layout与getUILayout回读实际布局。
 - `info` · page-method · info() 无参数。
-- `getState` · page-method · getState({include?,compact?,fields?,sinceRevision?,featureIds?,featureFields?,bodyIds?,bodyFields?}={}); featureIds/bodyIds 限定1..50个对象，featureFields/bodyFields指定字段路径（如 params.depthMm），只返回这些对象与字段，不带其他LOGO轮廓。原生Agent优先读取有效同步快照，缺失分组才按需读取；compact不会携带全量特征。 不接收 context 或其他字段；include 可选 summary/features/bodies/bodiesLite/selection/capabilities/references/reliefDesigns；外观用 fields:["appearance","colors","renderFinish"]，appearance 不是 include 分组。compact:true 只给摘要/轻量实体/选择；fields:[顶层字段名] 只返回这些字段（context/requestContext/status 总是返回）；打开工程时，BRep 面积和体积可延后。bodies 的 metricsDeferred:true 和 area/volume:null 表示待计算，bodiesLite 用 metricsDeferred 提示。measure(kind:body) 按当前对象和修订计算并回填，stateSeq 更新，revision 和 dirty 无变化。导出按当前实体 id 选择，不用体积筛选。布尔结果体默认保留目标实体名，hidden 只含仍存在的实体。sinceRevision:n 在修订未变时返回 unchanged:true，否则附 changes:{addedBodyIds,removedBodyIds,changedBodyIds}（相对该修订，页面保留最近 32 个修订的实体指纹）。
+- `getState` · page-method · getState({include?,compact?,fields?,sinceRevision?,featureIds?,featureFields?,bodyIds?,bodyFields?}={}); featureIds/bodyIds 限定1..50个对象，featureFields/bodyFields指定字段路径（如 params.depthMm），只返回这些对象与字段，不带其他LOGO轮廓。原生Agent优先读取有效同步快照，缺失分组才按需读取；compact不会携带全量特征。 不接收 context 或其他字段；include 可选 summary/features/bodies/bodiesLite/selection/capabilities/references/reliefDesigns；外观用 fields:["appearance","colors","renderFinish"]，appearance 不是 include 分组。按需调用 getState({compact:true,fields:["inspection"]}) 读取当前 inspection。relation 为面板输入、结果或失败及当前 cursor，instant 为即时读数，surface 为显示中的曲面检查输入与完整报告，lightSweep 为扫光状态，spatialLine 为空间线读数，candidates 为重叠选取列表，framePerformance 为显示性能。面板未打开或已失效时对应结果为空。bodies 可按字段读取 workbenchReport、freeformReport、surfaceFillReport、surfaceFairingReport、surfaceSculptReport。compact:true 只给摘要/轻量实体/选择；fields:[顶层字段名] 只返回这些字段（context/requestContext/status 总是返回）；打开工程时，BRep 面积和体积可延后。bodies 的 metricsDeferred:true 和 area/volume:null 表示待计算，bodiesLite 用 metricsDeferred 提示。measure(kind:body) 按当前对象和修订计算并回填，stateSeq 更新，revision 和 dirty 无变化。导出按当前实体 id 选择，不用体积筛选。布尔结果体默认保留目标实体名，hidden 只含仍存在的实体。sinceRevision:n 在修订未变时返回 unchanged:true，否则附 changes:{addedBodyIds,removedBodyIds,changedBodyIds}（相对该修订，页面保留最近 32 个修订的实体指纹）。
 - `searchTools` · page-method · searchTools({query,category?,limit?,cursor?}); query 字符串必需，limit 1..50；中英文按相关度排序，空查询分页列出目录。
 - `getTools` · page-method · getTools({ids:string[],knownHashes?:{[id]:docsHash},expectedCatalogHash?}); 1..20 unique IDs. Only pass knownHashes for complete cards actually cached by the caller.
 - `getTool` · page-method · getTool({id,version?}); id 为当前登记的操作、页面方法或 files.*。
@@ -471,7 +471,7 @@ API 1.88.0 · 操作目录 sha256:8e3b348dfd4bb485ceb8f60282e9e4f9bad61877132e74
 - `document.refresh` · page-command · args:{}；重建当前历史。
 - `preview.start` · page-command · 普通特征 args 同 feature.add；原特征编辑 args:{featureEdit:{featureId,params,name?}}，保留原 ID/位置/引用，精确重建当前宿主及邻层；文件插入 args:{fileImport:{resourceId,placement}}。预览编号在 result.preview.previewId，同时在回执顶层提供 previewId、generation、baseRevision 别名。提交前工程 revision 不变。
 - `preview.update` · page-command · args:{previewId,expectedGeneration,patch:{params?,placement?}}；文件预览仅可更新 placement。旧代次拒绝，不修改工程 revision。
-- `preview.commit` · page-command · 新版 args:{previewId,expectedGeneration}。preview.start 回执的 generation 可作为 expectedGeneration 的别名。字段名错误时 error.details.unknownField 与 expected 会指出应使用的字段。仅旧版 UI 预览允许 args:{}。提交为一个撤销步骤，并复用预览已算出的形状。
+- `preview.commit` · page-command · 仅用于普通预览。previewInfo.owner 为 workbench 时必须使用 workbench.apply 或 workbench.cancel。新版 args:{previewId,expectedGeneration}。preview.start 回执的 generation 可作为 expectedGeneration 的别名。字段名错误时 error.details.unknownField 与 expected 会指出应使用的字段。仅旧版 UI 预览允许 args:{}。提交为一个撤销步骤，并复用预览已算出的形状。
 - `preview.cancel` · page-command · 新版 args:{previewId,expectedGeneration}。generation 是 expectedGeneration 的别名。仅旧版 UI 预览允许 args:{}。取消不增加 revision。
 - `document.parameters` · page-command · 通过 execute 的 document.parameters 动作合并命名定义和特征数值路径绑定，原子重建并形成一个撤销步骤。
 - `files.capabilities` · browser-file-adapter · capabilities(); no arguments.

@@ -2,7 +2,7 @@
   "id": "queryReferences",
   "title": "queryReferences",
   "category": "page-method",
-  "version": "1.88.0",
+  "version": "1.89.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -147,7 +147,7 @@
       },
       {
         "id": "measureRelation",
-        "chooseWhen": "读取两个目标的最短距、中心距、平行度、轴关系等相互关系。"
+        "chooseWhen": "读取有限对象的最短距、中心距、轴关系、剖面同位读数、峰谷高差和轮廓圆边半径。"
       },
       {
         "id": "queryGeometry",
@@ -197,5 +197,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4a5ef05790abb8ab4fca8faed17886a6e424bad22511bd7f3a38f667732ce3f9"
+  "docsHash": "sha256:3a8ad8e3ced94dac8dc172124711789bb62df4c55ede1eb4b9302eef83d16e59"
 }

@@ -1041,7 +1041,7 @@
       },
       {
         "id": "measureRelation",
-        "chooseWhen": "读取两个目标的最短距、中心距、平行度、轴关系等相互关系。"
+        "chooseWhen": "读取有限对象的最短距、中心距、轴关系、剖面同位读数、峰谷高差和轮廓圆边半径。"
       },
       {
         "id": "queryGeometry",
@@ -1091,5 +1091,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a63aa9709e1472670ea9d9ffcc8d27dbfe5217b43320b2cf5da8bb7e627f1ab2"
+  "docsHash": "sha256:0b230ae384723ceb3135707794ee919481298d5e80d22da3f90dd0999e909a04"
 }

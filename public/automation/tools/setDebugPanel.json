@@ -2,7 +2,7 @@
   "id": "setDebugPanel",
   "title": "setDebugPanel",
   "category": "page-method",
-  "version": "1.88.0",
+  "version": "1.89.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -104,5 +104,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:44176340ba1dcd3018b35c3eade7ec731b9201b5ab082604698bcf7a9d000792"
+  "docsHash": "sha256:d7d9cde06f07b007bcc515f089d5892e23f07401560d53c1d5ecd20b29a42f9b"
 }

@@ -2,7 +2,7 @@
   "id": "inspectFit",
   "title": "inspectFit",
   "category": "page-method",
-  "version": "1.88.0",
+  "version": "1.89.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -217,7 +217,7 @@
       },
       {
         "id": "measureRelation",
-        "chooseWhen": "读取两个目标的最短距、中心距、平行度、轴关系等相互关系。"
+        "chooseWhen": "读取有限对象的最短距、中心距、轴关系、剖面同位读数、峰谷高差和轮廓圆边半径。"
       },
       {
         "id": "queryGeometry",
@@ -267,5 +267,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1453521eb7a13d10fa7399e80e49b603fbb6396b63113e44daf6ca765b63f94a"
+  "docsHash": "sha256:ba435ab79a72a955ace6396087089a7030c8751d12eb167f6cc2e5f9169cd5fe"
 }

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
-  "pageApiVersion": "1.88.0",
-  "buildId": "1db0fc008fa839c02c0d0405347aea5735d81ee6-src-c16eeae4f99ccd6e",
-  "catalogHash": "sha256:8e3b348dfd4bb485ceb8f60282e9e4f9bad61877132e749d05a33a04bae4e862",
-  "docsHash": "sha256:413586e66a8106327362dff33f09177dc0f41944d6c2181849323aaece7fe49d",
+  "pageApiVersion": "1.89.0",
+  "buildId": "e7f85b4572ffd446456af323ca0d4107eb954485-src-d898e4ed5fb088e8",
+  "catalogHash": "sha256:6124c433358a738591e45bee5b7270be62546e4bbe1be43d120975663bd7e0d9",
+  "docsHash": "sha256:7dedc8d1548fbd3b67dba96a10494a148b135a10bf1dd98a976cefba5630117c",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -910,10 +910,11 @@
     },
     "measureRelation": {
       "tools": [
-        "measureRelation"
+        "measureRelation",
+        "getState"
       ],
       "method": "measureRelation",
-      "usage": "显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。sectionCompare 对比两个对象的同位外廓并提示导入基准偏移，outlineRadius 按平面检查一个实体的解析圆边和切向。reliefProfile 比较指定峰、谷区间的高差和允许损失。两种剖面图可拖动逐点读数，传 includePoints:true 读取同一站的外廓值和差。"
+      "usage": "显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。sectionCompare 对比两个对象的同位外廓并提示导入基准偏移，outlineRadius 按平面检查一个实体的解析圆边和切向。reliefProfile 比较指定峰、谷区间的高差和允许损失。传 includePoints:true 读取 probe.rows，getState({fields:[\"inspection\"]}) 可读当前 relation.cursor、instant 和 surface 报告。"
     },
     "meshBoolean": {
       "tools": [
@@ -2354,7 +2355,7 @@
     "inspectFitLocate": "inspectFit / setView",
     "inspectThickness": "壁厚 / inspectThickness",
     "inspectDraft": "拔模检查 / inspectDraft",
-    "measureRelation": "关系测量 / measureRelation",
+    "measureRelation": "关系测量 / measureRelation / getState",
     "textCommand": "executeText",
     "fitProfile": "fitProfile",
     "saveEditable": "保存工程",

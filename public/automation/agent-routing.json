@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:8e3b348dfd4bb485ceb8f60282e9e4f9bad61877132e749d05a33a04bae4e862",
-  "docsHash": "sha256:413586e66a8106327362dff33f09177dc0f41944d6c2181849323aaece7fe49d",
+  "catalogHash": "sha256:6124c433358a738591e45bee5b7270be62546e4bbe1be43d120975663bd7e0d9",
+  "docsHash": "sha256:7dedc8d1548fbd3b67dba96a10494a148b135a10bf1dd98a976cefba5630117c",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -1044,6 +1044,9 @@
         "换域复核",
         "保护区剖面对比",
         "剖面同位读数",
+        "显示中的测量",
+        "扫光",
+        "即时测量",
         "峰谷高差",
         "reliefProfile",
         "轮廓圆边",
@@ -1058,6 +1061,7 @@
         "api.reconstruction"
       ],
       "tools": [
+        "getState",
         "inspectDesign",
         "measure",
         "inspectThickness",
