@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.88.0",
-  "buildId": "418f7f196fb35df3d053aae28e3dd0d4c8b3828a-src-0deb1fe547ad00ba",
-  "catalogHash": "sha256:a63ab0dbaf59787c80f33a83f16b3adcd364e8689f71266cb342b2cfabb933bd",
-  "docsHash": "sha256:55c5270ae260d490a6cc0ffcc7ca2bd5f0e252da62053082e92065584fb082a4",
+  "buildId": "7f89b73803cc9be175ec2a297c748006c4d6766d-src-9068c8c76237b456",
+  "catalogHash": "sha256:687fe99743dfa4bf0c9836e8009768c8be6a84a2596e984b628f53cc3899bf6f",
+  "docsHash": "sha256:4c5a609d72ba3e60585e411a2abeed6597989f2d4481a859a0b850e895527aee",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -1893,7 +1893,7 @@
         "preview.commit"
       ],
       "method": "execute",
-      "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。普通双来源桥按原对象恢复可确认的直边、开放圆弧或非周期 B 样条边。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立 B 样条面可沿等参边单边匹配，带孔单跨四边面还支持一条单调修剪弧，孔圈须完全在影响带外，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。双边增加 match.opposite={edgeId,target,pairing}，两侧不重叠。非等参域先选裁剪弧再选固定对边，第三面边须能按相同参数平移对应。检查 boundaries 与 trim。"
+      "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sectionBlend 用指定厚度轴和两端比例连接卷面与主面，复核横向反弯。普通双来源桥按原对象恢复可确认的直边、开放圆弧或非周期 B 样条边。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立 B 样条面可沿等参边单边匹配，带孔单跨四边面还支持一条单调修剪弧，孔圈须完全在影响带外，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。双边增加 match.opposite={edgeId,target,pairing}，两侧不重叠。非等参域先选裁剪弧再选固定对边，第三面边须能按相同参数平移对应。检查 boundaries 与 trim。"
     },
     "surfaceFairing": {
       "tools": [
