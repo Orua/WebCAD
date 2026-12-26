@@ -1652,7 +1652,7 @@
       "servicesImpact": "Local browser Worker only",
       "nativeImpact": "Existing bindings",
       "logoImpact": "None",
-      "contractImpact": "Typed feature, preview and detailReport plus local routing",
+      "contractImpact": "Typed feature, preview and detailReport plus local routing. A fixed radius that reaches beyond the support faces returns BLEND_BUILD_FAILED. Explicit protected face changes return PROTECTED_FACE_CHANGED.",
       "documentImpact": "Keep editable parameters and report on replay",
       "cacheImpact": "Refresh public documentation and tool cards",
       "requiredTests": [
@@ -1888,7 +1888,7 @@
         "src/modeling/freeform/face-curves.js",
         "src/modeling/freeform/shared-edge-bridge.js"
       ],
-      "localImpact": "Interpolate UV samples on one support surface.",
+      "localImpact": "Interpolate UV samples on one support surface. Reject collinear stations for a closed curve.",
       "servicesImpact": "Fixed local WASM. No native service change.",
       "logoImpact": "None.",
       "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
@@ -4279,13 +4279,14 @@
         "src/cad-kernel.js",
         "src/surface-repair.js",
         "src/workbench/match-patch-rims.js",
+        "src/workbench/local-region.js",
         "src/workbench/model-guide.js"
       ],
-      "localImpact": "Preserve raw Boolean topology on revolution surfaces, reject an empty cut before volume integration, sew a closed single-face shell, and match patch rims by geometric projection.",
+      "localImpact": "Preserve raw Boolean topology on revolution surfaces, reject an empty cut before volume integration, sew a closed single-face shell, and match patch rims by geometric projection. Synchronize the shared edge parameterization on retained aperture faces when a fitted patch needs it.",
       "servicesImpact": "Existing local WASM and workbench execution paths.",
       "nativeImpact": "Use the existing browser OCCT bindings.",
       "logoImpact": "No logo processing changes.",
-      "contractImpact": "Empty cut receipt explains that no solid remains. Full spherical patches can be sewn without a cap. An already matching patch retains its control net, and displacement limits still apply to any adjustment.",
+      "contractImpact": "Empty cut receipt explains that no solid remains. Full spherical patches can be sewn without a cap. An already matching patch retains its control net, and displacement limits still apply to any adjustment. Retained aperture pcurve repairs report the measured gaps and retain the edge tolerances.",
       "documentImpact": "Saved workbench recipes keep their existing format. Failed candidates leave the committed document intact.",
       "cacheImpact": "Regenerate the tool cards, route links and knowledge package for the new patch version.",
       "requiredTests": [
@@ -4295,7 +4296,7 @@
         "tests/face-origin-restore.test.mjs",
         "tests/boolean-result-selection.test.mjs"
       ],
-      "manualChecks": ["Reproduce the four reported workbench scenarios at the deployed localhost entry."]
+      "manualChecks": ["Reproduce the reported workbench scenarios, including nonzero rim fitting, at the deployed localhost entry."]
     },
     {
       "operation": "viewport.panelMenu",

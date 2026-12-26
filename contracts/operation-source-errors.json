@@ -51,6 +51,7 @@
     ],
     "codes": [
       "ADJACENT_TARGETS",
+      "BLEND_BUILD_FAILED",
       "BLEND_FACE_NOT_ISOLATED",
       "BLEND_HISTORY_LOST",
       "BOOLEAN_FAILED",
