@@ -64,6 +64,13 @@
           }
         }
       },
+      "requireExposed": {
+        "type": "boolean",
+        "enum": [
+          true
+        ],
+        "description": "New features verify net volume gain and an exposed face for every bump before seam blending. Legacy recipes without this field keep their original behavior."
+      },
       "requireConnected": {
         "type": "boolean",
         "description": "New features default to true: reject if the fused result is not a single solid. Older recipes without this field keep their saved behavior."
@@ -181,7 +188,7 @@
     "bump Set operation"
   ],
   "description": "批量凸点 / Fuse spherical or exact rational ellipsoid bumps and blend their seams once",
-  "schemaHash": "sha256:736fd29cf02c1bf05e38d96179c5df82aca5906f13e5b5d338ed24ff718c08f6",
+  "schemaHash": "sha256:8ac5fdb6bbdc63cd6fb51f2fa21de2e3f0b0feb56e2099f330a0475a6827d8f7",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -314,7 +321,8 @@
     "SCHEMA_MISMATCH",
     "CAPABILITY_UNAVAILABLE",
     "GEOMETRY_INVALID",
-    "SIZE_LIMIT"
+    "SIZE_LIMIT",
+    "NO_MATERIAL_ADDED"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -355,6 +363,17 @@
           1,
           64
         ]
+      },
+      "requireExposed": {
+        "meaning": "New features verify net volume gain and an exposed face for every bump before seam blending. Legacy recipes without this field keep their original behavior.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       },
       "requireConnected": {
         "meaning": "New features default to true: reject if the fused result is not a single solid. Older recipes without this field keep their saved behavior.",
@@ -472,6 +491,11 @@
       },
       {
         "code": "SIZE_LIMIT",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "NO_MATERIAL_ADDED",
         "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
         "recovery": "读取当前工具卡并修正参数或来源"
       }
@@ -618,6 +642,11 @@
     },
     {
       "code": "SIZE_LIMIT",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "NO_MATERIAL_ADDED",
       "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
       "recovery": "读取当前工具卡并修正参数或来源"
     }
@@ -930,5 +959,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:77b1bd769d21b2a8642f7bd4378dc40bd5a678a4cbd1b4dbb2ddb34ab6591348"
+  "docsHash": "sha256:37405eedb55f03cdb400270173282d8d4b2524733458045142dc77bc5599f7f7"
 }

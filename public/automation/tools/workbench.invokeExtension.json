@@ -13,7 +13,7 @@
     "workbench.invokeExtension"
   ],
   "category": "workbench",
-  "version": "2.1.6",
+  "version": "2.1.7",
   "contextPolicy": "revision",
   "description": "在隔离解释器中调用脚本声明的同步纯函数扩展。CAD 运行时扩展仅在 build 内可用。",
   "purpose": "在隔离解释器中调用脚本声明的同步纯函数扩展。CAD 运行时扩展仅在 build 内可用。",
@@ -247,5 +247,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:29650ef4570942b7cd20ac7389778532fa48c80e2b8cea618ba6939a9331b080"
+  "docsHash": "sha256:ba26a4089847b4f07da0c4f7af84b94fb3cee7bd1212849c1de2da9465c08007"
 }

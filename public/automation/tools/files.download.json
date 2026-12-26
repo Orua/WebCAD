@@ -8,7 +8,7 @@
   "id": "files.download",
   "title": "files.download",
   "category": "file",
-  "version": "2.1.6",
+  "version": "2.1.7",
   "contextPolicy": "none",
   "label": "下载文件",
   "synonyms": [
@@ -153,5 +153,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:b7b18bbaf70084f3a22e1c38bfea3edeb07e082092adf746b122045d75dd7414"
+  "docsHash": "sha256:21b55d0e48eb87e7b69b60dd2faed5f196e1696feec80127b8175976e11c011b"
 }

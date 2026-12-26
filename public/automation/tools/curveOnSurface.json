@@ -28,6 +28,10 @@
         ],
         "description": "选目标面"
       },
+      "shortestU": {
+        "type": "boolean",
+        "description": "圆柱 U 跨缝"
+      },
       "uvPoints": {
         "type": "array",
         "items": {
@@ -85,7 +89,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 按顺序给出目标面参数范围内的比例坐标 U,V。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。",
   "title": "面上参数曲线 / curve on surface",
   "category": "surface",
   "synonyms": [
@@ -96,7 +100,7 @@
     "UV 画线"
   ],
   "description": "面上参数曲线 / curve on surface",
-  "schemaHash": "sha256:1570c48f721715ddc0633b3fe59402684e46d34eca2154e5a384f641ee52661f",
+  "schemaHash": "sha256:2f0b7c60490a7d883345845366b1ba4fa90596b34f69e20c4686c140baa506fe",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -156,7 +160,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "按顺序给出目标面参数范围内的比例坐标 U,V。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。"
+    "按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -169,6 +173,7 @@
         "refIndex": 0,
         "faceId": 0
       },
+      "shortestU": false,
       "uvPoints": [
         [
           0.1,
@@ -196,6 +201,7 @@
         "refIndex": 0,
         "faceId": 0
       },
+      "shortestU": false,
       "uvPoints": [
         [
           0.1,
@@ -223,6 +229,7 @@
           "refIndex": 0,
           "faceId": 0
         },
+        "shortestU": false,
         "uvPoints": [
           [
             0.1,
@@ -285,7 +292,7 @@
   "contract": {
     "purpose": "面上参数曲线 / curve on surface",
     "whenToUse": [
-      "按顺序给出目标面参数范围内的比例坐标 U,V。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。"
+      "按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。"
     ],
     "whenNotToUse": [
       {
@@ -301,6 +308,17 @@
           null,
           null
         ]
+      },
+      "shortestU": {
+        "meaning": "圆柱 U 跨缝",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       },
       "uvPoints": {
         "meaning": "U, V 比例，每行一点",
@@ -438,6 +456,7 @@
             "refIndex": 0,
             "faceId": 0
           },
+          "shortestU": false,
           "uvPoints": [
             [
               0.1,
@@ -465,6 +484,7 @@
             "refIndex": 0,
             "faceId": 0
           },
+          "shortestU": false,
           "uvPoints": [
             [
               0.1,
@@ -492,6 +512,7 @@
               "refIndex": 0,
               "faceId": 0
             },
+            "shortestU": false,
             "uvPoints": [
               [
                 0.1,
@@ -544,7 +565,7 @@
   },
   "purpose": "面上参数曲线 / curve on surface",
   "whenToUse": [
-    "按顺序给出目标面参数范围内的比例坐标 U,V。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。"
+    "按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。"
   ],
   "whenNotToUse": [
     {
@@ -906,7 +927,7 @@
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "按顺序给出目标面参数范围内的比例坐标 U,V。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。",
+    "chooseWhen": "按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线首尾点不重复。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -954,7 +975,7 @@
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。顶层 maxAngleDeg 只统计要求切向的边，纯 G0 时为 null。实际裁边角度见 seamQuality.maxAngleDeg。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -1072,5 +1093,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:aad0c75f1407f7cee97f7607821042a5345bdb339965ff59d7f5f3c559914213"
+  "docsHash": "sha256:f410ebcc99aa41d157a85e6f631c7fbe4b73b233a8472abb90d55e0622c2a7f4"
 }

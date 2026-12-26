@@ -8,7 +8,7 @@
   "id": "files.read",
   "title": "files.read",
   "category": "file",
-  "version": "2.1.6",
+  "version": "2.1.7",
   "contextPolicy": "none",
   "label": "读取文件字节",
   "synonyms": [
@@ -161,5 +161,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:98c50704de8e5846ec66bbd114d18a8d730046200814cbccb882cdd78285daa1"
+  "docsHash": "sha256:7f58f7be50950de02505260ffa53d686f423e18b02ec994c8f7f6df2a143b030"
 }

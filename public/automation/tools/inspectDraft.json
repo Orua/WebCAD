@@ -2,7 +2,7 @@
   "id": "inspectDraft",
   "title": "inspectDraft",
   "category": "page-method",
-  "version": "2.1.6",
+  "version": "2.1.7",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -235,5 +235,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e41a4d2274499bcac8fa3eea9853e29b996c6e52c7d7c7e15d0eb777f2d5b36d"
+  "docsHash": "sha256:f02300d590efcdf4263c1675169fce8a20e4d8f4600bba020281a2673fff2925"
 }
