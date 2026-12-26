@@ -798,13 +798,17 @@ export class CadKernel {
         if(feature.op==='cut'&&!validSolidSelection(p))throw Object.assign(new Error('主体选择需要内部点、体积上限和受支持的逐刀策略。'),{code:'PARAM_SCHEMA_INVALID'});
         if (sources.length < 2) throw new Error('布尔操作至少需要两个实体');
         if(feature.op==='union'&&unionStrategy(feature)==='multi-fuse')return finishBooleanBlend(robustUnion(sources,{...p,toolIds:refs,toolNames:refs.map(id=>historyFeatures.find(f=>f.id===id)?.name||id),measure:shape=>preciseVolume(shape,this.oc)}),p,refs);
-        let out = copyFaceOrigins(sources[0],sources[0].clone()); const method = { union: 'fuse', cut: 'cut', intersect: 'intersect' }[feature.op];
+        // Only fuse and cut consume input face ancestry. Common creates new
+        // labels for its result in rebuild, independent of the input indices.
+        let out = feature.op === 'intersect'
+          ? sources[0].clone()
+          : copyFaceOrigins(sources[0], sources[0].clone());
         try {
           for (const tool of sources.slice(1)) {
             const before = preciseVolume(out,this.oc), toolVolume = preciseVolume(tool,this.oc);
             const lower = feature.op === 'union' ? Math.max(before,toolVolume) : 0;
             const upper = feature.op === 'union' ? before+toolVolume : feature.op === 'cut' ? before : Math.min(before,toolVolume);
-            const next = feature.op==='cut'?cutWithFaceOrigins(out,tool):feature.op==='union'?orderedFuseWithFaceOrigins(out,tool):out[method](tool);
+            const next = feature.op==='cut'?cutWithFaceOrigins(out,tool):feature.op==='union'?orderedFuseWithFaceOrigins(out,tool):out.intersect(tool);
             try {
               const volume = preciseVolume(next,this.oc);
               // Valid topology can still contain the wrong material. Apply the
@@ -1455,8 +1459,12 @@ export class CadKernel {
                 const original=next.get(id);
                 if(isAssembly(original))throw Object.assign(new Error('此工具需要独立源件，使用分件插入模式。'),{code:'CAPABILITY_UNAVAILABLE'});
                 const copy=original.geometryType==='mesh'?original.clone():cad.deserializeShape(this.geometrySourceSnapshot(original));
-                // Sculpt resolves the picked point on the current detached face without surface-area attribution.
-                if(original.geometryType!=='mesh'&&!['surfaceSculpt','surfaceFill',...freeformIds].includes(feature.op))copyFaceOrigins(original,copy);
+                // These builders use isolated geometry, never an input origin map.
+                // Measuring every trimmed face for labels here can exceed the cost of construction.
+                if (original.geometryType !== 'mesh' &&
+                    !['intersect', 'faceExtrude', 'surfaceSculpt', 'surfaceFill', ...freeformIds].includes(feature.op)) {
+                  copyFaceOrigins(original, copy);
+                }
                 if(copy.faceOrigins)copy.faceOrigins=copy.faceOrigins.map(row=>row?{...row,featureIds:[...new Set([...(row.featureIds||[row.featureId]),id])]}:null);
                 copies.push(copy);inputs.set(id,copy);
               }
