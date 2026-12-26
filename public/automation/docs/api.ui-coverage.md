@@ -566,7 +566,7 @@
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+    "usage": "路径 → 空间线编辑 → 双视图空间曲线。将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
   },
   "multiBoss": {
     "tools": [

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "webcad-page-api",
-  "version": "2.0.0",
-  "buildId": "570d76fe46946c998ba918857452cb7ead345186-src-4a9e29063738963f",
-  "catalogHash": "sha256:b7ba1dbf46b093378f37217233aff3760d443c2dd73f4bc335229539e169ee94",
-  "docsHash": "sha256:75b2a3a9394a0d3819ff48e582fe09c3bd88d58d51ba473db921e1648db44e6b",
+  "version": "2.1.0",
+  "buildId": "f4b9caa15d832937fbd54221764c42fde7dec943-src-fc2c877664cf365d",
+  "catalogHash": "sha256:45416dff98295d39507f6b050eef5b36b14c02d1585d4b9e688567a045d261f4",
+  "docsHash": "sha256:a130d209abb8bc0a058f3bec4670842805dc34efe32822864f4d385393368aff",
   "entrypoints": {
     "browser": "agent-start.html",
     "machine": "agent-start.json",
@@ -27,8 +27,8 @@
     {
       "relativePath": "SKILL.md",
       "url": "webcad-page-api/SKILL.md",
-      "sizeBytes": 24958,
-      "sha256": "sha256:4b4ad657c046c120fd05f102fb41300e4e1b94adb29197942c4e93e2987f7ec1"
+      "sizeBytes": 25382,
+      "sha256": "sha256:6f02ceb66a6a3aa3d7586b34cba9b82b20882d4d4360286badaa3258ab59e629"
     },
     {
       "relativePath": "references/connection.md",
@@ -39,8 +39,8 @@
     {
       "relativePath": "scripts/page-client.mjs",
       "url": "webcad-page-api/scripts/page-client.mjs",
-      "sizeBytes": 20619,
-      "sha256": "sha256:0e297127fafc69cfac49c81d3b71a4af0675776d23a8b788a37233251dd34aba"
+      "sizeBytes": 44038,
+      "sha256": "sha256:74ebd9d6bd39229ba8418906cd6dbc3d4c5333439bc2ba72a37d3d0390e01e04"
     },
     {
       "relativePath": "scripts/knowledge-cache.mjs",
@@ -57,8 +57,8 @@
     {
       "relativePath": "routes.json",
       "url": "routes.json",
-      "sizeBytes": 108470,
-      "sha256": "sha256:d9dcff2156e28fa9153995a12d7d030ba35704fda106dfcffea24c6675e8df6e"
+      "sizeBytes": 108525,
+      "sha256": "sha256:c5e447d74099ecbe9730ba7d520d4642e5fcb4df4ce70c19a5d7c659f74fcce7"
     }
   ],
   "installer": {

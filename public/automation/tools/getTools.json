@@ -2,7 +2,7 @@
   "id": "getTools",
   "title": "getTools",
   "category": "page-method",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -48,6 +48,10 @@
       },
       "knownHashes": {
         "type": "object"
+      },
+      "expectedCatalogHash": {
+        "type": "string",
+        "minLength": 1
       }
     },
     "required": [
@@ -70,6 +74,10 @@
       },
       "knownHashes": {
         "type": "object"
+      },
+      "expectedCatalogHash": {
+        "type": "string",
+        "minLength": 1
       }
     },
     "required": [
@@ -155,5 +163,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b2657f1b7940f476adcdf0999e016a573e72150022111071a4d62313000c4322"
+  "docsHash": "sha256:e2724c754d06b347deb896078879a22d269f2ca6a1f98398d79fd5e5f8488d9e"
 }

@@ -8,7 +8,7 @@
   "id": "files.open",
   "title": "files.open",
   "category": "file",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "revision",
   "label": "打开工程",
   "synonyms": [
@@ -58,7 +58,8 @@
   },
   "additionalDocs": [
     "api.exact-source-assets",
-    "api.mesh-assets"
+    "api.mesh-assets",
+    "api.local-cad"
   ],
   "documentLimits": {
     "maxFeatures": 2000,
@@ -255,5 +256,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:e2a8dee7c18c868ec5c77887bd01c622dc421078d023e50cddc72245bebbc00f"
+  "docsHash": "sha256:9ac8c2ec366570a117be182dc2bbec4a027c31a5afa1bde14a80912fc57b630b"
 }

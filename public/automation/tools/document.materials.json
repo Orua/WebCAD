@@ -8,7 +8,7 @@
   "title": "材料密度与重量",
   "description": "设置参考密度g/cm³、默认材料和对象材料映射，保存工程、可撤销；新工程记住浏览器默认值，与电镀外观独立。",
   "category": "command",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -243,5 +243,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:435ec49fca1f7f316a6ebaa7957a54d1bf3eb8ebbe689c8ee5fe276ede52a6c4"
+  "docsHash": "sha256:bb2580f7da4699c0aafda4f101f7461258f8323a74c91e765148589eb6a90853"
 }

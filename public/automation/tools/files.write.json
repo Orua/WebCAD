@@ -8,7 +8,7 @@
   "id": "files.write",
   "title": "files.write",
   "category": "file",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "none",
   "label": "写入文件",
   "synonyms": [
@@ -56,7 +56,8 @@
   },
   "additionalDocs": [
     "api.exact-source-assets",
-    "api.mesh-assets"
+    "api.mesh-assets",
+    "api.local-cad"
   ],
   "documentLimits": {
     "maxFeatures": 2000,
@@ -161,5 +162,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:e0260d20395d3f3313cfc1cfdcc0ccffb310e12001304a0c608b5f5c7d63f737"
+  "docsHash": "sha256:cd70fd8feeecd768c6a6f25ee9382dba0955bcbabe37fc03ff0fc4107f53aa5a"
 }

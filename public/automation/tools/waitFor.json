@@ -2,7 +2,7 @@
   "id": "waitFor",
   "title": "waitFor",
   "category": "page-method",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -187,5 +187,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:32c5c4242404d78ed901732c886f5262703266665100e0f1f5d2876c7b4b1c49"
+  "docsHash": "sha256:6f871d5cc165731da7b556d68ea55ca491b851f376574465ffd246a3fe7d82aa"
 }

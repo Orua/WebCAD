@@ -15,7 +15,7 @@
     "previewUpgrade"
   ],
   "category": "workbench",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "identity",
   "description": "预览新增/改名/单位/类型冲突；不提交。类型冲突 canApply=false。",
   "purpose": "预览新增/改名/单位/类型冲突；不提交。类型冲突 canApply=false。",
@@ -229,5 +229,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:08f523603fe7884a7b05053a1ab733b198d356939244b779f94262dec6b13024"
+  "docsHash": "sha256:7dffe9d9760039397e010cd15fac852a7bbd9a8ff44a5e6bcde159c2a2431893"
 }

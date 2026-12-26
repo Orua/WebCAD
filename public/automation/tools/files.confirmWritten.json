@@ -8,7 +8,7 @@
   "id": "files.confirmWritten",
   "title": "files.confirmWritten",
   "category": "file",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "none",
   "label": "confirmWritten",
   "synonyms": [
@@ -57,7 +57,8 @@
   },
   "additionalDocs": [
     "api.exact-source-assets",
-    "api.mesh-assets"
+    "api.mesh-assets",
+    "api.local-cad"
   ],
   "documentLimits": {
     "maxFeatures": 2000,
@@ -165,5 +166,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:5a50fabaa355c4a5c170c50b42a919cbe649852d203da1e76e1f99e6934dd7ed"
+  "docsHash": "sha256:de2239c94e458462ecc97b1cf0744c3091348f23c48612536425740d8a304561"
 }

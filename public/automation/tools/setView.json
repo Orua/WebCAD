@@ -2,7 +2,7 @@
   "id": "setView",
   "title": "setView",
   "category": "page-method",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -808,5 +808,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:95fbf62b469487ad911cdc7a266944a133612d629fbdea7c709f89b4ccabbf8a"
+  "docsHash": "sha256:411f92d85c2415c242517c4b388ac9acad4a8fb3eac7c2b85d4191144d16261c"
 }

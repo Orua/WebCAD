@@ -7,7 +7,7 @@
   "id": "files.reattach",
   "title": "files.reattach",
   "category": "file",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "none",
   "label": "reattach",
   "synonyms": [
@@ -55,7 +55,8 @@
   },
   "additionalDocs": [
     "api.exact-source-assets",
-    "api.mesh-assets"
+    "api.mesh-assets",
+    "api.local-cad"
   ],
   "documentLimits": {
     "maxFeatures": 2000,
@@ -215,5 +216,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:bf470917a1f99ce77a0b81a11814bc62ad44d94f3068e9b5ddcf9f4904663367"
+  "docsHash": "sha256:c2a7a9ec38ecc4c2d4361f7983ddfc99c5529e3577d596bf52fb729157e13bfd"
 }

@@ -8,7 +8,7 @@
   "id": "files.read",
   "title": "files.read",
   "category": "file",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "none",
   "label": "读取文件字节",
   "synonyms": [
@@ -56,7 +56,8 @@
   },
   "additionalDocs": [
     "api.exact-source-assets",
-    "api.mesh-assets"
+    "api.mesh-assets",
+    "api.local-cad"
   ],
   "documentLimits": {
     "maxFeatures": 2000,
@@ -160,5 +161,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:e313f48a90128f037c10c78b18cc18b26d9731f078810c27c54cb6c2f33a368a"
+  "docsHash": "sha256:3e7957c7059285b52bc8bb862817e38ea8b5bc5e9098ff830c17744438b922af"
 }

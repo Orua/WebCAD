@@ -2,7 +2,7 @@
   "id": "prepareReliefTopologyUpgrade",
   "title": "prepareReliefTopologyUpgrade",
   "category": "page-method",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -152,5 +152,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:7f157836d3a1ce0b41867e99a49e25b3772ab4e17e4b2c4c801f774565d1c4b6"
+  "docsHash": "sha256:3d0b31d788e2f463b6f8b7ee182e4d77001c5c93c59e1b11fd165582c1aba1d2"
 }

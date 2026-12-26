@@ -8,7 +8,7 @@
   "id": "files.new",
   "title": "files.new",
   "category": "file",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "none",
   "label": "新建工程",
   "synonyms": [
@@ -57,7 +57,8 @@
   },
   "additionalDocs": [
     "api.exact-source-assets",
-    "api.mesh-assets"
+    "api.mesh-assets",
+    "api.local-cad"
   ],
   "documentLimits": {
     "maxFeatures": 2000,
@@ -218,5 +219,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:bbe9bdb4bdc1f5302056bc638c1ce1a21328cf778308ff01c4497f2827482f40"
+  "docsHash": "sha256:9b2cb1d39d1142bccff0b745a5063f413b98b373b24ec2ce1ac6a60af8096bd5"
 }

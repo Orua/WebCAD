@@ -2,6 +2,8 @@
 
 首次使用：[AGENT 从这里开始](agent-start.html) · [机器可读入口](agent-start.json) · [本地安装包](agent-kit.json) · [真实操作路由](routes.json)。首次握手的 onboarding 返回相同入口。
 
+Codex 本地 Python / build123d / text-to-cad 精确几何直传见 [api.local-cad](docs/api.local-cad.md)，握手入口 onboarding.localCad。
+
 AI 应通过宿主已授权的页面脚本通道在后台调用 window.webcad.api。不要为查工具或执行建模打开 JSON 调试面板、填输入框或点击执行按钮。没有可用脚本通道时，明确报告通道不可用；不要自动退回界面操作。
 
 ## 先选后台通道

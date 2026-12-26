@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
-  "pageApiVersion": "2.0.0",
-  "buildId": "570d76fe46946c998ba918857452cb7ead345186-src-4a9e29063738963f",
-  "catalogHash": "sha256:b7ba1dbf46b093378f37217233aff3760d443c2dd73f4bc335229539e169ee94",
-  "docsHash": "sha256:75b2a3a9394a0d3819ff48e582fe09c3bd88d58d51ba473db921e1648db44e6b",
+  "pageApiVersion": "2.1.0",
+  "buildId": "f4b9caa15d832937fbd54221764c42fde7dec943-src-fc2c877664cf365d",
+  "catalogHash": "sha256:45416dff98295d39507f6b050eef5b36b14c02d1585d4b9e688567a045d261f4",
+  "docsHash": "sha256:a130d209abb8bc0a058f3bec4670842805dc34efe32822864f4d385393368aff",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -1030,7 +1030,7 @@
         "preview.commit"
       ],
       "method": "execute",
-      "usage": "将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
+      "usage": "路径 → 空间线编辑 → 双视图空间曲线。将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。"
     },
     "modelLibrary": {
       "tools": [

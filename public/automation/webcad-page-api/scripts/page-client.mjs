@@ -304,12 +304,255 @@ async function sealStage({ root, page, caseId, stage, revision, parameters, revi
     throw error;
   }
 }
+
+// <stdin>
+var localCadSources = { "webcad.py": `"""Send local precise geometry to an explicitly selected localhost WebCAD tab."""
+import base64
+import io
+import json
+from pathlib import Path
+import subprocess
+import uuid
+
+
+class WebCADError(RuntimeError):
+    def __init__(self, receipt):
+        self.receipt = receipt
+        self.code = receipt.get("code", "EXCHANGE_FAILED")
+        super().__init__(receipt.get("message", self.code))
+
+
+def brep_bytes(model):
+    """A build123d shape, CadQuery shape/workplane, OCP shape, or ASCII BRep bytes."""
+    if isinstance(model, (bytes, bytearray, memoryview)):
+        data = bytes(model)
+        if not data:
+            raise ValueError("Empty BRep")
+        return data
+    from OCP.BRepTools import BRepTools
+    from OCP.TopAbs import TopAbs_SHAPE
+    from OCP.TopoDS import TopoDS_Shape
+    from OCP.TopTools import TopTools_FormatVersion
+    if hasattr(model, "vals"):
+        items = model.vals()
+        if len(items) != 1:
+            raise ValueError("Select one shape or construct a compound explicitly")
+        model = items[0]
+    shape = getattr(model, "wrapped", model)
+    if not isinstance(shape, TopoDS_Shape) or shape.IsNull() or shape.ShapeType() == TopAbs_SHAPE:
+        raise TypeError("Expected a nonempty OCP shape or a wrapped solid")
+    stream = io.BytesIO()
+    BRepTools.Write_s(shape, stream, False, False, TopTools_FormatVersion.TopTools_FormatVersion_VERSION_3)
+    return stream.getvalue()
+
+
+def read_brep(data):
+    """Restore an OCP shape without an intermediate model file."""
+    from OCP.BRep import BRep_Builder
+    from OCP.BRepTools import BRepTools
+    from OCP.TopoDS import TopoDS_Shape
+    shape = TopoDS_Shape()
+    BRepTools.Read_s(shape, io.BytesIO(data), BRep_Builder())
+    if shape.IsNull():
+        raise ValueError("WebCAD returned unreadable BRep")
+    return shape
+
+
+class Workspace:
+    def __init__(self, space, page="p1", *, instance=None):
+        self.space = int(space) if isinstance(space, str) and space.isdecimal() else space
+        self.page = page
+        self.instance = instance
+        self.instance = self.state()["context"]["documentInstanceId"]
+
+    def _call(self, action, **params):
+        key = str(uuid.uuid4())
+        data = dict(space=self.space, page=self.page, instance=self.instance,
+                    action=action, key=key, **params)
+        module = Path(__file__).with_name("exchange.mjs").as_uri().replace("'", "%27")
+        # stdin keeps binary data and local paths off the process command line.
+        payload = json.dumps(data, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
+        script = ("await (await import('" + module + "')).exchange(JSON.parse(" +
+                  json.dumps(payload) + "));")
+        proc = subprocess.run(["ego-browser", "nodejs"], input=script.encode("ascii"),
+                              capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        for stream in (proc.stdout, proc.stderr):
+            for line in stream.splitlines():
+                if line.startswith(b"WEBCAD:"):
+                    try:
+                        result = json.loads(base64.b64decode(line[7:], validate=True))
+                    except (ValueError, UnicodeError):
+                        break
+                    if result.get("error") and result.get("status") not in ("read", "partial"):
+                        raise WebCADError(result["error"])
+                    return result
+        raise WebCADError(dict(code="RECEIPT_UNKNOWN", key=key,
+                              message="No receipt. Inspect the current state before retrying."))
+
+    def state(self):
+        return self._call("state")
+
+    def get_selection(self):
+        return self.state()["selection"]
+
+    def push(self, path):
+        return self._call("push", path=str(Path(path).resolve(strict=True)))
+
+    def update(self, feature_id, path, *, revision):
+        return self._call("update", id=feature_id, revision=revision,
+                          path=str(Path(path).resolve(strict=True)))
+
+    def pull(self, body_id, path):
+        return self._call("pull", id=body_id, path=str(Path(path).resolve()))
+
+    def show(self, model, name="Model", *, replace=None, revision=None):
+        """Append a new shape or replace exactly one import from an earlier receipt."""
+        if not isinstance(name, str) or not name.strip() or any(c in name for c in "/\\\\:\\0"):
+            raise ValueError("Use a model name without a directory")
+        if isinstance(replace, dict):
+            if replace.get("instance") != self.instance:
+                raise ValueError("Receipt belongs to a different document instance")
+            if revision is not None and revision != replace["revision"]:
+                raise ValueError("Conflicting replacement revisions")
+            revision, replace = replace["revision"], replace["id"]
+        if replace is not None and (not isinstance(replace, str) or not replace or revision is None):
+            raise ValueError("Replacement needs a feature ID and its reviewed revision")
+        if not name.lower().endswith((".brep", ".brp")):
+            name += ".brep"
+        return self._call("update" if replace is not None else "push", name=name,
+                          data=base64.b64encode(brep_bytes(model)).decode("ascii"),
+                          id=replace, revision=revision)
+
+    def pull_brep(self, body_id, *, revision):
+        """Return verified BRep bytes for one world-space body."""
+        import hashlib
+        receipt = self._call("pull", id=body_id, revision=revision)
+        data = base64.b64decode(receipt["data"], validate=True)
+        if hashlib.sha256(data).hexdigest() != receipt["sha256"].removeprefix("sha256:"):
+            raise ValueError("Corrupt BRep receipt")
+        return data
+
+    def pull_shape(self, body_id, *, revision):
+        return read_brep(self.pull_brep(body_id, revision=revision))
+
+    def read(self, method, **args):
+        """Use read-only discovery, measurement and inspection methods."""
+        return self._call("read", method=method, args=args)
+
+    def read_many(self, requests, *, revision=None):
+        """Read up to 20 page queries in order in one browser call, rejecting revision drift."""
+        return self._call("readMany", requests=list(requests), revision=revision)
+
+    def workbench(self, method, *, revision, **args):
+        """Write a native WebCAD script draft, set parameters, preview, apply or cancel."""
+        return self._call("workbench", method=method, revision=revision, args=args)
+
+    def run(self, steps, *, revision):
+        """Use WebCAD's native API batch. Inspect partial results before doing more."""
+        return self._call("run", steps=steps, revision=revision)
+
+    def add(self, op, params, *, refs=(), revision, name=None, placement=None):
+        args = dict(op=op, params=params, refs=list(refs))
+        if name is not None:
+            args["name"] = name
+        if placement is not None:
+            args["placement"] = placement
+        return self.run([dict(id="feature", method="add", args=args)], revision=revision)
+`, "exchange.mjs": "import fs from 'node:fs/promises';\nimport path from 'node:path';\nimport {createHash} from 'node:crypto';\n\nconst digest=bytes=>createHash('sha256').update(bytes).digest('hex');\nconst problem=(code,message,details={})=>Object.assign(new Error(message),{code,...details});\nconst discovery=new Set(['getState','searchTools','getTool','getTools','readDocs','info']);\nconst inspection=new Set(['measure','measureRelation','surfaceAnalysis','queryGeometry','queryReferences',\n  'inspectFit','inspectThickness','inspectDraft','inspectPrintability','workbench.read','workbench.status',\n  'workbench.list','workbench.modelCapabilities','workbench.listDefinitions','workbench.readDefinition']);\n\nasync function transfer(page,req,state){\n  const {revision,...identity}=state.context;\n  const context={...identity,expectedRevision:revision};\n  const {key}=req;\n  const name=req.path?path.basename(req.path):req.name??'Model.brep';\n  const suffix=path.extname(name).toLowerCase();\n  const format=['.step','.stp'].includes(suffix)?'step':['.brep','.brp'].includes(suffix)?'brep':null;\n  if(!format)throw problem('FORMAT_UNSUPPORTED','Use STEP or BRep');\n  if(req.action==='pull'){\n    if(!state.bodies.some(b=>b.id===req.id))throw problem('STALE_REFERENCE','Unknown current body');\n    const out=await page.evaluate(async args=>{\n      const files=window.webcad.api.files;\n      let r;\n      try{r=await files.export(args);}\n      catch(e){return {error:{code:e.code??'EXPORT_FAILED',message:e.message,path:e.path}};}\n      if(!r.resourceId)return {error:r.error};\n      try{\n        const bytes=await files.read({resourceId:r.resourceId,as:'bytes'});\n        if(!(bytes instanceof Uint8Array))throw Error('Export read failed');\n        const data=await new Promise((resolve,reject)=>{\n          const reader=new FileReader();\n          reader.onload=()=>resolve(reader.result.split(',')[1]);\n          reader.onerror=()=>reject(reader.error);\n          reader.readAsDataURL(new Blob([bytes]));\n        });\n        return {data,sha256:r.sha256};\n      }finally{await files.release({resourceId:r.resourceId});}\n    },{context,format,ids:[req.id]});\n    if(out.error)return out;\n    const bytes=Buffer.from(out.data,'base64');\n    if(digest(bytes)!==out.sha256.replace(/^sha256:/,''))throw problem('CHECKSUM_MISMATCH','Export checksum mismatch');\n    if(req.path)await fs.writeFile(req.path,bytes,{flag:'wx'});\n    return {bytes:bytes.length,sha256:out.sha256,revision,...(!req.path?{data:out.data}:{})};\n  }\n  const update=req.action==='update';\n  if(!update&&req.action!=='push')throw problem('UNKNOWN_ACTION','Unknown operation');\n  if(update&&(!state.replace||!req.id||revision!==req.revision))\n    throw problem('STALE_REFERENCE','Check the target import and current revision');\n  if(update){\n    const affectedFeatureIds=state.features.filter(f=>f.refs?.includes(req.id)).map(f=>f.id);\n    if(affectedFeatureIds.length)throw problem('UNSAFE_LEGACY_REFERENCE',\n      'Downstream features reference this import. Append a comparison or edit the downstream features.',\n      {affectedFeatureIds,revision});\n  }\n  const bytes=req.path?await fs.readFile(req.path):Buffer.from(req.data,'base64');\n  const hash=digest(bytes);\n  if(!bytes.length||bytes.length>state.limits[format])throw problem('SIZE_LIMIT','Invalid model byte count');\n  // Only a temporary byte buffer crosses the browser boundary. Each chunk\n  // checks both the origin and the live page identity before being accepted.\n  const bufferKey='__webcadUpload_'+key;\n  let result;\n  try{\n    for(let offset=0;offset<bytes.length;offset+=524288){\n      const ok=await page.evaluate(({context,bufferKey,data,offset,total})=>{\n        if(location.origin!=='http://localhost'||!location.pathname.startsWith('/webcad/'))return false;\n        const live=window.webcad.api.createRequestContext();\n        if(Object.keys(context).some(k=>live[k]!==context[k]))return false;\n        if(!offset)window[bufferKey]=new Uint8Array(total);\n        window[bufferKey].set(Uint8Array.from(atob(data),c=>c.charCodeAt(0)),offset);\n        return true;\n      },{context,bufferKey,offset,total:bytes.length,data:bytes.subarray(offset,offset+524288).toString('base64')});\n      if(!ok)throw problem('REVISION_CONFLICT','Document changed during transfer');\n    }\n    result=await page.evaluate(async({context,key,bufferKey,name,hash,id})=>{\n      const api=window.webcad.api,files=api.files;\n      const data=window[bufferKey];\n      delete window[bufferKey];\n      let input;\n      try{input=await files.register({name,data});}\n      catch(e){return {error:{code:e.code??'REGISTER_FAILED',message:e.message}};}\n      if(!input.resourceId)return {error:input.error};\n      try{\n        if(input.sha256?.replace(/^sha256:/,'')!==hash)throw Error('Registered source checksum mismatch');\n        const target=id?{replaceFeatureId:id}:\n          {placement:{version:1,frame:{kind:'world'},sourceAnchor:{kind:'model-origin'}}};\n        const r=await files.import({context,resourceId:input.resourceId,idempotencyKey:key,...target});\n        if(r.status!=='committed')return {error:r.error??{code:r.status,message:'Check the current document before retrying'}};\n        const item=r.inserted.objects[0];\n        return {id:item?.id,replaced:r.inserted.replacedFeatureId,sha256:r.inserted.sourceSha256,\n          revision:r.context.revision,bounds:item?.bounds,objects:r.inserted.objects};\n      }catch(e){\n        return {error:{code:e.code??'RECEIPT_UNKNOWN',message:e.message,path:e.path,\n          affectedFeatureIds:e.affectedFeatureIds,details:e.details}};\n      }finally{await files.release({resourceId:input.resourceId});}\n    },{context,key,bufferKey,name,hash,id:update?req.id:null});\n  }finally{\n    await page.evaluate(k=>{delete window[k];},bufferKey).catch(()=>{});\n  }\n  if(result.error)return result;\n  if(!result.id||hash!==result.sha256||(update&&result.replaced!==req.id))\n    throw problem('RECEIPT_UNKNOWN','Unexpected import receipt. Inspect state before retrying.');\n  const rendered=await page.waitForFunction(({instance,revision})=>{\n    const f=window.webcad.api.getState().display?.rendered;\n    return f?.documentInstanceId===instance&&f.revision===revision;\n  },{instance:identity.documentInstanceId,revision:result.revision},{timeout:15000}).then(()=>true,()=>false);\n  return {...result,status:'committed',instance:identity.documentInstanceId,bytes:bytes.length,key,rendered};\n}\n\nasync function dispatch(req){\n  const task=await useTaskSpace(req.space),page=task.page(req.page);\n  const url=new URL(await page.url());\n  if(url.origin!=='http://localhost'||!url.pathname.startsWith('/webcad/'))\n    throw problem('WRONG_PAGE','Expected http://localhost/webcad/');\n  const state=await page.evaluate(action=>{\n    const api=window.webcad.api;\n    const c=api.connect();\n    const basic={context:c.context,ready:c.canExecute,blockers:c.blockers,version:c.pageApiVersion,buildId:c.buildId};\n    if(['run','read','readMany','workbench'].includes(action))return basic;\n    const caps=api.files.capabilities();\n    const full=action==='state';\n    const s=api.getState({compact:!full,include:full?['bodies','features','selection']:\n      action==='update'?['features']:action==='pull'?['bodies']:['summary'],\n      ...(full||action==='update'?{featureFields:['id','name','op','refs']}:{}),\n      ...(full||action==='pull'?{bodyFields:full?['id','name','bounds','volume','solidCount']:['id']}:{} )});\n    return {...basic,selection:s.selection,manualTask:c.manualTask??null,preview:s.previewInfo?.owner??null,\n      limits:caps.typedByteBudgets,replace:caps.replaceExactSource,renderRevision:s.display?.rendered?.revision,\n      bodies:s.bodies??[],features:s.features??[]};\n  },req.action);\n  req.sessionId=state.context.sessionId;\n  const {revision,documentInstanceId}=state.context;\n  if(req.instance&&req.instance!==documentInstanceId)\n    throw problem('INSTANCE_MISMATCH','Document changed. Reconnect explicitly.');\n  if(req.revision!=null&&req.revision!==revision)\n    throw problem('REVISION_CONFLICT','Read current state before editing.',{revision});\n  if(req.action==='state')return state;\n  if(req.action==='read'||req.action==='readMany'){\n    const many=req.action==='readMany';\n    const requests=many?req.requests:[req];\n    if(!Array.isArray(requests)||requests.length<1||requests.length>20)\n      throw problem('PARAM_SCHEMA_INVALID','Expected 1\u201320 read requests');\n    const queries=requests.map(({method,args={}})=>{\n      if(!discovery.has(method)&&!inspection.has(method))throw problem('UNKNOWN_ACTION','Not an inspection method');\n      const input={...args};\n      if(inspection.has(method))input.context=state.context;\n      if(method==='surfaceAnalysis'){\n        if(input.mode==='clear')throw problem('UNKNOWN_ACTION','Display changes are not read-only');\n        input.showInView=false;\n      }\n      return {method,args:input};\n    });\n    const receipt=await page.evaluate(async({queries,context})=>{\n      const a=window.webcad.api;\n      const {revision,...identity}=context;\n      const valid=()=>{\n        const live=a.createRequestContext();\n        return live.expectedRevision===revision&&Object.keys(identity).every(k=>live[k]===identity[k]);\n      };\n      const items=[];\n      for(const query of queries){\n        if(!valid())break;\n        items.push(await a.invoke(query));\n      }\n      if(items.length!==queries.length||!valid())\n        return {error:{code:'REVISION_CONFLICT',message:'Document changed during read. Refresh state.'}};\n      return {revision,items};\n    },{queries,context:state.context});\n    return many||receipt.error?receipt:receipt.items[0];\n  }\n  if(req.action==='workbench'){\n    if(req.revision!==revision)throw problem('REVISION_CONFLICT','An explicit revision is required');\n    if(!state.ready&&!['apply','cancel'].includes(req.method))\n      throw problem('NOT_READY','Review the active task or preview first.',{blockers:state.blockers});\n    if(!['importDefinition','putScript','setParameters','preview','apply','cancel'].includes(req.method))\n      throw problem('UNKNOWN_ACTION','Invalid workbench operation');\n    return page.evaluate(({method,args,context,key})=>{\n      const a=window.webcad.api;\n      a.getTool({id:method});\n      const {revision,...identity}=context;\n      return a.invoke({method,args:{...args,context:{...identity,expectedRevision:revision},idempotencyKey:key}});\n    },{method:'workbench.'+req.method,args:req.args,context:state.context,key:req.key});\n  }\n  if(!state.ready)throw problem('NOT_READY','WebCAD is busy or blocked',{blockers:state.blockers});\n  if(req.action==='run'){\n    if(req.revision!==revision)throw problem('REVISION_CONFLICT','An explicit revision is required');\n    return page.evaluate(async({steps,key,context})=>{\n      const a=window.webcad.api;\n      const ids=new Set(['run']);\n      for(const step of steps)ids.add(step.method==='add'?step.args.op:step.method);\n      for(const id of ids)a.getTool({id});\n      let cursor;\n      do{\n        const page=a.readDocs({docId:'api.run',...(cursor?{cursor}:{})});\n        if(!page.text||cursor&&cursor===page.nextCursor)throw Error('Cannot read api.run contract');\n        cursor=page.nextCursor;\n      }while(cursor);\n      const {revision,...identity}=context;\n      return a.run({steps,context:{...identity,expectedRevision:revision},idempotencyKey:key});\n    },{context:state.context,key:req.key,steps:req.steps});\n  }\n  return transfer(page,req,state);\n}\n\nexport async function exchange(req){\n  let result;\n  try{result=await dispatch(req);}\n  catch(e){result={error:{code:e.code||'RECEIPT_UNKNOWN',message:e.message,revision:e.revision,blockers:e.blockers,affectedFeatureIds:e.affectedFeatureIds}};}\n  if(result.error&&result.status!=='read')result={...result,error:{...result.error,key:req.key,runId:result.runId,revision:result.context?.revision??result.error.revision}};\n  const json=JSON.stringify(result,(k,v)=>k==='sessionId'&&v===req.sessionId?undefined:v);\n  console.log('WEBCAD:'+Buffer.from(json).toString('base64'));\n}\n", "demo.py": `"""Exercise a local OCP model, native WebCAD feature and editable script in a blank page."""
+import argparse
+import math
+
+import build123d as bd
+from OCP.BRepCheck import BRepCheck_Analyzer
+from OCP.BRepGProp import BRepGProp
+from OCP.GProp import GProp_GProps
+
+from webcad import Workspace, WebCADError
+
+
+BORE = """defineWorkbench({
+  apiVersion: 1, title: '\u53EF\u8C03\u53F3\u5B54',
+  fields(v, ui) {
+    return [ui.body('stock',{label:'\u6765\u6E90'}), ui.number('diameter',{label:'\u5B54\u5F84 (mm)',min:1,max:6,default:3})];
+  },
+  build(v, cad) {
+    const drill=cad.model('cylinder',{center:[8,0,-1],direction:[0,0,1],radius:v.diameter/2,height:5});
+    const piece=cad.model('cut',{},[cad.input(v.stock),drill]);
+    cad.output({key:'plate',name:'\u53CC\u5B54\u8FDE\u63A5\u7247',shape:piece,replaceInputs:[v.stock]});
+  }
+});"""
+
+
+def plate(length):
+    shape = bd.Box(length, 14, 3, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    return bd.fillet(shape.edges().filter_by(bd.Axis.Z), radius=5)
+
+
+def demo(w):
+    state = w.state()
+    if state["features"] or state["bodies"] or not state["ready"]:
+        raise RuntimeError("This example needs a blank, ready WebCAD document")
+    first = w.show(plate(24), "\u8FDE\u63A5\u7247", revision=state["context"]["revision"])
+    stock = plate(30)
+    source = w.show(stock, replace=first)
+    assert source["id"] == first["id"] and source["rendered"]
+    try:
+        w.show(stock, replace=first)
+    except WebCADError as error:
+        assert error.code == "REVISION_CONFLICT"
+    else:
+        raise AssertionError("A stale revision was accepted")
+    w.read("getTool", id="hole")
+    batch = w.add("hole", dict(radius=2, depth=5, x=-8, y=0, z=-1, axis="Z", direction=1),
+                  refs=[source["id"]], revision=source["revision"])
+    if batch["status"] != "completed":
+        raise RuntimeError(batch)
+    drilled = batch["results"][0]["result"]
+    try:
+        w.show(stock, replace=source["id"], revision=drilled["revisionAfter"])
+    except WebCADError as error:
+        assert error.code == "UNSAFE_LEGACY_REFERENCE"
+    else:
+        raise AssertionError("A dependent import was overwritten")
+    draft = w.workbench("putScript", source=BORE, revision=drilled["revisionAfter"])
+    wb = draft["workbenchId"]
+    params = dict(stock=drilled["createdBodyIds"][0], diameter=3)
+    edit = w.workbench("setParameters", workbenchId=wb, parameters=params,
+                       revision=draft["context"]["revision"])
+    preview = w.workbench("preview", workbenchId=wb, revision=edit["context"]["revision"])
+    expected = stock.volume - math.pi * (2**2 + 1.5**2) * 3
+    if abs(preview["outputs"][0]["volume"] - expected) > 1e-6:
+        raise RuntimeError("Unexpected volume, leaving the preview uncommitted")
+    applied = w.workbench("apply", workbenchId=wb, runId=preview["runId"],
+                          revision=preview["context"]["revision"],
+                          expectedSourceHash=preview["sourceHash"],
+                          expectedParameterHash=preview["parameterHash"])
+    body = applied["createdBodyIds"][0]
+    revision = applied["context"]["revision"]
+    assert w.read("workbench.read", workbenchId=wb)["committedParameters"] == params
+    assert w.read("surfaceAnalysis", bodyId=body, mode="edgeAudit")["strictValid"]
+    returned = w.pull_shape(body, revision=revision)
+    assert BRepCheck_Analyzer(returned, True, False, True).IsValid()
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(returned, props)
+    assert abs(props.Mass() - expected) < 1e-6
+    print(f"WebCAD revision {revision}, volume {props.Mass():.6f} mm3, workbench {wb}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("space", help="Existing ego task space name or ID")
+    parser.add_argument("page", help="Blank WebCAD page label")
+    args = parser.parse_args()
+    demo(Workspace(args.space, args.page))
+` };
 export {
   PAGE_CLIENT_FILE_METHODS,
   PAGE_CLIENT_METHODS,
   createPageClient,
   findLocalRoutes,
   findRoutes,
+  localCadSources,
   readStageChain,
   sealStage,
   stages

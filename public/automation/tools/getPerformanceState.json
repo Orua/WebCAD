@@ -2,7 +2,7 @@
   "id": "getPerformanceState",
   "title": "getPerformanceState",
   "category": "page-method",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -134,5 +134,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:375d4d2aa01b7af5d0c1ab1f4adefe978c586a46246165f6b26d6811c5f2ce00"
+  "docsHash": "sha256:19004eeb689fcd7369851a892c7f7ce173b2f1691415a27eae02fac6284ca049"
 }

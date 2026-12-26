@@ -2,7 +2,7 @@
   "id": "awaitJob",
   "title": "awaitJob",
   "category": "page-method",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -116,5 +116,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1dcbbbec4ba03aafca82e11c0ade9d323645a257f9fe79541ee02991ac128afb"
+  "docsHash": "sha256:d9fe0122e0ade3eae814bc1afd13f0c51a32e834292ad1bd1833bb05f30e957c"
 }

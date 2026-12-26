@@ -2,7 +2,7 @@
   "id": "searchTools",
   "title": "searchTools",
   "category": "page-method",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -12,7 +12,7 @@
     "method": "searchTools",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "searchTools({query,category?,limit?,cursor?}); query 字符串必需，limit 1..50；中英文按相关度排序，空查询分页列出目录。",
+  "description": "searchTools({query,category?,limit?,cursor?,compact?}); compact:true 精简候选，完整选择依据和参数请用 getTools 取卡。 query 字符串必需，limit 1..50；中英文按相关度排序，空查询分页列出目录。",
   "synonyms": [
     "searchTools",
     "搜索",
@@ -20,7 +20,7 @@
     "中文",
     "目录"
   ],
-  "inputContract": "searchTools({query,category?,limit?,cursor?}); query 字符串必需，limit 1..50；中英文按相关度排序，空查询分页列出目录。",
+  "inputContract": "searchTools({query,category?,limit?,cursor?,compact?}); compact:true 精简候选，完整选择依据和参数请用 getTools 取卡。 query 字符串必需，limit 1..50；中英文按相关度排序，空查询分页列出目录。",
   "outputContract": "工具摘要、selectionGuide（所属组、何时选择及相似候选区别）、label/docsHash、score/matchedTerms、total、nextCursor、catalogHash；全目录比较见 api.tool-selection；结果是候选能力，不是已验证的执行计划。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
@@ -35,6 +35,9 @@
     "type": "object",
     "additionalProperties": false,
     "properties": {
+      "compact": {
+        "type": "boolean"
+      },
       "query": {
         "type": "string",
         "maxLength": 500
@@ -61,6 +64,9 @@
     "type": "object",
     "additionalProperties": false,
     "properties": {
+      "compact": {
+        "type": "boolean"
+      },
       "query": {
         "type": "string",
         "maxLength": 500
@@ -150,5 +156,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3c74db2cbb0977b856ad61212d89ca6a5935b60a7d9bbb5629d5bb4a912f8ce4"
+  "docsHash": "sha256:566bebb31942a7c707f9f6b4cca7b6b8c7ad4405692e66eb36a8dd17889e14ee"
 }

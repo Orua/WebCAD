@@ -20,7 +20,7 @@
     "裁线同参修正"
   ],
   "category": "workbench",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "identity",
   "description": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正、裁线同参修正），读取不会安装。",
   "purpose": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正、裁线同参修正），读取不会安装。",
@@ -224,5 +224,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:22b33914ab662053358254f25ed66c52a31242e9e39215e4dc2e50b86f453feb"
+  "docsHash": "sha256:0cff1ac7b0d824047c1e0558912f74c21459df24642036d461e884735c44bcec"
 }

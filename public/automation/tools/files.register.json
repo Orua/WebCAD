@@ -8,7 +8,7 @@
   "id": "files.register",
   "title": "files.register",
   "category": "file",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contextPolicy": "none",
   "label": "登记文件资源",
   "synonyms": [
@@ -57,7 +57,8 @@
   },
   "additionalDocs": [
     "api.exact-source-assets",
-    "api.mesh-assets"
+    "api.mesh-assets",
+    "api.local-cad"
   ],
   "documentLimits": {
     "maxFeatures": 2000,
@@ -154,5 +155,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:94e7b802d5ecfd2725ea241d26ce940a77def09c8684f7dcb3a324b427ec8ca2"
+  "docsHash": "sha256:e585256d65c10c87a64bdf0128a57c32a09cbbfb63c9160f323f5a0ed822b39c"
 }

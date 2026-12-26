@@ -11,6 +11,7 @@
 缓存规则：仅当完整内容仍可用时才传 knownHash/knownHashes；仅记得哈希或读过的ID时不传。工具版本变更重新读取卡；活文档状态和拓扑编号永不当静态缓存使用。
 未命中：缩小到一个明确能力词，或按 ID/工具组查找。无合适工具时返回能力缺口和缺少的来源，不重复搜索同一个词，不猜测不存在的工具。
 
+Codex 本地 Python、text-to-cad 构造函数和 WebCAD 双向加工走 local-cad，首读 api.local-cad。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity

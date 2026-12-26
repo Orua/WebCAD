@@ -1,9 +1,9 @@
 {
   "product": "WebCAD",
-  "pageApiVersion": "2.0.0",
-  "buildId": "570d76fe46946c998ba918857452cb7ead345186-src-4a9e29063738963f",
-  "catalogHash": "sha256:b7ba1dbf46b093378f37217233aff3760d443c2dd73f4bc335229539e169ee94",
-  "docsHash": "sha256:75b2a3a9394a0d3819ff48e582fe09c3bd88d58d51ba473db921e1648db44e6b",
+  "pageApiVersion": "2.1.0",
+  "buildId": "f4b9caa15d832937fbd54221764c42fde7dec943-src-fc2c877664cf365d",
+  "catalogHash": "sha256:45416dff98295d39507f6b050eef5b36b14c02d1585d4b9e688567a045d261f4",
+  "docsHash": "sha256:a130d209abb8bc0a058f3bec4670842805dc34efe32822864f4d385393368aff",
   "version": 1,
   "entrypoint": "window.webcad.api.connect",
   "startUrl": "automation/agent-start.html",
@@ -27,6 +27,7 @@
       "loading": "route -> one workflow/method -> selected branch complete cards; never bulk context"
     },
     "assemblyDocId": "api.modeling.methods.interlocked-assembly",
+    "localCadDocId": "api.local-cad",
     "stageEvidenceDocId": "api.stage-evidence",
     "policy": "required-on-first-handshake",
     "cache": "source-base-url + catalogHash + docsHash",
@@ -37,6 +38,15 @@
       "api.knowledge-cache",
       "api.connection"
     ]
+  },
+  "localCad": {
+    "docId": "api.local-cad",
+    "routeId": "local-cad",
+    "host": "ego-browser",
+    "target": "http://localhost/webcad/",
+    "client": "scripts/local-cad/webcad.py",
+    "transport": "host-python-memory-brep",
+    "requires": "Authorized local task space, tab and host Python."
   },
   "localKit": {
     "archiveUrl": "automation/agent-bundle.zip",
@@ -56,13 +66,13 @@
   "steps": [
     {
       "id": "bind-tab",
-      "action": "Bind the user-selected WebCAD tab using the current host documentation.",
+      "action": "Bind the user-selected WebCAD tab.",
       "check": "Verify the actual tab identity; preserve its current document and do not reload it."
     },
     {
       "id": "list-capabilities",
       "action": "Read tab.capabilities.list() when the current host provides it.",
-      "check": "DOM read access alone neither proves nor rules out an authorized page-script channel."
+      "check": "Confirm script access separately from DOM access."
     },
     {
       "id": "read-cdp-docs",
@@ -96,13 +106,13 @@
     }
   ],
   "constraints": [
-    "WebCAD is standalone small-hardware CAD software; Agent automation and Services are optional extensions, not prerequisites for manual local modeling.",
-    "Current host documentation takes priority over examples in this metadata.",
-    "A host transport failure does not prove that the WebCAD page API is unavailable.",
-    "Do not reload or replace an existing document to establish a connection.",
-    "Do not install a service, bridge or alternate transport to bypass host restrictions.",
-    "The local kit is optional and installs only after host/user opt-in; it does not grant browser access.",
-    "Do not use the manual JSON debug panel as an automatic connection fallback."
+    "Manual local CAD works without Agent or Services.",
+    "Follow current host documentation.",
+    "Transport failure does not imply API failure.",
+    "Never reload or replace a document to connect.",
+    "Never bypass host limits with services or bridges.",
+    "Kit installation requires opt-in and grants no browser access.",
+    "No automatic fallback to the JSON debug panel."
   ],
   "linkBase": "page deployment root; resolve paths against the CAD page URL",
   "firstCall": "window.webcad.api.connect({queries:[\"本次任务能力\"],limit:2,includeContracts:true})",

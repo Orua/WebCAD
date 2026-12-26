@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:b7ba1dbf46b093378f37217233aff3760d443c2dd73f4bc335229539e169ee94",
-  "docsHash": "sha256:75b2a3a9394a0d3819ff48e582fe09c3bd88d58d51ba473db921e1648db44e6b",
+  "catalogHash": "sha256:45416dff98295d39507f6b050eef5b36b14c02d1585d4b9e688567a045d261f4",
+  "docsHash": "sha256:a130d209abb8bc0a058f3bec4670842805dc34efe32822864f4d385393368aff",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -90,6 +90,50 @@
   },
   "selectionPolicy": "Read api.reading-map once; route by task; read only readFirst; compare selectionGuide; fetch selected complete cards. docs/tools are candidates, not mandatory bulk reads. Exact UI actions use routes.json. Live IDs come from the page.",
   "routes": [
+    {
+      "id": "local-cad",
+      "title": "本机 Python 精确模型直传与双向加工",
+      "keywords": [
+        "本地Python",
+        "本地编程",
+        "Codex 本地建模",
+        "本地建模",
+        "精确形状直传",
+        "内存直传",
+        "取回几何",
+        "build123d",
+        "CadQuery",
+        "OCP",
+        "text-to-cad",
+        "Workspace.show",
+        "pull_shape"
+      ],
+      "readFirst": "api.local-cad",
+      "docs": [
+        "api.local-cad",
+        "api.run",
+        "api.workbench",
+        "api.connection"
+      ],
+      "tools": [
+        "files.register",
+        "files.import",
+        "files.export",
+        "files.read",
+        "files.release",
+        "getState",
+        "run",
+        "measure",
+        "surfaceAnalysis",
+        "workbench.putScript",
+        "workbench.setParameters",
+        "workbench.preview",
+        "workbench.apply",
+        "workbench.read"
+      ],
+      "note": "仅限授权的本机宿主和指定 localhost 工程。用 Workspace.show 发送内存形状，用页面原生加工，再 pull_shape 取回精确实体。",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
     {
       "id": "modeling.precise-details",
       "title": "干拼、立体叠压、分组加工和局部补口",
