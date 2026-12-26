@@ -43,7 +43,7 @@ const groups = {
   kernel: [
     'project-insertion','rebuild-performance','core-tools-regressions','d-buckle-boundary','history-compatibility','keyring-history','rod-junction','source-free-junction',
     'blend-radius-page', 'blend-radius-search', 'blend-radius', 'bounds-alignment',
-    'bump-set', 'ellipsoid', 'face-origin-restore', 'guided-loft-dispatch',
+    'bump-set', 'ellipsoid', 'face-origin-copy', 'face-origin-restore', 'guided-loft-dispatch',
     'flat-back-workbench', 'guided-loft-kernel', 'headless-cli', 'local-checkpoint', 'loft-caps',
     'loft-guides', 'loft-profiles', 'loft-spine', 'region-volume', 'native-boolean-lifetime', 'projected-groove', 'mirror-variation', 'rebuild-pool', 'legacy-topology-marker',
     'robust-union', 'semantic-blend-integration', 'smooth-transition-semantic',
