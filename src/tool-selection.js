@@ -139,7 +139,7 @@ const groups = [
     scultaPart:'从一段已声明单位的 Sculta 字面参数构造单个精确实体，使用源坐标。',
     fittedSurface:'由结构化点阵拟合单张 B 样条面；不会自动生成封闭实体。',
     surfaceFairing:'用和源 STEP 绑定的高度位移场修顺现有样条面与共边，保留俯视轮廓并回读闭合实体。',
-    surfaceSculpt:'点选或圈定现有 STEP 样条面的局部区域，沿设定方向软推拉，并锁定面边界。',
+    surfaceSculpt:'点选或圈定当前模型 B 样条面的局部区域，沿设定方向软推拉，并锁定面边界。',
     surfaceFill:'精确椭圆形平面直接用 ellipse 边界，在 XY 方向以中心和整轴尺寸建一张平面。一圈坐标或现有边可叠加内点、导向边和邻面连续性，生成曲面或按厚度成体。',
     ...mapTools(s=>s.notes),
     mixedCurve:'将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。',

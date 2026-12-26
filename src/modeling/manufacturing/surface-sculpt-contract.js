@@ -3,7 +3,7 @@ const mode=(kind,properties={},required=[])=>({type:'object',additionalPropertie
   properties:{kind:{const:kind},...properties},required:['kind',...required]});
 
 export const surfaceSculptOperation={
-  description:'局部曲面变形 / Local soft deformation of an existing STEP face',refs:1,
+  description:'局部曲面变形 / Local soft deformation of a B-spline face',refs:1,
   paramsSchema:{type:'object',additionalProperties:false,required:['faceId','scope','direction','influenceMm'],properties:{
     strategy:{enum:['displace','fair'],description:'Default displace requires signed movement. Fair smooths local control heights with an optional positive displacement limit.'},
     fairing:{type:'object',additionalProperties:false,description:'Optional controls for strategy=fair. Returns paired D2 quality samples and signed volume change on solids.',properties:{

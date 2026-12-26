@@ -214,6 +214,21 @@ test('sculpts and fairs a split fill at its reported face center while preservin
   }finally{kernel.dispose();}
 });
 
+test('surface sculpt on an analytic box face explains the B-spline requirement',async()=>{
+  const kernel=new CadKernel(oc);
+  const box={id:'box',op:'box',refs:[],params:{width:30,depth:20,height:12}};
+  const doc={version:2,imports:{},features:[box]};
+  try{
+    await kernel.rebuild(doc);
+    const top=(await kernel.queryGeometry('box','face',{})).items.find(item=>Math.abs(item.center[2]-12)<1e-6);
+    const sculpt={id:'sculpt',op:'surfaceSculpt',refs:['box'],params:{faceId:top.topologyId,
+      scope:{kind:'point',pointMm:top.pointOnFace},direction:{kind:'normal'},amountMm:1.5,influenceMm:5}};
+    await assert.rejects(kernel.rebuild({...doc,features:[box,sculpt]}),
+      error=>error.code==='SCULPT_UNSUPPORTED_FACE'&&/当前模型中的 B 样条/.test(error.message)&&!/STEP/.test(error.message));
+    assert.equal(kernel.active.size,1);
+  }finally{kernel.dispose();}
+});
+
 test('exact flat-face path keeps its normal and a marked box edge retains its measured angle',()=>{
   const solid=cad.makeBox([-2,-2,0],[2,2,3]);
   try {

@@ -333,7 +333,8 @@ export function buildSurfaceSculpt(isolated,params,oc){
   const faces=isolated.faces,owned=[],hold=value=>{owned.push(value);return value;};
   try{
     const face=faces[params.faceId];
-    if(!face||face.geomType!=='BSPLINE_SURFACE')fail('SCULPT_UNSUPPORTED_FACE','请选择已有 STEP 的 B 样条曲面');
+    if(!face||face.geomType!=='BSPLINE_SURFACE')
+      fail('SCULPT_UNSUPPORTED_FACE','曲面变形需要 B 样条选面，请选择当前模型中的 B 样条曲面。');
     const location=hold(new oc.TopLoc_Location());
     const support=hold(oc.BRep_Tool.Surface(face.wrapped,location));
     if(typeof support.InsertUKnot!=='function'||support.UDegree()<3||support.VDegree()<3)
