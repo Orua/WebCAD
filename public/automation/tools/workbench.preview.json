@@ -16,7 +16,7 @@
     "脚本预览"
   ],
   "category": "workbench",
-  "version": "1.89.0",
+  "version": "1.90.0",
   "contextPolicy": "revision",
   "description": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。",
   "purpose": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。",
@@ -258,5 +258,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b374ef2688070c8556716ad53288bde404abc8146c1f6d3cb1012b0631c63c8a"
+  "docsHash": "sha256:91cd1e972cf48a6ad921d965d1cdc8b077dde8df5e46910526dfcd18702c7ee6"
 }

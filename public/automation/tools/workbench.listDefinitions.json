@@ -14,7 +14,7 @@
     "listDefinitions"
   ],
   "category": "workbench",
-  "version": "1.89.0",
+  "version": "1.90.0",
   "contextPolicy": "identity",
   "description": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正、裁线同参修正），读取不会安装。",
   "purpose": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正、裁线同参修正），读取不会安装。",
@@ -218,5 +218,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9f85c8a24744a3f8f39c80983af02bc487d6067cf2a00dfd711ba6404b67e9e4"
+  "docsHash": "sha256:ebf205142f248565bbcf91f137538cc51b95cc1bf13fff280c5f06b7b0aeaf19"
 }

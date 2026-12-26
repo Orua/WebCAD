@@ -8,7 +8,7 @@
   "title": "重置参考锚点（工作基准）",
   "description": "args:{scope:\"position\"|\"orientation\"|\"all\"}；只重置指定部分。",
   "category": "command",
-  "version": "1.89.0",
+  "version": "1.90.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -238,5 +238,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bb0f29f7e6024bf69b0f3183e13f06ebf75087f89e0a4851f7219af61130cd73"
+  "docsHash": "sha256:60666d6693d9ea7ea2d6e2d04ab29aaed05680d1ff6ddf5e6faf25ea478730b8"
 }

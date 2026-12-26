@@ -2,7 +2,7 @@
   "id": "readVector",
   "title": "readVector",
   "category": "page-method",
-  "version": "1.89.0",
+  "version": "1.90.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -211,6 +211,10 @@
         "chooseWhen": "将当前选定边投影为派生解析轮廓，保留来源关系。"
       },
       {
+        "id": "prepareCageEdit",
+        "chooseWhen": "从当前细分特征读取控制笼，按选择和固定点试算变形、笔刷或拓扑候选；不会写入工程。"
+      },
+      {
         "id": "prepareProfileEdit",
         "chooseWhen": "计算修剪/延伸/圆角等轮廓编辑候选；须再按回执提交修改。"
       }
@@ -218,5 +222,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b730b6f0d64e065c80e416658722b718b5d408513cc4f831a84d136e0ae9ecde"
+  "docsHash": "sha256:ebbce77c380fced1e8e07a962fd1894531d4f72c1d1b351b7fd7df5fac9dd775"
 }

@@ -2,7 +2,7 @@
   "id": "projectProfile",
   "title": "projectProfile",
   "category": "page-method",
-  "version": "1.89.0",
+  "version": "1.90.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -231,6 +231,10 @@
         "chooseWhen": "根据明确轮廓控制数据追踪双窗轮廓；不等于完成三维建模。"
       },
       {
+        "id": "prepareCageEdit",
+        "chooseWhen": "从当前细分特征读取控制笼，按选择和固定点试算变形、笔刷或拓扑候选；不会写入工程。"
+      },
+      {
         "id": "prepareProfileEdit",
         "chooseWhen": "计算修剪/延伸/圆角等轮廓编辑候选；须再按回执提交修改。"
       }
@@ -238,5 +242,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f0b8dfbb0cbfb9dc690954f3eb08d0f50c8be3028a6acf861a064789ae219957"
+  "docsHash": "sha256:8b769e1108598cb3a5365d091dcc71f903dc48e8a63b65898d02db9b0f916d59"
 }

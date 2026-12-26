@@ -7,7 +7,7 @@
   "id": "files.inspectInsert",
   "title": "files.inspectInsert",
   "category": "file",
-  "version": "1.89.0",
+  "version": "1.90.0",
   "contextPolicy": "none",
   "label": "inspectInsert",
   "synonyms": [
@@ -226,5 +226,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:9d3bea9aa1119a79fde2c5c7d44ada5fb81e7cb0535f634b2bd3f24f65a15030"
+  "docsHash": "sha256:4e187bf88247527f6be253dbb66b591fb43b3a3e1985e959b7dae3009a672ba0"
 }

@@ -1639,6 +1639,10 @@
         "chooseWhen": "将当前选定边投影为派生解析轮廓，保留来源关系。"
       },
       {
+        "id": "prepareCageEdit",
+        "chooseWhen": "从当前细分特征读取控制笼，按选择和固定点试算变形、笔刷或拓扑候选；不会写入工程。"
+      },
+      {
         "id": "prepareProfileEdit",
         "chooseWhen": "计算修剪/延伸/圆角等轮廓编辑候选；须再按回执提交修改。"
       },
@@ -1654,5 +1658,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f72396962087fe61c12a53505eda949738409d1353c47f56c363210c8f326d76"
+  "docsHash": "sha256:c6ad0925ea4de3b7820613a2509bc5420185ff5248d37fb552ebd2ec71b53e49"
 }

@@ -2,7 +2,7 @@
   "id": "pasteSelection",
   "title": "pasteSelection",
   "category": "page-method",
-  "version": "1.89.0",
+  "version": "1.90.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -191,5 +191,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cec022e3d02030e4d48bee19663436599e3bdd7906f4b017342b3665dc0c5b74"
+  "docsHash": "sha256:e35887ea9c6a02f02bdccbe017cebd38e1f2deeeb34951fbcabcc3af8ee443a4"
 }

@@ -71,6 +71,7 @@ measureRelation: contextPolicy=identity
 inspectDesign: contextPolicy=identity
 inspectPrintability: contextPolicy=identity
 inspectProfile: contextPolicy=identity
+prepareCageEdit: contextPolicy=revision
 prepareProfileEdit: contextPolicy=identity
 inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity

@@ -1470,13 +1470,17 @@
   "editSubdCage": {
     "tools": [
       "subdBody",
+      "prepareCageEdit",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel",
       "feature.edit",
       "getState",
       "getHistory",
       "getDebugReport"
     ],
     "method": "execute",
-    "usage": "subdBody 可选 conversionMode=adaptive，按 fittingTolerance 检查最终采样偏差，读取 conversion.adaptive。读取历史中 subdBody 的原始 cage，以 feature.edit 提交修改后的 cage 或追加 brushes。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getState({fields:[\"inspection\"]}) 的 inspection.cage 读取局部草稿、软权重、笔刷预览和世界显示点。getState 回读实体 subdApproximation 与最终偏差的世界坐标。"
+    "usage": "subdBody 可选 conversionMode=adaptive，按 fittingTolerance 检查最终采样偏差，读取 conversion.adaptive。prepareCageEdit 读取控制笼或试算软选、拓扑和笔刷，用返回的 featureEdit 预览后提交。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getState({fields:[\"inspection\"]}) 的 inspection.cage 读取局部草稿、软权重、笔刷预览和世界显示点。getState 回读实体 subdApproximation 与最终偏差的世界坐标。"
   },
   "inspectSurfaceQuality": {
     "tools": [
@@ -2195,6 +2199,7 @@ measureRelation: contextPolicy=identity
 inspectDesign: contextPolicy=identity
 inspectPrintability: contextPolicy=identity
 inspectProfile: contextPolicy=identity
+prepareCageEdit: contextPolicy=revision
 prepareProfileEdit: contextPolicy=identity
 inspectConstraints: contextPolicy=identity
 projectProfile: contextPolicy=identity

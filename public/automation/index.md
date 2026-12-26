@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.89.0 · 操作目录 sha256:859d65da0d98df465370abce736f690e555f3586186b42ea0c55d46851a7e805
+API 1.90.0 · 操作目录 sha256:977638c9865d5991713c1407cc157d96cfc3350ba6a873072612136f950e5760
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -75,6 +75,7 @@ API 1.89.0 · 操作目录 sha256:859d65da0d98df465370abce736f690e555f3586186b42
 - `inspectDesign`
 - `inspectPrintability`
 - `inspectProfile`
+- `prepareCageEdit`
 - `prepareProfileEdit`
 - `inspectConstraints`
 - `projectProfile`
@@ -404,6 +405,7 @@ API 1.89.0 · 操作目录 sha256:859d65da0d98df465370abce736f690e555f3586186b42
 - `inspectDesign` · page-method · inspectDesign({context,requirements,requirePass?:false})；1–64项{id,bodyId,kind:bounds|solidCount|material,evidence:{kind:drawing|user|assumption,reference}}。bounds加sizeMm:[X,Y,Z]/明确toleranceMm；solidCount加count；material加points/expected:inside|outside，可选toleranceMm、sourceId、role:ridge|slope|hole|modifiable、maxSurfaceDistanceMm。总计<=128个世界XYZ材料点。回执含petalSummary（按sourceId汇总失配点与最大偏差）。完整字段见api.design-checks。
 - `inspectPrintability` · page-method · inspectPrintability({context,bodyId,angleLimitDeg?:45}); angleLimitDeg 在 0 与 90 度之间。
 - `inspectProfile` · page-method · inspectProfile({context,bodyId})；bodyId 指向当前 sketchProfile 解析来源，不接收过期 ID。界面检查选项按需展开；API 不依赖界面展开状态。
+- `prepareCageEdit` · page-method · prepareCageEdit({context,featureId,selection?:{vertexIds?,edges?,faceIds?},pinnedVertexIds?,edit?})。传当前 expectedRevision，控制笼顶点和面从 0 编号，边传两端顶点编号。省略 edit 读取局部控制笼与边表。edit.kind 可取 move、rotate、scale、insert、slide、subdivide、extrude、crease、symmetry、boundary、weld、brush。位移在控制笼局部坐标中，软选择用 move.soft，笔刷用 brush.stroke。拓扑 amount 依次对应插入比、滑动比、内收比、挤出毫米、锐边权重、配对容差毫米、沿轴位移毫米、焊接容差毫米。
 - `prepareProfileEdit` · page-method · prepareProfileEdit({context,bodyId,mode:"intersections"|"trim"|"extend"|"trimCircle"|"fillet",entityId?,targetId?,edgeIds?,endpoint?,candidateId?,startCandidateId?,endCandidateId?,keepSide?,radiusMm?,arcId?,output?})。二维圆角可用 edgeIds:[两条当前边索引] 替代 entityId/targetId，支持解析轮廓及其未缩放的移动/旋转副本，选择先后不限；须显式 radiusMm 与新 arcId。
 - `inspectConstraints` · page-method · inspectConstraints({context,bodyId})；当前保存的 sketchProfile 或 profileConstraints 派生轮廓。只读诊断已有关系；矩形转换为明确四条解析边并保留形状关系。
 - `projectProfile` · page-method · projectProfile({context,bodyId,edgeIds:[当前边索引],frame?:{origin,quaternion}})；或用 pointWorld:[x,y,z] 投影明确坐标点。
