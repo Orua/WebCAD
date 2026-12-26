@@ -227,7 +227,16 @@ test('versioned preview updates reject stale generations and keep draft edits ou
  const context={sessionId:'s',documentId:'d',documentInstanceId:'i',expectedRevision:4};
  const update=(generation,key)=>service.execute({context,idempotencyKey:key,action:'preview.update',args:{previewId:'preview-1',expectedGeneration:generation,patch:{params:{width:25}}}});
  const first=await update(1,'update-1');assert.equal(first.status,'previewing');assert.equal(first.preview.generation,2);assert.equal(s.revision,4);assert.equal(s.features.length,0);
- assert.equal((await update(1,'stale')).error.code,'STALE_REFERENCE');
+ const stale=await update(1,'stale');
+ assert.equal(stale.error.code,'STALE_REFERENCE');
+ assert.equal(stale.error.path,'args.expectedGeneration');
+ for(const action of ['preview.commit','preview.cancel']){
+   for(const [previewId,path] of [['preview-1','args.expectedGeneration'],['other','args.previewId']]){
+     const r=await service.execute({context,idempotencyKey:crypto.randomUUID(),action,args:{previewId,expectedGeneration:1}});
+     assert.equal(r.error.code,'STALE_REFERENCE');
+     assert.equal(r.error.path,path);
+   }
+ }
  assert.equal((await service.execute({context,idempotencyKey:'bad-commit',action:'preview.commit',args:{previewId:'preview-1',expectedGeneration:1}})).error.code,'STALE_REFERENCE');
  const cancelled=await service.execute({context,idempotencyKey:'cancel-2',action:'preview.cancel',args:{previewId:'preview-1',expectedGeneration:2}});assert.equal(cancelled.status,'no_change');assert.equal(cancelled.preview.active,false);
 });
@@ -432,4 +441,19 @@ test('failed candidate recovery distinguishes uncommitted steps and stale select
  const describe=code=>failureContext([{id:'candidate',op:'fillet'}],'candidate','feature',{code}).recoverySuggestion;
  assert.match(describe('GEOMETRY_INVALID'),/未提交.*重新添加/);
  assert.match(describe('STALE_REFERENCE'),/重新选择/);
+});
+
+test('repeat display edits preserve undo while changed overrides and mixed targets still commit',async()=>{
+ const {unchangedEditorAction:same}=await import('../src/editor-actions.js');
+ const base={name:'plate',features:[{id:'b',name:'pin'}],hidden:['a','b'],colors:{b:'#2051cc'},appearance:{b:'design'}};
+ const args={bodyIds:['b'],featureId:'b',visible:false};
+ for(const [action,patch] of [['feature.rename',{features:[{id:'b',name:'other'}]}],['document.rename',{name:'new'}],
+   ['body.appearance',{colors:{}}],['body.appearance',{surface:{b:{opacity:0.5}}}],['document.appearance',{renderFinish:'design'}]]){
+   assert.ok(same(action,args,base,structuredClone(base)));
+   assert.equal(same(action,args,base,{...base,...patch}),false);
+ }
+ assert.ok(same('body.visibility',args,base,{...base,hidden:['b','a']}));
+ assert.equal(same('body.visibility',{...args,bodyIds:['a','c']},base,{...base,hidden:['a','b','c']}),false);
+ assert.equal(same('body.appearance',{...args,bodyIds:['a','b']},base,{...base,appearance:{a:'design',b:'design'}}),false);
+ assert.equal(same('body.align',args,base,base),false);
 });

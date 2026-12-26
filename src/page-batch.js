@@ -188,7 +188,6 @@ export function createPageBatch(api,{display,revisionStamp}={}){
           result=await api.execute({context:expected,idempotencyKey:`${key}:${step.id}`,action:'feature.addMany',args:{features}});
         }else if(step.method==='add'){
           validatePageInput('add',args,'steps.'+step.id+'.args');
-          keys(args,['op','params','refs','name','placement']);
           const card=api.getTool({id:args.op});
           result=await api.execute({context:expected,idempotencyKey:`${key}:${step.id}`,action:'feature.add',
             args:{...args,refs:args.refs||[],opVersion:card.version,schemaHash:card.schemaHash}});

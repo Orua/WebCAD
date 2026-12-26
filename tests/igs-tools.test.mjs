@@ -52,9 +52,16 @@ await test('multi-position plain holes exact volumes on all axes, both direction
 await test('one missed/repeated hole rolls back entire feature and preserves exact prior export',async()=>{
   await run([cube]);const before=(await kernel.export('brep')).data;
   for(const points of [[[5,5,-1],[100,100,-1]],[[5,5,-1],[5,5,-1]],[],Array.from({length:101},()=>[5,5,-1]),[[1,2]]]){
-    await assert.rejects(run([cube,f('bad','multiHole',{radius:2,depth:22,axis:'Z',points},['cube'])]));
+    await assert.rejects(run([cube,f('bad','multiHole',{radius:2,depth:22,axis:'Z',points},['cube'])]),points.length===2?{code:'NO_MATERIAL_REMOVED',message:/第 2 个孔/}:undefined);
     assert.equal((await kernel.export('brep')).data,before);
   }
+});
+await test('drilling an existing void reports missing material and keeps the through hole',async()=>{
+  const drill=id=>f(id,'hole',{radius:2,depth:22,axis:'Z',direction:1,x:5,y:5,z:-1},[id==='first'?'cube':'first']);
+  await run([cube,drill('first')]);
+  const before=(await kernel.export('brep')).data;
+  await assert.rejects(run([cube,drill('first'),drill('second')]),{code:'NO_MATERIAL_REMOVED'});
+  assert.equal((await kernel.export('brep')).data,before);
 });
 await test('both new templates and multi-hole STEP roundtrip preserve solids/volume and remain editable',async()=>{
   for(const features of [[f('frame','quickModel',{kind:'flatFrame'})],[f('plate','quickModel',{kind:'mountingPlate'})],[cube,f('holes','multiHole',{radius:2,depth:22,axis:'Z',points:[[5,5,-1],[15,15,-1]]},['cube'])]]){

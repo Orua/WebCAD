@@ -259,3 +259,23 @@ test('a batch defers display to one flush, flushing before view/export steps and
   log.length=0;const req=f.request();req.idempotencyKey='fail';req.steps=[{id:'bad',method:'add',args:{op:'box',params:{bad:true}}}];
   const bad=await f.run(req);assert.equal(bad.status,'failed');assert.deepEqual(log,['begin','end']);
 });
+
+test('run.add passes a single selection token through to feature.add without enabling addMany tokens',async()=>{
+ const f=fixture(),req=f.request(),calls=[];
+ const execute=f.api.execute;
+ f.api.execute=input=>{calls.push(input);return execute(input);};
+ const args={op:'fillet',params:{radius:1},refs:['plate'],selectionToken:'edge-selection'};
+ req.steps=[{id:'round',method:'add',args}];
+ assert.equal((await f.run(req)).status,'completed');
+ assert.equal(calls[0].action,'feature.add');
+ assert.equal(calls[0].args.selectionToken,args.selectionToken);
+ for(const step of [
+   {method:'add',args:{...args,selectionToken:42}},
+   {method:'addMany',args:{features:[{...args,key:'edge'}]}}
+ ]){
+   const g=fixture(),input=g.request();
+   input.steps=[{id:'bad',...step}];
+   assert.equal((await g.run(input)).error.code,'PARAM_SCHEMA_INVALID');
+   assert.equal(g.count,0);
+ }
+});

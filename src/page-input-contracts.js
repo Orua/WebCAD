@@ -20,8 +20,10 @@ const str={type:'string',minLength:1};
 const object=(properties,required=[])=>({type:'object',additionalProperties:false,properties,required});
 export const IDENTITY_CONTEXT_SCHEMA=object({sessionId:str,documentId:str,documentInstanceId:str,revision:{type:'integer',minimum:0},expectedRevision:{type:'integer',minimum:0}},['sessionId','documentId','documentInstanceId']);
 const revisionContext={...IDENTITY_CONTEXT_SCHEMA,required:['sessionId','documentId','documentInstanceId','expectedRevision']};
-export const ADD_STEP_SCHEMA=object({op:str,params:{type:'object'},refs:{type:'array',items:str},name:{type:'string',minLength:1,maxLength:120},placement:PLACEMENT_SCHEMA},['op','params']);
-const planFeature={...ADD_STEP_SCHEMA,required:['key','op','params'],properties:{key:{type:'string',pattern:'^[a-zA-Z][a-zA-Z0-9_-]{0,39}$'},...ADD_STEP_SCHEMA.properties,refs:{type:'array',items:{oneOf:[str,object({feature:str},['feature'])]}}}};
+const featureFields={op:str,params:{type:'object'},refs:{type:'array',items:str},name:{type:'string',minLength:1,maxLength:120},placement:PLACEMENT_SCHEMA};
+// Only a single add resolves a live topology token against the current revision.
+export const ADD_STEP_SCHEMA=object({...featureFields,selectionToken:{type:'string',minLength:1,maxLength:2048}},['op','params']);
+const planFeature={...ADD_STEP_SCHEMA,required:['key','op','params'],properties:{key:{type:'string',pattern:'^[a-zA-Z][a-zA-Z0-9_-]{0,39}$'},...featureFields,refs:{type:'array',items:{oneOf:[str,object({feature:str},['feature'])]}}}};
 const STEP_SCHEMA=object({id:{type:'string',pattern:'^[a-zA-Z][a-zA-Z0-9_-]{0,39}$'},method:str,args:{type:'object'},stage:{type:'string',minLength:1,maxLength:80}},['id','method']);
 const boolean={type:'boolean'},vector=vectorSchema;
 const surfaceAnalysisMode=(mode,fields,required=[])=>object({

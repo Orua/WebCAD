@@ -96,7 +96,7 @@ import { inspectPrintabilityMesh } from './dfam-inspection.js';
 import { inspectProfileModel } from './profile-inspection.js';
 import { prepareAnalyticProfileEdit } from './profile-editing.js';
 import {projectEdgeToProfile,projectPointToProfile} from './profile-projection.js';
-import { FINISH_KEYS,EDITOR_ACTIONS } from './editor-actions.js';
+import { FINISH_KEYS,EDITOR_ACTIONS,unchangedEditorAction } from './editor-actions.js';
 import { evaluateDocumentParameters, evaluateNamedParameters, patchDocumentParameters } from './named-parameters.js';
 import { t, getLanguage, setLanguage } from './i18n.js';
 import { referenceNames } from './reference-tool-fields.js';
@@ -1738,7 +1738,9 @@ async function executeAI(command,args={},options={}){
         next.surface={...next.surface};if(Object.keys(surface).length)next.surface[id]=surface;else delete next.surface[id];
       }
     }
-    checkTransaction(options.signal,options.expectedRevision);pushUndo(next,EDITOR_ACTIONS[action]?.title||(action==='document.reliefDesignReference'?'浮雕原参考图绑定':undefined));documentModel=next;dirty=true;revision++;if(action==='document.materials')rememberMaterialSettings(next.materialSettings);
+    checkTransaction(options.signal,options.expectedRevision);
+    if(unchangedEditorAction(action,a,documentModel,next))return aiState();
+    pushUndo(next,EDITOR_ACTIONS[action]?.title||(action==='document.reliefDesignReference'?'浮雕原参考图绑定':undefined));documentModel=next;dirty=true;revision++;if(action==='document.materials')rememberMaterialSettings(next.materialSettings);
     if(action==='feature.rename'){const body=bodies.find(b=>b.id===a.featureId);if(body)body.name=a.name.trim();}
     lastWarnings=[];
     if(origin==='agent'&&action==='body.appearance'&&a.color!==undefined&&a.finish&&a.finish!=='design')lastWarnings.push({code:'COLOR_IGNORED_BY_METAL_FINISH',finish:a.finish,color:a.color});

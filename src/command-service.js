@@ -60,6 +60,10 @@ function object(value,keys,path){
     throw error;
   }
 }
+function requireCurrentPreview(info,args){
+  if(!info||info.previewId!==args.previewId)fail('STALE_REFERENCE','args.previewId','Preview identity changed','READ_STATE_AND_REPLAN');
+  if(info.generation!==args.expectedGeneration)fail('STALE_REFERENCE','args.expectedGeneration','Preview generation changed','READ_STATE_AND_REPLAN');
+}
 function aliasPreviewGeneration(args){
   if(!args||typeof args!=='object'||args.generation===undefined)return;
   if(args.expectedGeneration===undefined){args.expectedGeneration=args.generation;delete args.generation;return;}
@@ -266,7 +270,7 @@ export function createCommandService(adapter) {
         case 'preview.update':{
           aliasPreviewGeneration(a);
           object(a,['previewId','expectedGeneration','patch'],'args');string(a.previewId,'args.previewId',128);integer(a.expectedGeneration,'args.expectedGeneration',1);
-          if(!s.previewInfo||!s.previewDraft||s.previewInfo.previewId!==a.previewId||s.previewInfo.generation!==a.expectedGeneration)fail('STALE_REFERENCE','args.previewId','Preview identity or generation changed','READ_STATE_AND_REPLAN');
+          requireCurrentPreview(s.previewDraft&&s.previewInfo,a);
           object(a.patch,['params','placement'],'args.patch');if(!Object.keys(a.patch).length)fail('PARAM_SCHEMA_INVALID','args.patch','Preview patch must change params or placement');
           const draft=s.previewDraft;op=draft.op;
           if(op==='import'){if(a.patch.params!==undefined||a.patch.placement===undefined)fail('PARAM_SCHEMA_INVALID','args.patch','File preview update only accepts placement');const placement=resolvePlacement(a.patch.placement,s.referenceSystem,'import',{});command='preview_file_update';args={placement,previewIdentity:{...s.previewInfo,generation:s.previewInfo.generation+1}};break;}
@@ -305,7 +309,7 @@ export function createCommandService(adapter) {
         case 'history.undo':case 'history.redo':case 'document.refresh':object(a,[],'args');command=input.action.split('.')[1];args={};break;
         case 'preview.commit':case 'preview.cancel':{
           aliasPreviewGeneration(a);
-          if(s.previewInfo){object(a,['previewId','expectedGeneration'],'args');string(a.previewId,'args.previewId',128);integer(a.expectedGeneration,'args.expectedGeneration',1);if(a.previewId!==s.previewInfo.previewId||a.expectedGeneration!==s.previewInfo.generation)fail('STALE_REFERENCE','args.previewId','Preview identity or generation changed','READ_STATE_AND_REPLAN');}
+          if(s.previewInfo){object(a,['previewId','expectedGeneration'],'args');string(a.previewId,'args.previewId',128);integer(a.expectedGeneration,'args.expectedGeneration',1);requireCurrentPreview(s.previewInfo,a);}
           else object(a,[],'args');command=input.action;args=clone(a);break;
         }
         default:if(REFERENCE_ACTIONS.includes(input.action)){let proof;if(input.action==='reference.setWorkFrame'&&a?.referenceId!==undefined){const item=await verifiedReference(a.referenceId,s);if(item.kind!=='point'||!item.worldPoint?.every((v,i)=>Math.abs(v-a.origin?.[i])<=1e-6))fail('SOURCE_ANCHOR_INVALID','args.referenceId','Reference point does not match requested origin');delete a.referenceId;}if(input.action==='reference.setBodyAnchor'){if(!s.bodies.some(body=>body.id===a?.bodyId))fail('STALE_REFERENCE','args.bodyId','Body is not current');const item=await verifiedReference(a.referenceId,s);if(item.kind!=='point'||item.source?.bodyId!==a.bodyId||!item.source.geometryFingerprint)fail('SOURCE_ANCHOR_INVALID','args.referenceId','Exact point on the specified body required');proof={bodyId:a.bodyId,worldPoint:item.worldPoint,geometryFingerprint:item.source.geometryFingerprint};}args={action:input.action,referenceSystem:applyReferenceAction(s.referenceSystem,input.action,a,proof)};command='reference_action';break;}if(Object.hasOwn(EDITOR_ACTIONS,input.action)||Object.hasOwn(INTERNAL_EDITOR_ACTIONS,input.action)){({command,args}=validateEditorAction(input.action,a,s));break;}fail('PARAM_SCHEMA_INVALID','action','Unsupported action');
