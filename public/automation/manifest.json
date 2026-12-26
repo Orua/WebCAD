@@ -1,9 +1,9 @@
 {
   "version": "1.88.0",
-  "buildId": "ce8cf43a3b3305f864bcdbccec0e120a71601202-src-37158a968154e84a",
+  "buildId": "6d40b109c1acf526258e23fa1da50c88b6127d0b-src-2b7852ac59ad466e",
   "searchVersion": "2",
-  "catalogHash": "sha256:458c9f5821c06fbd56d1d0d7f49489e4224a2bb0b5570f7cbc8ab58380ce8637",
-  "docsHash": "sha256:1ad064971b8714cf1ba47236e6a0d56fc6056b8f838f8ec31ffe64ad4c7ad10b",
+  "catalogHash": "sha256:a63ab0dbaf59787c80f33a83f16b3adcd364e8689f71266cb342b2cfabb933bd",
+  "docsHash": "sha256:55c5270ae260d490a6cc0ffcc7ca2bd5f0e252da62053082e92065584fb082a4",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -2960,7 +2960,7 @@
       "label": "读取脚本工作台组合建模操作",
       "category": "workbench",
       "version": "1.88.0",
-      "docsHash": "sha256:63e8e0e63e9a6828113167e3302677e282b44c6a76c00ae502f7af557c7dab6f",
+      "docsHash": "sha256:bd7fe92007f4085cca984ed30a768e4e1ba2b28b5a9ba6e3b7b977ecdc64ff4f",
       "url": "tools/workbench.modelCapabilities.json"
     },
     {
@@ -3068,7 +3068,7 @@
       "label": "搜索脚本库和内置示例",
       "category": "workbench",
       "version": "1.88.0",
-      "docsHash": "sha256:20cfcae3429eb1485278324953f0f64c1628b9331fa560722ab0e30cd47af746",
+      "docsHash": "sha256:d950f8e764da5a49e4a8c06aae7bc1b55636d9b631e7e70d7e8c57710427b238",
       "url": "tools/workbench.listDefinitions.json"
     },
     {
@@ -3753,7 +3753,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:3d80379394c807b93c59b3f262a80ecc6d07530bbd2635fcb58c4445296850d0",
+      "docsHash": "sha256:ac741522649f32beceb9c34adf1c8fe81d4d348b946ca35f37564ad761769c07",
       "url": "docs/api.ui-coverage.md"
     },
     {
@@ -3768,7 +3768,7 @@
     },
     {
       "id": "api.workbench",
-      "docsHash": "sha256:76c37adb64c023272171a23fe7632567d04bba3d1f5d9f6f603c3684e2dbeb37",
+      "docsHash": "sha256:675b40acc56cb09f329a04870df99cecb65c2ea257f02cd89dd7b134553e84d8",
       "url": "docs/api.workbench.md"
     },
     {

@@ -12,6 +12,7 @@
     "动态三维代码",
     "局部曲面接补",
     "周期边局部修正",
+    "裁线同参修正",
     "变半径",
     "浮雕裁剪",
     "cad.model",
@@ -228,5 +229,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:63e8e0e63e9a6828113167e3302677e282b44c6a76c00ae502f7af557c7dab6f"
+  "docsHash": "sha256:bd7fe92007f4085cca984ed30a768e4e1ba2b28b5a9ba6e3b7b977ecdc64ff4f"
 }

@@ -16,8 +16,8 @@
   "category": "workbench",
   "version": "1.88.0",
   "contextPolicy": "identity",
-  "description": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正），读取不会安装。",
-  "purpose": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正），读取不会安装。",
+  "description": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正、裁线同参修正），读取不会安装。",
+  "purpose": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正、裁线同参修正），读取不会安装。",
   "inputContract": "workbench.listDefinitions({context,query?,library?})",
   "outputContract": "status:read, items[{definitionId,title,version,apiVersion,latest}], context",
   "argumentKeys": [
@@ -218,5 +218,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:20cfcae3429eb1485278324953f0f64c1628b9331fa560722ab0e30cd47af746"
+  "docsHash": "sha256:d950f8e764da5a49e4a8c06aae7bc1b55636d9b631e7e70d7e8c57710427b238"
 }
