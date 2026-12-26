@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.88.0 · sha256:687fe99743dfa4bf0c9836e8009768c8be6a84a2596e984b628f53cc3899bf6f
+API 1.88.0 · sha256:b1168b5634adb2b52dc18ce0af461684a1373f734187f9d8bca37745fcf52b21
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -15032,7 +15032,7 @@ workbench.invokeExtension: contextPolicy=revision
       "measureRelation"
     ],
     "method": "measureRelation",
-    "usage": "显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。sectionCompare 对比两个对象的同位外廓并提示导入基准偏移，outlineRadius 按平面检查一个实体的解析圆边和切向。"
+    "usage": "显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。sectionCompare 对比两个对象的同位外廓并提示导入基准偏移，outlineRadius 按平面检查一个实体的解析圆边和切向。reliefProfile 比较指定峰、谷区间的高差和允许损失。"
   },
   "textCommand": {
     "tools": [
@@ -216768,7 +216768,7 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "measureRelation",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "measureRelation({context,mode:\"shortest\"|\"centerDistance\"|\"axisAlignment\"|\"pointFace\"|\"parallelFaces\"|\"planeSample\"|\"rayHits\"|\"sectionCompare\"|\"outlineRadius\",first?,second?,face?,pointWorld?,plane?,offset?,samples?,includePoints?,direction?,startMm?,endMm?,side?})；引用形式 {bodyId,kind:\"body\"|\"edge\"|\"face\",topologyId?}。sectionCompare 需要 first、second 实体或面，plane:XY|XZ|YZ，offset 默认 0。沿平面第一轴从 startMm 到 endMm（递增）取 samples 4–512 站，默认 41。第二轴取 side:max（默认）或 min 外廓，返回第二对象减第一对象的采样偏差。outlineRadius 只传 first 实体、plane 和 offset，检查指定平面内的解析圆边。planeSample：first 为实体，plane XY|XZ|YZ + offset（世界坐标）+ samples 4–512（默认 64），一次返回该截面的环数、每环长度/面积/平面内宽高与总范围（includePoints:true 才附采样点），用于取机身某站位的宽高，不必建截面特征再 queryGeometry。rayHits：first 为实体，pointWorld 起点 + direction 方向，返回沿射线按距离排序的全部精确交点（hitCount、hits[{pointWorld,distanceMm}]、firstHit），用于量蒙皮某处到中心线的距离。",
+  "description": "measureRelation({context,mode:\"shortest\"|\"centerDistance\"|\"axisAlignment\"|\"pointFace\"|\"parallelFaces\"|\"planeSample\"|\"rayHits\"|\"sectionCompare\"|\"outlineRadius\"|\"reliefProfile\",first?,second?,face?,pointWorld?,plane?,offset?,samples?,includePoints?,direction?,startMm?,endMm?,side?,peakRangeMm?,valleyRangeMm?,minReliefMm?,maxLossMm?})；引用形式 {bodyId,kind:\"body\"|\"edge\"|\"face\",topologyId?}。reliefProfile 使用 first 和可选的 second，plane、offset、side 和采样方向同 sectionCompare。peakRangeMm、valleyRangeMm 各给两个递增坐标，默认共 257 站。minReliefMm 为最低高差，maxLossMm 为双对象最大允许损失。sectionCompare 需要 first、second 实体或面，plane:XY|XZ|YZ，offset 默认 0。沿平面第一轴从 startMm 到 endMm（递增）取 samples 4–512 站，默认 41。第二轴取 side:max（默认）或 min 外廓，返回第二对象减第一对象的采样偏差。outlineRadius 只传 first 实体、plane 和 offset，检查指定平面内的解析圆边。planeSample：first 为实体，plane XY|XZ|YZ + offset（世界坐标）+ samples 4–512（默认 64），一次返回该截面的环数、每环长度/面积/平面内宽高与总范围（includePoints:true 才附采样点），用于取机身某站位的宽高，不必建截面特征再 queryGeometry。rayHits：first 为实体，pointWorld 起点 + direction 方向，返回沿射线按距离排序的全部精确交点（hitCount、hits[{pointWorld,distanceMm}]、firstHit），用于量蒙皮某处到中心线的距离。",
   "synonyms": [
     "measureRelation",
     "几何关系测量",
@@ -216778,10 +216778,11 @@ workbench.invokeExtension: contextPolicy=revision
     "有限对象最短距离",
     "平行面",
     "保护区剖面对比",
+    "峰谷高差",
     "轮廓圆边半径"
   ],
-  "inputContract": "measureRelation({context,mode:\"shortest\"|\"centerDistance\"|\"axisAlignment\"|\"pointFace\"|\"parallelFaces\"|\"planeSample\"|\"rayHits\"|\"sectionCompare\"|\"outlineRadius\",first?,second?,face?,pointWorld?,plane?,offset?,samples?,includePoints?,direction?,startMm?,endMm?,side?})；引用形式 {bodyId,kind:\"body\"|\"edge\"|\"face\",topologyId?}。sectionCompare 需要 first、second 实体或面，plane:XY|XZ|YZ，offset 默认 0。沿平面第一轴从 startMm 到 endMm（递增）取 samples 4–512 站，默认 41。第二轴取 side:max（默认）或 min 外廓，返回第二对象减第一对象的采样偏差。outlineRadius 只传 first 实体、plane 和 offset，检查指定平面内的解析圆边。planeSample：first 为实体，plane XY|XZ|YZ + offset（世界坐标）+ samples 4–512（默认 64），一次返回该截面的环数、每环长度/面积/平面内宽高与总范围（includePoints:true 才附采样点），用于取机身某站位的宽高，不必建截面特征再 queryGeometry。rayHits：first 为实体，pointWorld 起点 + direction 方向，返回沿射线按距离排序的全部精确交点（hitCount、hits[{pointWorld,distanceMm}]、firstHit），用于量蒙皮某处到中心线的距离。",
-  "outputContract": "分别返回有限 B-Rep 最短距离和见证点、两圆心距/轴夹角/同轴偏差、点到裁剪面的距离、平行面法向距离、截面采样量测或射线交点；只读。不同的直接导入件可回读 importFrames.deltaMm、rotationDiffers 和 different。对比使用工程世界坐标，不自动对齐。sectionCompare 返回 compared、missing、complete、maxAbsDeltaMm、worst，includePoints:true 附 stations，缺样不算零。outlineRadius 返回 groups[].center/radiusMm/edges/complete/maxTangentAngleDeg/maxSupportDeviationMm，缺配或歧义不判相切，支撑面偏差按每边 301 点采样。planeSample 未穿过实体时 intersects:false、loopCount:0，不报错。",
+  "inputContract": "measureRelation({context,mode:\"shortest\"|\"centerDistance\"|\"axisAlignment\"|\"pointFace\"|\"parallelFaces\"|\"planeSample\"|\"rayHits\"|\"sectionCompare\"|\"outlineRadius\"|\"reliefProfile\",first?,second?,face?,pointWorld?,plane?,offset?,samples?,includePoints?,direction?,startMm?,endMm?,side?,peakRangeMm?,valleyRangeMm?,minReliefMm?,maxLossMm?})；引用形式 {bodyId,kind:\"body\"|\"edge\"|\"face\",topologyId?}。reliefProfile 使用 first 和可选的 second，plane、offset、side 和采样方向同 sectionCompare。peakRangeMm、valleyRangeMm 各给两个递增坐标，默认共 257 站。minReliefMm 为最低高差，maxLossMm 为双对象最大允许损失。sectionCompare 需要 first、second 实体或面，plane:XY|XZ|YZ，offset 默认 0。沿平面第一轴从 startMm 到 endMm（递增）取 samples 4–512 站，默认 41。第二轴取 side:max（默认）或 min 外廓，返回第二对象减第一对象的采样偏差。outlineRadius 只传 first 实体、plane 和 offset，检查指定平面内的解析圆边。planeSample：first 为实体，plane XY|XZ|YZ + offset（世界坐标）+ samples 4–512（默认 64），一次返回该截面的环数、每环长度/面积/平面内宽高与总范围（includePoints:true 才附采样点），用于取机身某站位的宽高，不必建截面特征再 queryGeometry。rayHits：first 为实体，pointWorld 起点 + direction 方向，返回沿射线按距离排序的全部精确交点（hitCount、hits[{pointWorld,distanceMm}]、firstHit），用于量蒙皮某处到中心线的距离。",
+  "outputContract": "分别返回有限 B-Rep 最短距离和见证点、两圆心距/轴夹角/同轴偏差、点到裁剪面的距离、平行面法向距离、截面采样量测或射线交点；只读。reliefProfile 返回 baseline 和可选 candidate 的峰、谷、reliefMm，lossMm 为原高差减新高差。decision 为 measured、inside、outside 或 review；缺样、区域不足三站或极值触边时须复核。不同的直接导入件可回读 importFrames.deltaMm、rotationDiffers 和 different。对比使用工程世界坐标，不自动对齐。sectionCompare 返回 compared、missing、complete、maxAbsDeltaMm、worst，includePoints:true 附 stations，缺样不算零。outlineRadius 返回 groups[].center/radiusMm/edges/complete/maxTangentAngleDeg/maxSupportDeviationMm，缺配或歧义不判相切，支撑面偏差按每边 301 点采样。planeSample 未穿过实体时 intersects:false、loopCount:0，不报错。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -216837,8 +216838,33 @@ workbench.invokeExtension: contextPolicy=revision
           "planeSample",
           "rayHits",
           "sectionCompare",
-          "outlineRadius"
+          "outlineRadius",
+          "reliefProfile"
         ]
+      },
+      "peakRangeMm": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
+      },
+      "valleyRangeMm": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
+      },
+      "minReliefMm": {
+        "type": "number",
+        "minimum": 0
+      },
+      "maxLossMm": {
+        "type": "number",
+        "minimum": 0
       },
       "startMm": {
         "type": "number"
@@ -216946,8 +216972,33 @@ workbench.invokeExtension: contextPolicy=revision
           "planeSample",
           "rayHits",
           "sectionCompare",
-          "outlineRadius"
+          "outlineRadius",
+          "reliefProfile"
         ]
+      },
+      "peakRangeMm": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
+      },
+      "valleyRangeMm": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
+      },
+      "minReliefMm": {
+        "type": "number",
+        "minimum": 0
+      },
+      "maxLossMm": {
+        "type": "number",
+        "minimum": 0
       },
       "startMm": {
         "type": "number"
@@ -217085,7 +217136,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6012cb260e2d3b1540f4e651126b81769d547cfa69b9fa995a5a46090696eded"
+  "docsHash": "sha256:fb0bb227333a045161599b1fd537ee62d4ef5ae8a938c51501aa2d81d1a7bd6f"
 }
 ```
 
