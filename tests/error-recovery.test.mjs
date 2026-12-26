@@ -16,6 +16,16 @@ test('source literal inventory has a deliberate recovery family and exact publis
  assert.equal(readDocs({docId:'api.error-recovery',limitChars:2000}).status,'read');
 });
 
+test('camera and comparison errors preserve existing views and require deliberate recovery',()=>{
+ for(const code of ['COMPARE_RENDER_STALE','COMPARE_SPLIT_VIEW','COMPARE_SLOT_INVALID','VIEW_NOT_FOUND','VIEW_LIMIT','VIEW_NAME_EXISTS']){
+  const receipt=errorRecovery({code},{status:'failed',commitState:'not_committed'});
+  assert.equal(receipt.stop,true);
+  assert.equal(receipt.automaticRetry,false);
+  assert.equal(receipt.alternatives.automaticFallback,false);
+  assert.equal(receipt.candidate.allowed,false);
+ }
+});
+
 test('hard guards never turn into an automatic retry, fallback or preview authorization',()=>{
  for(const code of ['scope_denied','PARAM_SCHEMA_INVALID','SOURCE_HASH_MISMATCH','REVISION_CONFLICT','AMBIGUOUS_SELECTION','PREVIOUS_ATTEMPT_FAILED','RELIEF_PATCH_PROTECTION','UNSAFE_LEGACY_REFERENCE']){
   const r=errorRecovery({code},{status:'failed',commitState:'not_committed'});
