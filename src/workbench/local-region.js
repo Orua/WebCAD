@@ -1,4 +1,5 @@
 import {matchPatchRims} from './match-patch-rims.js';
+import {alignEdgePcurve} from './repair-pcurve.js';
 import {scope, dot, unit, distance, tuple} from '../modeling/freeform/exact-input.js';
 
 export function precisionFailure(code, message, details) {
@@ -164,6 +165,28 @@ export function checkLocalSeams(cad, resultFaces, patchFaces, limits, hold) {
   return report;
 }
 
+function repairRetainedRimPcurves(cad, faces, patchIds, affectedIds, toleranceMm, hold) {
+  const oc=cad.getOC(), boundary=patchIds.flatMap(i=>faces[i].edges.map(hold));
+  const repairs=[];
+  for(const faceId of affectedIds){
+    const face=faces[faceId];
+    for(const edge of face.edges.map(hold)){
+      if(!boundary.some(candidate=>candidate.isSame(edge)))continue;
+      const edgeToleranceMm=oc.BRep_Tool.Tolerance(edge.wrapped);
+      try{
+        const repaired=alignEdgePcurve(edge,face,Math.min(toleranceMm,edgeToleranceMm),cad,hold);
+        if(repaired)repairs.push({...repaired,faceId,edgeToleranceMm});
+      }catch(error){
+        if(error instanceof WebAssembly.RuntimeError)throw error;
+        fail('保留面的开口裁线不能在原边公差内同步。',{faceId,edgeToleranceMm,cause:error.message,causeDetails:error.details});
+      }
+      if(oc.BRep_Tool.Tolerance(edge.wrapped)>edgeToleranceMm+1e-13)
+        fail('保留面的开口裁线同步提高了原边公差。',{faceId,edgeToleranceMm});
+    }
+  }
+  return repairs;
+}
+
 export function sewLocalSolid(cad, faces, patchFaces, options, hold) {
   const oc = cad.getOC();
   const sewing = hold(new oc.BRepBuilderAPI_Sewing(options.toleranceMm,true,true,true,false));
@@ -193,10 +216,16 @@ export function sewLocalSolid(cad, faces, patchFaces, options, hold) {
     return {retainedFaces:bad.filter(i=>!patchIds.includes(i)),patchFaces:bad.filter(i=>patchIds.includes(i))};
   };
   const standardIssues=classify(standard);
-  let strictIssues;
+  let strictIssues,retainedPcurveRepairs=[];
   if(options.strict){
-    const exact=hold(new oc.BRepCheck_Analyzer(solid.wrapped,true,false,true));
-    strictIssues=classify(exact);
+    const inspect=()=>classify(hold(new oc.BRepCheck_Analyzer(solid.wrapped,true,false,true)));
+    strictIssues=inspect();
+    if(!standardIssues&&options.repairRetainedRims&&strictIssues?.retainedFaces.length){
+      // These shared edges were made for the current aperture. Keep their
+      // 3D curves and tolerances and synchronize only the retained face uses.
+      retainedPcurveRepairs=repairRetainedRimPcurves(cad,finalFaces,patchIds,strictIssues.retainedFaces,options.toleranceMm,hold);
+      if(retainedPcurveRepairs.length)strictIssues=inspect();
+    }
   }
   if(standardIssues)fail('接补后的实体无效。',{closedTopology:oc.BRep_Tool.IsClosed(shells[0].wrapped),faceCount:finalFaces.length,patchFaceCount:patchIds.length,standardIssues,strictIssues});
   let seamReport={};
@@ -208,7 +237,7 @@ export function sewLocalSolid(cad, faces, patchFaces, options, hold) {
   }
   if(strictIssues)fail('接补后的实体未通过严格边面检查。',{strictIssues,...seamReport});
   return {shape:solid.clone(),report:{faceCount:finalFaces.length,patchFaceCount:patchIds.length,
-    toleranceMm:options.toleranceMm,...seamReport}};
+    toleranceMm:options.toleranceMm,...seamReport,...(retainedPcurveRepairs.length?{retainedPcurveRepairs}:{})}};
 }
 
 export function replaceFaceRegion(cad, [stock,...patches], params) {
@@ -246,7 +275,7 @@ export function replaceFaceRegion(cad, [stock,...patches], params) {
     if (!(apertureAreaMm2>1e-8)) fail('开口没有在原支撑面上减少实际面积。');
     const welded = sewLocalSolid(cad,[...faces.map(face=>face===source?opened:face),...patches],patches,
       {toleranceMm,maxNormalAngleDeg:params.maxNormalAngleDeg??.1,
-        strict:!!rimMatch,checkSpaceCurve:!!rimMatch},hold);
+        strict:!!rimMatch,checkSpaceCurve:!!rimMatch,repairRetainedRims:rimMatch?.rims.some(rim=>rim.poleBoundMm>0)},hold);
     return {...welded,report:{...welded.report,apertureAreaMm2,...(rimMatch?{rimMatch,strictValid:true}:{})}};
   } finally { close(); }
 }

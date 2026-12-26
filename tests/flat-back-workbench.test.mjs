@@ -752,16 +752,24 @@ test('patch rim matching works on a copy, limits displacement and protects its m
   }finally{close();}
 });
 
-test('workbench matches coincident rims with nonuniform spatial speed in their parameters',async()=>{
+test('workbench matches nonuniform rims and keeps strict shared-edge pcurves after pole shifts',async()=>{
   const kernel=new CadKernel(oc),{hold,close}=scope();
   const corners=[[4,4],[4,16],[16,16],[16,4]];
   const aperture=corners.map((point,i)=>({poles:[point,corners[(i+1)%4]],axis:{degree:1,knots:[0,1],multiplicities:[2,2]}}));
   const axis={degree:3,knots:Array.from({length:8},(_,i)=>i/7),multiplicities:[4,1,1,1,1,1,1,4]};
   try {
-    for(const shift of [0,5e-9]){
-      const poles=Array.from({length:10},(_,i)=>Array.from({length:10},(_,j)=>[4+12*i/9,4+12*j/9,10+shift]));
+    const cases=[
+      {offset:0,rimShifts:[0,0]},
+      {offset:5e-9,rimShifts:[0,0]},
+      ...[[5e-6,0],[1e-5,0],[3e-5,0],[5e-6,5e-6]].map(rimShifts=>({offset:0,rimShifts})),
+    ];
+    for(const {offset,rimShifts} of cases){
+      const poles=Array.from({length:10},(_,i)=>Array.from({length:10},(_,j)=>{
+        const shift=i>0&&i<9?(j===0?rimShifts[0]:j===9?rimShifts[1]:0):0;
+        return [4+12*i/9,4+12*j/9,10+offset+shift];
+      }));
       const params={support:{uv:[10,10],pointMm:[10,10,10]},aperture,
-        matchRims:{vMinEdge:3,vMaxEdge:1,maxPoleShiftMm:.000012}};
+        matchRims:{vMinEdge:3,vMaxEdge:1,maxPoleShiftMm:.00005}};
       const source=`defineWorkbench({apiVersion:1,fields(){return []},build(v,cad){
         const stock=cad.model('box',{width:20,depth:20,height:10});
         const patch=cad.model('splineFace',${JSON.stringify({poles,u:axis,v:axis})});
@@ -772,9 +780,22 @@ test('workbench matches coincident rims with nonuniform spatial speed in their p
       const result=body.workbenchReport.checks.find(row=>row.op==='replaceFaceRegion');
       assert.equal(result.strictValid,true);
       assert.equal(result.contactEdgeCount,4);
-      assert.equal(result.rimMatch.refinedUPoles,10);
-      assert.ok(result.rimMatch.rims.every(rim=>rim.poleBoundMm===0&&Math.abs(rim.afterGapMm-shift)<1e-10));
-      assert.ok(Math.abs(signedVolume(body,oc)-4000)<1e-5);
+      const moving=rimShifts.some(shift=>shift>0);
+      assert.equal(body.solids.map(hold).length,1);
+      assert.ok(hold(new oc.BRepCheck_Analyzer(body.wrapped,true,false,true)).IsValid());
+      assert.ok(Math.abs(signedVolume(body,oc)-4000)<.005);
+      for(const [i,rim] of result.rimMatch.rims.entries()){
+        assert.ok(Math.abs(rim.poleBoundMm-rimShifts[i])<1e-10);
+        assert.ok(Math.abs(rim.afterGapMm-offset)<1e-10);
+      }
+      if(moving){
+        assert.ok(result.rimMatch.refinedUPoles>10);
+        assert.ok(result.retainedPcurveRepairs.length>0);
+        assert.ok(result.retainedPcurveRepairs.every(row=>row.afterGapMm<row.beforeGapMm&&row.afterGapMm<=row.edgeToleranceMm));
+      }else{
+        assert.equal(result.rimMatch.refinedUPoles,10);
+        assert.equal(result.retainedPcurveRepairs,undefined);
+      }
     }
   } finally {close();kernel.dispose();}
 });
