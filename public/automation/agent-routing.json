@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:ed9ab8a24e869955651c3ecd3b1ae875a38fbeee80127ce540162bb3d56a0be3",
-  "docsHash": "sha256:5e563e05aff14dfab1e253ed7e02d33c9b07cccc87c6df032628af9a87ff7dd6",
+  "catalogHash": "sha256:94a3ebc489c60a63b60d1f5cc9077df6502da025fd60a659ca64b138e40e4fb9",
+  "docsHash": "sha256:6ee5f7395a2d796ff477696708c7bff8fb3a623377954a25b672f84237a199da",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -239,6 +239,66 @@
       "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
     },
     {
+      "id": "viewport-inspection",
+      "title": "扫光、同机位对比和画面读取",
+      "keywords": [
+        "扫光",
+        "同机位对比",
+        "灯条",
+        "A/B 对比",
+        "保存画面",
+        "光带",
+        "历史画面",
+        "当前光标读数",
+        "即时测量结果",
+        "草图吸附点",
+        "轮廓草稿"
+      ],
+      "docs": [
+        "api.views"
+      ],
+      "tools": [
+        "getState",
+        "setView",
+        "capture",
+        "measureRelation"
+      ],
+      "note": "getState 按需取 inspection。capture 指定 comparisonSlot 时核对图像自身的修订号。",
+      "readFirst": "api.views",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
+    {
+      "id": "cage-edits",
+      "title": "细分控制笼查询、试算与提交",
+      "keywords": [
+        "控制笼草稿",
+        "控制笼试算",
+        "控制点变形",
+        "软选择权重",
+        "插入边环",
+        "滑动边环",
+        "笔刷预览",
+        "控制面挤出",
+        "prepareCageEdit"
+      ],
+      "docs": [
+        "api.freeform-modeling",
+        "api.editor"
+      ],
+      "tools": [
+        "prepareCageEdit",
+        "subdBody",
+        "getState",
+        "preview.start",
+        "preview.cancel",
+        "preview.commit",
+        "history.undo"
+      ],
+      "note": "先按修订试算。返回 featureEdit 后预览拟合误差，通过才能提交。",
+      "readFirst": "api.freeform-modeling",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
+    {
       "id": "js-workbench",
       "title": "JS 参数化脚本工作台",
       "keywords": [
@@ -254,6 +314,10 @@
         "listExtensions",
         "动态函数",
         "脚本定义库",
+        "定义库",
+        "工作台运行状态",
+        "查询运行编号",
+        "取消工作台预览",
         "内置示例",
         "双瓣接谷",
         "自由五瓣花",
@@ -281,6 +345,8 @@
         "workbench.putScript",
         "workbench.setParameters",
         "workbench.preview",
+        "workbench.status",
+        "workbench.cancel",
         "workbench.apply",
         "workbench.listExtensions",
         "workbench.getExtension",
@@ -1079,6 +1145,13 @@
         "抑制特征",
         "恢复特征",
         "特征依赖",
+        "变量绑定",
+        "断开绑定",
+        "解除绑定",
+        "参数表达式",
+        "参数管理",
+        "命名尺寸",
+        "下游影响",
         "几何重绑定",
         "suppress feature",
         "移动",
@@ -1098,11 +1171,14 @@
         "api.references"
       ],
       "tools": [
-        "transform",
-        "body.align",
-        "getHistory",
+        "getState",
+        "document.parameters",
         "feature.edit",
-        "history.undo"
+        "getHistory",
+        "history.undo",
+        "history.redo",
+        "transform",
+        "body.align"
       ],
       "readFirst": "api.editor",
       "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."

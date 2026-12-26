@@ -939,6 +939,9 @@
     "拔模角",
     "彩虹角度",
     "等倾角纹",
+    "超差位置",
+    "检查接缝",
+    "接缝热图",
     "edgeAudit",
     "曲面光顺检查",
     "zebra",
@@ -1044,5 +1047,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dc4516407d87f38b209a48f3b9e0e6eb6512f4ccd45fe9ed8e914bbf30ab0835"
+  "docsHash": "sha256:5391c9223efbab52c140193bdf29ac88c8d6b646511d2007ab853c723447c1db"
 }

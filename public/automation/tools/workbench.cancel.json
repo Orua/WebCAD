@@ -11,7 +11,8 @@
     "取消预览",
     "cancel",
     "workbench.cancel",
-    "cancel"
+    "取消工作台预览",
+    "停止脚本预览"
   ],
   "category": "workbench",
   "version": "1.90.0",
@@ -218,5 +219,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6180bf8c592cb0e22a5ccb09d7349cf4e4420fc0df9796937b03a00ea56140c1"
+  "docsHash": "sha256:cdfe7007ba8cd94a3d44f5c96d9843df4547dfad0fcd83f8e278d1d4b3f515bf"
 }

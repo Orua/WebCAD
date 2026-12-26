@@ -39,6 +39,14 @@
   "outputContract": "检查 status/revisionAfter/warnings；读回 getState。",
   "docs": "api.editor",
   "batchCapable": false,
+  "synonyms": [
+    "依赖暂停",
+    "恢复特征",
+    "暂停特征",
+    "抑制特征",
+    "取消抑制",
+    "特征抑制"
+  ],
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -286,5 +294,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:966d4956a7d41aa2b9a90b1a4ed6b52bfe591593f029028c11ea120da70cbefc"
+  "docsHash": "sha256:8007ec15894a001368b77ed0cb9187d0cbaf36566d47d6b9b2c79cf07ea76378"
 }

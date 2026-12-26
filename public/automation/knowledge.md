@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 1.90.0 · sha256:ed9ab8a24e869955651c3ecd3b1ae875a38fbeee80127ce540162bb3d56a0be3
+API 1.90.0 · sha256:94a3ebc489c60a63b60d1f5cc9077df6502da025fd60a659ca64b138e40e4fb9
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -146711,6 +146711,9 @@ workbench.invokeExtension: contextPolicy=revision
     "双边光顺过渡面",
     "Bridge two separate supported edges with positional, tangent or curvature constraints",
     "surface Bridge operation",
+    "指定边匹配",
+    "单边匹配",
+    "局部圆收",
     "单向圆收",
     "卷面到主面",
     "反弯",
@@ -147743,7 +147746,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:47cb85037b658bf29e7c7d18e5f3135a0d167c3859eec01699c10ee369e0be1d"
+  "docsHash": "sha256:233c8be30fa680ab6ec9d48602443b93ea9011e52c2425f533e99b4c8954b75f"
 }
 ```
 
@@ -214961,8 +214964,19 @@ workbench.invokeExtension: contextPolicy=revision
     "鼠标手柄",
     "设计人员当前读数",
     "即时量测",
-    "扫光",
-    "控制笼"
+    "扫光状态",
+    "控制笼",
+    "特征依赖",
+    "依赖关系",
+    "上下游特征",
+    "下游影响",
+    "控制笼草稿",
+    "当前量测",
+    "即时测量结果",
+    "草图吸附点",
+    "轮廓草稿",
+    "当前光标读数",
+    "当前检查结果"
   ],
   "inputContract": "getState({include?,compact?,fields?,sinceRevision?,featureIds?,featureFields?,bodyIds?,bodyFields?}={}); 指定 include:[\"features\"]、featureIds:[id]、featureFields:[\"impact\",\"suppressionState\"] 可读输入、直接引用及全部受影响的下游特征。inspection.propertyImpact 指属性区当前特征的影响范围。featureIds/bodyIds 限定1..50个对象，featureFields/bodyFields指定字段路径（如 params.depthMm），只返回这些对象与字段，不带其他LOGO轮廓。原生Agent优先读取有效同步快照，缺失分组才按需读取；compact不会携带全量特征。 不接收 context 或其他字段；include 可选 summary/features/bodies/bodiesLite/selection/capabilities/references/reliefDesigns；外观用 fields:[\"appearance\",\"colors\",\"renderFinish\"]，appearance 不是 include 分组。按需调用 getState({compact:true,fields:[\"inspection\"]}) 读取当前 inspection。relation 为面板输入、结果或失败及当前 cursor，instant 为即时读数，surface 为显示中的曲面检查输入与完整报告，cage 为当前控制笼的局部草稿和 frame、displayVerticesWorld、weights、brushPreview，subdApproximation.finalSurfaceDeviation.coordinateSystem 标明最差点坐标系，lightSweep 为扫光状态，spatialLine 为空间线读数，candidates 为重叠选取列表，commands 为当前快捷菜单，profile 为轮廓草稿、候选交点及 canvas.precision 里的吸附、长度、角度和局部与世界点，framePerformance 为显示性能。面板未打开或已失效时对应结果为空。bodies 可按字段读取 workbenchReport、freeformReport、surfaceFillReport、surfaceFairingReport、surfaceSculptReport。compact:true 只给摘要/轻量实体/选择；fields:[顶层字段名] 只返回这些字段（context/requestContext/status 总是返回）；打开工程时，BRep 面积和体积可延后。bodies 的 metricsDeferred:true 和 area/volume:null 表示待计算，bodiesLite 用 metricsDeferred 提示。measure(kind:body) 按当前对象和修订计算并回填，stateSeq 更新，revision 和 dirty 无变化。导出按当前实体 id 选择，不用体积筛选。布尔结果体默认保留目标实体名，hidden 只含仍存在的实体。sinceRevision:n 在修订未变时返回 unchanged:true，否则附 changes:{addedBodyIds,removedBodyIds,changedBodyIds}（相对该修订，页面保留最近 32 个修订的实体指纹）。",
   "outputContract": "当前 context、stateSeq、referenceSystem、parameters、parameterValues、view 和 display；stateSeq 在页面实例内递增，覆盖选择/拓扑/工作坐标系/预览/就绪变化；sinceRevision 的 unchanged 只表示几何修订未变。kernelPerformance 返回最近成功重建的 totalMs、perFeatureMs、slowest 前10项、compiledReuse 和 compiledInvalidated。view.transform 为 {mode,bodyIds,attached,canDrag,blocker}，读回移动/旋转手柄与当前不可拖原因。不会默认返回导入源字节。",
@@ -215053,7 +215067,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4aeb9f95b871e8001d3119285e66f8fee0eac9f0b0b9674caa447338e94bd85d"
+  "docsHash": "sha256:ab13b0e31f6ca2879c9c205b29fd6ef476b82c0f622b5ecde7d2695ab9be802a"
 }
 ```
 
@@ -216984,7 +216998,11 @@ workbench.invokeExtension: contextPolicy=revision
     "平行面",
     "保护区剖面对比",
     "峰谷高差",
-    "轮廓圆边半径"
+    "轮廓圆边半径",
+    "剖面同位读数",
+    "峰谷保形对比",
+    "同位差",
+    "轮廓圆边检查"
   ],
   "inputContract": "measureRelation({context,mode:\"shortest\"|\"centerDistance\"|\"axisAlignment\"|\"pointFace\"|\"parallelFaces\"|\"planeSample\"|\"rayHits\"|\"sectionCompare\"|\"outlineRadius\"|\"reliefProfile\",first?,second?,face?,pointWorld?,plane?,offset?,samples?,includePoints?,direction?,startMm?,endMm?,side?,peakRangeMm?,valleyRangeMm?,minReliefMm?,maxLossMm?})；引用形式 {bodyId,kind:\"body\"|\"edge\"|\"face\",topologyId?}。reliefProfile 使用 first 和可选的 second，plane、offset、side 和采样方向同 sectionCompare。peakRangeMm、valleyRangeMm 各给两个递增坐标，默认共 257 站。minReliefMm 为最低高差，maxLossMm 为双对象最大允许损失。sectionCompare 需要 first、second 实体或面，plane:XY|XZ|YZ，offset 默认 0。沿平面第一轴从 startMm 到 endMm（递增）取 samples 4–512 站，默认 41。第二轴取 side:max（默认）或 min 外廓，返回第二对象减第一对象的采样偏差。outlineRadius 只传 first 实体、plane 和 offset，检查指定平面内的解析圆边。planeSample：first 为实体，plane XY|XZ|YZ + offset（世界坐标）+ samples 4–512（默认 64），一次返回该截面的环数、每环长度/面积/平面内宽高与总范围（includePoints:true 才附采样点），用于取机身某站位的宽高，不必建截面特征再 queryGeometry。rayHits：first 为实体，pointWorld 起点 + direction 方向，返回沿射线按距离排序的全部精确交点（hitCount、hits[{pointWorld,distanceMm}]、firstHit），用于量蒙皮某处到中心线的距离。",
   "outputContract": "分别返回有限 B-Rep 最短距离和见证点、两圆心距/轴夹角/同轴偏差、点到裁剪面的距离、平行面法向距离、截面采样量测或射线交点；只读。reliefProfile 返回 baseline 和可选 candidate 的峰、谷、reliefMm，lossMm 为原高差减新高差。decision 为 measured、inside、outside 或 review；缺样、区域不足三站或极值触边时须复核。不同的直接导入件可回读 importFrames.deltaMm、rotationDiffers 和 different。对比使用工程世界坐标，不自动对齐。同一实体同一剖面可复用交线，调整范围或阈值会重新采样与判定。includePoints:true 直接返回 probe，含 stationAxis、valueAxis、unit、valid、maxAbsDeltaMm 及 rows[{station,first,second,delta}]，initial 是零基默认站。当前光标可用 getState({fields:[\"inspection\"]}) 的 inspection.relation.cursor 读取。includePoints:true 时 reliefProfile 对齐 baseline.stations[i] 与 candidate.stations[i]，沿平面第二轴取第二对象减第一对象，任一点缺失则同位差缺样。sectionCompare 返回 compared、missing、complete、maxAbsDeltaMm、worst，includePoints:true 附 stations，缺样不算零。outlineRadius 返回 groups[].center/radiusMm/edges/complete/maxTangentAngleDeg/maxSupportDeviationMm，缺配或歧义不判相切，支撑面偏差按每边 301 点采样。planeSample 未穿过实体时 intersects:false、loopCount:0，不报错。",
@@ -217341,7 +217359,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:38364647806bdb7fd74a4c079c063a39daf46c03250e6df8dce79ddd52b4a9fa"
+  "docsHash": "sha256:c8ba1b25da847ba541c5fc905c07064c5cdd18f81389815ca0ea809bb3e85ea1"
 }
 ```
 
@@ -220894,6 +220912,9 @@ workbench.invokeExtension: contextPolicy=revision
     "拔模角",
     "彩虹角度",
     "等倾角纹",
+    "超差位置",
+    "检查接缝",
+    "接缝热图",
     "edgeAudit",
     "曲面光顺检查",
     "zebra",
@@ -220999,7 +221020,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dc4516407d87f38b209a48f3b9e0e6eb6512f4ccd45fe9ed8e914bbf30ab0835"
+  "docsHash": "sha256:5391c9223efbab52c140193bdf29ac88c8d6b646511d2007ab853c723447c1db"
 }
 ```
 
@@ -226012,6 +226033,13 @@ workbench.invokeExtension: contextPolicy=revision
     "鼠标移动",
     "鼠标旋转",
     "手柄",
+    "同机位对比",
+    "保存画面A",
+    "采集画面B",
+    "灯条宽度",
+    "双视图",
+    "保存机位",
+    "恢复机位",
     "视角",
     "移动视角",
     "旋转视角",
@@ -226149,7 +226177,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f0f4e93aad7eab962e8097e7d1cebe47e4d3b8ff0a47f19454168b10d6ea0ea3"
+  "docsHash": "sha256:8b6ac434239bfcba19b83c6aa93c6929cb3ab5a6ef7017bfb1005194d504244e"
 }
 ```
 
@@ -226466,7 +226494,11 @@ workbench.invokeExtension: contextPolicy=revision
     "视口",
     "同机位",
     "A/B",
-    "对比"
+    "对比",
+    "读取对比画面",
+    "取回画面A",
+    "取回画面B",
+    "读取历史画面"
   ],
   "inputContract": "capture({context,comparisonSlot?:\"A\"|\"B\",maxWidth?:64..4096,format?:\"png\"|\"webp\",quality?:0<q<=1,detail?:\"settled\"|\"current\"}); 建议 maxWidth:800,format:\"webp\"；复杂场景用 detail:\"current\"。这是WebCAD原生视口截图工具，不需要Agent截桌面；包含当前可见P编号标注，不含侧栏。原生Agent调用webcad_view(method:\"capture\",args:{context,maxWidth:800,format:\"webp\"})。后台标签页也同步渲染；取帧超过10s返回CAPTURE_TIMEOUT，不循环等待或自动重放；同步出图耗时见 renderMs，慢时有 CAPTURE_SLOW 警告。",
   "outputContract": "comparisonSlot 指定已采集的当前文档画面，不能同时传 detail。此时 scope=saved-comparison，历史修订、相机与灯光见 comparison，context 仍为实时身份。未指定时返回当前视口。status=read、实际mime=image/png或image/webp、dataUrl、width/height、当前context和匹配修订的display；原生宿主转为MCP image内容并保存截图附件。生成图像、宿主落盘、模型收到图像是不同证明层级。不改几何/history/dirty。",
@@ -226587,7 +226619,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d23934e22f0d52d4418304b182677a386fbb0fb862b9e3d60dc9bd019be52492"
+  "docsHash": "sha256:c4b01925859124c1d3578662cf9b6411b64ea2e334f8325640304e70c20e2870"
 }
 ```
 
@@ -235697,6 +235729,14 @@ workbench.invokeExtension: contextPolicy=revision
   "outputContract": "检查 status/revisionAfter/warnings；读回 getState。",
   "docs": "api.editor",
   "batchCapable": false,
+  "synonyms": [
+    "依赖暂停",
+    "恢复特征",
+    "暂停特征",
+    "抑制特征",
+    "取消抑制",
+    "特征抑制"
+  ],
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -235944,7 +235984,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:966d4956a7d41aa2b9a90b1a4ed6b52bfe591593f029028c11ea120da70cbefc"
+  "docsHash": "sha256:8007ec15894a001368b77ed0cb9187d0cbaf36566d47d6b9b2c79cf07ea76378"
 }
 ```
 
@@ -237932,7 +237972,18 @@ workbench.invokeExtension: contextPolicy=revision
     "联动",
     "expression",
     "length",
-    "binding"
+    "binding",
+    "变量绑定",
+    "绑定变量",
+    "绑定参数",
+    "断开绑定",
+    "解除绑定",
+    "参数表达式",
+    "命名尺寸",
+    "参数管理",
+    "删除参数",
+    "尺寸联动",
+    "尺寸公式"
   ],
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
@@ -238195,7 +238246,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7168e19b5186cbe649f17d5c6d19c7d780fc7d2898513a3fda7189e1583fc9bb"
+  "docsHash": "sha256:ce54f878986defe32e0e4b81d659494ee743863439e591e3dd98a556486bc421"
 }
 ```
 
@@ -242543,7 +242594,12 @@ workbench.invokeExtension: contextPolicy=revision
     "运行状态",
     "run status",
     "workbench.status",
-    "status"
+    "status",
+    "工作台运行状态",
+    "运行回执",
+    "查询工作台进度",
+    "预览进度",
+    "查询运行编号"
   ],
   "category": "workbench",
   "version": "1.90.0",
@@ -242747,7 +242803,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8abcef56b06e274a0a05888ba4f16bd5d4c34be4c9b966d25657c62bcee57cc5"
+  "docsHash": "sha256:529208478b60b7d40f8e527297ae7856a46e32ce3166c3fb047e9bcee85be723"
 }
 ```
 
@@ -242767,7 +242823,8 @@ workbench.invokeExtension: contextPolicy=revision
     "取消预览",
     "cancel",
     "workbench.cancel",
-    "cancel"
+    "取消工作台预览",
+    "停止脚本预览"
   ],
   "category": "workbench",
   "version": "1.90.0",
@@ -242974,7 +243031,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6180bf8c592cb0e22a5ccb09d7349cf4e4420fc0df9796937b03a00ea56140c1"
+  "docsHash": "sha256:cdfe7007ba8cd94a3d44f5c96d9843df4547dfad0fcd83f8e278d1d4b3f515bf"
 }
 ```
 
@@ -243985,7 +244042,13 @@ workbench.invokeExtension: contextPolicy=revision
     "脚本库",
     "listDefinitions",
     "workbench.listDefinitions",
-    "listDefinitions"
+    "定义库",
+    "脚本定义库",
+    "内置示例",
+    "双瓣接谷",
+    "自由五瓣花",
+    "周期边局部修正",
+    "裁线同参修正"
   ],
   "category": "workbench",
   "version": "1.90.0",
@@ -244192,7 +244255,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ebf205142f248565bbcf91f137538cc51b95cc1bf13fff280c5f06b7b0aeaf19"
+  "docsHash": "sha256:a0d8ae2cb7466671c2644346b3bb1c683a23a0383ee6c7e8eebe864f1d69d17b"
 }
 ```
 

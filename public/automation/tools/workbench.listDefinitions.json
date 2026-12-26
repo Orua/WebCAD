@@ -11,7 +11,13 @@
     "脚本库",
     "listDefinitions",
     "workbench.listDefinitions",
-    "listDefinitions"
+    "定义库",
+    "脚本定义库",
+    "内置示例",
+    "双瓣接谷",
+    "自由五瓣花",
+    "周期边局部修正",
+    "裁线同参修正"
   ],
   "category": "workbench",
   "version": "1.90.0",
@@ -218,5 +224,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ebf205142f248565bbcf91f137538cc51b95cc1bf13fff280c5f06b7b0aeaf19"
+  "docsHash": "sha256:a0d8ae2cb7466671c2644346b3bb1c683a23a0383ee6c7e8eebe864f1d69d17b"
 }

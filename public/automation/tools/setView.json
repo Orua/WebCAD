@@ -664,6 +664,13 @@
     "鼠标移动",
     "鼠标旋转",
     "手柄",
+    "同机位对比",
+    "保存画面A",
+    "采集画面B",
+    "灯条宽度",
+    "双视图",
+    "保存机位",
+    "恢复机位",
     "视角",
     "移动视角",
     "旋转视角",
@@ -801,5 +808,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f0f4e93aad7eab962e8097e7d1cebe47e4d3b8ff0a47f19454168b10d6ea0ea3"
+  "docsHash": "sha256:8b6ac434239bfcba19b83c6aa93c6929cb3ab5a6ef7017bfb1005194d504244e"
 }

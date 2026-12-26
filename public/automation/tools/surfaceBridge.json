@@ -288,6 +288,9 @@
     "双边光顺过渡面",
     "Bridge two separate supported edges with positional, tangent or curvature constraints",
     "surface Bridge operation",
+    "指定边匹配",
+    "单边匹配",
+    "局部圆收",
     "单向圆收",
     "卷面到主面",
     "反弯",
@@ -1320,5 +1323,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:47cb85037b658bf29e7c7d18e5f3135a0d167c3859eec01699c10ee369e0be1d"
+  "docsHash": "sha256:233c8be30fa680ab6ec9d48602443b93ea9011e52c2425f533e99b4c8954b75f"
 }

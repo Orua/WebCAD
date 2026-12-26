@@ -92,7 +92,11 @@
     "视口",
     "同机位",
     "A/B",
-    "对比"
+    "对比",
+    "读取对比画面",
+    "取回画面A",
+    "取回画面B",
+    "读取历史画面"
   ],
   "inputContract": "capture({context,comparisonSlot?:\"A\"|\"B\",maxWidth?:64..4096,format?:\"png\"|\"webp\",quality?:0<q<=1,detail?:\"settled\"|\"current\"}); 建议 maxWidth:800,format:\"webp\"；复杂场景用 detail:\"current\"。这是WebCAD原生视口截图工具，不需要Agent截桌面；包含当前可见P编号标注，不含侧栏。原生Agent调用webcad_view(method:\"capture\",args:{context,maxWidth:800,format:\"webp\"})。后台标签页也同步渲染；取帧超过10s返回CAPTURE_TIMEOUT，不循环等待或自动重放；同步出图耗时见 renderMs，慢时有 CAPTURE_SLOW 警告。",
   "outputContract": "comparisonSlot 指定已采集的当前文档画面，不能同时传 detail。此时 scope=saved-comparison，历史修订、相机与灯光见 comparison，context 仍为实时身份。未指定时返回当前视口。status=read、实际mime=image/png或image/webp、dataUrl、width/height、当前context和匹配修订的display；原生宿主转为MCP image内容并保存截图附件。生成图像、宿主落盘、模型收到图像是不同证明层级。不改几何/history/dirty。",
@@ -213,5 +217,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d23934e22f0d52d4418304b182677a386fbb0fb862b9e3d60dc9bd019be52492"
+  "docsHash": "sha256:c4b01925859124c1d3578662cf9b6411b64ea2e334f8325640304e70c20e2870"
 }

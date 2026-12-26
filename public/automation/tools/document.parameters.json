@@ -15,7 +15,18 @@
     "联动",
     "expression",
     "length",
-    "binding"
+    "binding",
+    "变量绑定",
+    "绑定变量",
+    "绑定参数",
+    "断开绑定",
+    "解除绑定",
+    "参数表达式",
+    "命名尺寸",
+    "参数管理",
+    "删除参数",
+    "尺寸联动",
+    "尺寸公式"
   ],
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
@@ -278,5 +289,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7168e19b5186cbe649f17d5c6d19c7d780fc7d2898513a3fda7189e1583fc9bb"
+  "docsHash": "sha256:ce54f878986defe32e0e4b81d659494ee743863439e591e3dd98a556486bc421"
 }
