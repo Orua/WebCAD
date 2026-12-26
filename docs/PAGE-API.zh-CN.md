@@ -1196,6 +1196,10 @@ getState().kernelPerformance 含 workerTiming、phaseTimings、snapshotStats、r
 3. `workbench.preview({context, workbenchId, idempotencyKey})`
 4. `workbench.apply({context, workbenchId, runId, expectedSourceHash, expectedParameterHash, idempotencyKey})`
 
+`workbench.status({context,workbenchId?})` 可在预览中查询最近的 `run.runId`、开始时间 `run.started`（毫秒时间戳）、运行状态和 `active`。还没有运行时为 `run:null`。按指定 `runId` 最多回查本页面最近 32 次，跨工程实例或过期编号会拒绝。仅 `active:true` 且 `run.status:"succeeded"` 可应用。取消中为 `cancelling`，已取消为 `cancelled`，已被替换为 `superseded`。对已提交或无活动候选的取消返回 `no_change`，不会撤销已提交几何。错误可带 `path`、`line` 和 `column`。运行结束后查原回执。
+
+工作台 putScript、setParameters、preview、importDefinition、applyUpgrade、invokeExtension 的重试应携带原始 context、相同 idempotencyKey 和相同参数。页面按实例和方法保留最近 64 份在途或已完成请求，共享在途结果。更换参数必须换键。apply 由对应运行保存回执。刷新、过期或结果不明时先核对工程和历史，切勿用新键盲目重试。
+
 `preview` 在当前画布显示候选，返回 `runId`、输出的体积及包围盒。只可应用当前运行。取消用 `workbench.cancel({context, workbenchId, runId?})`，省略 `runId` 取消该工作台的当前运行。应用一次产生一条几何历史记录。`.webcad` 保留脚本、草稿参数和已应用实体。
 
 `fields`、`build` 和扩展在独立的 QuickJS/WASM 中运行。脚本接收本次 JSON 参数及建模句柄，超时返回 `WORKBENCH_TIMEOUT`。字段支持 `path: ['parameters','height_pct']` 绑定嵌套记录。列表可声明 `countKey`、`minItems`、`maxItems`、`items` 和 `nextItem`，使增删与数量控件使用同一组参数。

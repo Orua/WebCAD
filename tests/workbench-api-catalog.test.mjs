@@ -133,3 +133,65 @@ defineWorkbench({
   assert.ok(WORKBENCH_RUNTIME_EXTENSIONS.some(x => x.id === 'cad.output' && x.callable === false));
   assert.equal(typeof sourceHash(source), 'string');
 });
+
+test('Agent workbench progress, exact replay, cancellation and terminal receipts stay bound to the instance',async()=>{
+  const {createPageAPI}=await import('../src/page-api.js');
+  const context={sessionId:'page',documentId:'project',documentInstanceId:'instance',revision:1};
+  const draft={workbenchId:'w',draftSourceHash:sourceHash('v1'),draftParameters:{height:8}};
+  const doc={workbenches:{w:draft}};
+  let builds=0,imports=0,applies=0,drops=0,release;
+  const firstStarted=Promise.withResolvers();
+  const api=createPageAPI({
+    files:()=>{},confirmSaved:()=>{},document:()=>doc,display:()=>({}),
+    state:()=>({context:{...context},summary:{kernelReady:true,busy:false},preview:{active:false},bodies:[],features:[]}),
+    previewWorkbench:async()=>{
+      if(++builds===1){firstStarted.resolve();await new Promise(resolve=>{release=resolve;});}
+      return {sourceHash:draft.draftSourceHash,values:{...draft.draftParameters},outputs:[{key:'test',volume:12}]};
+    },
+    cancelWorkbench:async()=>{drops++;return {cancelled:true};},
+    applyWorkbench:async()=>{applies++;context.revision++;return {status:'committed'};},
+    importWorkbenchDefinition:async()=>{context.revision++;return {status:'committed',workbenchId:'import'+(++imports)};},
+    mutateWorkbench:async input=>{
+      if(input.action==='putScript')throw Object.assign(Error('source error'),{code:'WORKBENCH_SCRIPT_INVALID',line:1,column:65,path:'source'});
+      context.revision++;return {status:'committed'};
+    }
+  });
+  const request=()=>api.createRequestContext();
+  const call=(name,args={})=>api.invoke({method:'workbench.'+name,args:{context:request(),...args}});
+  const original={context:request(),pack:{title:'A'},idempotencyKey:'import1'};
+  const [a,b]=await Promise.all([call('importDefinition',original),call('importDefinition',original)]);
+  assert.equal(a.status,'committed');assert.deepEqual(a,b);assert.equal(imports,1);
+  assert.deepEqual(await call('importDefinition',original),a);
+  assert.equal((await call('importDefinition',{...original,pack:{title:'B'}})).error.code,'IDEMPOTENCY_CONFLICT');
+  assert.equal((await call('status')).run,null);
+  const args={workbenchId:'w',idempotencyKey:'p1'};
+  const first=call('preview',args),retry=call('preview',args);
+  await firstStarted.promise;
+  const during=await call('status',{workbenchId:'w'});
+  assert(during.active&&during.run.runId&&during.run.status==='running');
+  assert.equal((await call('cancel',{runId:'bad'})).error.code,'RESOURCE_EXPIRED');
+  assert.equal(drops,0);
+  release();
+  const result=await first;
+  assert.deepEqual(await retry,result);assert.equal(builds,1);
+  assert.equal(result.runId,during.run.runId);
+  const view=await call('status');view.run.outputs[0].volume=23;
+  assert.equal((await call('status')).run.outputs[0].volume,12);
+  await call('setParameters',{workbenchId:'w',patch:{height:8},idempotencyKey:'params'});
+  assert.equal(drops,1);assert.equal((await call('status')).run.status,'cancelled');
+  assert.equal((await call('cancel',{runId:result.runId})).status,'no_change');
+  const old=await call('preview',{...args,idempotencyKey:'p2'});
+  const fresh=await call('preview',{...args,idempotencyKey:'p3'});
+  assert.equal((await call('status',{runId:old.runId})).run.status,'superseded');
+  const commit=await call('apply',{workbenchId:'w',runId:fresh.runId,idempotencyKey:'apply'});
+  assert.equal(commit.status,'committed');
+  assert.equal(applies,1);
+  const late=await call('cancel',{runId:fresh.runId});
+  assert.equal(late.status,'no_change');assert.equal(late.cancelled,false);assert.equal(late.runStatus,'committed');
+  const bad=await call('putScript',{source:'throw',idempotencyKey:'bad-code'});
+  assert.equal(bad.error.line,1);assert.equal(bad.error.column,65);
+  context.documentInstanceId='new';
+  assert.equal((await call('status')).run,null);
+  assert.equal((await call('status',{runId:fresh.runId})).error.code,'RESOURCE_EXPIRED');
+  assert.equal((await call('importDefinition',original)).error.code,'INSTANCE_MISMATCH');
+});

@@ -2,7 +2,8 @@ import {listExamples,readExample} from './builtin-library.js';
 import {boundedDiagnosticReport} from '../modeling/diagnostic-report.js';
 import {listWorkbenches, readWorkbench, sourceHash, listDefinitionPacks, readDefinitionPack} from './service.js';
 import {excerptForRange} from './provenance.js';
-import {assertWorkbenchMethodsRegistered} from './contracts.js';
+import {contractHash} from '../contracts/operation-schema.js';
+import {WORKBENCH_METHOD_CONTRACTS,assertWorkbenchMethodsRegistered} from './contracts.js';
 import {WORKBENCH_MODEL_LIMITS, workbenchModelOperations} from './model-program.js';
 
 export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, requestContext, rawFiles}) {
@@ -15,6 +16,52 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
       fail('REVISION_CONFLICT', '工作台预览对应的工程已变化，请重新预览。');
     }
   };
+
+  // Both direct page calls and Agent jobs can be retried. Retain one promise
+  // for each in-flight key and replay the original receipt, never a new run.
+  const requests=new Map();
+  function once(name,execute){
+    return guarded(async input=>{
+      const key=input.idempotencyKey;
+      if(key===undefined)return execute(input); // legacy page callers
+      if(typeof key!=='string'||!key.length||key.length>80)fail('PARAM_SCHEMA_INVALID','Invalid workbench idempotencyKey','idempotencyKey');
+      check(input,WORKBENCH_METHOD_CONTRACTS[name].argumentKeys,'identity',true);
+      const scope=JSON.stringify([current().context.documentInstanceId,name,key]);
+      const fingerprint=contractHash(input),previous=requests.get(scope);
+      if(previous){
+        if(previous.fingerprint!==fingerprint)fail('IDEMPOTENCY_CONFLICT','相同工作台操作键必须使用原请求。','idempotencyKey');
+        return structuredClone(await previous.promise);
+      }
+      if(requests.size>=64){
+        const oldest=[...requests].find(([,entry])=>entry.done);
+        if(!oldest)fail('RESOURCE_LIMIT','工作台运行中的请求已达上限。');
+        requests.delete(oldest[0]);
+      }
+      const entry={fingerprint,done:false};
+      const request=structuredClone(input);
+      requests.set(scope,entry);
+      entry.promise=Promise.resolve().then(()=>execute(request)).finally(()=>{entry.done=true;});
+      return structuredClone(await entry.promise);
+    });
+  }
+  const inDocument=(run,context)=>run?.context?.documentInstanceId===context.documentInstanceId;
+  async function dropCandidate(){
+    const run=runs.get(latestRunId);
+    if(run?.status==='applying')fail('WORKBENCH_RUN_REQUIRED','工作台正在应用，须先核对应用回执。');
+    if(run&&['running','succeeded'].includes(run.status)&&inDocument(run,current().context)){
+      run.status='cancelling';
+      latestRunId=null;
+      try{
+        const result=await host.cancelWorkbench({runId:run.runId});
+        if(result?.cancelled!==true)fail('WORKBENCH_RUN_REQUIRED','当前预览已变化，请重新读取状态。');
+        run.status='cancelled';
+      }catch(error){
+        run.status='failed';
+        run.error={code:error.code||'WORKBENCH_BUILD_FAILED',stage:'cancel',message:error.message};
+        throw error;
+      }
+    }
+  }
 
   const workbench = {
     modelCapabilities: guarded(async input => {
@@ -34,7 +81,7 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
       // Allow hot script edits during preview; clear the candidate so the next preview replaces it.
       check(input, ['context', 'workbenchId', 'source', 'expectedSourceHash', 'title', 'idempotencyKey'], true, true);
       if (typeof input.source !== 'string' || !input.source.trim()) fail('PARAM_SCHEMA_INVALID', 'source required', 'source');
-      await host.cancelWorkbench?.({});
+      await dropCandidate();
       check(input, ['context', 'workbenchId', 'source', 'expectedSourceHash', 'title', 'idempotencyKey']);
       const receipt = await host.mutateWorkbench({
         action: 'putScript',
@@ -52,7 +99,7 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
       if ((!input.parameters && !input.patch) || [input.parameters, input.patch].some(value => value != null && (typeof value !== 'object' || Array.isArray(value)))) {
         fail('PARAM_SCHEMA_INVALID', 'parameters or patch must be an object');
       }
-      await host.cancelWorkbench?.({});
+      await dropCandidate();
       check(input, ['context', 'workbenchId', 'parameters', 'patch', 'idempotencyKey']);
       const receipt = await host.mutateWorkbench({
         action: 'setParameters',
@@ -68,9 +115,12 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
       const id = runId();
       const started = Date.now();
       const context = {...current().context};
+      const previous=runs.get(latestRunId);
+      if(previous?.status==='applying')fail('WORKBENCH_RUN_REQUIRED','请先等当前应用完成。');
+      if(previous&&['running','succeeded'].includes(previous.status))previous.status='superseded';
       latestRunId = id;
       if (runs.size >= 32) runs.delete(runs.keys().next().value);
-      runs.set(id, {status: 'running', workbenchId: input.workbenchId, started});
+      runs.set(id, {status:'running',runId:id,workbenchId:input.workbenchId,started,context});
       try {
         const result = await host.previewWorkbench({workbenchId: input.workbenchId, runId: id});
         checkPreviewContext(context);
@@ -96,7 +146,7 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
           context,
           requestContext: requestContext(context),
         };
-        runs.set(id, {...receipt, status: 'succeeded'});
+        runs.set(id, {...structuredClone(receipt), status:'succeeded',started});
         return receipt;
       } catch (error) {
         const details=boundedDiagnosticReport(error.details);
@@ -115,30 +165,35 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
           },
           context: current().context,
         };
-        if (runs.get(id)?.status !== 'cancelled') runs.set(id, failReceipt);
+        if(runs.get(id)?.status==='running')runs.set(id,{...structuredClone(failReceipt),context,started});
         return failReceipt;
       }
     }),
     status: guarded(async input => {
       check(input, ['context', 'runId', 'workbenchId'], 'identity', true);
-      const run = runs.get(input.runId);
-      if (!run || (input.workbenchId && run.workbenchId !== input.workbenchId)) fail('RESOURCE_EXPIRED', 'Unknown runId');
-      const live = current().context;
-      if (run.context && run.context.documentInstanceId !== live.documentInstanceId) fail('RESOURCE_EXPIRED', 'Preview belongs to another document instance');
-      const {applyRequest, ...summary} = run;
-      return {status: 'read', run: summary, context: live};
+      const state=current(),live=state.context;
+      const run=input.runId!==undefined?runs.get(input.runId):[...runs.values()].reverse()
+        .find(row=>inDocument(row,live)&&(!input.workbenchId||row.workbenchId===input.workbenchId));
+      if(!run&&input.runId===undefined)return {status:'read',run:null,active:false,context:live};
+      if(!inDocument(run,live)||(input.workbenchId&&run.workbenchId!==input.workbenchId))fail('RESOURCE_EXPIRED','Unknown runId');
+      const {applyRequest,...summary}=run;
+      const active=run.runId===latestRunId&&['running','succeeded','applying'].includes(run.status)&&run.context.revision===live.revision
+        &&(run.status!=='succeeded'||!Object.hasOwn(state,'previewInfo')||state.previewInfo?.previewId===run.runId);
+      return {status:'read',run:structuredClone(summary),active,context:live};
     }),
     cancel: guarded(async input => {
       check(input, ['context', 'runId', 'workbenchId'], true, true);
-      const id = input.runId ?? latestRunId;
-      const run = runs.get(id);
-      if (run && input.workbenchId && run.workbenchId !== input.workbenchId) fail('PARAM_SCHEMA_INVALID', 'runId belongs to another workbench');
-      if (id === latestRunId && run && ['running', 'succeeded'].includes(run.status)) {
-        run.status = 'cancelled';
-        latestRunId = null;
-        await host.cancelWorkbench?.({runId: id});
+      const context=current().context,id=input.runId??latestRunId,run=runs.get(id);
+      if(input.runId!==undefined&&!inDocument(run,context))fail('RESOURCE_EXPIRED','Unknown runId');
+      if(!inDocument(run,context)||!run)return {status:'no_change',runId:null,cancelled:false,context};
+      if(input.workbenchId&&run.workbenchId!==input.workbenchId){
+        if(input.runId!==undefined)fail('PARAM_SCHEMA_INVALID','runId belongs to another workbench');
+        return {status:'no_change',runId:null,cancelled:false,context};
       }
-      return {status: 'cancelled', runId: id, context: current().context};
+      if(id!==latestRunId||!['running','succeeded'].includes(run.status))
+        return {status:'no_change',runId:id,runStatus:run.status,cancelled:false,context};
+      await dropCandidate();
+      return {status:'cancelled',runId:id,cancelled:true,context:current().context};
     }),
     apply: guarded(async input => {
       // Applying the active workbench candidate is the intended next step; host clears preview.
@@ -166,6 +221,7 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
       if (input.idempotencyKey !== undefined && (typeof input.idempotencyKey !== 'string' || !input.idempotencyKey || input.idempotencyKey.length > 128)) {
         fail('PARAM_SCHEMA_INVALID', 'Invalid workbench apply idempotencyKey.');
       }
+      run.status='applying';
       const promise = (async () => {
         try {
           const receipt = await host.applyWorkbench({workbenchId: input.workbenchId, runId: input.runId,
@@ -438,6 +494,7 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
             code: error.code || 'WORKBENCH_EXTENSION_NOT_FOUND',
             message: error.message,
             stage: error.stage || 'extension',
+            path:error.path??null,line:error.line??null,column:error.column??null,
           },
           context: current().context,
         };
@@ -445,6 +502,9 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
     }),
   };
 
+  for(const name of ['putScript','setParameters','preview','importDefinition','applyUpgrade','invokeExtension']){
+    workbench[name]=once(name,workbench[name]);
+  }
   assertWorkbenchMethodsRegistered(Object.keys(workbench));
   api.workbench = Object.freeze(workbench);
   return workbench;

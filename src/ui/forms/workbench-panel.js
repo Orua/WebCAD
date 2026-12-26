@@ -158,7 +158,7 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
 
   async function cancel() {
     invalidate();
-    if (workbenchId) await call('cancel', {workbenchId});
+    if (workbenchId) return call('cancel', {workbenchId});
   }
 
   instances.addEventListener('change', async () => {
@@ -189,7 +189,7 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
   }, 'secondary');
   const preview = button('预览', () => { if (controls && workbenchId) queuePreview(controls.getValues(), 0); }, 'secondary');
   const discard = button('取消预览', async () => {
-    try { await cancel(); setStatus('已取消预览。'); }
+    try { const receipt=await cancel(); setStatus(receipt?.cancelled?'已取消预览。':'没有可取消的当前预览。'); }
     catch (error) { setStatus(error.message); }
   }, 'secondary');
   const apply = button('应用', async () => {

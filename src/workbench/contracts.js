@@ -24,6 +24,8 @@ const writeErrors = Object.freeze([
   'WORKBENCH_TIMEOUT',
   'WORKBENCH_INTERPRETER_UNAVAILABLE',
   'WORKBENCH_INTERPRETER_FAILED',
+  'IDEMPOTENCY_CONFLICT',
+  'RESOURCE_LIMIT',
 ]);
 
 /** @type {Record<string, {
@@ -110,9 +112,9 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
   status: {
     title: '查询预览运行状态',
     synonyms: ['运行状态', 'run status'],
-    purpose: '按 runId 回读预览任务状态。',
-    input: 'workbench.status({context,runId,workbenchId?})',
-    output: 'status:read, run, context',
+    purpose: '查询当前工程的预览回执。省略 runId 时返回指定工作台或当前工程的最近一次运行，尚无运行时 run 为 null。',
+    input: 'workbench.status({context,runId?,workbenchId?})',
+    output: 'status:read, active, run:null|{runId,workbenchId,status:running|succeeded|applying|committed|failed|cancelling|cancelled|superseded,started,context,outputs?,error?,commitReceipt?}, context',
     argumentKeys: ['context', 'runId', 'workbenchId'],
     contextPolicy: 'identity',
     errorCodes: [...commonErrors, 'RESOURCE_EXPIRED'],
@@ -122,10 +124,10 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
     synonyms: ['取消预览', 'cancel'],
     purpose: '取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。',
     input: 'workbench.cancel({context,runId?,workbenchId?})',
-    output: 'status:cancelled, runId, context',
+    output: 'status:cancelled|no_change, cancelled, runId, runStatus?, context',
     argumentKeys: ['context', 'runId', 'workbenchId'],
     contextPolicy: 'revision',
-    errorCodes: [...commonErrors, 'WORKBENCH_CANCELLED'],
+    errorCodes: [...commonErrors, 'WORKBENCH_CANCELLED','RESOURCE_EXPIRED','WORKBENCH_RUN_REQUIRED'],
   },
   apply: {
     title: '应用成功预览',
@@ -135,7 +137,7 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
     output: 'status:committed, createdBodyIds, createdFeatureIds, rebuiltBodyIds, outputs, sourceHash, parameterHash, context, requestContext',
     argumentKeys: ['context', 'workbenchId', 'runId', 'expectedSourceHash', 'expectedParameterHash', 'idempotencyKey'],
     contextPolicy: 'revision',
-    errorCodes: [...writeErrors, 'WORKBENCH_RUN_REQUIRED', 'IDEMPOTENCY_CONFLICT'],
+    errorCodes: [...writeErrors, 'WORKBENCH_RUN_REQUIRED'],
   },
   resolveSelection: {
     title: '解析选中实体到来源',
@@ -266,7 +268,7 @@ const fields = {
 };
 const requiredFields = {
   read: ['workbenchId'], putScript: ['source', 'idempotencyKey'], setParameters: ['workbenchId', 'idempotencyKey'],
-  preview: ['workbenchId', 'idempotencyKey'], status: ['runId'], apply: ['workbenchId', 'runId', 'idempotencyKey'],
+  preview: ['workbenchId', 'idempotencyKey'], apply: ['workbenchId', 'runId', 'idempotencyKey'],
   readDefinition: ['definitionId'], exportDefinition: ['workbenchId'], importDefinition: ['pack', 'idempotencyKey'], previewUpgrade: ['workbenchId', 'pack'],
   applyUpgrade: ['workbenchId', 'pack', 'idempotencyKey'], getExtension: ['extensionId'],
   invokeExtension: ['workbenchId', 'extensionId', 'idempotencyKey'],

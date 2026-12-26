@@ -127,6 +127,16 @@
       "Kernel timeout and geometry cache checks"
     ]
   },
+  "workbenchFeedback": {
+    "localImpact": "Report pending and superseded previews. Coalesce identical workbench requests. Reject generic commits of unbound workbench candidates.",
+    "servicesImpact": "None. Reuse existing Agent method routes.",
+    "nativeImpact": "First-party generated adapter metadata only.",
+    "logoImpact": "None.",
+    "contractImpact": "workbench.status accepts an optional runId, workbench.cancel reports no_change when no preview was cancelled. Errors retain source positions where available.",
+    "documentImpact": "No format change. Only workbench.apply installs the source and output bindings.",
+    "cacheImpact": "Bounded per-page request receipts scoped to instance, method, key and arguments. Regenerate the adapter and capability cards.",
+    "requiredTests": ["Concurrent and retried imports", "Cancellation and stale instance", "Rejected generic preview commit", "QuickJS source locations"]
+  },
   "inspectionFeedback": {
     "localImpact": "Page API returns section coordinates, aligned height values and active relation, surface, pointer, lighting and frame readings on demand. Report-bearing shapes retain their evidence on checkpoint reopen.",
     "servicesImpact": "None. Existing Agent read and measure routes.",
