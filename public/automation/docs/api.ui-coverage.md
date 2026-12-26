@@ -1924,7 +1924,7 @@
       "measureRelation"
     ],
     "method": "measureRelation",
-    "usage": "显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。sectionCompare 对比两个对象的同位外廓，outlineRadius 按平面检查一个实体的解析圆边和切向。"
+    "usage": "显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。sectionCompare 对比两个对象的同位外廓并提示导入基准偏移，outlineRadius 按平面检查一个实体的解析圆边和切向。"
   },
   "textCommand": {
     "tools": [

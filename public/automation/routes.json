@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "1.88.0",
-  "buildId": "c6d7aac06cdb7a7018ade1a92c3843c5e3ede144-src-2c92b3a94fd71fb6",
-  "catalogHash": "sha256:cf797e5ee0608179952b5ab226589f93748e7b2811f01f9f3869d975d726f8b0",
-  "docsHash": "sha256:1b780f596dec44178f1c459c219e26c7ac828d7d560524cd9ac8384a98303a2e",
+  "buildId": "22928596fff56e4176aa9c5f07403449d2c309c6-src-218a58adb9409822",
+  "catalogHash": "sha256:ca5f6e5aec8078e282dde48d7b1e3aaec999f6dbd6ac464b18d3e1fbe0a78211",
+  "docsHash": "sha256:6fe4c4489135632766b36f2d51da58ce448027012eaf27ca8ffcc826f48f7070",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -913,7 +913,7 @@
         "measureRelation"
       ],
       "method": "measureRelation",
-      "usage": "显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。sectionCompare 对比两个对象的同位外廓，outlineRadius 按平面检查一个实体的解析圆边和切向。"
+      "usage": "显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。sectionCompare 对比两个对象的同位外廓并提示导入基准偏移，outlineRadius 按平面检查一个实体的解析圆边和切向。"
     },
     "meshBoolean": {
       "tools": [
