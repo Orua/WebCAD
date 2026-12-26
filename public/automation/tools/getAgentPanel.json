@@ -2,7 +2,7 @@
   "id": "getAgentPanel",
   "title": "getAgentPanel",
   "category": "page-method",
-  "version": "2.1.7",
+  "version": "2.1.8",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -74,5 +74,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c1b5bbfd36d9f5d29eb2d8a80de88375b6d44a1779e0deddb7b6f7d5d91a5646"
+  "docsHash": "sha256:73d5782cb1d083031805c5975a1dd91ffaeecb6728d3b78c103403287f59ded0"
 }

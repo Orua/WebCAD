@@ -1,9 +1,9 @@
 {
-  "version": "2.1.7",
-  "buildId": "ac07a4770be3b82dab9727314e92ac86f939381b-src-95207f0f8a6d4e35",
+  "version": "2.1.8",
+  "buildId": "c6ae110d7377d0c6259d4799a6161e58da61642f-src-8e1af04f8424391b-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:4d70fdcd035469491ef90e0a97b08f41ca1c4028707d10c2902c0738f86e5423",
-  "docsHash": "sha256:921dbb537ba2212e1d4a2c24b73c74a6e97bd3eb9af237f350b10600eaa010e5",
+  "catalogHash": "sha256:b8ec83e9395f2f0ebad60a42553a84e8fc64fdf0287d2964858c6580b8276f7d",
+  "docsHash": "sha256:5977461ffc9c60135e8c04342076f826801b626699c1cdbcd356f511ae2c738a",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -155,7 +155,7 @@
       "label": "空间曲线接顺",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:3725fbbc276d92f92d43a9b456181df66c5d65ffa6f0cbbdd5c1888a2fcadbed",
+      "docsHash": "sha256:73aee71339f90c414ad4f30598d15087ba9334f38f6ce5d059a7fcc6db4bcf85",
       "url": "tools/blendCurve.json"
     },
     {
@@ -164,7 +164,7 @@
       "label": "实体光顺连接",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:965ba77ff7705776afee3d6a313fd6dc7686e6844b8947cf62fc730b7a7b433d",
+      "docsHash": "sha256:6f14913074c3f55766aae59fe5b69b93508fee148e84bd6860af89a2fe1b773b",
       "url": "tools/blendSolid.json"
     },
     {
@@ -173,7 +173,7 @@
       "label": "限界圆角",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:842900692123500c9b29d6c1d9aab55f3d0cd238d67c33943314a205bb44b35b",
+      "docsHash": "sha256:a821f0458df8c969fab773443a1b19fd59771f433ac0eca03b99bc59dfb3ddf3",
       "url": "tools/boundedFillet.json"
     },
     {
@@ -245,7 +245,7 @@
       "label": "面上参数曲线",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:f410ebcc99aa41d157a85e6f631c7fbe4b73b233a8472abb90d55e0622c2a7f4",
+      "docsHash": "sha256:46cd47a26b61bb07725264bba0f1bf99c59b2b6ee17d360a5bdf5c1544d36cef",
       "url": "tools/curveOnSurface.json"
     },
     {
@@ -317,7 +317,7 @@
       "label": "延伸空间曲线",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:fefae3fca65ce358e637250c2c345b235ece3eaa2baaffd3ae8e84398508b94a",
+      "docsHash": "sha256:0d87251181772691b4a706278008a78335e151a3c6c2689e5713a563f80fc2bc",
       "url": "tools/extendCurve.json"
     },
     {
@@ -326,7 +326,7 @@
       "label": "提取指定面",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:83790373de0c5d68eb65fa5df19555f30da54efb421c8374a469a57c556b7795",
+      "docsHash": "sha256:9888243d1b0dd16a3573a16f2ecb35a58bed1fed0f24ff170fc03639970fe619",
       "url": "tools/extractFaces.json"
     },
     {
@@ -335,7 +335,7 @@
       "label": "提取壳",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:0028caa0a8246a8f04a944d2f8d5648ae8f83c7195852320c7edb8bbd253e45a",
+      "docsHash": "sha256:0d28191043e542bdfa092d5ae593778dd9922bba85e88e574dad89f368bdc625",
       "url": "tools/extractShell.json"
     },
     {
@@ -407,7 +407,7 @@
       "label": "拟合曲面",
       "category": "surface",
       "version": "legacy-1",
-      "docsHash": "sha256:ea529917243337657d212ac257edbd49f8a6ed0bf0dc07f1cc3cda49bf438816",
+      "docsHash": "sha256:cc6178ef9a83953400246bbc161d97c97245f018faf4f61cf3dde6a76fa9c0ec",
       "url": "tools/fittedSurface.json"
     },
     {
@@ -416,7 +416,7 @@
       "label": "柱锥面展开",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:9e7cd1c38af164f098802fece86c064336d7b11f37077356c92c6ff3b0f75692",
+      "docsHash": "sha256:6aebeaac0ec4f032efc4d2c5e799b0c7cafebbf5423d5b14ed86842a84533d84",
       "url": "tools/flattenFace.json"
     },
     {
@@ -425,7 +425,7 @@
       "label": "Gordon 控制网曲面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:77b124b6cc7c017de41873d5f622de88bfa520a9791863e6cef6a3643ea9f09c",
+      "docsHash": "sha256:df68d9cd367db606fa7804cfe2a9c5fe5eba97bfc0dabd635aa8bbcfe61dde9a",
       "url": "tools/gordonSurface.json"
     },
     {
@@ -443,7 +443,7 @@
       "label": "分组减料",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:39d98efffea6f719b7f0d32a4f80f15d025f774a8961f58f49c3490b5098d6e3",
+      "docsHash": "sha256:6c7e9a7a025243994b9aadb0d797dd7881de9732b5282d2ae14bb3b60d684c43",
       "url": "tools/groupedCut.json"
     },
     {
@@ -515,7 +515,7 @@
       "label": "曲面等参线",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:b363081c6b69739e6d7d138bf661800976809d5e5fc6fc52f41a1bf4378a668f",
+      "docsHash": "sha256:6ff413d073748d14586bcc6d6c8a4eee4221bb43be753aff1b187638a0bfabb4",
       "url": "tools/isoCurve.json"
     },
     {
@@ -524,7 +524,7 @@
       "label": "拼接空间曲线",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:f9216e594de980b8178538ea19447746c7d544ad229bc60371266b942897093d",
+      "docsHash": "sha256:5f62249e13d3022fd04de3cebf7db92b61655ddf680dbd515f045942774e2136",
       "url": "tools/joinCurves.json"
     },
     {
@@ -533,7 +533,7 @@
       "label": "合并样条面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:080a2a032fb49ee8e13b68b1cc47684444beb2b0553977ee387b7d6ed02ab5de",
+      "docsHash": "sha256:7f33acfee47019d0ad4f64b789036a2e77a9ca55fe6f8899aa5014546649c72d",
       "url": "tools/joinSurfaces.json"
     },
     {
@@ -596,7 +596,7 @@
       "label": "网格曲面重建",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:c0147ad9b55e394cc26de7ba12636bfeba58aad1ca68ee43a4000a8d868f2ba5",
+      "docsHash": "sha256:c8865980bc524d2b4090dcc11091cf39276ce1f80a04653164a89affbb2e159d",
       "url": "tools/meshReconstruct.json"
     },
     {
@@ -632,7 +632,7 @@
       "label": "双视图空间曲线",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:d834269667886e5169f6a615bd690288abdf70f5d42c31694c0465ffa7675880",
+      "docsHash": "sha256:65b697fa6e98e1cd917871a1877a30bb98858b9284da2e0922eff129378f26ec",
       "url": "tools/mixedCurve.json"
     },
     {
@@ -668,7 +668,7 @@
       "label": "双向曲线网格曲面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:17a76a6e03e6316ac1072bd3ddfa0178d27826b37418803586186889647d7b3f",
+      "docsHash": "sha256:32d168e5f90e12050e68c3e45f7699b20d03bb332821ce580b37cf86544bfc14",
       "url": "tools/networkSurface.json"
     },
     {
@@ -677,7 +677,7 @@
       "label": "实体偏置",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:f7215ae8cec422fd37792e8d713a88a19a20e56567e72e044c24995ed509ec4d",
+      "docsHash": "sha256:545a852a782f95cb23733651b87e309ad51c025c5cab49f886939b146dcb83a1",
       "url": "tools/offsetSolid.json"
     },
     {
@@ -686,7 +686,7 @@
       "label": "偏置面",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:8732d18c9db4ef10b785fc736dff2c35e45f156dc7fcb2e23ae0965fdf6b4e7f",
+      "docsHash": "sha256:e3a12384c517fd5b9a73db150406fb0aa59b395f4e66225ab92af3dfd56a0dc7",
       "url": "tools/offsetSurface.json"
     },
     {
@@ -704,7 +704,7 @@
       "label": "跨面补口",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:1f66585931c36b11b10473fe57ca93c106aea5849baa432d43d7488cf6220ef0",
+      "docsHash": "sha256:bb3319743f3340637059ff07f6f87fe5eed2c844f931d519c993b7e0c1348765",
       "url": "tools/patchOpening.json"
     },
     {
@@ -785,7 +785,7 @@
       "label": "曲线投影与分面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:9468b3be405fac52d8e7635f15705c0b40d8b1ef3f4217bb0a9d3bab68d0e7b3",
+      "docsHash": "sha256:0a9328c8ce039bcbbdf9d698b59cc12ea6b84c9500f773fe9d5ab9282a24fed5",
       "url": "tools/projectCurveOnFace.json"
     },
     {
@@ -812,7 +812,7 @@
       "label": "悬起搭接",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:db168c2ba28b29cca7042d4d89cd197ff303f781536a975a52ac6d742c6dda42",
+      "docsHash": "sha256:37f0ee2781b5d822ee0ad2a5ee775f8f24dfd90abd503cc316ca956420ca3eed",
       "url": "tools/raisedSpan.json"
     },
     {
@@ -848,7 +848,7 @@
       "label": "提取视向轮廓",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:8611b0f99f00c4e668b31efa76d3ee7d76e787af66d321f5061e49f6807f8ed5",
+      "docsHash": "sha256:789d943a1c5ad417979b8b80974b6d59012aaa130b09ca767bb23cb3fb9008d8",
       "url": "tools/reflectLines.json"
     },
     {
@@ -884,7 +884,7 @@
       "label": "局部换面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:48aa958bf2d683a88814c233674f7772e604b0cf1b8e6f928c18ce7c649787c6",
+      "docsHash": "sha256:e7256f118a2d5c092ae29816e6a129f894ec523ca3c97f0a04f68300640f5a44",
       "url": "tools/replaceSurfacePatch.json"
     },
     {
@@ -911,7 +911,7 @@
       "label": "绕心旋转扫掠",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:b9df4ac92deb011708266f8300541382c83b2e77962e32066ada52ff0920f2b1",
+      "docsHash": "sha256:b4cc4f44af749f91152a0ae2221963e7ff60cbddab417c0b0df3e94cc1a1c7e3",
       "url": "tools/rotationSweep.json"
     },
     {
@@ -947,7 +947,7 @@
       "label": "Reconstruct a single Sculta part in source coordinates",
       "category": "creation",
       "version": "1.0.0",
-      "docsHash": "sha256:ec47e96f3d294190715f166581ca4b28039e5697218c25d33c7be5bd2a62cce4",
+      "docsHash": "sha256:fef8db3eb3865273549ae7da4d138496f7089f86dab423d73f8ad580767cd6a6",
       "url": "tools/scultaPart.json"
     },
     {
@@ -956,7 +956,7 @@
       "label": "曲面缝合",
       "category": "surface",
       "version": "legacy-1",
-      "docsHash": "sha256:4d01e12c8c87f4edcc635c037605a4536e4640aaf0477256f9dc92a3b99f7b1f",
+      "docsHash": "sha256:9f554f3589fa543c2db5310a17f10315ac5805e99ff03f5d5fe88ae32970142c",
       "url": "tools/sewFaces.json"
     },
     {
@@ -965,7 +965,7 @@
       "label": "抽壳",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:bf8aef0ea91a77566ab3bf532d21e79717e97333302b043f2e41d7f2dc5dc7fc",
+      "docsHash": "sha256:2e4b33c63a24b831733ff8a66710f45a74c9ca6692f597f967d9730877055662",
       "url": "tools/shell.json"
     },
     {
@@ -1010,7 +1010,7 @@
       "label": "空间样条曲线",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:67a0c48585fed5a998722948a151001df24818d98363177c3cb5e141ac83ed4c",
+      "docsHash": "sha256:56adaec4d9f315a7f996218ce867909429ae7677b101a1bf3d4355c8bd1a2a9c",
       "url": "tools/spatialSpline.json"
     },
     {
@@ -1037,7 +1037,7 @@
       "label": "分割空间曲线",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:6112494ec3c644860a976a7b11a36607ff27f5d2dcdadf86e1372c02f9b8f700",
+      "docsHash": "sha256:397d3a819cc7863dbdf52707fa0727e6520925e76e48e1ec860d76d6c63e598a",
       "url": "tools/splitCurve.json"
     },
     {
@@ -1046,7 +1046,7 @@
       "label": "等参分面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:79f22c87afc4e9b4c9876fd06341eca7ba5be306e7eb43db9697947ca64e08fb",
+      "docsHash": "sha256:1faac2408d0483a6cc2f5c76995df2660ffc1230c4c7917fd588a900c292ddc6",
       "url": "tools/splitSurface.json"
     },
     {
@@ -1055,7 +1055,7 @@
       "label": "细分曲面体",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:29e26822b52ad2646d1bd01a25cf345af61227868df698d38f8e4379e5e93248",
+      "docsHash": "sha256:a2916978326620ea0ba1b97e7d81ebd0cc0ee9463398cafa15eb16a5ac3d168b",
       "url": "tools/subdBody.json"
     },
     {
@@ -1064,7 +1064,7 @@
       "label": "双边光顺过渡面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:290ada5a93b185359d1e531c0eccd4658901c2ecc0525a8dd462fcc3a87196af",
+      "docsHash": "sha256:019fd095811da7245b6c876aeb590b5d671af5f501b50ec2a00f74a9c2f851af",
       "url": "tools/surfaceBridge.json"
     },
     {
@@ -1073,7 +1073,7 @@
       "label": "曲面保形修顺",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:ee4149fbbdce1f9d60654f3c5b8ab8b37d3dc47e5371f48f618b57c5d0a26ccb",
+      "docsHash": "sha256:b371ab4a3b35aa76d188465027ef849f651977febb29e8ad7dce9e93af4c2aa9",
       "url": "tools/surfaceFairing.json"
     },
     {
@@ -1082,7 +1082,7 @@
       "label": "约束填充曲面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:42d3b7f19f2b25bf7c7cda6568ee83337913aa96ef0a4e3c4679dbabcba19860",
+      "docsHash": "sha256:0a025132aa236154b4c2540003a411b36ebb6541636a585c66c31f6f0becc706",
       "url": "tools/surfaceFill.json"
     },
     {
@@ -1091,7 +1091,7 @@
       "label": "局部曲面变形",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:978d93afea8bdb0983a6f62729a26f6fe4d00ae31c7435e6a23d6552d8eb71d3",
+      "docsHash": "sha256:e616fe82d75277a9d981ebac7735b17dac081ee2bfa70b1694468212ecf2cb03",
       "url": "tools/surfaceSculpt.json"
     },
     {
@@ -1100,7 +1100,7 @@
       "label": "实体修剪面",
       "category": "surface",
       "version": "legacy-1",
-      "docsHash": "sha256:eb593eb9f69d66681e1f6b26b120ce19bbad969f08db6734a12d982e8f70e7ed",
+      "docsHash": "sha256:3fc35c4fd15e53d5884ffbe6246fb7c11bc3ddf0aa673902e235cbc415b8e11d",
       "url": "tools/surfaceTrim.json"
     },
     {
@@ -1127,7 +1127,7 @@
       "label": "选面增厚",
       "category": "surface",
       "version": "legacy-1",
-      "docsHash": "sha256:98e8a5e220ba17983e43d726e050a3099e68fc4d5706b3e1bfd5e03af49dc4bb",
+      "docsHash": "sha256:14165147662df9ab6098e252ec2fbb493109d4479144289bd51a4b4899b19729",
       "url": "tools/thickenFace.json"
     },
     {
@@ -1172,7 +1172,7 @@
       "label": "变张力过渡面",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:6f5668fcff63070650e6b0abc4aec74c07d67d7655ac0fb6469d7b15fcba7155",
+      "docsHash": "sha256:98191a3692ff62b61862bbac4a5735bb0b1500e81ebb70029edce2132f6c7d28",
       "url": "tools/variableBridge.json"
     },
     {
@@ -1190,7 +1190,7 @@
       "label": "等高线组",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:ed15bd4abd9dc3dcf598f2c63f92b928adf43f20010df1dcfb5fc92f6c4c0bc6",
+      "docsHash": "sha256:d8a6148b50c8b824c5d32e8e5428c4f951f7c2239a8b7801cc39e684ad9cb901",
       "url": "tools/waterlines.json"
     },
     {
@@ -1199,7 +1199,7 @@
       "label": "曲面包覆线",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:f25a687b695aabb94cc178c5d475a3aaf956f728ca13f1695050a5d6cbcaa7fc",
+      "docsHash": "sha256:7bc5021ef4ff0d8a88fb2f2af1b9599fd86e973514c97514db2a37c1da9c6063",
       "url": "tools/wrapCurveOnFace.json"
     },
     {
@@ -1207,8 +1207,8 @@
       "title": "高度图浮雕精修",
       "label": "高度图浮雕精修",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:85332079eb7c1a9d26956eca6c1aabeed045c5391673a909077a93152f366c2f",
+      "version": "2.1.8",
+      "docsHash": "sha256:3b618738be7abac71facf0bf6c791a9bcef6b39ea837538927134c8eba05b827",
       "url": "tools/heightfieldSculpt.json"
     },
     {
@@ -1216,8 +1216,8 @@
       "title": "精确浮雕精修",
       "label": "精确浮雕精修",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:771ce5d82514c0f66b66457b0b97a28925958b1b3f0c85033425039143d28190",
+      "version": "2.1.8",
+      "docsHash": "sha256:80be478a24a30c1328e2147df57a167db01304a568424280629f45b724d006d7",
       "url": "tools/reliefSculpt.json"
     },
     {
@@ -1737,1104 +1737,1104 @@
       "id": "inspectStages",
       "title": "inspectStages",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:3548970441e7f73b33839f721a18d0a90a7e3231db3cd2a1a72e99884ef1c142",
+      "version": "2.1.8",
+      "docsHash": "sha256:f565ce2b0bf7b5d9b6657d75603c31a819d354a272c17a7e975f356dffa4a9e7",
       "url": "tools/inspectStages.json"
     },
     {
       "id": "inspectMeshReconstruction",
       "title": "inspectMeshReconstruction",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:88768b4ea22c11ca3ed28e13de10ccdf11b515f365bdd2b0783ba4afc8e05fb8",
+      "version": "2.1.8",
+      "docsHash": "sha256:666f4644989f8d8ae158615e4b0540d58e410eacf3b2e988fa5fe29c678df0ec",
       "url": "tools/inspectMeshReconstruction.json"
     },
     {
       "id": "reliefWizard",
       "title": "reliefWizard",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:3f959f38cc61a2c9f733d7633a48580855c1ded7549d415ae89ce49977e4a053",
+      "version": "2.1.8",
+      "docsHash": "sha256:8b5d6981575b39727c174014a3bfcd517da328321c741c1e2536957f938a08e5",
       "url": "tools/reliefWizard.json"
     },
     {
       "id": "prepareToolCall",
       "title": "prepareToolCall",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:4cc006d0756164aa7c4b40363fd53e2979691cfb4e2e5b7840397fbe666a160e",
+      "version": "2.1.8",
+      "docsHash": "sha256:ff088a40d837f1001b4960cde3702f0656fb9d67b562310a05af4f4abf590926",
       "url": "tools/prepareToolCall.json"
     },
     {
       "id": "prepareOperation",
       "title": "prepareOperation",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:48a30b7f0936f6a854faedb42a558f7fe9babe663610996f76e0326dd29021f1",
+      "version": "2.1.8",
+      "docsHash": "sha256:b56e5a1c7432fbf3dd77f70958bcc099d507f0adc5307e3ed9505de75334731d",
       "url": "tools/prepareOperation.json"
     },
     {
       "id": "applyPreparedOperation",
       "title": "applyPreparedOperation",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:e6706070ea00d90ac0537aef8118c753989cd7de45b85446f4fa049f08358ad7",
+      "version": "2.1.8",
+      "docsHash": "sha256:61952d790d825155e0336bf28c1703dc889b9602a90ed1454b65cad71ad60ab8",
       "url": "tools/applyPreparedOperation.json"
     },
     {
       "id": "getDebugReport",
       "title": "getDebugReport",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:7d880126fc91962320ac4523d7e80b84042ad9bdab9fcbe8e866e3c46b92eec6",
+      "version": "2.1.8",
+      "docsHash": "sha256:e85c7e950ad966331dea91a2edb168eb0c5e450ce613a5501d9f8361aa04a7fa",
       "url": "tools/getDebugReport.json"
     },
     {
       "id": "setDebugPanel",
       "title": "setDebugPanel",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:76e4c1a70f4c6c465961bcac182c31fe80cc7acf59071647a58b9d25f116d8a2",
+      "version": "2.1.8",
+      "docsHash": "sha256:3774accdd655ad010d4f1275b52136cf84b72594d8de39d486d2fbff7ac4a1fa",
       "url": "tools/setDebugPanel.json"
     },
     {
       "id": "getMetalMaterials",
       "title": "getMetalMaterials",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:c8ef2f1262645ff1e68fbb31168f6803ba01515c0104e332a1aba6cf8cacbb5c",
+      "version": "2.1.8",
+      "docsHash": "sha256:4e4b90c88cb5a59756e956196cf42470510e5cf7a3ac2fd5546a95e95b36fa7e",
       "url": "tools/getMetalMaterials.json"
     },
     {
       "id": "setMetalMaterials",
       "title": "setMetalMaterials",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:f623ac70879e8582f75662f425962922a87884b0e1da62c60bbd765733af6fc7",
+      "version": "2.1.8",
+      "docsHash": "sha256:f05d032962a20994ff2798bfe446de6d05d0727281d64e8befc74912d2a9e1b5",
       "url": "tools/setMetalMaterials.json"
     },
     {
       "id": "getMaterials",
       "title": "getMaterials",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:8859241c82975c4058de42fc7046471cfaf62b9409be98363cd55b7315bd529e",
+      "version": "2.1.8",
+      "docsHash": "sha256:e8e445c203613dce954fe36fa81353ec076169525478deb0767ea49331ae6186",
       "url": "tools/getMaterials.json"
     },
     {
       "id": "measureMass",
       "title": "measureMass",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:fa4849005a79ec60efc5b07b1b14c6bcd4f778cee77b0aedb86e1a258af61a48",
+      "version": "2.1.8",
+      "docsHash": "sha256:3fa3d7a1449d171a87a48d89fd9d7a21a74fae4225a862db177a7ebdc161805e",
       "url": "tools/measureMass.json"
     },
     {
       "id": "reliefDesignFit",
       "title": "reliefDesignFit",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:ba8145ad52f8cd0ee426c933584d0f07ccec2e9bef8b6951acf5821dfcfbe125",
+      "version": "2.1.8",
+      "docsHash": "sha256:47b9c73b99d26d58e36d6235023a4f6173d629c1b4f9b2dafba08f95aac9403d",
       "url": "tools/reliefDesignFit.json"
     },
     {
       "id": "prepareReliefDesignRelief",
       "title": "prepareReliefDesignRelief",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:b31fc13dead97714ec44e393b8256081c45e6f0052c97e2a864930971c9d457f",
+      "version": "2.1.8",
+      "docsHash": "sha256:3038c8124c0a3017e6b00d684f8c513565b6ab02f4a292f044d93b63103b7942",
       "url": "tools/prepareReliefDesignRelief.json"
     },
     {
       "id": "reliefDesignReference",
       "title": "reliefDesignReference",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:0b1bb233c44e17522aba895398ddeda799b7797c966f9c533829d69703a3961d",
+      "version": "2.1.8",
+      "docsHash": "sha256:9f679c03c74f5cee953a354b4c39d3b72ae03932167587d6e2eacfe9be1fe23b",
       "url": "tools/reliefDesignReference.json"
     },
     {
       "id": "reliefDesignField",
       "title": "reliefDesignField",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:784e16b10c94ff982359289b580279460e31997643beefaa3abf097de9e2989b",
+      "version": "2.1.8",
+      "docsHash": "sha256:3db2e29a3b60e628adaa0127441b1ada0df01fa9d052902c9ef91310f285e8f4",
       "url": "tools/reliefDesignField.json"
     },
     {
       "id": "readLogo",
       "title": "readLogo",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:c50bc99e41003f294c84e9c9d5f9603b15d4268b0d61c6761257229d15f7db4e",
+      "version": "2.1.8",
+      "docsHash": "sha256:550d688d02b8fb64ed7e2745e8cf61b6a1d48fcbaeccd2906f5efbae213ef204",
       "url": "tools/readLogo.json"
     },
     {
       "id": "reviewLogo",
       "title": "reviewLogo",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:bca9a7ea12097e20a8b723f8a53044e657fc006c3a5331c6dab68a64cea62d05",
+      "version": "2.1.8",
+      "docsHash": "sha256:4be011f2bf2449ad4786a8f92e2bfdf133deb76eb76fa2f8f1681e2948d6871d",
       "url": "tools/reviewLogo.json"
     },
     {
       "id": "logoWizard",
       "title": "logoWizard",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:a8d982493305a48d6a0e1da452089faba3395e85ee8894257681b287b4116296",
+      "version": "2.1.8",
+      "docsHash": "sha256:70d47279974028d0159a9648a3b1fad36138dd337b3ca8c0b1097f7e967180ad",
       "url": "tools/logoWizard.json"
     },
     {
       "id": "getBatchReceipt",
       "title": "getBatchReceipt",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:7c5f152fae46c7068257a0308285a6a6f2e0c8d16bd1e436f3d3ced6ff22cb80",
+      "version": "2.1.8",
+      "docsHash": "sha256:287dccfbbb6ec9fd65e2b211397318fc1e3453ecc34703ac7757f6ed232c59de",
       "url": "tools/getBatchReceipt.json"
     },
     {
       "id": "probeBlendRadius",
       "title": "probeBlendRadius",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:381fb9a0cea490209fab73a02e05569f07198e50f32eea933deb9b868e6e63b4",
+      "version": "2.1.8",
+      "docsHash": "sha256:956ebc38ba69e2e6391030704909d92bcab456b1640b3a8115c89438c288db84",
       "url": "tools/probeBlendRadius.json"
     },
     {
       "id": "recoverUnsaved",
       "title": "recoverUnsaved",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:0c8ce517eb1d928c9ad647ea4ab8b021b62b7b37f5b8006f80161c356fce3d81",
+      "version": "2.1.8",
+      "docsHash": "sha256:9d6702d9397124e9868c6d9002b3eb4b66c0988f5e5e076f8f7820c8cc57d41a",
       "url": "tools/recoverUnsaved.json"
     },
     {
       "id": "recoverKernel",
       "title": "recoverKernel",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:6a7b8e59a8fc51b1a3135822a93373067f0ce8ad4af4808d4ba56e592c40f564",
+      "version": "2.1.8",
+      "docsHash": "sha256:761b5d8d36ada170439380aaa656cf4f9ca88f53ddc5e59135390a0fcdff4170",
       "url": "tools/recoverKernel.json"
     },
     {
       "id": "sampleMeshRelief",
       "title": "sampleMeshRelief",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:2022c9adc64e0ad55b6c2b02d9190bb5ac7ce80716cdb48168b0c958826bd54c",
+      "version": "2.1.8",
+      "docsHash": "sha256:d50387f1893e3a1446d1616363664dd40e3e4ae6293acd868a67b11f729791d5",
       "url": "tools/sampleMeshRelief.json"
     },
     {
       "id": "getModelLibrary",
       "title": "getModelLibrary",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:04bf8a861efa0bfd2727e050b3b30f83968a6ec68450fadee369c97a60678328",
+      "version": "2.1.8",
+      "docsHash": "sha256:94259845ddeb3ffa7da95fe576c677ccd11861ea9e3de4ebdea7989d13a266f4",
       "url": "tools/getModelLibrary.json"
     },
     {
       "id": "updateModelLibrary",
       "title": "updateModelLibrary",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:2ab6b41f7567cbd44aa464926f20961aea023c99ee2ef76a259f54bf5cf41057",
+      "version": "2.1.8",
+      "docsHash": "sha256:42a5f874da95c452f5cb23332acfce891a7fec7bee29be5b8794fec2ec59a32b",
       "url": "tools/updateModelLibrary.json"
     },
     {
       "id": "resolveModelLibrary",
       "title": "resolveModelLibrary",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:1dbe8f53e4f738553c35861bf96730ec209a6453094a725932808a256145c039",
+      "version": "2.1.8",
+      "docsHash": "sha256:7a454785e20f4ad6dc31533a034094a00f8e23459c434df3bc3829e3172d6ccb",
       "url": "tools/resolveModelLibrary.json"
     },
     {
       "id": "planPatternMachining",
       "title": "planPatternMachining",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:20c5d34eb60f1af13c13a2fcb7b204256aa2c6bdd8e15a1d4a0e6b772ed96159",
+      "version": "2.1.8",
+      "docsHash": "sha256:11add4f46b186ff4557cbd55591d69d42a2eee646dcaa9724f62431f58715abc",
       "url": "tools/planPatternMachining.json"
     },
     {
       "id": "decideServicesWait",
       "title": "decideServicesWait",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:2e9c2852c013f3d9c0c24713a4c3e1eeb0a3d16a8bf99da1790a4aef590b63f9",
+      "version": "2.1.8",
+      "docsHash": "sha256:1bfad5908315fdd536e596c72981d79dfbf04e593a7227334d67d0feec8ba2a7",
       "url": "tools/decideServicesWait.json"
     },
     {
       "id": "recoverServicesJob",
       "title": "recoverServicesJob",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:47fbca2ec7a9e392158d8c74184993224803df778f7bab62cab11d977578176c",
+      "version": "2.1.8",
+      "docsHash": "sha256:d9ca279092e2eee5c7d022142405374b61fe61102c7440f0140d9b189dbace29",
       "url": "tools/recoverServicesJob.json"
     },
     {
       "id": "prepareReliefTopologyUpgrade",
       "title": "prepareReliefTopologyUpgrade",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:c9cb8f474cd696a07afecfd17e779c601a83f9eb980ad47619c7e02f4cc26b7f",
+      "version": "2.1.8",
+      "docsHash": "sha256:a6d64e43444288987f41241da37260f7d8ea10e1624a8406cc8cf351e6da0efc",
       "url": "tools/prepareReliefTopologyUpgrade.json"
     },
     {
       "id": "sampleReliefHeight",
       "title": "sampleReliefHeight",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:b048b6b4246fee74050995b623b89bd938c2567472ff1348eb967de4d70e7cc9",
+      "version": "2.1.8",
+      "docsHash": "sha256:728dc3a35ffc1e6be81ed9d68baa13edbbd2c0d06a24ecd8a445a990c8edf909",
       "url": "tools/sampleReliefHeight.json"
     },
     {
       "id": "prepareReliefSculpt",
       "title": "prepareReliefSculpt",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:084426ee00373e681d52b144ed1ee1b71eedcd996bbc917f20a550b3e5384ffb",
+      "version": "2.1.8",
+      "docsHash": "sha256:5e0fb819879a1ea485b8e98fded495d797d52cd262aa868c7d40423a86d32995",
       "url": "tools/prepareReliefSculpt.json"
     },
     {
       "id": "readRelief",
       "title": "readRelief",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:763258330001d8d5fd7f05eede6aeb38ff95c6605eb671ec6fd7b942f92d4794",
+      "version": "2.1.8",
+      "docsHash": "sha256:498208737a3898741e26fbce3b9b3e78ccae293c1c75d76bc18bcfeb4196f91c",
       "url": "tools/readRelief.json"
     },
     {
       "id": "getHistory",
       "title": "getHistory",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:b52b6299482504a37ee815f268bf63cbec4adc3d3677b564ca8f4201e7a0f767",
+      "version": "2.1.8",
+      "docsHash": "sha256:8b16756ee3bfa248a7f3929fdd1d503e8f7929b4f8478ca837f0259e5e08df56",
       "url": "tools/getHistory.json"
     },
     {
       "id": "planAlignment",
       "title": "planAlignment",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:7e6d6046cbc1d77d3deeb4c16c9b571248588a8076dfe4c7568ae01aebfa9071",
+      "version": "2.1.8",
+      "docsHash": "sha256:342da4c1f834740dc75e8f42e9e09df8ac2acbb2ee85258623acc97273d60674",
       "url": "tools/planAlignment.json"
     },
     {
       "id": "selectRectangle",
       "title": "selectRectangle",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:f837f6c7948be0b650ae300362426d045c9152e8b7305aa5d74ba6b5365e2e40",
+      "version": "2.1.8",
+      "docsHash": "sha256:441810fcc8d80086f012a586fa4d386e9d4c2ce6e6a150b67ce0cec2e22a4589",
       "url": "tools/selectRectangle.json"
     },
     {
       "id": "createDrawing",
       "title": "createDrawing",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:9a45a4e45734b35029e53af8106563ef273a62432aebc19205f242799fa69dee",
+      "version": "2.1.8",
+      "docsHash": "sha256:abdbd9c9a2a3a261b85b0f5111828b97cda27c213d2baef4e75520645b57dcd8",
       "url": "tools/createDrawing.json"
     },
     {
       "id": "exportDrawing",
       "title": "exportDrawing",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:43df87484aadb22b75e9c712870e4744874465769a7e3c2cac9bf70c9df91453",
+      "version": "2.1.8",
+      "docsHash": "sha256:da1fd233aab6c024251e00ca9dea1bbfb53504b29d14e4e879d6e29f930de46f",
       "url": "tools/exportDrawing.json"
     },
     {
       "id": "getQuickModelUsage",
       "title": "getQuickModelUsage",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:2c0a829dace786c74c09e34b59d4b1503bef9a62dcfd96881a6e3b55b579365d",
+      "version": "2.1.8",
+      "docsHash": "sha256:66f12b78770dc73f5fcc0085219472a74e0115e9c5e0350c41eeb82364ea9fcb",
       "url": "tools/getQuickModelUsage.json"
     },
     {
       "id": "copySelection",
       "title": "copySelection",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:9c8be74a0cd8d57641ac14a44746e6dda4b99c3fe3ba79095410746bde80d08c",
+      "version": "2.1.8",
+      "docsHash": "sha256:12062646dbcac213042109a5190aa4d4deb5284ab28721d9c7ff651a689616d6",
       "url": "tools/copySelection.json"
     },
     {
       "id": "pasteSelection",
       "title": "pasteSelection",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:a919c275c49ee3398572f182d1cc0d8eca047b778bb41ef7f10deb26eae92d17",
+      "version": "2.1.8",
+      "docsHash": "sha256:d2e5ebdaed25f72fe8f90c76513fe3f8088beafe15278aa14c64cd9f360cd880",
       "url": "tools/pasteSelection.json"
     },
     {
       "id": "createRequestContext",
       "title": "createRequestContext",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:bf2470c022507bc40f4a534fc2778b46dfeb0c760669c2f53afc5d8cdfc9a0b6",
+      "version": "2.1.8",
+      "docsHash": "sha256:41c5abe6db6737eac4853a7a9dafb84046749c9548ff2ce5d29acad4f9e5f6be",
       "url": "tools/createRequestContext.json"
     },
     {
       "id": "getUILayout",
       "title": "getUILayout",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:aa2f6f8640e253393987452c36ec55e786522e07bc95b0545502a31f0ba1bf27",
+      "version": "2.1.8",
+      "docsHash": "sha256:3e23ebf747774aa5688391d7fb2f4cd376b4e6920f4dc7c24c4e4d610987e56c",
       "url": "tools/getUILayout.json"
     },
     {
       "id": "setRenderQuality",
       "title": "setRenderQuality",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:f3388a9d3c2a9b890b98f4beece42504002a73594d591d4cc5b1ce70aff1caf4",
+      "version": "2.1.8",
+      "docsHash": "sha256:6ad971b78db23423edbb3c968b7df7d9cca51167c176a50adee123a45919e316",
       "url": "tools/setRenderQuality.json"
     },
     {
       "id": "invoke",
       "title": "invoke",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:316fefbe335838454a04d52b6ea6b50961b376582a5c6c9fdfe60a4988aed173",
+      "version": "2.1.8",
+      "docsHash": "sha256:2b5574cc99446947509001f820f5ddbb6ef315ed865cdf6111462769b1dacb9c",
       "url": "tools/invoke.json"
     },
     {
       "id": "submit",
       "title": "submit",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:f48af0b4702e1b30627c59746c542a91dfb5af138a75bbe9d1bdf8e6269ef600",
+      "version": "2.1.8",
+      "docsHash": "sha256:20d0ddb604669e5e7ed3539ef8d146e8b7f307b3b88316d30a1533c3fb1afa51",
       "url": "tools/submit.json"
     },
     {
       "id": "getJob",
       "title": "getJob",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:d18f4c04886628f0f0ead821c5286bfeaafe0051c6de9d07e0c387dd970fb108",
+      "version": "2.1.8",
+      "docsHash": "sha256:90a1978065781e047311974ac439ae25ce934558793b33ae365a26252704bb2c",
       "url": "tools/getJob.json"
     },
     {
       "id": "cancelJob",
       "title": "cancelJob",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:c843dbdfbd01091ae8dca9e2e7ef7942a1e1fc44671c7946f854466650cc74b9",
+      "version": "2.1.8",
+      "docsHash": "sha256:1fc50edc4a0065d8a399c625cda930d382b888bdfdb07ad7b5dd06c143ac255b",
       "url": "tools/cancelJob.json"
     },
     {
       "id": "waitFor",
       "title": "waitFor",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:9f0957a642bef21f12428eb224cbcc2887a443ecd99d738193c3bc05103e1e0d",
+      "version": "2.1.8",
+      "docsHash": "sha256:997a078f18ac94c3c30e108362c5d153ad2046fcf5b76ae17b02b86bf020d63b",
       "url": "tools/waitFor.json"
     },
     {
       "id": "awaitJob",
       "title": "awaitJob",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:c004f0c505fb04619760b025352cfa45d95fb6a9e13053de95db6b1aa1f68039",
+      "version": "2.1.8",
+      "docsHash": "sha256:b8437e794f76c397a2e2f81859285e8b8161eadf467be517679b75e37806d808",
       "url": "tools/awaitJob.json"
     },
     {
       "id": "connect",
       "title": "connect",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:55f03dd0ce7338550339908a50636981b3eca8562e9e60f485acae12ab72403d",
+      "version": "2.1.8",
+      "docsHash": "sha256:142254040fe7855f7922be3f27746a6e45b0bb23e849b7fbf84540615c3699e7",
       "url": "tools/connect.json"
     },
     {
       "id": "info",
       "title": "info",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:99e5a6c01ed5a30eb7df7d6f26846973059170f37aa60543b2544c862dfd982c",
+      "version": "2.1.8",
+      "docsHash": "sha256:941aec66daeaa22439f975baa552a71e359b35bd9c6f59c9e4edf5499b4db145",
       "url": "tools/info.json"
     },
     {
       "id": "getState",
       "title": "getState",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:648e92fffd46b40fe8b650192b2f12ae4fe1cb9200fc58fd788a7c0aa506d34b",
+      "version": "2.1.8",
+      "docsHash": "sha256:f10cd90f173f816b5b351021791f0fa497e1bdc845e81fa530e395a455cae36e",
       "url": "tools/getState.json"
     },
     {
       "id": "searchTools",
       "title": "searchTools",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:2f667c85d94b7d9d20fa70d47dddf595040d5ae0844bec82be4bc61f528a6395",
+      "version": "2.1.8",
+      "docsHash": "sha256:41005a76e6d997a74537931d02f08c671220e662bb78fab7d18d0a268693d85d",
       "url": "tools/searchTools.json"
     },
     {
       "id": "getTools",
       "title": "getTools",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:60930dcaa595ecb62e1a7a1914cfbbc88013ae1398133fc85f5fdb7cf76f257b",
+      "version": "2.1.8",
+      "docsHash": "sha256:672f840ab1b84f628072b702ab0e62ad8a29c161cec0fdcbd5b3e2a2fa09b076",
       "url": "tools/getTools.json"
     },
     {
       "id": "getTool",
       "title": "getTool",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:36e869ad4e08a81674c84e29d67de1def97cc1035e8dbbd9df338e53b27cab19",
+      "version": "2.1.8",
+      "docsHash": "sha256:8b9cd40c9b5f48f708f2660cdf8cf1d089d6edf6b305ad7a6e215941d5bf8d83",
       "url": "tools/getTool.json"
     },
     {
       "id": "readDocs",
       "title": "readDocs",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:802f400af23ae1631b452a5ebf8d1fdd9a12b76e190e58df5069358c1398325a",
+      "version": "2.1.8",
+      "docsHash": "sha256:2510b208fbb33ecfa60a285b0fc9170f5b19d5a9e790238a58bbb83e6f75a33f",
       "url": "tools/readDocs.json"
     },
     {
       "id": "queryGeometry",
       "title": "queryGeometry",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:f76f5e2011515d8066b1d26774e507bce74f3b24fb39d34ff89202133e892de1",
+      "version": "2.1.8",
+      "docsHash": "sha256:506a8d5e9603381450984e3035374dc31c76e45ab2a39da3b84a1a41305cd35c",
       "url": "tools/queryGeometry.json"
     },
     {
       "id": "queryReferences",
       "title": "queryReferences",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:dc43a801a0fea338ab88195b8cfc3eb48f98f8c176fc7afb84356f3d24940ce4",
+      "version": "2.1.8",
+      "docsHash": "sha256:cb67325b8a4ad2b106e373c19441c064c050658de3ee7f204044d33aca83167c",
       "url": "tools/queryReferences.json"
     },
     {
       "id": "resolvePlacement",
       "title": "resolvePlacement",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:e5b1d74fab49e9169ca13e25096313d2243553cf19db31bdb5b0bd3620d58cb9",
+      "version": "2.1.8",
+      "docsHash": "sha256:c22a163e04fdb8021ff2f97fdf44f9d0376af8b28cd93b0327ed01eb489469eb",
       "url": "tools/resolvePlacement.json"
     },
     {
       "id": "execute",
       "title": "execute",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:d1725a0e48110bcc31feca2a54a9a425d1a05386df25a9e637a7bf52f41785eb",
+      "version": "2.1.8",
+      "docsHash": "sha256:bd0f3e2b73bf0cf50899663454096751a5b28e23dcd93a86379bef6031169359",
       "url": "tools/execute.json"
     },
     {
       "id": "measure",
       "title": "measure",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:474cc4ed1a422f7745eb3a701171e70d7eb36f8a9486c43f6289f2ce68b0556f",
+      "version": "2.1.8",
+      "docsHash": "sha256:ac78b2fbf0fafc89de7a409ca90fae3150606d5d3cb51c52d2ab66d9d3839a9b",
       "url": "tools/measure.json"
     },
     {
       "id": "measureRelation",
       "title": "measureRelation",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:ca77fc868c64bf906cdfc15487bcd5fe27dc20e44edd09d874e83951c420043a",
+      "version": "2.1.8",
+      "docsHash": "sha256:8aa973f04fff815a2d1c6460fe95eceb68c0ee97df8dcee0b85d1f77696725fa",
       "url": "tools/measureRelation.json"
     },
     {
       "id": "inspectDesign",
       "title": "inspectDesign",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:ea90fc81af05e2c7a4d5ee4e8023795286ef266b34ab3187138a7ed41b26f200",
+      "version": "2.1.8",
+      "docsHash": "sha256:caf40f5af2eb809316c2d2e27fa3885ccb59e509ba16c7953c385531728769af",
       "url": "tools/inspectDesign.json"
     },
     {
       "id": "inspectPrintability",
       "title": "inspectPrintability",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:b81faf1bb4fefb508ff52509a302a1d8bd34e9a99bf86ee8dfb3b96de5fd3b57",
+      "version": "2.1.8",
+      "docsHash": "sha256:c2edab37fca3042dbe259070527faae037111724c9aa800ee988f92af51af061",
       "url": "tools/inspectPrintability.json"
     },
     {
       "id": "inspectProfile",
       "title": "inspectProfile",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:ad7fc55d1dae5cb878228d9c97d3d461ad4e929cd5ec71df2770589feaf65835",
+      "version": "2.1.8",
+      "docsHash": "sha256:899a8a6d3e0099351ffaacba2f6db854948f1145a8d629c89e432126b67b85a9",
       "url": "tools/inspectProfile.json"
     },
     {
       "id": "prepareCageEdit",
       "title": "prepareCageEdit",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:146c2cdd9e12eca135bbf5787115f32df79d80f61e453c18cd37e88d19cdc35f",
+      "version": "2.1.8",
+      "docsHash": "sha256:7a5d98fab211fd4f4f16317ceab16cd7310578850f70cb799099fed6b12a22fe",
       "url": "tools/prepareCageEdit.json"
     },
     {
       "id": "prepareProfileEdit",
       "title": "prepareProfileEdit",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:48a74d7afeb55f78f7746c979fb5e9236f1c3d1866e4862dd9b3e370ddab25c6",
+      "version": "2.1.8",
+      "docsHash": "sha256:50150f93cb0151c3c1a597c203d4e7e6b44a010d243d4dc422829730ba5170bf",
       "url": "tools/prepareProfileEdit.json"
     },
     {
       "id": "inspectConstraints",
       "title": "inspectConstraints",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:ebe8d6fc5b918f34b667a502ba15b85fe9da29a145a848d503691df6268448cc",
+      "version": "2.1.8",
+      "docsHash": "sha256:c294689de85d2e984430353d1c166a001e26244070c0d1fd2580945ee518b656",
       "url": "tools/inspectConstraints.json"
     },
     {
       "id": "projectProfile",
       "title": "projectProfile",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:6110b0820d1c4aa1796fb46bdf0f995f43896231162d47cb2a099be19aa96d3a",
+      "version": "2.1.8",
+      "docsHash": "sha256:d53f7749faf1a3af7a9ef3f2de793c523129a84724212f98a33041db4a8d91d3",
       "url": "tools/projectProfile.json"
     },
     {
       "id": "inspectFit",
       "title": "inspectFit",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:9f7f705e1948ae98c8022ed424f38afdbcd667eebf55cb4e4c475a7e42c36772",
+      "version": "2.1.8",
+      "docsHash": "sha256:13a92ba470cecff3eddc56cfc44bc229a0a6440555fd0eed6b03173303073d64",
       "url": "tools/inspectFit.json"
     },
     {
       "id": "surfaceAnalysis",
       "title": "surfaceAnalysis",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:032e2b3e679cb20180a78f0d2d64023b50f7fa642fe17080e77b606f5dd5d55c",
+      "version": "2.1.8",
+      "docsHash": "sha256:ef31e6ce8233b3907b48fd57b52d71a61391e4186f3d4db225109bf24c5ebf91",
       "url": "tools/surfaceAnalysis.json"
     },
     {
       "id": "analyzeSlopeContinue",
       "title": "analyzeSlopeContinue",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:da5fbfba99cccabe6c73f999971cdfb41946b7cecf4fdc143474a5962735ca32",
+      "version": "2.1.8",
+      "docsHash": "sha256:f28adda47ca3d52faa57b6d3718f8ce48c67b02c2b037630fda8894f9d8b8513",
       "url": "tools/analyzeSlopeContinue.json"
     },
     {
       "id": "inspectThickness",
       "title": "inspectThickness",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:2822cc3faf3032c0c34970dbc9f63c51dade428e562de0375705dedcafd5769a",
+      "version": "2.1.8",
+      "docsHash": "sha256:6fea9e2c0c5c45d604f89ef37eb6373eac5c6d1c8982393e1f68a582fc04100f",
       "url": "tools/inspectThickness.json"
     },
     {
       "id": "inspectDraft",
       "title": "inspectDraft",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:f02300d590efcdf4263c1675169fce8a20e4d8f4600bba020281a2673fff2925",
+      "version": "2.1.8",
+      "docsHash": "sha256:1adbfe98d7147f4f404710f2253feef3c306292b13d2b55d93f5c6548ddc3c47",
       "url": "tools/inspectDraft.json"
     },
     {
       "id": "inspectRound",
       "title": "inspectRound",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:1227efbe3c1ba64193a940ac19471b83561cf3a7d7f9aae8efb2dc6ad77195eb",
+      "version": "2.1.8",
+      "docsHash": "sha256:a0bca4a2d2f0fe96678288c67c1a16552512df3b6e4cb6acfedfa375105c2dd6",
       "url": "tools/inspectRound.json"
     },
     {
       "id": "readVector",
       "title": "readVector",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:be79d04a74cfba13514d04fd69000ef398a909ce3190263824c382036b628008",
+      "version": "2.1.8",
+      "docsHash": "sha256:a4e4f3a2bec68e1cb9c7a40b71e1b82927f9c1101aa91cad55838f876dd2a6b9",
       "url": "tools/readVector.json"
     },
     {
       "id": "connectVector",
       "title": "connectVector",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:f1afce30cf11ce3e385108f1e042a9c6e91f30f3f99afd3e7d7502134d787ed3",
+      "version": "2.1.8",
+      "docsHash": "sha256:b64d2b6eb2478c48bf0745ecb56d874f6f47ed228691206ccaa688cc498186cd",
       "url": "tools/connectVector.json"
     },
     {
       "id": "fitProfile",
       "title": "fitProfile",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:45624ba7ef5af759a2ee427d0b7ad48c1278cb15517d9acca0c5682f355c5049",
+      "version": "2.1.8",
+      "docsHash": "sha256:0a6f14532fc4582729733a4836c34e8b29ccd438b6f16059b41305938687006a",
       "url": "tools/fitProfile.json"
     },
     {
       "id": "traceTwinWindow",
       "title": "traceTwinWindow",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:96dc7e84aff54dc4a866398fa601b2634d2eb98c3529d79740abaca79c7d813a",
+      "version": "2.1.8",
+      "docsHash": "sha256:0b352cfa7911601b39c5e434cf734acfe56d69a627ebb216decd0faa993dfd0c",
       "url": "tools/traceTwinWindow.json"
     },
     {
       "id": "executeText",
       "title": "executeText",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:7599188ef946fe924779467a6d2c3a4b27bbc10c631198c2b0c4d6e58fc27f8c",
+      "version": "2.1.8",
+      "docsHash": "sha256:1f525ac1bb9539cc7f2995519d28284c0de206721c04725f1022ddfc67eb0fd6",
       "url": "tools/executeText.json"
     },
     {
       "id": "setDisplayPreferences",
       "title": "setDisplayPreferences",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:0bcf1881865c17381ede8a9ed6187bab24752b3e59b53a4583cc32b886e42a13",
+      "version": "2.1.8",
+      "docsHash": "sha256:1b159bb8f2325debc26ec4337ee1f7c128cc8e35a8d0f0921e6298e0b77cf961",
       "url": "tools/setDisplayPreferences.json"
     },
     {
       "id": "getAgentPanel",
       "title": "getAgentPanel",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:c1b5bbfd36d9f5d29eb2d8a80de88375b6d44a1779e0deddb7b6f7d5d91a5646",
+      "version": "2.1.8",
+      "docsHash": "sha256:73d5782cb1d083031805c5975a1dd91ffaeecb6728d3b78c103403287f59ded0",
       "url": "tools/getAgentPanel.json"
     },
     {
       "id": "configureAgentPanel",
       "title": "configureAgentPanel",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:16049ea96e881c31a5d7fba4715d456b9189be0a2522105f9be5b3033e120aa4",
+      "version": "2.1.8",
+      "docsHash": "sha256:c712600bd8eee6835c0322be80e83c3bb4cab0f17380645f315c471c3b81b08b",
       "url": "tools/configureAgentPanel.json"
     },
     {
       "id": "setAgentPanel",
       "title": "setAgentPanel",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:e8ed1ed58ba5fc2e7016cd9fc17c34bb0c205530613827a7bd2294c91eb68c25",
+      "version": "2.1.8",
+      "docsHash": "sha256:20e28eb928ae8e8f6a38cce39f99d6826d8db2db6833b95a94ec4c4f0caa5697",
       "url": "tools/setAgentPanel.json"
     },
     {
       "id": "markLocation",
       "title": "markLocation",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:c5bd7f8167ebe8157542e1e0a8e13e595131797c1c4fa5fdcfc330298daf242a",
+      "version": "2.1.8",
+      "docsHash": "sha256:5677350a4b13d6a93016418bffcb26c311062d733542aaea9e170fd0b2f64bf5",
       "url": "tools/markLocation.json"
     },
     {
       "id": "getServices",
       "title": "getServices",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:de734f42c57e93b9a4bdf9b6c5f01a1021abcc506fd6ce6c33b27eb96b306017",
+      "version": "2.1.8",
+      "docsHash": "sha256:58a08cae0b43869c9bcdfa0119a661fa47da833fa7d01ed03c4a121c2a1e77e0",
       "url": "tools/getServices.json"
     },
     {
       "id": "setServices",
       "title": "setServices",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:daae17c6b7e32912be5413f5ed56b29e9f63a1f36322dd4e68d032840ae92266",
+      "version": "2.1.8",
+      "docsHash": "sha256:7e04875188f0a158cea927e549955d970779b2b1660f97feb843cfd91ea575ee",
       "url": "tools/setServices.json"
     },
     {
       "id": "getServicesCapabilities",
       "title": "getServicesCapabilities",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:c25b517b2f212aacf13286b1c9faa2ee9e0601b747a86a67dbdc4e70e442b65e",
+      "version": "2.1.8",
+      "docsHash": "sha256:f9d48d32ea0759888d60b658153a40427c3e966e0c38cbadf61dcff75c51d0d1",
       "url": "tools/getServicesCapabilities.json"
     },
     {
       "id": "getServicesRouting",
       "title": "getServicesRouting",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:531ec82eadbe1a72056bd0fbb879617bdd2a0fac42d199643231928b832a6628",
+      "version": "2.1.8",
+      "docsHash": "sha256:92cc88ad2337e7e8072c4520f9364b13aad13a8cdaa751e8d18b5631c86f9374",
       "url": "tools/getServicesRouting.json"
     },
     {
       "id": "clearServicesCredential",
       "title": "clearServicesCredential",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:59be705933ffd7ebd70faf19f80684f470ebccd4e456e9552e919bdda9a9b28f",
+      "version": "2.1.8",
+      "docsHash": "sha256:120de57c752dbca35f0abb14815ade6f658135c8695fba7ee4927830d2df997f",
       "url": "tools/clearServicesCredential.json"
     },
     {
       "id": "getServicesJob",
       "title": "getServicesJob",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:d0e5f0d15174cc0db3acbbc81c3b302cc2d23220c263d618febc3e7847bce6ce",
+      "version": "2.1.8",
+      "docsHash": "sha256:ff65208c930778409cd1b9445b31e5ac4f9208d60cdc4bba8fc138e22598fff5",
       "url": "tools/getServicesJob.json"
     },
     {
       "id": "getServicesRequest",
       "title": "getServicesRequest",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:71cae21b0209a215ad762a000641a018dfa902ef3cb751b56c3d9fd22bf85ae0",
+      "version": "2.1.8",
+      "docsHash": "sha256:6bfad2c07aba86a4fb103753b68cb1755ffb2d8447a7139558ce2ce52b548fc2",
       "url": "tools/getServicesRequest.json"
     },
     {
       "id": "cancelServicesJob",
       "title": "cancelServicesJob",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:7936e9d836cf1d4e4cfff020a1e607385f5b04e0f018fa2c6b2e554034b21147",
+      "version": "2.1.8",
+      "docsHash": "sha256:da920487d8001f6e259bd17d999bad0b70c9339af3ddac9fd70967aa6ac43c8b",
       "url": "tools/cancelServicesJob.json"
     },
     {
       "id": "getLogoConverter",
       "title": "getLogoConverter",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:8210cf66b6b9bf55ec11a28a6fe212b79b885a968989af1fd3418327427ea48c",
+      "version": "2.1.8",
+      "docsHash": "sha256:100929067fb441f9bd59b7069e24c4087199cd6476946c80418b3d9bec49e917",
       "url": "tools/getLogoConverter.json"
     },
     {
       "id": "setLogoConverter",
       "title": "setLogoConverter",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:ca901c78ddcfa35b614361d727c1e781a7b4d8ae16f48ef0255edd3a11c1bb87",
+      "version": "2.1.8",
+      "docsHash": "sha256:4da42d3da739b64cb94ac3b7c61a35a265c13dcfbe8a053afc5dc0e7f3c3706b",
       "url": "tools/setLogoConverter.json"
     },
     {
       "id": "convertLogoPdf",
       "title": "convertLogoPdf",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:d1677210136d55f302716826b739045551015d86eb73d05bd3b9e0f6bebb2ba0",
+      "version": "2.1.8",
+      "docsHash": "sha256:b5f7ed6b23f35293a79b3c689493cfbaa1d52837f296376ba1d19b3fec25c7e1",
       "url": "tools/convertLogoPdf.json"
     },
     {
       "id": "setView",
       "title": "setView",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:cf5e2373b10c814bfe6f1e725d8545d5a4eab32c400e4642a8cc45c125576e58",
+      "version": "2.1.8",
+      "docsHash": "sha256:0d57f62f81e86cbc915e610516e8f6dffed1def7a28e3ed71a48b3239d360c93",
       "url": "tools/setView.json"
     },
     {
       "id": "redraw",
       "title": "redraw",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:b31294503e78c40b181303112cda0e69876b3c42c4436921766253da82ecd948",
+      "version": "2.1.8",
+      "docsHash": "sha256:0fbb27d47398ea50eb10918bc1a12990b79aa09c51f51e292c058f79f334e426",
       "url": "tools/redraw.json"
     },
     {
       "id": "capture",
       "title": "capture",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:7366305c9c1a2f27ffb82aa9556b37770b3b2351f1a1f16e00284b36955d5b29",
+      "version": "2.1.8",
+      "docsHash": "sha256:189d35dcbe2485491c48f3b96f0f9ac8ad682b878dcd2efcc71444c1ad8e8806",
       "url": "tools/capture.json"
     },
     {
       "id": "getEvidenceImage",
       "title": "getEvidenceImage",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:90797c0cc7c34ff56f74bb30a2dd5baeb990fc698315478eb70c27e59943c2e3",
+      "version": "2.1.8",
+      "docsHash": "sha256:b7135fb7e3cc61a04872ae88f22bc2117440d3459a754dac21fc0e8b45cfe4ad",
       "url": "tools/getEvidenceImage.json"
     },
     {
       "id": "run",
       "title": "run",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:e221ca987b5dd72804d980e87c1b66027ada66a375619c69d0e299233fb3a167",
+      "version": "2.1.8",
+      "docsHash": "sha256:a9d745d039c04a9ad30189fddf42474ed06613d1236ebdc920b31fa536e9f201",
       "url": "tools/run.json"
     },
     {
       "id": "getPerformanceState",
       "title": "getPerformanceState",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:2f5993861e431e4fbd82d0a605bc886010dbd29dbabd4427b63dcb706b47cb73",
+      "version": "2.1.8",
+      "docsHash": "sha256:f8968c38c38cc3dfb9c9e4b0bf14e90bb25444dfcfdf9ff6a876eae30b3fe32e",
       "url": "tools/getPerformanceState.json"
     },
     {
       "id": "configurePerformance",
       "title": "configurePerformance",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:43390cd7c870504abf578c2d5ffe2d09f9c4551352c91e9232c0d447a354705c",
+      "version": "2.1.8",
+      "docsHash": "sha256:2c8b03abfb5eff817f1be1589be3c0d1d1d561b9f4992a43547493ad048b35a3",
       "url": "tools/configurePerformance.json"
     },
     {
       "id": "acknowledgePerformanceAdvisory",
       "title": "acknowledgePerformanceAdvisory",
       "category": "page-method",
-      "version": "2.1.7",
-      "docsHash": "sha256:b781596e0d637f34e6e5762ae23e462709e63fe6b51266fe3b481044a94974eb",
+      "version": "2.1.8",
+      "docsHash": "sha256:43b4dfabd818ef3b93293976c5791e5065226cc77bf26e70ae41dc6330a81a0d",
       "url": "tools/acknowledgePerformanceAdvisory.json"
     },
     {
       "id": "document.materials",
       "title": "材料密度与重量",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:eb3f185531521f7cecf0d758639b359f21af5a4b19ba2cfc3d1e3a7f4aace250",
+      "version": "2.1.8",
+      "docsHash": "sha256:ae5e6d6f9ff17ca69efae2c3119a1a4b481ddf00d09b94a05b38888d4e430684",
       "url": "tools/document.materials.json"
     },
     {
       "id": "feature.compileServices",
       "title": "Services 原特征编译",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:9e94bf8e7f66c583899277900660280ebe9d8cd3b81c7dc60d99b9d5d7a7a00f",
+      "version": "2.1.8",
+      "docsHash": "sha256:86b17fc24d118429184aa32f23f5f0fd153c2087dcc17585f478c82f12dd65c7",
       "url": "tools/feature.compileServices.json"
     },
     {
       "id": "body.align",
       "title": "快速对齐",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:c0d63c2518a580f2af881bbfdf3377e4c206e6f7897a610674ccd95bad22be38",
+      "version": "2.1.8",
+      "docsHash": "sha256:2e42f59f8031d8cd206eaf5ef834e9eea5b075cc851310bbbae639b37b5f2d4d",
       "url": "tools/body.align.json"
     },
     {
       "id": "history.restore",
       "title": "退回工程状态",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:a6f1e706bb89988ccd5d23ad580d9c3ee52fb67d1fa3793b0725af7fe6f186d5",
+      "version": "2.1.8",
+      "docsHash": "sha256:b3f87b02ad2737487fffac7d3b502f4223a8ee3b4ebef38da46a52449c716e43",
       "url": "tools/history.restore.json"
     },
     {
       "id": "document.reliefDesign",
       "title": "浮雕设计约束草稿",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:13ed85b6ac59acc0cb5d888559665feafd7e883e60eeacc908f4ce638b3bc195",
+      "version": "2.1.8",
+      "docsHash": "sha256:9cf76534361417467ad769e612c1ea193c4e3f06116ddd3900daa9b5d9bebe94",
       "url": "tools/document.reliefDesign.json"
     },
     {
       "id": "document.rename",
       "title": "工程改名",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:80e57e04331f1633c9b7f85adcb45e1765e617f77bc7d07f6e760c79d4b6c018",
+      "version": "2.1.8",
+      "docsHash": "sha256:b66fdf03953f76958b56b6dbf336bfbd36d19f9bdcda31f0b456bd862da3bf14",
       "url": "tools/document.rename.json"
     },
     {
       "id": "feature.rename",
       "title": "特征改名 实体名称",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:2e353710ad8f35996f99fc427ca3bf5151e3c25a71582ba255bd539fc3c01d17",
+      "version": "2.1.8",
+      "docsHash": "sha256:b78a874fb1f4f8ffe3dd18e7e7435d1d97a10b0c68b235bb620a1e91d2431fce",
       "url": "tools/feature.rename.json"
     },
     {
       "id": "body.visibility",
       "title": "显示 隐藏实体",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:ab4ca3d16cc6f7bd48587189916a23ac12ad133b22b56c16239779f084283883",
+      "version": "2.1.8",
+      "docsHash": "sha256:b47f2f648cf29b4cde70a732f649f621186b7e0056f8f0551e70992812b17839",
       "url": "tools/body.visibility.json"
     },
     {
       "id": "body.appearance",
       "title": "实体原色 颜色 金属 材质",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:a53420ca36d7e056ee78d569ce1f1cead7ef613b3815364b2ebffd3656e8048a",
+      "version": "2.1.8",
+      "docsHash": "sha256:79ad45cb0d12f1ec1dbb91bc1bbb6e6a3146a58eb58d1ce618d337a8e3e185bd",
       "url": "tools/body.appearance.json"
     },
     {
       "id": "document.appearance",
       "title": "工程渲染 金属色",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:e0e4872ccf1e0738ce0ad54234878836b92f4c7559cdee93ab63ed6cf0c38e23",
+      "version": "2.1.8",
+      "docsHash": "sha256:deface3e1ec3ca3fbcccd40c60c9ae40979dbdab1f91824032dba94a7d43bacc",
       "url": "tools/document.appearance.json"
     },
     {
       "id": "body.explode",
       "title": "组合拆散 多实体分解",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:c06ffebb3c4aee54267e0b3acef1fb0b1e80971842825eb6f7d7a945e1c4ad5c",
+      "version": "2.1.8",
+      "docsHash": "sha256:720f10e6b11772159372206222ca263de216244633fbb484c987a6be9574bfad",
       "url": "tools/body.explode.json"
     },
     {
       "id": "reference.setWorkFrame",
       "title": "设置参考锚点（工作基准）",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:e68f7385a5ea207b142797bbec47912502331d81079deba7decad34e13ad9bac",
+      "version": "2.1.8",
+      "docsHash": "sha256:d205ef7afea994c54e9bebe07276e6674791cf5885231f700e027fdc54f8ae91",
       "url": "tools/reference.setWorkFrame.json"
     },
     {
       "id": "reference.resetWorkFrame",
       "title": "重置参考锚点（工作基准）",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:24ec72e45b47adb2c74d46cfbdfe33f86f3fbd7d6453283d404880584d75941a",
+      "version": "2.1.8",
+      "docsHash": "sha256:d7602c0ecdb86f00ec1b86fa72142a502fb9656a1609a1b16ca96cb0d6f7d260",
       "url": "tools/reference.resetWorkFrame.json"
     },
     {
       "id": "reference.setLocked",
       "title": "锁定参考锚点（工作基准）",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:a9770f6aa7f0496be8d57d0f8639be43de1570313565409a7f9100a4efb87321",
+      "version": "2.1.8",
+      "docsHash": "sha256:8fbaadb46eb6b08075a6f46b409b2e75904098f7dfb52edcc881b0b6954a60bb",
       "url": "tools/reference.setLocked.json"
     },
     {
       "id": "reference.saveFrame",
       "title": "保存具名基准",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:4428053f6580539884813a5ea37292373a82dace35cda600265ad032f07dffc3",
+      "version": "2.1.8",
+      "docsHash": "sha256:2f19e0eaba956395d39a43c8748749608422467b409e0a5711366f8aa8a43c4a",
       "url": "tools/reference.saveFrame.json"
     },
     {
       "id": "reference.activateFrame",
       "title": "激活具名基准",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:3f72e1f89919dc1430ca08ab9ca4c6e8220a6b8a2afb4495f69d0e551cc83c2e",
+      "version": "2.1.8",
+      "docsHash": "sha256:1dd956fb93392ee1748beef22f2f56c715e4ae2d42fd15570f0647e93d29435e",
       "url": "tools/reference.activateFrame.json"
     },
     {
       "id": "reference.renameFrame",
       "title": "重命名具名基准",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:4009569a55e76a7330a25974f55fb9136130cd5bce270752505f468fe96b9126",
+      "version": "2.1.8",
+      "docsHash": "sha256:93b86d08207cb669ed2e6f26ac27d36ef8483caef8fdd6006e7472cfbacc86ae",
       "url": "tools/reference.renameFrame.json"
     },
     {
       "id": "reference.deleteFrame",
       "title": "删除具名基准",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:05a8c2e8433e1d7e25d5b96af713938587d617b0188a3cb62b250ba7affd7979",
+      "version": "2.1.8",
+      "docsHash": "sha256:cd6a23dde1db1e577a4da521c8c97d8de42bda22d562aed75ef60977c4b01733",
       "url": "tools/reference.deleteFrame.json"
     },
     {
       "id": "reference.setBodyAnchor",
       "title": "对象锚点",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:a4ed5106cab0e932afc91f1428ae12f48bbbe3b57155cd9ebd1f5b01c607169a",
+      "version": "2.1.8",
+      "docsHash": "sha256:f34e56d77e9af983e9ef837665dac871090be3ca4bb7275e965f66c566a9caf3",
       "url": "tools/reference.setBodyAnchor.json"
     },
     {
       "id": "reference.deleteBodyAnchor",
       "title": "删除对象锚点",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:4e84a0fed0034dceae1008f2e47d9ab0afd9b6da95767460f2173ab59cc1230b",
+      "version": "2.1.8",
+      "docsHash": "sha256:cb16bb5d3232f7ae194c1e0b934ad57da11dea2a637a99466f643953fddd47f7",
       "url": "tools/reference.deleteBodyAnchor.json"
     },
     {
       "id": "feature.add",
       "title": "新增几何",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:a4ae27c30dc98ea2ed5d2608c77c31845dba01f979702265ab2dbf6b4255e31f",
+      "version": "2.1.8",
+      "docsHash": "sha256:3c960b59f12afc62319d5f6de705b45e1db465d5ded798c1603d472c3d19030b",
       "url": "tools/feature.add.json"
     },
     {
       "id": "feature.addMany",
       "title": "一次提交多特征",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:55a1aba71ad7447a006a8600d925ded0e0965192acd2dc3172583ead95ce1f3f",
+      "version": "2.1.8",
+      "docsHash": "sha256:f05629154200768735e246a288e906473c29a2a343069078d36418307708089e",
       "url": "tools/feature.addMany.json"
     },
     {
       "id": "feature.edit",
       "title": "修改参数或抑制特征",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:37fa24d3bf6676d988e1d9058cb7274d9a65b05da185e61c6d92f6fa0a92e2a0",
+      "version": "2.1.8",
+      "docsHash": "sha256:2f12ef9d19c57e73366b1a02d7822c8ec9692db7612fd297cf1414e03fcaf8fb",
       "url": "tools/feature.edit.json"
     },
     {
       "id": "feature.remove",
       "title": "删除实体",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:a2e509664d03fa44c8b65b360bd89a2e89db5cafe21c930518d39d69dddfe54b",
+      "version": "2.1.8",
+      "docsHash": "sha256:5bc18153a60bab770665f148c445393c42c641e19e7142ed2da0854100f58a50",
       "url": "tools/feature.remove.json"
     },
     {
       "id": "history.undo",
       "title": "撤销",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:582fe72d21407fedd36100b0f9e45c58ba413905ee60a624da7d959098d25e26",
+      "version": "2.1.8",
+      "docsHash": "sha256:128eff7698a975055d7391c8cd17155c1e1fe258de097c683402a67c547f8e04",
       "url": "tools/history.undo.json"
     },
     {
       "id": "history.redo",
       "title": "重做",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:53fd8ec8a2fff3ec6bea17d1f4e33a94240100b2fe22c0b4097a9d53ca806359",
+      "version": "2.1.8",
+      "docsHash": "sha256:44626b5535b50ca38ee469e908de8866e6bc090450dbad89499ca69dcbba2627",
       "url": "tools/history.redo.json"
     },
     {
       "id": "document.refresh",
       "title": "重建工程",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:8dacc3182eba0bb1f8c07f47feb9b47a30db57fdb5ac45859b3cc075be604256",
+      "version": "2.1.8",
+      "docsHash": "sha256:fc9aa28ada23aa09043cbdea8383c3594a6065a22640929c91ce6e4e098a113e",
       "url": "tools/document.refresh.json"
     },
     {
       "id": "preview.start",
       "title": "预览模型、原特征编辑或文件插入",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:d88d4886e9e70a5f32437a2210271655dfd227253f3a5d45c2b29ee494602ab7",
+      "version": "2.1.8",
+      "docsHash": "sha256:3514b96fd94208bdacfa45f37995a90e4dd7f38b3903b87e57cb418fdc6d6eec",
       "url": "tools/preview.start.json"
     },
     {
       "id": "preview.update",
       "title": "更新预览",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:5f9a8489ee2069cfbc35c7bc047aa00c613a1c63b1ce056e5c5e30621a1e2eb0",
+      "version": "2.1.8",
+      "docsHash": "sha256:b0f9987a155f3d6ad824389a7ca9e92dd49f371db81a8d41a984c521996601b4",
       "url": "tools/preview.update.json"
     },
     {
       "id": "preview.commit",
       "title": "应用预览",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:f81234c46e33d4bdbd63f43a6533bee6647e0c1016a9320ce593a0d3d6b6c72d",
+      "version": "2.1.8",
+      "docsHash": "sha256:8f5870fed019b3bcfdd84364c74e570cdb4d5f81401eb295302d06157e120d09",
       "url": "tools/preview.commit.json"
     },
     {
       "id": "preview.cancel",
       "title": "取消预览",
       "category": "command",
-      "version": "2.1.7",
-      "docsHash": "sha256:ed69ffb7ce0137a60bbc1eecb9177c7603018e3e2ca16322e4fd2ee131e6d5d9",
+      "version": "2.1.8",
+      "docsHash": "sha256:b3809e90e0da170a9b483e784fab7f6b822b99a0ce936c67523c73e7e0953d35",
       "url": "tools/preview.cancel.json"
     },
     {
       "id": "document.parameters",
       "title": "命名参数与尺寸联动",
       "category": "document",
-      "version": "2.1.7",
-      "docsHash": "sha256:7ae5927754c7ff3113c81afa32afef058fea9fd77edc630d2668967d58e59711",
+      "version": "2.1.8",
+      "docsHash": "sha256:7a1ffb358ea0d61e1726c21b033dc0ade509dea4e76941cf98220d6f70128730",
       "url": "tools/document.parameters.json"
     },
     {
@@ -2842,8 +2842,8 @@
       "title": "files.capabilities",
       "label": "文件能力",
       "category": "file",
-      "version": "2.1.7",
-      "docsHash": "sha256:9ee90d55eee9a68acc378df236f2f4d1d6c2ad297b531bd2305be6511b85f4ea",
+      "version": "2.1.8",
+      "docsHash": "sha256:e7d6a52b4c9eecf1ea3ac1557014c953ea441a90ec9caaeaec38624fff2360e2",
       "url": "tools/files.capabilities.json"
     },
     {
@@ -2851,8 +2851,8 @@
       "title": "files.register",
       "label": "登记文件资源",
       "category": "file",
-      "version": "2.1.7",
-      "docsHash": "sha256:8d833e74865e8b864a87c85681e4a49ab8799918ec5cfe1ccbc6aa05753ccce3",
+      "version": "2.1.8",
+      "docsHash": "sha256:dad8e375fd3bc7d9c0157d181cec83f3b80a7e8c90b459007aabe38b2055e743",
       "url": "tools/files.register.json"
     },
     {
@@ -2860,8 +2860,8 @@
       "title": "files.new",
       "label": "新建工程",
       "category": "file",
-      "version": "2.1.7",
-      "docsHash": "sha256:c9203be12a68ed68fcd67d3a6a240f7cc3eb60ccf34993678c737c9f1492e928",
+      "version": "2.1.8",
+      "docsHash": "sha256:045404b21ae11eaf1bd39fb0476f633a527f741315318941ae253ee0690adbe5",
       "url": "tools/files.new.json"
     },
     {
@@ -2869,8 +2869,8 @@
       "title": "files.open",
       "label": "打开工程",
       "category": "file",
-      "version": "2.1.7",
-      "docsHash": "sha256:3acf5c3506b80a1b37bd16d060584ffd8298320be14648b5a1e5fde869add09c",
+      "version": "2.1.8",
+      "docsHash": "sha256:2334f0908b138273943e20cf3f4e8a8cc77389b0b3a001c3aca3e082dadfcecf",
       "url": "tools/files.open.json"
     },
     {
@@ -2878,8 +2878,8 @@
       "title": "files.import",
       "label": "导入",
       "category": "file",
-      "version": "2.1.7",
-      "docsHash": "sha256:a7eb1db3aac6babfe4b2236d31a02848bfc5228b38d7e33191ab2508b62a6828",
+      "version": "2.1.8",
+      "docsHash": "sha256:fcea0c6258444eaf1e0d7db96b465443db52006ead87702a47c788b2885d950f",
       "url": "tools/files.import.json"
     },
     {
@@ -2887,8 +2887,8 @@
       "title": "files.inspectInsert",
       "label": "inspectInsert",
       "category": "file",
-      "version": "2.1.7",
-      "docsHash": "sha256:ed1f1070ab29abb613c4d1c7c7c2e609b16fbfdea961f7f089795c48a06cbc79",
+      "version": "2.1.8",
+      "docsHash": "sha256:6349881c219f38f6c2d0dea25b548911e4cf391966cbf85b6d98f1fce101d8b8",
       "url": "tools/files.inspectInsert.json"
     },
     {
@@ -2896,8 +2896,8 @@
       "title": "files.save",
       "label": "保存工程",
       "category": "file",
-      "version": "2.1.7",
-      "docsHash": "sha256:4221b1ded91511af1a87dc1934e02e563b1c99e1c93f85848baa9599ec76c210",
+      "version": "2.1.8",
+      "docsHash": "sha256:3b96bf42a2eb24f988bc7577928c66a544005568e40008e8bbbd640fa13eeb19",
       "url": "tools/files.save.json"
     },
     {
@@ -2905,8 +2905,8 @@
       "title": "files.export",
       "label": "导出文件",
       "category": "file",
-      "version": "2.1.7",
-      "docsHash": "sha256:947ca2e071512cb41ac605ff93da58a36f92aa28190f2a80814a290ce58938d8",
+      "version": "2.1.8",
+      "docsHash": "sha256:21dfad7964a559779dfa744fd25cd7c29a871ae8b47c25042b00ad9e779c385d",
       "url": "tools/files.export.json"
     },
     {
@@ -2914,8 +2914,8 @@
       "title": "files.reattach",
       "label": "reattach",
       "category": "file",
-      "version": "2.1.7",
-      "docsHash": "sha256:491d76514b3e629a447fd4512d27a42935335b6471d147f791246afe522bc00a",
+      "version": "2.1.8",
+      "docsHash": "sha256:27f136acbc9ddbebaf0e244d1df9f43f92593a39ab3c23ef0a9dd98852cbccd5",
       "url": "tools/files.reattach.json"
     },
     {
@@ -2923,8 +2923,8 @@
       "title": "files.read",
       "label": "读取文件字节",
       "category": "file",
-      "version": "2.1.7",
-      "docsHash": "sha256:7f58f7be50950de02505260ffa53d686f423e18b02ec994c8f7f6df2a143b030",
+      "version": "2.1.8",
+      "docsHash": "sha256:7cba30f1aba6c11fde1ed030a5da447fe751d1e24b483a8fc959ea2708b8dcd2",
       "url": "tools/files.read.json"
     },
     {
@@ -2932,8 +2932,8 @@
       "title": "files.download",
       "label": "下载文件",
       "category": "file",
-      "version": "2.1.7",
-      "docsHash": "sha256:21b55d0e48eb87e7b69b60dd2faed5f196e1696feec80127b8175976e11c011b",
+      "version": "2.1.8",
+      "docsHash": "sha256:ad90d594a558ca6ed4a468262b3505b7b5a249c7df9f2438dd573c69a0edc5c5",
       "url": "tools/files.download.json"
     },
     {
@@ -2941,8 +2941,8 @@
       "title": "files.write",
       "label": "写入文件",
       "category": "file",
-      "version": "2.1.7",
-      "docsHash": "sha256:ff16b5a6c39eec116499a308ccc933a4d075c143939431e31c9bedbc75e4343f",
+      "version": "2.1.8",
+      "docsHash": "sha256:096607d9fe8b941ddc59c3099f41b4188d85529e65257c880096eb6e13d7666d",
       "url": "tools/files.write.json"
     },
     {
@@ -2950,8 +2950,8 @@
       "title": "files.confirmWritten",
       "label": "confirmWritten",
       "category": "file",
-      "version": "2.1.7",
-      "docsHash": "sha256:a83f91ca5561c2851d0034a83b76909e7e4ff95f812f063047ec4c5ff59ab723",
+      "version": "2.1.8",
+      "docsHash": "sha256:e5dc2488122215c77c27e7d2f912ff7435ad5011b28ea9f6f6de461fafce9769",
       "url": "tools/files.confirmWritten.json"
     },
     {
@@ -2959,8 +2959,8 @@
       "title": "files.release",
       "label": "释放文件资源",
       "category": "file",
-      "version": "2.1.7",
-      "docsHash": "sha256:430e6bfa78ab7ce1935b6d7562f5ab42fb1dc3e77895af2e19716719100fcd00",
+      "version": "2.1.8",
+      "docsHash": "sha256:6cd7f976326914da09088136ad139ce9c22e7846520ad9f25de625954acf0c1e",
       "url": "tools/files.release.json"
     },
     {
@@ -2968,8 +2968,8 @@
       "title": "读取脚本工作台组合建模操作",
       "label": "读取脚本工作台组合建模操作",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:5610993870317c0c5bf861066a9128e5f0e7f685a7612b852df4eeff560b0ba2",
+      "version": "2.1.8",
+      "docsHash": "sha256:68e13c4fa1e931350aefc866493171f3983da1cde6482553bca878688fcb10ad",
       "url": "tools/workbench.modelCapabilities.json"
     },
     {
@@ -2977,8 +2977,8 @@
       "title": "列出脚本工作台实例",
       "label": "列出脚本工作台实例",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:a97221133834ea67bbaaf7641535a9819f29c2ec24568b3557994a2f934d66fc",
+      "version": "2.1.8",
+      "docsHash": "sha256:d033c26650e8f6c13beec80216d11331ae6b0d0c5c4c6c555ca94627d21123c9",
       "url": "tools/workbench.list.json"
     },
     {
@@ -2986,8 +2986,8 @@
       "title": "读取脚本工作台",
       "label": "读取脚本工作台",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:a0f234b19b98372ca49636b2804e90434a52f37789e2c86258aa08e1ad81f58c",
+      "version": "2.1.8",
+      "docsHash": "sha256:d9e0749b66699288bb8deac16a0033738443c47c042250720d3e21ebd952ade0",
       "url": "tools/workbench.read.json"
     },
     {
@@ -2995,8 +2995,8 @@
       "title": "写入或替换工作台脚本",
       "label": "写入或替换工作台脚本",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:9c62de53b6d24e3c20048584d55c343fb7c2bfc2b570322de905fa69228b2193",
+      "version": "2.1.8",
+      "docsHash": "sha256:a6dc51dbb0cc5e829c847820c3413a50aaa095141b2b8d77a35ca62b255eda3a",
       "url": "tools/workbench.putScript.json"
     },
     {
@@ -3004,8 +3004,8 @@
       "title": "设置工作台参数",
       "label": "设置工作台参数",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:921e0d72468314ad04296a515748649bbb6727e20588651ee7050b002781bff8",
+      "version": "2.1.8",
+      "docsHash": "sha256:b0e8a221ced331d9bab440a6c92690cf2a37dc3a84772a324768d505fe42345a",
       "url": "tools/workbench.setParameters.json"
     },
     {
@@ -3013,8 +3013,8 @@
       "title": "预览工作台构建",
       "label": "预览工作台构建",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:96fa053dcdbcf1645681dfba519fe00aa76a999c61e82dc6ae7650564162d11d",
+      "version": "2.1.8",
+      "docsHash": "sha256:7fd057e79fb08b9b3a3bc0276caf5a5330e9213738d7fffe1a2cfac91a2c3f15",
       "url": "tools/workbench.preview.json"
     },
     {
@@ -3022,8 +3022,8 @@
       "title": "查询预览运行状态",
       "label": "查询预览运行状态",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:26466d1581a3b61e5537a999a4029020709f0928f96e360ec964a500c2c07f4c",
+      "version": "2.1.8",
+      "docsHash": "sha256:04f319d5ada610a92b875c9ddfda5309ccf74e167743721bb3b3ab8ef33431e1",
       "url": "tools/workbench.status.json"
     },
     {
@@ -3031,8 +3031,8 @@
       "title": "取消工作台预览",
       "label": "取消工作台预览",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:78f632f77271adcce07f026b9e5b7b2d7146a813defe443a75164c10808f84bd",
+      "version": "2.1.8",
+      "docsHash": "sha256:58fc115bb9da9115d736a67438e2892345be29ea7d0a374887034992794bf86d",
       "url": "tools/workbench.cancel.json"
     },
     {
@@ -3040,8 +3040,8 @@
       "title": "应用成功预览",
       "label": "应用成功预览",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:091865e6b807a301818d1a8b0901805cab8d66ebd1dfff32981ef063e45ab486",
+      "version": "2.1.8",
+      "docsHash": "sha256:50739fab229e784d25d1978ca9b64e6efd6a180667ae8fb76479e41311260478",
       "url": "tools/workbench.apply.json"
     },
     {
@@ -3049,8 +3049,8 @@
       "title": "解析选中实体到来源",
       "label": "解析选中实体到来源",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:414c2b642ce3fa6031d918bdc169d23ccf6cee9304ef37aa225ae9b028acd514",
+      "version": "2.1.8",
+      "docsHash": "sha256:6c1c98903828f85b69cec9c3ae34f9444338e5b0561492d47770a40db418de9b",
       "url": "tools/workbench.resolveSelection.json"
     },
     {
@@ -3058,8 +3058,8 @@
       "title": "定位生成源码",
       "label": "定位生成源码",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:b3067c041e66bfe5125d32e56baad6e6f27e762bcb775e41d842ff97d2421e4e",
+      "version": "2.1.8",
+      "docsHash": "sha256:b37a473a0ba33cc425be655fbdbe253e251cc812769cda93645dfe7930019f3f",
       "url": "tools/workbench.locateSource.json"
     },
     {
@@ -3067,8 +3067,8 @@
       "title": "定位参数记录",
       "label": "定位参数记录",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:80a6a393113361ff793b8bfb0e8e821a8ed8cbe98b7210bf7b73229a6d26fd25",
+      "version": "2.1.8",
+      "docsHash": "sha256:47745f543370a6816a567cfcd6ccf80e6096efa78774d909564e1f62d1acad12",
       "url": "tools/workbench.locateParameters.json"
     },
     {
@@ -3076,8 +3076,8 @@
       "title": "搜索脚本库和内置示例",
       "label": "搜索脚本库和内置示例",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:a868cad2407aa5452b4f208d402a7ab3cdf3546c3c9d6e7dce12065eb9c15b0d",
+      "version": "2.1.8",
+      "docsHash": "sha256:180de915414aa79076177a5ee271fe76112e973a54c66a0a8283133f9eece342",
       "url": "tools/workbench.listDefinitions.json"
     },
     {
@@ -3085,8 +3085,8 @@
       "title": "读取库中脚本定义",
       "label": "读取库中脚本定义",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:f10deb100cc85f4e0639a1d69e6d507d66837a282b02e7b0c28cdf1ce30399d4",
+      "version": "2.1.8",
+      "docsHash": "sha256:b069cdd2b2b29c42dec4e079ef4110d3e702be3bee943ea81f5eea239b667872",
       "url": "tools/workbench.readDefinition.json"
     },
     {
@@ -3094,8 +3094,8 @@
       "title": "导出工作台定义包",
       "label": "导出工作台定义包",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:5acc8191befcce0b6807d4e3d6397883a9e46bff93d4630c395cc53a2f42c705",
+      "version": "2.1.8",
+      "docsHash": "sha256:fbeac335c637dc3aa5938eec2917d2a1f0f53927333b6d9a893c0b3e24baa91d",
       "url": "tools/workbench.exportDefinition.json"
     },
     {
@@ -3103,8 +3103,8 @@
       "title": "导入工作台定义包",
       "label": "导入工作台定义包",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:84a49c61b8a2c8d2be1e159624761ba2d30accdcc85986fa06a227ee866ee19c",
+      "version": "2.1.8",
+      "docsHash": "sha256:a7e49ea427c9acb4037505f4f8b84d32c3430f5dce85fd38287edd44d028c5fd",
       "url": "tools/workbench.importDefinition.json"
     },
     {
@@ -3112,8 +3112,8 @@
       "title": "预览定义升级差异",
       "label": "预览定义升级差异",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:70cdb221b970defc9f06d625a0fd5fbb4e66349d68ca13d91a19223a0da97c0d",
+      "version": "2.1.8",
+      "docsHash": "sha256:6eb52b068243327177e23fe7e91ffa0b9d00eba8be4deeb7168e80a7ca7f44c2",
       "url": "tools/workbench.previewUpgrade.json"
     },
     {
@@ -3121,8 +3121,8 @@
       "title": "应用或拒绝定义升级",
       "label": "应用或拒绝定义升级",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:7850e9e099ced01e9a0c42b44b920ba0f1e51480550b212613ecb91c119e572f",
+      "version": "2.1.8",
+      "docsHash": "sha256:55b361482192d8b32dd6400a042575eeaf35acd772bcb59460c40d133859042a",
       "url": "tools/workbench.applyUpgrade.json"
     },
     {
@@ -3130,8 +3130,8 @@
       "title": "列出工作台扩展函数",
       "label": "列出工作台扩展函数",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:062ded2588d5cecd94a505cab0c18a07ec57dbac8002b968d193bb2362a36420",
+      "version": "2.1.8",
+      "docsHash": "sha256:a0c647e8fda08f1fede6312484c4fb278dc053f9c9070862d4f01fe559dbf6c8",
       "url": "tools/workbench.listExtensions.json"
     },
     {
@@ -3139,8 +3139,8 @@
       "title": "读取扩展函数契约",
       "label": "读取扩展函数契约",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:eeb493b9781ab78b3c859c49e31f90969c08015e4619957b3ae15ca2a2afccb0",
+      "version": "2.1.8",
+      "docsHash": "sha256:373850cb09d1dd3d18769edea6ff6ac7531bf26796ad1f111c866e62c6b1fa16",
       "url": "tools/workbench.getExtension.json"
     },
     {
@@ -3148,24 +3148,24 @@
       "title": "调用脚本扩展函数",
       "label": "调用脚本扩展函数",
       "category": "workbench",
-      "version": "2.1.7",
-      "docsHash": "sha256:ba26a4089847b4f07da0c4f7af84b94fb3cee7bd1212849c1de2da9465c08007",
+      "version": "2.1.8",
+      "docsHash": "sha256:197e5905061ab8b44a5ce708b8282d4faf25c2769e9a91f12b796f705bef3583",
       "url": "tools/workbench.invokeExtension.json"
     },
     {
       "id": "import.iges",
       "title": "IGES/IGS 导入",
       "category": "unavailable",
-      "version": "2.1.7",
-      "docsHash": "sha256:f30923119db9546139b637d57baa85ffcb3ba7499a6a11ae0758cdd416f74b04",
+      "version": "2.1.8",
+      "docsHash": "sha256:53a29a5bfb5226a947eefb9e129bff6a7e31c4e1d4e92488a772aac779fe144f",
       "url": "tools/import.iges.json"
     },
     {
       "id": "import.vector-server",
       "title": "SVG/DWG/DXF/PDF/AI 服务端矢量转换",
       "category": "unavailable",
-      "version": "2.1.7",
-      "docsHash": "sha256:112a8a334cb0eb7e687a98f2bdf754d1bcb2431d7bad8d1aa140b5a25e8c25fc",
+      "version": "2.1.8",
+      "docsHash": "sha256:9d239e985384beea157b42456cb4298d76d75fae4c221a91137928951e7931e3",
       "url": "tools/import.vector-server.json"
     }
   ],
@@ -3257,7 +3257,7 @@
     },
     {
       "id": "api.freeform-modeling",
-      "docsHash": "sha256:2c33ccae32ee6848018d5449483b8ad1c64b499af70e2265dc15758e2b38fcdf",
+      "docsHash": "sha256:6f3887884c72f79079f47e61beb24a8ddd897fb5adeea73dea8eaa6960273f82",
       "url": "docs/api.freeform-modeling.md"
     },
     {
@@ -3717,7 +3717,7 @@
     },
     {
       "id": "api.run",
-      "docsHash": "sha256:b50b03d8ab358925173aeaf9e09194e221397ac9628b2ad44929d53c2e838c73",
+      "docsHash": "sha256:3546bd55a087e093f876e7ff260c87a7b06522350edc98a79bc62c13bcbbcefa",
       "url": "docs/api.run.md"
     },
     {
@@ -3762,12 +3762,12 @@
     },
     {
       "id": "api.tool-selection",
-      "docsHash": "sha256:3d0fee8f46a3b04ce54d1111855f263ced9a9555eabf178177a2db780b7142c2",
+      "docsHash": "sha256:b4e5fbc5ccb945229be12b3a704a7ab9e8d0f4c03a9383d50654b1bf91d6fba7",
       "url": "docs/api.tool-selection.md"
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:b8c8f8ea813550b62e1fc63d9032af1cf8d184c34294cc1239efdd6d440a0ddd",
+      "docsHash": "sha256:faa12c2aae5acb92c14cbc713cbe6fae961253416d9adb5f9826985c3576aa28",
       "url": "docs/api.ui-coverage.md"
     },
     {

@@ -280,7 +280,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。",
   "title": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
   "category": "surface",
   "synonyms": [
@@ -305,7 +305,7 @@
     "blend surface"
   ],
   "description": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
-  "schemaHash": "sha256:bbcaf5e043f65de87ce9f3556bb5a9f16c1f0ce1457431ef8f5b9295d7ffd418",
+  "schemaHash": "sha256:08be8f517f1d5b8c5456519ef80b31df65f516e1e0eb3a3ffa70a5586c536adf",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -366,7 +366,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
+    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -482,7 +482,7 @@
   "contract": {
     "purpose": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
     "whenToUse": [
-      "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
+      "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
     ],
     "whenNotToUse": [
       {
@@ -788,7 +788,7 @@
   },
   "purpose": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
   "whenToUse": [
-    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧覆盖率。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
+    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
   ],
   "whenNotToUse": [
     {
@@ -1210,7 +1210,7 @@
       },
       {
         "id": "variableBridge",
-        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。顶层 maxAngleDeg 只统计要求切向的边，纯 G0 时为 null。实际裁边角度见 seamQuality.maxAngleDeg。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。启用时检查截面折返及成品接界，controls 回读端部误差。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
+        "chooseWhen": "两侧各选一条开放边和该边所属的支撑面。顶层 maxAngleDeg 只统计要求切向的边，纯 G0 时为 null。实际裁边角度见 seamQuality.maxAngleDeg。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。"
       },
       {
         "id": "reflectLines",
@@ -1226,7 +1226,7 @@
       },
       {
         "id": "splitSurface",
-        "chooseWhen": "选一张面，在参数范围内固定 U 或 V 沿等参线切分。位置须介于 0 和 1。保留内孔，回读面数与总面积。"
+        "chooseWhen": "选一张面，在参数范围内固定 U 或 V 沿等参线切分。位置须介于 0 和 1。保留内孔的裁剪边界，回读面数与总面积。每段裁剪后的等参线须形成独立、完整的分界。切线被内核合并或仅部分切开时拒绝结果。"
       },
       {
         "id": "joinSurfaces",
@@ -1328,5 +1328,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:290ada5a93b185359d1e531c0eccd4658901c2ecc0525a8dd462fcc3a87196af"
+  "docsHash": "sha256:019fd095811da7245b6c876aeb590b5d671af5f501b50ec2a00f74a9c2f851af"
 }

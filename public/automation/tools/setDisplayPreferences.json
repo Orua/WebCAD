@@ -2,7 +2,7 @@
   "id": "setDisplayPreferences",
   "title": "setDisplayPreferences",
   "category": "page-method",
-  "version": "2.1.7",
+  "version": "2.1.8",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -219,5 +219,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0bcf1881865c17381ede8a9ed6187bab24752b3e59b53a4583cc32b886e42a13"
+  "docsHash": "sha256:1b159bb8f2325debc26ec4337ee1f7c128cc8e35a8d0f0921e6298e0b77cf961"
 }

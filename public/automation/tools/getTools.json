@@ -2,7 +2,7 @@
   "id": "getTools",
   "title": "getTools",
   "category": "page-method",
-  "version": "2.1.7",
+  "version": "2.1.8",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -163,5 +163,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:60930dcaa595ecb62e1a7a1914cfbbc88013ae1398133fc85f5fdb7cf76f257b"
+  "docsHash": "sha256:672f840ab1b84f628072b702ab0e62ad8a29c161cec0fdcbd5b3e2a2fa09b076"
 }

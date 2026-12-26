@@ -2,7 +2,7 @@
   "id": "getQuickModelUsage",
   "title": "getQuickModelUsage",
   "category": "page-method",
-  "version": "2.1.7",
+  "version": "2.1.8",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -112,5 +112,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2c0a829dace786c74c09e34b59d4b1503bef9a62dcfd96881a6e3b55b579365d"
+  "docsHash": "sha256:66f12b78770dc73f5fcc0085219472a74e0115e9c5e0350c41eeb82364ea9fcb"
 }
