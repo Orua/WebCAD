@@ -13,6 +13,7 @@ import { listOperations } from '../src/operation-registry.js';
 import { assertPlacementCoverage } from '../src/placement-policy.js';
 import { UI_API_ROUTES } from '../src/ui-api-coverage.js';
 import {createHash} from 'node:crypto';
+import {gunzipSync} from 'node:zlib';
 import {isDeepStrictEqual} from 'node:util';
 import {AGENT_ONBOARDING} from '../src/agent-onboarding.js';
 import {verifyOperationContracts} from './verify-operation-contracts.mjs';
@@ -47,6 +48,12 @@ const {buildId}=buildIdentity;
 assertPlacementCoverage();
 await verifyOpenSource({root,outputDirectory});
 await verifyQuickModelPreviews(outputDirectory);
+const assets=resolve(outputDirectory,'assets');
+const wasmAssets=(await readdir(assets)).filter(name=>/^replicad_single-[\w-]+\.wasm$/.test(name));
+if(wasmAssets.length!==1)throw Error('Expected one released OpenCascade WASM asset');
+const wasm=await readFile(resolve(assets,wasmAssets[0]));
+const compressed=await readFile(resolve(assets,wasmAssets[0]+'.gzip.wasm'));
+if(compressed.length>=wasm.length||!gunzipSync(compressed).equals(wasm))throw Error('Compressed OpenCascade WASM differs from the released kernel');
 for (const [label, actual] of [['index', index.metadata], ['manifest', manifest], ['coverage', report]]) {
   for (const key of ['catalogHash', 'docsHash']) {
     if (actual[key] !== metadata[key]) throw new Error(`${label} ${key} differs from runtime`);

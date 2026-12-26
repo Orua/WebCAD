@@ -26,7 +26,7 @@ export default defineConfig({
     },
   },{
     name:'compressed-kernel-wasm',
-    async closeBundle(){
+    async writeBundle(){
       const assets=resolve(outputDirectory,'assets');
       const names=(await readdir(assets)).filter(name=>/^replicad_single-[\w-]+\.wasm$/.test(name));
       if(names.length!==1)throw new Error('Expected one content-addressed OpenCascade WASM asset');

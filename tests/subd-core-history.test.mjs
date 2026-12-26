@@ -146,7 +146,7 @@ if (isMainThread) test('editable V4 cage history replays the bore, reuses a sepa
     assert.deepEqual(metrics(engine), after);
     const committed = engine.activeShape('bore');
     const missed = change(redo, d => { d.features[1].params.x = 100; }, 'Missed hole');
-    await assert.rejects(engine.rebuild(missed), { featureId:'bore', code:'GEOMETRY_INVALID', recoveryAction:'CORRECT_PARAMETERS' });
+    await assert.rejects(engine.rebuild(missed), { featureId:'bore', code:'NO_MATERIAL_REMOVED', recoveryAction:'CORRECT_PARAMETERS' });
     assert.equal(engine.activeShape('bore'), committed);
     assert.deepEqual(metrics(engine), after);
     assert.equal((await engine.rebuild(redo)).cacheHit, 'incremental-prefix');
