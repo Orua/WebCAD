@@ -2,7 +2,7 @@
   "id": "exportDrawing",
   "title": "exportDrawing",
   "category": "page-method",
-  "version": "1.85.0",
+  "version": "1.87.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -211,5 +211,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e34f360a630be8723800265d748c083b98bde3b25c7ce87be8401efc9859869c"
+  "docsHash": "sha256:4d70d954d6615765e495ab435dc4c5673545b9e5b08941aa9c97f94aabededf8"
 }

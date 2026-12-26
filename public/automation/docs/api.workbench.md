@@ -2,6 +2,50 @@
 
 脚本工作台页面 API（AI 主入口）。用 workbench.getExtension 读取 cad.makeFlatBackSolid，在 build 内用有序 4–81 行列空间点阵插值并封平背。闭合环形轮廓用 cad.makeRadialSolid，控制圈同向由内向外，首圈与中心等高；按实面复核轮廓。沿 U 方向相接的同序端行主面用 cad.makeBridgedSolid，给出各侧退让比例。实测两侧接界和保形；固定半径加工另用圆角工具。周缘按弧段分接用 cad.makeRimSolid，part 可独立出件，trim=0 检查锐接，非零试接。preview 回读体积、范围和实体数。折回、穿底和缝合失败均不提交。先 connect() 取 catalogHash 与知识包，再 searchTools({query:'workbench'}) / getTools({ids:['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply',...]}) 读取完整卡片。闭环：putScript → setParameters → preview → apply；溯源用 resolveSelection/locateSource/locateParameters；脚本库用 listDefinitions/readDefinition 检索版本，exportDefinition/importDefinition 交换已校验定义，用 previewUpgrade/applyUpgrade 检查差异再更新。动态扩展：listExtensions / getExtension 列出平台 cad.*（仅 build 内）与脚本 defineWorkbench.extensions 声明的函数；可调用脚本扩展走 invokeExtension（隔离解释器，只返回 JSON 值）。脚本的 fields、build 和扩展都在单独的 QuickJS/WASM 上下文运行。cad.* 返回仅在本次 build 有效的句柄。预览用 runId 提交或取消，脚本和参数草稿分别记历史。改稿时源码输出保留 ID 和顺序，重建有依赖的当前实体；需要重开后再改则 files.save({mode:"editable"}) 保留源与加工配方。卡片由 src/workbench/contracts.js 生成。apiVersion=1。
 
+## 用工程来源组合精确建模
+
+连接当前工程，先用 `workbench.modelCapabilities({context})` 读取操作的 `paramsSchema` 和输入数量。用 `getState()` 获取精确实体、曲面或曲线的 ID。脚本用 `ui.body` 声明来源字段，用 `cad.input(values.字段名)` 引用。已有输出保持原特征位置，所以新增来源必须在被更新特征之前。
+
+`cad.model(op, params, inputs)` 返回本次构建使用的形状句柄。`inputs` 按操作顺序填写，坐标为世界 XYZ 毫米，旋转用度。空间样条可作为扫掠路径，轮廓可旋转、扫掠或放样。`surfaceFill` 接收独立边，`surfaceTrim` 接收独立面和实体刀具，`sewFaces` 可缝合当前多个中间面。一个 `cad.output` 提交一个有效正体积单实体。组合配方最多 48 步，同一次预览合计 120 步，每个输出最多引用 16 个工程来源。
+
+`union` 接收两个已相接实体；`seamRadiusMm` 用当前布尔生成的交线构造恒 R 过渡。内核拒绝传播到其他边，检查有效性、材料变化和两侧接缝。`modelReport.checks` 回读交叠体积、过渡面、接缝角和实际圆截面拟合。`radiusSamples` 中的空值表示对应面没有通过该采样方法的圆截面拟合。`cut` 和 `intersect` 使用有序目标与刀具。`checkClearance` 把第二实体当孔规或保护体，测正体积干涉；通过后保留第一实体的几何。
+
+### 局部接补、半径规律和保形裁剪
+
+- `splineFace` 用实际控制点、阶数、节点与重数建独立曲面，允许权重和周期轴。`sphericalPatch` 创建有界解析球面片。两者均可作为中间几何。
+- `replaceFaceRegion` 在当前精确实体的一个支撑面上按闭合 UV 样条开口，再缝回一张或多张作者提供的曲面。用同一个 `support` 内的世界点和原面 UV 验证面身份。开口线须按内环方向且完全位于支撑面内。回读接缝实测间隙、法向差、接补面数和开口面积。
+- `replaceCutWindow` 接收原实体、实体刀具和一张接补面。对每张参与切口的刀具面提供点和 UV 见证，以及两行 `toPatchUv` 系数 `[a,b,c]`，将当前切线的参数 `(u,v)` 映射到接补面参数 `a*u+b*v+c`。使用实际布尔裁线求局部对齐。当前只接受一个闭合开口。超出 `toleranceMm` 的投影、缝合或严格边面检查失败时，保留已提交实体。
+- `filletLaw` 按共属一条真实边的唯一世界端点匹配，`s` 表示从 `fromMm` 到 `toMm` 的归一化弧长。站点覆盖 0 至 1，相邻站点最小间隔 0.0001。相同相邻半径定义恒半径段，其余按平滑曲线过渡。回读法截面的 `radiusMm`、`radiusErrorMm` 和拟合残差。默认截面半径容差 0.001 mm。接合链扩展到未指定的相切边时拒绝。
+- `clipFlatBack` 沿世界 X 或 Y 在原曲面参数域保形裁切。原件须由一张非周期、非有理的 B 样条顶面和一张水平平背组成，顶面 X、Y 分别按 U、V 仿射变化。支持原平面轮廓含内环。保留原顶面并精确重建闭口壁，回读实际平背面积、体积、原边复用和轮廓环数。
+
+失败预览的 `error.details` 在可用时给出超限测值、裁线见证点或传播边数。`preview.outputs[].modelReport.checks` 记录成功步骤的实测结果。
+
+下面是一段通用练习。数值需换成实际工程坐标，`setParameters` 传入当前精确来源 ID。
+
+```js
+defineWorkbench({apiVersion: 1, title: "接合与通孔检查",
+  fields(values, ui) {
+    return [ui.body("stock", {label: "来源实体"}),
+      ui.number("sectionHalfWidth", {label: "截面半宽 mm", default: 1.4, min: 1.1, max: 1.9})];
+  },
+  build(values, cad) {
+    const stock = cad.input(values.stock);
+    const section = cad.model("ellipse", {center: [0, 0, 18], normal: [1, 0, 0],
+      xDirection: [0, 1, 0], majorRadius: values.sectionHalfWidth ?? 1.4, minorRadius: 1});
+    const ring = cad.model("profileRevolve", {axisPoint: [0, 0, 12],
+      axisDirection: [0, 1, 0], angleDeg: 360}, [section]);
+    const united = cad.model("union", {seamRadiusMm: 0.2}, [stock, ring]);
+    const gauge = cad.model("cylinder", {center: [0, -8, 12], direction: [0, 1, 0], radius: 4.9, height: 16});
+    const checked = cad.model("checkClearance", {}, [united, gauge]);
+    cad.output({key: "joined", shape: checked, replaceInputs: [values.stock]});
+  }
+});
+```
+
+省略 `replaceInputs` 会保留来源的独立显示。指定后，应用结果接管这些来源在最终画布上的位置，原来源和依赖仍在历史中。同一输出键的特征 ID 不变。修改后，用新 `preview.runId` 和源码、参数哈希应用。会重建受影响的下游特征，旧面边序号无法可靠映射时会拒绝并要求重选。预览失败保留当前已提交几何，可用 `status` 回查原运行和提交回执。
+
+用原 `runId`、应用键和哈希可回读同次 `apply` 的回执。之后从 `getState()` 取新修订再继续操作。可重算工程保存脚本、输入和配方。默认最终态以最终几何打开，工作台记录可供溯源。
+
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
 inspectMeshReconstruction: contextPolicy=identity
@@ -122,6 +166,7 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.modelCapabilities: contextPolicy=identity
 workbench.list: contextPolicy=identity
 workbench.read: contextPolicy=identity
 workbench.putScript: contextPolicy=revision

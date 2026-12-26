@@ -14,7 +14,7 @@
     "status"
   ],
   "category": "workbench",
-  "version": "1.85.0",
+  "version": "1.87.0",
   "contextPolicy": "identity",
   "description": "按 runId 回读预览任务状态。",
   "purpose": "按 runId 回读预览任务状态。",
@@ -47,14 +47,14 @@
   "errorModel": "Returns status:failed with error.code/message and stage/path/line/column when available. MCP callers follow mcpCall.",
   "docs": "api.workbench",
   "relatedTools": [
+    "workbench.modelCapabilities",
     "workbench.list",
     "workbench.read",
     "workbench.putScript",
     "workbench.setParameters",
     "workbench.preview",
     "workbench.cancel",
-    "workbench.apply",
-    "workbench.resolveSelection"
+    "workbench.apply"
   ],
   "pageMethodOnly": true,
   "invocation": "page-method-only",
@@ -130,7 +130,11 @@
     "alternatives": [
       {
         "id": "jsWorkbenchSolid",
-        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+        "chooseWhen": "工作台记录的参数化精确实体。通过 workbench.putScript、preview 和 apply 更新同一输出键。"
+      },
+      {
+        "id": "workbench.modelCapabilities",
+        "chooseWhen": "读取 build 内 cad.model 支持的操作、参数和输入数量。用 getState 查当前工程来源。"
       },
       {
         "id": "workbench.list",
@@ -212,5 +216,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1863a4b576714dc7524c314a639b4fe047e4e8ddfc5414d875cdcbfcd962de58"
+  "docsHash": "sha256:43a27ce2dc8a1b27efddde531d89027c79edf2dfdc6ad354a9d3fe12cd6ba464"
 }

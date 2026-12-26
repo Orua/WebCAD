@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 1.85.0 · 操作目录 sha256:7969ef92f540a07b5bbb68383ff5f8044f6cf0a403c29414a1eb9e473c54e30b
+API 1.87.0 · 操作目录 sha256:fc386f6a3f425dd7401f2a4d03a2c46b37b494403769ea0c23610c5c74ec5c6c
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -133,6 +133,7 @@ API 1.85.0 · 操作目录 sha256:7969ef92f540a07b5bbb68383ff5f8044f6cf0a403c294
 
 ## 工作台方法
 
+- `workbench.modelCapabilities`
 - `workbench.list`
 - `workbench.read`
 - `workbench.putScript`
@@ -487,8 +488,9 @@ API 1.85.0 · 操作目录 sha256:7969ef92f540a07b5bbb68383ff5f8044f6cf0a403c294
 - `files.write` · browser-file-adapter · write({resourceId,handle}); previously authorized FileSystemFileHandle.
 - `files.confirmWritten` · browser-file-adapter · confirmWritten({resourceId,size,sha256}); only after the authorized client has written and read back this native project artifact. Exact size and hash must match the retained generated resource.
 - `files.release` · browser-file-adapter · release({resourceId}); current page resource ID.
+- `workbench.modelCapabilities` · page-workbench-adapter · 读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。
 - `workbench.list` · page-workbench-adapter · 列出当前工程中的脚本工作台实例及源码/参数哈希与输出键。
-- `workbench.read` · page-workbench-adapter · 按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。
+- `workbench.read` · page-workbench-adapter · 按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs 和提交时的 modelReport。
 - `workbench.putScript` · page-workbench-adapter · 创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。
 - `workbench.setParameters` · page-workbench-adapter · 替换草稿参数对象或按顶层键合并 patch。按条目 ID 在当前列表中找到要更新的记录后提交新列表。
 - `workbench.preview` · page-workbench-adapter · 在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。

@@ -440,6 +440,7 @@
   },
   "jsWorkbenchSolid": {
     "tools": [
+      "workbench.modelCapabilities",
       "workbench.getExtension",
       "workbench.list",
       "workbench.read",
@@ -451,7 +452,7 @@
       "getState"
     ],
     "method": "workbench.preview",
-    "usage": "脚本工作台参数面板：build 内可用 cad.makeFlatBackSolid 或 cad.makeRadialSolid 生成平背实体，cad.makeBridgedSolid 在同序接界间补局部过渡，cad.makeRimSolid 分段接合环缘；共享字段控件增删花瓣/调参；改参画布预览，应用才提交；取消清理预览。"
+    "usage": "脚本工作台从工程选取精确来源，在 build 中组合旋转、放样、布尔、局部曲面接补、变半径过渡、参数域裁剪和孔规检查。画布预览后应用，按输出键原位更新。"
   },
   "linearPattern": {
     "tools": [
@@ -1955,6 +1956,7 @@
   },
   "workbenchPanel": {
     "tools": [
+      "workbench.modelCapabilities",
       "workbench.listDefinitions",
       "workbench.readDefinition",
       "workbench.exportDefinition",
@@ -1970,7 +1972,7 @@
       "workbench.cancel"
     ],
     "method": "workbench.read",
-    "usage": "打开可操作脚本工作台面板。"
+    "usage": "打开脚本工作台，修改源码或选择来源、调整参数，检查预览体积、接缝、截面半径误差和切除体积。"
   },
   "scriptWorkbench": {
     "tools": [
@@ -2242,6 +2244,7 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.modelCapabilities: contextPolicy=identity
 workbench.list: contextPolicy=identity
 workbench.read: contextPolicy=identity
 workbench.putScript: contextPolicy=revision

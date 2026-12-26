@@ -1,3 +1,5 @@
+import {WORKBENCH_IDENTITY_METHODS} from './workbench/contracts.js';
+
 const none=new Set(['getDebugReport','getMetalMaterials','getMaterials','getBatchReceipt','info','getState','getUILayout','getHistory','createRequestContext','connect','connectVector','searchTools','getTools','getTool','readDocs','getQuickModelUsage','getModelLibrary','getAgentPanel','getLogoConverter','getServices','getServicesCapabilities','getServicesRouting','getServicesRequest','getServicesJob','getJob','cancelJob','waitFor','invoke','submit','decideServicesWait','recoverServicesJob']);
 const identity=new Set(['setDebugPanel','setMetalMaterials','measureMass','setView','selectRectangle','setDisplayPreferences','setRenderQuality','capture','redraw','measure','measureRelation','queryGeometry','queryReferences','resolvePlacement','resolveModelLibrary','planAlignment','planPatternMachining','prepareProfileEdit','projectProfile','fitProfile','traceTwinWindow','prepareReliefSculpt','prepareReliefTopologyUpgrade','readVector','readRelief']);
 export function contextPolicy(method){
@@ -9,7 +11,7 @@ export function contextPolicy(method){
  if(none.has(method))return 'none';
  if(identity.has(method)||/^(inspect|sample)/.test(method))return 'identity';
  if(method.startsWith('files.'))return ['import','export','open','save'].includes(method.slice(6))?'revision':'none';
- if(method.startsWith('workbench.'))return ['list','read','status','resolveSelection','locateSource','locateParameters','listDefinitions','readDefinition','exportDefinition','previewUpgrade','listExtensions','getExtension'].includes(method.slice(10))?'identity':'revision';
+ if(method.startsWith('workbench.'))return WORKBENCH_IDENTITY_METHODS.includes(method.slice(10))?'identity':'revision';
  return 'revision';
 }
 export function identityContext(context){

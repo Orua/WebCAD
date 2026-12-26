@@ -10,11 +10,19 @@ import {WORKBENCH_RUNTIME_EXTENSIONS} from '../src/workbench/contracts.js';
 import {CadKernel} from '../src/cad-kernel.js';
 import {validateProject} from '../src/document-validation.js';
 import {serializeBoundedDocument} from '../src/document-limits.js';
-import {decodeProject} from '../src/project-container.js';
+import {decodeProject, encodeProjectV4} from '../src/project-container.js';
 import {saveCommittedProject} from '../src/project-save.js';
 import {validateOperationExample} from '../src/operation-registry.js';
 import {createWorkbenchHost} from '../src/workbench/host.js';
 import {bindWorkbenchDefinition, exportDefinitionPack, saveDefinitionPack, sourceHash} from '../src/workbench/service.js';
+import {checkWorkbenchProgram, workbenchModelOperations} from '../src/workbench/model-program.js';
+import {assertHistoryEditSafe} from '../src/history-edit-safety.js';
+import {scope, tuple} from '../src/modeling/freeform/exact-input.js';
+import {buildSplineFace} from '../src/workbench/local-region.js';
+import {buildFlatBackClip} from '../src/workbench/flat-back-clip.js';
+import {replaceCutWindow} from '../src/workbench/surface-window.js';
+import {buildFilletLaw} from '../src/workbench/fillet-law.js';
+import {sewFaces} from '../src/surface-repair.js';
 const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
 cad.setOC(oc);
 
@@ -293,4 +301,173 @@ test('editable Workbench output validates, cold-rebuilds and preserves strict in
     if (undoWorker === undefined) delete globalThis.Worker;
     else globalThis.Worker = undoWorker;
   }
+});
+
+const modelSource = `defineWorkbench({apiVersion:1, title:'Revolved profile',
+  fields(values, ui) { return [ui.body('source'), ui.number('axial')]; },
+  build(values, cad) {
+    const stock = cad.input(values.source);
+    const oval = cad.model('ellipse', {center:[5,1.5,10], normal:[1,0,0], xDirection:[0,1,0], majorRadius:values.axial, minorRadius:.6});
+    const ring = cad.model('profileRevolve', {axisPoint:[5,1.5,6], axisDirection:[0,1,0], angleDeg:360}, [oval]);
+    const joined = cad.model('union', {}, [stock,ring]);
+    const gauge = cad.model('cylinder', {center:[5,-4,6],direction:[0,1,0],radius:3.3,height:8});
+    const checked = cad.model('checkClearance', {}, [joined,gauge]);
+    cad.output({key:'assembly', shape:checked, replaceInputs:[values.source]});
+  },
+});`;
+
+const planModel = async (axial, script = modelSource) => (await runWorkbenchScript({source:script, type:'build', values:{source:'stock',axial}})).outputs[0].program;
+const feature = (id, op, params, refs = []) => ({id, name:id, op, params, refs});
+const makeProject = program => ({version:4, documentId:'recipe-test', name:'Recipe test', imports:{}, hidden:[],
+  features:[feature('stock','box',{width:10, depth:3, height:2.6}),
+    feature('output','jsWorkbenchSolid',{workbenchId:'wb',outputKey:'assembly',program},['stock']),
+    feature('copy','copy',{x:12},['output'])],
+  workbenches:{wb:{workbenchId:'wb', source:modelSource, sourceHash:sourceHash(modelSource), parameters:{source:'stock',axial:1.1}, outputs:[{featureId:'output',key:'assembly'}]}},
+});
+
+test('compiled programs only use declared operations and preceding reachable geometry', async () => {
+  const program = await planModel(1.1);
+  assert.deepEqual(checkWorkbenchProgram(program), ['stock']);
+  assert.equal(program.nodes.length, 6);
+  assert.equal(workbenchModelOperations().find(row => row.op === 'union').minInputs, 2);
+  const altered = structuredClone(program);
+  altered.nodes.at(-1).op = 'import';
+  assert.throws(() => checkWorkbenchProgram(altered), {code:'PARAM_SCHEMA_INVALID'});
+  altered.nodes.at(-1).op = 'checkClearance';
+  altered.nodes.at(-1).inputs = [0, altered.nodes.length - 1];
+  assert.throws(() => checkWorkbenchProgram(altered), {code:'PARAM_SCHEMA_INVALID'});
+  altered.nodes.at(-1).inputs = program.nodes.at(-1).inputs;
+  altered.replaceInputs = ['unrelated'];
+  assert.throws(() => checkWorkbenchProgram(altered), {code:'PARAM_SCHEMA_INVALID'});
+});
+
+test('persisted programs reject stale bindings, mixed recipes and foreign operations before replay', async () => {
+  const doc = makeProject(await planModel(1.1));
+  validateProject(doc);
+  for (const mutate of [
+    f => { f.refs = []; },
+    f => { f.params.top = {}; },
+    f => { f.params.program.nodes[0].params.bodyId = 'elsewhere'; },
+    f => { f.params.program.nodes.at(-1).op = 'import'; },
+    (_, wb) => { wb.outputs[0].inputIds = ['wrong']; },
+    (_, wb) => { wb.outputs[0].replaceInputs = []; },
+    (_, wb) => { wb.source += ' '; },
+  ]) {
+    const candidate = structuredClone(doc);
+    mutate(candidate.features[1], candidate.workbenches.wb);
+    assert.throws(() => validateProject(candidate), error =>
+      ['HISTORY_INVALID', 'PARAM_SCHEMA_INVALID'].includes(error.code) && error.featureId === 'output');
+  }
+});
+
+test('referenced BRep programs replay, update the same output and rebuild its unindexed descendants', async () => {
+  const kernel = new CadKernel(cad.getOC());
+  try {
+    const doc = makeProject(await planModel(1.1));
+    const reopened = await decodeProject(encodeProjectV4(doc, {includeTimeline:false}));
+    validateProject(reopened);
+    assert.equal(reopened.workbenches.wb.source, modelSource);
+    assert.deepEqual(reopened.features[1].params.program.replaceInputs, ['stock']);
+    const base = await kernel.rebuild(reopened, {headless:true});
+    assert.deepEqual(base.bodies.map(body => body.id), ['output','copy']);
+    const before = kernel.workbenchOutputMeasurements(['output'])[0];
+    assert.equal(before.solidCount, 1);
+    assert.equal(before.workbenchReport.checks.at(-1).overlapMm3, 0);
+    const stockBytes = kernel.shapes.get('stock').serialize();
+    const next = structuredClone(reopened);
+    next.features[1].params.program = await planModel(1.25);
+    assertHistoryEditSafe(reopened, next);
+    const updated = await kernel.rebuild(next, {headless:true});
+    assert.deepEqual(updated.perFeatureMs.map(row => [row.featureId,row.reused]), [['stock',true],['output',false],['copy',false]]);
+    const after = kernel.workbenchOutputMeasurements(['output','copy']);
+    assert(after[0].volume > before.volume);
+    assert(Math.abs(after[0].volume - after[1].volume) < 1e-6);
+    assert.equal(kernel.shapes.get('stock').serialize(), stockBytes);
+
+    const indexed = feature('edge-fillet','fillet',{edgeIds:[0],radius:.1},['copy']);
+    assert.throws(() => assertHistoryEditSafe({...reopened,features:[...reopened.features,indexed]},
+      {...next,features:[...next.features,indexed]}), {code:'UNSAFE_LEGACY_REFERENCE'});
+    const blocked = structuredClone(next);
+    blocked.features[1].params.program = await planModel(1.25, modelSource.replace('radius:3.3','radius:3.6'));
+    await assert.rejects(kernel.rebuild(blocked, {headless:true}), {code:'WORKBENCH_CLEARANCE_FAILED'});
+    assert.equal(kernel.workbenchOutputMeasurements(['output'])[0].volume, after[0].volume);
+  } finally { kernel.dispose(); }
+});
+
+test('varying fillet measures the requested R plateau and both ramps on exact sections',()=>{
+  const {hold,close}=scope();
+  try{
+    const stock=hold(cad.makeBox([0,0,0],[12,8,5]));
+    const stations=[{s:0,radiusMm:.2},{s:.3,radiusMm:.5},{s:.7,radiusMm:.5},{s:1,radiusMm:.3}];
+    for(const [fromMm,toMm] of [[[0,0,5],[12,0,5]],[[12,0,5],[0,0,5]]]){
+      const {shape,report}=buildFilletLaw(cad,stock,{edges:[{fromMm,toMm,stations}],radiusToleranceMm:1e-5});
+      hold(shape);
+      assert.equal(report.strictValid,true);
+      assert.equal(report.contactEdgeCount,2);
+      assert.equal(report.terminalEdgeCount,2);
+      assert.ok(report.maxRadiusErrorMm<1e-5);
+      const sections=report.edges[0].sections;
+      assert.equal(sections.filter(row=>row.expectedRadiusMm===.5).length,3);
+      assert.ok(Math.abs(sections.find(row=>row.s===.15).radiusMm-.35)<1e-5);
+      assert.ok(Math.abs(sections.find(row=>row.s===.85).radiusMm-.4)<1e-5);
+      assert.ok(cad.measureVolume(shape)<480);
+    }
+    assert.throws(()=>buildFilletLaw(cad,stock,{edges:[{fromMm:[0,0,4.8],toMm:[12,0,5],stations}]}),
+      {code:'WORKBENCH_FILLET_LAW_SELECTION'});
+    assert.equal(cad.measureVolume(stock),480);
+  }finally{close();}
+});
+
+test('cut window uses actual cutter history and rejects a patch off the current aperture',()=>{
+  const {hold,close}=scope(),oc=cad.getOC();
+  try{
+    const stock=hold(cad.makeBox([0,0,0],[10,10,4]));
+    const cutter=hold(cad.makeBox([3,3,3],[7,7,5]));
+    const axis={knots:[3,7],multiplicities:[5,5],degree:4};
+    const makePatch=z=>{
+      const poles=[3,4,5,6,7].map(x=>[3,4,5,6,7].map(y=>[x,y,z+(x===5&&y===5?1.2:0)]));
+      return hold(buildSplineFace(cad,{u:axis,v:axis,poles}));
+    };
+    const carriers=cutter.faces.map(face=>{
+      hold(face);
+      const surface=hold(oc.BRep_Tool.Surface(face.wrapped)), b=oc.BRepTools.UVBounds(face.wrapped);
+      const uv=[(b.UMin+b.UMax)/2,(b.VMin+b.VMax)/2];
+      const a=tuple(hold(surface.Value(0,0))),p=tuple(hold(surface.Value(1,0))),q=tuple(hold(surface.Value(0,1)));
+      return {support:{uv,pointMm:tuple(hold(surface.Value(...uv)))},toPatchUv:[0,1].map(i=>[p[i]-a[i],q[i]-a[i],a[i]])};
+    });
+    const baseline=cad.measureVolume(stock);
+    const {shape,report}=replaceCutWindow(cad,[stock,cutter,makePatch(4)],{carriers});
+    hold(shape);
+    assert.equal(report.strictValid,true);
+    assert.equal(report.contactEdgeCount,4);
+    assert.ok(report.maxGapMm<1e-8);
+    assert.ok(Math.abs(cad.measureVolume(shape)-400.768)<1e-6);
+    assert.throws(()=>replaceCutWindow(cad,[stock,cutter,makePatch(4.001)],{carriers}),
+      error=>error.code==='WORKBENCH_WINDOW_INVALID'&&error.details.resolvedGapMm>error.details.toleranceMm&&
+        error.details.segmentCount===4&&error.details.failedSegmentCount===4);
+    assert.equal(cad.measureVolume(stock),baseline);
+  }finally{close();}
+});
+
+test('height chart clipping preserves the exact backing with measured volume on both axes',()=>{
+  const {hold,close}=scope(),oc=cad.getOC();
+  try{
+    const axis={knots:[0,2],multiplicities:[3,3],degree:2};
+    const top=hold(buildSplineFace(cad,{u:axis,v:axis,poles:[0,1,2].map(i=>[0,1,2].map(j=>[i,j,i===1&&j===1?1.2:0]))}));
+    const floor=hold(cad.makePolygon([[0,0,0],[0,2,0],[2,2,0],[2,0,0]]));
+    const stock=hold(sewFaces({faces:[top,floor],makeSolid:true,tolerance:1e-7},cad));
+    for (const params of [{axis:'X',keep:'lower',coordinateMm:1.75},{axis:'Y',keep:'upper',coordinateMm:.25}]){
+      const {shape,report}=buildFlatBackClip(cad,stock,params);
+      hold(shape);
+      assert.equal(report.wallFaceCount,1);
+      assert.equal(report.trimWireCount,1);
+      assert.equal(report.baseZMm,0);
+      assert.ok(Math.abs(report.removedBackingAreaMm2-.5)<1e-8);
+      assert.ok(Math.abs(report.originalMass.volumeMm3-8/15)<1e-9);
+      assert.ok(Math.abs(report.retainedMass.volumeMm3-.5104166666666666)<1e-9);
+      assert.ok(hold(new oc.BRepCheck_Analyzer(shape.wrapped,true,false,true)).IsValid());
+    }
+    assert.throws(()=>buildFlatBackClip(cad,stock,{axis:'X',keep:'lower',coordinateMm:3}),
+      {code:'WORKBENCH_FLAT_CLIP_INVALID'});
+  }finally{close();}
 });

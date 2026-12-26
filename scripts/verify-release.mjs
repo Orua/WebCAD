@@ -38,7 +38,7 @@ await auditAgentInterfaces(root);
 const currentSourceIdentity=readBuildIdentity(root);
 const [index, manifest, report] = await Promise.all([
   outputJson('automation/index.json'), outputJson('automation/manifest.json'),
-  json('agent/output/API_REFERENCE_COVERAGE.json'),
+  json(resolve(root,process.env.WEBCAD_BUILD_STAGING_DIR||'agent/output','API_REFERENCE_COVERAGE.json')),
 ]);
 const buildIdentity=assertBuildSourceIdentity((await outputJson('open-source/manifest.json')).identity,currentSourceIdentity);
 const {buildId}=buildIdentity;

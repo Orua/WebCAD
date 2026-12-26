@@ -8,7 +8,7 @@
   "id": "files.write",
   "title": "files.write",
   "category": "file",
-  "version": "1.85.0",
+  "version": "1.87.0",
   "contextPolicy": "none",
   "label": "写入文件",
   "synonyms": [
@@ -161,5 +161,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:522d8f6ff456674c5d1bbb03df89864777dee290779a961108ac955c80b19a48"
+  "docsHash": "sha256:a02bd02c95d2e0a8a58eb7b8ed8fe305a432f33adc7711a7532a3418fffa82bc"
 }

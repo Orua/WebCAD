@@ -1,5 +1,6 @@
 import {featureReferencesCover} from './modeling/feature-references/contract.js';
 import { canonicalJson } from './contracts/operation-schema.js';
+import { workbenchSolidGeometry } from './workbench/model-program.js';
 
 // Numeric selectors are revision-local. Follow actual source refs, not history order.
 const selectors = new Set(['faceId', 'faceIds', 'edgeId', 'edgeIds', 'neutralFaceId']);
@@ -25,10 +26,7 @@ export function canRemapIndexedTopology(feature) {
 }
 function geometry(feature) {
   let params = feature.params;
-  if (feature.op === 'jsWorkbenchSolid') {
-    const {top, wall, mirror, placement} = params;
-    params = {top, wall, mirror, placement};
-  }
+  if (feature.op === 'jsWorkbenchSolid') params = workbenchSolidGeometry(params);
   return {op:feature.op, params, refs:feature.refs||[], placement:feature.placement};
 }
 

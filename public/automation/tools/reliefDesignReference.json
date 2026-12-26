@@ -2,7 +2,7 @@
   "id": "reliefDesignReference",
   "title": "reliefDesignReference",
   "category": "page-method",
-  "version": "1.85.0",
+  "version": "1.87.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -216,5 +216,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:419b91b3e7ab2dde2a294249972667d4e0a2c2da1dd55c61d626df76de6f7427"
+  "docsHash": "sha256:bbe53ad9864ea510dcd4991947fa5fc123330f58ded9eed78c5493b91e969de3"
 }

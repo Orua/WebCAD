@@ -39,6 +39,17 @@ const writeErrors = Object.freeze([
  *  inputSchema?: object,
  * }>} */
 export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
+  modelCapabilities: {
+    title: '读取脚本工作台组合建模操作',
+    synonyms: ['组合建模', '动态三维代码', '局部曲面接补', '变半径', '浮雕裁剪', 'cad.model', '模型配方'],
+    purpose: '读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。',
+    input: 'workbench.modelCapabilities({context})',
+    output: 'status:read, programVersion, limits, operations[{op,paramsSchema,minInputs,maxInputs}], context',
+    argumentKeys: ['context'],
+    contextPolicy: 'identity',
+    errorCodes: [...commonErrors],
+    minimalExample: {context: {sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>'}},
+  },
   list: {
     title: '列出脚本工作台实例',
     synonyms: ['工作台列表', 'workbench list', '脚本实例'],
@@ -54,7 +65,7 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
   read: {
     title: '读取脚本工作台',
     synonyms: ['工作台读取', 'workbench read', '源码参数'],
-    purpose: '按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。',
+    purpose: '按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs 和提交时的 modelReport。',
     input: 'workbench.read({context,workbenchId})',
     output: 'status:read, workbenchId, title, apiVersion, source, activeSource, sourceHash, draftSourceHash, parameters, committedParameters, parameterHash, fields, outputs, provenance, status, error, lastReceipt, context',
     argumentKeys: ['context', 'workbenchId'],
@@ -90,10 +101,10 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
     synonyms: ['预览', 'preview', '试跑'],
     purpose: '在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。',
     input: 'workbench.preview({context,workbenchId,idempotencyKey})',
-    output: 'status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance}], rebuiltBodyIds, fields, error?',
+    output: 'status:preview|failed, runId, sourceHash, parameterHash, outputs[{key,color,name,volume,bounds,solidCount,provenance,inputIds?,replaceInputs?,modelReport?}], rebuiltBodyIds, fields, error{code,message,path,details?}?',
     argumentKeys: ['context', 'workbenchId', 'idempotencyKey'],
     contextPolicy: 'revision',
-    errorCodes: [...writeErrors, 'HISTORY_INVALID', 'UNSAFE_LEGACY_REFERENCE', 'WORKBENCH_BUILD_FAILED', 'WORKBENCH_DUPLICATE_OUTPUT', 'WORKBENCH_OUTPUT', 'WORKBENCH_CANCELLED', 'KERNEL_BUSY'],
+    errorCodes: [...writeErrors, 'PARAM_RANGE_INVALID', 'STALE_REFERENCE', 'HISTORY_INVALID', 'UNSAFE_LEGACY_REFERENCE', 'GEOMETRY_INVALID', 'BLEND_BUILD_FAILED', 'SCOPE_EXPANSION_REQUIRED', 'SELECTOR_EMPTY', 'WORKBENCH_CLEARANCE_FAILED', 'WORKBENCH_BUILD_FAILED', 'WORKBENCH_DUPLICATE_OUTPUT', 'WORKBENCH_OUTPUT', 'WORKBENCH_CANCELLED', 'KERNEL_BUSY'],
     minimalExample: {context: {sessionId:'<live sessionId>',documentId:'<live documentId>',documentInstanceId:'<live documentInstanceId>',expectedRevision:0}, workbenchId: '<wb_…>', idempotencyKey: '<uuid>'},
   },
   status: {
@@ -124,7 +135,7 @@ export const WORKBENCH_METHOD_CONTRACTS = Object.freeze({
     output: 'status:committed, createdBodyIds, createdFeatureIds, rebuiltBodyIds, outputs, sourceHash, parameterHash, context, requestContext',
     argumentKeys: ['context', 'workbenchId', 'runId', 'expectedSourceHash', 'expectedParameterHash', 'idempotencyKey'],
     contextPolicy: 'revision',
-    errorCodes: [...writeErrors, 'WORKBENCH_RUN_REQUIRED'],
+    errorCodes: [...writeErrors, 'WORKBENCH_RUN_REQUIRED', 'IDEMPOTENCY_CONFLICT'],
   },
   resolveSelection: {
     title: '解析选中实体到来源',
@@ -286,6 +297,20 @@ export const WORKBENCH_IDENTITY_METHODS = Object.freeze(
 /** Versioned CAD helpers available inside build(values, cad). Documented for AI; not free-standing geometry commits. */
 export const WORKBENCH_RUNTIME_EXTENSIONS = Object.freeze([
   {
+    id: 'cad.input', scope: 'runtime', callable: false, callSite: 'build',
+    title: '引用工程已有精确几何',
+    description: 'cad.input(bodyId) → shape。传入 getState 的当前来源 ID，通常从 ui.body 字段取值。工作台保存历史依赖。',
+    inputSchema: {type: 'object', additionalProperties: false, required: ['bodyId'], properties: {bodyId: {type: 'string', minLength: 1, maxLength: 150}}},
+    apiVersion: WORKBENCH_API_VERSION,
+  },
+  {
+    id: 'cad.model', scope: 'runtime', callable: false, callSite: 'build',
+    title: '组合精确 BRep 操作',
+    description: 'cad.model(op, params, inputs) → shape。用 workbench.modelCapabilities 读取可用操作和字段；inputs 是有序工作台句柄，曲线、面和刀具体可为中间结果。',
+    inputSchema: {type: 'object', additionalProperties: false, required: ['op'], properties: {op: {type: 'string'}, params: {type: 'object'}, inputs: {type: 'array', maxItems: 12}}},
+    apiVersion: WORKBENCH_API_VERSION,
+  },
+  {
     id:'cad.makeRimSolid',scope:'runtime',callable:false,callSite:'build',
     title:'沿环形主面分段接合',
     description:'cad.makeRimSolid({center,rings,attachments,part?,baseZ:0}) → shape。环形核心同 makeRadialSolid。各接件从第 start 列开始，区间跨度为控制行点数减一，按环向递增排列，不可重叠或跨闭合缝，至少隔一跨。rows 自根向外，首行不含共边，所有接件合计不超过 10000 点。part=0 单出主体，1 起单出接件，省略生成整件。trim=0 留锐接，否则按原参数退让。handle 调节主体侧切向长度。限有序单平背。无效接界返回 PARAM_SCHEMA_INVALID，须先验局部过渡和各片轮廓，自交检查另做。',
@@ -416,7 +441,7 @@ export const WORKBENCH_RUNTIME_EXTENSIONS = Object.freeze([
     callable: false,
     callSite: 'build',
     title: '输出稳定实体',
-    description: 'cad.output({key,shape,color?,name?,parameterPath?})；循环多瓣须稳定 key，并采集 provenance。',
+    description: 'cad.output({key,shape,color?,name?,parameterPath?,replaceInputs?})。保持 key 可在原特征更新；replaceInputs 只允许本输出实际引用的工程 ID，并从最终画布移除其独立显示。',
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -427,6 +452,7 @@ export const WORKBENCH_RUNTIME_EXTENSIONS = Object.freeze([
         color: {type: 'string'},
         name: {type: 'string'},
         parameterPath: {type: 'object'},
+        replaceInputs: {type: 'array', maxItems: 16, uniqueItems: true, items: {type: 'string'}},
       },
     },
     apiVersion: WORKBENCH_API_VERSION,

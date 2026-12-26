@@ -1,7 +1,8 @@
-import {immutableVolume,preciseVolume} from './modeling/precise-volume.js';
+import {immutableVolume,observedIntegratedVolume,preciseVolume} from './modeling/precise-volume.js';
 import {reconstructMesh,inspectMeshSource,auditMeshReconstruction,traceMeshReconstructionSection} from './mesh/reconstruction/reconstruct-mesh.js';
 import {buildScultaFeature} from './mesh/reconstruction/sculta-transaction.js';
 import {buildBSplineSolid} from './workbench/bspline-solid.js';
+import {buildWorkbenchProgram, placeWorkbenchShape} from './workbench/model-kernel.js';
 import {releaseNativeBoolean} from './modeling/io/native-boolean-lifetime.js';
 import {applyBodyResize} from './body-resize.js';
 import {selectBooleanSolid,validSolidSelection} from './modeling/boolean-result-selection.js';
@@ -591,10 +592,10 @@ export class CadKernel {
         } finally {[info.face,tool,vector].forEach(dispose);}
       }
       case 'jsWorkbenchSolid': {
-        let solid=buildBSplineSolid(cad,{top:p.top,wall:p.wall,mirror:!!p.mirror});
-        const place=p.placement||{};
-        if(place.rotationDeg) solid=solid.rotate(place.rotationDeg,[0,0,0],[0,0,1]);
-        if(place.xMm||place.yMm||place.zMm) solid=solid.translate([place.xMm||0,place.yMm||0,place.zMm||0]);
+        const solid = p.program ? await buildWorkbenchProgram(cad, p.program, refs, sources, (op, params, inputs) => {
+          const localRefs = inputs.map((_, i) => `input_${i}`);
+          return this.operation({id: feature.id, op, params, refs: localRefs}, new Map(localRefs.map((id, i) => [id, inputs[i]])), {});
+        }) : placeWorkbenchShape(buildBSplineSolid(cad,{top:p.top,wall:p.wall,mirror:!!p.mirror}),p.placement);
         if(p.color) solid.color=p.color;
         return solid;
       }
@@ -1211,8 +1212,9 @@ export class CadKernel {
       const shape=this.shapes.get(id);
       if(!shape||shape.geometryType==='mesh'||isAssembly(shape))return {id,solidCount:0};
       const dimensions=this.bodyDimensions(shape);
-      const {volume}=this.exactMassProperties(shape,dimensions.solidCount);
-      return {id,volume,...dimensions};
+      const source=this.rigidInstances?.get(shape)?.source||shape;
+      const volume=dimensions.solidCount ? this.bodyMeasurements.get(source)?.volume??preciseVolume(source,this.oc) : null;
+      return {id,volume,...dimensions,workbenchReport:shape.workbenchReport};
     });
   }
   bodyDimensions(shape){
@@ -1239,8 +1241,9 @@ export class CadKernel {
   displayMassProperties(shape,solidCount,deferMassProperties){
     const cached=this.bodyMeasurements?.get(this.rigidInstances?.get(shape)?.source||shape);
     if(cached)return {metricsDeferred:false,...cached};
-    const pending={volume:null,area:null,metricsDeferred:true,measurementStatus:'on-demand-exact-brep'};
-    if(deferMassProperties)return pending;
+    const preciseHeightVolume=observedIntegratedVolume(this.rigidInstances?.get(shape)?.source||shape);
+    const pending={volume:preciseHeightVolume??null,area:null,metricsDeferred:true,measurementStatus:'on-demand-exact-brep'};
+    if(deferMassProperties||preciseHeightVolume!==undefined)return pending;
     this.reportRebuildProgress('mass-properties','测量正式实体');
     try{return {metricsDeferred:false,...this.exactMassProperties(shape,solidCount)};}
     catch(error){
@@ -1369,6 +1372,7 @@ export class CadKernel {
       if(shape.surfaceSculptReport)measured.surfaceSculptReport=shape.surfaceSculptReport;
       if(shape.surfaceFillReport)measured.surfaceFillReport=shape.surfaceFillReport;
       if(shape.freeformReport)measured.freeformReport=shape.freeformReport;
+      if(shape.workbenchReport)measured.workbenchReport=shape.workbenchReport;
       measured.displayReport.missingAreaMm2=measured.displayReport.untriangulatedFaceIds.reduce((sum,i)=>sum+cad.measureArea(faces[i]),0);
       this.reportRebuildProgress('edge-polylines','生成显示边线');
       mappedEdges??=wire.edgeGroups.map(g => ({edgeId:edgeMap.get(g.edgeId),positions:Array.from(wire.lines.slice(g.start*3,(g.start+g.count)*3))}));
@@ -1472,7 +1476,7 @@ export class CadKernel {
                 // These builders use isolated geometry, never an input origin map.
                 // Measuring every trimmed face for labels here can exceed the cost of construction.
                 if (original.geometryType !== 'mesh' &&
-                    !['intersect', 'faceExtrude', 'surfaceSculpt', 'surfaceFill', ...freeformIds].includes(feature.op)) {
+                    !['intersect', 'faceExtrude', 'jsWorkbenchSolid', 'surfaceSculpt', 'surfaceFill', ...freeformIds].includes(feature.op)) {
                   copyFaceOrigins(original, copy);
                 }
                 if(copy.faceOrigins)copy.faceOrigins=copy.faceOrigins.map(row=>row?{...row,featureIds:[...new Set([...(row.featureIds||[row.featureId]),id])]}:null);
@@ -1507,7 +1511,8 @@ export class CadKernel {
           }
         }
        const keepOriginal = ['raisedSpan','meshReconstruct','guidedLoft','badge','copy','planeSection','faceBoundary','extractFaces','extractShell','surfaceTrim','referenceExtrude','referenceLoft','profileOffset','profileRepair',...mechanicalPreservedIds].includes(feature.op) || (['mirror','extractSolid'].includes(feature.op) && feature.params?.keepOriginal !== false);
-        if (feature.op==='profileExtrude') { if(feature.refs?.[1])active.delete(feature.refs[1]); }
+        if (feature.op==='jsWorkbenchSolid') for(const id of feature.params.program?.replaceInputs || [])active.delete(id);
+        else if (feature.op==='profileExtrude') { if(feature.refs?.[1])active.delete(feature.refs[1]); }
         else if(profileSolidIds.includes(feature.op)){if((feature.params?.operation??'newBody')!=='newBody')active.delete(feature.refs.at(-1));}
         else if(feature.op==='slopeContinue'&&feature.params?.output!=='surface'){active.delete(feature.refs[0]);}
         else if(['union','cut','intersect'].includes(feature.op)&&feature.params?.keepTools===true){active.delete(feature.refs?.[0]);}

@@ -2,6 +2,7 @@ import {contractError, validateSchema} from '../contracts/operation-schema.js';
 import {WORKBENCH_API_VERSION} from './contracts.js';
 import {readDefinitionPack} from './service.js';
 import {sourceHash} from './workbench-hash.js';
+import {checkWorkbenchProgram, WORKBENCH_MODEL_LIMITS} from './model-program.js';
 
 const string = {type: 'string'};
 const nullableString = {type: ['string', 'null']};
@@ -89,6 +90,7 @@ function verifyProvenance(value, workbench, feature, path) {
 // solid recipe. Public modeling requests continue to use the operation schema.
 export function createPersistedWorkbenchValidation(document) {
   const checkedWorkbenches = new Map();
+  const nodeCounts = new Map();
   return feature => {
     const params = feature.params;
     if (!plainObject(params)) return params;
@@ -98,6 +100,22 @@ export function createPersistedWorkbenchValidation(document) {
     delete recipe.provenance;
 
     const {workbenchId, outputKey, provenance} = params;
+    // Both the page normalizer and the file validator call this before replay.
+    // Never let a compiled checkpoint hide a foreign or mixed input recipe.
+    const program = Object.hasOwn(recipe, 'program');
+    if (program && ['top', 'wall', 'placement', 'mirror'].some(key => Object.hasOwn(recipe, key))) {
+      invalid('params.program', '工作台输出不能同时使用程序和样条配方。');
+    }
+    const inputs = program ? checkWorkbenchProgram(recipe.program) : [];
+    if (!Array.isArray(feature.refs) || inputs.length !== feature.refs.length ||
+        inputs.some((id, i) => id !== feature.refs[i])) {
+      invalid('refs', '工作台配方来源与历史引用不一致。');
+    }
+    if (program) {
+      const count = (nodeCounts.get(workbenchId) || 0) + recipe.program.nodes.length;
+      if (count > WORKBENCH_MODEL_LIMITS.totalNodes) invalid('params.program', '工作台建模步骤超出容量。');
+      nodeCounts.set(workbenchId, count);
+    }
     const workbench = ownValue(document.workbenches, workbenchId);
     if (workbench === undefined && provenance === undefined) return recipe;
     if (!plainObject(workbench) || workbench.workbenchId !== workbenchId || !Array.isArray(workbench.outputs)) {
@@ -131,6 +149,11 @@ export function createPersistedWorkbenchValidation(document) {
       invalid('params.outputKey', '工程特征与工作台输出配方不一致。');
     }
     const stored = output.provenance;
+    for (const [field, expected] of [['inputIds', inputs], ['replaceInputs', recipe.program?.replaceInputs ?? []]]) {
+      if (Object.hasOwn(output, field) && JSON.stringify(output[field]) !== JSON.stringify(expected)) {
+        invalid(path + '.outputs.' + field, '保存的工作台输出与配方来源不一致。');
+      }
+    }
     if (stored != null) verifyProvenance(stored, workbench, feature, path + '.outputs.provenance');
     if (provenance !== undefined) {
       verifyProvenance(provenance, workbench, feature, 'params.provenance');

@@ -2,7 +2,7 @@
   "id": "executeText",
   "title": "executeText",
   "category": "page-method",
-  "version": "1.85.0",
+  "version": "1.87.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -98,6 +98,10 @@
         "chooseWhen": "请求取消指定页面作业；是否停止/提交以最终回执为准。"
       },
       {
+        "id": "workbench.modelCapabilities",
+        "chooseWhen": "读取 build 内 cad.model 支持的操作、参数和输入数量。用 getState 查当前工程来源。"
+      },
+      {
         "id": "workbench.putScript",
         "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
       },
@@ -117,5 +121,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9856b61702b4cdf50c939706555683541529aa65f65fb10a4a0a5d06abe65bf2"
+  "docsHash": "sha256:e6a6d2f7f50b1a1d33047f6841913097169f42d1c2b1c0a05656169f90d03d0c"
 }

@@ -39,9 +39,10 @@ test('assertWorkbenchMethodsRegistered catches drift', () => {
 
 test('catalog emits a complete card for every workbench method', () => {
   const ids = WORKBENCH_METHODS.map(workbenchToolId);
-  const got = getTools({ids});
-  assert.equal(got.items.length, ids.length);
-  for (const item of got.items) {
+  const cards = [];
+  for (let i = 0; i < ids.length; i += 20) cards.push(...getTools({ids: ids.slice(i, i + 20)}).items);
+  assert.equal(cards.length, ids.length);
+  for (const item of cards) {
     assert.equal(item.status, 'read');
     assert.ok(item.card);
     assert.equal(item.card.category, 'workbench');

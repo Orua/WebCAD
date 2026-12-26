@@ -1,0 +1,231 @@
+{
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "workbench.modelCapabilities",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "id": "workbench.modelCapabilities",
+  "title": "读取脚本工作台组合建模操作",
+  "label": "读取脚本工作台组合建模操作",
+  "synonyms": [
+    "组合建模",
+    "动态三维代码",
+    "局部曲面接补",
+    "变半径",
+    "浮雕裁剪",
+    "cad.model",
+    "模型配方",
+    "workbench.modelCapabilities",
+    "modelCapabilities",
+    "脚本建模",
+    "动态代码",
+    "旋转吊环",
+    "工程来源",
+    "接缝圆角",
+    "保形裁剪",
+    "孔规"
+  ],
+  "category": "workbench",
+  "version": "1.87.0",
+  "contextPolicy": "identity",
+  "description": "读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
+  "purpose": "读取 build 内的精确建模操作、参数和输入数量，包括曲面接补、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
+  "inputContract": "workbench.modelCapabilities({context})",
+  "outputContract": "status:read, programVersion, limits, operations[{op,paramsSchema,minInputs,maxInputs}], context",
+  "argumentKeys": [
+    "context"
+  ],
+  "unknownFields": "rejected",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-workbench-adapter",
+  "runtimeAvailability": "requires_ready_page",
+  "executableStatus": "executable",
+  "blockingReasons": [],
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3"
+  },
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH",
+    "REVISION_CONFLICT",
+    "WORKBENCH_NOT_FOUND",
+    "CAPABILITY_UNAVAILABLE"
+  ],
+  "errorModel": "Returns status:failed with error.code/message and stage/path/line/column when available. MCP callers follow mcpCall.",
+  "docs": "api.workbench",
+  "relatedTools": [
+    "workbench.list",
+    "workbench.read",
+    "workbench.putScript",
+    "workbench.setParameters",
+    "workbench.preview",
+    "workbench.status",
+    "workbench.cancel",
+    "workbench.apply"
+  ],
+  "pageMethodOnly": true,
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "batchNote": "workbench.modelCapabilities 不能作为 api.run 的 method。请直接调用 api.workbench.modelCapabilities。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "context"
+    ],
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      }
+    }
+  },
+  "minimalExample": {
+    "context": {
+      "sessionId": "<live sessionId>",
+      "documentId": "<live documentId>",
+      "documentInstanceId": "<live documentInstanceId>"
+    }
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "workbench.modelCapabilities",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "js-workbench",
+    "groupTitle": "JS 参数化脚本工作台",
+    "chooseWhen": "读取 build 内 cad.model 支持的操作、参数和输入数量。用 getState 查当前工程来源。",
+    "alternatives": [
+      {
+        "id": "jsWorkbenchSolid",
+        "chooseWhen": "工作台记录的参数化精确实体。通过 workbench.putScript、preview 和 apply 更新同一输出键。"
+      },
+      {
+        "id": "workbench.list",
+        "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
+      },
+      {
+        "id": "workbench.read",
+        "chooseWhen": "按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。"
+      },
+      {
+        "id": "workbench.putScript",
+        "chooseWhen": "写入或整段替换草稿源码；与正式 apply 分离，不提交实体。"
+      },
+      {
+        "id": "workbench.setParameters",
+        "chooseWhen": "更新草稿参数；不改写源码，不提交实体。"
+      },
+      {
+        "id": "workbench.preview",
+        "chooseWhen": "用草稿源码/参数在本地 Worker 试跑；返回 runId 与 outputs，不提交。"
+      },
+      {
+        "id": "workbench.status",
+        "chooseWhen": "按 runId 只读预览状态；不启动新构建。"
+      },
+      {
+        "id": "workbench.cancel",
+        "chooseWhen": "取消进行中的预览；不是撤销已提交实体。"
+      },
+      {
+        "id": "workbench.apply",
+        "chooseWhen": "核对哈希后一次性提交成功预览的全部输出；不是预览。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
+      },
+      {
+        "id": "workbench.listDefinitions",
+        "chooseWhen": "按名称、版本和编号找当前工程已安装的定义。"
+      },
+      {
+        "id": "workbench.readDefinition",
+        "chooseWhen": "按版本读取库中的签名定义，供新建实例或预览升级。"
+      },
+      {
+        "id": "workbench.exportDefinition",
+        "chooseWhen": "导出可移植定义包；不创建新实例。"
+      },
+      {
+        "id": "workbench.importDefinition",
+        "chooseWhen": "导入定义并创建/更新实例；参数可不同。"
+      },
+      {
+        "id": "workbench.previewUpgrade",
+        "chooseWhen": "预览字段升级差异；类型冲突时 canApply=false，不提交。"
+      },
+      {
+        "id": "workbench.applyUpgrade",
+        "chooseWhen": "应用或拒绝定义升级；成功后可用 history.undo。"
+      },
+      {
+        "id": "workbench.listExtensions",
+        "chooseWhen": "列出平台 cad.* 与脚本声明扩展；绑定 sourceHash/revision。"
+      },
+      {
+        "id": "workbench.getExtension",
+        "chooseWhen": "读取单个扩展完整卡；不执行该扩展。"
+      },
+      {
+        "id": "workbench.invokeExtension",
+        "chooseWhen": "在解释器 Worker 调用脚本可调用扩展；cad.* 仅 build 内可用。"
+      },
+      {
+        "id": "executeText",
+        "chooseWhen": "执行受限文本命令语法或 dryRun；不是自然语言建模或 JS。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:045319ff424744eac80edfb984b5ca58dc5c26fd84a8dfcb9ae5d3de75cc5163"
+}

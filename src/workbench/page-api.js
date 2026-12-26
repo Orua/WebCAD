@@ -1,6 +1,8 @@
+import {boundedDiagnosticReport} from '../modeling/diagnostic-report.js';
 import {listWorkbenches, readWorkbench, sourceHash, listDefinitionPacks, readDefinitionPack} from './service.js';
 import {excerptForRange} from './provenance.js';
 import {assertWorkbenchMethodsRegistered} from './contracts.js';
+import {WORKBENCH_MODEL_LIMITS, workbenchModelOperations} from './model-program.js';
 
 export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, requestContext, rawFiles}) {
   const runId = () => `run_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -14,6 +16,10 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
   };
 
   const workbench = {
+    modelCapabilities: guarded(async input => {
+      check(input, ['context'], 'identity', true);
+      return {status: 'read', programVersion: 1, limits: WORKBENCH_MODEL_LIMITS, operations: workbenchModelOperations(), context: current().context};
+    }),
     list: guarded(async input => {
       check(input, ['context'], 'identity', true);
       return {status: 'read', items: listWorkbenches(host.document()), context: current().context};
@@ -82,6 +88,7 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
             bounds: o.bounds,
             solidCount: o.solidCount,
             provenance: o.provenance || null,
+            ...(o.inputIds ? {inputIds: o.inputIds, replaceInputs: o.replaceInputs, modelReport: o.modelReport} : {}),
           })),
           rebuiltBodyIds: result.rebuiltBodyIds,
           fields: result.fields,
@@ -91,6 +98,7 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
         runs.set(id, {...receipt, status: 'succeeded'});
         return receipt;
       } catch (error) {
+        const details=boundedDiagnosticReport(error.details);
         const failReceipt = {
           status: 'failed',
           runId: id,
@@ -102,6 +110,7 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
             path: error.path ?? null,
             line: error.line ?? null,
             column: error.column ?? null,
+            ...(details ? {details} : {}),
           },
           context: current().context,
         };
@@ -113,7 +122,10 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
       check(input, ['context', 'runId', 'workbenchId'], 'identity', true);
       const run = runs.get(input.runId);
       if (!run || (input.workbenchId && run.workbenchId !== input.workbenchId)) fail('RESOURCE_EXPIRED', 'Unknown runId');
-      return {status: 'read', run, context: current().context};
+      const live = current().context;
+      if (run.context && run.context.documentInstanceId !== live.documentInstanceId) fail('RESOURCE_EXPIRED', 'Preview belongs to another document instance');
+      const {applyRequest, ...summary} = run;
+      return {status: 'read', run: summary, context: live};
     }),
     cancel: guarded(async input => {
       check(input, ['context', 'runId', 'workbenchId'], true, true);
@@ -129,8 +141,17 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
     }),
     apply: guarded(async input => {
       // Applying the active workbench candidate is the intended next step; host clears preview.
-      check(input, ['context', 'workbenchId', 'runId', 'expectedSourceHash', 'expectedParameterHash', 'idempotencyKey'], true, true);
+      const keys = ['context', 'workbenchId', 'runId', 'expectedSourceHash', 'expectedParameterHash', 'idempotencyKey'];
       const run = runs.get(input.runId);
+      if (run?.applyRequest && input.idempotencyKey === run.applyRequest.key) {
+        check(input, keys, 'identity', true);
+        if (run.context.documentInstanceId !== current().context.documentInstanceId) fail('INSTANCE_MISMATCH', 'Preview belongs to another document instance');
+        if (run.workbenchId !== input.workbenchId || run.applyRequest.sourceHash !== input.expectedSourceHash || run.applyRequest.parameterHash !== input.expectedParameterHash) {
+          fail('IDEMPOTENCY_CONFLICT', 'The same apply key requires the original workbench and hashes.');
+        }
+        return run.applyRequest.promise;
+      }
+      check(input, keys, true, true);
       if (run?.context) checkPreviewContext(run.context);
       if (!run || run.status !== 'succeeded') fail('WORKBENCH_RUN_REQUIRED', 'Apply needs a successful preview runId');
       if (run.workbenchId !== input.workbenchId) fail('PARAM_SCHEMA_INVALID', 'runId belongs to another workbench');
@@ -140,15 +161,25 @@ export function attachWorkbenchAPI(api, {host, check, guarded, fail, current, re
       const draft = readWorkbench(host.document(), input.workbenchId);
       if (draft.draftSourceHash !== run.sourceHash) fail('WORKBENCH_SOURCE_CONFLICT', '草稿脚本已修改，请重新预览。');
       if (sourceHash(JSON.stringify(draft.parameters)) !== run.parameterHash) fail('WORKBENCH_PARAM_CONFLICT', '草稿参数已修改，请重新预览。');
-      const receipt = await host.applyWorkbench({
-        workbenchId: input.workbenchId,
-        runId: input.runId,
-        sourceHash: run.sourceHash,
-        parameterHash: run.parameterHash,
-        idempotencyKey: input.idempotencyKey,
-      });
-      run.status = 'committed';
-      return {...receipt, context: current().context, requestContext: requestContext(current().context)};
+      if (run.applyRequest) fail('WORKBENCH_RUN_REQUIRED', 'Apply is already running for this preview.');
+      if (input.idempotencyKey !== undefined && (typeof input.idempotencyKey !== 'string' || !input.idempotencyKey || input.idempotencyKey.length > 128)) {
+        fail('PARAM_SCHEMA_INVALID', 'Invalid workbench apply idempotencyKey.');
+      }
+      const promise = (async () => {
+        try {
+          const receipt = await host.applyWorkbench({workbenchId: input.workbenchId, runId: input.runId,
+            sourceHash: run.sourceHash, parameterHash: run.parameterHash, idempotencyKey: input.idempotencyKey});
+          run.status = 'committed';
+          run.commitReceipt = {...receipt, context: current().context, requestContext: requestContext(current().context)};
+          return run.commitReceipt;
+        } catch (error) {
+          run.status = 'failed';
+          run.error = {code: error.code || 'WORKBENCH_BUILD_FAILED', message: error.message};
+          throw error;
+        }
+      })();
+      if (input.idempotencyKey) run.applyRequest = {key: input.idempotencyKey, sourceHash: input.expectedSourceHash, parameterHash: input.expectedParameterHash, promise};
+      return promise;
     }),
 
     /**

@@ -15,7 +15,7 @@
     "工作台扩展"
   ],
   "category": "workbench",
-  "version": "1.85.0",
+  "version": "1.87.0",
   "contextPolicy": "identity",
   "description": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
   "purpose": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
@@ -46,14 +46,14 @@
   "errorModel": "Returns status:failed with error.code/message and stage/path/line/column when available. MCP callers follow mcpCall.",
   "docs": "api.workbench",
   "relatedTools": [
+    "workbench.modelCapabilities",
     "workbench.list",
     "workbench.read",
     "workbench.putScript",
     "workbench.setParameters",
     "workbench.preview",
     "workbench.status",
-    "workbench.cancel",
-    "workbench.apply"
+    "workbench.cancel"
   ],
   "pageMethodOnly": true,
   "invocation": "page-method-only",
@@ -104,6 +104,57 @@
     }
   },
   "runtimeExtensions": [
+    {
+      "id": "cad.input",
+      "scope": "runtime",
+      "callable": false,
+      "callSite": "build",
+      "title": "引用工程已有精确几何",
+      "description": "cad.input(bodyId) → shape。传入 getState 的当前来源 ID，通常从 ui.body 字段取值。工作台保存历史依赖。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bodyId"
+        ],
+        "properties": {
+          "bodyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          }
+        }
+      },
+      "apiVersion": 1
+    },
+    {
+      "id": "cad.model",
+      "scope": "runtime",
+      "callable": false,
+      "callSite": "build",
+      "title": "组合精确 BRep 操作",
+      "description": "cad.model(op, params, inputs) → shape。用 workbench.modelCapabilities 读取可用操作和字段；inputs 是有序工作台句柄，曲线、面和刀具体可为中间结果。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "op"
+        ],
+        "properties": {
+          "op": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object"
+          },
+          "inputs": {
+            "type": "array",
+            "maxItems": 12
+          }
+        }
+      },
+      "apiVersion": 1
+    },
     {
       "id": "cad.makeRimSolid",
       "scope": "runtime",
@@ -522,7 +573,7 @@
       "callable": false,
       "callSite": "build",
       "title": "输出稳定实体",
-      "description": "cad.output({key,shape,color?,name?,parameterPath?})；循环多瓣须稳定 key，并采集 provenance。",
+      "description": "cad.output({key,shape,color?,name?,parameterPath?,replaceInputs?})。保持 key 可在原特征更新；replaceInputs 只允许本输出实际引用的工程 ID，并从最终画布移除其独立显示。",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -546,6 +597,14 @@
           },
           "parameterPath": {
             "type": "object"
+          },
+          "replaceInputs": {
+            "type": "array",
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -574,7 +633,11 @@
     "alternatives": [
       {
         "id": "jsWorkbenchSolid",
-        "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。"
+        "chooseWhen": "工作台记录的参数化精确实体。通过 workbench.putScript、preview 和 apply 更新同一输出键。"
+      },
+      {
+        "id": "workbench.modelCapabilities",
+        "chooseWhen": "读取 build 内 cad.model 支持的操作、参数和输入数量。用 getState 查当前工程来源。"
       },
       {
         "id": "workbench.list",
@@ -660,5 +723,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a9573676a654a8099d26968c19085e8b3e008b50ebc9aa99f4037abde213e171"
+  "docsHash": "sha256:950e53348dc85addc12a6a9994b078e82a4fa2a332fd30a6fc34424829bd6926"
 }

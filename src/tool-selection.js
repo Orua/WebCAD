@@ -374,7 +374,8 @@ const groups = [
     'import.vector-server':'当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。',
   }],
   ['js-workbench','JS 参数化脚本工作台',{
-    jsWorkbenchSolid:'用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。',
+    jsWorkbenchSolid:'工作台记录的参数化精确实体。通过 workbench.putScript、preview 和 apply 更新同一输出键。',
+    'workbench.modelCapabilities':'读取 build 内 cad.model 支持的操作、参数和输入数量。用 getState 查当前工程来源。',
     'workbench.list':'列出当前工程脚本工作台实例；不返回完整源码或执行构建。',
     'workbench.read':'按 workbenchId 读取源码、字段、参数与扩展描述；不修改工程。',
     'workbench.putScript':'写入或整段替换草稿源码；与正式 apply 分离，不提交实体。',
@@ -436,7 +437,7 @@ const crossComparisons=[
   ['files.save','files.export','createDrawing','exportDrawing'],
   ['getJob','getServicesJob','getServicesRequest'],
   ['cancelJob','cancelServicesJob','preview.cancel'],
-  ['workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','executeText'],
+  ['workbench.modelCapabilities','workbench.putScript','workbench.setParameters','workbench.preview','workbench.apply','executeText'],
   ['workbench.listExtensions','workbench.getExtension','workbench.invokeExtension','getTools'],
   ['workbench.resolveSelection','workbench.locateSource','workbench.locateParameters','queryGeometry'],
 ];

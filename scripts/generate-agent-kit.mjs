@@ -41,8 +41,9 @@ export async function generateAgentKit({root,target,metadata,routes}){
     installation:{defaultDestination:'%USERPROFILE%/.codex/skills/webcad-page-api',explicitExecutionRequired:true,hashAlgorithm:'SHA-256',backupBeforeUpdate:true,backgroundService:false},
     cache:{optional:true,index:'index.json',library:'tool-library.mjs',scope:'static contracts only; live context, body IDs and topology are never reusable cache'}};
   const all=[...outputs,installer,{url:'agent-kit.json',bytes:json(manifest)}];
-  // Preserve previous generated kit files too; keep backups inside the project.
-  const backupRoot=resolve(rootPath,'agent/backups',new Date().toISOString().replace(/[:.]/g,'-')+'-agent-kit-generated');
+  // Sandboxed builds may supply a writable staging root for the backup.
+  const backupParent=process.env.WEBCAD_BUILD_STAGING_DIR?resolve(process.env.WEBCAD_BUILD_STAGING_DIR,'kit-backups'):resolve(rootPath,'agent/backups');
+  const backupRoot=resolve(backupParent,new Date().toISOString().replace(/[:.]/g,'-')+'-agent-kit-generated');
   for(const output of all){const destination=resolve(targetPath,output.url);await mkdir(dirname(destination),{recursive:true});try{if((await stat(destination)).isFile()){const rel=relative(rootPath,destination);if(rel.startsWith('..')||isAbsolute(rel))throw new Error('Generated target must be within root when replacing an existing package');const backup=resolve(backupRoot,rel);await mkdir(dirname(backup),{recursive:true});await copyFile(destination,backup);}}catch(error){if(error.code!=='ENOENT')throw error;}await writeFile(destination,output.bytes);}
   return manifest;
 }

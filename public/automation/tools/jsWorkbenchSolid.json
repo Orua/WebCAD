@@ -31,15 +31,114 @@
       },
       "name": {
         "type": "string"
+      },
+      "program": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "const": 1
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "op": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 150
+                },
+                "params": {
+                  "type": "object"
+                },
+                "inputs": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "minItems": 0,
+                  "maxItems": 12,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "op",
+                "params",
+                "inputs"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 48
+          },
+          "replaceInputs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            },
+            "minItems": 0,
+            "maxItems": 16,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "version",
+          "nodes",
+          "replaceInputs"
+        ]
       }
     },
     "required": [
       "workbenchId",
-      "outputKey",
-      "top",
-      "wall"
+      "outputKey"
     ],
     "additionalProperties": false,
+    "oneOf": [
+      {
+        "required": [
+          "top",
+          "wall"
+        ],
+        "not": {
+          "required": [
+            "program"
+          ]
+        }
+      },
+      {
+        "required": [
+          "program"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "top"
+              ]
+            },
+            {
+              "required": [
+                "wall"
+              ]
+            },
+            {
+              "required": [
+                "mirror"
+              ]
+            },
+            {
+              "required": [
+                "placement"
+              ]
+            }
+          ]
+        }
+      }
+    ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
   },
   "refsSchema": {
@@ -51,7 +150,7 @@
     },
     "uniqueItems": true,
     "minItems": 0,
-    "maxItems": 0
+    "maxItems": 16
   },
   "numericInputPolicy": {
     "explicitValues": "exact",
@@ -71,9 +170,9 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Parametric solid from a JS workbench script control net; browser-local B-spline sew.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Use workbench.putScript, preview and apply to maintain an output. Recipes store legacy spline nets or versioned local modeling steps with explicit history refs.",
   "title": "脚本工作台实体 / JS workbench solid",
-  "category": "creation",
+  "category": "modification",
   "synonyms": [
     "jsWorkbenchSolid",
     "脚本工作台实体",
@@ -81,7 +180,7 @@
     "js Workbench Solid operation"
   ],
   "description": "脚本工作台实体 / JS workbench solid",
-  "schemaHash": "sha256:f3941c0275c47896a72723eaf306df4258359d2134c53c17be481797ccba1a23",
+  "schemaHash": "sha256:729d15a8c691cae018ea172b08ea586fdca8f4f334d35f2caec2676b0580ce31",
   "apiCompatibility": [
     "page-advisory"
   ],
@@ -142,7 +241,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "Parametric solid from a JS workbench script control net; browser-local B-spline sew.",
+    "Use workbench.putScript, preview and apply to maintain an output. Recipes store legacy spline nets or versioned local modeling steps with explicit history refs.",
     "The page validates the listed parameter schema. Specialized normalization and all geometric prerequisites are not certified; inspect the actual result."
   ],
   "exampleNotes": {
@@ -348,7 +447,7 @@
   "contract": {
     "purpose": "脚本工作台实体 / JS workbench solid",
     "whenToUse": [
-      "Parametric solid from a JS workbench script control net; browser-local B-spline sew."
+      "Use workbench.putScript, preview and apply to maintain an output. Recipes store legacy spline nets or versioned local modeling steps with explicit history refs."
     ],
     "whenNotToUse": [
       {
@@ -401,7 +500,10 @@
         "range": [
           null,
           null
-        ]
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       },
       "wall": {
         "meaning": "wall: 脚本工作台实体 / JS workbench solid",
@@ -409,7 +511,10 @@
         "range": [
           null,
           null
-        ]
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       },
       "placement": {
         "meaning": "placement: 脚本工作台实体 / JS workbench solid",
@@ -432,11 +537,22 @@
         "default": {
           "behavior": "omitted; retain the operation source default"
         }
+      },
+      "program": {
+        "meaning": "program: 脚本工作台实体 / JS workbench solid",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       }
     },
     "refs": {
       "min": 0,
-      "max": 0,
+      "max": 16,
       "meaning": "独立创建，不引用已有实体"
     },
     "limits": [
@@ -699,7 +815,7 @@
   },
   "purpose": "脚本工作台实体 / JS workbench solid",
   "whenToUse": [
-    "Parametric solid from a JS workbench script control net; browser-local B-spline sew."
+    "Use workbench.putScript, preview and apply to maintain an output. Recipes store legacy spline nets or versioned local modeling steps with explicit history refs."
   ],
   "whenNotToUse": [
     {
@@ -1015,8 +1131,12 @@
   "selectionGuide": {
     "groupId": "js-workbench",
     "groupTitle": "JS 参数化脚本工作台",
-    "chooseWhen": "用沙箱 JS 工作台脚本按参数生成可独立选择的实体；不是固定参数模板，也不是主线程任意字符串求值。",
+    "chooseWhen": "工作台记录的参数化精确实体。通过 workbench.putScript、preview 和 apply 更新同一输出键。",
     "alternatives": [
+      {
+        "id": "workbench.modelCapabilities",
+        "chooseWhen": "读取 build 内 cad.model 支持的操作、参数和输入数量。用 getState 查当前工程来源。"
+      },
       {
         "id": "workbench.list",
         "chooseWhen": "列出当前工程脚本工作台实例；不返回完整源码或执行构建。"
@@ -1101,5 +1221,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:491310b21cd0fb4941d4d9e2bb86befc4ecfad2e49687d6bed32ba67e8458256"
+  "docsHash": "sha256:8f8f227e0cc2b2f0907781f32e277b641d5ce17424992ae4fa6275f31b621c68"
 }

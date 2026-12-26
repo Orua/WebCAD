@@ -144,6 +144,7 @@ files.download: contextPolicy=none
 files.write: contextPolicy=none
 files.confirmWritten: contextPolicy=none
 files.release: contextPolicy=none
+workbench.modelCapabilities: contextPolicy=identity
 workbench.list: contextPolicy=identity
 workbench.read: contextPolicy=identity
 workbench.putScript: contextPolicy=revision

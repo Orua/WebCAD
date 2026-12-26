@@ -59,7 +59,7 @@ function defaultListItem(field, items) {
  * Render workbench fields into a form. List fields get add/remove controls.
  * onChange(values) fires after any edit so the host can setParameters + preview.
  */
-export function renderWorkbenchFields(addField, form, fields, values, {element, button, onChange} = {}) {
+export function renderWorkbenchFields(addField, form, fields, values, {element, button, onChange, bodies = []} = {}) {
   const doc = form.ownerDocument;
   const el = element || ((tag, attrs = {}, text) => {
     const node = doc.createElement(tag);
@@ -79,6 +79,22 @@ export function renderWorkbenchFields(addField, form, fields, values, {element, 
 
   function emit() { onChange?.(clone(state)); }
 
+  function addInput(parent, field, value) {
+    if (field.type !== 'body') return addField(parent, fieldToLegacySpec(field), value);
+    const selected = value ?? field.default ?? '';
+    const wrap = el('label', {class: 'form-field', 'data-field': field.key});
+    const input = el('select', {name: field.key});
+    input.append(el('option', {value: ''}, '选择工程来源'));
+    if (selected && !bodies.some(body => body.id === selected)) {
+      input.append(el('option', {value: selected}, '已绑定的历史来源'));
+    }
+    for (const body of bodies) input.append(el('option', {value: body.id}, body.name || body.id));
+    input.value = selected;
+    wrap.append(el('span', {}, field.label || field.key), input);
+    parent.append(wrap);
+    return input;
+  }
+
   const renderedFields = fields.filter(field => field && typeof field === 'object');
   for (const field of renderedFields.filter(field => field.type === 'list' && Array.isArray(field.items))) {
     setFieldValue(state, {key: field.listKey || field.key}, clone(field.items));
@@ -92,7 +108,7 @@ export function renderWorkbenchFields(addField, form, fields, values, {element, 
         const box = el('fieldset', {class: 'workbench-field-group'});
         box.append(el('legend', {}, field.label || ''));
         form.append(box);
-        renderWorkbenchFields(addField, box, field.fields || [], state, {element: el, button: btn, onChange: (next) => {
+        renderWorkbenchFields(addField, box, field.fields || [], state, {element: el, button: btn, bodies, onChange: (next) => {
           Object.assign(state, next);
           emit();
         }});
@@ -123,9 +139,7 @@ export function renderWorkbenchFields(addField, form, fields, values, {element, 
           const inner = el('div', {class: 'workbench-list-item-fields'});
           for (const child of field.fields || []) {
             if (!child || child.type === 'group' || child.type === 'list') continue;
-            const spec = fieldToLegacySpec(child);
-            if (!spec) continue;
-            const input = addField(inner, spec, fieldValue(item, child));
+            const input = addInput(inner, child, fieldValue(item, child));
             input?.addEventListener('change', () => {
               setFieldValue(item, child, inputValue(child, input));
               emit();
@@ -147,9 +161,7 @@ export function renderWorkbenchFields(addField, form, fields, values, {element, 
         form.append(wrap);
         continue;
       }
-      const spec = fieldToLegacySpec(field);
-      if (!spec) continue;
-      const input = addField(form, spec, fieldValue(state, field));
+      const input = addInput(form, field, fieldValue(state, field));
       input?.addEventListener('change', () => {
         setFieldValue(state, field, inputValue(field, input));
         emit();

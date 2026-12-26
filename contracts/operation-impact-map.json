@@ -1,4 +1,24 @@
 {
+  "workbenchModelProgram": {
+    "localImpact": "QuickJS emits ordered, bounded CAD recipes. The existing local OCCT Worker resolves project inputs and builds, previews and validates the output.",
+    "servicesImpact": "The jsWorkbenchSolid operation keeps its existing local routing.",
+    "nativeImpact": "Uses existing OCCT WASM bindings.",
+    "logoImpact": "None.",
+    "contractImpact": "Add workbench.modelCapabilities. Preview and apply report input IDs, display replacement scope, seam measurements and clearance checks.",
+    "documentImpact": "Editable projects store program version, operations, ordered input refs and stable outputs. Legacy spline-net recipes retain their representation. Final-state save still stores final geometry.",
+    "cacheImpact": "Real recipe and input changes invalidate the affected feature chain. Regenerate operation cards, UI routes and the knowledge bundle.",
+    "requiredTests": ["Model operation allowlist, input bounds and downstream topology guard", "Exact workbench program with editable round trip", "Localhost reference-based join and bore verification, source and parameter edits, commit, undo and failed draft"]
+  },
+  "workbenchLocalPrecision": {
+    "localImpact": "Worker builds authored exact spline and spherical faces, replaces bounded regions, checks section radii and clips two-face height solids on their original surfaces.",
+    "servicesImpact": "Existing local jsWorkbenchSolid routing.",
+    "nativeImpact": "Use existing OCCT BRep, fillet, pcurve and sewing bindings with bounded numerical inspection.",
+    "logoImpact": "Independent workbench geometry.",
+    "contractImpact": "Extend modelCapabilities and report measured seams, radius sections, cut volume and bounded preview failure details.",
+    "documentImpact": "The same editable recipe and stable output mapping store the new ordered operations. Failed previews retain the committed shape.",
+    "cacheImpact": "Geometry edits invalidate affected descendants. Publish matching local API cards, knowledge and UI coverage.",
+    "requiredTests": ["Actual local region seams and hole gauge", "Measured plateau and ramp radii with strict BRep", "Bounded window rebind success and rejection", "Preserved height chart and backing volume", "Same-key update, descendant rebuild, undo and failed apply on localhost"]
+  },
   "meshSurfaceReconstruction": {
     "localImpact": "Topology and fitted solids use the browser Worker and local OCCT.",
     "servicesImpact": "Browser Worker only.",

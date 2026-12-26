@@ -1,13 +1,36 @@
 import {renderWorkbenchFields} from '../../workbench/fields.js';
 import {createWorkbenchLibrary} from './workbench-definition-library.js';
 
+function previewMeasurements(report){
+  const lines=[];
+  for(const check of report.checks){
+    if(check.op==='replaceFaceRegion'||check.op==='replaceCutWindow'){
+      lines.push('接缝间隙 '+check.maxGapMm.toPrecision(3)+' mm，最大法向差 '+check.maxNormalAngleDeg.toFixed(4)+'°');
+    } else if(check.op==='filletLaw'){
+      lines.push('截面最大半径偏差 '+check.maxRadiusErrorMm.toPrecision(3)+' mm');
+    } else if(check.op==='clipFlatBack'){
+      lines.push('裁去 '+check.removedVolumeMm3.toPrecision(5)+' mm³，保留 '+check.trimWireCount+' 个边界环');
+    }
+  }
+  return lines;
+}
+
+function failureSummary(error){
+  const {resolvedGapMm,toleranceMm,propagatedEdges}=error.details??{};
+  if (Number.isFinite(resolvedGapMm)&&Number.isFinite(toleranceMm)) {
+    return error.message+'\n裁线实测 '+resolvedGapMm.toPrecision(3)+' mm，允许 '+toleranceMm.toPrecision(3)+' mm。';
+  }
+  if (Number.isInteger(propagatedEdges)&&propagatedEdges>1) return error.message+'\n当前切向链包含 '+propagatedEdges+' 条边。';
+  return error.message;
+}
+
 export function showWorkbenchPanel({openDialog, element, button, addField}) {
-  const dialog = openDialog('脚本工作台', '修改参数可在画布预览。点击应用后写入工程历史。', {returnToSelect: true});
+  const dialog = openDialog('脚本工作台', '选择来源，编辑代码或参数，在当前画布预览后应用。', {returnToSelect: true});
   const api = window.webcad.api;
   const root = element('div', {class: 'workbench-panel stack'});
   const status = element('pre', {class: 'report', role: 'status', style: 'white-space:pre-wrap;max-height:120px;overflow:auto'});
   const form = element('form', {class: 'stack workbench-param-form'});
-  const sourceBox = element('textarea', {class: 'workbench-source', rows: '8', spellcheck: 'false', placeholder: 'defineWorkbench({...})'});
+  const sourceBox = element('textarea', {class: 'workbench-source', rows: '8', wrap: 'off', spellcheck: 'false', placeholder: 'defineWorkbench({...})'});
   const instances = element('select', {'aria-label': '工作台实例'});
   form.addEventListener('submit', event => event.preventDefault());
   let workbenchId;
@@ -16,6 +39,7 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
   let runId;
   let fields;
   let controls;
+  let ownOutputs = new Set();
   let timer;
   let task;
   let scheduled;
@@ -32,11 +56,13 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
 
   function render(spec, values) {
     fields = spec;
-    controls = renderWorkbenchFields(addField, form, fields, values, {element, button, onChange: queuePreview});
+    const bodies = api.getState().bodies.filter(body => !ownOutputs.has(body.id) && !['mesh', 'assembly'].includes(body.geometryType));
+    controls = renderWorkbenchFields(addField, form, fields, values, {element, button, bodies, onChange: queuePreview});
   }
 
   async function reload() {
     if (!workbenchId) {
+      ownOutputs = new Set();
       sourceBox.value = '';
       draftHash = null;
       render([], {});
@@ -44,6 +70,7 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
       return;
     }
     const read = await call('read', {workbenchId});
+    ownOutputs = new Set((read.outputs || []).map(output => output.featureId));
     draftHash = read.draftSourceHash;
     sourceBox.value = read.source || '';
     render(read.fields || [], read.parameters || {});
@@ -89,11 +116,14 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
         if (at !== generation) return;
         runId = preview.runId;
         parameterHash = preview.parameterHash;
-        setStatus([`已预览 ${preview.outputs.length} 个输出`, ...preview.outputs.map(item =>
-          `${item.key} · Zmax ${item.bounds?.max[2]?.toFixed(3) ?? '—'} mm`)].join('\n'));
+        setStatus([`已预览 ${preview.outputs.length} 个输出`, ...preview.outputs.map(item => {
+          const title = `${item.name || item.key} · ${item.volume?.toFixed(3) ?? '—'} mm³`;
+          if(!item.modelReport) return title;
+          return [`${title} · ${item.modelReport.stepCount} 步 · ${item.inputIds.length} 个来源`,...previewMeasurements(item.modelReport)].join('\n');
+        })].join('\n'));
       })();
       try { await task; }
-      catch (error) { if (at === generation) setStatus(`预览失败。${error.message}`); }
+      catch (error) { if (at === generation) setStatus(`预览失败。${failureSummary(error)}`); }
       finally { task = null; }
     }
   }
@@ -144,12 +174,13 @@ export function showWorkbenchPanel({openDialog, element, button, addField}) {
     } catch (error) { setStatus(`应用失败。${error.message}`); }
   }, 'primary');
 
-  const sourceLabel = element('label', {class: 'field'});
+  const sourceLabel = element('label', {class: 'form-field'});
   sourceLabel.append(element('span', {}, '源码'), sourceBox);
+  const guide = element('a', {class: 'workbench-guide', href: './automation/docs/api.workbench.md', target: '_blank', rel: 'noopener'}, '组合建模与参数写法');
   const footer = element('div', {class: 'dialog-footer wide'});
   footer.append(saveSource, preview, discard, apply);
   const library=createWorkbenchLibrary({element,button,call,write,loadInstances,currentInstance:()=>workbenchId,setStatus});
-  root.append(instances, sourceLabel, form, status, footer,library.root);
+  root.append(instances, sourceLabel, guide, form, status, footer,library.root);
   dialog.append(root);
   void loadInstances().catch(error => setStatus(error.message));
 }

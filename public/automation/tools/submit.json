@@ -2,7 +2,7 @@
   "id": "submit",
   "title": "submit",
   "category": "page-method",
-  "version": "1.85.0",
+  "version": "1.87.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -100,5 +100,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:977c10cb8de1b3de27c3faeb5f4ecc624fcd2db0e097d8204c49103254c59504"
+  "docsHash": "sha256:752c04abf72af322a22fac2e46199877f5e9d9f68ab68e492c1d30b65941a63a"
 }

@@ -3,15 +3,17 @@ import {canonicalJson} from '../contracts/operation-schema.js';
 import {assertWorkbenchRecipes, putScript, setParameters, ensureWorkbenches, saveDefinitionPack, exportDefinitionPack, validateDefinitionPack, bindWorkbenchDefinition, diffFieldDefinitions, upgradeInstanceParameters, ensureDefinitions} from './service.js';
 import {resolveBodyProvenance, refreshProvenance, excerptForRange, buildProvenanceRecord} from './provenance.js';
 import {WORKBENCH_RUNTIME_EXTENSIONS, WORKBENCH_API_VERSION} from './contracts.js';
+import {checkWorkbenchProgram, WORKBENCH_MODEL_LIMITS, workbenchSolidGeometry} from './model-program.js';
 
 function assertWorkbenchParameters(values,fields){
   for(const field of fields||[]){
     if(field.type==='group'){assertWorkbenchParameters(values,field.fields);continue;}
     const value=values?.[field.key];
     if(value===undefined)continue;
-    const invalid=field.type==='number'&&(!Number.isFinite(value)||
+    const invalid=['number','integer'].includes(field.type)&&(!Number.isFinite(value)||field.type==='integer'&&!Number.isInteger(value)||
       Number.isFinite(field.min)&&value<field.min||Number.isFinite(field.max)&&value>field.max)||
       field.type==='boolean'&&typeof value!=='boolean'||
+      field.type==='body'&&(typeof value!=='string'||value.length>150)||
       field.type==='enum'&&Array.isArray(field.options)&&!field.options.some(option=>(option?.value??option)===value);
     if(invalid)throw Object.assign(new Error('工作台参数超出字段约束：'+field.key),{code:'PARAM_SCHEMA_INVALID',path:'parameters.'+field.key});
   }
@@ -82,7 +84,14 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
     const source = wb.draftSource ?? wb.source;
     const values = wb.draftParameters ?? wb.parameters ?? {};
     const plan = await interpret('build', source, {values});
+    assertWorkbenchParameters(values, plan.fields);
+    let programNodes = 0;
     const outputs = plan.outputs.map(({key, stack, parameterPath, sourceHint, ...recipe}) => {
+      const refs = recipe.program ? checkWorkbenchProgram(recipe.program, `outputs.${key}.program`) : [];
+      programNodes += recipe.program?.nodes.length || 0;
+      if (programNodes > WORKBENCH_MODEL_LIMITS.totalNodes) {
+        throw Object.assign(new Error('本次预览的组合建模步骤超出容量。'), {code: 'PARAM_RANGE_INVALID', stage: 'build'});
+      }
       let provenance = buildProvenanceRecord({
         instanceId: wb.workbenchId, outputKey: key, sourceHash: plan.sourceHash, source, stack,
         fields: plan.fields, values, parameterPath: parameterPath || sourceHint?.parameterPath,
@@ -91,7 +100,7 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
       if (sourceHint?.sourceRange && provenance.status !== 'ok') {
         provenance = {...provenance, sourceRange: sourceHint.sourceRange, status: 'ok', reason: null};
       }
-      return {key, ...recipe, provenance};
+      return {key, ...recipe, refs, provenance};
     });
     return {sourceHash: plan.sourceHash, values, fields: plan.fields, extensions: plan.extensions, outputs};
   }
@@ -106,23 +115,21 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
     const added = [];
     const changed = new Set();
     const outputIds = new Map();
-    const physical = ({mirror, top, wall, placement}) => ({mirror, top, wall, placement});
     for (const item of plan.outputs) {
       const prior = priorByKey.get(item.key);
       const id = prior?.id ?? (wb.workbenchId + '__' + item.key);
       const originalName = item.name || ('P' + item.key);
       const name = prior && prior.name !== prior.params.name ? prior.name : originalName;
       const params = {
-        workbenchId: wb.workbenchId, outputKey: item.key, name: originalName,
-        mirror: !!item.net.mirror, top: item.net.top, wall: item.net.wall,
-        ...(item.color === undefined ? {} : {color: item.color}),
-        ...(item.placement === undefined ? {} : {placement: item.placement}),
+        workbenchId: wb.workbenchId, outputKey: item.key, name: originalName, ...(item.color === undefined ? {} : {color: item.color}),
+        ...(item.program ? {program: item.program} : {mirror: !!item.net.mirror, top: item.net.top, wall: item.net.wall, ...(item.placement === undefined ? {} : {placement: item.placement})}),
         provenance: item.provenance,
       };
-      const feature = prior ? {...prior, name, params} : {id, op:'jsWorkbenchSolid', name, refs:[], params};
+      const feature = {...prior, id, op: 'jsWorkbenchSolid', name, refs: item.refs, params};
       if (prior) {
         replacements.set(id, feature);
-        if (canonicalJson(physical(prior.params)) !== canonicalJson(physical(params))) changed.add(id);
+        if (canonicalJson([workbenchSolidGeometry(prior.params), prior.refs || []]) !==
+            canonicalJson([workbenchSolidGeometry(params), feature.refs])) changed.add(id);
       } else {
         added.push(feature);
         changed.add(id);
@@ -147,8 +154,12 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
       return f.id === tail ? [...items, ...added] : items;
     });
     if (!tail) features.push(...added);
+    const retained = new Set(features.map(f => f.id));
     const seen = new Set();
     for (const f of features) {
+      if (f.refs?.some(ref => !retained.has(ref))) {
+        throw Object.assign(new Error('找不到工作台配方引用的工程来源。请重新选择输入。'), {code: 'STALE_REFERENCE', path: 'features.refs'});
+      }
       if (seen.has(f.id) || f.refs?.some(ref => !seen.has(ref))) {
         throw Object.assign(new Error('工作台输出与加工顺序无法对应，请重新核对引用。'), {code: 'HISTORY_INVALID'});
       }
@@ -198,12 +209,15 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
       const wb = doc.workbenches?.[workbenchId];
       if (!wb) throw Object.assign(new Error('Workbench not found'), {code: 'WORKBENCH_NOT_FOUND'});
       const preview = {runId, doc, revision};
+      const priorPreview = activePreview;
       activePreview = preview;
       const checkPreview = () => {
         if (activePreview !== preview) throw Object.assign(new Error('工作台预览已取消或替换。'), {code: 'WORKBENCH_CANCELLED'});
         assertUnchanged(doc, revision);
       };
       try {
+        if (priorPreview) await clearDocumentPreview({owner: 'workbench', previewId: priorPreview.runId});
+        checkPreview();
         const plan = await planBuild(wb);
         checkPreview();
         const {next, outputIds, changed} = buildCandidate(doc, wb, plan);
@@ -221,17 +235,22 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
         preview.rebuiltBodyIds = finalBodies.filter(body => changed.has(body.id)).map(body => body.id);
         preview.visibleIds = new Set(finalBodies.map(body => body.id));
         const byId = new Map(featureBodies.map(body => [body.id, body]));
-        const outputs = plan.outputs.map(({key, name, color, provenance}) => {
+        const outputs = plan.outputs.map(({key, name, color, provenance, refs, program}) => {
           const body = byId.get(outputIds.get(key));
           if (!(body?.solidCount===1 && body.volume>0)) {
             throw Object.assign(new Error('工作台输出未生成有效实体。'), {code: 'WORKBENCH_OUTPUT'});
           }
-          return {key, name, color, provenance, volume: body.volume, bounds: body.bounds, solidCount: body.solidCount};
+          return {key, name, color, provenance, volume: body.volume, bounds: body.bounds, solidCount: body.solidCount,
+            ...(program ? {inputIds: refs, replaceInputs: program.replaceInputs, modelReport: body.workbenchReport} : {})};
         });
+        preview.outputs = outputs;
         setStatus?.(`工作台预览 ${outputs.length} 个输出（画布未提交）`);
         return {...plan, outputs, rebuiltBodyIds:preview.rebuiltBodyIds};
       } catch (error) {
-        if (activePreview === preview) activePreview = null;
+        if (activePreview === preview) {
+          activePreview = null;
+          await clearDocumentPreview({owner: 'workbench', previewId: runId});
+        }
         throw error;
       }
     },
@@ -240,7 +259,7 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
       if (candidate?.runId !== runId || !candidate.next) {
         throw Object.assign(new Error('请预览当前工作台后再应用。'), {code: 'WORKBENCH_RUN_REQUIRED'});
       }
-      const {next, plan, doc, revision, outputIds, visibleIds, rebuiltBodyIds} = candidate;
+      const {next, plan, doc, revision, outputIds, visibleIds, rebuiltBodyIds, outputs} = candidate;
       assertUnchanged(doc, revision);
       activePreview = null;
       const wb = next.workbenches[workbenchId];
@@ -252,9 +271,10 @@ export function createWorkbenchHost({getDocument, getRevision, setDocument, push
       wb.extensions = plan.extensions;
       wb.status = 'applied';
       wb.error = null;
-      wb.outputs = plan.outputs.map(({key, color, provenance}) => {
+      wb.outputs = outputs.map(({key, color, provenance, inputIds, replaceInputs, modelReport}) => {
         const featureId = outputIds.get(key);
-        return {key, featureId, ...(color === undefined ? {} : {color}), provenance: {...provenance, featureId, bodyId: featureId}};
+        return {key, ...(color === undefined ? {} : {color}), featureId, provenance: {...provenance, featureId, bodyId: featureId},
+          ...(inputIds ? {inputIds, replaceInputs, modelReport} : {})};
       });
       const createdFeatureIds = wb.outputs.map(item => item.featureId);
       const createdBodyIds = createdFeatureIds.filter(id => visibleIds.has(id));

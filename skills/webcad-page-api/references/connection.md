@@ -47,6 +47,8 @@ const result = await client.run(steps,{context:connection.requestContext});
 
 `connect` 可在内核未就绪时发现工具；建模前需 `canExecute:true`，否则检查 `blockers`，不要取消用户的预览。已收到的完整工具卡可缓存哈希，`getTools` 只补缺失契约。模板卡 `template.*` 的执行 op 是 `quickModel`，`params.kind` 指定模板。
 
+需要在同一工程改码时，先读 `workbench.modelCapabilities` 和 `api.workbench`。按 `getState()` 的精确来源 ID 绑定 `ui.body` 字段，顺序调用 `workbench.putScript`、`setParameters`、`preview` 和 `apply`，每次写入使用当前工程的请求上下文。保持脚本的输出键，使用本次成功预览的运行编号和哈希提交。应用结果不明确时，用 `workbench.status` 和当前工程回读，原编号和应用键可查询同次回执。
+
 `run` 要求传入规划步骤时取得的 requestContext，写入前重新握手并核对会话、工程、实例和 revision；有并发变化就抛 `STALE_CONTEXT` 并停止，不会自动采纳新 revision 来执行旧计划。核对通过后生成唯一 idempotencyKey，按当前握手 limits.batch.maxSteps 与宿主安全上限发送有界批次。若调用的传输断开或超时，会抛 `UNKNOWN_OUTCOME` 并附原请求和键；它绝不自动重发。先用 `getState` / 当前回执查清提交状态，再规划剩余步骤。需要取相同请求的原幂等回执时可显式 `client.call('run',error.request)`，不能换 key 重做不确定批次。`partial/failed/unknown` 与成功保持原回执，不包装成“完成”。当前页重载后幂等不保证。
 
 `readDocs` 返回一页，按真实 `nextCursor` 继续读相关文档；不默认遍历所有文档。`findLocalRoutes` 只读本地 routes.json，可按动作名、工具 ID、method 或用途匹配；本地路由版本与实时目录不符时以页面 `getUILayout/readDocs/getTools` 为准。任务完成后由宿主释放浏览器控制。

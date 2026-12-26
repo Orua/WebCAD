@@ -1158,6 +1158,8 @@ getState().kernelPerformance 含 workerTiming、phaseTimings、snapshotStats、r
 
 `fields`、`build` 和扩展在独立的 QuickJS/WASM 中运行。脚本接收本次 JSON 参数及建模句柄，超时返回 `WORKBENCH_TIMEOUT`。字段支持 `path: ['parameters','height_pct']` 绑定嵌套记录。列表可声明 `countKey`、`minItems`、`maxItems`、`items` 和 `nextItem`，使增删与数量控件使用同一组参数。
 
+`workbench.modelCapabilities` 返回 `cad.model` 的操作清单、参数和输入数量。`ui.body` 让用户选择当前工程的精确来源，`cad.input` 建立历史引用，`cad.model` 在本地内核组合中间曲线、曲面及实体。`cad.output` 的 `replaceInputs` 显式选择哪些来源由输出接管画布显示；输出键稳定时沿原特征重建。用 `preview.outputs[].modelReport` 回读接缝、截面半径、干涉验证或真实切除量。局部接补、变半径过渡与保形裁剪分别使用 `replaceFaceRegion` / `replaceCutWindow`、`filletLaw`、`clipFlatBack`。失败预览可通过 `error.details` 回读超限测值。操作示例与容量见页面文档 `readDocs({docId:'api.workbench'})`。
+
 ### 半坡续面
 
 读取 `analyzeSlopeContinue` 工具卡，用原件的世界坐标定位接缝并检查截面。`slopeContinue` 默认 `output: 'solid'`，沿接缝两侧原边界拟合及缝合。`freeformReport` 回读闭合状态、下降截面和指定孔区探测。用 `preview.start` 和 `preview.commit` 提交该候选。只需要独立续面时传 `output: 'surface'`。在新拓扑上复查旧锚点时，`matched: false` 表示没有匹配边。
