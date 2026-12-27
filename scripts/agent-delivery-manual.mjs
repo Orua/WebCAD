@@ -102,10 +102,12 @@ async function modelWithUi(fixture,caseId,dir){
     const locate=btn(page,'定位最差接缝');
     await locate.click();
     assert.equal(await display.inputValue(),'inspect');
+    const locator=(await api.getState({compact:true,fields:['view']})).view.experience.seamLocation;
+    assert.equal(locator.active,true);
     await shot(page,dir,'moon-seam');
     await btn(page,'返回产品视图').click();
     assert.equal(await display.inputValue(),'product');
-    inspection={worst,uiLocatorUsed:true,restoredProductView:true};
+    inspection={worst,locator:locator.location,uiLocatorUsed:true,restoredProductView:true};
   }
   if (caseId==='rectangle') {
     const bytes=await readFile(env.WEBCAD_DELIVERY_RECTANGLE_SOURCE);

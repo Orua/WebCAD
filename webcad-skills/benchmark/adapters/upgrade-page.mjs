@@ -101,16 +101,40 @@ export async function modelUpgradeCase({fixture,caseInput,decision,source,output
     assert.ok(worst?.pointMm?.length===3,reportOptions(reports[0]));
     const marked=await api.surfaceAnalysis({context,bodyId:finalId,mode:'seams',edgeIds:[worst.edgeId],samples:decision.seamSamples});
     assert.equal(marked.viewApplied,true,reportOptions(marked));
-    const capture=await api.capture({context,format:'png',detail:'current',maxWidth:1280});
-    assert.equal(capture.status,'read');
-    assert.match(capture.dataUrl,/^data:image\/png;base64,/);
-    await writeFile(join(output,'moon-seam-marker.png'),Buffer.from(capture.dataUrl.split(',')[1],'base64'));
+    const angleMarker=marked.samples.find(sample=>sample.pointMm?.every((value,i)=>Math.abs(value-worst.pointMm[i])<1e-8));
+    assert.ok(angleMarker,'The view overlay does not include the worst normal-angle sample');
+    const atProduct=await api.setView({context,experience:{action:'render',mode:'product'}});
+    assert.equal(atProduct.status,'read');
+    const located=await api.setView({context,experience:{action:'seamLocation',operation:'locate'}});
+    assert.equal(located.status,'read');
+    const diagnostic=(await api.getState({compact:true,fields:['view']})).view.experience.seamLocation;
+    assert.equal(diagnostic.active,true);
+    await saveCapture('moon-diagnostic-location');
+    const returned=await api.setView({context,experience:{action:'seamLocation',operation:'return'}});
+    assert.equal(returned.status,'read');
+    const {view}=await api.getState({compact:true,fields:['view']});
+    const pose=view.camera;
+    const target=worst.pointMm;
+    const position=target.map((value,i)=>value+(pose.position[i]-pose.target[i])*.55);
+    const focused=await api.setView({context,camera:{position,target,up:pose.up,
+      ...(pose.orthographicHeightMm ? {orthographicHeightMm:pose.orthographicHeightMm*.55} : {})}});
+    assert.equal(focused.status,'read');
+    const centered=(await api.getState({compact:true,fields:['view']})).view.camera.target;
+    assert.ok(centered.every((value,i)=>Math.abs(value-target[i])<1e-8));
+    await saveCapture('moon-normal-angle-center');
+    await api.setView({context,camera:pose});
+    async function saveCapture(name) {
+      const capture=await api.capture({context,format:'png',detail:'current',maxWidth:1280});
+      assert.equal(capture.status,'read');
+      assert.match(capture.dataUrl,/^data:image\/png;base64,/);
+      await writeFile(join(output,name+'.png'),Buffer.from(capture.dataUrl.split(',')[1],'base64'));
+    }
     const draft=await api.inspectDraft({context,bodyId:finalId,pullDirection:decision.pullDirection,thresholdDeg:2,curveSamples:11});
     assert.equal(draft.status,'read',reportOptions(draft));
     assert.equal(draft.fullReleaseVerified,false,reportOptions(draft));
     assert.equal(draft.curved?.missingSamples,0,reportOptions(draft));
     assert.ok(draft.curved.counts.negative>0);
-    notes.moon={reports,worst,marked:marked.viewApplied,draft};
+    notes.moon={reports,worst,normalAngleOverlay:{pointMm:angleMarker.pointMm,cameraTarget:centered},diagnosticLocator:diagnostic.location,draft};
   }
   if (caseInput.id==='frame') finalId=await build('drill','hole',decision.hole,[finalId]);
   if (caseInput.id==='rectangle') {
