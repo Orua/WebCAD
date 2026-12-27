@@ -20,6 +20,22 @@ test('key ring aliases select the split ring and distinguish its total thickness
   assert.match(getTool({id:'template.ring'}).selectionGuide.chooseWhen,/单层/);
 });
 
+test('upgrade actions resolve by designer terminology and expose the actual call fields',()=>{
+  for(const [id, terms, keys] of [
+    ['subdBody',['卷起一瓣','分瓣','局部细节层','光顺加密'],['detailLayer','petals','adaptiveSmooth','adaptiveStrict']],
+    ['sketchProfile',['驱动长度','手绘约束','线圆相切'],['constraints','tangent','horizontal']],
+    ['setView',['柔光','接缝定位','返回产品视图'],['studio','seamLocation','exposure']],
+    ['selectRectangle',['四视图框选'],['perspective','view']],
+    ['surfaceBridge',['多段桥接','闭环桥接'],['edgeIds','pairing','auto']],
+    ['surfaceSculpt',['双孔修顺','带孔修顺'],['fairing','pickRay']],
+    ['inspectDraft',['曲面拔模','疑似倒扣'],['curveSamples','thresholdDeg']],
+  ]){
+    for(const term of terms)assert.equal(ids(term)[0],id,term);
+    const schema=JSON.stringify(getTool({id}).inputSchema);
+    for(const key of keys)assert.ok(schema.includes(JSON.stringify(key)),id+' '+key);
+  }
+});
+
 test('common boolean, movement and anchor terms select the intended tool first',()=>{
   for(const [query,expected] of [['布尔切削','cut'],['布尔合并','union'],['布尔交集','intersect'],['移动','transform'],['锚点','reference.setWorkFrame'],['把物体移动10毫米','transform'],['移动视角','setView'],['move body','transform'],['move camera','setView']]){
     assert.equal(ids(query)[0],expected,query);
