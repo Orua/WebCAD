@@ -1,44 +1,126 @@
 {
-  "id": "getServicesJob",
-  "title": "getServicesJob",
+  "id": "setLocalCalculation",
+  "title": "setLocalCalculation",
   "category": "page-method",
-  "version": "2.1.16",
-  "contextPolicy": "none",
+  "version": "2.2.0",
+  "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
   "batchNote": "此方法可以放进 api.run，也可以页面直调。",
   "mcpCall": {
     "tool": "host-only",
-    "method": "getServicesJob",
-    "reason": "host server job ownership",
+    "method": "setLocalCalculation",
+    "reason": "local calculation preference",
     "agentCallable": false
   },
-  "description": "getServicesJob({jobId})",
+  "description": "setLocalCalculation({context,localTimeoutMs})",
   "synonyms": [
-    "getServicesJob",
-    "Services",
-    "作业",
-    "状态",
-    "结果"
+    "setLocalCalculation",
+    "本地计算",
+    "提醒"
   ],
-  "inputContract": "getServicesJob({jobId})",
-  "outputContract": "服务 execution/observation/commit；succeeded 不代表页面 committed。",
+  "inputContract": "setLocalCalculation({context,localTimeoutMs})",
+  "outputContract": "1000–600000 毫秒。用于后续操作。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [
-    "PARAM_SCHEMA_INVALID",
-    "CAPABILITY_UNAVAILABLE",
-    "SERVICES_AUTH_REQUIRED",
-    "SERVICES_CONNECTION_UNKNOWN",
-    "SERVICES_REQUEST_FAILED"
+    "本地计算 提醒",
+    "setLocalCalculation({context,localTimeoutMs})",
+    "1000–600000 毫秒。用于后续操作。"
   ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "localTimeoutMs": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000
+      }
+    },
+    "required": [
+      "context",
+      "localTimeoutMs"
+    ]
+  },
   "preparationSchema": {
     "type": "object",
     "additionalProperties": false,
-    "properties": {},
-    "required": []
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "localTimeoutMs": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000
+      }
+    },
+    "required": [
+      "context",
+      "localTimeoutMs"
+    ]
   },
   "preparation": {
     "method": "prepareToolCall",
@@ -47,7 +129,7 @@
     "missingParameters": "needs_input/questions/answerPath",
     "callShape": "prepareToolCall({toolId,context,args})",
     "example": {
-      "toolId": "getServicesJob",
+      "toolId": "setLocalCalculation",
       "context": "<live context>",
       "args": {}
     },
@@ -56,56 +138,20 @@
   },
   "selectionGuide": {
     "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
-    "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。",
+    "groupTitle": "本地计算与标志识别",
+    "chooseWhen": "更新本地计算提醒时间，不改变正在执行的操作。",
     "alternatives": [
       {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
-      },
-      {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
+        "id": "getLocalCalculation",
+        "chooseWhen": "读取本机下一次建模的等待提醒时间。"
       },
       {
         "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
+        "chooseWhen": "读取标志文件转换地址和启用状态，建模无需配置。"
       },
       {
         "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
+        "chooseWhen": "设置标志文件转换地址，仅用于标志识别。"
       },
       {
         "id": "prepareToolCall",
@@ -134,14 +180,10 @@
       {
         "id": "convertLogoPdf",
         "chooseWhen": "仅旧二进制适配器为host-only；Agent转换PDF请用公开readLogo(sessionFileId,page,allowUpload:true)，不能据此认定PDF不可用。"
-      },
-      {
-        "id": "getJob",
-        "chooseWhen": "只读页面异步作业原回执；未知写入先查，不重复提交。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:842a43945701295b9c61ba014884998d368550f73aa784de4c0a00dfe173a0a5"
+  "docsHash": "sha256:574aff27d20323394acb9448e714b1c762475f2f85b866cf7f41042be89558ba"
 }

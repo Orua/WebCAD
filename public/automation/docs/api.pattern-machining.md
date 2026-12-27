@@ -15,7 +15,7 @@ planPatternMachining({context,intent})只读规划。intent.version=1；requeste
 小图案或分层矢量、精确STEP | readRelief→relief | BRep/STEP | 4–65采样，32层
 精确浮雕局部修整 | reliefSculpt，prepareReliefSculpt→feature.edit | BRep | 7–65局部网格，128笔
 外凸圆柱浮雕 | relief | BRep | 外凸、角宽≤90°、总高≤R×20%、无旋转
-层间肩部过渡 | reliefShoulder | BRep | 需要Services
+层间肩部过渡 | reliefShoulder | BRep | 本机计算
 已有STL局部修高 | sampleMeshRelief→meshReliefEdit | 网格 | 200000三角面
 圆形起伏底板 | meshReliefPlate | 网格 | 200000三角面
 照片/光影参考 | 先人工制作高度图，再meshHeightfieldRelief | 不直接加工 | 禁止把照片亮度当几何深度
@@ -50,8 +50,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -109,14 +107,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision

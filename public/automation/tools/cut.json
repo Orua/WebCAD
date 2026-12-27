@@ -134,7 +134,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. refs[0] is the explicit target; refs[1..] are tools. Optional keepTools preserves tools. keepSolidAt requires maxDiscardedVolumeMm3; the point must lie strictly inside exactly one result solid, away from boundaries and holes. Default split-result policy is unchanged. Explicit selection reports each discarded solid volume/bounds and fails BOOLEAN_DISCARD_LIMIT above the authorized limit or BOOLEAN_RESULT_POINT_INVALID for an invalid point. Native selection requires boolean.cut-1.1; optional toolExecution:sequential explicitly orders cuts. Read bodies[].booleanReport.selection for every discarded solid volume and bounds. Invalid or incomplete Boolean results are rejected, never healed or silently retried. At most 128 separated solids; no automatic largest-solid selection. Each cut must remove material without increasing volume. Scalar blendRadiusMm is exact: no automatic radius reduction; an explicit minMm/maxMm object authorizes at most 6 attempts; no reliable sharp seam or failed blend rejects the entire step without committing an unblended Boolean. Services union accepts 2–33 single-solid inputs and one connected result; constant seam radius or an explicit bounded search range. Services cut blend is not implemented.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. refs[0] is the explicit target; refs[1..] are tools. Optional keepTools preserves tools. keepSolidAt requires maxDiscardedVolumeMm3; the point must lie strictly inside exactly one result solid, away from boundaries and holes. Default split-result policy is unchanged. Explicit selection reports each discarded solid volume/bounds and fails BOOLEAN_DISCARD_LIMIT above the authorized limit or BOOLEAN_RESULT_POINT_INVALID for an invalid point. Native selection requires boolean.cut-1.1; optional toolExecution:sequential explicitly orders cuts. Read bodies[].booleanReport.selection for every discarded solid volume and bounds. Invalid or incomplete Boolean results are rejected, never healed or silently retried. At most 128 separated solids; no automatic largest-solid selection. Each cut must remove material without increasing volume. Scalar blendRadiusMm is exact: no automatic radius reduction; an explicit minMm/maxMm object authorizes at most 6 attempts; no reliable sharp seam or failed blend rejects the entire step without committing an unblended Boolean. Seam union accepts 2–33 single-solid inputs and one connected result; constant seam radius or an explicit bounded search range. ",
   "title": "Subtract other bodies from first",
   "category": "modification",
   "synonyms": [
@@ -152,7 +152,7 @@
     "subtract"
   ],
   "description": "Subtract other bodies from first",
-  "schemaHash": "sha256:bb1c0c57f4ed08e15ab03b6330f86745ccecc066488917d2570f9b9418d1ed5f",
+  "schemaHash": "sha256:f2214f6e9dea3c07c4b5352f09aaeb3e044f48ade1b12ea46b0beb42ff0bbbf6",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -213,7 +213,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "refs[0] is the explicit target; refs[1..] are tools. Optional keepTools preserves tools. keepSolidAt requires maxDiscardedVolumeMm3; the point must lie strictly inside exactly one result solid, away from boundaries and holes. Default split-result policy is unchanged. Explicit selection reports each discarded solid volume/bounds and fails BOOLEAN_DISCARD_LIMIT above the authorized limit or BOOLEAN_RESULT_POINT_INVALID for an invalid point. Native selection requires boolean.cut-1.1; optional toolExecution:sequential explicitly orders cuts. Read bodies[].booleanReport.selection for every discarded solid volume and bounds. Invalid or incomplete Boolean results are rejected, never healed or silently retried. At most 128 separated solids; no automatic largest-solid selection. Each cut must remove material without increasing volume. Scalar blendRadiusMm is exact: no automatic radius reduction; an explicit minMm/maxMm object authorizes at most 6 attempts; no reliable sharp seam or failed blend rejects the entire step without committing an unblended Boolean. Services union accepts 2–33 single-solid inputs and one connected result; constant seam radius or an explicit bounded search range. Services cut blend is not implemented."
+    "refs[0] is the explicit target; refs[1..] are tools. Optional keepTools preserves tools. keepSolidAt requires maxDiscardedVolumeMm3; the point must lie strictly inside exactly one result solid, away from boundaries and holes. Default split-result policy is unchanged. Explicit selection reports each discarded solid volume/bounds and fails BOOLEAN_DISCARD_LIMIT above the authorized limit or BOOLEAN_RESULT_POINT_INVALID for an invalid point. Native selection requires boolean.cut-1.1; optional toolExecution:sequential explicitly orders cuts. Read bodies[].booleanReport.selection for every discarded solid volume and bounds. Invalid or incomplete Boolean results are rejected, never healed or silently retried. At most 128 separated solids; no automatic largest-solid selection. Each cut must remove material without increasing volume. Scalar blendRadiusMm is exact: no automatic radius reduction; an explicit minMm/maxMm object authorizes at most 6 attempts; no reliable sharp seam or failed blend rejects the entire step without committing an unblended Boolean. Seam union accepts 2–33 single-solid inputs and one connected result; constant seam radius or an explicit bounded search range. "
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -478,8 +478,8 @@
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "union",
@@ -566,11 +566,11 @@
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "相减",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -881,5 +881,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:4139df5beee6ecfb54a382494890468d81fe5b1eb739c7baff7600f771f2504d"
+  "docsHash": "sha256:73800cbde157307e4704a3354162fc02ddafbac5ebe70045bfe76a41f8695cc0"
 }

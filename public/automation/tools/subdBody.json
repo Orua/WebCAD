@@ -1972,7 +1972,7 @@
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -2058,10 +2058,10 @@
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "细分曲面体",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -2480,5 +2480,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a46377bd7608bd8414c5ed1b35459e30aa2ce432c8eb240a710cda89f94fa763"
+  "docsHash": "sha256:d16001f15c1c0cdf66c8387981be840a7a52b421d2872b744d41d1a9b9462759"
 }

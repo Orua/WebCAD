@@ -258,8 +258,8 @@ test('adapter accepts public identity contexts for measurements and views withou
   }
   for(const writeContext of [identity,context])assert.throws(()=>validatePayload({...payload,args:{...payload.args,context:writeContext}},context,session.scopes),/expectedRevision required/);
 });
-test('only the three contextless Services reads dispatch without identity and the adapter still enforces page binding',async()=>{
-  const methods=['getServices','getServicesCapabilities','getServicesRouting'];
+test('contextless local settings reads dispatch without identity and the adapter still enforces page binding',async()=>{
+  const methods=['getLocalCalculation'];
   for(const method of methods){
     const reading={method,args:{}};
     assert.doesNotThrow(()=>validatePayload(reading,context,session.scopes),method);
@@ -280,7 +280,7 @@ test('only the three contextless Services reads dispatch without identity and th
   }
   assert.deepEqual(invoked,methods);
   current={...context,documentInstanceId:'different-page'};
-  const wrongPage=envelope({method:'getServices',args:{}});wrongPage.commandId=(++commandId).toString(16).padStart(32,'0');
+  const wrongPage=envelope({method:'getLocalCalculation',args:{}});wrongPage.commandId=(++commandId).toString(16).padStart(32,'0');
   const rejected=await adapter.receive(wrongPage);
   assert.equal(rejected.error.code,'INSTANCE_MISMATCH');
   assert.deepEqual(invoked,methods,'bad host page binding must stop before api.invoke');

@@ -87,7 +87,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Native Services required. Bounded coaxial outward cylindrical layer under rigid pose; select an interior point on its four-edge upper/lower step with circular boundaries, or a vertical side with straight boundaries. Source dimensions are inferred. Side width is at most twice the radial layer height and 10% of the support radius. Removes material only across the central transition; upper/lower steps use axial width and vertical sides use circumferential width. Central support seams are G1; protected planar end caps are G0, not a whole-boundary fillet or fixed radius. Holes and all unselected faces are preserved. Fragmented boundaries and ambiguous support reject without approximation. Save includes the compiled result for offline reopen; recomputation requires Services.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Bounded coaxial outward cylindrical layer under rigid pose; select an interior point on its four-edge upper/lower step with circular boundaries, or a vertical side with straight boundaries. Source dimensions are inferred. Side width is at most twice the radial layer height and 10% of the support radius. Removes material only across the central transition; upper/lower steps use axial width and vertical sides use circumferential width. Central support seams are G1; protected planar end caps are G0, not a whole-boundary fillet or fixed radius. Holes and all unselected faces are preserved. Fragmented boundaries and ambiguous support reject without approximation. Rebuild runs locally from the source and selected face.",
   "title": "浮雕中央肩部 / Central relief shoulder",
   "category": "modification",
   "synonyms": [
@@ -101,7 +101,7 @@
     "浮雕层肩部"
   ],
   "description": "浮雕中央肩部 / Central relief shoulder",
-  "schemaHash": "sha256:d4d761a5735773a2042e05a1111d76a7cdcf48e88214ccd98e87ef0ab7c28f5f",
+  "schemaHash": "sha256:3d2887dab0f18281cc059fb281fb7fc971f6894312421011d6b6890c0f4dcd37",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -147,7 +147,7 @@
     "Updates active document history and derived view on commit."
   ],
   "permissions": [
-    "Configured Services authorization; sends the selected source BRep to that endpoint."
+    "Authorized local modeling session; no external upload."
   ],
   "undoBehavior": "One successful feature operation is one undo step. Legacy refresh is separately documented.",
   "idempotency": "Current documentInstanceId in-memory receipts only; no cross-reload guarantee.",
@@ -178,7 +178,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "Native Services required. Bounded coaxial outward cylindrical layer under rigid pose; select an interior point on its four-edge upper/lower step with circular boundaries, or a vertical side with straight boundaries. Source dimensions are inferred. Side width is at most twice the radial layer height and 10% of the support radius. Removes material only across the central transition; upper/lower steps use axial width and vertical sides use circumferential width. Central support seams are G1; protected planar end caps are G0, not a whole-boundary fillet or fixed radius. Holes and all unselected faces are preserved. Fragmented boundaries and ambiguous support reject without approximation. Save includes the compiled result for offline reopen; recomputation requires Services."
+    "Bounded coaxial outward cylindrical layer under rigid pose; select an interior point on its four-edge upper/lower step with circular boundaries, or a vertical side with straight boundaries. Source dimensions are inferred. Side width is at most twice the radial layer height and 10% of the support radius. Removes material only across the central transition; upper/lower steps use axial width and vertical sides use circumferential width. Central support seams are G1; protected planar end caps are G0, not a whole-boundary fillet or fixed radius. Holes and all unselected faces are preserved. Fragmented boundaries and ambiguous support reject without approximation. Rebuild runs locally from the source and selected face."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -245,11 +245,8 @@
     "CAPABILITY_UNAVAILABLE",
     "GEOMETRY_INVALID",
     "SIZE_LIMIT",
-    "SERVICES_CONFIG_REQUIRED",
-    "SERVICES_CAPABILITY_UNAVAILABLE",
-    "RELIEF_SHOULDER_UNSUPPORTED",
-    "SOURCE_HASH_MISMATCH",
-    "NATIVE_BRIDGE_FAILED"
+    "SELECTION_UNSUPPORTED",
+    "OCCT_FAILURE"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -275,7 +272,7 @@
   "contract": {
     "purpose": "浮雕中央肩部 / Central relief shoulder",
     "whenToUse": [
-      "已有精确分层浮雕需要层间肩部过渡，并已配置支持此操作的Services"
+      "已有精确分层浮雕需要层间肩部过渡"
     ],
     "whenNotToUse": [
       {
@@ -412,27 +409,12 @@
         "recovery": "读取当前工具卡并修正参数或来源"
       },
       {
-        "code": "SERVICES_CONFIG_REQUIRED",
+        "code": "SELECTION_UNSUPPORTED",
         "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
         "recovery": "读取当前工具卡并修正参数或来源"
       },
       {
-        "code": "SERVICES_CAPABILITY_UNAVAILABLE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
-      },
-      {
-        "code": "RELIEF_SHOULDER_UNSUPPORTED",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
-      },
-      {
-        "code": "SOURCE_HASH_MISMATCH",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
-      },
-      {
-        "code": "NATIVE_BRIDGE_FAILED",
+        "code": "OCCT_FAILURE",
         "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
         "recovery": "读取当前工具卡并修正参数或来源"
       }
@@ -492,8 +474,8 @@
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "relief",
@@ -511,7 +493,7 @@
   },
   "purpose": "浮雕中央肩部 / Central relief shoulder",
   "whenToUse": [
-    "已有精确分层浮雕需要层间肩部过渡，并已配置支持此操作的Services"
+    "已有精确分层浮雕需要层间肩部过渡"
   ],
   "whenNotToUse": [
     {
@@ -575,37 +557,22 @@
       "recovery": "读取当前工具卡并修正参数或来源"
     },
     {
-      "code": "SERVICES_CONFIG_REQUIRED",
+      "code": "SELECTION_UNSUPPORTED",
       "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
       "recovery": "读取当前工具卡并修正参数或来源"
     },
     {
-      "code": "SERVICES_CAPABILITY_UNAVAILABLE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
-    },
-    {
-      "code": "RELIEF_SHOULDER_UNSUPPORTED",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
-    },
-    {
-      "code": "SOURCE_HASH_MISMATCH",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
-    },
-    {
-      "code": "NATIVE_BRIDGE_FAILED",
+      "code": "OCCT_FAILURE",
       "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
       "recovery": "读取当前工具卡并修正参数或来源"
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "浮雕层肩部",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -885,6 +852,10 @@
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefSculpt",
         "chooseWhen": "精确浮雕精修发现入口；用 feature.edit 更新原浮雕，不是独立 add。"
       },
@@ -948,5 +919,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:26fc338c4acbb0bdb3c6ea92d0e29eda0fd8e9c63f908831add9fb2ccbc532c6"
+  "docsHash": "sha256:10beaaaa010fcf23f67b16bb7841d69fb06dcc0d692e7ab6866a04b98dabe46d"
 }

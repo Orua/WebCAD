@@ -20,19 +20,22 @@ export function brepRequestFields({target,support,origin,xDirection,baselineConf
   ...(typeof evidence==='string'&&evidence.trim()?{machiningIntent:{version:1,requestedGeometry:'continuousRelief',sourceInterpretation:'authoredHeightMap',userIntentEvidence:evidence.trim()}}:{})};
 }
 export function defaultFaceXDirection(normal){return reliefFaceAxes(normal).x;}
-// Pure: Services routing snapshot -> Chinese execution receipt (side, reason, control net, error).
-export function brepExecutionSummary(routing,{elapsedMs,done=false}={}){
- const d=routing?.lastDecision,rd=routing?.lastReliefDesign,w=routing?.pendingWait,lines=[];
- const side=d?.executor==='remote'?'Services（后台）':d?.executor==='local'?'浏览器（本地回退）':'判定中';
- lines.push(`执行端：${side}${d?.reason?` — ${d.reason}`:''}`);
- if(!done)lines.push(`阶段：${w?`Services 作业 ${w.jobId} 运行中（${Math.round((w.elapsedMs??0)/1000)} s，等待结果）`:d?.executor==='remote'?'Services 拟合/裁剪中':d?'浏览器计算中':'路由判定中'}${Number.isFinite(elapsedMs)?`，已用 ${(elapsedMs/1000).toFixed(1)} s`:''}`);
- if(done&&rd&&d?.executor==='remote'){const f=v=>Number.isFinite(v)?v.toFixed(4):'—';const over=Number.isFinite(rd.maxErrorMm)&&Number.isFinite(rd.machiningPrecisionMm)&&rd.maxErrorMm>rd.machiningPrecisionMm+1e-9;lines.push(`最终控制网：${rd.controlNet?.[0]??'—'}×${rd.controlNet?.[1]??'—'}${rd.qualityCapacityRetry?`（容量重试 ${rd.qualityCapacityRetry.fromMaxControlSide}→${rd.qualityCapacityRetry.toMaxControlSide}）`:''}；拟合误差 max ${f(rd.maxErrorMm)} mm，RMS ${f(rd.rmsErrorMm)} mm${rd.jobId?`；作业 ${rd.jobId}`:''}${over?'；超过目标精度，可应用后按效果决定是否保留':''}`);}
- else if(done&&d?.executor==='local')lines.push('最终控制网：使用“拟合”中已有的浏览器控制网（见准备信息）');
- if(done&&Number.isFinite(rd?.independentMaxMm))lines.push(`独立采样最大偏差 ${rd.independentMaxMm.toFixed(4)} mm（采样值，非制造公差）`);
- if(done&&rd&&d?.executor==='remote')lines.push('当前是可应用、可撤销的候选。提高精度：展开高级配置，提高最大控制网后重新预览；应用后也可用浮雕精修。');
- if(done&&Number.isFinite(elapsedMs))lines.push(`总用时 ${(elapsedMs/1000).toFixed(1)} s`);
- if(done&&rd?.volumeReview?.consistent===false)lines.push(`⚠ 近似候选（体积未验证）${Number.isFinite(rd.volumeReview.relativeError)?` 体积差 ${(rd.volumeReview.relativeError*100).toFixed(2)}%`:''}：可按预览效果应用、调整或撤销。`);
- return lines.join('\n');
+export function brepExecutionSummary(report,{elapsedMs,done=false}={}){
+ const fit=report?.fit,metrics=fit?.report?.metrics;
+ const lines=[done?'计算结束':report?.label||'正在拟合和裁剪曲面'];
+ if(Number.isFinite(elapsedMs))lines.push('已用 '+(elapsedMs/1000).toFixed(1)+' 秒');
+ if(done&&fit){
+   lines.push('控制网 '+fit.columns+' × '+fit.rows);
+   for(const [label,value] of [['最大偏差',metrics?.training?.maxMm],['均方根误差',metrics?.training?.rmsMm],['独立采样最大偏差',metrics?.independent?.maxMm]])
+     if(Number.isFinite(value))lines.push(label+' '+value.toFixed(5)+' mm');
+   if(metrics?.training?.maxMm>report.quality?.machiningPrecisionMm)lines.push('偏差超过目标精度，请检查曲面后调整控制网。');
+
+ }
+ if(done&&report?.quality?.consistent===false){
+   const rel=report.quality.bestRel;
+   lines.push('近似候选，体积未验证'+(Number.isFinite(rel)?'，相差 '+(rel*100).toFixed(2)+'%':'')+'，请检查支撑面和轮廓。');
+ }
+ return lines.join(' · ');
 }
 
 export function createReliefBrepPanel({element,button,request,isBusy,setBusy,getFitBaseline,runPreview,onPlacement,onChooseFace=async()=>{},onProgress=()=>{},getFootprint=()=>null,ensureSaved=async()=>true,ensureFit=async()=>true,draftGate=()=>({saved:true,reason:''})}){
@@ -90,18 +93,18 @@ export function createReliefBrepPanel({element,button,request,isBusy,setBusy,get
   if(!(await ensureSaved())){info.textContent='请先修正设计参数。';return;}
   if(!target)await readFace();
   const gate=draftGate();if(!gate.saved){info.textContent=gate.reason||'请先保存草稿到工程，再准备。';sync();return;}
-  try{if(!(await ensureFit())){prepared=null;info.textContent='请先在“拟合”中拟合当前数值场（Services 不可用，使用浏览器拟合）。';sync();return;}
+  try{if(!(await ensureFit())){prepared=null;info.textContent='请先在“拟合”中拟合当前数值场。';sync();return;}
    const r=await call(fields());prepared=r.status==='prepared'?r:null;
    info.textContent=prepared?`已准备：控制网格 ${prepared.previewArgs.params.values[0].length}×${prepared.previewArgs.params.values.length}，深度 ${prepared.previewArgs.params.depthMm} mm，偏移 (${prepared.previewArgs.params.offsetX.toFixed(4)}, ${prepared.previewArgs.params.offsetY.toFixed(4)}) mm，旋转 ${prepared.previewArgs.params.angleDeg.toFixed(3)}°。尚未计算几何，请预览。`:'未能准备：\n'+r.blockers.map(b=>'· '+b.message).join('\n');}
   catch(error){prepared=null;info.textContent=humanError(error);}sync();
  }
  async function startPreview(){
   if(!prepared)return;stopGuide();setBusy(true);sync();info.textContent='正在计算精确浮雕预览…';
-  const t0=performance.now(),routing=()=>{try{return api().getServicesRouting?.()??null;}catch{return null;}};
+  const t0=performance.now(),routing=()=>{try{return api().getState().kernelProgress??null;}catch{return null;}};
   // Poll the routing snapshot so the panel shows which side is executing and the current stage.
   const timer=setInterval(()=>{onProgress(Math.round((performance.now()-t0)/1000));info.textContent='正在计算精确浮雕预览…\n'+brepExecutionSummary(routing(),{elapsedMs:performance.now()-t0});},1000);
   try{const r=await route('preview.start',prepared.previewArgs);
-   if(r.status!=='previewing')throw Object.assign(new Error(r.error?.message||'预览未生成'),{code:r.error?.code});preview=r.preview??{};info.textContent='浮雕预览已生成。可以应用并保存，效果不满意可撤销。偏差与体积估算供参考，可在高级配置调整细节精度。\n'+brepExecutionSummary(routing(),{elapsedMs:performance.now()-t0,done:true});}
+   if(r.status!=='previewing')throw Object.assign(new Error(r.error?.message||'预览未生成'),{code:r.error?.code});preview=r.preview??{};info.textContent='浮雕预览已生成。可以应用并保存，效果不满意可撤销。偏差与体积估算供参考，可在高级配置调整细节精度。\n'+brepExecutionSummary(r.reliefReport??preview.reliefReport??preview.scope,{elapsedMs:performance.now()-t0,done:true});}
   catch(error){preview=null;info.textContent=humanError(error)+'\n'+brepExecutionSummary(routing(),{elapsedMs:performance.now()-t0,done:true});}finally{clearInterval(timer);onProgress(null);setBusy(false);sync();}
  }
  const identity=()=>preview?.previewId?{previewId:preview.previewId,expectedGeneration:preview.generation}:{};

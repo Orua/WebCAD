@@ -14,7 +14,7 @@
     "readDefinition"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "description": "按编号和版本读取定义包。library 默认 project；builtin 读取内置示例。将 pack 传入 importDefinition 新建实例，预览后再应用。",
   "purpose": "按编号和版本读取定义包。library 默认 project；builtin 读取内置示例。将 pack 传入 importDefinition 新建实例，预览后再应用。",
@@ -227,5 +227,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a5ae58b4710f2741a3de6d541026835e6dbbbef350f6d3a0451499e86f704e00"
+  "docsHash": "sha256:aef48f88a91c2bded40d3726955623e1f5d18f3dc132f915f6626680ed61b891"
 }

@@ -2,7 +2,7 @@
   "id": "prepareReliefTopologyUpgrade",
   "title": "prepareReliefTopologyUpgrade",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -89,6 +89,10 @@
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -152,5 +156,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:eec087edf1964d5dc527cfb259ab6c0febc3dba4a5b34f41b7f438a9ebb6955f"
+  "docsHash": "sha256:53d037a52554af37a79298fff39cdc0dd53596884394daba3909c9bd735fa685"
 }

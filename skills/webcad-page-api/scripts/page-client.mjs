@@ -5,7 +5,7 @@ const methods=new Set(['prepareToolCall','prepareOperation','applyPreparedOperat
 for(const name of ['planPatternMachining','inspectDesign','inspectConstraints','readRelief','reliefWizard','readVector','readLogo','reviewLogo','logoWizard','reliefDesignField','reliefDesignReference','reliefDesignFit','prepareReliefDesignRelief','connectVector','getHistory','planAlignment','selectRectangle','createDrawing','exportDrawing','getQuickModelUsage'])methods.add(name);
 const files=new Set(['capabilities','register','new','open','import','inspectInsert','save','export','read','download','write','release']);
 for(const name of ['getModelLibrary','updateModelLibrary','resolveModelLibrary'])methods.add(name);
-for(const name of ['getServices','setServices','getServicesCapabilities','clearServicesCredential','getServicesJob','getServicesRequest','getServicesRouting','decideServicesWait','prepareReliefTopologyUpgrade','recoverServicesJob','cancelServicesJob','sampleReliefHeight','prepareReliefSculpt','inspectRound'])methods.add(name);
+for(const name of ['getLocalCalculation','setLocalCalculation','prepareReliefTopologyUpgrade','sampleReliefHeight','prepareReliefSculpt','inspectRound'])methods.add(name);
 for(const name of ['confirmWritten','reattach'])files.add(name);
 for(const name of ['getBatchReceipt','recoverKernel','recoverUnsaved','inspectStages','inspectMeshReconstruction','sampleMeshRelief','waitFor','probeBlendRadius','surfaceAnalysis','analyzeSlopeContinue'])methods.add(name);
 methods.add('getEvidenceImage');

@@ -2,7 +2,7 @@
   "id": "createRequestContext",
   "title": "createRequestContext",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -105,5 +105,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e11878840392a4cb21879c7b2bad2da9ba26f8d164af3336077fe492ac5c8b24"
+  "docsHash": "sha256:edc56613f61cfe24fd56a150c51c68645ed253c96a95fd158e3b94f47ea916c5"
 }

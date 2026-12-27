@@ -319,8 +319,8 @@
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "union",
@@ -407,11 +407,11 @@
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "相交",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -714,5 +714,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:2cd0defcf578371be437fc8e71dff7344658f1e8735c2418699903c3b3f813ac"
+  "docsHash": "sha256:da2cc72e5cac507e6e382c080896dde7a799dee5209b86d2c07c48d2d3b91fac"
 }

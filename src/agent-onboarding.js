@@ -46,7 +46,7 @@ export const AGENT_ONBOARDING = freeze({
     {id:'readback',action:'Read per-step receipts, current getState(), exact measurements and the matching rendered frame.',check:'Distinguish committed geometry from rendered display; unknown results require inspection before any retry.'},
   ],
   constraints: [
-    'Manual local CAD works without Agent or Services.',
+    'Manual local CAD works without an assistant or geometry server.',
     'Follow current host documentation.',
     'Transport failure does not imply API failure.',
     'Never reload or replace a document to connect.',

@@ -2,7 +2,7 @@
   "id": "readRelief",
   "title": "readRelief",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -307,6 +307,10 @@
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -370,5 +374,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:7381563c1bc3b4fbdd487f6eb989af4c48874472dcfddabfcc70f5d30b5c15b7"
+  "docsHash": "sha256:17077cf0abbcbc0e8284ecc2a4dc494a50646306c7c0fe50df2eec54b7a06fc3"
 }

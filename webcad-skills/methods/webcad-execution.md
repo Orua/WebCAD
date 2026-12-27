@@ -10,4 +10,4 @@ connect({queries:[本次能力]})或connect({toolIds:[已选ID]})获得当前状
 
 批次完成不等于每个设计要求通过。检查逐步status、progress、partial/unknown和实际几何。unknown先读getBatchReceipt/原job与状态，不重做已成功部件。幂等键是确认同一请求的手段，不是继续执行或绕过失败的开关。
 
-普通创建/加工/变换/模板按当前执行策略走本地WASM。复杂圆角等只有页面实际Services配置/能力和确定分流规则满足才走服务器；不能凭慢就改内核，服务器成功后还须页面接受结果。具体以contracts/services/v1/execution-routing.json和getServicesRouting为准；本库不复制分流算法。
+创建、加工、变换、复杂曲面和浮雕都在浏览器工作线程中执行。长计算可继续等待或明确取消。以 getState 的修订、实体、测量和导出回读核对结果。

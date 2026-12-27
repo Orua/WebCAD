@@ -1,11 +1,13 @@
+import kernelManifest from '../../vendor/replicad-opencascadejs/dist/build-manifest.json' with {type:'json'};
 import {validBlendRadius,validBlendExecution} from '../modeling/blend-radius-contract.js';
 import {validSolidSelection} from '../modeling/boolean-result-selection.js';
 import {legacyReliefParams} from '../relief-param-migration.js';
 import {contractHash,binaryHash} from '../contracts/operation-schema.js';
 import {serviceError} from './settings.js';
 import {geometryFeatureRecord} from './geometry-signature.js';
-import {remotePlacementSupported} from './execution-context.js';
-export const LOCAL_KERNEL_BUILD_ID='replicad-opencascadejs@1.1.0:sha256:f5384e3032591f3af04ce5c73b821b831beefebfd30b052052bc9259f089f7b3';
+import {legacyPlacementSupported} from './execution-context.js';
+export const LOCAL_KERNEL_BUILD_ID='replicad-opencascadejs@1.1.0:sha256:'+kernelManifest.files['replicad_single.wasm'].sha256;
+const PREVIOUS_KERNEL_BUILD_ID='replicad-opencascadejs@1.1.0:sha256:f5384e3032591f3af04ce5c73b821b831beefebfd30b052052bc9259f089f7b3';
 export const VERIFIED_NATIVE_KERNELS=new Set(["native-occt@7.8.1:sha256:e5492a87adcd0f90b1e26c4e5a96ea4bc9a01605941db6ca91a501e9ee909139","native-occt@7.8.1:sha256:ee31ec7c23322a02e15111b679853ff1170ea2068ed4a58fc84dd3f8102e43e2","native-occt@7.8.1:sha256:34f8cd237baf9a59fb5ee27c384d5aff14753dc7d4a9da2bbc53c3a2d695d202","native-occt@7.8.1:sha256:bde88c9ff47d755c6abd2d308c1d6aa6ec9e63989d7db0927ea3ea1ec6aee3b2","native-occt@7.8.1:sha256:7c99cc5459c91050c3aff4a9d9de8730ee466da70eafc558ef3285ff1758882d","native-occt@7.8.1:sha256:3bfa15e2476da09aeaec465bda7599f0282f39778e0e284ffa77a5aac80ecb51",'native-occt@7.8.1:sha256:a35d0d35f75fd98e0d09088c31bb20c204b0c6a1fd4a1b07c826bd83c0caf6e7','native-occt@7.8.1:sha256:406affcad33cc446a1b04e0575c2c536c44edf9be04ff3bee47aa96730b0c443','native-occt@7.8.1:sha256:c347c76bbb92770175ca2a4cb3a7bf9ac5535d6ced607c566369c41be4676d0a','native-occt@7.8.1:sha256:a925910cdce8762d5586422b4d47834c6b81d276f0096632c985d61b0d1708f1','native-occt@7.8.1:sha256:82b0214e7407988939aa0b78ba3d81f43e525abcc99b95621b8970d8def569f3','native-occt@7.8.1:sha256:4a462d0f36fc31d5ad86c6ca402a235314b698c192b2aac98e747c353edd20d5','native-occt@7.8.1:sha256:d8bd9fbc2ffdec0722dceff0297b84212df2b1422dae6a240af72fb55de7c452','native-occt@7.8.1:sha256:b128ff1e921fbd444c03f89e8eb5e2acee83afe7d8e171790be7fa37f6b3b824','native-occt@7.8.1:sha256:49577a9a58330f0277f0b7ef841dad07f525ff19f1f9a8d5f14a7c014eb5de59','native-occt@7.8.1:sha256:d717ef7bebadb247f7115565aa0d4b95b2a61f0a6650a69b21d9bb514d4c7fe9','native-occt@7.8.1:sha256:156207b5da408b4849c3eae5288566c1268d99c03b7ea1d9d6bad1c25fface4d','native-occt@7.8.1:sha256:a06e04a5ec36c8af9264ad2a2a97f3461739fcd7884554d224e9e726d8d63418','native-occt@7.8.1:sha256:09c49d81a7c71ec8be3a1095cc553ed3214e3d6ccd8a66277ea437d6dbe12491','native-occt@7.8.1:sha256:30230a58721f33434fba7e0e7d1841f8c588a999b60fc0993ab35b8790b55daa','native-occt@7.8.1:sha256:e0dbf5c23ad492c44f56e79c936b5bdf2d44205b0caa9dba398d111a17ba242c','native-occt@7.8.1:sha256:1c85cc9526ec6e70991b9a0e0499cb50655564470649d26e54bd4062932a4337','native-occt@7.8.1:sha256:a71e3a8c81e6b268928f9328c024dc61a0d049e8e3923075ca3e713f98a378f2']);
 // Windows photo relief v2: actual BRep bridge and runtime fit/source conversion accepted.
 VERIFIED_NATIVE_KERNELS.add('native-occt@7.8.1:sha256:7dbecc3fb2779f0aea08149f07e546596c0e2ce82af3aecc349434b2c394311f');
@@ -45,8 +47,8 @@ export function reliefLayerSemanticVersion(params){
 }
 export const compiledSemanticVersion=feature=>feature?.op==='union'?(typeof feature.params?.blendRadiusMm==='object'?'boolean.union-seam-1.1':UNION_SEAM_SEMANTIC_VERSION):isSpatialBlend(feature)?(typeof feature.params?.radius==='object'?'blend.spatial-edges-1.1':SPATIAL_BLEND_SEMANTIC_VERSION):isReliefDesign(feature)?RELIEF_DESIGN_SEMANTIC_VERSION:feature?.op==='reliefShoulder'?SHOULDER_SEMANTIC_VERSION:feature?.op==='round'?FACE_ROUND_SEMANTIC_VERSION:feature?.op==='cut'?(feature.params?.keepSolidAt!==undefined?BOOLEAN_CUT_SELECTION_SEMANTIC_VERSION:BOOLEAN_CUT_SEMANTIC_VERSION):feature?.op==='relief'?reliefLayerSemanticVersion(feature.params):feature?.op==='transform'?TRANSLATION_SEMANTIC_VERSION:null;
 export function assertCompilableFeature(feature){
- if(!compiledSemanticVersion(feature))throw serviceError('OPERATION_UNAVAILABLE',`Services 未登记操作 ${feature?.op??'unknown'} 的编译语义`,{operation:feature?.op??null,executor:'services',missingCapability:'compiled-semantic',semanticVersion:null});
- if(feature&&!remotePlacementSupported(feature))throw serviceError('OPERATION_UNAVAILABLE','当前远程实现仅验收世界坐标放置；此特征继续使用本地放置语义');
+ if(!compiledSemanticVersion(feature))throw serviceError('OPERATION_UNAVAILABLE',`未登记历史操作 ${feature?.op??'unknown'} 的编译语义`,{operation:feature?.op??null,executor:'local',missingCapability:'compiled-semantic',semanticVersion:null});
+ if(feature&&!legacyPlacementSupported(feature))throw serviceError('OPERATION_UNAVAILABLE','此历史配方仅支持世界坐标放置');
  if(feature?.op==='reliefShoulder'){
   const p=feature.params??{};if(feature.refs?.length!==1||!Number.isInteger(p.faceId)||p.faceId<0||!Array.isArray(p.point)||p.point.length!==3||p.point.some(v=>!Number.isFinite(v))||!Number.isFinite(p.widthMm)||p.widthMm<=0||p.widthMm>10000||!Number.isFinite(p.endProtectionMm)||p.endProtectionMm<=0||p.endProtectionMm>10000||p.endPolicy!=='retained-step-with-planar-caps'||Object.keys(p).some(k=>!['faceId','point','widthMm','endProtectionMm','endPolicy'].includes(k)))throw serviceError('OPERATION_UNAVAILABLE','中央肩部需要明确的下阶梯面、面内点、宽度和保留端帽策略');return p;
  }
@@ -71,16 +73,16 @@ export function assertCompilableFeature(feature){
  }
  if(feature?.op!=='relief')return assertTranslationFeature(feature);
  // relief.design-fit-brep-1: one planar support face; the server re-fits the authored field and replaces the face.
- if(isReliefDesign(feature)){if(feature.refs?.length!==1||feature.params.layers||feature.params.strokes||feature.params.sculpt)throw serviceError('OPERATION_UNAVAILABLE','拟合浮雕的 Services 计算只接受单层拟合绑定');return feature.params;}
+ if(isReliefDesign(feature)){if(feature.refs?.length!==1||feature.params.layers||feature.params.strokes||feature.params.sculpt)throw serviceError('OPERATION_UNAVAILABLE','拟合浮雕只接受单层拟合绑定');return feature.params;}
  if(feature.refs?.length!==1||!feature.params?.layers||feature.params.sculpt||feature.params.strokes||feature.params.contourSnapMm||feature.params.layers.some(l=>(!l.regions&&!l.strokes)||l.sculpt||l.values?.some(r=>r.some(v=>v!==1))))throw serviceError('OPERATION_UNAVAILABLE','此原生浮雕桥接支持等高柱面轮廓或显式开放刻线；各层高度和方式保持，不以二维并集冒充三维交织');
  return legacyReliefParams('relief',feature.params);
 }
-export function geometryRecipeFingerprint(document,featureId){
+export function geometryRecipeFingerprint(document,featureId,consumerKernelBuildId=LOCAL_KERNEL_BUILD_ID){
  const byId=new Map(document.features.map(f=>[f.id,f])),needed=new Set();
  const visit=id=>{if(needed.has(id))return;const f=byId.get(id);if(!f)throw serviceError('STALE_REFERENCE','编译配方引用不存在');needed.add(id);for(const ref of f.refs||[])visit(ref);};visit(featureId);
  const features=document.features.filter(f=>needed.has(f.id)).map(geometryFeatureRecord).map(({id,op,params,refs,placement,semanticsVersion,expressions,topologySemantics})=>({id,op,params,refs,...(placement?{placement}:{}),...(semanticsVersion?{semanticsVersion}:{}),...(expressions?{expressions}:{}),...(topologySemantics?{topologySemantics}:{})}));
  const importKeys=features.filter(f=>f.op==='import').map(f=>f.params.key),imports=Object.fromEntries(importKeys.map(key=>[key,document.imports[key]]));
- return contractHash({features,imports,consumerKernelBuildId:LOCAL_KERNEL_BUILD_ID,semanticVersion:compiledSemanticVersion(byId.get(featureId))});
+ return contractHash({features,imports,consumerKernelBuildId,semanticVersion:compiledSemanticVersion(byId.get(featureId))});
 }
 export function assertTranslationFeature(feature){
  if(feature?.op!=='transform'||feature.refs?.length!==1||Object.keys(feature.params||{}).some(k=>!['x','y','z','rx','ry','rz','scale'].includes(k))||['rx','ry','rz'].some(k=>(feature.params[k]??0)!==0)||(feature.params.scale??1)!==1)throw serviceError('OPERATION_UNAVAILABLE','此已验证桥接仅支持现有 transform 的世界坐标纯平移');
@@ -90,7 +92,7 @@ export function reliefVolumeReview(feature,report){
  const q=report?.quality;
  if(q?.consistent===true)return q;
  const candidate=feature?.params?.designBinding?.audit?.deviationPolicy==='candidate'&&report?.fit?.report?.deviationPolicy==='candidate';
- if(!candidate||q?.geometryValid!==true||![q.fieldIntegralMm3,q.gpropDeltaMm3,q.bestRel].every(Number.isFinite)||q.fieldIntegralMm3<=0||q.gpropDeltaMm3<=0||q.bestRel<0)throw serviceError('RESULT_MISMATCH','服务未返回可复核的浮雕体积报告');
+ if(!candidate||q?.geometryValid!==true||![q.fieldIntegralMm3,q.gpropDeltaMm3,q.bestRel].every(Number.isFinite)||q.fieldIntegralMm3<=0||q.gpropDeltaMm3<=0||q.bestRel<0)throw serviceError('RESULT_MISMATCH','浮雕体积报告未通过复核');
  return {...q,status:'candidate-volume-unverified',warnings:[...new Set([...(q.warnings??[]),'RELIEF_VOLUME_UNVERIFIED'])]};
 }
 export function installCompiledCandidate(document,{manifest,bytes,context,recipeFingerprint}){
@@ -142,25 +144,25 @@ export function installCompiledCandidate(document,{manifest,bytes,context,recipe
  // The independent per-result 20 MiB import gate above remains unchanged.
  return {...document,version:document.version>=4||isReliefDesign(feature)?4:3,features:document.features.map(f=>f.id===feature.id?{...f,compiledCheckpoint:checkpoint}:f),compiledArtifacts:{...document.compiledArtifacts,[artifact.sha256]:new Uint8Array(bytes)}};
 }
-export function localCheckpointFingerprint(document,featureId){
+export function localCheckpointFingerprint(document,featureId,consumerKernelBuildId=LOCAL_KERNEL_BUILD_ID){
  const byId=new Map(document.features.map(f=>[f.id,f])),seen=new Set(),artifacts=[];
  const visit=id=>{if(seen.has(id))return;seen.add(id);const row=byId.get(id);if(!row)throw serviceError('STALE_REFERENCE','检查点引用不存在');for(const ref of row.refs||[])visit(ref);if(id!==featureId&&row.compiledCheckpoint)artifacts.push([id,row.compiledCheckpoint.artifactSha256,row.compiledCheckpoint.kernelBuildId,row.compiledCheckpoint.semanticVersion]);};visit(featureId);
- return contractHash({recipe:geometryRecipeFingerprint(document,featureId),upstreamArtifacts:artifacts,semanticVersion:LOCAL_REBUILD_SEMANTICS});
+ return contractHash({recipe:geometryRecipeFingerprint(document,featureId,consumerKernelBuildId),upstreamArtifacts:artifacts,semanticVersion:LOCAL_REBUILD_SEMANTICS});
 }
 export function compiledCheckpointBytes(document,feature,sourceBytes){
  const c=feature.compiledCheckpoint;if(!c)return null;
  if(c.kind==='local-rebuild'){
-  if(c.recipeFingerprint!==localCheckpointFingerprint(document,feature.id))return null;
-  if(c.kernelBuildId!==LOCAL_KERNEL_BUILD_ID||c.semanticVersion!==LOCAL_REBUILD_SEMANTICS||c.codec!==GEOMETRY_CODEC)return null;
+  if(c.recipeFingerprint!==localCheckpointFingerprint(document,feature.id,c.kernelBuildId))return null;
+  if(![LOCAL_KERNEL_BUILD_ID,PREVIOUS_KERNEL_BUILD_ID].includes(c.kernelBuildId)||c.semanticVersion!==LOCAL_REBUILD_SEMANTICS||c.codec!==GEOMETRY_CODEC)return null;
   const bytes=document.compiledArtifacts?.[c.artifactSha256];
   return bytes instanceof Uint8Array&&binaryHash(bytes).slice(7)===c.artifactSha256?bytes:null;
  }
- if(c.recipeFingerprint!==geometryRecipeFingerprint(document,feature.id))return null;
+ if(c.recipeFingerprint!==geometryRecipeFingerprint(document,feature.id,c.consumerKernelBuildId))return null;
  if(isMultiSourceBoolean(feature)){
   if(c.sourceSnapshotVersion!==2||!validCutHashes(c,feature))throw serviceError('ARTIFACT_CORRUPT','切除检查点缺少完整的目标和刀具指纹');
   if(sourceBytes&&(!Array.isArray(sourceBytes)||sourceBytes.length!==feature.refs.length||sourceBytes.some((bytes,i)=>!(bytes instanceof Uint8Array)||binaryHash(bytes).slice(7)!==c.inputSha256[i])))return null;
  }else if(sourceBytes&&binaryHash(sourceBytes).slice(7)!==c.sourceSha256)return null;
- if(c.codec!==GEOMETRY_CODEC||c.semanticVersion!==compiledSemanticVersion(feature)||c.consumerKernelBuildId!==LOCAL_KERNEL_BUILD_ID||!VERIFIED_NATIVE_KERNELS.has(c.kernelBuildId))throw serviceError('GEOMETRY_CODEC_MISMATCH','保存检查点的内核或 codec 不兼容');
+ if(c.codec!==GEOMETRY_CODEC||c.semanticVersion!==compiledSemanticVersion(feature)||![LOCAL_KERNEL_BUILD_ID,PREVIOUS_KERNEL_BUILD_ID].includes(c.consumerKernelBuildId)||!VERIFIED_NATIVE_KERNELS.has(c.kernelBuildId))throw serviceError('GEOMETRY_CODEC_MISMATCH','保存检查点的内核或 codec 不兼容');
  const bytes=document.compiledArtifacts?.[c.artifactSha256];if(!(bytes instanceof Uint8Array)||binaryHash(bytes).slice(7)!==c.artifactSha256)throw serviceError('ARTIFACT_CORRUPT','工程缺少完整精确检查点');return bytes;
 }
 const validCutHashes=(value,feature)=>Array.isArray(value.inputSha256)&&value.inputSha256.length===feature.refs.length&&value.inputSha256.every(hash=>typeof hash==='string'&&/^[a-f0-9]{64}$/.test(hash))&&value.sourceSha256===value.inputSha256[0];

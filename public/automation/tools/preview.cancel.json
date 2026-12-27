@@ -8,7 +8,7 @@
   "title": "取消预览",
   "description": "新版 args:{previewId,expectedGeneration}。generation 是 expectedGeneration 的别名。仅旧版 UI 预览允许 args:{}。取消不增加 revision。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -225,14 +225,10 @@
       {
         "id": "cancelJob",
         "chooseWhen": "请求取消指定页面作业；是否停止/提交以最终回执为准。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ca6f5ec6e7dfdc40502addc8267ceb232d8260e219b8b3562f4cd898bc9476f0"
+  "docsHash": "sha256:48191867a597cba00f6ea539b959a6294e3d60a03114bb83a1ef9fc5c5bf2e5a"
 }

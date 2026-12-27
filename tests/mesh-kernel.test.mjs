@@ -37,7 +37,9 @@ test('separate meshes and an exact cylinder keep their source geometry and world
  const exact=await kernel.export('step',['exact']);
  const mixed=await kernel.export('step');
  const mixedText=new TextDecoder().decode(mixed.data),exactText=new TextDecoder().decode(exact.data);
- assert.ok(mixedText.startsWith(exactText.slice(0,exactText.lastIndexOf('ENDSEC;'))));
+ // Separate writes may cross a second. Compare every entity independently of the STEP header timestamp.
+ const dataSection=text=>text.slice(text.indexOf('DATA;'),text.lastIndexOf('ENDSEC;'));
+ assert.ok(dataSection(mixedText).startsWith(dataSection(exactText)));
  assert.match(mixedText,/CYLINDRICAL_SURFACE/);
  assert.equal((mixedText.match(/=FACETED_BREP\(/g)||[]).length,2);
  assert.equal(new Set([...mixedText.matchAll(/^#(\d+)\s*=/gm)].map(row=>row[1])).size,

@@ -1,6 +1,6 @@
 // One bounded, cancellable numerical task per page. The current document stays authority.
 import {reliefDesignCandidate} from './relief-design-field.js';
-import {prepareReliefDesignFit,provisionalServicesFit} from './relief-design-fit.js';
+import {prepareReliefDesignFit,prepareLocalFitGrid} from './relief-design-fit.js';
 import {prepareReliefDesignRelief} from './relief-design-brep.js';
 let task=null,retained=null,retainedFit=null;
 const fail=(code,message)=>{throw Object.assign(new Error(message),{code});};
@@ -94,11 +94,11 @@ export async function runReliefDesignFit(context,entry,options,current){
  }
  fail('FIT_WORK_BUDGET','Numerical total work budget reached after control-net reductions');
 }
-// Services-first: install a provisional (non-geometry) net as the retained fit so 准备 needs no browser fit.
+// Local preview: install a provisional (non-geometry) net as the retained fit so 准备 needs no browser fit.
 export function provisionalReliefDesignFit(context,entry,options){
  const solved=readReliefDesignField(context,entry);
  if(solved.status!=='solved')fail('RELIEF_DESIGN_UNSOLVED','Solve the current design field before preparing');
- const sourceField=retained,result=provisionalServicesFit(entry.draft,solved,options);
+ const sourceField=retained,result=prepareLocalFitGrid(entry.draft,solved,options);
  cancelTask();const revision=context.revision??context.expectedRevision;
  retainedFit={binding:key(context,entry),sourceField,result,sourceBinding:{sessionId:context.sessionId,documentId:context.documentId,documentInstanceId:context.documentInstanceId,revision,designId:entry.id,draftRevision:entry.revision,...result.source}};
  writeRetainedHint(context,entry,'fit',{provisional:true,baselineMm:result.fit?.baselineMm});return readReliefDesignFit(context,entry);

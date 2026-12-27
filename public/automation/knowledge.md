@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.1.16 · sha256:c7073885398b174a3f5cf161a82e4351223648e2ec84e1e807df1360d8ca553f
+API 2.2.0 · sha256:4d9082b5b92495e827ff41c0a949a17a410f7c2222b1fcf0778b965f91865221
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -49,8 +49,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -108,14 +106,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -165,7 +157,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.agent-runtime
 
-WebCAD是Agent适配代码与方法白名单的唯一维护源。window.webcad.agent.createHostAdapter由当前页面构建提供，宿主不复制protocol.js。connect返回agentProtocol与agentSoftware；后端按buildId、catalogHash、docsHash、contractHash下载有限软件包，逐文件核对SHA256/长度。版本改变暂停新写入、核对原回执、重握手和重新准备知识；不刷新未保存工程，不重放未知命令。files.save独立于几何内核并读取最后已提交版本，包括计算、预览或恢复期间。recoverKernel使用当前context；stopRunning默认false。连接recover:true要求宿主恢复通道；内核未就绪时另用recoverKernel，不伪造ready。仅本地运算超过localTimeoutMs改为等待提醒，继续同一计算而非终止或建议不存在的Services；初始化仍有保护时限。远程作业仍遵循Services能力及原jobId/等待决定。固定件优先group复合体；它减少对象管理但不会减少三角面/曲面，union仅用于应成为同一实体的接触材料，不融合钻石和环体改变来源。files.save默认只保存最终对象的精确BRep或完整网格，不保存建模配方和timeline；会话仍保留最近20次撤销及20状态/512KiB时间线。重开后可继续加工最终对象，不能编辑保存前的参数历史。保存读取最后提交时预备的最终快照，不等待正在运行的内核。钻石布局在已下载的layout-planner.py上由webcad_docs(method=planLayout,args={layout})计算，不使用shell或浏览器内核。先按源几何读出毫米尺寸和轴系；规划器不猜图。返回world positions/normals/quaternions、实际间距与sourceBinding。使用完整copy/transform/placement卡批量插入，一次feature.addMany重建，只提交有界分组；错误核对原回执再继续未完成项。
+WebCAD是Agent适配代码与方法白名单的唯一维护源。window.webcad.agent.createHostAdapter由当前页面构建提供，宿主不复制protocol.js。connect返回agentProtocol与agentSoftware；后端按buildId、catalogHash、docsHash、contractHash下载有限软件包，逐文件核对SHA256/长度。版本改变暂停新写入、核对原回执、重握手和重新准备知识；不刷新未保存工程，不重放未知命令。files.save独立于几何内核并读取最后已提交版本，包括计算、预览或恢复期间。recoverKernel使用当前context；stopRunning默认false。连接recover:true要求宿主恢复通道；内核未就绪时另用recoverKernel，不伪造ready。仅本地运算超过localTimeoutMs改为等待提醒，继续同一计算而非终止；初始化仍有保护时限。固定件优先group复合体；它减少对象管理但不会减少三角面/曲面，union仅用于应成为同一实体的接触材料，不融合钻石和环体改变来源。files.save默认只保存最终对象的精确BRep或完整网格，不保存建模配方和timeline；会话仍保留最近20次撤销及20状态/512KiB时间线。重开后可继续加工最终对象，不能编辑保存前的参数历史。保存读取最后提交时预备的最终快照，不等待正在运行的内核。钻石布局在已下载的layout-planner.py上由webcad_docs(method=planLayout,args={layout})计算，不使用shell或浏览器内核。先按源几何读出毫米尺寸和轴系；规划器不猜图。返回world positions/normals/quaternions、实际间距与sourceBinding。使用完整copy/transform/placement卡批量插入，一次feature.addMany重建，只提交有界分组；错误核对原回执再继续未完成项。
 ## 宿主、工程与文件能力
 
 接入后优先核对宿主的 knowledgeReceipt：completeLibrary、knowledgeVersion、installedDirectory、installedFiles 和 cacheHit。ready 表示完整说明书、建模方法、技能与路由已用同一个 ZIP 下载解压并校验；只按需读过几章不代表“没有下载全本”，也无需再下载另一个技能包。页面 buildId/catalogHash/docsHash 改变或本地文件损坏，宿主刷新整包后才恢复 ready。没有实际回执不能声称已安装。
@@ -250,8 +242,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -309,14 +299,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -368,7 +352,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 1.66.3：显式半径范围使用{maxMm,minMm,stepRatio?,maxAttempts?:6}，范围仅授权最多6个下降候选，不保证找到数学最大可行值。Native对应boolean.union-seam-1.1/blend.spatial-edges-1.1；标量保持1.0精确值与单次构造，不自动降半径。回读tried、attemptCount和radiusUsedMm；失败没有部分提交，blendDiagnostics含最多6次结果与16个世界坐标定位点。复杂错位端面不能靠半径搜索保证修好，应按来源边界重建局部过渡面，检查实件而非只看作业成功。
 
-原生Services支持union的2–33份单实体来源融合，结果须为单一连通实体；可选blendRadiusMm仅修顺当前布尔历史中不同来源的尖锐交线，至多64条。标量固定半径不自动缩小，显式范围才求解；未命中或范围内全部修顺失败整步不提交；融合成功不代表所有外形缺陷已处理。原生fillet/smoothTransition当前支持数值或显式范围radius及selector.edgesNear世界毫米点/范围，sharpOnly为true，至多64条；其他选择器/沿边变半径规律明确拒绝，不跨核传面边号。复杂来源必须先读取Services实际能力和编译语义，缺少时明确阻止，不切本地兜底。
+本地精确计算支持union的2–33份单实体来源融合，结果须为单一连通实体；可选blendRadiusMm仅修顺当前布尔历史中不同来源的尖锐交线，至多64条。标量固定半径不自动缩小，显式范围才求解；未命中或范围内全部修顺失败整步不提交；融合成功不代表所有外形缺陷已处理。原生fillet/smoothTransition当前支持数值或显式范围radius及selector.edgesNear世界毫米点/范围，sharpOnly为true，至多64条；其他选择器/沿边变半径规律明确拒绝，不跨核传面边号。先核对来源实体和选边。
 
 语义圆角使用selector:{seamBetween:{a:特征ID,b:特征ID}}、edgesNear:{pointMm,radiusMm,sharpOnly}或facesFromFeature:{featureId,role}，每次重建由当前OCCT历史解析，不保存面号。smoothTransition/fillet的radius可为正数或{maxMm,minMm,stepRatio:0.75,maxAttempts:6}，区间内只重用同一来源，不重建前缀；回执radiusSearchReport写明实际半径与逐次结果。probeBlendRadius({context,bodyId,selector,maxMm,minMm,stepRatio?,maxAttempts?})只读当前独立BRep副本，不改变revision、历史和选择；feasibleMaxMm为最多6个下降样本中的最大可行半径，不是认证全局最大值。全部失败返回feasibility:infeasible、feasibleMaxMm:null和tried；不自动应用。优先给用户允许的区间，回显radiusUsedMm。
 
@@ -401,8 +385,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -460,14 +442,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -566,8 +542,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -625,14 +599,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -713,8 +681,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -772,14 +738,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -884,8 +844,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -943,14 +901,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -1000,7 +952,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.discovery
 
-WebCAD 是可独立运行的小五金作图软件，Agent 与 Services 是可选扩展。公开历史案例经通用化，不分发公司资料、原图句柄或私有工具路径；沿用的参数与历史量测不是自主源几何或本次验收。recipes.pg 开头的旧 docId 仅作兼容别名，正文不以货号标识案例。首次连接先读 automation/agent-start.html 或机器可读 automation/agent-start.json。connect().onboarding 为 version=1 静态引导：绑定用户选定标签页 → capabilities.list → 当前 CDP 文档 → Runtime.evaluate 调用 connect 并检查 canExecute/blockers → 相关契约 → run → 回执与画面读回。当前宿主实际文档优先；连接传输失败不等于页面 API 不可用，不刷新已有工程或安装服务绕过权限。可选本地技能/客户端由 automation/agent-kit.json 列出，automation/install-agent.ps1 仅 host-opt-in 安装；页面脚本调用不要求先安装。
+WebCAD 是可独立运行的小五金作图软件，Agent 与标志文件转换 是可选扩展。公开历史案例经通用化，不分发公司资料、原图句柄或私有工具路径；沿用的参数与历史量测不是自主源几何或本次验收。recipes.pg 开头的旧 docId 仅作兼容别名，正文不以货号标识案例。首次连接先读 automation/agent-start.html 或机器可读 automation/agent-start.json。connect().onboarding 为 version=1 静态引导：绑定用户选定标签页 → capabilities.list → 当前 CDP 文档 → Runtime.evaluate 调用 connect 并检查 canExecute/blockers → 相关契约 → run → 回执与画面读回。当前宿主实际文档优先；连接传输失败不等于页面 API 不可用，不刷新已有工程或安装服务绕过权限。可选本地技能/客户端由 automation/agent-kit.json 列出，automation/install-agent.ps1 仅 host-opt-in 安装；页面脚本调用不要求先安装。
  本机 Python 直传看 onboarding.localCad 和 api.local-cad。搜索时 compact:true 只取精简候选，选定后用 getTools 取得完整卡。重连同时提供 compact:true、knownCatalogHash 和 knownDocsHash，两个哈希均匹配才省略静态 agentProtocol 和完整候选说明；compactApplied=true 时复用本机已验证的协议。任何失配回到完整握手。动态状态、修订和更多结果的游标仍取本次响应。搜索自动附带的完整契约最多64000字符；contractIdsOmitted/contractReadPolicy.omissions 明确列出未附带项与原因。显式 toolIds 不受此字符预算影响，getTools 按需读取完整卡。快捷模型优先 template.kind。首次通过获授权页面脚本通道调用 api.connect({queries:[简短能力关键词]})。无需先遍历源文件或下载全库。connect 同时给出精简的实时 requestContext、ready/busy/preview、最多20个当前实体引用、目录/文档哈希和搜索结果；内核未就绪仍可查契约。queries 数组最多 4 项，每项最多 500 字符；limit 是每项返回条数（整数 1..10，默认 5），不是查询条数上限。超过 4 项查询与 limit 超范围会分别说明。结果是相关候选，不自动解释自然语言、不生成操作计划。category 可用于单独 searchTools 过滤；query 为空时分页列出全部工具。
 接着 getTools({ids:[选中的工具ID],expectedCatalogHash:connect返回的catalogHash}) 一次读完整契约，最多20项。includeContracts:true 可在 connect 中直接取得前20个去重命中的契约，contractIdsOmitted 明示未附带的其余ID。已完整缓存的卡可传 knownHashes:{工具ID:docsHash}；匹配只返回 not_modified，新增或变化返回 read.card，未知ID逐项返回 error，不丢失其他卡。不可仅见过摘要哈希就声称持有完整卡。getTools 不省略约束、不截断 schema；getTool 保持兼容。
 connect 可传 knownCatalogHash/knownDocsHash 检查整体漂移；changed 只表示静态说明变化，实时状态始终重新读取。manifest.json 为每张卡/每篇文档提供 docsHash，可比较增删变化；已删除ID必须从宿主缓存移除。readDocs({docId,knownHash}) 可复用完整文档缓存；knownHash 与 cursor 不可同时使用，分页文档须取完才能缓存为完整文档。缓存版本不能代替当前页面状态。
@@ -1035,8 +987,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -1094,14 +1044,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -1151,7 +1095,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.display-preferences
 
-设置主菜单分风格、渲染设置、Services、精度、吸附、语言和参数。风格预设支持原绿色 #0c827d 和灰度 #666666；唯一配置经 getServices/setServices；授权只读 hasCredential，远程几何以实际已验收 capability 为准。dimensionPrecisionMm 默认0.01 mm、范围0.000001–10；anglePrecisionDeg 默认0.1°、范围0.000001–90。只用于鼠标交互移动/旋转步长；手工输入、表达式和 API 显式数值按原值建模，预览与提交一致。显示设置和步长不改写几何，内核容差独立。工具卡 numericInputPolicy 及参数 unit/quantityKind/quantizationPolicy 公开数值语义；执行回执 numericInput 提供 requestedParams/effectiveParams。themeColor 为 #RRGGBB，默认 #2563eb；snapThresholdMm 为 0–10 mm，默认0.2（20丝），0关闭拖动吸附。吸附后下一次拖动跳过吸附。透视+边线显示曲面三角网格，只是显示网格，不是精确等参线。setDisplayPreferences({context,values})：defaultColor/background 为 #RRGGBB，defaultFinish 为材质键；environmentMode 为 hdr（HDR 环境反射，所有金属默认）或 studio（可选产品摄影棚侧光）。exposure 0.1–3；environmentIntensity 0–3，默认1.2；environmentRotation/lightAzimuth -180–180 度（绕世界Z）；lightElevation -89–89 度；roughnessOffset 0–0.6（只影响金属）；keyIntensity/fillIntensity/ambientIntensity 0–6。字段均可部分更新。getState().displayPreferences 读当前值。cookie 保存一年，同源浏览器自动读取，persisted=false 表示未持久化。全局设置不属于工程撤销历史；单体显式颜色和材质优先，工程 document.appearance finish:null 跟随全局，否则保持工程覆盖。UI 可选标准、柔和、明暗对比预设或恢复默认。studio 使用与 CadViewer 相同的侧上方长条柔光箱、背侧轮廓光与暗反射区；lightAzimuth/lightElevation 控制相机坐标中的主光方向（默认 -65°/25°），environmentRotation 在此模式附加主光方位偏转。hdr 保留原世界环境和方向约定。曝光与定制灯光保持可调；仅完整匹配旧标准默认灯光的 Cookie 恢复为 HDR 和标准反射亮度1.2；自定义灯光、粗糙度与颜色保留。环境反射方向与直接光源方向是不同设置；金属实物显示对可见不透明实体自动增加基于深度与法线的局部遮蔽，凹槽/LOGO槽壁附近变暗，不修改几何或实际深度。setView({display:"solid"}) 隐藏辅助边线仍保留遮蔽；display:"edges" 使用可辨认的金属边线（不透明度0.38），金色材质为深暖色边界，选中与选边高亮保持清晰；solid 仍隐藏辅助边线。浅金A1及24K B2、亮镍、枪色默认采用mirror镜面配置，材质列表见api.metal-materials。浅金粗糙度0.055，studio 采用锐利柔光箱反射和暗部条带，hdr 保留真实环境反射；自定义粗糙度增量仍生效。纯线框、透明显示不启用遮蔽。getState().display.metalRendering 读回实际启用状态、采样数及投影。遮蔽是屏幕空间近似，仅使用当前可见表面，不代表离线光线追踪或隐藏表面的完整阴影。金属凹凸不等于实体几何缺陷。
+设置主菜单分风格、渲染设置、本地计算设置、精度、吸附、语言和参数。风格预设支持原绿色 #0c827d 和灰度 #666666。dimensionPrecisionMm 默认0.01 mm、范围0.000001–10；anglePrecisionDeg 默认0.1°、范围0.000001–90。只用于鼠标交互移动/旋转步长；手工输入、表达式和 API 显式数值按原值建模，预览与提交一致。显示设置和步长不改写几何，内核容差独立。工具卡 numericInputPolicy 及参数 unit/quantityKind/quantizationPolicy 公开数值语义；执行回执 numericInput 提供 requestedParams/effectiveParams。themeColor 为 #RRGGBB，默认 #2563eb；snapThresholdMm 为 0–10 mm，默认0.2（20丝），0关闭拖动吸附。吸附后下一次拖动跳过吸附。透视+边线显示曲面三角网格，只是显示网格，不是精确等参线。setDisplayPreferences({context,values})：defaultColor/background 为 #RRGGBB，defaultFinish 为材质键；environmentMode 为 hdr（HDR 环境反射，所有金属默认）或 studio（可选产品摄影棚侧光）。exposure 0.1–3；environmentIntensity 0–3，默认1.2；environmentRotation/lightAzimuth -180–180 度（绕世界Z）；lightElevation -89–89 度；roughnessOffset 0–0.6（只影响金属）；keyIntensity/fillIntensity/ambientIntensity 0–6。字段均可部分更新。getState().displayPreferences 读当前值。cookie 保存一年，同源浏览器自动读取，persisted=false 表示未持久化。全局设置不属于工程撤销历史；单体显式颜色和材质优先，工程 document.appearance finish:null 跟随全局，否则保持工程覆盖。UI 可选标准、柔和、明暗对比预设或恢复默认。studio 使用与 CadViewer 相同的侧上方长条柔光箱、背侧轮廓光与暗反射区；lightAzimuth/lightElevation 控制相机坐标中的主光方向（默认 -65°/25°），environmentRotation 在此模式附加主光方位偏转。hdr 保留原世界环境和方向约定。曝光与定制灯光保持可调；仅完整匹配旧标准默认灯光的 Cookie 恢复为 HDR 和标准反射亮度1.2；自定义灯光、粗糙度与颜色保留。环境反射方向与直接光源方向是不同设置；金属实物显示对可见不透明实体自动增加基于深度与法线的局部遮蔽，凹槽/LOGO槽壁附近变暗，不修改几何或实际深度。setView({display:"solid"}) 隐藏辅助边线仍保留遮蔽；display:"edges" 使用可辨认的金属边线（不透明度0.38），金色材质为深暖色边界，选中与选边高亮保持清晰；solid 仍隐藏辅助边线。浅金A1及24K B2、亮镍、枪色默认采用mirror镜面配置，材质列表见api.metal-materials。浅金粗糙度0.055，studio 采用锐利柔光箱反射和暗部条带，hdr 保留真实环境反射；自定义粗糙度增量仍生效。纯线框、透明显示不启用遮蔽。getState().display.metalRendering 读回实际启用状态、采样数及投影。遮蔽是屏幕空间近似，仅使用当前可见表面，不代表离线光线追踪或隐藏表面的完整阴影。金属凹凸不等于实体几何缺陷。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -1182,8 +1126,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -1241,14 +1183,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -1329,8 +1265,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -1388,14 +1322,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -1447,7 +1375,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 抑制与恢复通过 feature.edit 执行。先调用 getState({include:["features","bodies"]}) 核实 featureId 和 refs，再提交 {featureId,params:{},suppressed:true}。暂停会保留配方并使下游暂停，suppressed:false 只释放自己的开关。恢复前先读 suppressionState.blockedBy。需要保留配方请用 files.save 的 mode=editable。上游参数变化时，带 topologyReferences 的受支持面钻孔或指定棱倒角、圆角按几何证据重建。对应不唯一会失败，按 error.featureFailure 核查受影响步骤并重新选取。视口按同一修订恢复选择，几何位置变化时请重新点取操作点。
 
-纯图像浮雕（无人工点、无局部编辑）默认在 Services 使用 fit.quality v1：document.reliefDesign 的 draft.fieldSettings.servicesQuality={mode:"adaptive"|"off",maxControlSide:16–1025}，默认 adaptive/513（高级配置可提高到1025）。原始 u16 高度来源参与自适应控制网，report.fit.report.quality.ladder 回读实际控制网和采样误差；浏览器独立复核哈希、锁点和目标高度；65×65默认浏览器控制网在预算到达时保留当前候选，数值/图像技术参数折叠显示。该采样误差不是制造公差；默认 candidate：超出用户精度目标仍可预览、应用、保存和撤销，报告实际偏差；仅显式 strict 请求才按接受误差拒绝。图像导入网格长边留空时按实际像素、毫米尺寸与加工精度取129–1025且不放大；手动数字显式覆盖，模糊默认0。1025草稿高度网格随工程保存。 浮雕设计约束草稿使用document.reliefDesign，面加工→设计草稿有同等编辑入口。新建expectedDraftRevision:0，修改传当前草稿revision；getState({include:["reliefDesigns"]})读取。保存人工毫米点、支撑、孔和保护区，随工程撤销/历史/保存恢复；不从参考图亮度推断高度。reliefDesignFit在已解当前场上提供fit/get/cancel受保护数值B样条拟合与误差回读，不等于真实BRep加工。reliefDesignField solve/get/cancel/candidate提供可取消数值场、真实残差和保留圆形/矩形支撑、孔和保护基线的采样闭网格候选；返回边界近似界，无法保留孔拓扑时明确阻断。 动态落地用 transform 的 params:{align:{axis:"z",to:"min",valueMm:0}}，省略placement、mode和其他平移字段；每次重建按当前精确BRep包围盒重新计算位移，getState().bodies[].alignmentReport读回实际deltaMm。第一次feature.edit切换到align时移除旧定位/平移字段，保留未覆盖的旋转和比例；显式混入新平移字段仍报错。页面bodies.bounds可能是保守显示范围，精确最低点通过measure读取。所有编辑动作均使用 execute({context,idempotencyKey,action,args}) 或 run 的 execute 步骤。先 getTool({id:动作名称})，不要猜字段。document.rename 修改工程名称；feature.rename 可改导入件名称；body.visibility 指定 bodyIds/visible；body.appearance 设置 color/finish；document.appearance 设置工程默认 finish；body.explode 拆多实体组合；body.align 平移对齐；history.restore 回到保留的工程状态。后三者成功提交后的 validation.geometry=passed 表示经过重建，no_change 为 unchanged；外观/显隐/改名的几何保持 unchanged。该字段不证明当前画面已渲染或工程已保存。颜色 #RRGGBB，null 重置；finish:null 跟随工程，design 显示原色，金属材质暂时盖住原色但保留其数值。getState().colors/appearance/renderFinish/hidden 可读回。外观/显隐/改名不重算几何，保存到 .webcad 且支持撤销。preview.start 的普通特征 args 同 feature.add；文件来源用 fileImport:{resourceId,placement}。回执返回 previewId/generation，更新用 preview.update 的 expectedGeneration，提交或取消也必须带当前预览身份；旧 UI 预览继续接受空 args。草稿不改工程 revision。
+纯图像浮雕（无人工点、无局部编辑）默认在本地使用 fit.quality v1：document.reliefDesign 的 draft.fieldSettings.servicesQuality={mode:"adaptive"|"off",maxControlSide:16–1025}，默认 adaptive/513（高级配置可提高到1025）。原始 u16 高度来源参与自适应控制网，report.fit.report.quality.ladder 回读实际控制网和采样误差；浏览器独立复核哈希、锁点和目标高度；65×65默认浏览器控制网在预算到达时保留当前候选，数值/图像技术参数折叠显示。该采样误差不是制造公差；默认 candidate：超出用户精度目标仍可预览、应用、保存和撤销，报告实际偏差；仅显式 strict 请求才按接受误差拒绝。图像导入网格长边留空时按实际像素、毫米尺寸与加工精度取129–1025且不放大；手动数字显式覆盖，模糊默认0。1025草稿高度网格随工程保存。 浮雕设计约束草稿使用document.reliefDesign，面加工→设计草稿有同等编辑入口。新建expectedDraftRevision:0，修改传当前草稿revision；getState({include:["reliefDesigns"]})读取。保存人工毫米点、支撑、孔和保护区，随工程撤销/历史/保存恢复；不从参考图亮度推断高度。reliefDesignFit在已解当前场上提供fit/get/cancel受保护数值B样条拟合与误差回读，不等于真实BRep加工。reliefDesignField solve/get/cancel/candidate提供可取消数值场、真实残差和保留圆形/矩形支撑、孔和保护基线的采样闭网格候选；返回边界近似界，无法保留孔拓扑时明确阻断。 动态落地用 transform 的 params:{align:{axis:"z",to:"min",valueMm:0}}，省略placement、mode和其他平移字段；每次重建按当前精确BRep包围盒重新计算位移，getState().bodies[].alignmentReport读回实际deltaMm。第一次feature.edit切换到align时移除旧定位/平移字段，保留未覆盖的旋转和比例；显式混入新平移字段仍报错。页面bodies.bounds可能是保守显示范围，精确最低点通过measure读取。所有编辑动作均使用 execute({context,idempotencyKey,action,args}) 或 run 的 execute 步骤。先 getTool({id:动作名称})，不要猜字段。document.rename 修改工程名称；feature.rename 可改导入件名称；body.visibility 指定 bodyIds/visible；body.appearance 设置 color/finish；document.appearance 设置工程默认 finish；body.explode 拆多实体组合；body.align 平移对齐；history.restore 回到保留的工程状态。后三者成功提交后的 validation.geometry=passed 表示经过重建，no_change 为 unchanged；外观/显隐/改名的几何保持 unchanged。该字段不证明当前画面已渲染或工程已保存。颜色 #RRGGBB，null 重置；finish:null 跟随工程，design 显示原色，金属材质暂时盖住原色但保留其数值。getState().colors/appearance/renderFinish/hidden 可读回。外观/显隐/改名不重算几何，保存到 .webcad 且支持撤销。preview.start 的普通特征 args 同 feature.add；文件来源用 fileImport:{resourceId,placement}。回执返回 previewId/generation，更新用 preview.update 的 expectedGeneration，提交或取消也必须带当前预览身份；旧 UI 预览继续接受空 args。草稿不改工程 revision。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -1478,8 +1406,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -1537,14 +1463,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -1601,7 +1521,7 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 失败先读 code、message、path 和提交状态，向用户简短说明具体问题与下一步。保留原始诊断供查询，不倾倒堆栈或凭证；不吞错或伪报成功。
 
 1. 参数或选取无效：按当前工具卡修正相关字段；不因一次格式错误结束任务。权限、来源、工程身份及完整性检查仅阻止不符合条件的操作。
-2. unknown/断线/超时：用原 getJob、getBatchReceipt、getServicesJob/getServicesRequest 查询回执。不新建 key 重放结果未知的写入；其他独立工作可继续。cancel 只是停止请求，本地超时提醒仍继续原任务。
+2. unknown/断线/超时：用原 getJob、getBatchReceipt、getState 查询回执。不新建 key 重放结果未知的写入；其他独立工作可继续。cancel 只是停止请求，本地超时提醒仍继续原任务。
 3. partial：前面成功的提交保留，只处理失败或未执行部分，不重建已成功部分。
 4. 几何候选沿已有 preview.start/update/cancel，在确认 not_committed、有明确修正依据、支持的工具与剩余共享预算时继续；preview.commit 沿用当前任务已获授权，不另加确认。不得擅改尺寸、孔、深度、R或精度。候选不重置共享预算。
 5. 工具不支持时可继续查询等价能力和诊断；来源、单位、孔和输出语义仍须保持。不得把网格当作精确 BRep，也不以另一个内核掩盖尚未实现的操作。
@@ -1627,7 +1547,7 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 
 读取工具卡与实际能力；仅选择输入、输出、孔洞、尺寸和深度语义一致的已支持工具。没有等价工具时说明缺口并停止，不换核兜底。
 
-代码：`ADAPTIVE_FAMILY_UNMATCHED`、`AGENT_COMPOSER_UNAVAILABLE`、`ANALYTIC_FAMILY_UNMATCHED`、`CAPABILITY_UNAVAILABLE`、`CONTINUITY_UNSUPPORTED`、`CONTINUOUS_SCULPT_UNAVAILABLE`、`DESIGN_CHECK_UNSUPPORTED`、`DOMAIN_SHAPE_UNSUPPORTED`、`END_ROUNDING_UNSUPPORTED`、`ENGINE_UNAVAILABLE`、`EVIDENCE_UNAVAILABLE`、`FAIRING_SOURCE_UNSUPPORTED`、`FORMAT_UNSUPPORTED`、`FORMAT_VARIANT_UNSUPPORTED`、`GUIDED_LOFT_BINDING_SHAPE_MISSING`、`GUIDED_LOFT_BINDING_SOURCE_UNSUPPORTED`、`HOST_UNAVAILABLE`、`LOCAL_VECTOR_UNSUPPORTED`、`LOFT_GUIDE_UNSUPPORTED`、`LOFT_POINT_CAP_UNSUPPORTED`、`MESH_BOOLEAN_UNAVAILABLE`、`MESH_BREP_UNAVAILABLE`、`MESH_OPERATION_UNAVAILABLE`、`MESH_RECOVERY_UNAVAILABLE`、`MESH_TOOL_UNAVAILABLE`、`MESH_TOPOLOGY_UNAVAILABLE`、`NATIVE_ACCEPTANCE_INVALID`、`NATIVE_POLISHING_NETWORK_UNAVAILABLE`、`OPERATION_TBD`、`OPERATION_UNAVAILABLE`、`PDF_RENDERER_UNAVAILABLE`、`PIPELINE_OPTION_UNSUPPORTED`、`PROFILE_CONSTRAINT_UNSUPPORTED`、`PROJECT_SNAPSHOT_UNAVAILABLE`、`REFINE_UNSUPPORTED`、`RELIEF_PATCH_UNSUPPORTED`、`RELIEF_PLAN_UNSUPPORTED`、`RELIEF_SHOULDER_UNSUPPORTED`、`RELIEF_SOURCE_UNSUPPORTED`、`RELIEF_UNSUPPORTED`、`RELIEF_WORKER_UNAVAILABLE`、`SCOPE_EXPANSION_REQUIRED`、`SCULPT_UNSUPPORTED_FACE`、`SELECTION_UNSUPPORTED`、`SERVICES_OPERATION_UNAVAILABLE`、`SERVICES_UNAVAILABLE`、`TARGET_PEAK_UNAVAILABLE`、`UNKNOWN_OPERATION`、`UNSUPPORTED_CURVE_PROJECTION`、`UNSUPPORTED_FORMAT`、`VARIABLE_FAMILY_UNMATCHED`、`VOLUME_UNAVAILABLE`、`WIDTH_FAMILY_UNMATCHED`、`WORKBENCH_DEFINITION_NOT_FOUND`、`WORKBENCH_EXTENSION_NOT_CALLABLE`、`WORKBENCH_EXTENSION_NOT_FOUND`、`WORKBENCH_INTERPRETER_UNAVAILABLE`、`WORKBENCH_NOT_FOUND`
+代码：`ADAPTIVE_FAMILY_UNMATCHED`、`AGENT_COMPOSER_UNAVAILABLE`、`ANALYTIC_FAMILY_UNMATCHED`、`CAPABILITY_UNAVAILABLE`、`CONTINUITY_UNSUPPORTED`、`CONTINUOUS_SCULPT_UNAVAILABLE`、`DESIGN_CHECK_UNSUPPORTED`、`DOMAIN_SHAPE_UNSUPPORTED`、`END_ROUNDING_UNSUPPORTED`、`ENGINE_UNAVAILABLE`、`EVIDENCE_UNAVAILABLE`、`FAIRING_SOURCE_UNSUPPORTED`、`FORMAT_UNSUPPORTED`、`FORMAT_VARIANT_UNSUPPORTED`、`GUIDED_LOFT_BINDING_SHAPE_MISSING`、`GUIDED_LOFT_BINDING_SOURCE_UNSUPPORTED`、`HOST_UNAVAILABLE`、`LOCAL_VECTOR_UNSUPPORTED`、`LOFT_GUIDE_UNSUPPORTED`、`LOFT_POINT_CAP_UNSUPPORTED`、`MESH_BOOLEAN_UNAVAILABLE`、`MESH_BREP_UNAVAILABLE`、`MESH_OPERATION_UNAVAILABLE`、`MESH_RECOVERY_UNAVAILABLE`、`MESH_TOOL_UNAVAILABLE`、`MESH_TOPOLOGY_UNAVAILABLE`、`NATIVE_ACCEPTANCE_INVALID`、`NATIVE_POLISHING_NETWORK_UNAVAILABLE`、`OPERATION_UNAVAILABLE`、`PDF_RENDERER_UNAVAILABLE`、`PIPELINE_OPTION_UNSUPPORTED`、`PROFILE_CONSTRAINT_UNSUPPORTED`、`PROJECT_SNAPSHOT_UNAVAILABLE`、`REFINE_UNSUPPORTED`、`RELIEF_PATCH_UNSUPPORTED`、`RELIEF_PLAN_UNSUPPORTED`、`RELIEF_SHOULDER_UNSUPPORTED`、`RELIEF_SOURCE_UNSUPPORTED`、`RELIEF_UNSUPPORTED`、`RELIEF_WORKER_UNAVAILABLE`、`SCOPE_EXPANSION_REQUIRED`、`SCULPT_UNSUPPORTED_FACE`、`SELECTION_UNSUPPORTED`、`TARGET_PEAK_UNAVAILABLE`、`UNKNOWN_OPERATION`、`UNSUPPORTED_CURVE_PROJECTION`、`UNSUPPORTED_FORMAT`、`VARIABLE_FAMILY_UNMATCHED`、`VOLUME_UNAVAILABLE`、`WIDTH_FAMILY_UNMATCHED`、`WORKBENCH_DEFINITION_NOT_FOUND`、`WORKBENCH_EXTENSION_NOT_CALLABLE`、`WORKBENCH_EXTENSION_NOT_FOUND`、`WORKBENCH_INTERPRETER_UNAVAILABLE`、`WORKBENCH_NOT_FOUND`
 
 ### detail-support
 
@@ -1659,7 +1579,7 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 
 通过现有设置核对连接与存储；保留工程，向负责该环境的宿主请求处理，不建立替代服务或改写运行目录。
 
-代码：`AGENT_URL_INVALID`、`DATA_ROOT_IN_USE`、`DATA_ROOT_INVALID`、`GATEWAY_CONFIG_INVALID`、`IIS_RUNTIME_UNAVAILABLE`、`LIBRARY_STORAGE_UNAVAILABLE`、`SERVICES_CONFIG_INVALID`、`SERVICES_CONFIG_REQUIRED`、`STORAGE_UNAVAILABLE`
+代码：`AGENT_URL_INVALID`、`DATA_ROOT_IN_USE`、`DATA_ROOT_INVALID`、`GATEWAY_CONFIG_INVALID`、`IIS_RUNTIME_UNAVAILABLE`、`LIBRARY_STORAGE_UNAVAILABLE`、`SERVICES_CONFIG_INVALID`、`STORAGE_UNAVAILABLE`
 
 ### selection
 
@@ -1683,7 +1603,7 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 
 保留原资源/任务标识；由宿主重新提供同一来源或重新取得已有工件与句柄，核对哈希后继续。
 
-代码：`ARTIFACT_NOT_FOUND`、`ARTIFACT_UNAVAILABLE`、`ASSET_NOT_FOUND`、`HANDLE_REQUIRED`、`LIBRARY_ENTRY_NOT_FOUND`、`RESOURCE_EXPIRED`、`SERVICES_SOURCE_UNAVAILABLE`
+代码：`ARTIFACT_NOT_FOUND`、`ARTIFACT_UNAVAILABLE`、`ASSET_NOT_FOUND`、`HANDLE_REQUIRED`、`LIBRARY_ENTRY_NOT_FOUND`、`RESOURCE_EXPIRED`
 
 ### transfer
 
@@ -1723,7 +1643,7 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 
 检查最终回执和仍保留的已提交步骤；取消请求不等于内核已停止，只有最终停止状态才能开始后续计算。
 
-代码：`BATCH_CANCELLED`、`CANCELLED`、`JOB_CANCELED`、`JOB_CANCELLED`、`LOGO_READ_CANCELLED`、`PREVIEW_CANCELLED`、`SERVICES_JOB_CANCELLED`、`SERVICES_JOB_FINISHED_BEFORE_CANCEL`、`WORKER_CANCELLED`
+代码：`BATCH_CANCELLED`、`CANCELLED`、`JOB_CANCELED`、`JOB_CANCELLED`、`LOGO_READ_CANCELLED`、`PREVIEW_CANCELLED`、`WORKER_CANCELLED`
 
 ### execution
 
@@ -1739,7 +1659,7 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 
 读取 blendDiagnostics 的失败半径、位置及轮廓数量；依据真实几何修正局部范围或源面，不自动重试相同候选。
 
-代码：`BLEND_BUILD_FAILED`、`BLEND_RADIUS_INFEASIBLE`、`CLOSED_GRINDING_CHAIN_REJECTED`、`GEOMETRY_CAPACITY`、`GEOMETRY_CONFLICT`、`GEOMETRY_FAILED`、`GEOMETRY_INVALID`、`GRINDING_STRIP_REJECTED`、`MESH_BOOLEAN_INVALID`、`REFINE_FAILED`、`RELIEF_GEOMETRY_INVALID`、`RELIEF_INTERSECTION`、`RELIEF_MULTIVALUED`、`RELIEF_NOT_CLOSED`、`WORKBENCH_BUILD_FAILED`、`WORKBENCH_CLEARANCE_FAILED`、`WORKBENCH_INTERPRETER_FAILED`
+代码：`BLEND_BUILD_FAILED`、`BLEND_RADIUS_INFEASIBLE`、`CLOSED_GRINDING_CHAIN_REJECTED`、`GEOMETRY_CAPACITY`、`GEOMETRY_CONFLICT`、`GEOMETRY_INVALID`、`GRINDING_STRIP_REJECTED`、`MESH_BOOLEAN_INVALID`、`OCCT_FAILURE`、`REFINE_FAILED`、`RELIEF_GEOMETRY_INVALID`、`RELIEF_INTERSECTION`、`RELIEF_MULTIVALUED`、`RELIEF_NOT_CLOSED`、`WORKBENCH_BUILD_FAILED`、`WORKBENCH_CLEARANCE_FAILED`、`WORKBENCH_INTERPRETER_FAILED`
 
 ### detail-segment
 
@@ -1779,7 +1699,7 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 
 重新握手并读取匹配版本的完整契约；工程先保存，不能用旧包或旧编号继续写入。
 
-代码：`CATALOG_CHANGED`、`DOCUMENT_VERSION_UNSUPPORTED`、`KERNEL_BUILD_CHANGED`、`OPERATION_VERSION_UNSUPPORTED`、`RELIEF_EDIT_VERSION`、`SCHEMA_MISMATCH`、`SERVICES_MIGRATION_REQUIRED`、`SERVICES_PROTOCOL_MISMATCH`
+代码：`CATALOG_CHANGED`、`DOCUMENT_VERSION_UNSUPPORTED`、`KERNEL_BUILD_CHANGED`、`OPERATION_VERSION_UNSUPPORTED`、`RELIEF_EDIT_VERSION`、`SCHEMA_MISMATCH`、`SERVICES_PROTOCOL_MISMATCH`
 
 ### capacity
 
@@ -1787,7 +1707,7 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 
 读取对应容量限制，按来源允许的部件/工程拆分或释放无用资源；不能自动减细节、降精度或改用另一内核。
 
-代码：`CHECKPOINT_CLIENT_CAPACITY`、`CONTOUR_TOO_COMPLEX`、`FILE_TOO_LARGE`、`GEOMETRY_SOURCE_LIMIT`、`IMPORT_TOO_LARGE`、`LOFT_COMPLEXITY`、`MESH_DISPLAY_CAPACITY`、`MESH_SIZE_LIMIT`、`PROFILE_CONSTRAINT_LIMIT`、`REFINE_LIMIT`、`RELIEF_EDIT_CAPACITY`、`RELIEF_PLAN_LIMIT`、`RESOURCE_LIMIT`、`RESULT_TOO_LARGE`、`RESULT_TOO_LARGE_FOR_CLIENT`、`SCULPT_CAPACITY`、`SIZE_LIMIT`、`SOURCE_BUDGET_EXCEEDED`
+代码：`CHECKPOINT_CLIENT_CAPACITY`、`CONTOUR_TOO_COMPLEX`、`FILE_TOO_LARGE`、`GEOMETRY_SOURCE_LIMIT`、`IMPORT_TOO_LARGE`、`LOFT_COMPLEXITY`、`MESH_DISPLAY_CAPACITY`、`MESH_SIZE_LIMIT`、`PROFILE_CONSTRAINT_LIMIT`、`REFINE_LIMIT`、`RELIEF_EDIT_CAPACITY`、`RELIEF_PLAN_LIMIT`、`RESOURCE_LIMIT`、`RESULT_TOO_LARGE`、`RESULT_TOO_LARGE_FOR_CLIENT`、`SCULPT_CAPACITY`、`SIZE_LIMIT`
 
 ### detail-span
 
@@ -1828,14 +1748,6 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 选择 A 或 B。请先查看已有画面，避免覆盖。
 
 代码：`COMPARE_SLOT_INVALID`
-
-### sequence
-
-这组依赖需要按已提交的当前结果顺序执行。
-
-核对前序已提交步骤，仅把未完成部分按依赖顺序规划为有界步骤。
-
-代码：`COMPLEX_BATCH_REQUIRES_SEQUENTIAL`、`SERIAL_REBUILD_REQUIRED`
 
 ### binding
 
@@ -1977,7 +1889,7 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 
 原任务的执行或提交结果尚未确认（超时/断线时请读 error.message 中的操作名、请求/幂等键、elapsedMs/timeoutMs、请求体量级）。
 
-先 getServicesRequest（或 getServicesJob/getJob）按原幂等键/jobId 查询并对账；确认前不要重放、换键或另起计算。勿盲目重算。
+先 getJob 或 getBatchReceipt按原幂等键/jobId 查询并对账；确认前不要重放、换键或另起计算。勿盲目重算。
 
 代码：`HOST_INTERRUPTED`、`HOST_TIMEOUT`、`JOB_NOT_FOUND`、`JOB_RESULT_UNAVAILABLE`、`JOB_TIMEOUT`、`OBSERVATION_CANCELLED`、`PREVIOUS_ATTEMPT_UNKNOWN`、`receipt_unavailable`、`RECOVERY_RESULT_UNRESOLVED`、`REQUEST_NOT_FOUND`、`RESULT_NOT_READY`、`RESULT_UNKNOWN`、`SERVICE_STOPPING`、`SERVICES_CONNECTION_UNKNOWN`、`TIMEOUT`
 
@@ -2181,13 +2093,13 @@ PDF页面渲染或渲染底图校验未通过。
 
 代码：`RELIEF_DESIGN_OUTSIDE`、`RELIEF_OUTSIDE_FACE`、`RELIEF_SAMPLE_OUTSIDE`、`RELIEF_TARGET_OUTSIDE`、`SUBD_BRUSH_NO_HIT`、`TAP_DEPTH_INVALID`、`TAP_POINT_INVALID`
 
-### relief-services-required
+### relief-result
 
-临时控制网需要 Services 完成首次拟合。
+浮雕结果没有通过独立复核。
 
-保留当前设计并检查 Services 能力；如需本地执行，由用户明确选择浏览器拟合后重新准备。
+核对高度图、锁定区和拟合偏差，再重新准备。
 
-代码：`RELIEF_DESIGN_SERVICES_REQUIRED`
+代码：`RELIEF_GRID_INVALID`、`RELIEF_RESULT_INVALID`
 
 ### relief-reference
 
@@ -2205,21 +2117,13 @@ Sculta 源参数不符合当前语法。
 
 代码：`SCULTA_SOURCE_INVALID`
 
-### relief-services-response
+### sequence
 
-Services 浮雕响应与请求、哈希或误差不一致。
+这组依赖需要按已提交的当前结果顺序执行。
 
-保留当前工程，核对原任务与返回产物；不提交、不自动重算或回退。
+核对前序已提交步骤，仅把未完成部分按依赖顺序规划为有界步骤。
 
-代码：`SERVICES_RESPONSE_INVALID`
-
-### wait
-
-后台计算需要明确等待决定，或原等待决定已经过期。
-
-查询原任务并选择继续等待同一作业或受控停止；不自动重新提交。
-
-代码：`SERVICES_WAIT_DECISION_REQUIRED`、`SERVICES_WAIT_NOT_PENDING`
+代码：`SERIAL_REBUILD_REQUIRED`
 
 ### host-session
 
@@ -2299,8 +2203,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -2358,14 +2260,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -2446,8 +2342,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -2505,14 +2399,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -2562,7 +2450,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.exact-source-assets
 
-STEP/STP/BREP/BRP 每源256MiB，通过files.register的真实二进制资源导入；UI打开与插入预览共用。原字节按SHA-256存于v4 ZIP资产，别名归一step/brep；导入当前曲面实体不会恢复来源软件的鼻眼等语义或特征配方。v4工程的展开字节数、ZIP条目数与JSON元数据限额由files.capabilities().projectContainerLimits返回。运行工程最多2000特征，旧JSON/v3仍可读取。当前会话在全部保留状态都不再引用源资产后回收；默认保存仅保留最终对象必需的几何资产，不承诺保留导入原件、配方或时间线。STEP/BREP导出也走二进制资源，不在Agent回执内回传base64。IGES及Logo转换预算不变，Services精确检查点仍独立20MiB。输入预算不代表全范围性能保证；真实内核失败/超时保留原工程。读取files.capabilities().typedByteBudgets并使用唯一idempotencyKey以便安全取回同次导入回执。
+STEP/STP/BREP/BRP 每源256MiB，通过files.register的真实二进制资源导入；UI打开与插入预览共用。原字节按SHA-256存于v4 ZIP资产，别名归一step/brep；导入当前曲面实体不会恢复来源软件的鼻眼等语义或特征配方。v4工程的展开字节数、ZIP条目数与JSON元数据限额由files.capabilities().projectContainerLimits返回。运行工程最多2000特征，旧JSON/v3仍可读取。当前会话在全部保留状态都不再引用源资产后回收；默认保存仅保留最终对象必需的几何资产，不承诺保留导入原件、配方或时间线。STEP/BREP导出也走二进制资源，不在Agent回执内回传base64。IGES及Logo转换预算不变，历史精确检查点仍独立20MiB。输入预算不代表全范围性能保证；真实内核失败/超时保留原工程。读取files.capabilities().typedByteBudgets并使用唯一idempotencyKey以便安全取回同次导入回执。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -2593,8 +2481,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -2652,14 +2538,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -2741,8 +2621,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -2800,14 +2678,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -2950,8 +2822,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -3009,14 +2879,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -3100,8 +2964,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -3159,14 +3021,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -3247,8 +3103,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -3306,14 +3160,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -3458,8 +3306,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -3517,14 +3363,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -3610,8 +3450,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -3669,14 +3507,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -3764,8 +3596,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -3823,14 +3653,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -3916,8 +3740,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -3975,14 +3797,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -4037,7 +3853,7 @@ workbench.invokeExtension: contextPolicy=revision
 准备：明确真实尺寸、凹凸方向/深度、目标实体与支撑面，取得来源轮廓/高度数据；核对孔、细节与坐标标架。资源ID不是磁盘路径，来源必须由当前宿主支持的文件链路获取，不限定某个下载工具。
 路线：先读 api.pattern-machining，调用 planPatternMachining；根据返回的 blockers/候选能力读 api.logo、api.relief-taxonomy 或 api.mesh-relief-edit，再读目标卡。规划返回可行方向，不证明计算已成功。
 阶段：来源解析 → 轮廓/高度审阅 → 定位与适用范围核对 → 预览或计算 → 明确提交 → 核对结果 → 用户需要时导出。readLogo/prepare/preview 的返回值不能当最终加工回执。外部上传仍遵守来源授权。
-限制：读取当前卡和 getServicesCapabilities 的适用面、精度、来源复杂度与输出类型；不将平面成功外推到柱面/自由曲面。meshBoolean 不会自动得到精确 STEP。
+限制：读取当前卡和 getState 中的适用面、精度、来源复杂度与输出类型；不将平面成功外推到柱面/自由曲面。meshBoolean 不会自动得到精确 STEP。
 失败：区分来源没取得、轮廓不闭合、孔解释错误、支撑面不兼容、服务请求失败和未知提交。保留来源与诊断；不删细节/孔洞、不用粗网格、不改变深度来掩盖失败。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
@@ -4069,8 +3885,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -4128,14 +3942,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -4221,8 +4029,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -4280,14 +4086,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -4373,8 +4173,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -4432,14 +4230,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -4525,8 +4317,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -4584,14 +4374,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -4672,8 +4456,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -4731,14 +4513,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -4820,8 +4596,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -4879,14 +4653,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -4973,8 +4741,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -5032,14 +4798,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -5154,8 +4914,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -5213,14 +4971,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -5323,8 +5075,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -5382,14 +5132,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -5476,8 +5220,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -5535,14 +5277,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -5593,7 +5329,7 @@ workbench.invokeExtension: contextPolicy=revision
 ## api.mesh-assets
 
 完整网格承载：files.register({name,data})支持完整二进制和 ASCII STL，以及 webcad-mesh-f64-u32-v1 文件；files.import({context,resourceId,units,placement?,idempotencyKey})声明STL单位mm/cm/m/in，mesh格式固定mm。STL最多256MiB/2百万面，mesh字节最多768MiB/4百万结果面；这些是配置上限，实测范围看当前阶段报告，不能冒充全上限性能通过。只读源字节按SHA-256存储，不自动焊接近邻、删面、补孔或修复方向。rawMesh不冒充solidMesh/BRep；面积和包围盒来自正式Float64几何，体积及实体资格未知为null/未核。显示使用独立Float32坐标与previewOrigin，不能据预览导出或测量。保真STL未变换时导出原字节；明确变换的STL量化误差大于.005mm则拒绝，正式几何仍保留。多件 STL 按各自世界坐标写入同一文件。STEP 可写入闭合、朝外的分面网格，每个有效连通壳保留原三角面；与精确实体混合时各自保留几何类型。分面不拟合曲面，原始网格仍不支持 BREP 或精确面边工具。
-STEP/BREP同样可使用独立完整源资产（详见api.exact-source-assets）。工程v4是含完整源字节的ZIP，按类型白名单与哈希核验，展开字节和ZIP条目数限额见files.capabilities().projectContainerLimits，v1-v3保持读取，旧版本不能降级丢网格。历史只引用资产，所有保留历史不再使用才回收。大文件通过资源描述及二进制通道，不把百万坐标/base64放入Agent回执。编码/解码/导入在Worker完成；无网络即可读取保存的源、测量和导出。源文件没有制造单位证据，显式单位输入仅为使用者解释。Services新增同一入口的受控MeshWorker，真实source/codec/client/offline检查未通过时保持禁用；当前自交未经独立核验，布尔/自动修复不开放。
+STEP/BREP同样可使用独立完整源资产（详见api.exact-source-assets）。工程v4是含完整源字节的ZIP，按类型白名单与哈希核验，展开字节和ZIP条目数限额见files.capabilities().projectContainerLimits，v1-v3保持读取，旧版本不能降级丢网格。历史只引用资产，所有保留历史不再使用才回收。大文件通过资源描述及二进制通道，不把百万坐标/base64放入Agent回执。编码/解码/导入在Worker完成；无网络即可读取保存的源、测量和导出。源文件没有制造单位证据，显式单位输入仅为使用者解释。网格布尔和网格位移在本机执行。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -5624,8 +5360,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -5683,14 +5417,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -5771,8 +5499,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -5830,14 +5556,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -5918,8 +5638,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -5977,14 +5695,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -6065,8 +5777,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -6124,14 +5834,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -6212,8 +5916,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -6271,14 +5973,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -6410,8 +6106,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -6469,14 +6163,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -7108,7 +6796,7 @@ connect({queries:[本次能力]})或connect({toolIds:[已选ID]})获得当前状
 
 批次完成不等于每个设计要求通过。检查逐步status、progress、partial/unknown和实际几何。unknown先读getBatchReceipt/原job与状态，不重做已成功部件。幂等键是确认同一请求的手段，不是继续执行或绕过失败的开关。
 
-普通创建/加工/变换/模板按当前执行策略走本地WASM。复杂圆角等只有页面实际Services配置/能力和确定分流规则满足才走服务器；不能凭慢就改内核，服务器成功后还须页面接受结果。具体以当前getServicesRouting回读为准；本库不复制分流算法。
+创建、加工、变换、复杂曲面和浮雕都在浏览器工作线程中执行。长计算可继续等待或明确取消。以 getState 的修订、实体、测量和导出回读核对结果。
 
 
 ## api.modeling.problems.diagnosis
@@ -7120,7 +6808,7 @@ connect({queries:[本次能力]})或connect({toolIds:[已选ID]})获得当前状
 |现象或错误|先验证的原因|查询/处理工具|依据充分后可做|必须停止的情况|
 |---|---|---|---|---|
 |PARAM_SCHEMA_INVALID / PARAM_RANGE_INVALID|单位、半径/直径、字段、必填、范围|getTool/getTools，来源标注|修正错误参数，只重做失败部分|关键尺寸未确认，不能用模板默认代替|
-|CAPABILITY_UNAVAILABLE / UNKNOWN_OPERATION|实际页版本、对象是mesh还是BRep、执行许可|getTool/connect/getServicesRouting|选已支持且同几何意义路线|没有等价支持；不安装第二引擎绕过|
+|CAPABILITY_UNAVAILABLE / UNKNOWN_OPERATION|实际页版本、对象是mesh还是BRep、执行许可|getTool/connect/getState|选已支持且同几何意义路线|没有等价支持；不安装第二引擎绕过|
 |REVISION_CONFLICT / STALE_REFERENCE|用户编辑/改形/重载导致旧引用|getState/queryGeometry/queryReferences|按当前几何重新识别目标|仍有歧义；不能沿用原数字面边|
 |AMBIGUOUS_SELECTION / SELECTION_COUNT_CHANGED|过滤太宽、孔上下口、同R外角|queryGeometry，中心/法向/长度/邻接|缩小几何条件或明确多选与expectedCount|无法区分用户所指目标|
 |孔或槽没有出现|刀具不相交、方向错、深度错、加工模式错|measure/queryGeometry/inspectDesign|修正有证据的定位/贯穿范围|无法确认材料位置或用户要求|
@@ -7487,8 +7175,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -7546,14 +7232,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -7618,7 +7298,7 @@ planPatternMachining({context,intent})只读规划。intent.version=1；requeste
 小图案或分层矢量、精确STEP | readRelief→relief | BRep/STEP | 4–65采样，32层
 精确浮雕局部修整 | reliefSculpt，prepareReliefSculpt→feature.edit | BRep | 7–65局部网格，128笔
 外凸圆柱浮雕 | relief | BRep | 外凸、角宽≤90°、总高≤R×20%、无旋转
-层间肩部过渡 | reliefShoulder | BRep | 需要Services
+层间肩部过渡 | reliefShoulder | BRep | 本机计算
 已有STL局部修高 | sampleMeshRelief→meshReliefEdit | 网格 | 200000三角面
 圆形起伏底板 | meshReliefPlate | 网格 | 200000三角面
 照片/光影参考 | 先人工制作高度图，再meshHeightfieldRelief | 不直接加工 | 禁止把照片亮度当几何深度
@@ -7653,8 +7333,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -7712,14 +7390,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -7813,8 +7485,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -7872,14 +7542,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -7978,8 +7642,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -8037,14 +7699,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -8148,8 +7804,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -8207,14 +7861,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -8305,8 +7953,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -8364,14 +8010,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -8462,8 +8102,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -8521,14 +8159,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -8623,8 +8255,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -8682,14 +8312,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -8770,8 +8394,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -8829,14 +8451,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -8924,8 +8540,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -8983,14 +8597,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -9071,8 +8679,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -9130,14 +8736,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -9187,7 +8787,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.public-compute
 
-公开版使用手动开启的本站计算设置，不读取集成版旧地址、会话凭据或工作台。setServices({context,url:"/cadservices/api.ashx",enabled:true,authMode:"siteSession"})先握手再保存；仅支持同源入口，拒绝Bearer和跨域地址。浏览器使用独立HttpOnly/SameSite=Strict计算Cookie，网站登录不作为计算授权。会话2小时失效，过期先取消运行任务、工作进程结束后清理该访客的临时输入和产物；请及时把已提交几何保存到工程。每访客上传单文件20MiB/总64MiB、产物总128MiB、同时2个任务/累计10个、每分钟180次请求/20次写入。接口返回computeSessionExpiresAt，getServicesCapabilities().anonymousCompute读回限制。内部显式Bearer保留原作业主体；访客不能读取、取消或下载其他访客或内部主体的资源。复杂计算仍按实际Native能力及源语义执行，不自动换内核；不自动发起模型调用。
+建模在当前浏览器内完成。文件转换和助手通信分别配置。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -9218,8 +8818,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -9277,14 +8875,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -9365,8 +8957,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -9424,14 +9014,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -9512,8 +9096,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -9571,14 +9153,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -9659,8 +9235,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -9718,14 +9292,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -9806,8 +9374,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -9865,14 +9431,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -9953,8 +9513,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -10012,14 +9570,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -10111,8 +9663,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -10170,14 +9720,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -10272,8 +9816,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -10331,14 +9873,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -10419,8 +9955,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -10478,14 +10012,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -10566,8 +10094,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -10625,14 +10151,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -10682,7 +10202,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.reliability
 
-本章 invoke/submit/getJob 示例用于已获授权的页面脚本通道；兼容 MCP 宿主 应按各工具卡 mcpCall 调用具体方法，不把这些内部包装器作为 method 发送。所有带 context 的页面入口接受 getState().context（revision）或 connect().requestContext（expectedRevision）。createRequestContext(context?) 可显式转换；两字段同时出现且不一致时报错，绝不自动采用新版本。大文件使用 files.register/read，禁止塞进批次或反复回传模型上下文。files.save 生成资源，files.download 只发起下载；files.write 返回 verified 才证明句柄文件写入校验。单文件和资源池限额由files.capabilities().typedByteBudgets、maxBytes与maxTotalBytes返回，v4 ZIP容器限额由projectContainerLimits返回。统一异常入口 await api.invoke({method,args}) 支持当前页面方法及 files.*；原同步发现和 files 方法保持兼容，可抛带 code 的异常。后台计算回执：submit({jobId,method,args}) 立即返回 queued，轮询 getJob({jobId})，完全相同 jobId/参数只取原任务；不得换 key 重复提交超时任务。状态 queued/running/committed/completed/partial/failed/unknown/cancelled，result 保留原回执与 context。分层浮雕通过 getJob.progress 或 getState.kernelProgress 提供实际层/轮廓计数及合成阶段，不是时间百分比；工程重建也返回kind=rebuild的阶段进度（特征、校验、源快照、显示、吸附、测量），elapsedMs为已用时间，不是完成百分比；其他操作可能progress:null。已路由本地的计算超过localTimeoutMs只提醒并继续同一任务，可保存最后已提交工程；不因时限终止Worker或推荐不存在的Services。内核初始化仍有保护时限，未就绪可recoverKernel，不刷新、不重放。cancelJob 可取消尚未运行任务；运行中的 run 请求会返回 STOP_REQUESTED_AFTER_CURRENT_STAGE，并在当前步骤回执后停止后续步骤，已提交结果保留。运行中的单次同步内核不承诺中断。run 的每步可提供 stage 描述，getJob.progress 返回当前 stepId、stage、completedSteps、totalSteps 及实际 kernel 子进度。当前页面最多保留100个完整任务；已确定终态转为archived:true摘要并保留原status/result、指纹及写入身份，后续同ID只读原结果，不重跑；未知任务不归档。刷新后先检查模型，不自动重放；无额外服务。
+本章 invoke/submit/getJob 示例用于已获授权的页面脚本通道；兼容 MCP 宿主 应按各工具卡 mcpCall 调用具体方法，不把这些内部包装器作为 method 发送。所有带 context 的页面入口接受 getState().context（revision）或 connect().requestContext（expectedRevision）。createRequestContext(context?) 可显式转换；两字段同时出现且不一致时报错，绝不自动采用新版本。大文件使用 files.register/read，禁止塞进批次或反复回传模型上下文。files.save 生成资源，files.download 只发起下载；files.write 返回 verified 才证明句柄文件写入校验。单文件和资源池限额由files.capabilities().typedByteBudgets、maxBytes与maxTotalBytes返回，v4 ZIP容器限额由projectContainerLimits返回。统一异常入口 await api.invoke({method,args}) 支持当前页面方法及 files.*；原同步发现和 files 方法保持兼容，可抛带 code 的异常。页面任务回执：submit({jobId,method,args}) 立即返回 queued，轮询 getJob({jobId})，完全相同 jobId/参数只取原任务；不得换 key 重复提交超时任务。状态 queued/running/committed/completed/partial/failed/unknown/cancelled，result 保留原回执与 context。分层浮雕通过 getJob.progress 或 getState.kernelProgress 提供实际层/轮廓计数及合成阶段，不是时间百分比；工程重建也返回kind=rebuild的阶段进度（特征、校验、源快照、显示、吸附、测量），elapsedMs为已用时间，不是完成百分比；其他操作可能progress:null。已路由本地的计算超过localTimeoutMs只提醒并继续同一任务，可保存最后已提交工程；不因时限终止Worker。内核初始化仍有保护时限，未就绪可recoverKernel，不刷新、不重放。cancelJob 可取消尚未运行任务；运行中的 run 请求会返回 STOP_REQUESTED_AFTER_CURRENT_STAGE，并在当前步骤回执后停止后续步骤，已提交结果保留。运行中的单次同步内核不承诺中断。run 的每步可提供 stage 描述，getJob.progress 返回当前 stepId、stage、completedSteps、totalSteps 及实际 kernel 子进度。当前页面最多保留100个完整任务；已确定终态转为archived:true摘要并保留原status/result、指纹及写入身份，后续同ID只读原结果，不重跑；未知任务不归档。刷新后先检查模型，不自动重放；无额外服务。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -10713,8 +10233,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -10772,14 +10290,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -10829,15 +10341,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.relief
 
-作者灰度高度图的Services入口：登记真实原图后reliefWizard({context,action:createDesign,resourceId,name,idempotencyKey,widthMm,heightMm,depthMm,sourceInterpretation:authoredHeightMap,invert?})，返回已保存设计编号和实际转换端；再按卡调用reliefDesignField solve、reliefDesignFit servicesFirst、prepareReliefDesignRelief和普通预览/应用。普通readRelief/relief桥接用于矢量/小图，复杂连续灰度不能交给通用轮廓Native。不会降低采样避开路由，也不把未支持的操作自动换核。
-
-图案加工分流 v1
-先解释用户要的几何，再发现工具。恒深文字/凹线条（如 stripes.png 凹下0.4mm）→ LOGO；离散层高→分层relief；连续耳、眼、鼻口体块→连续雕刻；连续主体加恒深文字→分开的组合步骤。颜色、格式、题材、深度大小和关键词搜索都不能单独决定路线。沿用已确认上下文；明确请求不重复问工具，含糊的“做上去”只问缺失的几何意义。
-planPatternMachining({context,intent})只读规划。intent.version=1；requestedGeometry=constantDepthContours|layeredRelief|continuousRelief|mixed|unspecified；sourceInterpretation=reviewedVectors|rasterArtwork|authoredHeightMap|shadedReference|sculptMesh；userIntentEvidence保留用户原请求/已确认上下文。提供原始sourceHash、dimensionsMm:{width,height}、direction、specifiedDepthsMm或targetPeakMm、preserve、supportBinding:{bodyId,geometryFingerprint}、placementSnapshot:{origin,quaternion}。看route/missingInputs/capabilityBlockers/canExecute，不把关键词命中视为执行许可。规划不证明来源/支撑绑定；执行仍读当前面与几何、完整工具卡。
-新LOGO/relief创建和预览params必须携带machiningIntent；Worker执行端再次核对声明，UI明确修改已声明的深度/方向时同步数值声明；旧文件重建、编辑、撤销保留旧版本，无字段不自动升级。新LOGO需reviewedVectors及原孔/空白；照片浮雕标shadedReference，当前语义雕刻未启用，不得把亮度映射后报成品。readRelief显式提供sourceInterpretation；灰度只能用于authoredHeightMap。旧depthMm是控制点比例，不是实际峰值；targetPeakMm不走旧算法。自然圆滑不等于固定R。
-转换失败、超时或不支持保持原目标和原工程；不互换LOGO/浮雕，不去耳朵/封孔/改深度或盲目重提任务。任务completed、几何提交、生成文件、落盘、离线重开及造型验收分别报告；取消先读已提交revision和原commandId。
-
-sampleReliefHeight({context,featureId,point:[x,y],draft?}) 只读吸取控制高度，与 UI Alt 吸管共用算法；返回 targetMm、quantity:height/depth、units:mm，可直接用于 flatten。点为图案局部[-.5,.5]，Y向上；轮廓外/孔洞内返回RELIEF_SAMPLE_OUTSIDE。draft不传读取工程，传入则采样该精修草稿；采样不修改工程。浮雕精修：prepareReliefSculpt 接收 featureId、strokes 与可选 draft，返回独立 deltaMm/mask 草稿；canCommit 为 true 后可请求 feature.edit 提交；executionCheck 与 UI 共用已知配方/分流预检，不能代替执行时来源、后台能力与未知任务核对。已配置后台时，大网格等不支持的精修配方提前返回 SERVICES_OPERATION_UNAVAILABLE，保留草稿、不降精度、不自动本地重算。原始 values/轮廓保留。抬高、压低、平滑、定高、填洼、削峰、锐化、恢复、遮罩共用局部坐标笔刷，支持 hardness 和 symmetry；凹雕抬高变浅、压低加深；定高字段 targetMm 在凹雕中表示深度。所有现有浮雕模式适用，STEP无来源数据不适用。后续面边编号可能失效，提前返回 blockers，不删除下游特征。 浮雕在单个有效实体的平面或外凸圆柱面上加工。新流程 readRelief 返回 values、regions、surfaceMode、source，全部传给 relief。regions 为独立图案轮廓，outer/holes 坐标归一化到图像中心的[-0.5,0.5]，按widthMm/heightMm缩放；孔和轮廓外保持原主体表面，不生成矩形底层。轮廓最多1024区、每环2000点、合计64000点，拒绝自交/相触。surfaceMode=flat 生成真正的解析平顶面，depthMm 从放置中心切平面计算；smooth 使用4–65行列的0–1高度控制网格拟合三次B样条，轮廓独立裁切，内部起伏仍为平滑近似。readRelief 的独立轮廓采样为257，约0.2像素简化，位图边界精度受原图限制；准确CAD轮廓可直接提供regions。平面以面质心加offsetX/Y放置，局部X为世界X投影（近共线改Y），Y=外法向叉X，可angleDeg旋转。柱面须point，局部X沿圆周弧长、Y沿轴；轮廓沿放置法向投影，angleDeg=0，半径1–10000mm、角宽≤90°、总起伏≤半径20%。平顶凹雕depthMm须超过图案范围弓高。有regions时检查实际图案，允许空白区跨孔；无regions的旧高度场仍检查完整矩形。mode=emboss/engrave，结果必须融合为一个有效实体；失败保留原件。旧工程不含regions时保持原矩形高度场语义，柱面仍须显式baseMm=0.005–1mm；新轮廓模式平滑肩部内部默认0.005mm，平顶忽略baseMm，外部背景不加工。图像亮度不是照片深度。参数与来源哈希存入历史，可改参、重建、预览、撤销。reliefReport回读surfaceMode、background、regionCount、smoothing、材料体积和限制。 分层矢量：layers最多32层，明确name、heightMm、mode及regions或strokes，各层以原始选面为共同基准，整个操作一次预览、提交和撤销。凸层按实体并集合成（重叠处取更高层）；凹层从原主体面向内刻。浅层肌理用完整低凸层加带细节孔的高凸层，不能把肌理内线全部当穿到底的孔。每层可选startHeightMm（默认0，须低于heightMm），用于从已存在的下层表面附近开始加工，避免复杂层完整重叠；须确保下层实际承托，否则拒绝不连续实体。每层可选values，否则为等高4×4网格。层参数 strokes（密集刻线，语义 relief.compiled-contours-strokes-1.2）尚未完成验收，当前禁用（OPERATION_TBD）；请将刻线在二维缓冲为 regions 后再提交，不要传 strokes。contourSnapMm为显式轮廓清理网格（mm，0关闭）；每轴最多移动半个网格，小于该精度的缝隙/孔可能合并。建议先对照原图选择0.005mm，保留原始参数可撤销。curveToleranceMm为显式曲线拟合公差0–0.05mm，0保留折线，推荐0.005mm；不推断CAD内线用途。UI和readRelief均可读取version:1、widthMm、heightMm、layers的.relief.json文件，UI逐层编辑高度和方向；AI也可直接传layers，getState及reliefReport.layers回读。分层回执不重复计算逐层材料体积，addedMm3/removedMm3为null，最终实体的测量仍正常提供。分层工程通过prepareReliefSculpt({context,featureId,layerIndex,strokes})选择单层，返回params.layers供feature.edit一次提交；各层sculpt独立保存。未有values/sculpt的等高层可显式samples=4–65初始化网格，已有网格不隐式重采样。精修保留轮廓和孔，仅改变该层高度，不保证消除相邻层台阶。timingsMs区分源复制、刀具、轮廓裁切、边界检查、精确布尔和最终有效性检查；最终仍须为有效单实体。 files.register登记图像后readRelief({context,resourceId,name,samples:33,whiteHigh:false,style:"rounded",sourceInterpretation:"rasterArtwork"})返回reliefId及values/regions/surfaceMode/aspectRatio/source。style:"rounded"按背景距离鼓起，style:"grayscale"保留灰度层次。flat/rounded的threshold默认0.5且须在0和1之间；grayscale轮廓阈值为1/255。透明像素属于背景。图片最多8 MiB/1600万像素；SVG支持基本形状、路径与渐变，文字需转路径，拒绝外部资源。run add op:relief，refs:[bodyId]，params:{faceId,widthMm,heightMm,depthMm,values,regions,surfaceMode,source,mode:"emboss",point:[x,y,z]}；平面可省point。不要丢弃regions而恢复矩形旧模式。preview.start/commit/cancel、feature.edit、history.undo与UI同路。
+作者灰度高度图可用 reliefWizard 的 createDesign 创建草稿。用 reliefDesignField 求解、reliefDesignFit 准备高精度拟合，再按 prepareReliefDesignRelief 返回的 previewArgs 预览和提交。核对实际控制网、误差、孔和边界。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -10868,8 +10372,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -10927,14 +10429,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -10993,7 +10489,7 @@ workbench.invokeExtension: contextPolicy=revision
 小图案或分层矢量、精确STEP | readRelief→relief | BRep/STEP | 4–65采样，32层
 精确浮雕局部修整 | reliefSculpt，prepareReliefSculpt→feature.edit | BRep | 7–65局部网格，128笔
 外凸圆柱浮雕 | relief | BRep | 外凸、角宽≤90°、总高≤R×20%、无旋转
-层间肩部过渡 | reliefShoulder | BRep | 需要Services
+层间肩部过渡 | reliefShoulder | BRep | 本机计算
 已有STL局部修高 | sampleMeshRelief→meshReliefEdit | 网格 | 200000三角面
 圆形起伏底板 | meshReliefPlate | 网格 | 200000三角面
 照片/光影参考 | 先人工制作高度图，再meshHeightfieldRelief | 不直接加工 | 禁止把照片亮度当几何深度
@@ -11028,8 +10524,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -11087,14 +10581,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -11175,8 +10663,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -11234,14 +10720,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -11331,8 +10811,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -11390,14 +10868,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -11478,8 +10950,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -11537,14 +11007,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -11625,8 +11089,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -11684,14 +11146,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -11814,8 +11270,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -11873,14 +11327,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -11963,8 +11411,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -12022,14 +11468,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -12110,8 +11550,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -12169,14 +11607,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -12257,8 +11689,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -12316,14 +11746,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -12404,8 +11828,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -12463,14 +11885,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -12551,8 +11967,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -12610,14 +12024,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -12906,6 +12314,7 @@ workbench.invokeExtension: contextPolicy=revision
 - meshHeightfieldRelief：高度图生成三角网格浮雕；图像亮度须先解释成设计高度。
 - meshReliefPlate：创建网格浮雕底板，不是修高既有浮雕。
 - meshReliefEdit：对已有网格浮雕局部修高；不生成精确 BRep 曲面。
+- deform：对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。
 - reliefShoulder：已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。
 - reliefSculpt：精确浮雕精修发现入口；用 feature.edit 更新原浮雕，不是独立 add。
 - heightfieldSculpt：高度图精修发现入口；用 feature.edit 更新原特征。
@@ -13016,20 +12425,11 @@ workbench.invokeExtension: contextPolicy=revision
 - waitFor：等待指定修订变化或 job 变化；不是持续执行建模。
 - cancelJob：请求取消指定页面作业；是否停止/提交以最终回执为准。
 
-## 统一服务与远程作业
-- getServices：读统一 Services 配置及授权状态，不代表服务支持全部操作。
-- setServices：设置统一服务地址、凭证与模式；配置不等于能力验收。
-- clearServicesCredential：清除当前服务授权，不删除工程或服务器任务。
-- getServicesCapabilities：读已配置后端实际协议与能力，不能用工具名猜支持。
-- getServicesRouting：读实际分流规则和最近决策；不是强制把所有操作转远程。
-- feature.compileServices：按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。
-- getServicesJob：读远程 Services job；与页面 getJob 的作业域不同。
-- getServicesRequest：按原幂等键查询远程接收记录，用于断线未知结果对账。
-- cancelServicesJob：对指定远程 job 请求受控停止，不等于暂停内核。
-- decideServicesWait：对等待中的原 job 继续或停止；继续不会重新提交计算。
-- recoverServicesJob：按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。
-- getLogoConverter：旧配置读取兼容入口，委托统一 Services；不是独立授权。
-- setLogoConverter：已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。
+## 本地计算与标志识别
+- getLocalCalculation：读取本机下一次建模的等待提醒时间。
+- setLocalCalculation：更新本地计算提醒时间，不改变正在执行的操作。
+- getLogoConverter：读取标志文件转换地址和启用状态，建模无需配置。
+- setLogoConverter：设置标志文件转换地址，仅用于标志识别。
 - prepareToolCall：所有工具共用只读参数预检；按字段问询并返回原工具nextCall，建模转prepareOperation，宿主和不可用入口明确返回blocker，不执行或绕过权限。
 - prepareOperation：简化建模首选：给op及实际设计参数，页面补齐唯一目标/图案和技术字段；缺意图返回needs_input问询，准备不计算几何。LOGO转换后只需face、mode、depthMm、widthMm；浮雕保留readRelief的reliefId来源。
 - applyPreparedOperation：只用prepareOperation返回的编号应用同一完整请求；不重拼refs/版本/哈希/加工意图。重复编号回原回执，unknown不重算。
@@ -13119,8 +12519,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -13178,14 +12576,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -13458,6 +12850,13 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
   },
+  "deform": {
+    "tools": [
+      "deform"
+    ],
+    "method": "execute",
+    "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+  },
   "draftByPlane": {
     "tools": [
       "draftByPlane"
@@ -13710,8 +13109,6 @@ workbench.invokeExtension: contextPolicy=revision
       "reviewLogo",
       "logoWizard",
       "logo",
-      "getServices",
-      "getServicesCapabilities",
       "preview.start",
       "preview.commit",
       "preview.cancel"
@@ -14339,15 +13736,6 @@ workbench.invokeExtension: contextPolicy=revision
     ],
     "method": "execute"
   },
-  "servicesWaitDecision": {
-    "tools": [
-      "decideServicesWait",
-      "getServicesRouting",
-      "getServicesJob"
-    ],
-    "method": "decideServicesWait",
-    "usage": "服务器达到可配置等待时间时，选择 continue 续查同任务，或 stop 终止受控任务；不创建新计算。"
-  },
   "reliefTopologyUpgrade": {
     "tools": [
       "prepareReliefTopologyUpgrade",
@@ -14356,14 +13744,6 @@ workbench.invokeExtension: contextPolicy=revision
     ],
     "method": "execute",
     "usage": "只读预览策略差异后按同修订明确应用；不改设计尺寸、不静默迁移旧工程。"
-  },
-  "servicesJobRecovery": {
-    "tools": [
-      "getServicesJob",
-      "recoverServicesJob"
-    ],
-    "method": "recoverServicesJob",
-    "usage": "先核对 interrupted 旧任务，再明确授权一次环境恢复；几何失败、未知或仍运行任务不会重算。"
   },
   "selectTool": {
     "tools": [
@@ -14825,27 +14205,21 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "setAgentPanel",
     "usage": "configureAgentPanel({context,url})保存助手页面地址；setAgentPanel({context,visible:true/false})接入当前工程或退出并解锁。Agent入口及连接成功自动focus:true、toolbar:false；退出恢复原布局，活动任务保留并在完成后进入专注。getAgentPanel和getUILayout读回连接及布局。工程、历史、相机和dirty保留。"
   },
-  "servicesSettings": {
+  "logoFileSettings": {
     "tools": [
-      "getServices",
-      "setServices",
-      "getServicesCapabilities",
-      "getServicesRouting",
-      "clearServicesCredential"
+      "getLogoConverter",
+      "setLogoConverter"
     ],
-    "method": "setServices",
-    "usage": "主界面维护统一计算接口地址，可传本站相对路径或带域名/IP/端口的完整URL；地址即启用，相对/同域地址自动连接，无额外勾选；说明使用问号title。跨域端使用专用授权。context、url、authMode、credential、enabled、localTimeoutMs、serverWaitMs；人工与API共用5秒限时hello随机挑战握手，仅验证连接、协议及授权，不初始化运行时或查询队列；成功才保存，失败明确未保存。所有后台工具共享配置。getServicesRouting读取实际分流原因；不回显授权。"
+    "method": "setLogoConverter",
+    "usage": "仅设置标志识别的文件转换地址。"
   },
-  "servicesFeatureCompile": {
+  "localCalculation": {
     "tools": [
-      "feature.compileServices",
-      "getServicesCapabilities",
-      "getServicesRouting",
-      "getState",
-      "getServicesRequest"
+      "getLocalCalculation",
+      "setLocalCalculation"
     ],
-    "method": "execute",
-    "usage": "原特征属性→Services 精确计算为每次显式远程；普通新建/编辑在 setServices 设 allowGeometryUploads:true 后按同一 ExecutionRouter 选择。getServicesRouting 读取原因。失败保留工程，未知任务先核对，不自动重算。"
+    "method": "setLocalCalculation",
+    "usage": "设置本地计算提醒时间，单位毫秒，范围 1000–600000。"
   },
   "metalMaterials": {
     "tools": [
@@ -15417,8 +14791,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -15476,14 +14848,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -15564,8 +14930,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -15623,14 +14987,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -15713,8 +15071,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -15772,14 +15128,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -15910,8 +15260,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -15969,14 +15317,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -16079,8 +15421,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -16138,14 +15478,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -16226,8 +15560,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -16285,14 +15617,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -16398,8 +15724,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -16457,14 +15781,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -16549,8 +15867,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -16608,14 +15924,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -16700,8 +16010,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -16759,14 +16067,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -16851,8 +16153,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -16910,14 +16210,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -17002,8 +16296,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -17061,14 +16353,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -17153,8 +16439,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -17212,14 +16496,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -17304,8 +16582,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -17363,14 +16639,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -17455,8 +16725,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -17514,14 +16782,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -17606,8 +16868,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -17665,14 +16925,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -17757,8 +17011,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -17816,14 +17068,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -17908,8 +17154,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -17967,14 +17211,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -18059,8 +17297,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -18118,14 +17354,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -18210,8 +17440,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -18269,14 +17497,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -18361,8 +17583,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -18420,14 +17640,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -18512,8 +17726,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -18571,14 +17783,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -18663,8 +17869,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -18722,14 +17926,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -18814,8 +18012,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -18873,14 +18069,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -18965,8 +18155,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -19024,14 +18212,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -19116,8 +18298,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -19175,14 +18355,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -19267,8 +18441,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -19326,14 +18498,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -19418,8 +18584,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -19477,14 +18641,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -19569,8 +18727,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -19628,14 +18784,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -19720,8 +18870,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -19779,14 +18927,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -19871,8 +19013,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -19930,14 +19070,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -20022,8 +19156,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -20081,14 +19213,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -20173,8 +19299,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -20232,14 +19356,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -20324,8 +19442,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -20383,14 +19499,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -20475,8 +19585,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -20534,14 +19642,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -20626,8 +19728,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -20685,14 +19785,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -20777,8 +19871,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -20836,14 +19928,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -20924,8 +20010,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -20983,14 +20067,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -21072,8 +20150,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -21131,14 +20207,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -21219,8 +20289,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -21278,14 +20346,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -21366,8 +20428,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -21425,14 +20485,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -21513,8 +20567,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -21572,14 +20624,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -21660,8 +20706,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -21719,14 +20763,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -21807,8 +20845,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -21866,14 +20902,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -21954,8 +20984,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -22013,14 +21041,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -22101,8 +21123,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -22160,14 +21180,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -22248,8 +21262,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -22307,14 +21319,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -22395,8 +21401,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -22454,14 +21458,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -22542,8 +21540,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -22601,14 +21597,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -22689,8 +21679,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -22748,14 +21736,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -22836,8 +21818,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -22895,14 +21875,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -22983,8 +21957,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -23042,14 +22014,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -23130,8 +22096,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -23189,14 +22153,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -23277,8 +22235,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -23336,14 +22292,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -23424,8 +22374,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -23483,14 +22431,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -23571,8 +22513,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -23630,14 +22570,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -23718,8 +22652,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -23777,14 +22709,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -23865,8 +22791,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -23924,14 +22848,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -24012,8 +22930,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -24071,14 +22987,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -24159,8 +23069,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -24218,14 +23126,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -24306,8 +23208,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -24365,14 +23265,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -24453,8 +23347,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -24512,14 +23404,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -24600,8 +23486,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -24659,14 +23543,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -24748,8 +23626,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -24807,14 +23683,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -24895,8 +23765,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -24954,14 +23822,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -25042,8 +23904,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -25101,14 +23961,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -25189,8 +24043,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -25248,14 +24100,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -25336,8 +24182,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -25395,14 +24239,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -25483,8 +24321,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -25542,14 +24378,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -25630,8 +24460,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -25689,14 +24517,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -25777,8 +24599,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -25836,14 +24656,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -25924,8 +24738,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -25983,14 +24795,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -26073,8 +24879,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -26132,14 +24936,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -26220,8 +25018,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -26279,14 +25075,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -26367,8 +25157,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -26426,14 +25214,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -26514,8 +25296,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -26573,14 +25353,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -26661,8 +25435,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -26720,14 +25492,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -26808,8 +25574,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -26867,14 +25631,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -26955,8 +25713,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -27014,14 +25770,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -27102,8 +25852,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -27161,14 +25909,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -27249,8 +25991,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -27308,14 +26048,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -27396,8 +26130,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -27455,14 +26187,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -27543,8 +26269,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -27602,14 +26326,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -27690,8 +26408,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -27749,14 +26465,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -27837,8 +26547,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -27896,14 +26604,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -27953,7 +26655,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## start
 
-WebCAD 是可独立运行的小五金作图软件，Agent 与 Services 是可选扩展。公开历史案例经通用化，不分发公司资料、原图句柄或私有工具路径；沿用的参数与历史量测不是自主源几何或本次验收。recipes.pg 开头的旧 docId 仅作兼容别名，正文不以货号标识案例。首次连接先读 automation/agent-start.html 或机器可读 automation/agent-start.json。connect().onboarding 为 version=1 静态引导：绑定用户选定标签页 → capabilities.list → 当前 CDP 文档 → Runtime.evaluate 调用 connect 并检查 canExecute/blockers → 相关契约 → run → 回执与画面读回。当前宿主实际文档优先；连接传输失败不等于页面 API 不可用，不刷新已有工程或安装服务绕过权限。可选本地技能/客户端由 automation/agent-kit.json 列出，automation/install-agent.ps1 仅 host-opt-in 安装；页面脚本调用不要求先安装。
+WebCAD 是可独立运行的小五金作图软件，Agent 与标志文件转换 是可选扩展。公开历史案例经通用化，不分发公司资料、原图句柄或私有工具路径；沿用的参数与历史量测不是自主源几何或本次验收。recipes.pg 开头的旧 docId 仅作兼容别名，正文不以货号标识案例。首次连接先读 automation/agent-start.html 或机器可读 automation/agent-start.json。connect().onboarding 为 version=1 静态引导：绑定用户选定标签页 → capabilities.list → 当前 CDP 文档 → Runtime.evaluate 调用 connect 并检查 canExecute/blockers → 相关契约 → run → 回执与画面读回。当前宿主实际文档优先；连接传输失败不等于页面 API 不可用，不刷新已有工程或安装服务绕过权限。可选本地技能/客户端由 automation/agent-kit.json 列出，automation/install-agent.ps1 仅 host-opt-in 安装；页面脚本调用不要求先安装。
 WebCAD 页面自动化入口：window.webcad.api.connect({queries:[能力关键词]})。优先读取精简状态和搜索结果，再 getTools({ids}) 批量读取契约，详见 api.discovery。先读 automation/quickstart.md 或 readDocs({docId:"api.run"})，通过页面脚本调用 run 批次；AI 应通过宿主已授权的页面脚本通道在后台调用 window.webcad.api。不要为查工具或执行建模打开 JSON 调试面板、填输入框或点击执行按钮。没有可用脚本通道时，明确报告通道不可用；不要自动退回界面操作。 宿主通道发现见 api.connection。无需终端 CLI。读取当前页面的 info()/getState()，再用 searchTools({query:"安装板"})、getTool({id:"box"})、readDocs({docId:"coordinates"}) 查询契约。当前页面的建模、文件和视图操作由页面 API 调用浏览器 Worker 中的精确内核。
 页面 JS 执行通道必须由调用客户端提供并获用户授权；页面公开函数不证明某个侧边栏已能调用。建模写入须传当前 sessionId、documentId、documentInstanceId、expectedRevision，不能猜 revision。页面方法不接收任意脚本源码、任意 URL 或本地路径。
 
@@ -27986,8 +26688,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -28045,14 +26745,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision
@@ -28612,8 +27306,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -28698,11 +27392,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "高级放样",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -28988,7 +27682,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:2257df84e4b45c950539f7ba5d9053b0e6223d0e9e5006796527a97fc711d46d"
+  "docsHash": "sha256:a862191a5d0ca4dcb98ed7042db3c0b0be473cda251aceacde63775867a93344"
 }
 ```
 
@@ -29643,7 +28337,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -29729,10 +28423,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "解析线弧轮廓",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -30054,7 +28748,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ff84635d17154cf4a28d22c851040500aa0726b92560409bb77fe1b3437de301"
+  "docsHash": "sha256:f3d5d0e9bece0adf1b4bab9669e264697fced505476a85365ad40b418be3f8c3"
 }
 ```
 
@@ -30398,8 +29092,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "fillet",
@@ -30493,11 +29187,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "整件圆边",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -30800,7 +29494,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:724d39fa9eda46c428c2d57fd4ad3b8e40cdc83bd96678a132dd4d9e1e287ab4"
+  "docsHash": "sha256:da140d8d2910b145b95da214a5fff7320cfa12b00e894e12cbcda889e3c9f0df"
 }
 ```
 
@@ -31255,7 +29949,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -31356,10 +30050,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "牌仔工具",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -31662,7 +30356,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:a0cdcc96a3002eadb58fc1f4c33afa31406eea435c2f9a3229f1d8a0e0b4a608"
+  "docsHash": "sha256:87e2317c302bf6c5e094aedf2f9614d2f4e9099aed4edf9881ac9454d06208ab"
 }
 ```
 
@@ -32252,7 +30946,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -32380,10 +31074,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "空间曲线接顺",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -32806,7 +31500,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8a67a5a487b26019229c57bc12d5a350299a81214bb47cfb5a678fb41eeb9da4"
+  "docsHash": "sha256:d53fef5dfa93e75859e91d8d1aa9835d3718401cbd75aea590482cbbb7aefa3e"
 }
 ```
 
@@ -33307,7 +32001,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -33439,10 +32133,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "实体光顺连接",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -33865,7 +32559,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:05b9dc6689dd83c673f7d3a5e73822dc624298a54f10711ba619a6f1bde1adca"
+  "docsHash": "sha256:0fb18eefc6b515ccd3d474493ce36dd1045f704a9708624c48c81fc754a6b385"
 }
 ```
 
@@ -34931,7 +33625,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -35351,10 +34045,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "限界圆角",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -35778,7 +34472,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7d82a14a87f5d6159860f8af0a9ee0d08179131ff935799d14cee255eed5fb44"
+  "docsHash": "sha256:7a1218061558875532f90b1bb77ac8bb7bb4bbc15b95a3bb1d023ef7d177c582"
 }
 ```
 
@@ -36137,7 +34831,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "cylinder",
@@ -36226,10 +34920,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "长方体",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -36511,7 +35205,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f7bb7c5e13b3b92098c0b54f6e1ead17f55c72ad0d5dcb3629f2ac6a5749c901"
+  "docsHash": "sha256:1ead253690939f1df9198787cb3398c55c7c9691cc17df0f22cf2aec8410363e"
 }
 ```
 
@@ -37082,7 +35776,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -37173,10 +35867,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "批量凸点",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -37479,7 +36173,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:37405eedb55f03cdb400270173282d8d4b2524733458045142dc77bc5599f7f7"
+  "docsHash": "sha256:8bf9c38af19455ff6f59a0ed50f5e981647c1ca29d9a995cf2b3bb02d3399399"
 }
 ```
 
@@ -38045,7 +36739,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "fillet",
@@ -38150,10 +36844,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "倒角",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -38456,7 +37150,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:fd821de34d6c40c9ddb32d33d8ffabddcecb038bbc6529bb58920913d7cfdbd0"
+  "docsHash": "sha256:2302649f9e5d3eb735a9beb48b6f76c1e23738e17e77b2af6def945740b82b8a"
 }
 ```
 
@@ -38904,7 +37598,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "transform",
@@ -38994,10 +37688,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "环形阵列",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -39291,7 +37985,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7173b37679f8ad5ac77dbd4cf8dcaed688bc198c78ebeae8830603726ab86e7a"
+  "docsHash": "sha256:39fdde36cd6422a10ef836a3a6145d6ca1516f649b556ba82813440f27c3153e"
 }
 ```
 
@@ -39689,7 +38383,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -39775,10 +38469,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "圆线弹簧",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -40105,7 +38799,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ff7463ca07cfa989a694c0f422582ff15b235e7e40c2b213bbd61018f5759ece"
+  "docsHash": "sha256:2d8c0959dd1763815cad406dd37eb4e4ae5b15963e58ee081154925fa461869b"
 }
 ```
 
@@ -40486,7 +39180,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "box",
@@ -40575,10 +39269,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "圆锥",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -40860,7 +39554,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6f301d4c7b8d3a3112594d05a5e871ba056273985823cd0e251de744db76d2d0"
+  "docsHash": "sha256:d22783e40207da524e0ef1b20862ffb7ebb9b10bbd4b35f19613bb9983d9a4a1"
 }
 ```
 
@@ -41692,7 +40386,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "transform",
@@ -41782,10 +40476,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "复制",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -42079,7 +40773,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e1759e85067952311cdda5fdeed9fc8b805ad042ad1c2f35eb03d862726e7b2f"
+  "docsHash": "sha256:b18968fed5dc295e17f0d042d6d16f49ea70a0afa9663e87fadcb3d3beeba378"
 }
 ```
 
@@ -42636,7 +41330,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -42766,10 +41460,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "面上参数曲线",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -43192,7 +41886,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:504a799b7716b5ace860931cd961104de7bb9d5ed6fb8d021f98395667eb577f"
+  "docsHash": "sha256:ba46c574e068a3e99c081c61c2fbcc5d95c3a626700615a9e17b6b73f0dd3dc2"
 }
 ```
 
@@ -44753,8 +43447,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -44881,11 +43575,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "曲线扫掠",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -45171,7 +43865,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:44f2b9f0295e607e0e988c0600abc7eeddac3898286c5b2a29f3087ad44bcd61"
+  "docsHash": "sha256:b2c3767e1262af33dfff5060e9469f6ca4c5b77c4bc60e940e8f6d789c5b86ab"
 }
 ```
 
@@ -46042,7 +44736,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -46129,10 +44823,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "deprecated",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "deprecated": true,
   "replacement": "logo",
   "label": "曲面 LOGO",
@@ -46410,6 +45104,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -46477,7 +45175,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:e3a8e6725154ee34b0b68defad12789b91bb69d5adcd45961ab85ec41097e34b"
+  "docsHash": "sha256:70d60b082443d5e4bf5cba833ab6c0fc38ef5eaf58e38553d6beb2b00d504024"
 }
 ```
 
@@ -46620,7 +45318,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. refs[0] is the explicit target; refs[1..] are tools. Optional keepTools preserves tools. keepSolidAt requires maxDiscardedVolumeMm3; the point must lie strictly inside exactly one result solid, away from boundaries and holes. Default split-result policy is unchanged. Explicit selection reports each discarded solid volume/bounds and fails BOOLEAN_DISCARD_LIMIT above the authorized limit or BOOLEAN_RESULT_POINT_INVALID for an invalid point. Native selection requires boolean.cut-1.1; optional toolExecution:sequential explicitly orders cuts. Read bodies[].booleanReport.selection for every discarded solid volume and bounds. Invalid or incomplete Boolean results are rejected, never healed or silently retried. At most 128 separated solids; no automatic largest-solid selection. Each cut must remove material without increasing volume. Scalar blendRadiusMm is exact: no automatic radius reduction; an explicit minMm/maxMm object authorizes at most 6 attempts; no reliable sharp seam or failed blend rejects the entire step without committing an unblended Boolean. Services union accepts 2–33 single-solid inputs and one connected result; constant seam radius or an explicit bounded search range. Services cut blend is not implemented.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. refs[0] is the explicit target; refs[1..] are tools. Optional keepTools preserves tools. keepSolidAt requires maxDiscardedVolumeMm3; the point must lie strictly inside exactly one result solid, away from boundaries and holes. Default split-result policy is unchanged. Explicit selection reports each discarded solid volume/bounds and fails BOOLEAN_DISCARD_LIMIT above the authorized limit or BOOLEAN_RESULT_POINT_INVALID for an invalid point. Native selection requires boolean.cut-1.1; optional toolExecution:sequential explicitly orders cuts. Read bodies[].booleanReport.selection for every discarded solid volume and bounds. Invalid or incomplete Boolean results are rejected, never healed or silently retried. At most 128 separated solids; no automatic largest-solid selection. Each cut must remove material without increasing volume. Scalar blendRadiusMm is exact: no automatic radius reduction; an explicit minMm/maxMm object authorizes at most 6 attempts; no reliable sharp seam or failed blend rejects the entire step without committing an unblended Boolean. Seam union accepts 2–33 single-solid inputs and one connected result; constant seam radius or an explicit bounded search range. ",
   "title": "Subtract other bodies from first",
   "category": "modification",
   "synonyms": [
@@ -46638,7 +45336,7 @@ workbench.invokeExtension: contextPolicy=revision
     "subtract"
   ],
   "description": "Subtract other bodies from first",
-  "schemaHash": "sha256:bb1c0c57f4ed08e15ab03b6330f86745ccecc066488917d2570f9b9418d1ed5f",
+  "schemaHash": "sha256:f2214f6e9dea3c07c4b5352f09aaeb3e044f48ade1b12ea46b0beb42ff0bbbf6",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -46699,7 +45397,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "refs[0] is the explicit target; refs[1..] are tools. Optional keepTools preserves tools. keepSolidAt requires maxDiscardedVolumeMm3; the point must lie strictly inside exactly one result solid, away from boundaries and holes. Default split-result policy is unchanged. Explicit selection reports each discarded solid volume/bounds and fails BOOLEAN_DISCARD_LIMIT above the authorized limit or BOOLEAN_RESULT_POINT_INVALID for an invalid point. Native selection requires boolean.cut-1.1; optional toolExecution:sequential explicitly orders cuts. Read bodies[].booleanReport.selection for every discarded solid volume and bounds. Invalid or incomplete Boolean results are rejected, never healed or silently retried. At most 128 separated solids; no automatic largest-solid selection. Each cut must remove material without increasing volume. Scalar blendRadiusMm is exact: no automatic radius reduction; an explicit minMm/maxMm object authorizes at most 6 attempts; no reliable sharp seam or failed blend rejects the entire step without committing an unblended Boolean. Services union accepts 2–33 single-solid inputs and one connected result; constant seam radius or an explicit bounded search range. Services cut blend is not implemented."
+    "refs[0] is the explicit target; refs[1..] are tools. Optional keepTools preserves tools. keepSolidAt requires maxDiscardedVolumeMm3; the point must lie strictly inside exactly one result solid, away from boundaries and holes. Default split-result policy is unchanged. Explicit selection reports each discarded solid volume/bounds and fails BOOLEAN_DISCARD_LIMIT above the authorized limit or BOOLEAN_RESULT_POINT_INVALID for an invalid point. Native selection requires boolean.cut-1.1; optional toolExecution:sequential explicitly orders cuts. Read bodies[].booleanReport.selection for every discarded solid volume and bounds. Invalid or incomplete Boolean results are rejected, never healed or silently retried. At most 128 separated solids; no automatic largest-solid selection. Each cut must remove material without increasing volume. Scalar blendRadiusMm is exact: no automatic radius reduction; an explicit minMm/maxMm object authorizes at most 6 attempts; no reliable sharp seam or failed blend rejects the entire step without committing an unblended Boolean. Seam union accepts 2–33 single-solid inputs and one connected result; constant seam radius or an explicit bounded search range. "
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -46964,8 +45662,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "union",
@@ -47052,11 +45750,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "相减",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -47367,7 +46065,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:4139df5beee6ecfb54a382494890468d81fe5b1eb739c7baff7600f771f2504d"
+  "docsHash": "sha256:73800cbde157307e4704a3354162fc02ddafbac5ebe70045bfe76a41f8695cc0"
 }
 ```
 
@@ -47701,7 +46399,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "box",
@@ -47790,10 +46488,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "圆柱",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -48087,7 +46785,1119 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9ed7882502456ab757dd5672699b3faeb35e4d56716044f111815d02c41df38a"
+  "docsHash": "sha256:3337a55d38c92bb47028db6328d5d5cb6ab280a28a6d6a04e7cdc6bf53bcf543"
+}
+```
+
+## 工具 deform · 精确实体变形 / NURBS deformation
+
+```json
+{
+  "id": "deform",
+  "version": "1.0.0",
+  "inputSchema": {
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "kind",
+          "scaleXYZ"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "scaleXYZ"
+          },
+          "scaleXYZ": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      },
+      {
+        "type": "object",
+        "required": [
+          "kind",
+          "radiiMm"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "ellipsoid"
+          },
+          "radiiMm": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100000
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      },
+      {
+        "type": "object",
+        "required": [
+          "kind",
+          "axis",
+          "angleDeg",
+          "rangeMm"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "bend"
+          },
+          "axis": {
+            "enum": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "angleDeg": {
+            "type": "number",
+            "minimum": -170,
+            "maximum": 170,
+            "unit": "deg",
+            "quantityKind": "angle",
+            "quantizationPolicy": "none"
+          },
+          "rangeMm": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -100000,
+              "maximum": 100000
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "center": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -100000,
+              "maximum": 100000
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      },
+      {
+        "type": "object",
+        "required": [
+          "kind",
+          "axis",
+          "angleDeg",
+          "rangeMm"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "twist"
+          },
+          "axis": {
+            "enum": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "angleDeg": {
+            "type": "number",
+            "minimum": -170,
+            "maximum": 170,
+            "unit": "deg",
+            "quantityKind": "angle",
+            "quantizationPolicy": "none"
+          },
+          "rangeMm": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -100000,
+              "maximum": 100000
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "center": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -100000,
+              "maximum": 100000
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      },
+      {
+        "type": "object",
+        "required": [
+          "kind",
+          "axis",
+          "scaleStart",
+          "scaleEnd"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "taper"
+          },
+          "axis": {
+            "enum": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "scaleStart": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 20
+          },
+          "scaleEnd": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 20
+          },
+          "rangeMm": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -100000,
+              "maximum": 100000
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "center": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -100000,
+              "maximum": 100000
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      },
+      {
+        "type": "object",
+        "required": [
+          "kind",
+          "lattice",
+          "displacements"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "ffd"
+          },
+          "lattice": {
+            "type": "object",
+            "required": [
+              "dims",
+              "boundsMm"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "dims": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 8
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "boundsMm": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": -100000,
+                    "maximum": 100000
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "displacements": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 512,
+            "items": {
+              "type": "object",
+              "required": [
+                "i",
+                "j",
+                "k",
+                "dMm"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "i": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 7
+                },
+                "j": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 7
+                },
+                "k": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 7
+                },
+                "dMm": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": -100000,
+                    "maximum": 100000
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "refsSchema": {
+    "type": "array",
+    "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 150
+    },
+    "uniqueItems": true,
+    "minItems": 1,
+    "maxItems": 1
+  },
+  "numericInputPolicy": {
+    "explicitValues": "exact",
+    "interactiveValues": "pointer-step",
+    "quantizationPolicy": "none",
+    "displayPreferencesAffectGeometry": false,
+    "kernelTolerance": "operation-specific; independent of display and pointer steps"
+  },
+  "defaults": {},
+  "selectionTokenSupport": {
+    "supported": false
+  },
+  "editRule": "Patch merges into prior params; complete merged params are validated; generic field deletion is unsupported.",
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3",
+    "scale": "dimensionless"
+  },
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 单个精确实体。使用 scaleXYZ、ellipsoid、bend、twist、taper 或 ffd，按世界坐标毫米定义变形范围。检查结果体积、曲面和保护区。",
+  "title": "精确实体变形 / NURBS deformation",
+  "category": "modification",
+  "synonyms": [
+    "deform",
+    "精确实体变形",
+    "NURBS deformation",
+    "deform operation",
+    "实体变形"
+  ],
+  "description": "精确实体变形 / NURBS deformation",
+  "schemaHash": "sha256:d419d02b32d255f0a6da8dae2f14c547133c794ffcd0b3bbead5ee4596d3669b",
+  "apiCompatibility": [
+    "page-v2"
+  ],
+  "implementationStatus": "implemented",
+  "availability": "requires_browser",
+  "unavailableReason": null,
+  "strictContract": true,
+  "v2Executable": true,
+  "contractStatus": "migrated",
+  "outputSchema": {
+    "type": "object",
+    "description": "Operation runs through the shared command result envelope; see api.execute-v2. Shape geometry and history remain authoritative in the browser.",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "committed",
+          "no_change",
+          "failed",
+          "unknown"
+        ]
+      }
+    }
+  },
+  "preconditions": [
+    "Use current referenced bodies in the same document instance and revision."
+  ],
+  "postconditions": [
+    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
+  ],
+  "resultShapeTypes": [
+    "solid",
+    "compound (operation-dependent)"
+  ],
+  "consumesInputs": true,
+  "preservesInputs": false,
+  "createsResults": true,
+  "sideEffects": [
+    "Updates active document history and derived view on commit."
+  ],
+  "permissions": [
+    "Authorized local modeling session; no external upload."
+  ],
+  "undoBehavior": "One successful feature operation is one undo step. Legacy refresh is separately documented.",
+  "idempotency": "Current documentInstanceId in-memory receipts only; no cross-reload guarantee.",
+  "limits": [
+    {
+      "name": "maxFeatures",
+      "value": 2000,
+      "unit": "count",
+      "source": "src/limits.js#document.maxFeatures"
+    },
+    {
+      "name": "maxBytes",
+      "value": 20971520,
+      "unit": "count",
+      "source": "src/limits.js#document.maxBytes"
+    }
+  ],
+  "knownUnsupportedCases": [
+    "单个精确实体。使用 scaleXYZ、ellipsoid、bend、twist、taper 或 ffd，按世界坐标毫米定义变形范围。检查结果体积、曲面和保护区。"
+  ],
+  "exampleNotes": {
+    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
+    "validation": "strict-parameter-schema"
+  },
+  "minimalExample": {
+    "op": "deform",
+    "params": {
+      "kind": "bend",
+      "axis": "x",
+      "rangeMm": [
+        0,
+        40
+      ],
+      "angleDeg": 15,
+      "center": [
+        0,
+        0,
+        0
+      ]
+    },
+    "refs": [
+      "<current-bodyId-1>"
+    ]
+  },
+  "normalExample": {
+    "op": "deform",
+    "params": {
+      "kind": "bend",
+      "axis": "x",
+      "rangeMm": [
+        0,
+        40
+      ],
+      "angleDeg": 15,
+      "center": [
+        0,
+        0,
+        0
+      ]
+    },
+    "refs": [
+      "<current-bodyId-1>"
+    ]
+  },
+  "invalidExamples": [
+    {
+      "params": {
+        "kind": "bend",
+        "axis": "x",
+        "rangeMm": [
+          0,
+          40
+        ],
+        "angleDeg": 15,
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "__unknownField": true
+      },
+      "errorCode": "PARAM_SCHEMA_INVALID",
+      "explanation": "Rejected before kernel execution."
+    }
+  ],
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "PARAM_RANGE_INVALID",
+    "UNKNOWN_OPERATION",
+    "OPERATION_VERSION_UNSUPPORTED",
+    "SCHEMA_MISMATCH",
+    "CAPABILITY_UNAVAILABLE",
+    "GEOMETRY_INVALID",
+    "SIZE_LIMIT",
+    "SELECTION_UNSUPPORTED",
+    "OCCT_FAILURE"
+  ],
+  "recoveryActions": [
+    "CORRECT_PARAMETERS",
+    "READ_STATE_AND_REPLAN",
+    "READ_TOOL_CONTRACT",
+    "NONE"
+  ],
+  "relatedTools": [
+    "getState",
+    "getTool",
+    "queryGeometry",
+    "execute"
+  ],
+  "recipes": [],
+  "testIds": [
+    "tests/operation-registry.test.mjs"
+  ],
+  "verification": {
+    "contract": "covered-by-contract-tests",
+    "kernel": "See test run report; card generation is not proof of kernel execution."
+  },
+  "contract": {
+    "purpose": "精确实体变形 / NURBS deformation",
+    "whenToUse": [
+      "单个精确实体。使用 scaleXYZ、ellipsoid、bend、twist、taper 或 ffd，按世界坐标毫米定义变形范围。检查结果体积、曲面和保护区。"
+    ],
+    "whenNotToUse": [
+      {
+        "case": "输入是三角网格，需要网格加工",
+        "use": "meshBoolean"
+      }
+    ],
+    "params": {},
+    "refs": {
+      "min": 1,
+      "max": 1,
+      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+    },
+    "limits": [
+      {
+        "name": "maxFeatures",
+        "value": 2000,
+        "unit": "count",
+        "source": "src/limits.js#document.maxFeatures"
+      },
+      {
+        "name": "maxBytes",
+        "value": 20971520,
+        "unit": "count",
+        "source": "src/limits.js#document.maxBytes"
+      }
+    ],
+    "outputs": {
+      "geometryType": "brep",
+      "exportFormats": [
+        "step",
+        "brep",
+        "stl"
+      ],
+      "consumesRefs": true,
+      "metrics": [
+        "bounds",
+        "area",
+        "volume (when available)"
+      ]
+    },
+    "errors": [
+      {
+        "code": "PARAM_SCHEMA_INVALID",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+      },
+      {
+        "code": "PARAM_RANGE_INVALID",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "UNKNOWN_OPERATION",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "OPERATION_VERSION_UNSUPPORTED",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "SCHEMA_MISMATCH",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "CAPABILITY_UNAVAILABLE",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "GEOMETRY_INVALID",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "SIZE_LIMIT",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "SELECTION_UNSUPPORTED",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "OCCT_FAILURE",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      }
+    ],
+    "examples": {
+      "minimal": {
+        "op": "deform",
+        "params": {
+          "kind": "bend",
+          "axis": "x",
+          "rangeMm": [
+            0,
+            40
+          ],
+          "angleDeg": 15,
+          "center": [
+            0,
+            0,
+            0
+          ]
+        },
+        "refs": [
+          "<current-bodyId-1>"
+        ]
+      },
+      "normal": {
+        "op": "deform",
+        "params": {
+          "kind": "bend",
+          "axis": "x",
+          "rangeMm": [
+            0,
+            40
+          ],
+          "angleDeg": 15,
+          "center": [
+            0,
+            0,
+            0
+          ]
+        },
+        "refs": [
+          "<current-bodyId-1>"
+        ]
+      },
+      "invalid": [
+        {
+          "params": {
+            "kind": "bend",
+            "axis": "x",
+            "rangeMm": [
+              0,
+              40
+            ],
+            "angleDeg": 15,
+            "center": [
+              0,
+              0,
+              0
+            ],
+            "__unknownField": true
+          },
+          "errorCode": "PARAM_SCHEMA_INVALID",
+          "explanation": "Rejected before kernel execution."
+        }
+      ]
+    },
+    "routing": {
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
+    },
+    "related": [
+      "sketchProfile",
+      "profileExtrude",
+      "queryGeometry",
+      "measure",
+      "files.export"
+    ],
+    "synonyms": [
+      "deform",
+      "精确实体变形",
+      "NURBS deformation",
+      "deform operation"
+    ],
+    "status": "experimental",
+    "sourcePaths": []
+  },
+  "purpose": "精确实体变形 / NURBS deformation",
+  "whenToUse": [
+    "单个精确实体。使用 scaleXYZ、ellipsoid、bend、twist、taper 或 ffd，按世界坐标毫米定义变形范围。检查结果体积、曲面和保护区。"
+  ],
+  "whenNotToUse": [
+    {
+      "case": "输入是三角网格，需要网格加工",
+      "use": "meshBoolean"
+    }
+  ],
+  "outputs": {
+    "geometryType": "brep",
+    "exportFormats": [
+      "step",
+      "brep",
+      "stl"
+    ],
+    "consumesRefs": true,
+    "metrics": [
+      "bounds",
+      "area",
+      "volume (when available)"
+    ]
+  },
+  "errors": [
+    {
+      "code": "PARAM_SCHEMA_INVALID",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
+    },
+    {
+      "code": "PARAM_RANGE_INVALID",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "UNKNOWN_OPERATION",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "OPERATION_VERSION_UNSUPPORTED",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "SCHEMA_MISMATCH",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "CAPABILITY_UNAVAILABLE",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "GEOMETRY_INVALID",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "SIZE_LIMIT",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "SELECTION_UNSUPPORTED",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "OCCT_FAILURE",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    }
+  ],
+  "routing": {
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
+  },
+  "status": "experimental",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
+  "label": "实体变形",
+  "validationMode": "strict-normalization",
+  "documentLimits": {
+    "maxFeatures": 2000,
+    "maxBytes": 209715200,
+    "preflightReserveBytes": 4096
+  },
+  "placementPolicy": {
+    "mode": "not-applicable",
+    "placementSupported": false,
+    "notApplicableReason": "Operation acts on existing topology without relocating it",
+    "originUsage": "target-topology-unchanged",
+    "orientationUsage": "none",
+    "omittedPlacement": "legacy-world",
+    "legacyCoordinates": "world",
+    "newCoordinates": "not-applicable",
+    "sourceAnchorRequired": false,
+    "defaultInsertionAnchor": null,
+    "automaticArrangement": false,
+    "historyBinding": "legacy",
+    "previewSupported": true
+  },
+  "placementSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "const": 1
+      },
+      "frame": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "world"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "origin": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "quaternion": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                },
+                "description": "Normalized quaternion [x,y,z,w]; runtime verifies unit length."
+              }
+            },
+            "required": [
+              "kind",
+              "origin",
+              "quaternion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "work"
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "expectedFrameVersion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "saved"
+              },
+              "frameId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "frameId",
+              "expectedFrameVersion"
+            ]
+          }
+        ]
+      },
+      "sourceAnchor": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "model-origin",
+                  "bottom-center",
+                  "bounds-center"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "point"
+              },
+              "point": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "point"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "named"
+              },
+              "anchorId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind",
+              "anchorId"
+            ]
+          }
+        ]
+      }
+    },
+    "required": [
+      "version",
+      "frame"
+    ]
+  },
+  "callSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "op": {
+        "const": "deform"
+      },
+      "params": {
+        "type": "object",
+        "description": "Use this card inputSchema"
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "placement": {
+        "type": "object",
+        "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
+      }
+    },
+    "required": [
+      "op",
+      "params"
+    ]
+  },
+  "schemaRefs": {
+    "params": "inputSchema",
+    "placement": "placementSchema"
+  },
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "run",
+    "step": {
+      "method": "add",
+      "args": "Use callSchema; opVersion/schemaHash filled by run"
+    }
+  },
+  "runtimeAvailability": "requires_ready_page",
+  "additionalDocs": [
+    "api.modeling-pitfalls",
+    "api.placement"
+  ],
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "batchCapable": false,
+  "preparation": {
+    "method": "prepareOperation",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareOperation({context,op,params})",
+    "example": {
+      "op": "deform",
+      "params": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "relief",
+    "groupTitle": "LOGO、矢量浮雕与网格精修",
+    "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。",
+    "alternatives": [
+      {
+        "id": "logo",
+        "chooseWhen": "已审阅矢量LOGO：单面法向等深，或跨相连面投影凹刻；后者depth沿投影方向，保持轮廓、尺寸和孔。"
+      },
+      {
+        "id": "curvedLogo",
+        "chooseWhen": "旧曲面 LOGO 兼容入口，新建用统一 logo 的定位合同。"
+      },
+      {
+        "id": "relief",
+        "chooseWhen": "精确分层矢量/开放刻线/平滑高度曲面浮雕；不同于三角网格成品。"
+      },
+      {
+        "id": "meshHeightfieldRelief",
+        "chooseWhen": "高度图生成三角网格浮雕；图像亮度须先解释成设计高度。"
+      },
+      {
+        "id": "meshReliefPlate",
+        "chooseWhen": "创建网格浮雕底板，不是修高既有浮雕。"
+      },
+      {
+        "id": "meshReliefEdit",
+        "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
+      },
+      {
+        "id": "reliefShoulder",
+        "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
+      },
+      {
+        "id": "reliefSculpt",
+        "chooseWhen": "精确浮雕精修发现入口；用 feature.edit 更新原浮雕，不是独立 add。"
+      },
+      {
+        "id": "heightfieldSculpt",
+        "chooseWhen": "高度图精修发现入口；用 feature.edit 更新原特征。"
+      },
+      {
+        "id": "prepareReliefSculpt",
+        "chooseWhen": "准备有明确 domain/mask 的精修草稿，尚未应用。"
+      },
+      {
+        "id": "prepareReliefTopologyUpgrade",
+        "chooseWhen": "评估/准备浮雕拓扑升级；不等同已提交升级成功。"
+      },
+      {
+        "id": "reliefDesignReference",
+        "chooseWhen": "绑定已登记原图的真实字节到当前设计草稿，完整解码校验并随工程持久化；原图不是高度。get读元数据，resource读实际原件，attach/detach需当前草稿修订。"
+      },
+      {
+        "id": "prepareReliefDesignRelief",
+        "chooseWhen": "把当前拟合结果绑定到当前选中的真实平面、明确放置与基线，只读生成relief预览参数；预览/应用仍走preview.start/commit，不自动提交。"
+      },
+      {
+        "id": "reliefDesignFit",
+        "chooseWhen": "将当前已解毫米设计场拟合为保留常值边缘、孔缘与保护区的B样条控制高度；明确控制数和采样误差，只返回数值候选与证书，不生成BRep或修改工程。"
+      },
+      {
+        "id": "reliefDesignField",
+        "chooseWhen": "从当前工程人工毫米约束求解有界可取消数值场，读回真实残差和保守孔/保护掩码；只为支持范围生成显式网格候选，不从原图猜高度。"
+      },
+      {
+        "id": "sampleReliefHeight",
+        "chooseWhen": "读取浮雕参数/草稿指定点的控制高度，不是修改高度。"
+      },
+      {
+        "id": "inspectStages",
+        "chooseWhen": "只读复核单案例回执 ZIP 的父链、视图及几何证据，单独记录造型判断。"
+      },
+      {
+        "id": "inspectMeshReconstruction",
+        "chooseWhen": "只读检查正式网格拓扑，定位开放边和非流形接触，并返回可重建组件编号。"
+      },
+      {
+        "id": "sampleMeshRelief",
+        "chooseWhen": "按输入网格指纹及支撑条件采样来源高度；不是直接套用照片灰度。"
+      },
+      {
+        "id": "reliefWizard",
+        "chooseWhen": "操作当前浮雕UI草稿的尺寸与平面画布定位，source绑定真实原件为reliefId；不计算或提交几何。"
+      },
+      {
+        "id": "readRelief",
+        "chooseWhen": "读取已登记高度图资源及采样定义，尚未创建浮雕实体。"
+      },
+      {
+        "id": "planPatternMachining",
+        "chooseWhen": "根据明确意图选择恒深/浮雕等加工路线；规划不等于几何提交。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:2bfcd2526153be7c8f9569d4c928347d47dd00c832e0f96157f553f724d7bd00"
 }
 ```
 
@@ -48603,7 +48413,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -48689,10 +48499,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "平面拔模",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -49020,7 +48830,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1fb2fb148251992a3c0d875839076f407bcf0274e2fe585f0ea1d5ab33c67945"
+  "docsHash": "sha256:e8a87d7de40978233e26e4a191318560d600887fa5957f49812ae943f2754bda"
 }
 ```
 
@@ -49477,7 +49287,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -49563,10 +49373,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "受限拔模",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -49893,7 +49703,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4047de1abfcdbb769f85d7d9badbe655e3b9ada0596cfebdc7a679aee3bb0da4"
+  "docsHash": "sha256:d80fbc81be6c5f5b71abf4bb368f37b6e73f58a0f17c478748ecb110100474ac"
 }
 ```
 
@@ -50258,7 +50068,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -50344,10 +50154,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "椭球",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -50629,7 +50439,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2727fa6a008a5a87ada7388ad141af280c264bb8e5233c0f3525a33841016c57"
+  "docsHash": "sha256:0213ca386ef50cd18396613ef2bca92a652711face990002f8ff414327840d1f"
 }
 ```
 
@@ -51116,7 +50926,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -51244,10 +51054,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "延伸空间曲线",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -51670,7 +51480,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:937581d9c7a668fabd7b8eb29e47e9a3a7847f4cee0c823bd752dd2205b8c237"
+  "docsHash": "sha256:3f72979368aa392ed11161af2f668b16b77ca4f617d761c342a8e9561e3f6dbc"
 }
 ```
 
@@ -52009,7 +51819,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "fittedSurface",
@@ -52100,10 +51910,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "提取指定面",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -52522,7 +52332,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6e684689489eaf59a220fa353b870fd111bb57439a2cbe05f295f31ef28bd0c8"
+  "docsHash": "sha256:f7aa09608371f28db76b26e425af621ae28941db3a842e406367168eb63907f0"
 }
 ```
 
@@ -52840,7 +52650,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "fittedSurface",
@@ -52931,10 +52741,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "提取壳",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -53353,7 +53163,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9662b22607e87117345c69d6edd93971b3d182aaca6cdb9d4657afe222455865"
+  "docsHash": "sha256:49b7bbe35e274e533282afa92139924a8ab3912d819e404bda641e33e9783798"
 }
 ```
 
@@ -53686,7 +53496,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "transform",
@@ -53776,10 +53586,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "提取实体",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -54082,7 +53892,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:2e9a43e4733b27b1913dd33a4b4ef1da9dff31e3352de7042b5b9d040b0e9f0f"
+  "docsHash": "sha256:523b7437adc125bb228110905979b5691aac3aafde7222a70b382d3b25bf8dbf"
 }
 ```
 
@@ -54704,7 +54514,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -54790,10 +54600,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "拉伸",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -55083,7 +54893,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9bc787fde18ba444664466136e86095e376b42352ddf86414395b422ed10f1c1"
+  "docsHash": "sha256:b614fd3a1e18d74e2b8829fb8ac734703d9e22c3f15fcae6004e8ad52306b72a"
 }
 ```
 
@@ -55417,7 +55227,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "planeSection",
@@ -55504,10 +55314,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "提取面边界",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -55822,7 +55632,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b0b4451b6c0ff60439960181c776c7cbb123da0e9607f4557ada29ec279f433a"
+  "docsHash": "sha256:50b5af2e6e3dbe852ca731a405736a224c521ac8b12935fc3d252de4d67faa17"
 }
 ```
 
@@ -56160,7 +55970,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -56246,10 +56056,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "面上拉伸",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -56528,7 +56338,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4caf60a2de4f19665fe59e973a6a0b810e670a77e7d70d0838c90cea8079b7de"
+  "docsHash": "sha256:f2b82bfc438cb07da6b3379357c9f4cefdcb5c475459f224b8ae6386cda666f3"
 }
 ```
 
@@ -57007,7 +56817,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -57098,10 +56908,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "锣槽",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -57425,7 +57235,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d11c950fbfe434c3dd7a4616ae8b8261a603d38dd1651e063e23aac0f76c3242"
+  "docsHash": "sha256:8be079c358af03d01ce48345a2574ee0453b9f0b0388d9e1024a8dedbbc84cde"
 }
 ```
 
@@ -57932,7 +57742,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "hole",
@@ -58043,10 +57853,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "面上打孔",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -58368,7 +58178,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:77ae2503b6cf6982107757778ee46a32ab136a9bd5e9c01423297ff4ce6a7bb0"
+  "docsHash": "sha256:8971ba45272826f898b46b8d670dfffd298ed58634dff988d6c80c67f5220b87"
 }
 ```
 
@@ -58727,7 +58537,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Scopes: edgeIds (those edges), faceIds (one face: its whole boundary, planar or curved; two or more faces with sharedFaces:true: their common edges), allEdges=true (every sharp edge of the body, exclusive). edgeIds together with faceIds is a union (mixed selection). For two or more faces use sharedFaces:true to round only shared edges. UI multi-face selection uses sharedFaces:true; one face selects its boundary including holes. Tangent seams, periodic seams and degenerate edges are excluded. Exact BRep p-curves determine surface normals. Failure reports target/failing edge IDs and commits nothing. Acceptance (every strategy): valid single solid, readable changed volume, plausible face count, every selected sharp edge actually rounded, and allEdges leaves zero sharp edges; otherwise nothing is committed (never partial success). Retry order: native whole set, all-target complementary mill only for straight planar edges that globally fit (no real corners, opposite fillets do not overlap), ordered native groups (concave first, connected loops), optional cornerClosure. When all fail, up to 64 target edges get a bounded read-only radius search (0.01 mm grid, each value built and accepted) and the error report gives maxFeasibleRadiusMm; it is applied only with radiusFallback:maxFeasible. A scope with no sharp edge returns NO_CHANGE, except a later whole-body request with a larger radius first tries to recover existing smaller blends (half-spaces for box-like convex solids; local complementary unfillet for convex or concave planar-planar cylindrical blends, and for cylinder-rim tori when that fuse is safe) so the result is a uniform new R when feasible. If some blends cannot be upgraded, a valid upgraded body is still committed when the rest can be filleted, and leftover smaller radii are reported even when no sharp edges remain; if nothing can be safely restored on an already-smooth solid, NO_CHANGE names the leftover smaller radius. Real tubes and pipes are not treated as small fillets (area-ratio guard). On a polyline circular-tube sweep, if native fillets cannot build the mitered cylinder-cylinder knuckles, the spine corners are rebuilt as torus elbows (path bend ≈ tube radius + requested R, or the maximum geometrically feasible bend still greater than the tube radius when the segments are tight) and the end caps are then filleted (cap radius may be reduced if the elbow leaves too little straight length). If no solid elbow fits — the bend must exceed the tube radius, but the segment lengths and corner angles cannot — failure stays atomic and names the needed versus available bend. Convex corners remove material; concave corners add a blend inside the recess. getState().bodies[].blendReport returns status, processedEdgeIds, failedEdgeIds, remainingSharpEdgeIds, radiusPerEdge, skippedTangentEdgeIds, expandedEdgeIds, attempts and maxFeasibleRadiusMm; failures report failureReason/cause and maxFeasibleRadiusMm. Local wall infill: wallRadiiMm supplies one radius per explicit edgeId in selection order. Its first value must equal radius. Requires a hole-free Z=0 planar back, vertical inside corners and supported spline rims. No propagation or fallback. Read blendReport.wallSegments. Services supports exact numeric or explicitly bounded radius and selector.edgesNear world-mm intent only, sharpOnly:true, at most 64 sharp edges; other selectors and variable radius laws are not accepted remotely. Read actual execution capabilities before committing complex sources.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Scopes: edgeIds (those edges), faceIds (one face: its whole boundary, planar or curved; two or more faces with sharedFaces:true: their common edges), allEdges=true (every sharp edge of the body, exclusive). edgeIds together with faceIds is a union (mixed selection). For two or more faces use sharedFaces:true to round only shared edges. UI multi-face selection uses sharedFaces:true; one face selects its boundary including holes. Tangent seams, periodic seams and degenerate edges are excluded. Exact BRep p-curves determine surface normals. Failure reports target/failing edge IDs and commits nothing. Acceptance (every strategy): valid single solid, readable changed volume, plausible face count, every selected sharp edge actually rounded, and allEdges leaves zero sharp edges; otherwise nothing is committed (never partial success). Retry order: native whole set, all-target complementary mill only for straight planar edges that globally fit (no real corners, opposite fillets do not overlap), ordered native groups (concave first, connected loops), optional cornerClosure. When all fail, up to 64 target edges get a bounded read-only radius search (0.01 mm grid, each value built and accepted) and the error report gives maxFeasibleRadiusMm; it is applied only with radiusFallback:maxFeasible. A scope with no sharp edge returns NO_CHANGE, except a later whole-body request with a larger radius first tries to recover existing smaller blends (half-spaces for box-like convex solids; local complementary unfillet for convex or concave planar-planar cylindrical blends, and for cylinder-rim tori when that fuse is safe) so the result is a uniform new R when feasible. If some blends cannot be upgraded, a valid upgraded body is still committed when the rest can be filleted, and leftover smaller radii are reported even when no sharp edges remain; if nothing can be safely restored on an already-smooth solid, NO_CHANGE names the leftover smaller radius. Real tubes and pipes are not treated as small fillets (area-ratio guard). On a polyline circular-tube sweep, if native fillets cannot build the mitered cylinder-cylinder knuckles, the spine corners are rebuilt as torus elbows (path bend ≈ tube radius + requested R, or the maximum geometrically feasible bend still greater than the tube radius when the segments are tight) and the end caps are then filleted (cap radius may be reduced if the elbow leaves too little straight length). If no solid elbow fits — the bend must exceed the tube radius, but the segment lengths and corner angles cannot — failure stays atomic and names the needed versus available bend. Convex corners remove material; concave corners add a blend inside the recess. getState().bodies[].blendReport returns status, processedEdgeIds, failedEdgeIds, remainingSharpEdgeIds, radiusPerEdge, skippedTangentEdgeIds, expandedEdgeIds, attempts and maxFeasibleRadiusMm; failures report failureReason/cause and maxFeasibleRadiusMm. Local wall infill: wallRadiiMm supplies one radius per explicit edgeId in selection order. Its first value must equal radius. Requires a hole-free Z=0 planar back, vertical inside corners and supported spline rims. No propagation or fallback. Read blendReport.wallSegments. Local spatial selection supports exact numeric or explicitly bounded radius with selector.edgesNear in world mm, sharpOnly:true, at most 64 sharp edges.",
   "title": "Round sharp edges, shared face edges, face boundaries or the whole solid",
   "category": "modification",
   "synonyms": [
@@ -58740,7 +58550,7 @@ workbench.invokeExtension: contextPolicy=revision
     "半径"
   ],
   "description": "Round sharp edges, shared face edges, face boundaries or the whole solid",
-  "schemaHash": "sha256:dc308b78a18359ace3fd357686ccbc094580c77bb9cb67a3e5899655b4c60ad1",
+  "schemaHash": "sha256:a729d46947bfed81a14ab3189b512fce23c8778c709f34b9c23d8ee7f9c21646",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -58802,7 +58612,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "Scopes: edgeIds (those edges), faceIds (one face: its whole boundary, planar or curved; two or more faces with sharedFaces:true: their common edges), allEdges=true (every sharp edge of the body, exclusive). edgeIds together with faceIds is a union (mixed selection). For two or more faces use sharedFaces:true to round only shared edges. UI multi-face selection uses sharedFaces:true; one face selects its boundary including holes. Tangent seams, periodic seams and degenerate edges are excluded. Exact BRep p-curves determine surface normals. Failure reports target/failing edge IDs and commits nothing. Acceptance (every strategy): valid single solid, readable changed volume, plausible face count, every selected sharp edge actually rounded, and allEdges leaves zero sharp edges; otherwise nothing is committed (never partial success). Retry order: native whole set, all-target complementary mill only for straight planar edges that globally fit (no real corners, opposite fillets do not overlap), ordered native groups (concave first, connected loops), optional cornerClosure. When all fail, up to 64 target edges get a bounded read-only radius search (0.01 mm grid, each value built and accepted) and the error report gives maxFeasibleRadiusMm; it is applied only with radiusFallback:maxFeasible. A scope with no sharp edge returns NO_CHANGE, except a later whole-body request with a larger radius first tries to recover existing smaller blends (half-spaces for box-like convex solids; local complementary unfillet for convex or concave planar-planar cylindrical blends, and for cylinder-rim tori when that fuse is safe) so the result is a uniform new R when feasible. If some blends cannot be upgraded, a valid upgraded body is still committed when the rest can be filleted, and leftover smaller radii are reported even when no sharp edges remain; if nothing can be safely restored on an already-smooth solid, NO_CHANGE names the leftover smaller radius. Real tubes and pipes are not treated as small fillets (area-ratio guard). On a polyline circular-tube sweep, if native fillets cannot build the mitered cylinder-cylinder knuckles, the spine corners are rebuilt as torus elbows (path bend ≈ tube radius + requested R, or the maximum geometrically feasible bend still greater than the tube radius when the segments are tight) and the end caps are then filleted (cap radius may be reduced if the elbow leaves too little straight length). If no solid elbow fits — the bend must exceed the tube radius, but the segment lengths and corner angles cannot — failure stays atomic and names the needed versus available bend. Convex corners remove material; concave corners add a blend inside the recess. getState().bodies[].blendReport returns status, processedEdgeIds, failedEdgeIds, remainingSharpEdgeIds, radiusPerEdge, skippedTangentEdgeIds, expandedEdgeIds, attempts and maxFeasibleRadiusMm; failures report failureReason/cause and maxFeasibleRadiusMm. Local wall infill: wallRadiiMm supplies one radius per explicit edgeId in selection order. Its first value must equal radius. Requires a hole-free Z=0 planar back, vertical inside corners and supported spline rims. No propagation or fallback. Read blendReport.wallSegments. Services supports exact numeric or explicitly bounded radius and selector.edgesNear world-mm intent only, sharpOnly:true, at most 64 sharp edges; other selectors and variable radius laws are not accepted remotely. Read actual execution capabilities before committing complex sources."
+    "Scopes: edgeIds (those edges), faceIds (one face: its whole boundary, planar or curved; two or more faces with sharedFaces:true: their common edges), allEdges=true (every sharp edge of the body, exclusive). edgeIds together with faceIds is a union (mixed selection). For two or more faces use sharedFaces:true to round only shared edges. UI multi-face selection uses sharedFaces:true; one face selects its boundary including holes. Tangent seams, periodic seams and degenerate edges are excluded. Exact BRep p-curves determine surface normals. Failure reports target/failing edge IDs and commits nothing. Acceptance (every strategy): valid single solid, readable changed volume, plausible face count, every selected sharp edge actually rounded, and allEdges leaves zero sharp edges; otherwise nothing is committed (never partial success). Retry order: native whole set, all-target complementary mill only for straight planar edges that globally fit (no real corners, opposite fillets do not overlap), ordered native groups (concave first, connected loops), optional cornerClosure. When all fail, up to 64 target edges get a bounded read-only radius search (0.01 mm grid, each value built and accepted) and the error report gives maxFeasibleRadiusMm; it is applied only with radiusFallback:maxFeasible. A scope with no sharp edge returns NO_CHANGE, except a later whole-body request with a larger radius first tries to recover existing smaller blends (half-spaces for box-like convex solids; local complementary unfillet for convex or concave planar-planar cylindrical blends, and for cylinder-rim tori when that fuse is safe) so the result is a uniform new R when feasible. If some blends cannot be upgraded, a valid upgraded body is still committed when the rest can be filleted, and leftover smaller radii are reported even when no sharp edges remain; if nothing can be safely restored on an already-smooth solid, NO_CHANGE names the leftover smaller radius. Real tubes and pipes are not treated as small fillets (area-ratio guard). On a polyline circular-tube sweep, if native fillets cannot build the mitered cylinder-cylinder knuckles, the spine corners are rebuilt as torus elbows (path bend ≈ tube radius + requested R, or the maximum geometrically feasible bend still greater than the tube radius when the segments are tight) and the end caps are then filleted (cap radius may be reduced if the elbow leaves too little straight length). If no solid elbow fits — the bend must exceed the tube radius, but the segment lengths and corner angles cannot — failure stays atomic and names the needed versus available bend. Convex corners remove material; concave corners add a blend inside the recess. getState().bodies[].blendReport returns status, processedEdgeIds, failedEdgeIds, remainingSharpEdgeIds, radiusPerEdge, skippedTangentEdgeIds, expandedEdgeIds, attempts and maxFeasibleRadiusMm; failures report failureReason/cause and maxFeasibleRadiusMm. Local wall infill: wallRadiiMm supplies one radius per explicit edgeId in selection order. Its first value must equal radius. Requires a hole-free Z=0 planar back, vertical inside corners and supported spline rims. No propagation or fallback. Read blendReport.wallSegments. Local spatial selection supports exact numeric or explicitly bounded radius with selector.edgesNear in world mm, sharpOnly:true, at most 64 sharp edges."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -59134,8 +58944,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "chamfer",
@@ -59244,11 +59054,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "圆角",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -59555,7 +59365,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:97fb87662ec695f8ffdef3851eef11b5e3f9eba9f16c099a79139f13a0794fc2"
+  "docsHash": "sha256:cf208332958e8890f80935ab5f694e3ee7b1f8021a364ede7d53e8b9fce7500b"
 }
 ```
 
@@ -60130,8 +59940,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "thickenFace",
@@ -60221,11 +60031,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "拟合曲面",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -60643,7 +60453,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ae534ed54f2f28eb693eb8966cb946eff5fd65e9d1d26deb266991498f1e46b1"
+  "docsHash": "sha256:dbb0138c22ea94c432bcf3f701b7163cf83a6b3ce6dc7f95cf88052036f185d2"
 }
 ```
 
@@ -61041,7 +60851,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -61171,10 +60981,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "柱锥面展开",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -61597,7 +61407,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4ee407540c0a065c379b67e9c3cb236917cfd3b133e0630cf1f28cd778d15037"
+  "docsHash": "sha256:b8922d6fcdb3f6e38bb3a94fb457dff7bb4450f037c092221dfa714ab8844bc5"
 }
 ```
 
@@ -62207,7 +62017,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -62337,10 +62147,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "Gordon 控制网曲面",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -62763,7 +62573,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f39eb0406b5f146ae84912abaed34a06538bb934f1e73bac9a17793148fa414d"
+  "docsHash": "sha256:3cd51e001a10d4603613ce1da97e5a61a69930064a9ec8cac90f05605e609b71"
 }
 ```
 
@@ -63055,7 +62865,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "transform",
@@ -63145,10 +62955,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "组合",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -63455,7 +63265,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:fd33eed6ad6457be58456bfa0dbd8b9e7a39df925b9faba1062d86e57589442e"
+  "docsHash": "sha256:7f44940188d8ff56a54da40dff87d9fe82c4d070bd3bdf526f41c6a7d6ffd7f8"
 }
 ```
 
@@ -63857,7 +63667,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -63960,10 +63770,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "分组减料",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -64387,7 +64197,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9720056355c34bbad931d65d09aeec37feaeba4463b13fdc6f9a3b715fc2681d"
+  "docsHash": "sha256:9c5485365eb9d18240a301335779ac3dcbdeaa66d01e59760da6f5c76434731f"
 }
 ```
 
@@ -65483,7 +65293,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -65569,10 +65379,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "导向放样",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -65858,7 +65668,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:95ba8c2898ef686ca34a4e5b8457ec2cb2d483315fea6b04b095d7a5e4b33095"
+  "docsHash": "sha256:4c1111ff7c7a9e50d47255740b125f12342a522d00ef3b73c58c64de66e95ffa"
 }
 ```
 
@@ -66233,7 +66043,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -66319,10 +66129,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "螺旋线",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -66649,7 +66459,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3a58750eeff34abe8bf33910b690a8251118d8bdf7be5845fb48d81211c4f2ba"
+  "docsHash": "sha256:980454ec8e71725ee43bc0e6fe298ef71e61549f17739a317140bec9c910836d"
 }
 ```
 
@@ -67129,7 +66939,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "holeWizard",
@@ -67225,10 +67035,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "打孔",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -67550,7 +67360,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4d58f12d0de43ea7f92654d09fd374018eea9963f6d52fb89c5d94dc1c422655"
+  "docsHash": "sha256:7ecd54845cbe6b5b5d2b145b05b2c9d2ae1587be99357e4fa9c8613a410a4a8d"
 }
 ```
 
@@ -68195,7 +68005,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "hole",
@@ -68291,10 +68101,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "孔向导",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -68624,7 +68434,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:609c4e8f184f722949679f96f9eb0a77c43e888d78dd76035ca800252091e67e"
+  "docsHash": "sha256:8d1eef56bed08b3f04641fdd7ee25fb0cda7bfb849ac19c97848843055a70f99"
 }
 ```
 
@@ -68902,7 +68712,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -68988,10 +68798,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "导入",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -69284,7 +69094,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8657c3b2186d6ceed97e3a28ad4c456d7cec7b56b449fe577f5a1d2c7212ec59"
+  "docsHash": "sha256:0594923578a3990e2ff1381a2e2486bdd2de8f124639c039fcf027816c5c2167"
 }
 ```
 
@@ -69710,7 +69520,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -69801,10 +69611,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "内车",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -70128,7 +69938,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:089c472b5ec4bf34d2dce87b02258d92e1f86c0403aa89f18584ac0af8146989"
+  "docsHash": "sha256:ec0e61aee775f885bc48e79fae2d24b8e76777d08469c1904e00344b7f3d6268"
 }
 ```
 
@@ -70456,8 +70266,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "union",
@@ -70544,11 +70354,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "相交",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -70851,7 +70661,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:2cd0defcf578371be437fc8e71dff7344658f1e8735c2418699903c3b3f813ac"
+  "docsHash": "sha256:da2cc72e5cac507e6e382c080896dde7a799dee5209b86d2c07c48d2d3b91fac"
 }
 ```
 
@@ -71310,7 +71120,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -71428,10 +71238,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "曲面等参线",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -71854,7 +71664,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:67674ec8c840db7d62e65e5ffaf1bb4b97cc1f0ac42a5a5e7fb4d1d4fbe3c400"
+  "docsHash": "sha256:f200ead1f5926f9fd7fb3678e26496fa5f9e1337c622bb84b99b1f66d047f513"
 }
 ```
 
@@ -72320,7 +72130,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -72448,10 +72258,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "拼接空间曲线",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -72874,7 +72684,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:95ac946c02f977077e6b09673e0d408c9e25255a09bbefde297c83a8d02ea992"
+  "docsHash": "sha256:5c6ac2ca1d9e1dfa9482187510a4bf8378563b2fec7d0add9a0e018b28edaca9"
 }
 ```
 
@@ -73316,7 +73126,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -73446,10 +73256,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "合并样条面",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -73872,7 +73682,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f4a7df0ad4e079bcee404cf41c1537e8cafe31d2bf4cab194f0688fde43b069d"
+  "docsHash": "sha256:2dc24b25c2b10964dd308b8d5204c8b0ec95fb00ad164288fafc91866b95b9fa"
 }
 ```
 
@@ -74676,7 +74486,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -74762,10 +74572,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "脚本工作台实体 / JS workbench solid",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -75107,7 +74917,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:74ff142290487f36991ec3e8e83990b21d793bdf4e69f04d7eb0f4ae8b97abd3"
+  "docsHash": "sha256:10bb25980ded5b842123272f21b7dfedd8cb2ebb729c318b0a282aee27870c50"
 }
 ```
 
@@ -75509,7 +75319,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "transform",
@@ -75599,10 +75409,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "直线阵列",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -75896,7 +75706,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6c6aa36bbad9b764ed275230505a36cd92532e3d1aeae2fd35190e001349f2ff"
+  "docsHash": "sha256:efe7df1ed554cb75ba3c64f3f317cf7617ffcc98adf8b9dba87066357743aaee"
 }
 ```
 
@@ -76376,8 +76186,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -76462,11 +76272,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "放样",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -76752,7 +76562,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:c1d78d20deb789c643053028e788c9d6e28326eb39ec157d0387070821d253ce"
+  "docsHash": "sha256:4bb3f2f3290cb24a3590a51808862769c1530b16991c73635cefd9270284d205"
 }
 ```
 
@@ -77919,7 +77729,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "readVector",
@@ -78004,10 +77814,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "LOGO",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -78282,6 +78092,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -78349,7 +78163,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:f1024189468239ba81143d2b09521f505c303f5fffceb3fea805032e88b74526"
+  "docsHash": "sha256:40fb00094ca379b3b575044bb96cc78d8952542c71f0f4c998e6915c3a35ed38"
 }
 ```
 
@@ -78778,7 +78592,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "bounded-mesh",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "transform",
@@ -78888,10 +78702,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "bounded-mesh",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "网格布尔（STL）",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -79194,7 +79008,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:fc389f5392e86a8c9862fa0cd36b5ef0c328bae12310d008899f5c4b9ef0ac33"
+  "docsHash": "sha256:44812bdf023eb725478606214ee974e391aa86ad2047399ae3c701d63195481d"
 }
 ```
 
@@ -79948,7 +79762,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "bounded-mesh",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "heightfieldSculpt",
@@ -80075,10 +79889,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "bounded-mesh",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "高度图浮雕（网格）",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -80353,6 +80167,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -80420,7 +80238,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:e176fbeec7b55e49e7caec9ffe708b4dca8326457cbe1825ef8a1de95b1964a9"
+  "docsHash": "sha256:18754b0c5ca6c2c741e698d2cd7e2004e6205918cb7e25d266af3283002f5a6b"
 }
 ```
 
@@ -80955,7 +80773,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "bounded-mesh",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "inspectMeshReconstruction",
@@ -81089,10 +80907,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "bounded-mesh",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "网格曲面重建",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -81512,7 +81330,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cc7ff29356e31eee690c94030bb564ce0d2253da9bf507d539165dd75dd2380f"
+  "docsHash": "sha256:69de23df26fe9646a2c7f091564675d4737408304015a72b3c24b15ff8935dde"
 }
 ```
 
@@ -83386,7 +83204,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "bounded-mesh",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sampleMeshRelief",
@@ -83591,10 +83409,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "bounded-mesh",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "网格局部修高",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -83870,6 +83688,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "创建网格浮雕底板，不是修高既有浮雕。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -83937,7 +83759,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:5997c69424f73332ff72045cc4604aa770afaa09fa159b973a1e17f828bbd06d"
+  "docsHash": "sha256:d22e01b53b87de2bd65dd08ea05f36c7f4351a5418312a690e1a35c630876d29"
 }
 ```
 
@@ -84455,7 +84277,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "bounded-mesh",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "meshReliefEdit",
@@ -84554,10 +84376,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "bounded-mesh",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "网格底板（起伏点）",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -84832,6 +84654,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -84899,7 +84725,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:8161675f0308f7a62e065e064310aab4a372e5682285fdad325b4da624c7c95e"
+  "docsHash": "sha256:119df4b4f004d20c4ee552c2f49c3b4a80391d0c37bca4e469d51be36203c401"
 }
 ```
 
@@ -85333,7 +85159,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "transform",
@@ -85423,10 +85249,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "镜像",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -85720,7 +85546,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f43b94063ac994f521f81d06e9846c92a6765898c3a4edd93bd48b2c5527de42"
+  "docsHash": "sha256:98023bd5dbb207127835f5dad2c4ca494dd3f43754338d9da1847e63ea356873"
 }
 ```
 
@@ -86305,7 +86131,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -86423,10 +86249,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "双视图空间曲线",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -86849,7 +86675,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8a91b952bd18787bd51ed7c75a070df1e8047b9cb45ee33ba4c28f2fc7e50ebe"
+  "docsHash": "sha256:e2b9229a9083e7d56e2d113bfd9ea465a1170f3dcaf73e94ebfb929e4469f13d"
 }
 ```
 
@@ -87358,7 +87184,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "hole",
@@ -87454,10 +87280,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "批量圆柱凸台",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -87779,7 +87605,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:45f63394f8be61b37e0160436e3d3008e7649a96af8823b7969020e8bb8f4ab4"
+  "docsHash": "sha256:1b081014b9380196c8d2130930617fdc99f7aeadb3c0de99ed3b17dcee843d21"
 }
 ```
 
@@ -88351,7 +88177,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "hole",
@@ -88447,10 +88273,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "多位置打孔",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -88772,7 +88598,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:611d179b6cd7393a00eebab3c260d3ebc11db9f46325ed34d585358d289de021"
+  "docsHash": "sha256:9b9d14e4ee66bd0fe80e9aae26e5e1d632a303a40fe02b4dfbec5222c04bf126"
 }
 ```
 
@@ -89330,7 +89156,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "hole",
@@ -89426,10 +89252,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "批量矩形凹槽",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -89751,7 +89577,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8aac0b91684d14e3cff6aff561bddba3fb8a0bb948069fa81716f51965219998"
+  "docsHash": "sha256:5d170d8bbcffc336dea3d857b2a4771efe4645f2b7c1d1790c4cf86efe3bd574"
 }
 ```
 
@@ -90318,7 +90144,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -90435,10 +90261,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "双向曲线网格曲面",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -90861,7 +90687,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c766a02bb186039e4d0722851cfca60d567d9189fa9adfbe99b8adf2091c33a5"
+  "docsHash": "sha256:31a173420a0a56f08311fffdf9f1bcfaef68807b9f0be265fb7cda140f8a5829"
 }
 ```
 
@@ -91204,8 +91030,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "fittedSurface",
@@ -91295,11 +91121,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "实体偏置",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -91719,7 +91545,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:652d782beaec4fff89150f13533c3342dc3a69fc6871882fe55c1c2e9809ca54"
+  "docsHash": "sha256:a925c4324c4b9c5decadb36a80459cd82219f4c2a045f3d6fceb235e41994bfe"
 }
 ```
 
@@ -92062,8 +91888,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "fittedSurface",
@@ -92153,11 +91979,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "偏置面",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -92577,7 +92403,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9aa1e30ccdaebfb8a3ac49da15940f2816fa0abbef55c5b89d3ae6b97ebef312"
+  "docsHash": "sha256:1a64662af38cc546caf5ee87099b538e12a72aa277f01469288af2bc11d1462d"
 }
 ```
 
@@ -93003,7 +92829,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -93094,10 +92920,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "外车",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -93421,7 +93247,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cb83944ba798c1ef7972bb1930e4bfbd1854d5bafae22d83dfaa8f07d2aeb49f"
+  "docsHash": "sha256:092e1d463925aaabc915a04659a3bc37776b2034df9b40b611d7c88225be9138"
 }
 ```
 
@@ -95109,7 +94935,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -95302,10 +95128,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "跨面补口",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -95729,7 +95555,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b54a7db63ac88f81e55dfb2d5e55c8ea3d27026cddab6d5151d3a54458badb91"
+  "docsHash": "sha256:ebc0790e258f55bcfb787cfe48b281194c41df03c89a2c9e24a24f4a6c24a245"
 }
 ```
 
@@ -96102,7 +95928,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "faceBoundary",
@@ -96189,10 +96015,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "提取真实截面",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -96506,7 +96332,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3c0777bf54fc92463631b9f2d5aeaf4878f598866c2883b0032b71603348f301"
+  "docsHash": "sha256:5c9e7e81e2ac1c165fbf2ce6dddc185bd7d3441506a4012e3b5a9e08837ef6b5"
 }
 ```
 
@@ -97730,7 +97556,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -97851,10 +97677,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "约束尺寸",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -98178,7 +98004,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2400be2b6253aad853af327a2f1da49152fc151d40510f9a312d70b05c27f3e3"
+  "docsHash": "sha256:c480197443809803bfc066fac48feb9d0f28779a88e17fe872f3c7c01ef45e6a"
 }
 ```
 
@@ -98646,7 +98472,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -98737,10 +98563,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "轮廓拉伸 / 加工",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -99032,7 +98858,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cb56089261a95ef4a6842014797f9bf6d9c13e4c783bfddc5400385f78087be0"
+  "docsHash": "sha256:fd9e5707730ca2bc6d2175f882914d7868a7178f41aeee50c4dd485ebb4944ad"
 }
 ```
 
@@ -99398,8 +99224,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -99494,11 +99320,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "轮廓放样",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -99786,7 +99612,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:3fa1877686679b88e80e7b85a6cf6b4c1c0e9caaebf12c96c0261c332277bf11"
+  "docsHash": "sha256:79a8be3fa5900eebc91e37a1feaf18cc20328bb4d2922a4b4b542acf6006d9ed"
 }
 ```
 
@@ -100177,7 +100003,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -100268,10 +100094,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "等距偏移 / 边框",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -100586,7 +100412,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5d00805ad31677ec484d5108b8e86f36ba7af6920d84a41e4197a55fd3eaac88"
+  "docsHash": "sha256:449ab5af6e58733a1eb1dc22c56e84c785b6bbef3b08cd47bbe7752c5b3e272a"
 }
 ```
 
@@ -100927,7 +100753,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -101018,10 +100844,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "修复轮廓",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -101341,7 +101167,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7658dce67d7bcf27ed9edefc218971aeeb5902f6014231f315a2f9170b3f9544"
+  "docsHash": "sha256:f49c26a4b16925a8e546edaef5ee38cdb6ded835046d369ce2707eab598f60c1"
 }
 ```
 
@@ -101819,7 +101645,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -101915,10 +101741,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "轮廓旋转",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -102198,7 +102024,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:01062e4b4fe003692285b93793af8bc3323d48d18db9fdac93cfa3f89f3bbd29"
+  "docsHash": "sha256:4992ae7fd83407a27e0bea5f79e2b3cb5897f061833a1a22d88c0ded4691600e"
 }
 ```
 
@@ -102603,8 +102429,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -102699,11 +102525,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "轮廓扫掠",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -102991,7 +102817,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:ad22a96455352e5ea17e450077316e47e78c94248c1d073e6a1cf1c8fb03f922"
+  "docsHash": "sha256:cb4cff2b4ed4010a154189c2b599cde9c3d9bd983ab97691ca669996fa99c904"
 }
 ```
 
@@ -103544,7 +103370,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -103657,10 +103483,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "曲线投影与分面",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -104083,7 +103909,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7c9e108570fa9c575606d44d6a829d8a9034752fdf4f5240db0784bcd3aafa9f"
+  "docsHash": "sha256:31556caff41f446c6638f821e9f4a63c37bc0f08867d4fdd6f77beab8c7b5585"
 }
 ```
 
@@ -104857,7 +104683,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -104943,10 +104769,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "沿面法向的投影刻槽 / Surface-normal projected groove",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -105269,7 +105095,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:509a89cedcff9fae5eb9cbd97b5f692a61dc359c239bdcc31561658f0bf5ee6c"
+  "docsHash": "sha256:634cf1d48d306274594a844157ee5c5190fb1afc020ea02054b590674a8313bf"
 }
 ```
 
@@ -116582,7 +116408,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "box",
@@ -116671,10 +116497,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "快捷模型",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -116956,7 +116782,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8c05c3862fd029d91dea5ddfdbdefa0b6042c6e95557bbbb1fc15a358eec1eb1"
+  "docsHash": "sha256:65ff0f2c1c5d08715588fe200e775561a32b840618d1dc8505465c77e71a05c4"
 }
 ```
 
@@ -117928,7 +117754,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -118071,10 +117897,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "悬起搭接",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -118498,7 +118324,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2b4c7e32e932bea9f963067105de30243dbd046e922037f55f4791c9f68dbc30"
+  "docsHash": "sha256:197985e22a0c17f309cc067223bfd5fd1d5f531ed85d1c7ce4b555b3ffbf3c1e"
 }
 ```
 
@@ -118860,7 +118686,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "planeSection",
@@ -118947,10 +118773,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "参考轮廓拉伸",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -119228,7 +119054,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:33ef14a61a02eff4a9f43bfa2ed54a36e3c8f67211d44b1d4791141e5462d4ed"
+  "docsHash": "sha256:6633ad60b2a374761094f05ae13c554354a81a2ebb244de8d45f3348af99a4d3"
 }
 ```
 
@@ -119547,8 +119373,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "planeSection",
@@ -119634,11 +119460,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "参考截面放样",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -119925,7 +119751,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:baea8178c6cc311248791059bc087f7435e1a5e778432fb36e92221711cd7224"
+  "docsHash": "sha256:525d748287ba8cc22182179b5543e480ebc1782317a13dd32b63aebdbd99dd05"
 }
 ```
 
@@ -120245,7 +120071,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -120356,10 +120182,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "清理分割线",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -120663,7 +120489,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:480112ba9e53a0b8bf3cd95cf1cb4c32b56b3acf9783a38bc137c86bb1a8b2a5"
+  "docsHash": "sha256:b3fcf606cad31622343af30a7aead5bd253a5e8d19f553d09d514c8ac8d78f94"
 }
 ```
 
@@ -121140,7 +120966,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -121271,10 +121097,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "提取视向轮廓",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -121697,7 +121523,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cc7b6e61d103170cc31db5f1f0b96dc4b6793ff7021c17c67ac33fcb08d6aa6c"
+  "docsHash": "sha256:10afa7ba52263c3153e820a5706b445e6923cb1f004bcfda16a05c7b2dc89190"
 }
 ```
 
@@ -122585,6 +122411,18 @@ workbench.invokeExtension: contextPolicy=revision
                 "type": "string",
                 "maxLength": 80
               },
+              "fitRequest": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "acceptanceToleranceMm"
+                ],
+                "properties": {
+                  "acceptanceToleranceMm": {
+                    "type": "number"
+                  }
+                }
+              },
               "servicesFirstFit": {
                 "type": "object",
                 "additionalProperties": false,
@@ -122939,7 +122777,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 浮雕在单个有效实体的平面或外凸圆柱面上加工。新流程 readRelief 返回 values、regions、surfaceMode、source，全部传给 relief。regions 为独立图案轮廓，outer/holes 坐标归一化到图像中心的[-0.5,0.5]，按widthMm/heightMm缩放；孔和轮廓外保持原主体表面，不生成矩形底层。轮廓最多1024区、每环2000点、合计64000点，拒绝自交/相触。surfaceMode=flat 生成真正的解析平顶面，depthMm 从放置中心切平面计算；smooth 使用4–65行列的0–1高度控制网格拟合三次B样条，轮廓独立裁切，内部起伏仍为平滑近似。readRelief 的独立轮廓采样为257，约0.2像素简化，位图边界精度受原图限制；准确CAD轮廓可直接提供regions。平面以面质心加offsetX/Y放置，局部X为世界X投影（近共线改Y），Y=外法向叉X，可angleDeg旋转。柱面须point，局部X沿圆周弧长、Y沿轴；轮廓沿放置法向投影，angleDeg=0，半径1–10000mm、角宽≤90°、总起伏≤半径20%。平顶凹雕depthMm须超过图案范围弓高。有regions时检查实际图案，允许空白区跨孔；无regions的旧高度场仍检查完整矩形。mode=emboss/engrave，结果必须融合为一个有效实体；失败保留原件。旧工程不含regions时保持原矩形高度场语义，柱面仍须显式baseMm=0.005–1mm；新轮廓模式平滑肩部内部默认0.005mm，平顶忽略baseMm，外部背景不加工。图像亮度不是照片深度。参数与来源哈希存入历史，可改参、重建、预览、撤销。reliefReport回读surfaceMode、background、regionCount、smoothing、材料体积和限制。 分层矢量：layers最多32层，明确name、heightMm、mode及regions或strokes，各层以原始选面为共同基准，整个操作一次预览、提交和撤销。凸层按实体并集合成（重叠处取更高层）；凹层从原主体面向内刻。浅层肌理用完整低凸层加带细节孔的高凸层，不能把肌理内线全部当穿到底的孔。每层可选startHeightMm（默认0，须低于heightMm），用于从已存在的下层表面附近开始加工，避免复杂层完整重叠；须确保下层实际承托，否则拒绝不连续实体。每层可选values，否则为等高4×4网格。层参数 strokes（密集刻线，语义 relief.compiled-contours-strokes-1.2）尚未完成验收，当前禁用（OPERATION_TBD）；请将刻线在二维缓冲为 regions 后再提交，不要传 strokes。contourSnapMm为显式轮廓清理网格（mm，0关闭）；每轴最多移动半个网格，小于该精度的缝隙/孔可能合并。建议先对照原图选择0.005mm，保留原始参数可撤销。curveToleranceMm为显式曲线拟合公差0–0.05mm，0保留折线，推荐0.005mm；不推断CAD内线用途。UI和readRelief均可读取version:1、widthMm、heightMm、layers的.relief.json文件，UI逐层编辑高度和方向；AI也可直接传layers，getState及reliefReport.layers回读。分层回执不重复计算逐层材料体积，addedMm3/removedMm3为null，最终实体的测量仍正常提供。分层工程通过prepareReliefSculpt({context,featureId,layerIndex,strokes})选择单层，返回params.layers供feature.edit一次提交；各层sculpt独立保存。未有values/sculpt的等高层可显式samples=4–65初始化网格，已有网格不隐式重采样。精修保留轮廓和孔，仅改变该层高度，不保证消除相邻层台阶。timingsMs区分源复制、刀具、轮廓裁切、边界检查、精确布尔和最终有效性检查；最终仍须为有效单实体。 curveConversion回执记录清理后点列与结果边数、采样偏差、线圆弧面积及环孔数；参考对象不是未提供的原始样条。采样误差不是全域严格误差界，sourceSplineDeviation=unknown。环详情最多16项，超出用truncated/ringCount明确标记；偏差或面积变化越界返回RELIEF_CURVE_DEVIATION。详见api.source-curves。分层UI支持逐层笔刷、独立草稿和应用；初始无网格层显式选择4–65网格（默认33），已有网格不重采样。 独立局部精修：等高外凸柱面凸雕层可存 localPatches（当前最多一个），含稳定 id、domainMm:[uMin,vMin,uMax,vMax]、7–65 行列 deltaMm 和可选 mask、protectionMm；毫米域独立于全局网格，边界两排增量严格为零，保护带至少 0.02mm 与两倍轮廓拟合公差中的较大值。禁止跨越原轮廓或孔，禁止隐式改域/重采样，不保证消除层间台阶。prepareReliefSculpt 的 patch:{id,domainMm,samples,protectionMm} 启用独立域；strokes.points 仍是原图案归一化坐标。sampleReliefHeight 可用 patchId 读该域控制高度。精确预览使用 preview.start args:{featureEdit:{featureId,params:prepared.params}}，在原柱面及邻层内重建真实 BRep，preview.commit 一次提交或 preview.cancel 恢复；右侧小画布只是高度草稿。Services 使用独立语义 relief.compiled-contours-local-patch-1.1，旧服务不能冒称支持。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 浮雕在单个有效实体的平面或外凸圆柱面上加工。新流程 readRelief 返回 values、regions、surfaceMode、source，全部传给 relief。regions 为独立图案轮廓，outer/holes 坐标归一化到图像中心的[-0.5,0.5]，按widthMm/heightMm缩放；孔和轮廓外保持原主体表面，不生成矩形底层。轮廓最多1024区、每环2000点、合计64000点，拒绝自交/相触。surfaceMode=flat 生成真正的解析平顶面，depthMm 从放置中心切平面计算；smooth 使用4–65行列的0–1高度控制网格拟合三次B样条，轮廓独立裁切，内部起伏仍为平滑近似。readRelief 的独立轮廓采样为257，约0.2像素简化，位图边界精度受原图限制；准确CAD轮廓可直接提供regions。平面以面质心加offsetX/Y放置，局部X为世界X投影（近共线改Y），Y=外法向叉X，可angleDeg旋转。柱面须point，局部X沿圆周弧长、Y沿轴；轮廓沿放置法向投影，angleDeg=0，半径1–10000mm、角宽≤90°、总起伏≤半径20%。平顶凹雕depthMm须超过图案范围弓高。有regions时检查实际图案，允许空白区跨孔；无regions的旧高度场仍检查完整矩形。mode=emboss/engrave，结果必须融合为一个有效实体；失败保留原件。旧工程不含regions时保持原矩形高度场语义，柱面仍须显式baseMm=0.005–1mm；新轮廓模式平滑肩部内部默认0.005mm，平顶忽略baseMm，外部背景不加工。图像亮度不是照片深度。参数与来源哈希存入历史，可改参、重建、预览、撤销。reliefReport回读surfaceMode、background、regionCount、smoothing、材料体积和限制。 分层矢量：layers最多32层，明确name、heightMm、mode及regions或strokes，各层以原始选面为共同基准，整个操作一次预览、提交和撤销。凸层按实体并集合成（重叠处取更高层）；凹层从原主体面向内刻。浅层肌理用完整低凸层加带细节孔的高凸层，不能把肌理内线全部当穿到底的孔。每层可选startHeightMm（默认0，须低于heightMm），用于从已存在的下层表面附近开始加工，避免复杂层完整重叠；须确保下层实际承托，否则拒绝不连续实体。每层可选values，否则为等高4×4网格。层参数 strokes（密集刻线，语义 relief.compiled-contours-strokes-1.2）尚未完成验收，当前禁用（OPERATION_TBD）；请将刻线在二维缓冲为 regions 后再提交，不要传 strokes。contourSnapMm为显式轮廓清理网格（mm，0关闭）；每轴最多移动半个网格，小于该精度的缝隙/孔可能合并。建议先对照原图选择0.005mm，保留原始参数可撤销。curveToleranceMm为显式曲线拟合公差0–0.05mm，0保留折线，推荐0.005mm；不推断CAD内线用途。UI和readRelief均可读取version:1、widthMm、heightMm、layers的.relief.json文件，UI逐层编辑高度和方向；AI也可直接传layers，getState及reliefReport.layers回读。分层回执不重复计算逐层材料体积，addedMm3/removedMm3为null，最终实体的测量仍正常提供。分层工程通过prepareReliefSculpt({context,featureId,layerIndex,strokes})选择单层，返回params.layers供feature.edit一次提交；各层sculpt独立保存。未有values/sculpt的等高层可显式samples=4–65初始化网格，已有网格不隐式重采样。精修保留轮廓和孔，仅改变该层高度，不保证消除相邻层台阶。timingsMs区分源复制、刀具、轮廓裁切、边界检查、精确布尔和最终有效性检查；最终仍须为有效单实体。 curveConversion回执记录清理后点列与结果边数、采样偏差、线圆弧面积及环孔数；参考对象不是未提供的原始样条。采样误差不是全域严格误差界，sourceSplineDeviation=unknown。环详情最多16项，超出用truncated/ringCount明确标记；偏差或面积变化越界返回RELIEF_CURVE_DEVIATION。详见api.source-curves。分层UI支持逐层笔刷、独立草稿和应用；初始无网格层显式选择4–65网格（默认33），已有网格不重采样。 独立局部精修：等高外凸柱面凸雕层可存 localPatches（当前最多一个），含稳定 id、domainMm:[uMin,vMin,uMax,vMax]、7–65 行列 deltaMm 和可选 mask、protectionMm；毫米域独立于全局网格，边界两排增量严格为零，保护带至少 0.02mm 与两倍轮廓拟合公差中的较大值。禁止跨越原轮廓或孔，禁止隐式改域/重采样，不保证消除层间台阶。prepareReliefSculpt 的 patch:{id,domainMm,samples,protectionMm} 启用独立域；strokes.points 仍是原图案归一化坐标。sampleReliefHeight 可用 patchId 读该域控制高度。精确预览使用 preview.start args:{featureEdit:{featureId,params:prepared.params}}，在原柱面及邻层内重建真实 BRep，preview.commit 一次提交或 preview.cancel 恢复；右侧小画布只是高度草稿。局部补片保留 relief.compiled-contours-local-patch-1.1 语义。",
   "title": "浮雕：分层矢量、开放刻线与平滑高度曲面 / Layered surface relief",
   "category": "modification",
   "synonyms": [
@@ -122952,7 +122790,7 @@ workbench.invokeExtension: contextPolicy=revision
     "小图）"
   ],
   "description": "浮雕：分层矢量、开放刻线与平滑高度曲面 / Layered surface relief",
-  "schemaHash": "sha256:eb33315e8d3bdf59aa45598118e23dfde65df3e598744b0fa6c115d75df581d5",
+  "schemaHash": "sha256:1a3a6dfce1c90e5acf6512146b1008c5d7df717d41bc78adda1d0d2f98d5719b",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -123024,7 +122862,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "浮雕在单个有效实体的平面或外凸圆柱面上加工。新流程 readRelief 返回 values、regions、surfaceMode、source，全部传给 relief。regions 为独立图案轮廓，outer/holes 坐标归一化到图像中心的[-0.5,0.5]，按widthMm/heightMm缩放；孔和轮廓外保持原主体表面，不生成矩形底层。轮廓最多1024区、每环2000点、合计64000点，拒绝自交/相触。surfaceMode=flat 生成真正的解析平顶面，depthMm 从放置中心切平面计算；smooth 使用4–65行列的0–1高度控制网格拟合三次B样条，轮廓独立裁切，内部起伏仍为平滑近似。readRelief 的独立轮廓采样为257，约0.2像素简化，位图边界精度受原图限制；准确CAD轮廓可直接提供regions。平面以面质心加offsetX/Y放置，局部X为世界X投影（近共线改Y），Y=外法向叉X，可angleDeg旋转。柱面须point，局部X沿圆周弧长、Y沿轴；轮廓沿放置法向投影，angleDeg=0，半径1–10000mm、角宽≤90°、总起伏≤半径20%。平顶凹雕depthMm须超过图案范围弓高。有regions时检查实际图案，允许空白区跨孔；无regions的旧高度场仍检查完整矩形。mode=emboss/engrave，结果必须融合为一个有效实体；失败保留原件。旧工程不含regions时保持原矩形高度场语义，柱面仍须显式baseMm=0.005–1mm；新轮廓模式平滑肩部内部默认0.005mm，平顶忽略baseMm，外部背景不加工。图像亮度不是照片深度。参数与来源哈希存入历史，可改参、重建、预览、撤销。reliefReport回读surfaceMode、background、regionCount、smoothing、材料体积和限制。 分层矢量：layers最多32层，明确name、heightMm、mode及regions或strokes，各层以原始选面为共同基准，整个操作一次预览、提交和撤销。凸层按实体并集合成（重叠处取更高层）；凹层从原主体面向内刻。浅层肌理用完整低凸层加带细节孔的高凸层，不能把肌理内线全部当穿到底的孔。每层可选startHeightMm（默认0，须低于heightMm），用于从已存在的下层表面附近开始加工，避免复杂层完整重叠；须确保下层实际承托，否则拒绝不连续实体。每层可选values，否则为等高4×4网格。层参数 strokes（密集刻线，语义 relief.compiled-contours-strokes-1.2）尚未完成验收，当前禁用（OPERATION_TBD）；请将刻线在二维缓冲为 regions 后再提交，不要传 strokes。contourSnapMm为显式轮廓清理网格（mm，0关闭）；每轴最多移动半个网格，小于该精度的缝隙/孔可能合并。建议先对照原图选择0.005mm，保留原始参数可撤销。curveToleranceMm为显式曲线拟合公差0–0.05mm，0保留折线，推荐0.005mm；不推断CAD内线用途。UI和readRelief均可读取version:1、widthMm、heightMm、layers的.relief.json文件，UI逐层编辑高度和方向；AI也可直接传layers，getState及reliefReport.layers回读。分层回执不重复计算逐层材料体积，addedMm3/removedMm3为null，最终实体的测量仍正常提供。分层工程通过prepareReliefSculpt({context,featureId,layerIndex,strokes})选择单层，返回params.layers供feature.edit一次提交；各层sculpt独立保存。未有values/sculpt的等高层可显式samples=4–65初始化网格，已有网格不隐式重采样。精修保留轮廓和孔，仅改变该层高度，不保证消除相邻层台阶。timingsMs区分源复制、刀具、轮廓裁切、边界检查、精确布尔和最终有效性检查；最终仍须为有效单实体。 curveConversion回执记录清理后点列与结果边数、采样偏差、线圆弧面积及环孔数；参考对象不是未提供的原始样条。采样误差不是全域严格误差界，sourceSplineDeviation=unknown。环详情最多16项，超出用truncated/ringCount明确标记；偏差或面积变化越界返回RELIEF_CURVE_DEVIATION。详见api.source-curves。分层UI支持逐层笔刷、独立草稿和应用；初始无网格层显式选择4–65网格（默认33），已有网格不重采样。 独立局部精修：等高外凸柱面凸雕层可存 localPatches（当前最多一个），含稳定 id、domainMm:[uMin,vMin,uMax,vMax]、7–65 行列 deltaMm 和可选 mask、protectionMm；毫米域独立于全局网格，边界两排增量严格为零，保护带至少 0.02mm 与两倍轮廓拟合公差中的较大值。禁止跨越原轮廓或孔，禁止隐式改域/重采样，不保证消除层间台阶。prepareReliefSculpt 的 patch:{id,domainMm,samples,protectionMm} 启用独立域；strokes.points 仍是原图案归一化坐标。sampleReliefHeight 可用 patchId 读该域控制高度。精确预览使用 preview.start args:{featureEdit:{featureId,params:prepared.params}}，在原柱面及邻层内重建真实 BRep，preview.commit 一次提交或 preview.cancel 恢复；右侧小画布只是高度草稿。Services 使用独立语义 relief.compiled-contours-local-patch-1.1，旧服务不能冒称支持。",
+    "浮雕在单个有效实体的平面或外凸圆柱面上加工。新流程 readRelief 返回 values、regions、surfaceMode、source，全部传给 relief。regions 为独立图案轮廓，outer/holes 坐标归一化到图像中心的[-0.5,0.5]，按widthMm/heightMm缩放；孔和轮廓外保持原主体表面，不生成矩形底层。轮廓最多1024区、每环2000点、合计64000点，拒绝自交/相触。surfaceMode=flat 生成真正的解析平顶面，depthMm 从放置中心切平面计算；smooth 使用4–65行列的0–1高度控制网格拟合三次B样条，轮廓独立裁切，内部起伏仍为平滑近似。readRelief 的独立轮廓采样为257，约0.2像素简化，位图边界精度受原图限制；准确CAD轮廓可直接提供regions。平面以面质心加offsetX/Y放置，局部X为世界X投影（近共线改Y），Y=外法向叉X，可angleDeg旋转。柱面须point，局部X沿圆周弧长、Y沿轴；轮廓沿放置法向投影，angleDeg=0，半径1–10000mm、角宽≤90°、总起伏≤半径20%。平顶凹雕depthMm须超过图案范围弓高。有regions时检查实际图案，允许空白区跨孔；无regions的旧高度场仍检查完整矩形。mode=emboss/engrave，结果必须融合为一个有效实体；失败保留原件。旧工程不含regions时保持原矩形高度场语义，柱面仍须显式baseMm=0.005–1mm；新轮廓模式平滑肩部内部默认0.005mm，平顶忽略baseMm，外部背景不加工。图像亮度不是照片深度。参数与来源哈希存入历史，可改参、重建、预览、撤销。reliefReport回读surfaceMode、background、regionCount、smoothing、材料体积和限制。 分层矢量：layers最多32层，明确name、heightMm、mode及regions或strokes，各层以原始选面为共同基准，整个操作一次预览、提交和撤销。凸层按实体并集合成（重叠处取更高层）；凹层从原主体面向内刻。浅层肌理用完整低凸层加带细节孔的高凸层，不能把肌理内线全部当穿到底的孔。每层可选startHeightMm（默认0，须低于heightMm），用于从已存在的下层表面附近开始加工，避免复杂层完整重叠；须确保下层实际承托，否则拒绝不连续实体。每层可选values，否则为等高4×4网格。层参数 strokes（密集刻线，语义 relief.compiled-contours-strokes-1.2）尚未完成验收，当前禁用（OPERATION_TBD）；请将刻线在二维缓冲为 regions 后再提交，不要传 strokes。contourSnapMm为显式轮廓清理网格（mm，0关闭）；每轴最多移动半个网格，小于该精度的缝隙/孔可能合并。建议先对照原图选择0.005mm，保留原始参数可撤销。curveToleranceMm为显式曲线拟合公差0–0.05mm，0保留折线，推荐0.005mm；不推断CAD内线用途。UI和readRelief均可读取version:1、widthMm、heightMm、layers的.relief.json文件，UI逐层编辑高度和方向；AI也可直接传layers，getState及reliefReport.layers回读。分层回执不重复计算逐层材料体积，addedMm3/removedMm3为null，最终实体的测量仍正常提供。分层工程通过prepareReliefSculpt({context,featureId,layerIndex,strokes})选择单层，返回params.layers供feature.edit一次提交；各层sculpt独立保存。未有values/sculpt的等高层可显式samples=4–65初始化网格，已有网格不隐式重采样。精修保留轮廓和孔，仅改变该层高度，不保证消除相邻层台阶。timingsMs区分源复制、刀具、轮廓裁切、边界检查、精确布尔和最终有效性检查；最终仍须为有效单实体。 curveConversion回执记录清理后点列与结果边数、采样偏差、线圆弧面积及环孔数；参考对象不是未提供的原始样条。采样误差不是全域严格误差界，sourceSplineDeviation=unknown。环详情最多16项，超出用truncated/ringCount明确标记；偏差或面积变化越界返回RELIEF_CURVE_DEVIATION。详见api.source-curves。分层UI支持逐层笔刷、独立草稿和应用；初始无网格层显式选择4–65网格（默认33），已有网格不重采样。 独立局部精修：等高外凸柱面凸雕层可存 localPatches（当前最多一个），含稳定 id、domainMm:[uMin,vMin,uMax,vMax]、7–65 行列 deltaMm 和可选 mask、protectionMm；毫米域独立于全局网格，边界两排增量严格为零，保护带至少 0.02mm 与两倍轮廓拟合公差中的较大值。禁止跨越原轮廓或孔，禁止隐式改域/重采样，不保证消除层间台阶。prepareReliefSculpt 的 patch:{id,domainMm,samples,protectionMm} 启用独立域；strokes.points 仍是原图案归一化坐标。sampleReliefHeight 可用 patchId 读该域控制高度。精确预览使用 preview.start args:{featureEdit:{featureId,params:prepared.params}}，在原柱面及邻层内重建真实 BRep，preview.commit 一次提交或 preview.cancel 恢复；右侧小画布只是高度草稿。局部补片保留 relief.compiled-contours-local-patch-1.1 语义。",
     "TBD：连续肩部尚未完成验收，已禁用。连续边界、裁剪拓扑与接缝连续性尚未通过验收",
     "TBD：三维交织尚未完成验收，已禁用。真实上下关系及完整交织几何尚未验收",
     "TBD：密集刻线（relief.compiled-contours-strokes-1.2）尚未完成验收，已禁用。通用样本通过，真实密集加工场景尚未验收；暂不开放计算"
@@ -123248,6 +123086,7 @@ workbench.invokeExtension: contextPolicy=revision
   "recipes": [],
   "testIds": [
     "tests/operation-registry.test.mjs",
+    "tests/browser-geometry.test.mjs",
     "tests/relief-contract.test.mjs",
     "tests/relief-kernel.test.mjs",
     "tests/relief-sculpt.test.mjs",
@@ -123909,8 +123748,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "readRelief",
@@ -124103,11 +123942,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "精确浮雕（矢量/小图）",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -124384,6 +124223,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -124451,7 +124294,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:53e736ece0a1840e6b6377f3416dceb4c61247274cdb1f6fffb702e0af86a22f"
+  "docsHash": "sha256:ebd9b99e4bdcb87fbcd714d933aa093de0286c0ba0ab3fb010f7e2115ef4ea12"
 }
 ```
 
@@ -124547,7 +124390,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Native Services required. Bounded coaxial outward cylindrical layer under rigid pose; select an interior point on its four-edge upper/lower step with circular boundaries, or a vertical side with straight boundaries. Source dimensions are inferred. Side width is at most twice the radial layer height and 10% of the support radius. Removes material only across the central transition; upper/lower steps use axial width and vertical sides use circumferential width. Central support seams are G1; protected planar end caps are G0, not a whole-boundary fillet or fixed radius. Holes and all unselected faces are preserved. Fragmented boundaries and ambiguous support reject without approximation. Save includes the compiled result for offline reopen; recomputation requires Services.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Bounded coaxial outward cylindrical layer under rigid pose; select an interior point on its four-edge upper/lower step with circular boundaries, or a vertical side with straight boundaries. Source dimensions are inferred. Side width is at most twice the radial layer height and 10% of the support radius. Removes material only across the central transition; upper/lower steps use axial width and vertical sides use circumferential width. Central support seams are G1; protected planar end caps are G0, not a whole-boundary fillet or fixed radius. Holes and all unselected faces are preserved. Fragmented boundaries and ambiguous support reject without approximation. Rebuild runs locally from the source and selected face.",
   "title": "浮雕中央肩部 / Central relief shoulder",
   "category": "modification",
   "synonyms": [
@@ -124561,7 +124404,7 @@ workbench.invokeExtension: contextPolicy=revision
     "浮雕层肩部"
   ],
   "description": "浮雕中央肩部 / Central relief shoulder",
-  "schemaHash": "sha256:d4d761a5735773a2042e05a1111d76a7cdcf48e88214ccd98e87ef0ab7c28f5f",
+  "schemaHash": "sha256:3d2887dab0f18281cc059fb281fb7fc971f6894312421011d6b6890c0f4dcd37",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -124607,7 +124450,7 @@ workbench.invokeExtension: contextPolicy=revision
     "Updates active document history and derived view on commit."
   ],
   "permissions": [
-    "Configured Services authorization; sends the selected source BRep to that endpoint."
+    "Authorized local modeling session; no external upload."
   ],
   "undoBehavior": "One successful feature operation is one undo step. Legacy refresh is separately documented.",
   "idempotency": "Current documentInstanceId in-memory receipts only; no cross-reload guarantee.",
@@ -124638,7 +124481,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "Native Services required. Bounded coaxial outward cylindrical layer under rigid pose; select an interior point on its four-edge upper/lower step with circular boundaries, or a vertical side with straight boundaries. Source dimensions are inferred. Side width is at most twice the radial layer height and 10% of the support radius. Removes material only across the central transition; upper/lower steps use axial width and vertical sides use circumferential width. Central support seams are G1; protected planar end caps are G0, not a whole-boundary fillet or fixed radius. Holes and all unselected faces are preserved. Fragmented boundaries and ambiguous support reject without approximation. Save includes the compiled result for offline reopen; recomputation requires Services."
+    "Bounded coaxial outward cylindrical layer under rigid pose; select an interior point on its four-edge upper/lower step with circular boundaries, or a vertical side with straight boundaries. Source dimensions are inferred. Side width is at most twice the radial layer height and 10% of the support radius. Removes material only across the central transition; upper/lower steps use axial width and vertical sides use circumferential width. Central support seams are G1; protected planar end caps are G0, not a whole-boundary fillet or fixed radius. Holes and all unselected faces are preserved. Fragmented boundaries and ambiguous support reject without approximation. Rebuild runs locally from the source and selected face."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -124705,11 +124548,8 @@ workbench.invokeExtension: contextPolicy=revision
     "CAPABILITY_UNAVAILABLE",
     "GEOMETRY_INVALID",
     "SIZE_LIMIT",
-    "SERVICES_CONFIG_REQUIRED",
-    "SERVICES_CAPABILITY_UNAVAILABLE",
-    "RELIEF_SHOULDER_UNSUPPORTED",
-    "SOURCE_HASH_MISMATCH",
-    "NATIVE_BRIDGE_FAILED"
+    "SELECTION_UNSUPPORTED",
+    "OCCT_FAILURE"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -124735,7 +124575,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "浮雕中央肩部 / Central relief shoulder",
     "whenToUse": [
-      "已有精确分层浮雕需要层间肩部过渡，并已配置支持此操作的Services"
+      "已有精确分层浮雕需要层间肩部过渡"
     ],
     "whenNotToUse": [
       {
@@ -124872,27 +124712,12 @@ workbench.invokeExtension: contextPolicy=revision
         "recovery": "读取当前工具卡并修正参数或来源"
       },
       {
-        "code": "SERVICES_CONFIG_REQUIRED",
+        "code": "SELECTION_UNSUPPORTED",
         "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
         "recovery": "读取当前工具卡并修正参数或来源"
       },
       {
-        "code": "SERVICES_CAPABILITY_UNAVAILABLE",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
-      },
-      {
-        "code": "RELIEF_SHOULDER_UNSUPPORTED",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
-      },
-      {
-        "code": "SOURCE_HASH_MISMATCH",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
-      },
-      {
-        "code": "NATIVE_BRIDGE_FAILED",
+        "code": "OCCT_FAILURE",
         "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
         "recovery": "读取当前工具卡并修正参数或来源"
       }
@@ -124952,8 +124777,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "relief",
@@ -124971,7 +124796,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "浮雕中央肩部 / Central relief shoulder",
   "whenToUse": [
-    "已有精确分层浮雕需要层间肩部过渡，并已配置支持此操作的Services"
+    "已有精确分层浮雕需要层间肩部过渡"
   ],
   "whenNotToUse": [
     {
@@ -125035,37 +124860,22 @@ workbench.invokeExtension: contextPolicy=revision
       "recovery": "读取当前工具卡并修正参数或来源"
     },
     {
-      "code": "SERVICES_CONFIG_REQUIRED",
+      "code": "SELECTION_UNSUPPORTED",
       "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
       "recovery": "读取当前工具卡并修正参数或来源"
     },
     {
-      "code": "SERVICES_CAPABILITY_UNAVAILABLE",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
-    },
-    {
-      "code": "RELIEF_SHOULDER_UNSUPPORTED",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
-    },
-    {
-      "code": "SOURCE_HASH_MISMATCH",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
-    },
-    {
-      "code": "NATIVE_BRIDGE_FAILED",
+      "code": "OCCT_FAILURE",
       "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
       "recovery": "读取当前工具卡并修正参数或来源"
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "浮雕层肩部",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -125345,6 +125155,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefSculpt",
         "chooseWhen": "精确浮雕精修发现入口；用 feature.edit 更新原浮雕，不是独立 add。"
       },
@@ -125408,7 +125222,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:26fc338c4acbb0bdb3c6ea92d0e29eda0fd8e9c63f908831add9fb2ccbc532c6"
+  "docsHash": "sha256:10beaaaa010fcf23f67b16bb7841d69fb06dcc0d692e7ab6866a04b98dabe46d"
 }
 ```
 
@@ -125693,7 +125507,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -125779,10 +125593,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "删除",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -126088,7 +125902,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:16f779f1a67e1240d6ae2fd519598ff5df372e745ece73dc5f1418bd5c8a44c3"
+  "docsHash": "sha256:c3d123599da3ab969ca4b550c7519524c95c241b5db0357efd0f0ac26d335a01"
 }
 ```
 
@@ -126552,7 +126366,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -126670,10 +126484,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "局部换面",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -127096,7 +126910,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:189e2c2e4cfeed3219292d631abfd3ed010d3f81d984ef9930c934a1a484084c"
+  "docsHash": "sha256:6b11398baa2de70ce1a7bfaa8586a81461c39d7a1b2f7bdbcd6a96cc4401381f"
 }
 ```
 
@@ -127647,7 +127461,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -127733,10 +127547,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "旋转成型",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -128014,7 +127828,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:276132a2bd97898f747b10f55640a349bd188459d9106df755883900fb83a391"
+  "docsHash": "sha256:5c75a472cb0d81b789d63678845288bf8d8d2b513c2af70ce38be7740bca085f"
 }
 ```
 
@@ -128383,7 +128197,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -128469,10 +128283,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "圆杆接头倒 R",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -128776,7 +128590,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:b8b5eb39dfe7cd21a1646ddc28cf9b100881624e155c979d347ccc9eee6398c3"
+  "docsHash": "sha256:59944e8a6b1998a3f76161519180cda9c7d28d377dbb89d7660f4e4772397519"
 }
 ```
 
@@ -129393,7 +129207,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -129523,10 +129337,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "绕心旋转扫掠",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -129949,7 +129763,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:444380577c952a21d9044a034fc557bb3c105290b1ffc41b78f5e6a74969cb5f"
+  "docsHash": "sha256:2d56fd715f3bf6aa30976227282e968f7aed71a405287e65b480dd1057e6f326"
 }
 ```
 
@@ -130123,7 +129937,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Unified rounding entrance. If edgeIds, faceIds and allEdges are all omitted, allEdges defaults to true (every sharp edge of the body). Select exactly one scope when a scope is given: edgeIds, faceIds or allEdges:true. faceIds (planar or curved) resolve all current face boundary edges, including holes, with a 1000-edge budget; this scope uses edge mode and reports scope.faceIds/edgeIds. With configured Services, a rectangular face beside exactly one existing full-span round uses the accepted planar-boundary-cutter: six orthogonal support planes, one equal-radius cylindrical blend, no holes, width and depth greater than 4R, height greater than R. The source radius is retained when radiusMm is omitted; strength must remain .5 and does not scale this fixed-radius path. Four side sections retain R; corners are smooth freeform patches with four isolated termination points and are not constant-radius in every direction. Unsupported geometry is rejected without retry. Other automatic local face radii use measured support depth and body dimensions, not the shortest tessellated outline segment. Exact radiusMm is never reduced. Damaged contours must be explicitly corrected upstream; this tool never fills holes or removes profile points. Edge mode auto makes one geometry-based decision: an elongated principal-axis body selected wholly near its extreme end uses measured half-section end reconstruction, otherwise standard edge fillet (same acceptance and retry order as fillet; a failure reports maxFeasibleRadiusMm, never applied automatically). allEdges uses edge mode on every sharp edge; no sharp edge returns NO_CHANGE. strength defaults .5; the automatic radius is strength×min(0.4×shortest selected edge, 0.3×smallest body dimension) for edges and strength×min(0.24×measured support depth, 0.2×smallest body dimension) for faces/body. End depth is measured and recommended. Optional explicit mode, radiusMm or depthMm, axis/direction/profileAxis and a straight principal-axis directionEdgeId on the same source resolve ambiguity. Only LINE/CIRCLE symmetric stable end sections are supported. End operation replaces the declared end and may add/remove material. Existing profile creases up to 1 degree are reported; new body join must meet sampled 0.1 degrees. A recommendation is not a feasibility guarantee. Read roundReport in preview.scope/getState.previewScope and bodies[].roundReport: mode, resolved parameters, control, scope, endRoundingReport or blendReport, attemptCount. Failure preserves the source.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Unified rounding entrance. If edgeIds, faceIds and allEdges are all omitted, allEdges defaults to true (every sharp edge of the body). Select exactly one scope when a scope is given: edgeIds, faceIds or allEdges:true. faceIds (planar or curved) resolve all current face boundary edges, including holes, with a 1000-edge budget; this scope uses edge mode and reports scope.faceIds/edgeIds. A rectangular face beside exactly one existing full-span round uses the accepted planar-boundary-cutter: six orthogonal support planes, one equal-radius cylindrical blend, no holes, width and depth greater than 4R, height greater than R. The source radius is retained when radiusMm is omitted; strength must remain .5 and does not scale this fixed-radius path. Four side sections retain R; corners are smooth freeform patches with four isolated termination points and are not constant-radius in every direction. Unsupported geometry is rejected without retry. Other automatic local face radii use measured support depth and body dimensions, not the shortest tessellated outline segment. Exact radiusMm is never reduced. Damaged contours must be explicitly corrected upstream; this tool never fills holes or removes profile points. Edge mode auto makes one geometry-based decision: an elongated principal-axis body selected wholly near its extreme end uses measured half-section end reconstruction, otherwise standard edge fillet (same acceptance and retry order as fillet; a failure reports maxFeasibleRadiusMm, never applied automatically). allEdges uses edge mode on every sharp edge; no sharp edge returns NO_CHANGE. strength defaults .5; the automatic radius is strength×min(0.4×shortest selected edge, 0.3×smallest body dimension) for edges and strength×min(0.24×measured support depth, 0.2×smallest body dimension) for faces/body. End depth is measured and recommended. Optional explicit mode, radiusMm or depthMm, axis/direction/profileAxis and a straight principal-axis directionEdgeId on the same source resolve ambiguity. Only LINE/CIRCLE symmetric stable end sections are supported. End operation replaces the declared end and may add/remove material. Existing profile creases up to 1 degree are reported; new body join must meet sampled 0.1 degrees. A recommendation is not a feasibility guarantee. Read roundReport in preview.scope/getState.previewScope and bodies[].roundReport: mode, resolved parameters, control, scope, endRoundingReport or blendReport, attemptCount. Failure preserves the source.",
   "title": "圆润 / Round",
   "category": "modification",
   "synonyms": [
@@ -130137,7 +129951,7 @@ workbench.invokeExtension: contextPolicy=revision
     "smooth selected edge"
   ],
   "description": "圆润 / Round",
-  "schemaHash": "sha256:442bcc9a68dcb524fe5b470a9470aa36eafcc14cbe9ff3d8b54657331dcd52a7",
+  "schemaHash": "sha256:f36c05420288c88b6ac562a375ff4aefaf8aab53da7791c0bae7bfcde955afce",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -130202,7 +130016,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "Unified rounding entrance. If edgeIds, faceIds and allEdges are all omitted, allEdges defaults to true (every sharp edge of the body). Select exactly one scope when a scope is given: edgeIds, faceIds or allEdges:true. faceIds (planar or curved) resolve all current face boundary edges, including holes, with a 1000-edge budget; this scope uses edge mode and reports scope.faceIds/edgeIds. With configured Services, a rectangular face beside exactly one existing full-span round uses the accepted planar-boundary-cutter: six orthogonal support planes, one equal-radius cylindrical blend, no holes, width and depth greater than 4R, height greater than R. The source radius is retained when radiusMm is omitted; strength must remain .5 and does not scale this fixed-radius path. Four side sections retain R; corners are smooth freeform patches with four isolated termination points and are not constant-radius in every direction. Unsupported geometry is rejected without retry. Other automatic local face radii use measured support depth and body dimensions, not the shortest tessellated outline segment. Exact radiusMm is never reduced. Damaged contours must be explicitly corrected upstream; this tool never fills holes or removes profile points. Edge mode auto makes one geometry-based decision: an elongated principal-axis body selected wholly near its extreme end uses measured half-section end reconstruction, otherwise standard edge fillet (same acceptance and retry order as fillet; a failure reports maxFeasibleRadiusMm, never applied automatically). allEdges uses edge mode on every sharp edge; no sharp edge returns NO_CHANGE. strength defaults .5; the automatic radius is strength×min(0.4×shortest selected edge, 0.3×smallest body dimension) for edges and strength×min(0.24×measured support depth, 0.2×smallest body dimension) for faces/body. End depth is measured and recommended. Optional explicit mode, radiusMm or depthMm, axis/direction/profileAxis and a straight principal-axis directionEdgeId on the same source resolve ambiguity. Only LINE/CIRCLE symmetric stable end sections are supported. End operation replaces the declared end and may add/remove material. Existing profile creases up to 1 degree are reported; new body join must meet sampled 0.1 degrees. A recommendation is not a feasibility guarantee. Read roundReport in preview.scope/getState.previewScope and bodies[].roundReport: mode, resolved parameters, control, scope, endRoundingReport or blendReport, attemptCount. Failure preserves the source."
+    "Unified rounding entrance. If edgeIds, faceIds and allEdges are all omitted, allEdges defaults to true (every sharp edge of the body). Select exactly one scope when a scope is given: edgeIds, faceIds or allEdges:true. faceIds (planar or curved) resolve all current face boundary edges, including holes, with a 1000-edge budget; this scope uses edge mode and reports scope.faceIds/edgeIds. A rectangular face beside exactly one existing full-span round uses the accepted planar-boundary-cutter: six orthogonal support planes, one equal-radius cylindrical blend, no holes, width and depth greater than 4R, height greater than R. The source radius is retained when radiusMm is omitted; strength must remain .5 and does not scale this fixed-radius path. Four side sections retain R; corners are smooth freeform patches with four isolated termination points and are not constant-radius in every direction. Unsupported geometry is rejected without retry. Other automatic local face radii use measured support depth and body dimensions, not the shortest tessellated outline segment. Exact radiusMm is never reduced. Damaged contours must be explicitly corrected upstream; this tool never fills holes or removes profile points. Edge mode auto makes one geometry-based decision: an elongated principal-axis body selected wholly near its extreme end uses measured half-section end reconstruction, otherwise standard edge fillet (same acceptance and retry order as fillet; a failure reports maxFeasibleRadiusMm, never applied automatically). allEdges uses edge mode on every sharp edge; no sharp edge returns NO_CHANGE. strength defaults .5; the automatic radius is strength×min(0.4×shortest selected edge, 0.3×smallest body dimension) for edges and strength×min(0.24×measured support depth, 0.2×smallest body dimension) for faces/body. End depth is measured and recommended. Optional explicit mode, radiusMm or depthMm, axis/direction/profileAxis and a straight principal-axis directionEdgeId on the same source resolve ambiguity. Only LINE/CIRCLE symmetric stable end sections are supported. End operation replaces the declared end and may add/remove material. Existing profile creases up to 1 degree are reported; new body join must meet sampled 0.1 degrees. A recommendation is not a feasibility guarantee. Read roundReport in preview.scope/getState.previewScope and bodies[].roundReport: mode, resolved parameters, control, scope, endRoundingReport or blendReport, attemptCount. Failure preserves the source."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -130280,7 +130094,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "圆润 / Round",
     "whenToUse": [
-      "Unified rounding entrance. If edgeIds, faceIds and allEdges are all omitted, allEdges defaults to true (every sharp edge of the body). Select exactly one scope when a scope is given: edgeIds, faceIds or allEdges:true. faceIds (planar or curved) resolve all current face boundary edges, including holes, with a 1000-edge budget; this scope uses edge mode and reports scope.faceIds/edgeIds. With configured Services, a rectangular face beside exactly one existing full-span round uses the accepted planar-boundary-cutter: six orthogonal support planes, one equal-radius cylindrical blend, no holes, width and depth greater than 4R, height greater than R. The source radius is retained when radiusMm is omitted; strength must remain .5 and does not scale this fixed-radius path. Four side sections retain R; corners are smooth freeform patches with four isolated termination points and are not constant-radius in every direction. Unsupported geometry is rejected without retry. Other automatic local face radii use measured support depth and body dimensions, not the shortest tessellated outline segment. Exact radiusMm is never reduced. Damaged contours must be explicitly corrected upstream; this tool never fills holes or removes profile points. Edge mode auto makes one geometry-based decision: an elongated principal-axis body selected wholly near its extreme end uses measured half-section end reconstruction, otherwise standard edge fillet (same acceptance and retry order as fillet; a failure reports maxFeasibleRadiusMm, never applied automatically). allEdges uses edge mode on every sharp edge; no sharp edge returns NO_CHANGE. strength defaults .5; the automatic radius is strength×min(0.4×shortest selected edge, 0.3×smallest body dimension) for edges and strength×min(0.24×measured support depth, 0.2×smallest body dimension) for faces/body. End depth is measured and recommended. Optional explicit mode, radiusMm or depthMm, axis/direction/profileAxis and a straight principal-axis directionEdgeId on the same source resolve ambiguity. Only LINE/CIRCLE symmetric stable end sections are supported. End operation replaces the declared end and may add/remove material. Existing profile creases up to 1 degree are reported; new body join must meet sampled 0.1 degrees. A recommendation is not a feasibility guarantee. Read roundReport in preview.scope/getState.previewScope and bodies[].roundReport: mode, resolved parameters, control, scope, endRoundingReport or blendReport, attemptCount. Failure preserves the source."
+      "Unified rounding entrance. If edgeIds, faceIds and allEdges are all omitted, allEdges defaults to true (every sharp edge of the body). Select exactly one scope when a scope is given: edgeIds, faceIds or allEdges:true. faceIds (planar or curved) resolve all current face boundary edges, including holes, with a 1000-edge budget; this scope uses edge mode and reports scope.faceIds/edgeIds. A rectangular face beside exactly one existing full-span round uses the accepted planar-boundary-cutter: six orthogonal support planes, one equal-radius cylindrical blend, no holes, width and depth greater than 4R, height greater than R. The source radius is retained when radiusMm is omitted; strength must remain .5 and does not scale this fixed-radius path. Four side sections retain R; corners are smooth freeform patches with four isolated termination points and are not constant-radius in every direction. Unsupported geometry is rejected without retry. Other automatic local face radii use measured support depth and body dimensions, not the shortest tessellated outline segment. Exact radiusMm is never reduced. Damaged contours must be explicitly corrected upstream; this tool never fills holes or removes profile points. Edge mode auto makes one geometry-based decision: an elongated principal-axis body selected wholly near its extreme end uses measured half-section end reconstruction, otherwise standard edge fillet (same acceptance and retry order as fillet; a failure reports maxFeasibleRadiusMm, never applied automatically). allEdges uses edge mode on every sharp edge; no sharp edge returns NO_CHANGE. strength defaults .5; the automatic radius is strength×min(0.4×shortest selected edge, 0.3×smallest body dimension) for edges and strength×min(0.24×measured support depth, 0.2×smallest body dimension) for faces/body. End depth is measured and recommended. Optional explicit mode, radiusMm or depthMm, axis/direction/profileAxis and a straight principal-axis directionEdgeId on the same source resolve ambiguity. Only LINE/CIRCLE symmetric stable end sections are supported. End operation replaces the declared end and may add/remove material. Existing profile creases up to 1 degree are reported; new body join must meet sampled 0.1 degrees. A recommendation is not a feasibility guarantee. Read roundReport in preview.scope/getState.previewScope and bodies[].roundReport: mode, resolved parameters, control, scope, endRoundingReport or blendReport, attemptCount. Failure preserves the source."
     ],
     "whenNotToUse": [
       {
@@ -130544,8 +130358,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "fillet",
@@ -130569,7 +130383,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "圆润 / Round",
   "whenToUse": [
-    "Unified rounding entrance. If edgeIds, faceIds and allEdges are all omitted, allEdges defaults to true (every sharp edge of the body). Select exactly one scope when a scope is given: edgeIds, faceIds or allEdges:true. faceIds (planar or curved) resolve all current face boundary edges, including holes, with a 1000-edge budget; this scope uses edge mode and reports scope.faceIds/edgeIds. With configured Services, a rectangular face beside exactly one existing full-span round uses the accepted planar-boundary-cutter: six orthogonal support planes, one equal-radius cylindrical blend, no holes, width and depth greater than 4R, height greater than R. The source radius is retained when radiusMm is omitted; strength must remain .5 and does not scale this fixed-radius path. Four side sections retain R; corners are smooth freeform patches with four isolated termination points and are not constant-radius in every direction. Unsupported geometry is rejected without retry. Other automatic local face radii use measured support depth and body dimensions, not the shortest tessellated outline segment. Exact radiusMm is never reduced. Damaged contours must be explicitly corrected upstream; this tool never fills holes or removes profile points. Edge mode auto makes one geometry-based decision: an elongated principal-axis body selected wholly near its extreme end uses measured half-section end reconstruction, otherwise standard edge fillet (same acceptance and retry order as fillet; a failure reports maxFeasibleRadiusMm, never applied automatically). allEdges uses edge mode on every sharp edge; no sharp edge returns NO_CHANGE. strength defaults .5; the automatic radius is strength×min(0.4×shortest selected edge, 0.3×smallest body dimension) for edges and strength×min(0.24×measured support depth, 0.2×smallest body dimension) for faces/body. End depth is measured and recommended. Optional explicit mode, radiusMm or depthMm, axis/direction/profileAxis and a straight principal-axis directionEdgeId on the same source resolve ambiguity. Only LINE/CIRCLE symmetric stable end sections are supported. End operation replaces the declared end and may add/remove material. Existing profile creases up to 1 degree are reported; new body join must meet sampled 0.1 degrees. A recommendation is not a feasibility guarantee. Read roundReport in preview.scope/getState.previewScope and bodies[].roundReport: mode, resolved parameters, control, scope, endRoundingReport or blendReport, attemptCount. Failure preserves the source."
+    "Unified rounding entrance. If edgeIds, faceIds and allEdges are all omitted, allEdges defaults to true (every sharp edge of the body). Select exactly one scope when a scope is given: edgeIds, faceIds or allEdges:true. faceIds (planar or curved) resolve all current face boundary edges, including holes, with a 1000-edge budget; this scope uses edge mode and reports scope.faceIds/edgeIds. A rectangular face beside exactly one existing full-span round uses the accepted planar-boundary-cutter: six orthogonal support planes, one equal-radius cylindrical blend, no holes, width and depth greater than 4R, height greater than R. The source radius is retained when radiusMm is omitted; strength must remain .5 and does not scale this fixed-radius path. Four side sections retain R; corners are smooth freeform patches with four isolated termination points and are not constant-radius in every direction. Unsupported geometry is rejected without retry. Other automatic local face radii use measured support depth and body dimensions, not the shortest tessellated outline segment. Exact radiusMm is never reduced. Damaged contours must be explicitly corrected upstream; this tool never fills holes or removes profile points. Edge mode auto makes one geometry-based decision: an elongated principal-axis body selected wholly near its extreme end uses measured half-section end reconstruction, otherwise standard edge fillet (same acceptance and retry order as fillet; a failure reports maxFeasibleRadiusMm, never applied automatically). allEdges uses edge mode on every sharp edge; no sharp edge returns NO_CHANGE. strength defaults .5; the automatic radius is strength×min(0.4×shortest selected edge, 0.3×smallest body dimension) for edges and strength×min(0.24×measured support depth, 0.2×smallest body dimension) for faces/body. End depth is measured and recommended. Optional explicit mode, radiusMm or depthMm, axis/direction/profileAxis and a straight principal-axis directionEdgeId on the same source resolve ambiguity. Only LINE/CIRCLE symmetric stable end sections are supported. End operation replaces the declared end and may add/remove material. Existing profile creases up to 1 degree are reported; new body join must meet sampled 0.1 degrees. A recommendation is not a feasibility guarantee. Read roundReport in preview.scope/getState.previewScope and bodies[].roundReport: mode, resolved parameters, control, scope, endRoundingReport or blendReport, attemptCount. Failure preserves the source."
   ],
   "whenNotToUse": [
     {
@@ -130659,11 +130473,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "圆润",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -130966,7 +130780,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:6cfca04464dfd4181e2eaa65331f99fa63924f66467218752fa59eb1d00b0487"
+  "docsHash": "sha256:8f2b09223ca3831b65d837a6139bf7fee01eceb934439f64e1552707caa0e00f"
 }
 ```
 
@@ -131437,8 +131251,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "fillet",
@@ -131542,11 +131356,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "端头圆润",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -131849,7 +131663,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:4689e36bc057b8f8dfafca672d336a3c40bb889898d6570132a532d5a1d54fe4"
+  "docsHash": "sha256:e68f68837848a8a23e4b5ca055eb4ace86e218f023b4eb849fe71b4cb1756e1b"
 }
 ```
 
@@ -132667,8 +132481,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "fillet",
@@ -132792,11 +132606,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "自动打磨",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -133099,7 +132913,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:32b415e85fd224dc6740bc358f24227b09ba1baeb361ff7bd14e994fcef119e6"
+  "docsHash": "sha256:3b3611256fd24ab09da2d71ed417a319f34df1b10af43817e651ea893a52f504"
 }
 ```
 
@@ -133440,7 +133254,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -133540,10 +133354,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "Reconstruct a single Sculta part in source coordinates",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -133963,7 +133777,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2dd00bd472a338e5839baf28a0e07fb50f8e10cb3af393cc621bd63856fb849e"
+  "docsHash": "sha256:25833ccf0b7e92c2e3505f6f2dd1f463be7617987805d9b0db69858bc9f2daa4"
 }
 ```
 
@@ -134297,8 +134111,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "fittedSurface",
@@ -134388,11 +134202,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "曲面缝合",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -134811,7 +134625,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:211462895e70751ae80b5ae71094f9a4a6247f2ed878535c0716922f22010f94"
+  "docsHash": "sha256:bef470ab250437075538f637000160144bcdd983d2e15cfbc3b8d8d0308c1228"
 }
 ```
 
@@ -135204,8 +135018,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -135305,11 +135119,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "抽壳",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -135736,7 +135550,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1e2de614e9e82fb582bdd9a0ba8a9aa6c7eafb544ee3f225fab2ccf982457032"
+  "docsHash": "sha256:e6db9df2a2b900c12513e188fd95f17bd70e8641d0bc947796e5319da59d9c2b"
 }
 ```
 
@@ -137378,7 +137192,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "profileOffset",
@@ -137469,10 +137283,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "绘制轮廓",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -137809,7 +137623,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c02a6dfef81e8dc2664379484a7dc72f389a9fa788988dceabc5ce46d78e0c8a"
+  "docsHash": "sha256:dc41b37a546872682052856861911dcd85f1ae6bc1bc6e248daef6ad5d987c48"
 }
 ```
 
@@ -138439,7 +138253,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -138596,10 +138410,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "半坡续面",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -138914,7 +138728,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8f42e3f1a08a34c34f0c9f3ab86feb9d047838295360668e9ffc29334c8b169a"
+  "docsHash": "sha256:ca64834c2ec62550ac3c75eb5c9fd279d5bd7b48e29b66882021d0d124ff704d"
 }
 ```
 
@@ -139408,7 +139222,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "hole",
@@ -139504,10 +139318,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "长圆槽",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -139829,7 +139643,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4b55305f5033194f47a7143d3b8e1d9e8c76cea46b21b93455f1bf0360f4a948"
+  "docsHash": "sha256:63e48cc39b42d5a17d121b5dc8289708f5772aab737e7147cb50cd6d92607386"
 }
 ```
 
@@ -140116,7 +139930,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Select one face (its whole sharp boundary) or at least two adjacent faces of one solid. With two or more faces only their shared sharp edges are processed; boundary edges against unselected faces are not implicitly selected. All selected sharp seams are solved together with rolling-ball fillets. Valid solid and sampled normal checks reject remaining selected sharp seams or unexplained new sharp seams. Local blend terminations on unselected faces may remain sharp and are explicitly reported as boundarySharpEdges. getState().bodies[].transitionReport reports processed source edges and remaining sharp edges in the result. Existing unselected sharp edges (including lettering) remain; no whole-product safety certification or G2 guarantee. Exact radius is not reduced unless radiusFallback:maxFeasible; failures report maxFeasibleRadiusMm. selector supports seamBetween feature IDs, edgesNear world position, and facesFromFeature roles. Selection is re-resolved from current OCCT Boolean history at every rebuild; parameters never store resolved topology IDs. Services supports exact numeric or explicitly bounded radius and selector.edgesNear world-mm intent only, sharpOnly:true, at most 64 sharp edges; other selectors and variable radius laws are not accepted remotely. Read actual execution capabilities before committing complex sources.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Select one face (its whole sharp boundary) or at least two adjacent faces of one solid. With two or more faces only their shared sharp edges are processed; boundary edges against unselected faces are not implicitly selected. All selected sharp seams are solved together with rolling-ball fillets. Valid solid and sampled normal checks reject remaining selected sharp seams or unexplained new sharp seams. Local blend terminations on unselected faces may remain sharp and are explicitly reported as boundarySharpEdges. getState().bodies[].transitionReport reports processed source edges and remaining sharp edges in the result. Existing unselected sharp edges (including lettering) remain; no whole-product safety certification or G2 guarantee. Exact radius is not reduced unless radiusFallback:maxFeasible; failures report maxFeasibleRadiusMm. selector supports seamBetween feature IDs, edgesNear world position, and facesFromFeature roles. Selection is re-resolved from current OCCT Boolean history at every rebuild; parameters never store resolved topology IDs. Local spatial selection supports exact numeric or explicitly bounded radius with selector.edgesNear in world mm, sharpOnly:true, at most 64 sharp edges.",
   "title": "平滑过渡 / Smooth shared seams of adjacent faces together",
   "category": "modification",
   "synonyms": [
@@ -140129,7 +139943,7 @@ workbench.invokeExtension: contextPolicy=revision
     "blend"
   ],
   "description": "平滑过渡 / Smooth shared seams of adjacent faces together",
-  "schemaHash": "sha256:0fe0cb68e45361cac66c4fbe946a62868b5320bc5895554ffafbf0a0a90630d5",
+  "schemaHash": "sha256:4271bf3a1096abda03ee654b8c7ef72db1476422ca6ce0b58e47796e9a7db1df",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -140191,7 +140005,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "Select one face (its whole sharp boundary) or at least two adjacent faces of one solid. With two or more faces only their shared sharp edges are processed; boundary edges against unselected faces are not implicitly selected. All selected sharp seams are solved together with rolling-ball fillets. Valid solid and sampled normal checks reject remaining selected sharp seams or unexplained new sharp seams. Local blend terminations on unselected faces may remain sharp and are explicitly reported as boundarySharpEdges. getState().bodies[].transitionReport reports processed source edges and remaining sharp edges in the result. Existing unselected sharp edges (including lettering) remain; no whole-product safety certification or G2 guarantee. Exact radius is not reduced unless radiusFallback:maxFeasible; failures report maxFeasibleRadiusMm. selector supports seamBetween feature IDs, edgesNear world position, and facesFromFeature roles. Selection is re-resolved from current OCCT Boolean history at every rebuild; parameters never store resolved topology IDs. Services supports exact numeric or explicitly bounded radius and selector.edgesNear world-mm intent only, sharpOnly:true, at most 64 sharp edges; other selectors and variable radius laws are not accepted remotely. Read actual execution capabilities before committing complex sources."
+    "Select one face (its whole sharp boundary) or at least two adjacent faces of one solid. With two or more faces only their shared sharp edges are processed; boundary edges against unselected faces are not implicitly selected. All selected sharp seams are solved together with rolling-ball fillets. Valid solid and sampled normal checks reject remaining selected sharp seams or unexplained new sharp seams. Local blend terminations on unselected faces may remain sharp and are explicitly reported as boundarySharpEdges. getState().bodies[].transitionReport reports processed source edges and remaining sharp edges in the result. Existing unselected sharp edges (including lettering) remain; no whole-product safety certification or G2 guarantee. Exact radius is not reduced unless radiusFallback:maxFeasible; failures report maxFeasibleRadiusMm. selector supports seamBetween feature IDs, edgesNear world position, and facesFromFeature roles. Selection is re-resolved from current OCCT Boolean history at every rebuild; parameters never store resolved topology IDs. Local spatial selection supports exact numeric or explicitly bounded radius with selector.edgesNear in world mm, sharpOnly:true, at most 64 sharp edges."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -140463,8 +140277,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "fillet",
@@ -140573,11 +140387,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "平滑过渡",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -140880,7 +140694,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:4385eb3a0026039673d8841cb2ddaf02d3565d6a97381b9fed835132c7b3af6a"
+  "docsHash": "sha256:1743dbdf0b1fa183d4a121c587a71d73aa811411f66c76840168eab7bce986f8"
 }
 ```
 
@@ -141616,7 +141430,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -141729,10 +141543,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "空间样条曲线",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -142155,7 +141969,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:81802d887b6dcf938de9f5dfa29950256aa2f1b00bd746921fc72c6fbfd65e10"
+  "docsHash": "sha256:4f489f550d04a56381c819a1b2b72b26b9dfa341dc0a2427f131055d2b9b655b"
 }
 ```
 
@@ -142466,7 +142280,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "box",
@@ -142555,10 +142369,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "球体",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -142840,7 +142654,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:39ef864aa0a2f5b655188f0c35a1afcb67cc15f365faea0d6a012b75d8839c71"
+  "docsHash": "sha256:76b8cceb753dd225c919b57e424c18eabd0c9230220b3181cb68b4eed20507f9"
 }
 ```
 
@@ -143181,7 +142995,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "union",
@@ -143269,10 +143083,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "分割",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -143574,7 +143388,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:086af9626c4e3fb80b718a234c95594f5b60df4d5e6d73fc10292b5f3c3a62b6"
+  "docsHash": "sha256:87c63dc547499db6d144935134481f771ab534aee4807b019e00fb7f28567e47"
 }
 ```
 
@@ -144101,7 +143915,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -144229,10 +144043,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "分割空间曲线",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -144655,7 +144469,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:80f131efaa7bdb219d516bfc6b9aceecf6194e24f47d14fd1e8af0e59d8feaf1"
+  "docsHash": "sha256:4fdb86a091cdb07411ed826e3ebce7d3345902649ef213a13ff8f1027fdb11fa"
 }
 ```
 
@@ -145112,7 +144926,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -145242,10 +145056,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "等参分面",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -145668,7 +145482,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:04aa25121590fe5b97b6a2d5686d2a560e53ed18fb3c66c4767c09d241d421ae"
+  "docsHash": "sha256:6d62dac32af14b8d353835b3152bee8ac2d4e347c19bb5e577ea0aadaa578e7c"
 }
 ```
 
@@ -147649,7 +147463,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -147735,10 +147549,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "细分曲面体",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -148157,7 +147971,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a46377bd7608bd8414c5ed1b35459e30aa2ce432c8eb240a710cda89f94fa763"
+  "docsHash": "sha256:d16001f15c1c0cdf66c8387981be840a7a52b421d2872b744d41d1a9b9462759"
 }
 ```
 
@@ -149033,7 +148847,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -149178,10 +148992,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "双边光顺过渡面",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -149604,7 +149418,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a52f1a0180870e546784b55482eaedfad511a83a5b237778a1bf96af87ffe90a"
+  "docsHash": "sha256:ca7a6d7bc756a296ddce49ad588ee94f8bc4eaeb6e8219f987aee88c20e3a6f7"
 }
 ```
 
@@ -150232,7 +150046,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -150348,10 +150162,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "曲面保形修顺",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -150774,7 +150588,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6f114e846c49e5920bc7478ea64992862121b486e9c3d033939a297b8298bfb7"
+  "docsHash": "sha256:e93678847f1ca53e0be11def0fb9897c8d5d8fe6928ba0eb46b9d31998e81ad7"
 }
 ```
 
@@ -151831,7 +151645,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -151947,10 +151761,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "约束填充曲面",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -152388,7 +152202,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1a4d74e92907ae686369fa224f57af36dea10ab67e5c738b39d65360c2f83ee5"
+  "docsHash": "sha256:f51717757f78ac02de9beca0aab60b16df1cc1a4fa670a14f0d6b71652e28b94"
 }
 ```
 
@@ -153211,7 +153025,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -153348,10 +153162,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "局部曲面变形",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -153774,7 +153588,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:db9a3934995570d0eb867acef9b81b571831429b3740e65b45d31e19e47dab23"
+  "docsHash": "sha256:7d07a8c918f3ce2ec169085613e236dc47f25477f8f316a7a22edaae12b95591"
 }
 ```
 
@@ -154116,8 +153930,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "fittedSurface",
@@ -154207,11 +154021,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "实体修剪面",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -154630,7 +154444,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:606cfc528b5fe3bdfb6de9c58af9274353a69fbcea740eadd02a6d3bc8a16881"
+  "docsHash": "sha256:23145c7ca856f0516a084ff63f782e077a64f8b211bd446b65fe5a60c23c2445"
 }
 ```
 
@@ -155157,8 +154971,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -155243,11 +155057,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "扫掠",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -155533,7 +155347,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:978932bc314ff6b40a7462a13361d4bdff6dbbe0ecfded6d04cacc7d9084d7c3"
+  "docsHash": "sha256:dd7b2ca3208e71da5be66c5fc16bc900e9bc7ed04c36622d310cb1f0fa3ffc25"
 }
 ```
 
@@ -156015,7 +155829,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "hole",
@@ -156143,10 +155957,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "攻牙",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -156477,7 +156291,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a2548120e00cfe98ed875e2006fb0d8ded134080e2f97486da531c5089779625"
+  "docsHash": "sha256:80f7feb6b4a651fbef5b10d2d0e3c6a2ad51052086288cb36a0de9de4e985b29"
 }
 ```
 
@@ -156814,8 +156628,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "fittedSurface",
@@ -156905,11 +156719,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "选面增厚",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -157336,7 +157150,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8b753a00f97b738b78a6c0b3b9e1d1ba4e41dfbb997442f3e9d00c3c54927f7d"
+  "docsHash": "sha256:ad951717ce7e7c9626018bfaf7cd6130abd04d102bcc7c5a9ced7263479477a7"
 }
 ```
 
@@ -157815,7 +157629,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -157901,10 +157715,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "螺纹 V 槽",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -158236,7 +158050,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4d068c47eb4b242e878764cdf01b93d540b153ffc531fea678d354aeb5c7d08b"
+  "docsHash": "sha256:b831d67c130e809fedf94dadc0beba18838c89d9500e66cc9f6db9cdf1570726"
 }
 ```
 
@@ -158586,7 +158400,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "box",
@@ -158675,10 +158489,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "圆环",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -158972,7 +158786,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b4edd710b6ba0804d63afe5d8dff952a7ed7991366ee9b778beaf7e354d401f2"
+  "docsHash": "sha256:1e1ee965bc14106d799f411305f1f75f5c4aae6874c6058982efc1b57975f843"
 }
 ```
 
@@ -159816,7 +159630,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "copy",
@@ -159906,10 +159720,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "移动 / 旋转",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -160212,7 +160026,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:08ca72618530d58916671dbb5cdad333d27103a17160372fa760d661deeef0f3"
+  "docsHash": "sha256:ade1b2ac2e0731052fdfce9baaaa45c648164828e7a3e0e2b6fe270900fb92b8"
 }
 ```
 
@@ -160250,7 +160064,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       "verifyMaterial": {
         "type": "boolean",
-        "description": "Opt-in local exact source-minus-result containment check before seam blending. Reject on missing material or failed verification; reports booleanReport.materialCoverage. Adds one Boolean cut per source; Services does not support this option. Does not change legacy topology strategy."
+        "description": "Opt-in local exact source-minus-result containment check before seam blending. Reject on missing material or failed verification; reports booleanReport.materialCoverage. Adds one Boolean cut per source; Does not change legacy topology strategy."
       },
       "requireConnected": {
         "type": "boolean",
@@ -160356,7 +160170,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. refs[0] is the target. The result body keeps the target body display name; the boolean name only labels the history step (renameTarget:true names the body after the step). Optional keepTools preserves refs[1..] as separate original bodies. Each fusion must retain at least the volume of its largest operand and may not exceed their summed volume; GEOMETRY_INVALID rolls back a result outside this material range. If the operands do not share material, the step may still commit as a compound: booleanReport.fused=false and a warning 未融合、仍为 N 个实体; this is not a single solid. Subsequent fillet requires one solid. For a design that requires physical continuity, explicitly set requireConnected:true and verify the reported solid count. Generic union can still produce a compound. Default unions in histories with ordinal face/edge selections retain the original sequential recipe and serial rebuild. Local multi-fuse validates the BRep, volume and six input extents before any seam blend. A result that loses an input extent beyond the numeric margin plus the explicit fuzzy tolerance fails atomically with report.sourceCoverage.missing (source index, axis, side, missing mm). No automatic tolerance increase follows this failure. Other recoverable errors may use the existing bbox-cluster/sequential recovery. booleanReport records the actual strategy. verifyMaterial:true additionally checks each exact source minus the unblended result, with a per-source tolerance of 1e-7 + sourceVolumeMm3*1e-8 mm3. Bounding extents alone do not establish containment. This optional check is local-only and may be expensive; failure is atomic and does not silently fall back to volume-only checks. A seam blend may intentionally remove material after the coverage check. Scalar blendRadiusMm is exact: no automatic radius reduction; an explicit minMm/maxMm object authorizes at most 6 attempts; no reliable sharp seam or failed blend rejects the entire step without committing an unblended Boolean. Services union accepts 2–33 single-solid inputs and one connected result; constant seam radius or an explicit bounded search range. Services cut blend is not implemented.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. refs[0] is the target. The result body keeps the target body display name; the boolean name only labels the history step (renameTarget:true names the body after the step). Optional keepTools preserves refs[1..] as separate original bodies. Each fusion must retain at least the volume of its largest operand and may not exceed their summed volume; GEOMETRY_INVALID rolls back a result outside this material range. If the operands do not share material, the step may still commit as a compound: booleanReport.fused=false and a warning 未融合、仍为 N 个实体; this is not a single solid. Subsequent fillet requires one solid. For a design that requires physical continuity, explicitly set requireConnected:true and verify the reported solid count. Generic union can still produce a compound. Default unions in histories with ordinal face/edge selections retain the original sequential recipe and serial rebuild. Local multi-fuse validates the BRep, volume and six input extents before any seam blend. A result that loses an input extent beyond the numeric margin plus the explicit fuzzy tolerance fails atomically with report.sourceCoverage.missing (source index, axis, side, missing mm). No automatic tolerance increase follows this failure. Other recoverable errors may use the existing bbox-cluster/sequential recovery. booleanReport records the actual strategy. verifyMaterial:true additionally checks each exact source minus the unblended result, with a per-source tolerance of 1e-7 + sourceVolumeMm3*1e-8 mm3. Bounding extents alone do not establish containment. This optional check is local-only and may be expensive; failure is atomic and does not silently fall back to volume-only checks. A seam blend may intentionally remove material after the coverage check. Scalar blendRadiusMm is exact: no automatic radius reduction; an explicit minMm/maxMm object authorizes at most 6 attempts; no reliable sharp seam or failed blend rejects the entire step without committing an unblended Boolean. Seam union accepts 2–33 single-solid inputs and one connected result; constant seam radius or an explicit bounded search range. ",
   "title": "Fuse bodies",
   "category": "modification",
   "synonyms": [
@@ -160371,7 +160185,7 @@ workbench.invokeExtension: contextPolicy=revision
     "boolean"
   ],
   "description": "Fuse bodies",
-  "schemaHash": "sha256:026786dba86cdea8fbb65830cf99540b4904e1cb50ae2c2a2c6c4cabb8aa972b",
+  "schemaHash": "sha256:d67cbc7992c63ac1df4924ad76a1791461b9856a7d522d4c6062060da27d101e",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -160432,7 +160246,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "refs[0] is the target. The result body keeps the target body display name; the boolean name only labels the history step (renameTarget:true names the body after the step). Optional keepTools preserves refs[1..] as separate original bodies. Each fusion must retain at least the volume of its largest operand and may not exceed their summed volume; GEOMETRY_INVALID rolls back a result outside this material range. If the operands do not share material, the step may still commit as a compound: booleanReport.fused=false and a warning 未融合、仍为 N 个实体; this is not a single solid. Subsequent fillet requires one solid. For a design that requires physical continuity, explicitly set requireConnected:true and verify the reported solid count. Generic union can still produce a compound. Default unions in histories with ordinal face/edge selections retain the original sequential recipe and serial rebuild. Local multi-fuse validates the BRep, volume and six input extents before any seam blend. A result that loses an input extent beyond the numeric margin plus the explicit fuzzy tolerance fails atomically with report.sourceCoverage.missing (source index, axis, side, missing mm). No automatic tolerance increase follows this failure. Other recoverable errors may use the existing bbox-cluster/sequential recovery. booleanReport records the actual strategy. verifyMaterial:true additionally checks each exact source minus the unblended result, with a per-source tolerance of 1e-7 + sourceVolumeMm3*1e-8 mm3. Bounding extents alone do not establish containment. This optional check is local-only and may be expensive; failure is atomic and does not silently fall back to volume-only checks. A seam blend may intentionally remove material after the coverage check. Scalar blendRadiusMm is exact: no automatic radius reduction; an explicit minMm/maxMm object authorizes at most 6 attempts; no reliable sharp seam or failed blend rejects the entire step without committing an unblended Boolean. Services union accepts 2–33 single-solid inputs and one connected result; constant seam radius or an explicit bounded search range. Services cut blend is not implemented."
+    "refs[0] is the target. The result body keeps the target body display name; the boolean name only labels the history step (renameTarget:true names the body after the step). Optional keepTools preserves refs[1..] as separate original bodies. Each fusion must retain at least the volume of its largest operand and may not exceed their summed volume; GEOMETRY_INVALID rolls back a result outside this material range. If the operands do not share material, the step may still commit as a compound: booleanReport.fused=false and a warning 未融合、仍为 N 个实体; this is not a single solid. Subsequent fillet requires one solid. For a design that requires physical continuity, explicitly set requireConnected:true and verify the reported solid count. Generic union can still produce a compound. Default unions in histories with ordinal face/edge selections retain the original sequential recipe and serial rebuild. Local multi-fuse validates the BRep, volume and six input extents before any seam blend. A result that loses an input extent beyond the numeric margin plus the explicit fuzzy tolerance fails atomically with report.sourceCoverage.missing (source index, axis, side, missing mm). No automatic tolerance increase follows this failure. Other recoverable errors may use the existing bbox-cluster/sequential recovery. booleanReport records the actual strategy. verifyMaterial:true additionally checks each exact source minus the unblended result, with a per-source tolerance of 1e-7 + sourceVolumeMm3*1e-8 mm3. Bounding extents alone do not establish containment. This optional check is local-only and may be expensive; failure is atomic and does not silently fall back to volume-only checks. A seam blend may intentionally remove material after the coverage check. Scalar blendRadiusMm is exact: no automatic radius reduction; an explicit minMm/maxMm object authorizes at most 6 attempts; no reliable sharp seam or failed blend rejects the entire step without committing an unblended Boolean. Seam union accepts 2–33 single-solid inputs and one connected result; constant seam radius or an explicit bounded search range. "
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -160550,7 +160364,7 @@ workbench.invokeExtension: contextPolicy=revision
         }
       },
       "verifyMaterial": {
-        "meaning": "Opt-in local exact source-minus-result containment check before seam blending. Reject on missing material or failed verification; reports booleanReport.materialCoverage. Adds one Boolean cut per source; Services does not support this option. Does not change legacy topology strategy.",
+        "meaning": "Opt-in local exact source-minus-result containment check before seam blending. Reject on missing material or failed verification; reports booleanReport.materialCoverage. Adds one Boolean cut per source; Does not change legacy topology strategy.",
         "unit": "none",
         "range": [
           null,
@@ -160708,8 +160522,8 @@ workbench.invokeExtension: contextPolicy=revision
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "cut",
@@ -160796,11 +160610,11 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "合并",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -161107,7 +160921,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:dadc466f3ea95b768ac0c60f39cd64a39af6c7673f49a0c93540263dd5bebe26"
+  "docsHash": "sha256:87337e40659e2239b65cc2440f5697c61a7878bbe232f06bf6b2aa5d5fff4b37"
 }
 ```
 
@@ -162007,7 +161821,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -162138,10 +161952,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "变张力过渡面",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -162564,7 +162378,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2b209ff364a0e7454bb0a3aac069323f79c891270ff5210d07545af2dd3e3b3e"
+  "docsHash": "sha256:92c4b803605ee6857cc827509823701765bee1abfcd21684b45817dd51183cfe"
 }
 ```
 
@@ -163189,7 +163003,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -163275,10 +163089,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "导入路径",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
@@ -163600,7 +163414,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:22421e37ccd9567d73cecc0a186f104e91eac6fe757b4f2e5bdaba439fd59372"
+  "docsHash": "sha256:e35ed8197a3d41b2935cf4ccef66936aad8b350e3f6a39bfa7d30cd37c72e7c5"
 }
 ```
 
@@ -164160,7 +163974,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -164291,10 +164105,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "等高线组",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -164717,7 +164531,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0fa8e8b0f3215b95c5c2f7face03b4606da82d0f2815f69e9c3c37dd8e194529"
+  "docsHash": "sha256:0c6cba4f1854b29c0cfb0f2f45edde22e23f1d19bff465f44e5f0a411935bf14"
 }
 ```
 
@@ -165302,7 +165116,7 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "queryGeometry",
@@ -165420,10 +165234,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "曲面包覆线",
   "validationMode": "strict-normalization",
   "documentLimits": {
@@ -165846,7 +165660,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1465c4ed845f49e38b4bca26d0ef75c644391a31a2ce5c0a66dac60cce048901"
+  "docsHash": "sha256:6868e8258fcc3cf3e80220b7403c3725ea7ab963424b2ef88ca2bb0fdcca47ee"
 }
 ```
 
@@ -165858,7 +165672,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "高度图浮雕精修",
   "label": "高度图浮雕精修",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "description": "发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。",
   "implementationStatus": "implemented",
   "runtimeAvailability": "requires_ready_page",
@@ -165919,6 +165733,10 @@ workbench.invokeExtension: contextPolicy=revision
       {
         "id": "meshReliefEdit",
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
+      },
+      {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
       },
       {
         "id": "reliefShoulder",
@@ -165984,7 +165802,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:e8cb26c116e8b3516bcb2d5b9c4ffcd3489fea53dab6754fc53324ef2a1340a5"
+  "docsHash": "sha256:f9766cfc9c80b8377c30fe06ed53f51d7d49016b47ce8ff687ff25b5576d524c"
 }
 ```
 
@@ -165996,7 +165814,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "精确浮雕精修",
   "label": "精确浮雕精修",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "description": "发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。",
   "implementationStatus": "implemented",
   "runtimeAvailability": "requires_ready_page",
@@ -166057,6 +165875,10 @@ workbench.invokeExtension: contextPolicy=revision
       {
         "id": "meshReliefEdit",
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
+      },
+      {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
       },
       {
         "id": "reliefShoulder",
@@ -166122,7 +165944,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:3c75a883527f366841a17dae1134d4bc9e7e56693522cb9055a8f65e18556cb4"
+  "docsHash": "sha256:2ab3033adb0a203c16d046542e9831fd4006481b846e4fa9b3954fa6948f2cb3"
 }
 ```
 
@@ -166338,10 +166160,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -166727,7 +166549,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f9349f138c289b47ac43754306dcc14da70db7b23fec513631417fc741a676b7"
+  "docsHash": "sha256:8e3689fd31619d102afb3c1d0439a6fc268215bb9e9dd9c8db67f76ec65cb1ed"
 }
 ```
 
@@ -166943,10 +166765,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -167326,7 +167148,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dba90e8dd293ebf18ac6845684b37ba5be6d08167945f3e0870f353794a94754"
+  "docsHash": "sha256:046d6d66001140c69a1b2b6fd74d32e1567db505bb6db5ae7bdf81a409109336"
 }
 ```
 
@@ -167542,10 +167364,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -167904,7 +167726,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1f114ceb1294df346dacf15c8f17297364b3fd521f2d675fd40144c09f241579"
+  "docsHash": "sha256:f721edb1caa543ecbffa196e1fda54baa47d25965ccdbcd97b8d798bbc835ea8"
 }
 ```
 
@@ -168120,10 +167942,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -168535,7 +168357,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d6a93f977e8922ef656243ca7d9154c9729d4b8b8b4d3c91629bfea2229ed75a"
+  "docsHash": "sha256:f9ae7ad1afa3a1e21a2845a9d58c54a90b5717cb06f0d74e90cae09370089aaf"
 }
 ```
 
@@ -168751,10 +168573,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -169213,7 +169035,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:daf665afc749328fbae038ae0d19f6c276f5a87b67804c8f11705a4fbbe11cf5"
+  "docsHash": "sha256:3ac73515dd34274b599eeabee6be232c542c824448f60efbebdbe9db355e2c4a"
 }
 ```
 
@@ -169429,10 +169251,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -169835,7 +169657,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c8a8fa1ab0dafe112003f8819dbfcdaa46bd3e2330df5a44a3a3adecaf76b969"
+  "docsHash": "sha256:9be0236076897630278bfe18d18715f832e5e6688e28f79d5d19ba971dff723d"
 }
 ```
 
@@ -170051,10 +169873,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -170509,7 +170331,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b7a1cb74aeeecc6618f3d06ae7d0fd778131ba1fb67c7e954abe4c61d3d86955"
+  "docsHash": "sha256:c52d2b12514bfb7c71b0cfbcaecf08134ea84e4399d4c6a8cc9aa2cd858c1bcf"
 }
 ```
 
@@ -170725,10 +170547,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -171118,7 +170940,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:49015db18d4463886cb365dbd90d73fdedb6ac26b320b28937dbd137c47a5416"
+  "docsHash": "sha256:0053ec5f1c7799562459525d81081f056003b32d5bf5160fc24ce08a9a372eb6"
 }
 ```
 
@@ -171339,10 +171161,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -171787,7 +171609,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:05b2ce25048cfa63110416bfc65e66294c44704be7c0c01c5e9834d6919b789b"
+  "docsHash": "sha256:5a83e10ea691f792e7cdc83565110192390b6e6cb48cd185dd87efa17d58301e"
 }
 ```
 
@@ -172003,10 +171825,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -172442,7 +172264,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a28d935de8d6381b97bf3166e4418073b185b3680af49aebac7b63a6c24232ed"
+  "docsHash": "sha256:e52954c153eeb1faa6b329493e5dcb5d200108ab231ee5806fa061e561a6d54a"
 }
 ```
 
@@ -172658,10 +172480,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -173114,7 +172936,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cf7b52bc40c91ac6f67d7e7a0d1eeabecf4e0c668a2c20ce1de2d831649dc597"
+  "docsHash": "sha256:9aba95edfee5b2ebd792437fa2b1e44daac518b8deb378f78f7f31221726cbda"
 }
 ```
 
@@ -173330,10 +173152,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -173802,7 +173624,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:93543981c0ca8a995e637e9f28f88fd949e013422cc26262fcdb6e23f75c8f48"
+  "docsHash": "sha256:450407fbc4f136d2668c31526fcc7214f254627431d9508233ef6077f53f7d29"
 }
 ```
 
@@ -174018,10 +173840,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -174421,7 +174243,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:82003b5db534092db300cb333c115143196b22142ce963c1164f0876f26abb15"
+  "docsHash": "sha256:0ad344f571ce63445baa90b91a89a346cc8b6821f82cea1ef47470160478d54d"
 }
 ```
 
@@ -174637,10 +174459,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -175109,7 +174931,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8c081c8e341015050029edd8b23dc36089d53ac74a3dab50a002d88419b5b345"
+  "docsHash": "sha256:c0c5d48845845772f7b0cfc30f9645d84b384aa41e966ce849124773280df232"
 }
 ```
 
@@ -175325,10 +175147,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -175813,7 +175635,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5024f8166c69eff8fd410bee8399dbb4b2439e14fc2a688b012a09c3f5afdffc"
+  "docsHash": "sha256:04d824a4e9561320726da67ddfe9647f1eaa6a52eb62b126001774b8dd037375"
 }
 ```
 
@@ -176029,10 +175851,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -176469,7 +176291,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5dbf3143fd25523843df0c61531a1716d515b1c28ea0e1ce6f842d1a4ad37475"
+  "docsHash": "sha256:cfd269f9a7367f2f79303b799f6163c9dcf97b32693a2bd2371ba9972d3f1366"
 }
 ```
 
@@ -176685,10 +176507,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -177177,7 +176999,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:558ea5c966ac3196afce29bad4a060a9698015419abd09fe1e7b459e2e94452a"
+  "docsHash": "sha256:23f74c7b49a4c3f9265b63f4d94590bb0a216f653b252697a045eece4579f47a"
 }
 ```
 
@@ -177393,10 +177215,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -177782,7 +177604,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ae9f133312ea9df76253993f6d45db83934038f095a24dd40130c3b1c3f6336a"
+  "docsHash": "sha256:9c5a086b2a35c27ee9b89567c5075b5dea4f30fc26f209b28c5be5dd9a6d5ee3"
 }
 ```
 
@@ -177998,10 +177820,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -178421,7 +178243,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e1c77e815c5389ed3ad0d734349757a46f6521d603c692257da279a1604ecdf6"
+  "docsHash": "sha256:37a951c4c5288fc303062232d294cba2a5c8986f77485f8612d4210ccd6617c7"
 }
 ```
 
@@ -178637,10 +178459,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -179118,7 +178940,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:791b51e973aafa71a151310fb57fb1b1aa450b1b6b26caaaa1faeaf37d5394c4"
+  "docsHash": "sha256:dc4cb14570a9dfcf9809587927947e0496ea2b7040ec6743e7e1c19d79e1e9e9"
 }
 ```
 
@@ -179334,10 +179156,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -179959,7 +179781,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2dc2baa6f1c68a7c299350330d8d2da2c2a04e4444102f42e9d29f8fde3141c2"
+  "docsHash": "sha256:c1b0b1672d3ef9de6be9caf46dad2d10421a716a8ee7fd983c5615a7b70605af"
 }
 ```
 
@@ -180175,10 +179997,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -180655,7 +180477,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3aa1045b75250f279318e4f68f449032a83655f40009af83699862849bd19c7b"
+  "docsHash": "sha256:6d7d4522361fc6905c072209c01a98bd97a0a389086e50d07c37fd1cf16e0ed7"
 }
 ```
 
@@ -180871,10 +180693,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -181282,7 +181104,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f993c56abd4426a79dd35063f5f182bb5d9e26f019e001a6b19f2b5b1a943646"
+  "docsHash": "sha256:ae4d6b9417c311cb8b95a3547bb35f29bcb83c742789c513936ea1c7c0ec20a3"
 }
 ```
 
@@ -181498,10 +181320,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -181977,7 +181799,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4e69402eaded26a8ea4f5435ba410c6c4584e76fc140524ed66382d4b5c269ab"
+  "docsHash": "sha256:fce0fa0c7dd4e2bea6fe85d7ff5b52f17d7a021b544bf120f60aa030ea6ef397"
 }
 ```
 
@@ -182193,10 +182015,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -182676,7 +182498,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dab58ddcd5f4be8228058ce56821b7de63c184ce430b2488309e8fb247f71ec7"
+  "docsHash": "sha256:5e52d0792473de604ea71c5efda9107d25705df581b78e53462d0bcea22db6b2"
 }
 ```
 
@@ -182892,10 +182714,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -183370,7 +183192,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7a5de24b8493c4387b377bbcf83cd42e115e9fc068663255d67a75766f36a092"
+  "docsHash": "sha256:6b37c4af5d7ced584879f27735d10bf9b8b3ce68d6d59d4441dad94970f924ce"
 }
 ```
 
@@ -183586,10 +183408,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -184048,7 +183870,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fdd6158e24df891b887eae7665b1547d8f5d7ecb9a3f074f44e19a837b6b0d76"
+  "docsHash": "sha256:934202898f912935598221c401df32cd32b16d679b268c2ae0627f85d36fba5c"
 }
 ```
 
@@ -184264,10 +184086,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -184743,7 +184565,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:170a749ea6e6ebc36ca897dddc7aa7b7434881a7579d12a187ee9fcf43e0e026"
+  "docsHash": "sha256:f8c5d72c24dc798f1bf66a79b722d0166219e3974a3f614ff6cc436d645e162b"
 }
 ```
 
@@ -184959,10 +184781,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -185453,7 +185275,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6da92a71f080db11dc0cd421e7cfe32e88f55a47922130beab7702e09f854cd5"
+  "docsHash": "sha256:cf398ee7896cf5d25ac0a782f8acfc57d26be297fb746d44a5b9381b54282963"
 }
 ```
 
@@ -185669,10 +185491,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -186253,7 +186075,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5a37e59d872ee87541d5a42e1799969c7ac991697d3ffbc6a99051bfd1cbffb1"
+  "docsHash": "sha256:32bbe897913243c239228057057d931c4b48205ab4cb8e988a85858801f6d58b"
 }
 ```
 
@@ -186469,10 +186291,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -187003,7 +186825,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:adf18737b4ed758b05660db0ae1219d3a7da4dc81b19ca9ef7ca791f49f7d36c"
+  "docsHash": "sha256:0ca2ea0354c06593b3704eeb5f566d828e449efb2341c7e86daaca4d7a4ff269"
 }
 ```
 
@@ -187219,10 +187041,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -187852,7 +187674,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2d0cb337251b2d328d7f3448b3329db3ed07300a75298874511de94eeeb203c9"
+  "docsHash": "sha256:0ee90e54b6147c7459d72adaefe8db2a00885d3be4471ea1f9bade9b43d19868"
 }
 ```
 
@@ -188068,10 +187890,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -188490,7 +188312,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:31ac50bc39571e68448c294b8ab2f408eb0f1beb65f97b8d277fb79de6fcd3e6"
+  "docsHash": "sha256:e12eb1fdc532eec7693a4b0e5eb084bb136e7579275de72d7dc4b1780b33ae82"
 }
 ```
 
@@ -188706,10 +188528,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -189216,7 +189038,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:44ea2bedb0226bb6b453f3c0840c4a01cd6f5bf5247f05ce2f2c1b4bbb785138"
+  "docsHash": "sha256:36c428066a11a4eacb290fa1e280e54d2ccbf12539809e314b5e12337608c013"
 }
 ```
 
@@ -189432,10 +189254,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -189902,7 +189724,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a764f287b0aeeefa984b0d889d2f6685ff3f548fe0d2e5dd7acba6530fa2436e"
+  "docsHash": "sha256:102d716bc9d569b6ed39befb58c77bea2690d666b543d42bf056c86552f5cf02"
 }
 ```
 
@@ -190118,10 +189940,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -190542,7 +190364,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:52c484fff6c327d9066c621a3cf615e98f0c6424971204c4a98040526b447e47"
+  "docsHash": "sha256:7f9c019758696f7c033cd0d7165803a757b5c2b64c935d672f7be4308144dea5"
 }
 ```
 
@@ -190758,10 +190580,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -191294,7 +191116,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:eeb109b29b19eebbeb2d34a74cd7edf06f231693c814975f127b86dada4e9623"
+  "docsHash": "sha256:9283a399182c3f7705a7cac576785431d22d696db530bfc18633b14bc353aaad"
 }
 ```
 
@@ -191510,10 +191332,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -191992,7 +191814,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:84390aeebdf283deb76f8ca075ee20543e6b033f9625ef1e4c0849784a19770f"
+  "docsHash": "sha256:5ccdb8833c59ad85c183d73ff4306062fe029b0e82f76e4406a450d7d9b7cec1"
 }
 ```
 
@@ -192208,10 +192030,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -192690,7 +192512,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5e64cb425aa513374bcef96956bb9061b80aa200911e447718e8dfcfee2f3848"
+  "docsHash": "sha256:9315bd0062850fdffb06643ab0dfaf21f4b26f83e4b928f839abcd3528172008"
 }
 ```
 
@@ -192906,10 +192728,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -193459,7 +193281,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f1f35467da6f6fa9e7efeabe1020d4537815a3737e41488ef744edcbeff9acd2"
+  "docsHash": "sha256:2802dc72b89d798516718deb728b8656123c91fa0aadce1ba0ca5aeae7943371"
 }
 ```
 
@@ -193675,10 +193497,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -194195,7 +194017,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a35af53a9b01b607039418e108ca1d501f03b3a9917bafc319ac12f15672f237"
+  "docsHash": "sha256:40339c1cd819f387afc86e67c5f79347cc890352244fc4fd98e98eb54ca1c655"
 }
 ```
 
@@ -194411,10 +194233,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -194829,7 +194651,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:25f7e8996a9cd2fa686e383675db2a2b2900f2d6cdca40fdd0e2242fe9e9fecb"
+  "docsHash": "sha256:9cf449cd0341d15609a5305aa57357b0671b82da6823086d5a17fe473373c634"
 }
 ```
 
@@ -195045,10 +194867,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -195463,7 +195285,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ddad59edf5d6f5f906efd28116f712011481f40b3dddad5e3cf56b2135b04eb7"
+  "docsHash": "sha256:b5674da1ab15f522057510a9e7522384847dd7b92cd5d81f906843ade2018efc"
 }
 ```
 
@@ -195679,10 +195501,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -196292,7 +196114,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fdf597eb9fc2cccbeb8e36a5717e8bd08721b0865222fcea7653088f252eab45"
+  "docsHash": "sha256:dc0bbd13f1d49f58e4b491ba81acaf90332cc11ac7776701af8b53246c0b87ad"
 }
 ```
 
@@ -196508,10 +196330,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -197085,7 +196907,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:38578e56c4831963e966b6887d746d3021cd6ddb2c71d83bbd0a8f1f9d00d9ca"
+  "docsHash": "sha256:e11c702ca194778d1ea9e7ed28934b11369845ba0bf1f1bdc51cd447fc0f2d01"
 }
 ```
 
@@ -197301,10 +197123,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -198023,7 +197845,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:40709be8fabfaa2f4cf4f4f9fc2db1e30301f96ecbf0c2a0d458b9d237b50448"
+  "docsHash": "sha256:856f1e5be266e6a11ef86085b958839a5fc56545f5b22b4c12c562de8bc4945e"
 }
 ```
 
@@ -198239,10 +198061,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -198920,7 +198742,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ee748623f388cbc71c18a0417a809cc47535805b9a84de871b544bff0eaba8ff"
+  "docsHash": "sha256:2ad1f28e993f9126360c74975bcfb9be311ff5af8797370165d33dbfe7c2ee95"
 }
 ```
 
@@ -199136,10 +198958,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -199626,7 +199448,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:943a6ffc74d4e3e22c66acdb34c5cf495e24daacca3ede65021ba0183320b5cb"
+  "docsHash": "sha256:a1d17a79576cc8e607df93ac62455ff764fcc0f2e7f021a0c967b344158aa6bf"
 }
 ```
 
@@ -199842,10 +199664,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -200332,7 +200154,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:946c58e3dc96c990c81b1e447d2af36f8a9bdc2eb7e32727b5702185df556169"
+  "docsHash": "sha256:c3c1ca3f9a89ff7426cf5cd967fc81700b740a4634e18c7e7ba9ad2bae81a002"
 }
 ```
 
@@ -200548,10 +200370,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -201076,7 +200898,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c5f2b6ae5301a4201d1ed2350929611bc616faf9c76c32fa6d8476ebccb02849"
+  "docsHash": "sha256:494a4b1f3262c8264947b2a151a70911afd470e526bacb85b2f43303a4e1fb7c"
 }
 ```
 
@@ -201292,10 +201114,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -201727,7 +201549,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a68a70d36ba0370a409f8cf02be5831f539cca9ced77d5c0c6eb11ae2178d019"
+  "docsHash": "sha256:095e8750345484d19aba4a508adb016d5658b399dcf5cd140c0d0537b73ebb1e"
 }
 ```
 
@@ -201943,10 +201765,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -202433,7 +202255,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c3c0762d61f568e1929dd0fb9c3e034e3f838b656abfd75da949134758b1206f"
+  "docsHash": "sha256:836d09e3f37d9ee051a0de26a87c0397a8a83d15cdd40b029ab54ff4803f5e3e"
 }
 ```
 
@@ -202649,10 +202471,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -203164,7 +202986,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7805af5f9f11f773cf38fc6b21258a808128e95b481b8324285562d50328f78b"
+  "docsHash": "sha256:6079f9946f8f233e69202dcc0f735e7e6a585ec22581e8a13a908b57e9a3895c"
 }
 ```
 
@@ -203380,10 +203202,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -203914,7 +203736,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d6b224f52fc3cbd14724bead7f448fb406eaa77eeae24b5369b287e9e17b482e"
+  "docsHash": "sha256:da64a1b3782568d6ae1945c00dc96377faabab0a95326ceac422760fb2c9949e"
 }
 ```
 
@@ -204130,10 +203952,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -204570,7 +204392,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ee685f18b7b4d9389f52b070b60c543a589333ef700c2fa821ac9b08f1861eff"
+  "docsHash": "sha256:d5736e593f75bb40c3fe809c16f6bb91cce6f8d07d5ffb9ffd78175c86e6db46"
 }
 ```
 
@@ -204786,10 +204608,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -205277,7 +205099,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7f5ff84c6d9fcc3f22dcc944c3d0176d25cfc0bfabb463ded97df9013d70382a"
+  "docsHash": "sha256:fae058ab8ff870a5bf3d27e6071ceaf7298edf7d119005143d606639ee9ebfc4"
 }
 ```
 
@@ -205493,10 +205315,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -205967,7 +205789,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2dad1892efeec2813371ccfdd9e0f026ab7ca6efda04a8fad973731416af5c15"
+  "docsHash": "sha256:b01bc7df66b047318b28403430093e843e88c8fe20aa34ea971cf64778c0c4e5"
 }
 ```
 
@@ -205978,7 +205800,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectStages",
   "title": "inspectStages",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -206125,6 +205947,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -206188,7 +206014,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2c2b45c42116ef72591577de152b2ba6428c2c3a36b084b212a0663c3392e333"
+  "docsHash": "sha256:d92a1d11d9915599d200b03ca335eeafd7b0e17f0b98d8f206bbf615add4b3e6"
 }
 ```
 
@@ -206199,7 +206025,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectMeshReconstruction",
   "title": "inspectMeshReconstruction",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -206512,6 +206338,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -206575,7 +206405,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:57b2d5ae397826fe897b07ca8e07c688e40312ac490847a24f06268be2413d46"
+  "docsHash": "sha256:e3dfa87dead84785450fc9e02a3b0fb1bdd5c87707fcdb38f2aa01268671b201"
 }
 ```
 
@@ -206586,7 +206416,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "reliefWizard",
   "title": "reliefWizard",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -206763,7 +206593,7 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "reliefWizard",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "reliefWizard({context,action:get|source|handoff|createDesign|parameters|position|align,expectedRevision?,parameters?:{widthMm,heightMm,depthMm,mode,offsetX,offsetY,angleDeg},placement?:{offsetX,offsetY,leftMm,topMm,scale,angleDeg,depthMm},alignment?:horizontal|vertical|center})。createDesign支持无UI调用：{reliefId或resourceId,name?,idempotencyKey,widthMm,heightMm,depthMm,precisionMm?:0.05,invert?:false,sourceInterpretation:authoredHeightMap}，从原始高度图走Services高度转换并保存设计草稿；返回designId/draftRevision/conversion，geometryReady:false，再按nextAction走reliefDesignField/reliefDesignFit/prepareReliefDesignRelief。它不使用普通轮廓桥接，不把照片当高度，不静默改变方向、尺寸或高度。get读取当前浮雕编辑器；source将实际UI原件绑定为reliefId，返回bodyId和params；handoff在绑定后受控关闭编辑器，释放任务占用供Agent提交；parameters修改同一表单；position/align操作同一平面画布定位草稿，不计算几何。需先由用户打开浮雕工具。",
+  "description": "reliefWizard({context,action:get|source|handoff|createDesign|parameters|position|align,expectedRevision?,parameters?:{widthMm,heightMm,depthMm,mode,offsetX,offsetY,angleDeg},placement?:{offsetX,offsetY,leftMm,topMm,scale,angleDeg,depthMm},alignment?:horizontal|vertical|center})。createDesign支持无UI调用：{reliefId或resourceId,name?,idempotencyKey,widthMm,heightMm,depthMm,precisionMm?:0.05,invert?:false,sourceInterpretation:authoredHeightMap}，从原始高度图在本机完成高度转换并保存设计草稿；返回designId/draftRevision/conversion，geometryReady:false，再按nextAction走reliefDesignField/reliefDesignFit/prepareReliefDesignRelief。它不使用普通轮廓桥接，不把照片当高度，不静默改变方向、尺寸或高度。get读取当前浮雕编辑器；source将实际UI原件绑定为reliefId，返回bodyId和params；handoff在绑定后受控关闭编辑器，释放任务占用供Agent提交；parameters修改同一表单；position/align操作同一平面画布定位草稿，不计算几何。需先由用户打开浮雕工具。",
   "synonyms": [
     "reliefWizard",
     "浮雕向导",
@@ -206773,8 +206603,8 @@ workbench.invokeExtension: contextPolicy=revision
     "UI草稿",
     "Agent复用"
   ],
-  "inputContract": "reliefWizard({context,action:get|source|handoff|createDesign|parameters|position|align,expectedRevision?,parameters?:{widthMm,heightMm,depthMm,mode,offsetX,offsetY,angleDeg},placement?:{offsetX,offsetY,leftMm,topMm,scale,angleDeg,depthMm},alignment?:horizontal|vertical|center})。createDesign支持无UI调用：{reliefId或resourceId,name?,idempotencyKey,widthMm,heightMm,depthMm,precisionMm?:0.05,invert?:false,sourceInterpretation:authoredHeightMap}，从原始高度图走Services高度转换并保存设计草稿；返回designId/draftRevision/conversion，geometryReady:false，再按nextAction走reliefDesignField/reliefDesignFit/prepareReliefDesignRelief。它不使用普通轮廓桥接，不把照片当高度，不静默改变方向、尺寸或高度。get读取当前浮雕编辑器；source将实际UI原件绑定为reliefId，返回bodyId和params；handoff在绑定后受控关闭编辑器，释放任务占用供Agent提交；parameters修改同一表单；position/align操作同一平面画布定位草稿，不计算几何。需先由用户打开浮雕工具。",
-  "outputContract": "status:read|attached|draft，wizard包含revision、busy、sourceReady、previewReady、target、parameters和placement（实际边距）。expectedRevision锁定向导草稿。handoff返回的params可交prepareOperation(op:relief,bodyId,params)，缺参补答后applyPreparedOperation一次。原件数据不经模型转述；真正预览/应用仍用现有统一事务和Services路由。无活动UI返回CAPABILITY_UNAVAILABLE；旧草稿返回REVISION_CONFLICT。",
+  "inputContract": "reliefWizard({context,action:get|source|handoff|createDesign|parameters|position|align,expectedRevision?,parameters?:{widthMm,heightMm,depthMm,mode,offsetX,offsetY,angleDeg},placement?:{offsetX,offsetY,leftMm,topMm,scale,angleDeg,depthMm},alignment?:horizontal|vertical|center})。createDesign支持无UI调用：{reliefId或resourceId,name?,idempotencyKey,widthMm,heightMm,depthMm,precisionMm?:0.05,invert?:false,sourceInterpretation:authoredHeightMap}，从原始高度图在本机完成高度转换并保存设计草稿；返回designId/draftRevision/conversion，geometryReady:false，再按nextAction走reliefDesignField/reliefDesignFit/prepareReliefDesignRelief。它不使用普通轮廓桥接，不把照片当高度，不静默改变方向、尺寸或高度。get读取当前浮雕编辑器；source将实际UI原件绑定为reliefId，返回bodyId和params；handoff在绑定后受控关闭编辑器，释放任务占用供Agent提交；parameters修改同一表单；position/align操作同一平面画布定位草稿，不计算几何。需先由用户打开浮雕工具。",
+  "outputContract": "status:read|attached|draft，wizard包含revision、busy、sourceReady、previewReady、target、parameters和placement（实际边距）。expectedRevision锁定向导草稿。handoff返回的params可交prepareOperation(op:relief,bodyId,params)，缺参补答后applyPreparedOperation一次。原件数据不经模型转述；真正预览/应用仍用现有本地建模事务。无活动UI返回CAPABILITY_UNAVAILABLE；旧草稿返回REVISION_CONFLICT。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -206823,6 +206653,10 @@ workbench.invokeExtension: contextPolicy=revision
       {
         "id": "meshReliefEdit",
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
+      },
+      {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
       },
       {
         "id": "reliefShoulder",
@@ -206888,7 +206722,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:e65966cdee3a74b9341838556b9fe13920f3aa473747ad7918e52578976ea9ef"
+  "docsHash": "sha256:3302613edd2bf2b55e362d1f2fb8ff8afb8e0901548290958b2ce7681667b3ce"
 }
 ```
 
@@ -206899,7 +206733,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareToolCall",
   "title": "prepareToolCall",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -206977,7 +206811,7 @@ workbench.invokeExtension: contextPolicy=revision
     "浮雕"
   ],
   "inputContract": "prepareToolCall({context,toolId,args?})；续接{context,callPreparationId,answers:{问题answerPath:答案}}。全部工具卡都有preparation入口。建模操作会路由prepareOperation；页面方法、编辑命令和文件工具预检后返回原工具nextCall。",
-  "outputContract": "prepared/needs_input/routed/blocked/guidance，均not_committed；不执行、不取消、不重试、不改变权限。只能补当前身份、唯一实体和真实特征版本；设计值和来源不猜。HOST_MANAGED_TOOL给出当前公开替代，不能绕过宿主。预检只验证输入结构；真实来源、任务阶段、Services与几何由原工具核验。见api.prepare-tools。",
+  "outputContract": "prepared/needs_input/routed/blocked/guidance，均not_committed；不执行、不取消、不重试、不改变权限。只能补当前身份、唯一实体和真实特征版本；设计值和来源不猜。HOST_MANAGED_TOOL给出当前公开替代，不能绕过宿主。预检只验证输入结构；真实来源、任务阶段与几何由原工具核验。见api.prepare-tools。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -207007,60 +206841,24 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "selectionGuide": {
     "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
+    "groupTitle": "本地计算与标志识别",
     "chooseWhen": "所有工具共用只读参数预检；按字段问询并返回原工具nextCall，建模转prepareOperation，宿主和不可用入口明确返回blocker，不执行或绕过权限。",
     "alternatives": [
       {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
+        "id": "getLocalCalculation",
+        "chooseWhen": "读取本机下一次建模的等待提醒时间。"
       },
       {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
+        "id": "setLocalCalculation",
+        "chooseWhen": "更新本地计算提醒时间，不改变正在执行的操作。"
       },
       {
         "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
+        "chooseWhen": "读取标志文件转换地址和启用状态，建模无需配置。"
       },
       {
         "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
+        "chooseWhen": "设置标志文件转换地址，仅用于标志识别。"
       },
       {
         "id": "prepareOperation",
@@ -207090,7 +206888,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4f0b1be175fa6e0d31ca449866d09e2ac2b2a44d1f08cb1ef9ded2e8544ac345"
+  "docsHash": "sha256:e8441a38ef10deeb8b80520dbbf1e0616a8520b16248f73af92e6c9c4666ff9b"
 }
 ```
 
@@ -207101,7 +206899,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareOperation",
   "title": "prepareOperation",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -207449,60 +207247,24 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "selectionGuide": {
     "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
+    "groupTitle": "本地计算与标志识别",
     "chooseWhen": "简化建模首选：给op及实际设计参数，页面补齐唯一目标/图案和技术字段；缺意图返回needs_input问询，准备不计算几何。LOGO转换后只需face、mode、depthMm、widthMm；浮雕保留readRelief的reliefId来源。",
     "alternatives": [
       {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
+        "id": "getLocalCalculation",
+        "chooseWhen": "读取本机下一次建模的等待提醒时间。"
       },
       {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
+        "id": "setLocalCalculation",
+        "chooseWhen": "更新本地计算提醒时间，不改变正在执行的操作。"
       },
       {
         "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
+        "chooseWhen": "读取标志文件转换地址和启用状态，建模无需配置。"
       },
       {
         "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
+        "chooseWhen": "设置标志文件转换地址，仅用于标志识别。"
       },
       {
         "id": "prepareToolCall",
@@ -207532,7 +207294,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c1eb30abe6c39179d687a3e774838554477e704114269f99465870bc3fb77243"
+  "docsHash": "sha256:35a080dcad5467fd34c756096c82ed2c4ef4fdeb4ad2cc289cf1ca6648b8fc8b"
 }
 ```
 
@@ -207543,7 +207305,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "applyPreparedOperation",
   "title": "applyPreparedOperation",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -207663,60 +207425,24 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "selectionGuide": {
     "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
+    "groupTitle": "本地计算与标志识别",
     "chooseWhen": "只用prepareOperation返回的编号应用同一完整请求；不重拼refs/版本/哈希/加工意图。重复编号回原回执，unknown不重算。",
     "alternatives": [
       {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
+        "id": "getLocalCalculation",
+        "chooseWhen": "读取本机下一次建模的等待提醒时间。"
       },
       {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
+        "id": "setLocalCalculation",
+        "chooseWhen": "更新本地计算提醒时间，不改变正在执行的操作。"
       },
       {
         "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
+        "chooseWhen": "读取标志文件转换地址和启用状态，建模无需配置。"
       },
       {
         "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
+        "chooseWhen": "设置标志文件转换地址，仅用于标志识别。"
       },
       {
         "id": "prepareToolCall",
@@ -207746,7 +207472,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9287a031e5676b40ddb9377f46b9d4ddb1801d3aff86a320568a7169b3d972a9"
+  "docsHash": "sha256:e5331e17ba7bb40ab335b537818ea6c1c97c5de64a6669b8e4475e7bbaefcdd6"
 }
 ```
 
@@ -207757,7 +207483,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getDebugReport",
   "title": "getDebugReport",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -207820,11 +207546,10 @@ workbench.invokeExtension: contextPolicy=revision
     "复制",
     "状态",
     "参数",
-    "Services",
-    "内核"
+    "本地计算"
   ],
   "inputContract": "getDebugReport({source?:all|ui|api|agent|kernel|services|runtime,level?:all|info|warn|error,query?:string,afterSequence?:integer,limit?:1..1500,includeState?:boolean})。默认最近500条与状态。",
-  "outputContract": "status=read，format=webcad-debug，capturedAt、coverage、events、state、redaction、limitations。当前标签页最近1500条/1MiB UTF8，单条8KiB，界面最多200条；sessionStorage限额内恢复同标签刷新记录。记录人工/API操作、内核请求、Services阶段和原始错误的code/path/message；undefined和NaN显式标记。过滤凭证、URL查询和原始二进制/大数组。状态含版本/hash、工程修订、选择、忙碌状态、当前LOGO草稿参数和Services/Agent连接摘要；不代表工程文件或已保存，不读取服务器磁盘日志，不上传。",
+  "outputContract": "status=read，format=webcad-debug，capturedAt、coverage、events、state、redaction、limitations。当前标签页最近1500条/1MiB UTF8，单条8KiB，界面最多200条；sessionStorage限额内恢复同标签刷新记录。记录人工/API操作、内核请求、文件转换阶段和原始错误的code/path/message；undefined和NaN显式标记。过滤凭证、URL查询和原始二进制/大数组。状态含版本/hash、工程修订、选择、忙碌状态、当前LOGO草稿参数和本地计算和助手状态；不代表工程文件或已保存，不读取服务器磁盘日志，不上传。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -207859,7 +207584,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:06d0a11ef1d225f828bb88d4e0e7dd4b5aafbbda78d1a2934245081413c33f21"
+  "docsHash": "sha256:c0c97333641b0e482cd0a2e28b889218c43aa961e29305e28d23ff66ff3c9444"
 }
 ```
 
@@ -207870,7 +207595,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setDebugPanel",
   "title": "setDebugPanel",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -207972,7 +207697,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fbc25f9f397fdcc0dd43dfb043d3d562fe55af068841b7ddbe8983eaaef7f6d9"
+  "docsHash": "sha256:79916da710f1d31c28ba05bde14456e131ccccff092e0640a5a2370ed7a51492"
 }
 ```
 
@@ -207983,7 +207708,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getMetalMaterials",
   "title": "getMetalMaterials",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -208116,7 +207841,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bb986beb920535624e9f10eb43cedebc4283407931c718bf689f93daf0d2cc42"
+  "docsHash": "sha256:f49e06cf710b403210bb3baf7e54d63214271fa346f72bb691c12ce3a2772d35"
 }
 ```
 
@@ -208127,7 +207852,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setMetalMaterials",
   "title": "setMetalMaterials",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -208303,7 +208028,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9ba3f1d5972f23e83893e1172ec6acac63f9b75f988bd6d6a9dc8164593aa493"
+  "docsHash": "sha256:e5c2552200f668daacb34c7543cf8cce52869c6b9f1af5472e98324cc4e665ab"
 }
 ```
 
@@ -208314,7 +208039,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getMaterials",
   "title": "getMaterials",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -208380,7 +208105,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0d659c2f9e728bbee81c24e40bad10254b3ef53a04b8c70d69cdb9e65ddf733b"
+  "docsHash": "sha256:39d64004987b9f817a1701a804df5529ef625d69732920592bdb846810a39386"
 }
 ```
 
@@ -208391,7 +208116,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "measureMass",
   "title": "measureMass",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -208482,7 +208207,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a9f64b173b3485329be6c2e761f1f37686f4e3a781388c77c26ca3699146b7bf"
+  "docsHash": "sha256:6e9ebb58c7224c7fe08af4d6e25c036c282813bdd37ee393f6a97a0a6ab68af6"
 }
 ```
 
@@ -208493,7 +208218,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "reliefDesignFit",
   "title": "reliefDesignFit",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -208504,7 +208229,7 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "reliefDesignFit",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "reliefDesignFit({context,action:\"fit\"|\"get\"|\"cancel\"|\"servicesFirst\",designId,expectedDraftRevision,options?})。UI通过“浮雕雕刻向导”弹窗导入，保存并到画布定位；高级配置默认折叠，提高maxControlSide可精算，应用后可浏览器精修。先保存草稿并reliefDesignField.solve；servicesFirst（需 Services 提供 relief.design-fit-brep-1）不在浏览器拟合，只保存临时控制网用于准备，首次完整拟合在 Services 预览时完成，Services 不可用时须改用 fit；fit只使用当前修订已解数值场，不能传field/mask/domain/baseline。options必填mode:emboss/engrave（可选heightInterpretation:signed默认/engraveDepth，engraveDepth仅限engrave，把高于最低基线的作者高度当作下刻深度，边界与保护区仍为基线）、controlColumns/controlRows(4–65且不超过场采样数)、acceptanceToleranceMm(0..20开下界)作为参考误差；deviationPolicy默认candidate，超差或达到迭代上限返回approximation-candidate并带warnings/withinTolerance/converged，可继续预览保存；strict保留严格拒绝。保护与实体有效性不放宽；候选体积复核不一致时quality.status=candidate-volume-unverified、warnings含RELIEF_VOLUME_UNVERIFIED，不启动耗时网格复核，不宣称加工合格；controlMaxMm可选(0..20，覆盖原场相对基线幅值，默认实际最大值)，maxIterations默认12000上限50000，toleranceMm默认1e-9范围(0,1]，maxWork默认不设固定运算次数上限，显式指定时为正安全整数（最大9007199254740991），保留30秒Worker超时和停止按钮。一次30秒可取消数值Worker，最多4225控制极点。",
+  "description": "reliefDesignFit({context,action:\"fit\"|\"get\"|\"cancel\"|\"prepareFit\",designId,expectedDraftRevision,options?})。UI通过“浮雕雕刻向导”弹窗导入，保存并到画布定位；高级配置默认折叠，提高maxControlSide可精算，应用后可浏览器精修。先保存草稿并reliefDesignField.solve；prepareFit 保存临时控制网，首次完整拟合在本地预览时完成。fit只使用当前修订已解数值场，不能传field/mask/domain/baseline。options必填mode:emboss/engrave（可选heightInterpretation:signed默认/engraveDepth，engraveDepth仅限engrave，把高于最低基线的作者高度当作下刻深度，边界与保护区仍为基线）、controlColumns/controlRows(4–65且不超过场采样数)、acceptanceToleranceMm(0..20开下界)作为参考误差；deviationPolicy默认candidate，超差或达到迭代上限返回approximation-candidate并带warnings/withinTolerance/converged，可继续预览保存；strict保留严格拒绝。保护与实体有效性不放宽；候选体积复核不一致时quality.status=candidate-volume-unverified、warnings含RELIEF_VOLUME_UNVERIFIED，不启动耗时网格复核，不宣称加工合格；controlMaxMm可选(0..20，覆盖原场相对基线幅值，默认实际最大值)，maxIterations默认12000上限50000，toleranceMm默认1e-9范围(0,1]，maxWork默认不设固定运算次数上限，显式指定时为正安全整数（最大9007199254740991），保留30秒Worker超时和停止按钮。一次30秒可取消数值Worker，最多4225控制极点。",
   "synonyms": [
     "reliefDesignFit",
     "浮雕",
@@ -208515,7 +208240,7 @@ workbench.invokeExtension: contextPolicy=revision
     "保护",
     "误差"
   ],
-  "inputContract": "reliefDesignFit({context,action:\"fit\"|\"get\"|\"cancel\"|\"servicesFirst\",designId,expectedDraftRevision,options?})。UI通过“浮雕雕刻向导”弹窗导入，保存并到画布定位；高级配置默认折叠，提高maxControlSide可精算，应用后可浏览器精修。先保存草稿并reliefDesignField.solve；servicesFirst（需 Services 提供 relief.design-fit-brep-1）不在浏览器拟合，只保存临时控制网用于准备，首次完整拟合在 Services 预览时完成，Services 不可用时须改用 fit；fit只使用当前修订已解数值场，不能传field/mask/domain/baseline。options必填mode:emboss/engrave（可选heightInterpretation:signed默认/engraveDepth，engraveDepth仅限engrave，把高于最低基线的作者高度当作下刻深度，边界与保护区仍为基线）、controlColumns/controlRows(4–65且不超过场采样数)、acceptanceToleranceMm(0..20开下界)作为参考误差；deviationPolicy默认candidate，超差或达到迭代上限返回approximation-candidate并带warnings/withinTolerance/converged，可继续预览保存；strict保留严格拒绝。保护与实体有效性不放宽；候选体积复核不一致时quality.status=candidate-volume-unverified、warnings含RELIEF_VOLUME_UNVERIFIED，不启动耗时网格复核，不宣称加工合格；controlMaxMm可选(0..20，覆盖原场相对基线幅值，默认实际最大值)，maxIterations默认12000上限50000，toleranceMm默认1e-9范围(0,1]，maxWork默认不设固定运算次数上限，显式指定时为正安全整数（最大9007199254740991），保留30秒Worker超时和停止按钮。一次30秒可取消数值Worker，最多4225控制极点。",
+  "inputContract": "reliefDesignFit({context,action:\"fit\"|\"get\"|\"cancel\"|\"prepareFit\",designId,expectedDraftRevision,options?})。UI通过“浮雕雕刻向导”弹窗导入，保存并到画布定位；高级配置默认折叠，提高maxControlSide可精算，应用后可浏览器精修。先保存草稿并reliefDesignField.solve；prepareFit 保存临时控制网，首次完整拟合在本地预览时完成。fit只使用当前修订已解数值场，不能传field/mask/domain/baseline。options必填mode:emboss/engrave（可选heightInterpretation:signed默认/engraveDepth，engraveDepth仅限engrave，把高于最低基线的作者高度当作下刻深度，边界与保护区仍为基线）、controlColumns/controlRows(4–65且不超过场采样数)、acceptanceToleranceMm(0..20开下界)作为参考误差；deviationPolicy默认candidate，超差或达到迭代上限返回approximation-candidate并带warnings/withinTolerance/converged，可继续预览保存；strict保留严格拒绝。保护与实体有效性不放宽；候选体积复核不一致时quality.status=candidate-volume-unverified、warnings含RELIEF_VOLUME_UNVERIFIED，不启动耗时网格复核，不宣称加工合格；controlMaxMm可选(0..20，覆盖原场相对基线幅值，默认实际最大值)，maxIterations默认12000上限50000，toleranceMm默认1e-9范围(0,1]，maxWork默认不设固定运算次数上限，显式指定时为正安全整数（最大9007199254740991），保留30秒Worker超时和停止按钮。一次30秒可取消数值Worker，最多4225控制极点。",
   "outputContract": "get读普通JSON控制高度/增量、原掩码、sourceBinding及训练/独立/保护metrics，fit不修改工程。常值保护由所有相交基函数支撑锁定保证；整体偏差sampled-not-global，不是全域制造公差。最低草稿高度是baseline，不因engrave翻转高度；非零场通常仅emboss兼容。改草稿/工程、重解数值场使旧拟合失效；cancel停止拟合并保留已解原场。结果geometryReady:false、brepComputed:false、notCommitted；不返回feature.add参数，不冒称BRep/STEP，不能绕过后续真实支撑面datum/来源/路由预检。禁止自动加密、调误差或删保护追成功。get需cad.read，fit/cancel需cad.edit。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
@@ -208706,6 +208431,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -208769,7 +208498,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:047e4e5e4750319172a9c296eeb2d2b90b16e798477810ccd9908f3c76c5abe9"
+  "docsHash": "sha256:b0d7d193519078e9b1c1608b34b7e3ba5a2fe71eb9cb91162b2ceb92e115aab8"
 }
 ```
 
@@ -208780,7 +208509,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareReliefDesignRelief",
   "title": "prepareReliefDesignRelief",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -209140,6 +208869,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -209203,7 +208936,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:1830f52b41bbd807a71a85d3cdb3566d622a25bc7955f02eb81ed4395c0d5824"
+  "docsHash": "sha256:a4a45e3bd257ddb9c062002b18af729a7a411ba0a4d50a057839b19695ed6379"
 }
 ```
 
@@ -209214,7 +208947,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "reliefDesignReference",
   "title": "reliefDesignReference",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -209365,6 +209098,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -209428,7 +209165,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:c177b25f7713796b34c052a137845fc6bda8fa92b6acd0cf4ab6411900f5286b"
+  "docsHash": "sha256:1e8b2fafc86d3ec3d2bd39045fc9be37f4f259e65a13f96d7e3e925a66a92d2d"
 }
 ```
 
@@ -209439,7 +209176,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "reliefDesignField",
   "title": "reliefDesignField",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -209644,6 +209381,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -209707,7 +209448,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:9240f296b1ba66e323b085905387325d8d5ab997edeb5247d0efc28b48cc8f11"
+  "docsHash": "sha256:b8be457c3d7bbf11d672748a1ebb7115d4d7b24e776fe0708430630b47b8ccaa"
 }
 ```
 
@@ -209718,7 +209459,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "readLogo",
   "title": "readLogo",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -209976,60 +209717,24 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "selectionGuide": {
     "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
+    "groupTitle": "本地计算与标志识别",
     "chooseWhen": "Agent 对 PDF/JPG/PNG/SVG/DXF 统一使用 webcad_read readLogo({context,sessionFileId,allowUpload:true,targetWidthMm?,page?,reviewPolicy?})取得可加工草稿。PDF也走此入口；原生宿主解析附件并调用已配置Services，automatic后继续雕刻。",
     "alternatives": [
       {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
+        "id": "getLocalCalculation",
+        "chooseWhen": "读取本机下一次建模的等待提醒时间。"
       },
       {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
+        "id": "setLocalCalculation",
+        "chooseWhen": "更新本地计算提醒时间，不改变正在执行的操作。"
       },
       {
         "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
+        "chooseWhen": "读取标志文件转换地址和启用状态，建模无需配置。"
       },
       {
         "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
+        "chooseWhen": "设置标志文件转换地址，仅用于标志识别。"
       },
       {
         "id": "prepareToolCall",
@@ -210059,7 +209764,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:d011f8794ce6365aa71acc7e7fdeb749b4cc33a118ebe463947bf59fe35431b2"
+  "docsHash": "sha256:4c8e5ce47ba90b8d9e70c74fbbb6dee0d546d587f6bdccc13e23496fc7c903c7"
 }
 ```
 
@@ -210070,7 +209775,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "reviewLogo",
   "title": "reviewLogo",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -210204,60 +209909,24 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "selectionGuide": {
     "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
+    "groupTitle": "本地计算与标志识别",
     "chooseWhen": "校对本页logoId的毫米轮廓草稿、确认和生成可读取中间文件；不需要打开界面，也不提交雕刻几何。",
     "alternatives": [
       {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
+        "id": "getLocalCalculation",
+        "chooseWhen": "读取本机下一次建模的等待提醒时间。"
       },
       {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
+        "id": "setLocalCalculation",
+        "chooseWhen": "更新本地计算提醒时间，不改变正在执行的操作。"
       },
       {
         "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
+        "chooseWhen": "读取标志文件转换地址和启用状态，建模无需配置。"
       },
       {
         "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
+        "chooseWhen": "设置标志文件转换地址，仅用于标志识别。"
       },
       {
         "id": "prepareToolCall",
@@ -210287,7 +209956,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:458ff5d43e286651a62122115d05ec831e999754b93fb4a033f7aef34dae4e90"
+  "docsHash": "sha256:a8fe2db582e1b0e9fca1ceb497755d0501c9e7f94a55844e855e9fd74c1c4a06"
 }
 ```
 
@@ -210298,7 +209967,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "logoWizard",
   "title": "logoWizard",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -210581,60 +210250,24 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "selectionGuide": {
     "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
+    "groupTitle": "本地计算与标志识别",
     "chooseWhen": "读取或控制已打开的LOGO分步向导；与用户共享来源参数、轮廓草稿和确认，不能代替目标面的实际雕刻。",
     "alternatives": [
       {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
+        "id": "getLocalCalculation",
+        "chooseWhen": "读取本机下一次建模的等待提醒时间。"
       },
       {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
+        "id": "setLocalCalculation",
+        "chooseWhen": "更新本地计算提醒时间，不改变正在执行的操作。"
       },
       {
         "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
+        "chooseWhen": "读取标志文件转换地址和启用状态，建模无需配置。"
       },
       {
         "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
+        "chooseWhen": "设置标志文件转换地址，仅用于标志识别。"
       },
       {
         "id": "prepareToolCall",
@@ -210664,7 +210297,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:b9dc2808c4ec4d0aa94bd98653f89c1dc1e4bdb12f4840139ed41f2e8c1ebec2"
+  "docsHash": "sha256:85c2cd73ce2a617fe399ffbb54937920da0b26af542ec94af60955fc9f9803f2"
 }
 ```
 
@@ -210675,7 +210308,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getBatchReceipt",
   "title": "getBatchReceipt",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -210788,7 +210421,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4d9af8954dd41e10c6ebafd5775a6140cdee0eab90628ddc2c64f5307b97b4a6"
+  "docsHash": "sha256:4d360bcb52d4cd8529aaaf87e6286b171dd892dac6db4dc19fc8c77ebe6b97e0"
 }
 ```
 
@@ -210799,7 +210432,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "probeBlendRadius",
   "title": "probeBlendRadius",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -211074,7 +210707,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:67542d5febc67ecad7d009c3aaf420111a19f45427843f060615e1e8e61796c3"
+  "docsHash": "sha256:bf748a60e0b21f32a9309d3d4c235e575ceea8cbf4ce74bbc4fb8569399ca977"
 }
 ```
 
@@ -211085,7 +210718,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "recoverUnsaved",
   "title": "recoverUnsaved",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -211240,7 +210873,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:783a3cb7fb8a79182d4e95593aa0efd33d1e0e4a9a1c1a06cd629cbd0c83c447"
+  "docsHash": "sha256:b1738bbb1a81643cee4d8bd468f90741110560b9357ff1b92a8b43a5337b0812"
 }
 ```
 
@@ -211251,7 +210884,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "recoverKernel",
   "title": "recoverKernel",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -211439,7 +211072,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e08be2036736def3fb316f244fb191087b32cd96299d424ba0dc81f3ba905f12"
+  "docsHash": "sha256:c173b29878f3778775f00e58610a91558900b52914c9a5eae06df4010cb8147a"
 }
 ```
 
@@ -211450,7 +211083,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "sampleMeshRelief",
   "title": "sampleMeshRelief",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -211613,6 +211246,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -211676,7 +211313,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:f2f6e75f433201179364c017ba61010661f7920ff03537de12514f981ea41079"
+  "docsHash": "sha256:c1f7936427d8a7131b9b718469aa5ec637d0525a15eaf3510d54417205b6bf2a"
 }
 ```
 
@@ -211687,7 +211324,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getModelLibrary",
   "title": "getModelLibrary",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -211803,7 +211440,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:105d1d9abaf484e9f04eaf02a8113efd2df7cd6d399d6e6fb6ad46d2d6939473"
+  "docsHash": "sha256:398b1bbe841097aa5bd73a0d3580f0c9fc2a16265d684fcf8e2010bb18412e96"
 }
 ```
 
@@ -211814,7 +211451,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "updateModelLibrary",
   "title": "updateModelLibrary",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -212045,7 +211682,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8e71ad11469dc795a2a37ae357a9fe2b6a8a0105d6637cffd7ddee1de1430011"
+  "docsHash": "sha256:fe3356f526ff910865f9a5900118f01fe94c0fe78526fa7aafb52e1a774d5b9d"
 }
 ```
 
@@ -212056,7 +211693,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "resolveModelLibrary",
   "title": "resolveModelLibrary",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -212270,7 +211907,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1eda1716f533dbe2f6de8eff8456eaad35940ad6ebcae23d1695f3e30685f789"
+  "docsHash": "sha256:fb5ac6b90504336dd99bf5756548b98bd11683543ff8926d78ecaf0a4b1950fe"
 }
 ```
 
@@ -212281,7 +211918,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "planPatternMachining",
   "title": "planPatternMachining",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -212522,6 +212159,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -212585,304 +212226,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:a40ec71f3a32f10c8f1aa01b2d3d586b7cac83389cb0033aa4dfe98b0ca992cb"
-}
-```
-
-## 工具 decideServicesWait · decideServicesWait
-
-```json
-{
-  "id": "decideServicesWait",
-  "title": "decideServicesWait",
-  "category": "page-method",
-  "version": "2.1.16",
-  "contextPolicy": "none",
-  "invocation": "page-method-only",
-  "batchCapable": false,
-  "pageMethodOnly": true,
-  "batchNote": "decideServicesWait 不能作为 api.run 的 method。请直接调用 api.workbench.decideServicesWait。",
-  "mcpCall": {
-    "tool": "host-only",
-    "method": "decideServicesWait",
-    "reason": "host user wait decision",
-    "agentCallable": false
-  },
-  "description": "decideServicesWait({jobId,decision:\"continue\"|\"stop\"})，可在工程忙碌时调用；jobId必须是getServicesRouting().pendingWait中的当前任务。",
-  "synonyms": [
-    "decideServicesWait",
-    "服务器",
-    "等待提醒",
-    "继续等待",
-    "停止运算"
-  ],
-  "inputContract": "decideServicesWait({jobId,decision:\"continue\"|\"stop\"})，可在工程忙碌时调用；jobId必须是getServicesRouting().pendingWait中的当前任务。",
-  "outputContract": "continue仅继续查询同一个任务，不重新提交；stop取消该受控任务并核对实际终态，当前工程保持。没有待决任务或jobId过期则拒绝SERVICES_WAIT_NOT_PENDING。",
-  "implementationStatus": "implemented",
-  "contractStatus": "page-method",
-  "runtimeAvailability": "requires_page",
-  "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
-  "errorCodes": [
-    "PARAM_SCHEMA_INVALID",
-    "SERVICES_WAIT_NOT_PENDING"
-  ],
-  "preparationSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {},
-    "required": []
-  },
-  "preparation": {
-    "method": "prepareToolCall",
-    "readOnly": true,
-    "geometryComputed": false,
-    "missingParameters": "needs_input/questions/answerPath",
-    "callShape": "prepareToolCall({toolId,context,args})",
-    "example": {
-      "toolId": "decideServicesWait",
-      "context": "<live context>",
-      "args": {}
-    },
-    "docs": "api.prepare-tools",
-    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
-  },
-  "selectionGuide": {
-    "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
-    "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。",
-    "alternatives": [
-      {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
-      },
-      {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
-      },
-      {
-        "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
-      },
-      {
-        "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
-      },
-      {
-        "id": "prepareToolCall",
-        "chooseWhen": "所有工具共用只读参数预检；按字段问询并返回原工具nextCall，建模转prepareOperation，宿主和不可用入口明确返回blocker，不执行或绕过权限。"
-      },
-      {
-        "id": "prepareOperation",
-        "chooseWhen": "简化建模首选：给op及实际设计参数，页面补齐唯一目标/图案和技术字段；缺意图返回needs_input问询，准备不计算几何。LOGO转换后只需face、mode、depthMm、widthMm；浮雕保留readRelief的reliefId来源。"
-      },
-      {
-        "id": "applyPreparedOperation",
-        "chooseWhen": "只用prepareOperation返回的编号应用同一完整请求；不重拼refs/版本/哈希/加工意图。重复编号回原回执，unknown不重算。"
-      },
-      {
-        "id": "readLogo",
-        "chooseWhen": "Agent 对 PDF/JPG/PNG/SVG/DXF 统一使用 webcad_read readLogo({context,sessionFileId,allowUpload:true,targetWidthMm?,page?,reviewPolicy?})取得可加工草稿。PDF也走此入口；原生宿主解析附件并调用已配置Services，automatic后继续雕刻。"
-      },
-      {
-        "id": "reviewLogo",
-        "chooseWhen": "校对本页logoId的毫米轮廓草稿、确认和生成可读取中间文件；不需要打开界面，也不提交雕刻几何。"
-      },
-      {
-        "id": "logoWizard",
-        "chooseWhen": "读取或控制已打开的LOGO分步向导；与用户共享来源参数、轮廓草稿和确认，不能代替目标面的实际雕刻。"
-      },
-      {
-        "id": "convertLogoPdf",
-        "chooseWhen": "仅旧二进制适配器为host-only；Agent转换PDF请用公开readLogo(sessionFileId,page,allowUpload:true)，不能据此认定PDF不可用。"
-      }
-    ],
-    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
-  },
-  "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c5884ffa8e559ccaca2f05c11ce8d7f93d87f9cc58df6d9575557de8939b4364"
-}
-```
-
-## 工具 recoverServicesJob · recoverServicesJob
-
-```json
-{
-  "id": "recoverServicesJob",
-  "title": "recoverServicesJob",
-  "category": "page-method",
-  "version": "2.1.16",
-  "contextPolicy": "none",
-  "invocation": "page-method-only",
-  "batchCapable": false,
-  "pageMethodOnly": true,
-  "batchNote": "recoverServicesJob 不能作为 api.run 的 method。请直接调用 api.workbench.recoverServicesJob。",
-  "mcpCall": {
-    "tool": "host-only",
-    "method": "recoverServicesJob",
-    "reason": "requires explicit recovery approval",
-    "agentCallable": false
-  },
-  "description": "recoverServicesJob({jobId,reason,approved:true,acknowledgedState:\"interrupted\",idempotencyKey})。必须先用 getServicesJob 核对已停止旧任务。",
-  "synonyms": [
-    "recoverServicesJob",
-    "Services",
-    "任务",
-    "已核对",
-    "环境中断",
-    "有限恢复"
-  ],
-  "inputContract": "recoverServicesJob({jobId,reason,approved:true,acknowledgedState:\"interrupted\",idempotencyKey})。必须先用 getServicesJob 核对已停止旧任务。",
-  "outputContract": "只允许同引擎同物理输入的环境 interrupted 恢复一次；保留原记录并添加 supersedesJobId/reason。几何失败、仍运行、未知状态、已恢复过或存在未核对产物均拒绝。返回新受理任务，不自动安装、不自动回退本地。明确暂停的真实任务不因此获准重算。",
-  "implementationStatus": "implemented",
-  "contractStatus": "page-method",
-  "runtimeAvailability": "requires_page",
-  "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
-  "errorCodes": [
-    "RECOVERY_AUTH_REQUIRED",
-    "RECOVERY_NOT_ALLOWED",
-    "CAPABILITY_UNAVAILABLE",
-    "SERVICES_AUTH_REQUIRED",
-    "SERVICES_CONNECTION_UNKNOWN",
-    "SERVICES_REQUEST_FAILED"
-  ],
-  "preparationSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {},
-    "required": []
-  },
-  "preparation": {
-    "method": "prepareToolCall",
-    "readOnly": true,
-    "geometryComputed": false,
-    "missingParameters": "needs_input/questions/answerPath",
-    "callShape": "prepareToolCall({toolId,context,args})",
-    "example": {
-      "toolId": "recoverServicesJob",
-      "context": "<live context>",
-      "args": {}
-    },
-    "docs": "api.prepare-tools",
-    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
-  },
-  "selectionGuide": {
-    "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
-    "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。",
-    "alternatives": [
-      {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
-      },
-      {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
-      },
-      {
-        "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
-      },
-      {
-        "id": "prepareToolCall",
-        "chooseWhen": "所有工具共用只读参数预检；按字段问询并返回原工具nextCall，建模转prepareOperation，宿主和不可用入口明确返回blocker，不执行或绕过权限。"
-      },
-      {
-        "id": "prepareOperation",
-        "chooseWhen": "简化建模首选：给op及实际设计参数，页面补齐唯一目标/图案和技术字段；缺意图返回needs_input问询，准备不计算几何。LOGO转换后只需face、mode、depthMm、widthMm；浮雕保留readRelief的reliefId来源。"
-      },
-      {
-        "id": "applyPreparedOperation",
-        "chooseWhen": "只用prepareOperation返回的编号应用同一完整请求；不重拼refs/版本/哈希/加工意图。重复编号回原回执，unknown不重算。"
-      },
-      {
-        "id": "readLogo",
-        "chooseWhen": "Agent 对 PDF/JPG/PNG/SVG/DXF 统一使用 webcad_read readLogo({context,sessionFileId,allowUpload:true,targetWidthMm?,page?,reviewPolicy?})取得可加工草稿。PDF也走此入口；原生宿主解析附件并调用已配置Services，automatic后继续雕刻。"
-      },
-      {
-        "id": "reviewLogo",
-        "chooseWhen": "校对本页logoId的毫米轮廓草稿、确认和生成可读取中间文件；不需要打开界面，也不提交雕刻几何。"
-      },
-      {
-        "id": "logoWizard",
-        "chooseWhen": "读取或控制已打开的LOGO分步向导；与用户共享来源参数、轮廓草稿和确认，不能代替目标面的实际雕刻。"
-      },
-      {
-        "id": "convertLogoPdf",
-        "chooseWhen": "仅旧二进制适配器为host-only；Agent转换PDF请用公开readLogo(sessionFileId,page,allowUpload:true)，不能据此认定PDF不可用。"
-      }
-    ],
-    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
-  },
-  "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e5e00f23733d739bd9368589c31a97819b44afb5d1854d225fca506e12966679"
+  "docsHash": "sha256:9e6e8da915534b131d00ddba812b361707e110cadce4d887d47b740ed18581b1"
 }
 ```
 
@@ -212893,7 +212237,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareReliefTopologyUpgrade",
   "title": "prepareReliefTopologyUpgrade",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -212980,6 +212324,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -213043,7 +212391,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:eec087edf1964d5dc527cfb259ab6c0febc3dba4a5b34f41b7f438a9ebb6955f"
+  "docsHash": "sha256:53d037a52554af37a79298fff39cdc0dd53596884394daba3909c9bd735fa685"
 }
 ```
 
@@ -213054,7 +212402,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "sampleReliefHeight",
   "title": "sampleReliefHeight",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -213274,6 +212622,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -213337,7 +212689,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:c816fb4969eeb388dfc4b9ffbdf8133f0bf9f256f2db43323fc395350e246375"
+  "docsHash": "sha256:8160209904522617cde669a8faa4ef524c333ab4cec66abdfac25a28fb8c3b26"
 }
 ```
 
@@ -213348,7 +212700,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareReliefSculpt",
   "title": "prepareReliefSculpt",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -213376,7 +212728,7 @@ workbench.invokeExtension: contextPolicy=revision
     "硬度"
   ],
   "inputContract": "prepareReliefSculpt({context,featureId,layerIndex?,patch?:{id,domainMm:[uMin,vMin,uMax,vMax],samples:7–65,protectionMm},samples?,draft?:{deltaMm,mask},strokes:[{mode:\"raise\"|\"lower\"|\"smooth\"|\"flatten\"|\"restore\"|\"mask\"|\"unmask\"|\"fill\"|\"scrape\"|\"sharpen\",radiusMm,strength?:1,amountMm?:0.1,targetMm?:0,hardness?:0,symmetry?:\"none\"|\"x\"|\"y\"|\"xy\",points:[[x,y],...]},...]})。单层与显式选层使用同一笔刷；points为图案局部[-0.5,0.5]，Y向上。每次最多128笔/4096点，半径至少一个控制网格间距；每笔按到折线距离处理一次。hardness为0–1，0软边/1硬边；x左右、y上下对称。fill只填洼，scrape只削峰，sharpen增强局部高度对比，均遵守mask。draft用于继续未提交草稿，不传则从工程开始。",
-  "outputContract": "独立局部精修：等高外凸柱面凸雕层可存 localPatches（当前最多一个），含稳定 id、domainMm:[uMin,vMin,uMax,vMax]、7–65 行列 deltaMm 和可选 mask、protectionMm；毫米域独立于全局网格，边界两排增量严格为零，保护带至少 0.02mm 与两倍轮廓拟合公差中的较大值。禁止跨越原轮廓或孔，禁止隐式改域/重采样，不保证消除层间台阶。prepareReliefSculpt 的 patch:{id,domainMm,samples,protectionMm} 启用独立域；strokes.points 仍是原图案归一化坐标。sampleReliefHeight 可用 patchId 读该域控制高度。精确预览使用 preview.start args:{featureEdit:{featureId,params:prepared.params}}，在原柱面及邻层内重建真实 BRep，preview.commit 一次提交或 preview.cancel 恢复；右侧小画布只是高度草稿。Services 使用独立语义 relief.compiled-contours-local-patch-1.1，旧服务不能冒称支持。 只读返回status=prepared、params:{sculpt:{deltaMm,mask}}、report、canCommit、executionCheck及下游拓扑/已知后台配方blockers。executionCheck.status=not-checked时配置尚未读取，不代表后台已通过；executionChecksPending表示实际执行仍须核对来源、能力和原任务。canCommit为true后用feature.edit提交params。分层须指定当前零起始 layerIndex，返回 params:{layers} 并仅修改该层独立 sculpt，其他层和轮廓/孔保持；可选 samples=4–65 仅用于尚无 values/sculpt 的等高层，显式建立等高控制网格，不重采样已有曲面。草稿继续使用同一个 samples 或提交后的 layers。层间台阶不会自动消失；小于 startHeightMm 的控制高度拒绝。单层原始values/depthMm/regions不变，精修控制高度限制0–20mm。mask保护控制点，B样条过渡会影响邻域；不改变轮廓/孔，预览不是精确CAD。平顶、起伏、凸雕、凹雕及平面/外凸柱面；凹雕抬高变浅、压低加深，targetMm 表示控制深度。旧矩形浮雕仍保留矩形语义。STEP无高度来源不适用。",
+  "outputContract": "独立局部精修：等高外凸柱面凸雕层可存 localPatches（当前最多一个），含稳定 id、domainMm:[uMin,vMin,uMax,vMax]、7–65 行列 deltaMm 和可选 mask、protectionMm；毫米域独立于全局网格，边界两排增量严格为零，保护带至少 0.02mm 与两倍轮廓拟合公差中的较大值。禁止跨越原轮廓或孔，禁止隐式改域/重采样，不保证消除层间台阶。prepareReliefSculpt 的 patch:{id,domainMm,samples,protectionMm} 启用独立域；strokes.points 仍是原图案归一化坐标。sampleReliefHeight 可用 patchId 读该域控制高度。精确预览使用 preview.start args:{featureEdit:{featureId,params:prepared.params}}，在原柱面及邻层内重建真实 BRep，preview.commit 一次提交或 preview.cancel 恢复；右侧小画布只是高度草稿。局部补片保留 relief.compiled-contours-local-patch-1.1 语义。 只读返回status=prepared、params:{sculpt:{deltaMm,mask}}、report、canCommit、executionCheck及下游拓扑/已知后台配方blockers。executionCheck.status=not-checked时配置尚未读取，不代表后台已通过；executionChecksPending表示实际执行仍须核对来源、能力和原任务。canCommit为true后用feature.edit提交params。分层须指定当前零起始 layerIndex，返回 params:{layers} 并仅修改该层独立 sculpt，其他层和轮廓/孔保持；可选 samples=4–65 仅用于尚无 values/sculpt 的等高层，显式建立等高控制网格，不重采样已有曲面。草稿继续使用同一个 samples 或提交后的 layers。层间台阶不会自动消失；小于 startHeightMm 的控制高度拒绝。单层原始values/depthMm/regions不变，精修控制高度限制0–20mm。mask保护控制点，B样条过渡会影响邻域；不改变轮廓/孔，预览不是精确CAD。平顶、起伏、凸雕、凹雕及平面/外凸柱面；凹雕抬高变浅、压低加深，targetMm 表示控制深度。旧矩形浮雕仍保留矩形语义。STEP无高度来源不适用。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -213535,6 +212887,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -213598,7 +212954,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:dacee9527df10a03a2dd62657c205ea6b85ba228d41f1b4c7fd75a2a9424af2e"
+  "docsHash": "sha256:ac0af5b60cd2dd44a4c86f29179bd2115264e8ede5bb147e7708d5fbfc81991e"
 }
 ```
 
@@ -213609,7 +212965,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "readRelief",
   "title": "readRelief",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -213914,6 +213270,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -213977,7 +213337,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:7381563c1bc3b4fbdd487f6eb989af4c48874472dcfddabfcc70f5d30b5c15b7"
+  "docsHash": "sha256:17077cf0abbcbc0e8284ecc2a4dc494a50646306c7c0fe50df2eec54b7a06fc3"
 }
 ```
 
@@ -213988,7 +213348,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getHistory",
   "title": "getHistory",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -214089,7 +213449,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a93c154188c79a201510bb46e0d1cec89db51c0ad1e10070635fbbd75dadb847"
+  "docsHash": "sha256:8b87a06a11837fb0c84f1f61789d3812ff1707a78e432a6bf59b62888e4b01c3"
 }
 ```
 
@@ -214100,7 +213460,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "planAlignment",
   "title": "planAlignment",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -214375,7 +213735,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:342a840efb883975bc4f73a64e5bace751517c7045c52bd53498f3a1dcaf221c"
+  "docsHash": "sha256:76f635b33a53159cd8eb53f2e18e4f7f3b4969242a0ec59682044f73d73904dc"
 }
 ```
 
@@ -214386,7 +213746,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "selectRectangle",
   "title": "selectRectangle",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -214652,7 +214012,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1465596ad0ad56b2d21160eb5f777528074ff98b2bc1ec43ff44adb99864115a"
+  "docsHash": "sha256:ca55b0fbba0d58ab01fa250706e758e25dfca194dc3eda1f56bbf2f6aa7c4d8e"
 }
 ```
 
@@ -214663,7 +214023,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "createDrawing",
   "title": "createDrawing",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -214922,7 +214282,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:36b9b6b8c4ee002aaa7753d1e43ef39463766792df89e98563feda2fd37f5874"
+  "docsHash": "sha256:72713828cb861634db207753d2b132690e58de0d5986a163c351d2fec4b3286f"
 }
 ```
 
@@ -214933,7 +214293,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "exportDrawing",
   "title": "exportDrawing",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -215142,7 +214502,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ccb098881fe0bcf637c9f73a3b210391596fa723afc8032ed9c10ab85c12164f"
+  "docsHash": "sha256:f0c077dbddcdc31b8700bb334e6151922c4d4db84b0c50a81903153d42d69903"
 }
 ```
 
@@ -215153,7 +214513,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getQuickModelUsage",
   "title": "getQuickModelUsage",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -215263,7 +214623,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:191c37f73489159d0d1d41a623cfc3d57d7f0f2856de8182fa2075a0de467673"
+  "docsHash": "sha256:3d30b6719969e4e21f83f035e65b835acb926e16a585fcbb5b278d54bed76dda"
 }
 ```
 
@@ -215274,7 +214634,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "copySelection",
   "title": "copySelection",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -215479,7 +214839,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:835df7ffc7f94a55a2addef208f0f58b644a1f4369a796c40e778b05f4be4a93"
+  "docsHash": "sha256:fd53a0890be99df95249da9e3cbde23cc97a212fde5379cc0cba53b76852c395"
 }
 ```
 
@@ -215490,7 +214850,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "pasteSelection",
   "title": "pasteSelection",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -215679,7 +215039,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ec9dbe2763e1a33aff56dbb836eb900e99bf0db7fdcd3b56e7317c30c982af6a"
+  "docsHash": "sha256:08a0038ab58646b0522fafa4cb8e7c16c6aa797136d474b4e29d7f43976f4cbc"
 }
 ```
 
@@ -215690,7 +215050,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "createRequestContext",
   "title": "createRequestContext",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -215793,7 +215153,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e11878840392a4cb21879c7b2bad2da9ba26f8d164af3336077fe492ac5c8b24"
+  "docsHash": "sha256:edc56613f61cfe24fd56a150c51c68645ed253c96a95fd158e3b94f47ea916c5"
 }
 ```
 
@@ -215804,7 +215164,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getUILayout",
   "title": "getUILayout",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -215951,7 +215311,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6f615c1bb3366bc66a6ad2f50e34d23972d849773d72cd207f46c7ff0da9fd4d"
+  "docsHash": "sha256:02aaed7067c4105a806225c720817363e8362c3d6fb4279c41f8104d5e76637d"
 }
 ```
 
@@ -215962,7 +215322,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setRenderQuality",
   "title": "setRenderQuality",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -216190,7 +215550,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:37ad7ce3d680859795eea82cbd371420b521818432a369eb62e61b6ccda5740a"
+  "docsHash": "sha256:00ede5ac7aea65a379143abcaa5e8f38cb920ea09e06ec7104cb6e1480f05f1b"
 }
 ```
 
@@ -216201,7 +215561,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "invoke",
   "title": "invoke",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -216295,7 +215655,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7b0c531293c3e66b1b189dc2a81982e64544bd4beabec05c52c154729740a9ba"
+  "docsHash": "sha256:f7406b6fcdee15418eae9717544a057b2f8003d4d35ac80e40ce9310a9ea847c"
 }
 ```
 
@@ -216306,7 +215666,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "submit",
   "title": "submit",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -216404,7 +215764,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:741ea6d43b7ae6c501eb39fb61eea8a546867b53745b484d0c651108ddf49277"
+  "docsHash": "sha256:e59b2d4a0caed21ad3db83241c97eccb1956c1f6ad785d0ce3e9e5465f18ecde"
 }
 ```
 
@@ -216415,7 +215775,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getJob",
   "title": "getJob",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -216527,20 +215887,12 @@ workbench.invokeExtension: contextPolicy=revision
       {
         "id": "cancelJob",
         "chooseWhen": "请求取消指定页面作业；是否停止/提交以最终回执为准。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e5bce6e56e69d8a019af6cf019c4e50e95cc0bb9e9277c2f1a251137c441ea9d"
+  "docsHash": "sha256:e31c7bb11acd3069182ed08f6f5bddc30b8970d51f774082edcf56d251d0225b"
 }
 ```
 
@@ -216551,7 +215903,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "cancelJob",
   "title": "cancelJob",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -216655,10 +216007,6 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "等待指定修订变化或 job 变化；不是持续执行建模。"
       },
       {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
         "id": "preview.cancel",
         "chooseWhen": "丢弃未提交草稿，不删除已提交实体、不增加几何修订。"
       }
@@ -216666,7 +216014,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6c40bb2e157908c93600f94a2a9f4c580e9f13e2b82a48ba426bc81b0d1a9ca1"
+  "docsHash": "sha256:f1cae57cf12f8767f4f72f10660e26de523412c7ec4c28c59b3c4cfc338c56d7"
 }
 ```
 
@@ -216677,7 +216025,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "waitFor",
   "title": "waitFor",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -216862,7 +216210,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4ce818b776338d92d5962d76a135a179c1d87a903011c4cef524150ced83beda"
+  "docsHash": "sha256:4cb0e314cb8bd25e16837bc7b456a8d6e372c1de6b6f09d282280065831ef493"
 }
 ```
 
@@ -216873,7 +216221,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "awaitJob",
   "title": "awaitJob",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -216987,7 +216335,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9f793aad5174b858fd7e1539038b0d36e7daf0638eb00ecb713c5cb23a560717"
+  "docsHash": "sha256:5cbc873787f94004eced0947964563573ac644af7bb6636fe7b182ec1256295c"
 }
 ```
 
@@ -216998,7 +216346,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "connect",
   "title": "connect",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -217128,7 +216476,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3219bcdd9fa03785c78dd27595ceea5ef4b99f5e12ebff880289fb80ca1c76af"
+  "docsHash": "sha256:479045914397c6f1df84e4bfca253d6b89ce509f9914f1fbc7d5cd3e5aa6e1a9"
 }
 ```
 
@@ -217139,7 +216487,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "info",
   "title": "info",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -217242,7 +216590,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1b05dced0f247bcfa68b300ba65344ee47a9a3c4f9bb8cabcc55f1f4dc9f32f6"
+  "docsHash": "sha256:5c66d438a0cf07beda4503c7eed53bfe292606590fefdc2407ddf3ed79f9524d"
 }
 ```
 
@@ -217253,7 +216601,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getState",
   "title": "getState",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -217464,7 +216812,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9a1404649611a2e98d4114bbb1b6c2d1c73a6010715f959cc3edec059f039269"
+  "docsHash": "sha256:a9599854bc6d6941a49bd60170721085b72216cf665244f9d63bcf43b8f99556"
 }
 ```
 
@@ -217475,7 +216823,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "searchTools",
   "title": "searchTools",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -217629,7 +216977,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c59c2f3f53a464fdc49c605324b47a9813b8374aa318a4209478c0591bc95c80"
+  "docsHash": "sha256:531378db17584161f0163d0abf7fcb84c2165da7a881de497a3d7921b40c360c"
 }
 ```
 
@@ -217640,7 +216988,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getTools",
   "title": "getTools",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -217801,7 +217149,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b413c1051656f89f7f563d1c7c1dbc8300b7f0d23122a06bda06e1d1169b8884"
+  "docsHash": "sha256:14abd271fd959fff224eba1c92fbf80d4ebf8f14ca8ad37c9a61d6323424938a"
 }
 ```
 
@@ -217812,7 +217160,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getTool",
   "title": "getTool",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -217942,7 +217290,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c6db7e44bff2a4b0d114327fdfd7ecb3b943d5b88614d9d0501812d81771dee0"
+  "docsHash": "sha256:ca3db0456fbf7ca51843965ff0fb66e66a7ac2ced7c74796924f2ac1a3d1f505"
 }
 ```
 
@@ -217953,7 +217301,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "readDocs",
   "title": "readDocs",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -218085,7 +217433,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:313cac5f2a3b07bac142c964f23574f824a8acc6cea36947a2f92a0c651d1cad"
+  "docsHash": "sha256:a0410d38b92594e3f325a5b1fbd633149bb446f79368fce6f81851c58d08a7ce"
 }
 ```
 
@@ -218096,7 +217444,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "queryGeometry",
   "title": "queryGeometry",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -218301,7 +217649,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a9ee8fa5ee0ecd8964f8188af461274532da48d603f172f077d7dedd99926510"
+  "docsHash": "sha256:0b6f347ee276d768ef3658eb6ac7d556d1251dd1534066b464574ddbeb2e9cb9"
 }
 ```
 
@@ -218312,7 +217660,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "queryReferences",
   "title": "queryReferences",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -218507,7 +217855,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:70357cae29a3b6d9f4973c34209ae6477d32a2f48af78015fa49e419d20390d8"
+  "docsHash": "sha256:c71125cb91c18e433b2ea7d479b4c0cf940a8462bb5da256cd78e8e9b6bfe2d8"
 }
 ```
 
@@ -218518,7 +217866,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "resolvePlacement",
   "title": "resolvePlacement",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -218862,7 +218210,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f1499bf9ca15179d65fee0e6ea7e1cfeae36113e6b94337952a1ded4c021e8e3"
+  "docsHash": "sha256:20132ff68d3a4e3232c1fd7d215b0a472345e16fdb1537627ed59108456ab1ae"
 }
 ```
 
@@ -218873,7 +218221,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "execute",
   "title": "execute",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -219081,7 +218429,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:477c5c15c189efc44ea4df005d246fee0c29ec3f697d3758ffe8a4ba4a496872"
+  "docsHash": "sha256:503c3671fb3d5d6e22eb257771e7439ffe6e4caf514b6717e9a3912b05f9f644"
 }
 ```
 
@@ -219092,7 +218440,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "measure",
   "title": "measure",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -219377,7 +218725,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:788c7114bde9704dba1dfa4ca9d490bb40507a652dea72cdf5ad9b4177c64198"
+  "docsHash": "sha256:17e6e528e99b9ed17ef4cfd2163f7517acc6c148ab1d9bba4b12746c0cf94aba"
 }
 ```
 
@@ -219388,7 +218736,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "measureRelation",
   "title": "measureRelation",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -219770,7 +219118,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7e4e1659077e0f186dc10b771bb8065a564e7f5dc8bad866376509a10e9ece58"
+  "docsHash": "sha256:0dba7e5125c034145b91f16720ba7fa084272afd9a62d6660acf40c4d438263f"
 }
 ```
 
@@ -219781,7 +219129,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectDesign",
   "title": "inspectDesign",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -220173,7 +219521,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:66417fbb480aa0feca17485434ab213ae09ab23c8e300241e5da5aebcdbcbc96"
+  "docsHash": "sha256:276d6fcbd3439e67b89a2d5f722d2568456a0fc6ea5f7d5d5a57379bd6e16ff1"
 }
 ```
 
@@ -220184,7 +219532,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectPrintability",
   "title": "inspectPrintability",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -220391,7 +219739,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0013b448510ce4988912bc246e09401845e58ca02609781592e327f01029ca42"
+  "docsHash": "sha256:0531ae969a0c8c9cf595c16591065d21af1922a384ce50bdb929a11159182f87"
 }
 ```
 
@@ -220402,7 +219750,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectProfile",
   "title": "inspectProfile",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -220607,7 +219955,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:baabe7d6fbb5146fabb22b3c0d32c3dfca25d6081e18366ef09e6eb51d519ae8"
+  "docsHash": "sha256:9898f49d9e27adbe202a554b83121d494bd5286dd80329a02e4371bd5eb66f0b"
 }
 ```
 
@@ -220618,7 +219966,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareCageEdit",
   "title": "prepareCageEdit",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -221362,7 +220710,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d9761a9ad3b615a90332de920f47ea579212fe19c942fd38e01da670827dffb3"
+  "docsHash": "sha256:c0966598b13f946647b9eec70fade040c3fb39ece2d18071b5a957b6e9a4558e"
 }
 ```
 
@@ -221373,7 +220721,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "prepareProfileEdit",
   "title": "prepareProfileEdit",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -221622,7 +220970,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9e3a53722e326f91a5917f21479af2bc5dfdc1217f639260cf4e77f9191bb7b0"
+  "docsHash": "sha256:e10a663266165020dca07f04ab3e45f57fa275a4e11320d8347b5ce062c4e6e7"
 }
 ```
 
@@ -221633,7 +220981,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectConstraints",
   "title": "inspectConstraints",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -221848,7 +221196,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fd64b2e7556e42006109d65a5559fd0b04a43efceee21f69e26999223f6c6ea7"
+  "docsHash": "sha256:5ea6593acf98f77a44d7c810b0856617e7e43837c345977ce53e8a9ecdbfcefb"
 }
 ```
 
@@ -221859,7 +221207,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "projectProfile",
   "title": "projectProfile",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -222099,7 +221447,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f2ff841d676064b7be89db4d5af3cce93bf6dc5158cbcdef21a8dd63a8b520fc"
+  "docsHash": "sha256:ff4424c8ca7b9b1c3bd5bfb7c82974346d13dd53faa8ae5532510818741bea0f"
 }
 ```
 
@@ -222110,7 +221458,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectFit",
   "title": "inspectFit",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -222375,7 +221723,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f7af70e5c72c1a58c1f50803d9bffd49739e46266b9c32122d24770c1d522dc7"
+  "docsHash": "sha256:903496a7feb0df23d9389e1b62486210ca481640676923484ecb385d84f64992"
 }
 ```
 
@@ -222386,7 +221734,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "surfaceAnalysis",
   "title": "surfaceAnalysis",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -223524,7 +222872,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b9c528aaf5e2148164698a9557abf721205bc834b6ad82b41fdf11da6bd46cf4"
+  "docsHash": "sha256:0ac2d4f2f25e6dfb05efb2b54300b2a3f77897e50843e7d56f05a444d3cc4e96"
 }
 ```
 
@@ -223535,7 +222883,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "analyzeSlopeContinue",
   "title": "analyzeSlopeContinue",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -223752,7 +223100,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:35ba5386f13f92e6bbdb3bb092bba38ba3827d6c9b2af2b96be81fb063c31b28"
+  "docsHash": "sha256:77cadd3851704b0d29e9a2569016a29e4ae6e54c27083622bfb1132053f226ec"
 }
 ```
 
@@ -223763,7 +223111,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectThickness",
   "title": "inspectThickness",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224026,7 +223374,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ffa77312d120747690cf6679b547c3fbc2c8d80612d111cbbccbd8498204aa10"
+  "docsHash": "sha256:f299b2d6f8b887665becd82f2ce5f64eeb86ac7a2fcd4f794f33d3af56270350"
 }
 ```
 
@@ -224037,7 +223385,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectDraft",
   "title": "inspectDraft",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224289,7 +223637,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d8d79e10bdf223397c6344817747b12320c94b2c9e918a9720b7b1dfa491ddd3"
+  "docsHash": "sha256:529079e4673e6f94f93a8528bfe2afc1905929f2733ab4284a92225604802994"
 }
 ```
 
@@ -224300,7 +223648,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "inspectRound",
   "title": "inspectRound",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224506,7 +223854,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:b880c2b91a8df46cfd6c8ae3de629f91d1c475d73ffac1bf6a886cda3bb00021"
+  "docsHash": "sha256:b6cdf9f7614944d9ab8f95776a7f696d2353bf0bf55d0cfe3da99667fb0635d6"
 }
 ```
 
@@ -224517,7 +223865,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "readVector",
   "title": "readVector",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224737,7 +224085,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ed631618851f13da0356cda823796f1aacf26018d954fda2e3a9bef405fa30a9"
+  "docsHash": "sha256:dcc5765c7bd8b53fd50c55601b981492271410ffe3c9cfb75acdcd4e0a5e9ae2"
 }
 ```
 
@@ -224748,7 +224096,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "connectVector",
   "title": "connectVector",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -224976,7 +224324,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8a313eaa024deed3dd51d692b6126a1403502a97f35efe9c9a20bfc885755ec3"
+  "docsHash": "sha256:a3a29ffbfe9a24d0523055453a6777b1603d54d5474d6cfbb420a9d5ec7b135e"
 }
 ```
 
@@ -224987,7 +224335,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "fitProfile",
   "title": "fitProfile",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -225221,7 +224569,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c765bc261d2fe761f180e7d46399b0a7c3f3f4f7d33716e936516eba7df9601b"
+  "docsHash": "sha256:f57a405c9951a8e9d30522f116f0b462571fdf8211a17d14496f8036cafe0951"
 }
 ```
 
@@ -225232,7 +224580,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "traceTwinWindow",
   "title": "traceTwinWindow",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -225449,7 +224797,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:67331215a05f7c026e02e3356bb8b0b9f3ec29526c8683174206537027911911"
+  "docsHash": "sha256:0e1b9984210c699292c7dfff8b697c8b5dd6668b6abe48a561961d91e0314ef2"
 }
 ```
 
@@ -225460,7 +224808,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "executeText",
   "title": "executeText",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -225579,7 +224927,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3403f375be6518aa20484218cc9fe3a8813508bed8efa7bd1bf18bc56451c774"
+  "docsHash": "sha256:5dac52e6be1f19e051f806e781881c1fc4988492c14d5daa03fe81978e970ea8"
 }
 ```
 
@@ -225590,7 +224938,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setDisplayPreferences",
   "title": "setDisplayPreferences",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -225807,7 +225155,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7d8b2b2510c9cecae8b7ae26c5b6f93463c3be407deafeb5abd2f125cadf7ec3"
+  "docsHash": "sha256:76c9aae2a206d0294c9955f150fd0d2d2951ba2547c643d4757769e2819b37a3"
 }
 ```
 
@@ -225818,7 +225166,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getAgentPanel",
   "title": "getAgentPanel",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -225890,7 +225238,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c4bc5a5663cac7e66eb91bf0169f05261d9cb6f7c04b5bf2f40c52a8fddab662"
+  "docsHash": "sha256:2e29f620c8d01bf44fc3f597b466f202a070c18c9f0afa86858247a61ea19db3"
 }
 ```
 
@@ -225901,7 +225249,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "configureAgentPanel",
   "title": "configureAgentPanel",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -225965,7 +225313,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7cd7ecf7bf10b7580783b7a77b0d658d2f96472c866008f9e0699afea178483e"
+  "docsHash": "sha256:909fe3a1ed53e4ee49b7b1524e8aca1e13cd68551b01fe6cd4f4894934c74439"
 }
 ```
 
@@ -225976,7 +225324,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setAgentPanel",
   "title": "setAgentPanel",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -226049,7 +225397,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:61466c4eb5d540965a2622fa6a30d5b29584e0c65a38b09f4cabd5f4503ba667"
+  "docsHash": "sha256:f9f3404fc31d43fe21b30f88934dcd7a0f8179d1530fcc839408619f85e3a21d"
 }
 ```
 
@@ -226060,7 +225408,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "markLocation",
   "title": "markLocation",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -226224,43 +225572,43 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:79b56ad66c455c7dbe584b61b994fd13285231b30f4a30d1c429688ee5e2a429"
+  "docsHash": "sha256:62444a349018f40b609001e7face70fd8edeb47ee925bad760d21db18858d897"
 }
 ```
 
-## 工具 getServices · getServices
+## 工具 getLocalCalculation · getLocalCalculation
 
 ```json
 {
-  "id": "getServices",
-  "title": "getServices",
+  "id": "getLocalCalculation",
+  "title": "getLocalCalculation",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
   "batchNote": "此方法可以放进 api.run，也可以页面直调。",
   "mcpCall": {
     "tool": "webcad_read",
-    "method": "getServices",
+    "method": "getLocalCalculation",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "getServices()；正式入口默认跟随本站应用路径直连/cadservices/api.ashx；相对路径自动同域，无需启用或同域勾选。authMode的siteSession名称保留配置兼容；跨域地址使用专用授权，仅存本标签会话。不会返回凭据。",
+  "description": "getLocalCalculation()",
   "synonyms": [
-    "getServices",
-    "Services",
-    "唯一服务",
-    "配置",
-    "授权"
+    "getLocalCalculation",
+    "本地计算",
+    "提醒"
   ],
-  "inputContract": "getServices()；正式入口默认跟随本站应用路径直连/cadservices/api.ashx；相对路径自动同域，无需启用或同域勾选。authMode的siteSession名称保留配置兼容；跨域地址使用专用授权，仅存本标签会话。不会返回凭据。",
-  "outputContract": "configured、enabled、url、computeMode、hasCredential、migrationRequired；configured不代表计算能力已验证，getServicesCapabilities在实际计算时读取能力。setServices用5秒限时的轻量协议握手验证连接与授权，成功才保存。",
+  "inputContract": "getLocalCalculation()",
+  "outputContract": "返回 localTimeoutMs，单位毫秒。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [
-    "SERVICES_CONFIG_INVALID"
+    "本地计算 提醒",
+    "getLocalCalculation()",
+    "返回 localTimeoutMs，单位毫秒。"
   ],
   "inputSchema": {
     "type": "object",
@@ -226281,7 +225629,7 @@ workbench.invokeExtension: contextPolicy=revision
     "missingParameters": "needs_input/questions/answerPath",
     "callShape": "prepareToolCall({toolId,context,args})",
     "example": {
-      "toolId": "getServices",
+      "toolId": "getLocalCalculation",
       "context": "<live context>",
       "args": {}
     },
@@ -226290,56 +225638,20 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "selectionGuide": {
     "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
-    "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。",
+    "groupTitle": "本地计算与标志识别",
+    "chooseWhen": "读取本机下一次建模的等待提醒时间。",
     "alternatives": [
       {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
+        "id": "setLocalCalculation",
+        "chooseWhen": "更新本地计算提醒时间，不改变正在执行的操作。"
       },
       {
         "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
+        "chooseWhen": "读取标志文件转换地址和启用状态，建模无需配置。"
       },
       {
         "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
+        "chooseWhen": "设置标志文件转换地址，仅用于标志识别。"
       },
       {
         "id": "prepareToolCall",
@@ -226373,210 +225685,136 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:99ef39cd4d99479285599257a223c11574f6d76151ac2488b46cfd4d34e1ebf7"
+  "docsHash": "sha256:6966bd833e9d45b529b7edbf60f04e5e98753e4804c16521e836a758cfe60b4e"
 }
 ```
 
-## 工具 setServices · setServices
+## 工具 setLocalCalculation · setLocalCalculation
 
 ```json
 {
-  "id": "setServices",
-  "title": "setServices",
+  "id": "setLocalCalculation",
+  "title": "setLocalCalculation",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-or-batch",
   "batchCapable": true,
   "batchNote": "此方法可以放进 api.run，也可以页面直调。",
   "mcpCall": {
     "tool": "host-only",
-    "method": "setServices",
-    "reason": "host service credentials and upload consent",
+    "method": "setLocalCalculation",
+    "reason": "local calculation preference",
     "agentCallable": false
   },
-  "description": "setServices({context,url,authMode?:\"siteSession\"|\"bearer\",credential?,enabled?,computeMode?:\"local\"|\"auto\"|\"serverPreferred\",allowGeometryUploads?,localTimeoutMs?:60000,serverWaitMs?:180000})；填写地址即启用，空地址保存即停用；相对/同域地址自动siteSession，跨域自动bearer。启用前GET /v1/hello/{32位随机十六进制challenge}，5秒限时，校验service:webcad-services、protocolVersion:1.0、handshakeVersion:1、challenge回显、authorized:true及gatewayBuildId；不启动几何内核、不检查任务队列或完整能力。本地提醒1–600秒、服务器提醒1–900秒，均用整数毫秒。localTimeoutMs 只是提醒；普通提交重建（圆角、倒角、抽壳、布尔、放样等）另有硬超时 max(3×localTimeoutMs,180秒)、上限900秒，到期终止内核并返回 KERNEL_TIMEOUT/not_committed，自动从最后已提交工程恢复内核（revision 递增，旧拓扑选择失效，未提交的候选不保留）。配置即授权支持的复杂运算发送到该端；简单运算本地。支持HTTPS或内网HTTP，HTTPS页面不可直连HTTP。保留现有同域与专用授权边界。",
+  "description": "setLocalCalculation({context,localTimeoutMs})",
   "synonyms": [
-    "setServices",
-    "Services",
-    "唯一服务",
-    "设置"
+    "setLocalCalculation",
+    "本地计算",
+    "提醒"
   ],
-  "inputContract": "setServices({context,url,authMode?:\"siteSession\"|\"bearer\",credential?,enabled?,computeMode?:\"local\"|\"auto\"|\"serverPreferred\",allowGeometryUploads?,localTimeoutMs?:60000,serverWaitMs?:180000})；填写地址即启用，空地址保存即停用；相对/同域地址自动siteSession，跨域自动bearer。启用前GET /v1/hello/{32位随机十六进制challenge}，5秒限时，校验service:webcad-services、protocolVersion:1.0、handshakeVersion:1、challenge回显、authorized:true及gatewayBuildId；不启动几何内核、不检查任务队列或完整能力。本地提醒1–600秒、服务器提醒1–900秒，均用整数毫秒。localTimeoutMs 只是提醒；普通提交重建（圆角、倒角、抽壳、布尔、放样等）另有硬超时 max(3×localTimeoutMs,180秒)、上限900秒，到期终止内核并返回 KERNEL_TIMEOUT/not_committed，自动从最后已提交工程恢复内核（revision 递增，旧拓扑选择失效，未提交的候选不保留）。配置即授权支持的复杂运算发送到该端；简单运算本地。支持HTTPS或内网HTTP，HTTPS页面不可直连HTTP。保留现有同域与专用授权边界。",
-  "outputContract": "status=applied、connection:{status:connected,protocolVersion,gatewayBuildId,elapsedMs}；停用时connection:null。仅证明连接/协议/授权，不代表计算能力或几何成功；不改工程，失败不保存。",
+  "inputContract": "setLocalCalculation({context,localTimeoutMs})",
+  "outputContract": "1000–600000 毫秒。用于后续操作。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [
-    "PARAM_SCHEMA_INVALID",
-    "INSTANCE_MISMATCH",
-    "REVISION_CONFLICT",
-    "SERVICES_CONFIG_INVALID",
-    "CAPABILITY_UNAVAILABLE",
-    "SERVICES_AUTH_REQUIRED",
-    "SERVICES_CONNECTION_UNKNOWN",
-    "SERVICES_PROTOCOL_MISMATCH"
-  ],
-  "preparationSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {},
-    "required": []
-  },
-  "preparation": {
-    "method": "prepareToolCall",
-    "readOnly": true,
-    "geometryComputed": false,
-    "missingParameters": "needs_input/questions/answerPath",
-    "callShape": "prepareToolCall({toolId,context,args})",
-    "example": {
-      "toolId": "setServices",
-      "context": "<live context>",
-      "args": {}
-    },
-    "docs": "api.prepare-tools",
-    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
-  },
-  "selectionGuide": {
-    "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
-    "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。",
-    "alternatives": [
-      {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
-      },
-      {
-        "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
-      },
-      {
-        "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
-      },
-      {
-        "id": "prepareToolCall",
-        "chooseWhen": "所有工具共用只读参数预检；按字段问询并返回原工具nextCall，建模转prepareOperation，宿主和不可用入口明确返回blocker，不执行或绕过权限。"
-      },
-      {
-        "id": "prepareOperation",
-        "chooseWhen": "简化建模首选：给op及实际设计参数，页面补齐唯一目标/图案和技术字段；缺意图返回needs_input问询，准备不计算几何。LOGO转换后只需face、mode、depthMm、widthMm；浮雕保留readRelief的reliefId来源。"
-      },
-      {
-        "id": "applyPreparedOperation",
-        "chooseWhen": "只用prepareOperation返回的编号应用同一完整请求；不重拼refs/版本/哈希/加工意图。重复编号回原回执，unknown不重算。"
-      },
-      {
-        "id": "readLogo",
-        "chooseWhen": "Agent 对 PDF/JPG/PNG/SVG/DXF 统一使用 webcad_read readLogo({context,sessionFileId,allowUpload:true,targetWidthMm?,page?,reviewPolicy?})取得可加工草稿。PDF也走此入口；原生宿主解析附件并调用已配置Services，automatic后继续雕刻。"
-      },
-      {
-        "id": "reviewLogo",
-        "chooseWhen": "校对本页logoId的毫米轮廓草稿、确认和生成可读取中间文件；不需要打开界面，也不提交雕刻几何。"
-      },
-      {
-        "id": "logoWizard",
-        "chooseWhen": "读取或控制已打开的LOGO分步向导；与用户共享来源参数、轮廓草稿和确认，不能代替目标面的实际雕刻。"
-      },
-      {
-        "id": "convertLogoPdf",
-        "chooseWhen": "仅旧二进制适配器为host-only；Agent转换PDF请用公开readLogo(sessionFileId,page,allowUpload:true)，不能据此认定PDF不可用。"
-      }
-    ],
-    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
-  },
-  "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0ce8ca96544fb95032de490f9b9588ac88e52f91975e774484e92bd1a8177f66"
-}
-```
-
-## 工具 getServicesCapabilities · getServicesCapabilities
-
-```json
-{
-  "id": "getServicesCapabilities",
-  "title": "getServicesCapabilities",
-  "category": "page-method",
-  "version": "2.1.16",
-  "contextPolicy": "none",
-  "invocation": "page-or-batch",
-  "batchCapable": true,
-  "batchNote": "此方法可以放进 api.run，也可以页面直调。",
-  "mcpCall": {
-    "tool": "webcad_read",
-    "method": "getServicesCapabilities",
-    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
-  },
-  "description": "getServicesCapabilities()；读取已配置服务。",
-  "synonyms": [
-    "getServicesCapabilities",
-    "Services",
-    "能力",
-    "原生",
-    "Logo",
-    "协议"
-  ],
-  "inputContract": "getServicesCapabilities()；读取已配置服务。",
-  "outputContract": "协议、引擎、操作语义和验收状态；未过原生桥接的操作不可执行。",
-  "implementationStatus": "implemented",
-  "contractStatus": "page-method",
-  "runtimeAvailability": "requires_page",
-  "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
-  "errorCodes": [
-    "CAPABILITY_UNAVAILABLE",
-    "SERVICES_AUTH_REQUIRED",
-    "SERVICES_CONNECTION_UNKNOWN",
-    "SERVICES_REQUEST_FAILED",
-    "SERVICES_PROTOCOL_MISMATCH"
+    "本地计算 提醒",
+    "setLocalCalculation({context,localTimeoutMs})",
+    "1000–600000 毫秒。用于后续操作。"
   ],
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
-    "properties": {},
-    "required": []
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "localTimeoutMs": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000
+      }
+    },
+    "required": [
+      "context",
+      "localTimeoutMs"
+    ]
   },
   "preparationSchema": {
     "type": "object",
     "additionalProperties": false,
-    "properties": {},
-    "required": []
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "localTimeoutMs": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000
+      }
+    },
+    "required": [
+      "context",
+      "localTimeoutMs"
+    ]
   },
   "preparation": {
     "method": "prepareToolCall",
@@ -226585,7 +225823,7 @@ workbench.invokeExtension: contextPolicy=revision
     "missingParameters": "needs_input/questions/answerPath",
     "callShape": "prepareToolCall({toolId,context,args})",
     "example": {
-      "toolId": "getServicesCapabilities",
+      "toolId": "setLocalCalculation",
       "context": "<live context>",
       "args": {}
     },
@@ -226594,56 +225832,20 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "selectionGuide": {
     "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
-    "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。",
+    "groupTitle": "本地计算与标志识别",
+    "chooseWhen": "更新本地计算提醒时间，不改变正在执行的操作。",
     "alternatives": [
       {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
-      },
-      {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
+        "id": "getLocalCalculation",
+        "chooseWhen": "读取本机下一次建模的等待提醒时间。"
       },
       {
         "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
+        "chooseWhen": "读取标志文件转换地址和启用状态，建模无需配置。"
       },
       {
         "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
+        "chooseWhen": "设置标志文件转换地址，仅用于标志识别。"
       },
       {
         "id": "prepareToolCall",
@@ -226677,763 +225879,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:163adbe385411217563f6d496a711ed82a917a59e8623cc93c3d9824fcecf97f"
-}
-```
-
-## 工具 getServicesRouting · getServicesRouting
-
-```json
-{
-  "id": "getServicesRouting",
-  "title": "getServicesRouting",
-  "category": "page-method",
-  "version": "2.1.16",
-  "contextPolicy": "none",
-  "invocation": "page-method-only",
-  "batchCapable": false,
-  "pageMethodOnly": true,
-  "batchNote": "getServicesRouting 不能作为 api.run 的 method。请直接调用 api.workbench.getServicesRouting。",
-  "mcpCall": {
-    "tool": "webcad_read",
-    "method": "getServicesRouting",
-    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
-  },
-  "description": "getServicesRouting()；读取同一 ExecutionRouter 的最近决策。",
-  "synonyms": [
-    "getServicesRouting",
-    "Services",
-    "自动分流",
-    "耗时",
-    "队列",
-    "原因"
-  ],
-  "inputContract": "getServicesRouting()；读取同一 ExecutionRouter 的最近决策。",
-  "outputContract": "policyVersion、operationPolicy{localOnly,conditionalServices,quickModels,unknownOperation}、lastDecision{executor,reason,inputs,complexity}、executionTimeouts、pendingWait、unavailableOperations（TBD且enabled=false）。全部快捷模型（丝筒、螺丝、弹簧等）及普通建模/加工/变换/阵列固定本地，不能因大来源或未知操作自动送 Services；浮雕、R角与登记的复杂几何候选只有达到来源/图案/选边门槛才送 Services。未知工具须明确登记，未测量不等于复杂；不需要双端耗时或结果一致性；cut 从 13 个来源（目标加 12 刀具）或其它复杂度门槛起走 Services，支持最多 32 个单实体刀具，空/分裂多体结果拒绝。尚未验收的 union/intersect 不冒称远程支持。pendingWait.decisionRequired时用decideServicesWait选择同任务continue/stop。服务失败不转本地重算。",
-  "implementationStatus": "implemented",
-  "contractStatus": "page-method",
-  "runtimeAvailability": "requires_page",
-  "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
-  "errorCodes": [],
-  "inputSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {},
-    "required": []
-  },
-  "preparationSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {},
-    "required": []
-  },
-  "preparation": {
-    "method": "prepareToolCall",
-    "readOnly": true,
-    "geometryComputed": false,
-    "missingParameters": "needs_input/questions/answerPath",
-    "callShape": "prepareToolCall({toolId,context,args})",
-    "example": {
-      "toolId": "getServicesRouting",
-      "context": "<live context>",
-      "args": {}
-    },
-    "docs": "api.prepare-tools",
-    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
-  },
-  "selectionGuide": {
-    "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
-    "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。",
-    "alternatives": [
-      {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
-      },
-      {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
-      },
-      {
-        "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
-      },
-      {
-        "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
-      },
-      {
-        "id": "prepareToolCall",
-        "chooseWhen": "所有工具共用只读参数预检；按字段问询并返回原工具nextCall，建模转prepareOperation，宿主和不可用入口明确返回blocker，不执行或绕过权限。"
-      },
-      {
-        "id": "prepareOperation",
-        "chooseWhen": "简化建模首选：给op及实际设计参数，页面补齐唯一目标/图案和技术字段；缺意图返回needs_input问询，准备不计算几何。LOGO转换后只需face、mode、depthMm、widthMm；浮雕保留readRelief的reliefId来源。"
-      },
-      {
-        "id": "applyPreparedOperation",
-        "chooseWhen": "只用prepareOperation返回的编号应用同一完整请求；不重拼refs/版本/哈希/加工意图。重复编号回原回执，unknown不重算。"
-      },
-      {
-        "id": "readLogo",
-        "chooseWhen": "Agent 对 PDF/JPG/PNG/SVG/DXF 统一使用 webcad_read readLogo({context,sessionFileId,allowUpload:true,targetWidthMm?,page?,reviewPolicy?})取得可加工草稿。PDF也走此入口；原生宿主解析附件并调用已配置Services，automatic后继续雕刻。"
-      },
-      {
-        "id": "reviewLogo",
-        "chooseWhen": "校对本页logoId的毫米轮廓草稿、确认和生成可读取中间文件；不需要打开界面，也不提交雕刻几何。"
-      },
-      {
-        "id": "logoWizard",
-        "chooseWhen": "读取或控制已打开的LOGO分步向导；与用户共享来源参数、轮廓草稿和确认，不能代替目标面的实际雕刻。"
-      },
-      {
-        "id": "convertLogoPdf",
-        "chooseWhen": "仅旧二进制适配器为host-only；Agent转换PDF请用公开readLogo(sessionFileId,page,allowUpload:true)，不能据此认定PDF不可用。"
-      }
-    ],
-    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
-  },
-  "readingGuide": "api.reading-map",
-  "docsHash": "sha256:29984e61d203f61edda916dd2eae74d46ff0828b2febb703b849128307e9ed0d"
-}
-```
-
-## 工具 clearServicesCredential · clearServicesCredential
-
-```json
-{
-  "id": "clearServicesCredential",
-  "title": "clearServicesCredential",
-  "category": "page-method",
-  "version": "2.1.16",
-  "contextPolicy": "revision",
-  "invocation": "page-or-batch",
-  "batchCapable": true,
-  "batchNote": "此方法可以放进 api.run，也可以页面直调。",
-  "mcpCall": {
-    "tool": "host-only",
-    "method": "clearServicesCredential",
-    "reason": "host authorization lifetime",
-    "agentCallable": false
-  },
-  "description": "clearServicesCredential({context})",
-  "synonyms": [
-    "clearServicesCredential",
-    "Services",
-    "登出",
-    "清理授权"
-  ],
-  "inputContract": "clearServicesCredential({context})",
-  "outputContract": "清理本会话授权，不回显凭据。",
-  "implementationStatus": "implemented",
-  "contractStatus": "page-method",
-  "runtimeAvailability": "requires_page",
-  "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
-  "errorCodes": [
-    "PARAM_SCHEMA_INVALID",
-    "INSTANCE_MISMATCH",
-    "REVISION_CONFLICT"
-  ],
-  "preparationSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {},
-    "required": []
-  },
-  "preparation": {
-    "method": "prepareToolCall",
-    "readOnly": true,
-    "geometryComputed": false,
-    "missingParameters": "needs_input/questions/answerPath",
-    "callShape": "prepareToolCall({toolId,context,args})",
-    "example": {
-      "toolId": "clearServicesCredential",
-      "context": "<live context>",
-      "args": {}
-    },
-    "docs": "api.prepare-tools",
-    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
-  },
-  "selectionGuide": {
-    "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
-    "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。",
-    "alternatives": [
-      {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
-      },
-      {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
-      },
-      {
-        "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
-      },
-      {
-        "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
-      },
-      {
-        "id": "prepareToolCall",
-        "chooseWhen": "所有工具共用只读参数预检；按字段问询并返回原工具nextCall，建模转prepareOperation，宿主和不可用入口明确返回blocker，不执行或绕过权限。"
-      },
-      {
-        "id": "prepareOperation",
-        "chooseWhen": "简化建模首选：给op及实际设计参数，页面补齐唯一目标/图案和技术字段；缺意图返回needs_input问询，准备不计算几何。LOGO转换后只需face、mode、depthMm、widthMm；浮雕保留readRelief的reliefId来源。"
-      },
-      {
-        "id": "applyPreparedOperation",
-        "chooseWhen": "只用prepareOperation返回的编号应用同一完整请求；不重拼refs/版本/哈希/加工意图。重复编号回原回执，unknown不重算。"
-      },
-      {
-        "id": "readLogo",
-        "chooseWhen": "Agent 对 PDF/JPG/PNG/SVG/DXF 统一使用 webcad_read readLogo({context,sessionFileId,allowUpload:true,targetWidthMm?,page?,reviewPolicy?})取得可加工草稿。PDF也走此入口；原生宿主解析附件并调用已配置Services，automatic后继续雕刻。"
-      },
-      {
-        "id": "reviewLogo",
-        "chooseWhen": "校对本页logoId的毫米轮廓草稿、确认和生成可读取中间文件；不需要打开界面，也不提交雕刻几何。"
-      },
-      {
-        "id": "logoWizard",
-        "chooseWhen": "读取或控制已打开的LOGO分步向导；与用户共享来源参数、轮廓草稿和确认，不能代替目标面的实际雕刻。"
-      },
-      {
-        "id": "convertLogoPdf",
-        "chooseWhen": "仅旧二进制适配器为host-only；Agent转换PDF请用公开readLogo(sessionFileId,page,allowUpload:true)，不能据此认定PDF不可用。"
-      }
-    ],
-    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
-  },
-  "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ad1b75785e57f5b621e4177dc27ac65b127746cbe5cfa4142d09af32389bff2b"
-}
-```
-
-## 工具 getServicesJob · getServicesJob
-
-```json
-{
-  "id": "getServicesJob",
-  "title": "getServicesJob",
-  "category": "page-method",
-  "version": "2.1.16",
-  "contextPolicy": "none",
-  "invocation": "page-or-batch",
-  "batchCapable": true,
-  "batchNote": "此方法可以放进 api.run，也可以页面直调。",
-  "mcpCall": {
-    "tool": "host-only",
-    "method": "getServicesJob",
-    "reason": "host server job ownership",
-    "agentCallable": false
-  },
-  "description": "getServicesJob({jobId})",
-  "synonyms": [
-    "getServicesJob",
-    "Services",
-    "作业",
-    "状态",
-    "结果"
-  ],
-  "inputContract": "getServicesJob({jobId})",
-  "outputContract": "服务 execution/observation/commit；succeeded 不代表页面 committed。",
-  "implementationStatus": "implemented",
-  "contractStatus": "page-method",
-  "runtimeAvailability": "requires_page",
-  "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
-  "errorCodes": [
-    "PARAM_SCHEMA_INVALID",
-    "CAPABILITY_UNAVAILABLE",
-    "SERVICES_AUTH_REQUIRED",
-    "SERVICES_CONNECTION_UNKNOWN",
-    "SERVICES_REQUEST_FAILED"
-  ],
-  "preparationSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {},
-    "required": []
-  },
-  "preparation": {
-    "method": "prepareToolCall",
-    "readOnly": true,
-    "geometryComputed": false,
-    "missingParameters": "needs_input/questions/answerPath",
-    "callShape": "prepareToolCall({toolId,context,args})",
-    "example": {
-      "toolId": "getServicesJob",
-      "context": "<live context>",
-      "args": {}
-    },
-    "docs": "api.prepare-tools",
-    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
-  },
-  "selectionGuide": {
-    "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
-    "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。",
-    "alternatives": [
-      {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
-      },
-      {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
-      },
-      {
-        "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
-      },
-      {
-        "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
-      },
-      {
-        "id": "prepareToolCall",
-        "chooseWhen": "所有工具共用只读参数预检；按字段问询并返回原工具nextCall，建模转prepareOperation，宿主和不可用入口明确返回blocker，不执行或绕过权限。"
-      },
-      {
-        "id": "prepareOperation",
-        "chooseWhen": "简化建模首选：给op及实际设计参数，页面补齐唯一目标/图案和技术字段；缺意图返回needs_input问询，准备不计算几何。LOGO转换后只需face、mode、depthMm、widthMm；浮雕保留readRelief的reliefId来源。"
-      },
-      {
-        "id": "applyPreparedOperation",
-        "chooseWhen": "只用prepareOperation返回的编号应用同一完整请求；不重拼refs/版本/哈希/加工意图。重复编号回原回执，unknown不重算。"
-      },
-      {
-        "id": "readLogo",
-        "chooseWhen": "Agent 对 PDF/JPG/PNG/SVG/DXF 统一使用 webcad_read readLogo({context,sessionFileId,allowUpload:true,targetWidthMm?,page?,reviewPolicy?})取得可加工草稿。PDF也走此入口；原生宿主解析附件并调用已配置Services，automatic后继续雕刻。"
-      },
-      {
-        "id": "reviewLogo",
-        "chooseWhen": "校对本页logoId的毫米轮廓草稿、确认和生成可读取中间文件；不需要打开界面，也不提交雕刻几何。"
-      },
-      {
-        "id": "logoWizard",
-        "chooseWhen": "读取或控制已打开的LOGO分步向导；与用户共享来源参数、轮廓草稿和确认，不能代替目标面的实际雕刻。"
-      },
-      {
-        "id": "convertLogoPdf",
-        "chooseWhen": "仅旧二进制适配器为host-only；Agent转换PDF请用公开readLogo(sessionFileId,page,allowUpload:true)，不能据此认定PDF不可用。"
-      },
-      {
-        "id": "getJob",
-        "chooseWhen": "只读页面异步作业原回执；未知写入先查，不重复提交。"
-      }
-    ],
-    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
-  },
-  "readingGuide": "api.reading-map",
-  "docsHash": "sha256:842a43945701295b9c61ba014884998d368550f73aa784de4c0a00dfe173a0a5"
-}
-```
-
-## 工具 getServicesRequest · getServicesRequest
-
-```json
-{
-  "id": "getServicesRequest",
-  "title": "getServicesRequest",
-  "category": "page-method",
-  "version": "2.1.16",
-  "contextPolicy": "none",
-  "invocation": "page-or-batch",
-  "batchCapable": true,
-  "batchNote": "此方法可以放进 api.run，也可以页面直调。",
-  "mcpCall": {
-    "tool": "host-only",
-    "method": "getServicesRequest",
-    "reason": "host server request reconciliation",
-    "agentCallable": false
-  },
-  "description": "getServicesRequest({idempotencyKey})；连接未知时先查既有接收记录。",
-  "synonyms": [
-    "getServicesRequest",
-    "Services",
-    "断线",
-    "按幂等键",
-    "对账"
-  ],
-  "inputContract": "getServicesRequest({idempotencyKey})；连接未知时先查既有接收记录。",
-  "outputContract": "持久化 job；未找到返回 REQUEST_NOT_FOUND，不启动新计算。",
-  "implementationStatus": "implemented",
-  "contractStatus": "page-method",
-  "runtimeAvailability": "requires_page",
-  "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
-  "errorCodes": [
-    "PARAM_SCHEMA_INVALID",
-    "REQUEST_NOT_FOUND",
-    "CAPABILITY_UNAVAILABLE",
-    "SERVICES_AUTH_REQUIRED",
-    "SERVICES_CONNECTION_UNKNOWN",
-    "SERVICES_REQUEST_FAILED"
-  ],
-  "preparationSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {},
-    "required": []
-  },
-  "preparation": {
-    "method": "prepareToolCall",
-    "readOnly": true,
-    "geometryComputed": false,
-    "missingParameters": "needs_input/questions/answerPath",
-    "callShape": "prepareToolCall({toolId,context,args})",
-    "example": {
-      "toolId": "getServicesRequest",
-      "context": "<live context>",
-      "args": {}
-    },
-    "docs": "api.prepare-tools",
-    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
-  },
-  "selectionGuide": {
-    "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
-    "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。",
-    "alternatives": [
-      {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
-      },
-      {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
-      },
-      {
-        "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
-      },
-      {
-        "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
-      },
-      {
-        "id": "prepareToolCall",
-        "chooseWhen": "所有工具共用只读参数预检；按字段问询并返回原工具nextCall，建模转prepareOperation，宿主和不可用入口明确返回blocker，不执行或绕过权限。"
-      },
-      {
-        "id": "prepareOperation",
-        "chooseWhen": "简化建模首选：给op及实际设计参数，页面补齐唯一目标/图案和技术字段；缺意图返回needs_input问询，准备不计算几何。LOGO转换后只需face、mode、depthMm、widthMm；浮雕保留readRelief的reliefId来源。"
-      },
-      {
-        "id": "applyPreparedOperation",
-        "chooseWhen": "只用prepareOperation返回的编号应用同一完整请求；不重拼refs/版本/哈希/加工意图。重复编号回原回执，unknown不重算。"
-      },
-      {
-        "id": "readLogo",
-        "chooseWhen": "Agent 对 PDF/JPG/PNG/SVG/DXF 统一使用 webcad_read readLogo({context,sessionFileId,allowUpload:true,targetWidthMm?,page?,reviewPolicy?})取得可加工草稿。PDF也走此入口；原生宿主解析附件并调用已配置Services，automatic后继续雕刻。"
-      },
-      {
-        "id": "reviewLogo",
-        "chooseWhen": "校对本页logoId的毫米轮廓草稿、确认和生成可读取中间文件；不需要打开界面，也不提交雕刻几何。"
-      },
-      {
-        "id": "logoWizard",
-        "chooseWhen": "读取或控制已打开的LOGO分步向导；与用户共享来源参数、轮廓草稿和确认，不能代替目标面的实际雕刻。"
-      },
-      {
-        "id": "convertLogoPdf",
-        "chooseWhen": "仅旧二进制适配器为host-only；Agent转换PDF请用公开readLogo(sessionFileId,page,allowUpload:true)，不能据此认定PDF不可用。"
-      },
-      {
-        "id": "getJob",
-        "chooseWhen": "只读页面异步作业原回执；未知写入先查，不重复提交。"
-      }
-    ],
-    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
-  },
-  "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fe523e23c530bddf84e0c3c86fda16da586b703dab872277f57324522fa0300c"
-}
-```
-
-## 工具 cancelServicesJob · cancelServicesJob
-
-```json
-{
-  "id": "cancelServicesJob",
-  "title": "cancelServicesJob",
-  "category": "page-method",
-  "version": "2.1.16",
-  "contextPolicy": "revision",
-  "invocation": "page-or-batch",
-  "batchCapable": true,
-  "batchNote": "此方法可以放进 api.run，也可以页面直调。",
-  "mcpCall": {
-    "tool": "host-only",
-    "method": "cancelServicesJob",
-    "reason": "host server cancellation",
-    "agentCallable": false
-  },
-  "description": "cancelServicesJob({context,jobId})",
-  "synonyms": [
-    "cancelServicesJob",
-    "Services",
-    "取消",
-    "作业"
-  ],
-  "inputContract": "cancelServicesJob({context,jobId})",
-  "outputContract": "取消请求回执；终止须再读取实际作业终态。",
-  "implementationStatus": "implemented",
-  "contractStatus": "page-method",
-  "runtimeAvailability": "requires_page",
-  "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
-  "errorCodes": [
-    "PARAM_SCHEMA_INVALID",
-    "INSTANCE_MISMATCH",
-    "REVISION_CONFLICT",
-    "CAPABILITY_UNAVAILABLE",
-    "SERVICES_AUTH_REQUIRED",
-    "SERVICES_CONNECTION_UNKNOWN",
-    "SERVICES_REQUEST_FAILED"
-  ],
-  "preparationSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {},
-    "required": []
-  },
-  "preparation": {
-    "method": "prepareToolCall",
-    "readOnly": true,
-    "geometryComputed": false,
-    "missingParameters": "needs_input/questions/answerPath",
-    "callShape": "prepareToolCall({toolId,context,args})",
-    "example": {
-      "toolId": "cancelServicesJob",
-      "context": "<live context>",
-      "args": {}
-    },
-    "docs": "api.prepare-tools",
-    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
-  },
-  "selectionGuide": {
-    "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
-    "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。",
-    "alternatives": [
-      {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
-      },
-      {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
-      },
-      {
-        "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
-      },
-      {
-        "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
-      },
-      {
-        "id": "prepareToolCall",
-        "chooseWhen": "所有工具共用只读参数预检；按字段问询并返回原工具nextCall，建模转prepareOperation，宿主和不可用入口明确返回blocker，不执行或绕过权限。"
-      },
-      {
-        "id": "prepareOperation",
-        "chooseWhen": "简化建模首选：给op及实际设计参数，页面补齐唯一目标/图案和技术字段；缺意图返回needs_input问询，准备不计算几何。LOGO转换后只需face、mode、depthMm、widthMm；浮雕保留readRelief的reliefId来源。"
-      },
-      {
-        "id": "applyPreparedOperation",
-        "chooseWhen": "只用prepareOperation返回的编号应用同一完整请求；不重拼refs/版本/哈希/加工意图。重复编号回原回执，unknown不重算。"
-      },
-      {
-        "id": "readLogo",
-        "chooseWhen": "Agent 对 PDF/JPG/PNG/SVG/DXF 统一使用 webcad_read readLogo({context,sessionFileId,allowUpload:true,targetWidthMm?,page?,reviewPolicy?})取得可加工草稿。PDF也走此入口；原生宿主解析附件并调用已配置Services，automatic后继续雕刻。"
-      },
-      {
-        "id": "reviewLogo",
-        "chooseWhen": "校对本页logoId的毫米轮廓草稿、确认和生成可读取中间文件；不需要打开界面，也不提交雕刻几何。"
-      },
-      {
-        "id": "logoWizard",
-        "chooseWhen": "读取或控制已打开的LOGO分步向导；与用户共享来源参数、轮廓草稿和确认，不能代替目标面的实际雕刻。"
-      },
-      {
-        "id": "convertLogoPdf",
-        "chooseWhen": "仅旧二进制适配器为host-only；Agent转换PDF请用公开readLogo(sessionFileId,page,allowUpload:true)，不能据此认定PDF不可用。"
-      },
-      {
-        "id": "cancelJob",
-        "chooseWhen": "请求取消指定页面作业；是否停止/提交以最终回执为准。"
-      },
-      {
-        "id": "preview.cancel",
-        "chooseWhen": "丢弃未提交草稿，不删除已提交实体、不增加几何修订。"
-      }
-    ],
-    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
-  },
-  "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8de664436200a5cce43620679a49ebf444a1125566d2225f98228cfba494721d"
+  "docsHash": "sha256:574aff27d20323394acb9448e714b1c762475f2f85b866cf7f41042be89558ba"
 }
 ```
 
@@ -227444,7 +225890,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getLogoConverter",
   "title": "getLogoConverter",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -227456,15 +225902,13 @@ workbench.invokeExtension: contextPolicy=revision
     "reason": "service configuration",
     "agentCallable": false
   },
-  "description": "getLogoConverter() 委托 getServices；旧 URL/Key 不自动授权统一服务。",
+  "description": "getLogoConverter()",
   "synonyms": [
     "getLogoConverter",
-    "旧",
-    "LOGO",
-    "配置（弃用）"
+    "标志文件转换"
   ],
-  "inputContract": "getLogoConverter() 委托 getServices；旧 URL/Key 不自动授权统一服务。",
-  "outputContract": "统一配置及 deprecated=true，不回显凭据。",
+  "inputContract": "getLogoConverter()",
+  "outputContract": "返回文件转换地址、是否启用及是否已设置凭据。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -227492,56 +225936,20 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "selectionGuide": {
     "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
-    "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。",
+    "groupTitle": "本地计算与标志识别",
+    "chooseWhen": "读取标志文件转换地址和启用状态，建模无需配置。",
     "alternatives": [
       {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
+        "id": "getLocalCalculation",
+        "chooseWhen": "读取本机下一次建模的等待提醒时间。"
       },
       {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
+        "id": "setLocalCalculation",
+        "chooseWhen": "更新本地计算提醒时间，不改变正在执行的操作。"
       },
       {
         "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
+        "chooseWhen": "设置标志文件转换地址，仅用于标志识别。"
       },
       {
         "id": "prepareToolCall",
@@ -227575,7 +225983,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:91f0cf6e3e14ff338a603356c6507aaea0ce8f40dc631294542c51d2724a200e"
+  "docsHash": "sha256:811a224a32e932e0db9c06b1b1a24ce44329a237bb65debdf842c5a31b16e71f"
 }
 ```
 
@@ -227586,7 +225994,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setLogoConverter",
   "title": "setLogoConverter",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -227598,15 +226006,13 @@ workbench.invokeExtension: contextPolicy=revision
     "reason": "service credentials",
     "agentCallable": false
   },
-  "description": "改用 setServices，旧 setter 拒绝存影子配置。",
+  "description": "setLogoConverter({context,url,key})",
   "synonyms": [
     "setLogoConverter",
-    "旧",
-    "LOGO",
-    "设置（弃用）"
+    "标志文件转换"
   ],
-  "inputContract": "改用 setServices，旧 setter 拒绝存影子配置。",
-  "outputContract": "SERVICES_MIGRATION_REQUIRED。",
+  "inputContract": "setLogoConverter({context,url,key})",
+  "outputContract": "只用于标志文件识别。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -227639,56 +226045,20 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "selectionGuide": {
     "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
-    "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。",
+    "groupTitle": "本地计算与标志识别",
+    "chooseWhen": "设置标志文件转换地址，仅用于标志识别。",
     "alternatives": [
       {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
+        "id": "getLocalCalculation",
+        "chooseWhen": "读取本机下一次建模的等待提醒时间。"
       },
       {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
+        "id": "setLocalCalculation",
+        "chooseWhen": "更新本地计算提醒时间，不改变正在执行的操作。"
       },
       {
         "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
+        "chooseWhen": "读取标志文件转换地址和启用状态，建模无需配置。"
       },
       {
         "id": "prepareToolCall",
@@ -227722,7 +226092,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:c8aaf0ae493cb32f277e218b01b6c2c243fd5f12b97f872a51b923c2094281eb"
+  "docsHash": "sha256:1e8eaca362ec3dd9e886499f39dd26602c61ab8f35612a20867ebed40808e969"
 }
 ```
 
@@ -227733,7 +226103,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "convertLogoPdf",
   "title": "convertLogoPdf",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -227800,60 +226170,24 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "selectionGuide": {
     "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
+    "groupTitle": "本地计算与标志识别",
     "chooseWhen": "仅旧二进制适配器为host-only；Agent转换PDF请用公开readLogo(sessionFileId,page,allowUpload:true)，不能据此认定PDF不可用。",
     "alternatives": [
       {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
+        "id": "getLocalCalculation",
+        "chooseWhen": "读取本机下一次建模的等待提醒时间。"
       },
       {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
+        "id": "setLocalCalculation",
+        "chooseWhen": "更新本地计算提醒时间，不改变正在执行的操作。"
       },
       {
         "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
+        "chooseWhen": "读取标志文件转换地址和启用状态，建模无需配置。"
       },
       {
         "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
+        "chooseWhen": "设置标志文件转换地址，仅用于标志识别。"
       },
       {
         "id": "prepareToolCall",
@@ -227883,7 +226217,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:8709e0bf4be98f2770efa43ff63870ee4e952b5a7515378e25e129aceef1d259"
+  "docsHash": "sha256:d813be6702df597c9397b669e1f0fe319fe591afb628509e1cb72ffe501ff44b"
 }
 ```
 
@@ -227894,7 +226228,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "setView",
   "title": "setView",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -228769,7 +227103,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b75afadfddd2b015d70bc61a19e632efed3b3c905246ca599b252de85ffb1b09"
+  "docsHash": "sha256:d2da467d3fac6729009bd48a336cacdd4d7fbf87ce17f33e170061cc5ccfbaf7"
 }
 ```
 
@@ -228780,7 +227114,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "redraw",
   "title": "redraw",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -228985,7 +227319,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c1801e82e870f44fba9d97a229c1dc1a398ff695d69943f6fa5ce26fb5d05e24"
+  "docsHash": "sha256:16c8276113e8d16cd8afae144ad3a2c0f36551a0159b4b8cd11093c7c1089311"
 }
 ```
 
@@ -228996,7 +227330,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "capture",
   "title": "capture",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -229211,7 +227545,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:275ea72d2450ee8f74401c36050ced4e2dd7c208713941bcecfd77bccf6533ea"
+  "docsHash": "sha256:0cc08505b4f3d7a3e282784365be2b65a9974936fe85b539a273ae4b7a0cccf3"
 }
 ```
 
@@ -229222,7 +227556,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getEvidenceImage",
   "title": "getEvidenceImage",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -229453,7 +227787,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f6ebfbc73da9caadb535afb34b9092647fb82c66887072c1909589ac8038433c"
+  "docsHash": "sha256:2459a6a8a753df13aa68dc2bea3e2ce736998f37f1ec7cb2c9a05ca8c40e804b"
 }
 ```
 
@@ -229464,7 +227798,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "run",
   "title": "run",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -230131,7 +228465,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:37c961984a8bc51ad26ec45bcf00834d8be2c79e01e64c8376827dcdb6dbc882"
+  "docsHash": "sha256:a4b2966602d537de4f403b29c32d9ccac8c774224f3337268011fde5df34de1f"
 }
 ```
 
@@ -230142,7 +228476,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "getPerformanceState",
   "title": "getPerformanceState",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -230274,7 +228608,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:950c41ad3b24e83ca2f0d104b2a82ad25bd10514f3d9299542654539ba33dc83"
+  "docsHash": "sha256:dceaeb84f2535d35e5299923f03e3f211057e5d5e0b941537c26e40c28029ece"
 }
 ```
 
@@ -230285,7 +228619,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "configurePerformance",
   "title": "configurePerformance",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -230500,7 +228834,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b1819f1a06521e3e6971c5f8acb21a5846a2618539fef5473dd7ceba07ac980f"
+  "docsHash": "sha256:887e739b2ff9c5cace6db911b17b65fd1b1c98ae8535bf410ae800a3bf4b98ab"
 }
 ```
 
@@ -230511,7 +228845,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "acknowledgePerformanceAdvisory",
   "title": "acknowledgePerformanceAdvisory",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -230692,7 +229026,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:40bfb1b77e2a4a4f4b1cb6a84cb1d4fd34362f5c36572431ea7153656afde71f"
+  "docsHash": "sha256:44a1e4ad0fa3e432dc3a22e65bfd6582c0a96556bddca555abd34c4d6acbc334"
 }
 ```
 
@@ -230709,7 +229043,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "材料密度与重量",
   "description": "配置未变时返回 no_change，不占撤销记录。设置参考密度g/cm³、默认材料和对象材料映射，保存工程、可撤销；新工程记住浏览器默认值，与电镀外观独立。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -230944,324 +229278,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:51ff89fb28712bfaf84337643bf5a2a68cf86d07387bf7014fb9c98f49909133"
-}
-```
-
-## 工具 feature.compileServices · Services 原特征编译
-
-```json
-{
-  "mcpCall": {
-    "tool": "webcad_submit",
-    "method": "execute",
-    "action": "feature.compileServices"
-  },
-  "id": "feature.compileServices",
-  "title": "Services 原特征编译",
-  "description": "按服务能力执行世界坐标纯平移、均匀柱面凸雕层、多刀具 cut 或带一边旧R的矩形面完整边界 round。round 仅支持一个无孔矩形面、六个正交支撑面和一条完整同R旧圆角；四侧精确R，四角光滑自由曲面，保留4个孤立终止点。cut 的 refs 首项为目标，其余 1–32 项为刀具，各来源必须是已提交单实体，结果须为非空单实体；keepTools 保持原历史语义。全部来源按顺序校验，单项限 20 MiB、合计 64 MiB。浮雕通过几何意图匹配原宿主面，保留轮廓与孔，显式刀具策略不重试。验证精确结果后原子安装原特征，保留 op/参数/依赖。原生任务成功不等于工程提交。若修改来源会使下游复杂运算失效，先移除下游步骤、完成来源修改后重新执行，禁止转到本地偷算。失败保留真实错误码、jobId、stage、diagnosticsRef 和 commitState；等待中断保留原任务查询信息，不自动重算。",
-  "category": "command",
-  "version": "2.1.16",
-  "implementationStatus": "implemented",
-  "contractStatus": "page-command",
-  "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"feature.compileServices\",args}); 按服务能力执行世界坐标纯平移、均匀柱面凸雕层、多刀具 cut 或带一边旧R的矩形面完整边界 round。round 仅支持一个无孔矩形面、六个正交支撑面和一条完整同R旧圆角；四侧精确R，四角光滑自由曲面，保留4个孤立终止点。cut 的 refs 首项为目标，其余 1–32 项为刀具，各来源必须是已提交单实体，结果须为非空单实体；keepTools 保持原历史语义。全部来源按顺序校验，单项限 20 MiB、合计 64 MiB。浮雕通过几何意图匹配原宿主面，保留轮廓与孔，显式刀具策略不重试。验证精确结果后原子安装原特征，保留 op/参数/依赖。原生任务成功不等于工程提交。若修改来源会使下游复杂运算失效，先移除下游步骤、完成来源修改后重新执行，禁止转到本地偷算。失败保留真实错误码、jobId、stage、diagnosticsRef 和 commitState；等待中断保留原任务查询信息，不自动重算。",
-  "fields": [
-    "featureId",
-    "allowUpload"
-  ],
-  "documentLimits": {
-    "maxFeatures": 2000,
-    "maxBytes": 209715200,
-    "preflightReserveBytes": 4096
-  },
-  "errorCodes": [
-    "PARAM_SCHEMA_INVALID",
-    "PARAM_RANGE_INVALID",
-    "INSTANCE_MISMATCH",
-    "DOCUMENT_MISMATCH",
-    "REVISION_CONFLICT",
-    "IDEMPOTENCY_KEY_REUSED",
-    "CAPABILITY_UNAVAILABLE",
-    "PREVIEW_ACTIVE",
-    "STALE_REFERENCE",
-    "UI_TASK_ACTIVE",
-    "GEOMETRY_INVALID",
-    "SIZE_LIMIT"
-  ],
-  "errorModel": "CommandService returns failed/not_committed with error.code, message, path and recoveryAction; operation and downstream rebuild errors also follow the selected operation card. Unknown outcome requires state inspection before retry.",
-  "stateReadback": [
-    "getState"
-  ],
-  "minimalExample": {
-    "context": {
-      "sessionId": "<live sessionId>",
-      "documentId": "<live documentId>",
-      "documentInstanceId": "<live documentInstanceId>",
-      "expectedRevision": 0
-    },
-    "idempotencyKey": "<fresh command key>",
-    "action": "feature.compileServices",
-    "args": {
-      "featureId": "<featureId>",
-      "allowUpload": true
-    }
-  },
-  "outputContract": "检查 status/revisionAfter/warnings；读回 getState。",
-  "docs": "api.editor",
-  "batchCapable": false,
-  "inputSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "context": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "sessionId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "documentId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "documentInstanceId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "revision": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "expectedRevision": {
-            "type": "integer",
-            "minimum": 0
-          }
-        },
-        "required": [
-          "sessionId",
-          "documentId",
-          "documentInstanceId",
-          "expectedRevision"
-        ]
-      },
-      "idempotencyKey": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 80
-      },
-      "action": {
-        "const": "feature.compileServices"
-      },
-      "args": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "featureId": {},
-          "allowUpload": {}
-        },
-        "required": [
-          "featureId",
-          "allowUpload"
-        ]
-      }
-    },
-    "required": [
-      "context",
-      "idempotencyKey",
-      "action",
-      "args"
-    ]
-  },
-  "argsSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "featureId": {},
-      "allowUpload": {}
-    },
-    "required": [
-      "featureId",
-      "allowUpload"
-    ]
-  },
-  "callSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "context": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "sessionId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "documentId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "documentInstanceId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "revision": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "expectedRevision": {
-            "type": "integer",
-            "minimum": 0
-          }
-        },
-        "required": [
-          "sessionId",
-          "documentId",
-          "documentInstanceId",
-          "expectedRevision"
-        ]
-      },
-      "idempotencyKey": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 80
-      },
-      "action": {
-        "const": "feature.compileServices"
-      },
-      "args": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "featureId": {},
-          "allowUpload": {}
-        },
-        "required": [
-          "featureId",
-          "allowUpload"
-        ]
-      }
-    },
-    "required": [
-      "context",
-      "idempotencyKey",
-      "action",
-      "args"
-    ]
-  },
-  "preparationSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "featureId": {},
-      "allowUpload": {}
-    },
-    "required": [
-      "featureId",
-      "allowUpload"
-    ]
-  },
-  "preparation": {
-    "method": "prepareToolCall",
-    "readOnly": true,
-    "geometryComputed": false,
-    "missingParameters": "needs_input/questions/answerPath",
-    "callShape": "prepareToolCall({toolId,context,args})",
-    "example": {
-      "toolId": "feature.compileServices",
-      "context": "<live context>",
-      "args": {}
-    },
-    "docs": "api.prepare-tools",
-    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
-  },
-  "selectionGuide": {
-    "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
-    "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。",
-    "alternatives": [
-      {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
-      },
-      {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
-      },
-      {
-        "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
-      },
-      {
-        "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
-      },
-      {
-        "id": "prepareToolCall",
-        "chooseWhen": "所有工具共用只读参数预检；按字段问询并返回原工具nextCall，建模转prepareOperation，宿主和不可用入口明确返回blocker，不执行或绕过权限。"
-      },
-      {
-        "id": "prepareOperation",
-        "chooseWhen": "简化建模首选：给op及实际设计参数，页面补齐唯一目标/图案和技术字段；缺意图返回needs_input问询，准备不计算几何。LOGO转换后只需face、mode、depthMm、widthMm；浮雕保留readRelief的reliefId来源。"
-      },
-      {
-        "id": "applyPreparedOperation",
-        "chooseWhen": "只用prepareOperation返回的编号应用同一完整请求；不重拼refs/版本/哈希/加工意图。重复编号回原回执，unknown不重算。"
-      },
-      {
-        "id": "readLogo",
-        "chooseWhen": "Agent 对 PDF/JPG/PNG/SVG/DXF 统一使用 webcad_read readLogo({context,sessionFileId,allowUpload:true,targetWidthMm?,page?,reviewPolicy?})取得可加工草稿。PDF也走此入口；原生宿主解析附件并调用已配置Services，automatic后继续雕刻。"
-      },
-      {
-        "id": "reviewLogo",
-        "chooseWhen": "校对本页logoId的毫米轮廓草稿、确认和生成可读取中间文件；不需要打开界面，也不提交雕刻几何。"
-      },
-      {
-        "id": "logoWizard",
-        "chooseWhen": "读取或控制已打开的LOGO分步向导；与用户共享来源参数、轮廓草稿和确认，不能代替目标面的实际雕刻。"
-      },
-      {
-        "id": "convertLogoPdf",
-        "chooseWhen": "仅旧二进制适配器为host-only；Agent转换PDF请用公开readLogo(sessionFileId,page,allowUpload:true)，不能据此认定PDF不可用。"
-      }
-    ],
-    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
-  },
-  "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f1d712dc3b592d1930d595db41d3c2dae1743dc42b6eec2502abad43f501e449"
+  "docsHash": "sha256:a37dc0b2355e7ac09a47aeed73590eddf673255b1a24fc18fe762e89f0033a59"
 }
 ```
 
@@ -231278,7 +229295,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "快速对齐",
   "description": "按世界轴平移对齐。与 planAlignment 共同按需读取参与对象的正式几何范围。完整例 args:{bodyIds:[移动实体ID],target:{kind:\"body\",bodyId:基准实体ID},axes:[\"Y\"],sourceSide:\"center\",targetSide:\"center\",group:true,gapMm:[0,0,0]}；axes为X/Y/Z数组，侧为min/center/max，group为布尔，gapMm必须是三个毫米数值的数组（不是标量）。基准实体不能同时在bodyIds内。默认 axes=[X,Y,Z]、两侧center、group=true、gapMm=[0,0,0]。group 语义必须先按用户意图确认：group=true 把全部 bodyIds 当作一个整体，按它们的联合包围盒对齐并保持彼此相对位置（整体平移）；group=false 每个实体分别按自身包围盒对齐到目标（例如多个件各自居中到同一中心线）。“分别/各自/每个都对齐”必须用 group:false，不要先 group:true 再补偏移。run 回执的 bodyBounds 给出移动后实体的 center/size，可直接核对，无需再读 getState。提交后移动件ID可能替换：用回执replacements中的{before,after}或createdBodyIds绑定后续measure，不能继续测量已替换的旧ID。no_change时保留原ID。一次原子历史操作。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -231747,7 +229764,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:24252845f39977529d61f5d0316eb03b53ef4c2c7f546e3b0472ae7ab3225d92"
+  "docsHash": "sha256:1b482e65ba11ba0b5a22c7c44a1b6d68da3b6c895a24332afa039fc20de51dd4"
 }
 ```
 
@@ -231764,7 +229781,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "退回工程状态",
   "description": "用 getHistory 返回的状态 ID 恢复当时参数、显隐、外观和基准。导入来源只存一份，历史差异最多100状态/2MiB。恢复自身可撤销。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -232027,7 +230044,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6e671560508a6be4729eab4115194c2792690d51439c54825e5676c8d0688d12"
+  "docsHash": "sha256:8f4623f35a205cc3cdf4649ebee45d0efdbcd500b58e04c6c288bb72785dff44"
 }
 ```
 
@@ -232042,13 +230059,13 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "id": "document.reliefDesign",
   "title": "浮雕设计约束草稿",
-  "description": "保存人工设计约束到当前工程，支持撤销、历史和工程重开。id最多64字符；新建expectedDraftRevision=0，编辑/删除传当前草稿revision；remove:true删除，不能同时传draft。draft完整替换：schemaVersion:1、name、support(circle/rect)、throughHoles/protectedZones各最多32区域、heightRangeMm:[min,max](-100..100)、points最多256项{id,pointMm:[x,y],heightMm}。区域均有centerMm，circle有radiusMm，rect有widthMm/heightMm。点须在支撑内、孔与保护区外。最多16草稿。heightSource可选{source,depthMm,edgeKeepoutMm?,edgeFadeMm?,weight?}：source为浏览器转换生成的高度来源记录（原图sha256、转换设置及哈希、u16le网格≤1025²）；照片须带derivedFrom及用户确认“我确认此结果为我制作的高度图”，否则MACHINING_SOURCE_CONFLICT；高度图覆盖支撑外接矩形，亮=高，按depthMm映射到最低高度之上，作为求解观测。fieldSettings可选servicesQuality:{mode:adaptive/off,maxControlSide:16–1025}（纯图像无人工点/局部编辑时默认adaptive/1025，Services自动选控制网，结果报告实际ladder和误差；off保留旧拟合），以及machiningPrecisionMm(0.01–0.5 mm，默认0.05，可调：小于该值的起伏/噪声/台阶以C1平滑方式去除，边缘与基线平齐，记入草稿指纹)、columns/rows(9–129)、smoothWeight、maxIterations(1–20000)、toleranceMm及edits笔刷数组(最多256笔，按顺序执行)。每笔显式mode:raise/lower/flatten/smooth、centerMm:[x,y]、radiusMm:0.001..10000；strength可选0..1默认1；raise/lower必填amountMm:0..100，flatten必填targetMm:-100..100，smooth为一次邻域平滑。坐标与草稿支撑同一毫米坐标系；孔、边缘固定节点及保护区保持基线，高度不超heightRangeMm。UI新增/更新/移除笔画会连同当前其他有效表单字段一次保存，Agent等价传整份draft并携带expectedDraftRevision；原图reference及其他既有设置必须保留。随工程保留可重算设计。使用reliefDesignField求解/残差回读和保留圆/矩形支撑、孔与作者保护基线的采样闭网格候选（边界近似，不是精确圆）；不从原图亮度推断设计高度。getState({include:[\"reliefDesigns\"]})读取。",
+  "description": "保存人工设计约束到当前工程，支持撤销、历史和工程重开。id最多64字符；新建expectedDraftRevision=0，编辑/删除传当前草稿revision；remove:true删除，不能同时传draft。draft完整替换：schemaVersion:1、name、support(circle/rect)、throughHoles/protectedZones各最多32区域、heightRangeMm:[min,max](-100..100)、points最多256项{id,pointMm:[x,y],heightMm}。区域均有centerMm，circle有radiusMm，rect有widthMm/heightMm。点须在支撑内、孔与保护区外。最多16草稿。heightSource可选{source,depthMm,edgeKeepoutMm?,edgeFadeMm?,weight?}：source为浏览器转换生成的高度来源记录（原图sha256、转换设置及哈希、u16le网格≤1025²）；照片须带derivedFrom及用户确认“我确认此结果为我制作的高度图”，否则MACHINING_SOURCE_CONFLICT；高度图覆盖支撑外接矩形，亮=高，按depthMm映射到最低高度之上，作为求解观测。fieldSettings可选servicesQuality:{mode:adaptive/off,maxControlSide:16–1025}（纯图像无人工点/局部编辑时默认adaptive/513，自动选控制网，结果报告实际ladder和误差；off保留旧拟合），以及machiningPrecisionMm(0.01–0.5 mm，默认0.05，可调：小于该值的起伏/噪声/台阶以C1平滑方式去除，边缘与基线平齐，记入草稿指纹)、columns/rows(9–129)、smoothWeight、maxIterations(1–20000)、toleranceMm及edits笔刷数组(最多256笔，按顺序执行)。每笔显式mode:raise/lower/flatten/smooth、centerMm:[x,y]、radiusMm:0.001..10000；strength可选0..1默认1；raise/lower必填amountMm:0..100，flatten必填targetMm:-100..100，smooth为一次邻域平滑。坐标与草稿支撑同一毫米坐标系；孔、边缘固定节点及保护区保持基线，高度不超heightRangeMm。UI新增/更新/移除笔画会连同当前其他有效表单字段一次保存，Agent等价传整份draft并携带expectedDraftRevision；原图reference及其他既有设置必须保留。随工程保留可重算设计。使用reliefDesignField求解/残差回读和保留圆/矩形支撑、孔与作者保护基线的采样闭网格候选（边界近似，不是精确圆）；不从原图亮度推断设计高度。getState({include:[\"reliefDesigns\"]})读取。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
-  "inputContract": "execute({context,idempotencyKey,action:\"document.reliefDesign\",args}); 保存人工设计约束到当前工程，支持撤销、历史和工程重开。id最多64字符；新建expectedDraftRevision=0，编辑/删除传当前草稿revision；remove:true删除，不能同时传draft。draft完整替换：schemaVersion:1、name、support(circle/rect)、throughHoles/protectedZones各最多32区域、heightRangeMm:[min,max](-100..100)、points最多256项{id,pointMm:[x,y],heightMm}。区域均有centerMm，circle有radiusMm，rect有widthMm/heightMm。点须在支撑内、孔与保护区外。最多16草稿。heightSource可选{source,depthMm,edgeKeepoutMm?,edgeFadeMm?,weight?}：source为浏览器转换生成的高度来源记录（原图sha256、转换设置及哈希、u16le网格≤1025²）；照片须带derivedFrom及用户确认“我确认此结果为我制作的高度图”，否则MACHINING_SOURCE_CONFLICT；高度图覆盖支撑外接矩形，亮=高，按depthMm映射到最低高度之上，作为求解观测。fieldSettings可选servicesQuality:{mode:adaptive/off,maxControlSide:16–1025}（纯图像无人工点/局部编辑时默认adaptive/1025，Services自动选控制网，结果报告实际ladder和误差；off保留旧拟合），以及machiningPrecisionMm(0.01–0.5 mm，默认0.05，可调：小于该值的起伏/噪声/台阶以C1平滑方式去除，边缘与基线平齐，记入草稿指纹)、columns/rows(9–129)、smoothWeight、maxIterations(1–20000)、toleranceMm及edits笔刷数组(最多256笔，按顺序执行)。每笔显式mode:raise/lower/flatten/smooth、centerMm:[x,y]、radiusMm:0.001..10000；strength可选0..1默认1；raise/lower必填amountMm:0..100，flatten必填targetMm:-100..100，smooth为一次邻域平滑。坐标与草稿支撑同一毫米坐标系；孔、边缘固定节点及保护区保持基线，高度不超heightRangeMm。UI新增/更新/移除笔画会连同当前其他有效表单字段一次保存，Agent等价传整份draft并携带expectedDraftRevision；原图reference及其他既有设置必须保留。随工程保留可重算设计。使用reliefDesignField求解/残差回读和保留圆/矩形支撑、孔与作者保护基线的采样闭网格候选（边界近似，不是精确圆）；不从原图亮度推断设计高度。getState({include:[\"reliefDesigns\"]})读取。",
+  "inputContract": "execute({context,idempotencyKey,action:\"document.reliefDesign\",args}); 保存人工设计约束到当前工程，支持撤销、历史和工程重开。id最多64字符；新建expectedDraftRevision=0，编辑/删除传当前草稿revision；remove:true删除，不能同时传draft。draft完整替换：schemaVersion:1、name、support(circle/rect)、throughHoles/protectedZones各最多32区域、heightRangeMm:[min,max](-100..100)、points最多256项{id,pointMm:[x,y],heightMm}。区域均有centerMm，circle有radiusMm，rect有widthMm/heightMm。点须在支撑内、孔与保护区外。最多16草稿。heightSource可选{source,depthMm,edgeKeepoutMm?,edgeFadeMm?,weight?}：source为浏览器转换生成的高度来源记录（原图sha256、转换设置及哈希、u16le网格≤1025²）；照片须带derivedFrom及用户确认“我确认此结果为我制作的高度图”，否则MACHINING_SOURCE_CONFLICT；高度图覆盖支撑外接矩形，亮=高，按depthMm映射到最低高度之上，作为求解观测。fieldSettings可选servicesQuality:{mode:adaptive/off,maxControlSide:16–1025}（纯图像无人工点/局部编辑时默认adaptive/513，自动选控制网，结果报告实际ladder和误差；off保留旧拟合），以及machiningPrecisionMm(0.01–0.5 mm，默认0.05，可调：小于该值的起伏/噪声/台阶以C1平滑方式去除，边缘与基线平齐，记入草稿指纹)、columns/rows(9–129)、smoothWeight、maxIterations(1–20000)、toleranceMm及edits笔刷数组(最多256笔，按顺序执行)。每笔显式mode:raise/lower/flatten/smooth、centerMm:[x,y]、radiusMm:0.001..10000；strength可选0..1默认1；raise/lower必填amountMm:0..100，flatten必填targetMm:-100..100，smooth为一次邻域平滑。坐标与草稿支撑同一毫米坐标系；孔、边缘固定节点及保护区保持基线，高度不超heightRangeMm。UI新增/更新/移除笔画会连同当前其他有效表单字段一次保存，Agent等价传整份draft并携带expectedDraftRevision；原图reference及其他既有设置必须保留。随工程保留可重算设计。使用reliefDesignField求解/残差回读和保留圆/矩形支撑、孔与作者保护基线的采样闭网格候选（边界近似，不是精确圆）；不从原图亮度推断设计高度。getState({include:[\"reliefDesigns\"]})读取。",
   "fields": [
     "id",
     "expectedDraftRevision",
@@ -232369,7 +230386,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:5971f23d1f93317d6dfadd2a118e350a9f90a50e6d5119183e27bc2b8c413428"
+  "docsHash": "sha256:98cb818fbabf25bf122c2d5092500d0d951e54e54d9d3c3f34697400e98bb61c"
 }
 ```
 
@@ -232386,7 +230403,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "工程改名",
   "description": "修改工程名称，保留几何。设置未变时返回 no_change，不占撤销记录。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -232672,7 +230689,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1ec440602dfeac25eef9ff2a8fc7633d36ec12c3d7f1f683687682d6dd5febd5"
+  "docsHash": "sha256:5a111bf233a33d5b40c7c42b19593327b9a67d0070d3b1cd09196bf9fee20889"
 }
 ```
 
@@ -232689,7 +230706,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "特征改名 实体名称",
   "description": "修改历史步骤及同 ID 实体名称，导入件也可使用。设置未变时返回 no_change，不占撤销记录。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -232985,7 +231002,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:704c648b54f15287e946f8aea1e805fad629c8288be4ca1ba6e84c89e51e323d"
+  "docsHash": "sha256:d804f508d77c30745c6b19fdbc6d25129c3cf3677295760e2198671764826547"
 }
 ```
 
@@ -233002,7 +231019,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "显示 隐藏实体",
   "description": "显隐指定当前实体，不删除几何。设置未变时返回 no_change，不占撤销记录。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -233272,7 +231289,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:2aa01fd09c7833b94c9057c90e0563622e6b6e6684aed6abb74f15f2c0698f58"
+  "docsHash": "sha256:a1aa1f2387094826831e4998ddfb7f7fe90b91f23410ad4a15eae81eca28b4f3"
 }
 ```
 
@@ -233299,7 +231316,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "实体原色 颜色 金属 材质",
   "description": "color 为 #RRGGBB 或 null 恢复默认；finish 为材质键或 null 跟随工程。仅改 color 不改变金属设置；需显示原色时同时设 finish:design。roughness 0–1（null 恢复 0.42 默认）只作用于 design 饰面的该实体，例如 0.9 做哑光漆，随工程保存；金属饰面忽略。opacity 0–1 为不透明度；transmission 0–1、ior 1–2.5、thicknessMm 0–10000 表达玻璃透射。texture 为 PNG/JPEG/WebP dataUrl（约4.5MiB以内、4096像素以内），或当前工程assetHash+mime；mapping box/xy/xz/yz、sizeMm二元毫米尺寸、offsetMm二元偏移、rotationDeg。平面投射可指定 side=positive|negative|both，按外法向与有限图幅贴花，negative 侧可用 backRotationDeg 独立定向。opacity 控制普通透明，transmission>0 开启额外场景绘制的折射通道。null清除对应覆盖。整实体投射只改外观；图片随工程保存且可撤销。设置未变时返回 no_change，不占撤销记录。任一可见实体用金属饰面时全场切到金属光照（ACES、较暗灯强），design 实体会变暗；回执警告 METAL_LIGHTING_GLOBAL，getState().display.metalRendering.sceneLighting 读回。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -234025,7 +232042,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f573e0de4d8fcbcc83cab1e0e67d3d7e65968de4b421bfc004f6f93e989b97b5"
+  "docsHash": "sha256:9295c0330b952bdd895463aa65c056e70474c3e6391a37b9919dc1ba2c3a4cf8"
 }
 ```
 
@@ -234042,7 +232059,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "工程渲染 金属色",
   "description": "设置当前工程材质覆盖，null 跟随全局默认，仅影响未单独指定材质的实体。设置未变时返回 no_change，不占撤销记录。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -234344,7 +232361,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cb9f89a1c5ee7b694184b822a5786bb1ba95c08f381a8ac7e1b55c349ee28a1e"
+  "docsHash": "sha256:e96b3151b9db251dc620f13e686306c006aa55063daf0156e41d7c427bf676a4"
 }
 ```
 
@@ -234361,7 +232378,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "组合拆散 多实体分解",
   "description": "将含 2–500 个封闭体的组合拆成独立实体；一个撤销步骤。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -234623,7 +232640,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:2ab9856d68de7799c86214c34b9eeb735562c0ecaebb293e163e32ef2fd87ce8"
+  "docsHash": "sha256:d5f3ca0ebaf551d9eb5e1563fb3eedae591a73bdb0363e6cea5ceba891228d56"
 }
 ```
 
@@ -234640,7 +232657,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "设置参考锚点（工作基准）",
   "description": "args:{origin:[x,y,z],quaternion:[x,y,z,w],sourceLabel?}；修改唯一可见插入锚点，不修改固定世界坐标；单位四元数，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -234903,7 +232920,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c193acfebbecf4f7aac3160ca4bdd5ec82f179abe050d8753aa757e898b6d028"
+  "docsHash": "sha256:1834e6161a8b5d33818d8d07cc71cd5cafaca923e1aea00568b5c78b78b5965e"
 }
 ```
 
@@ -234920,7 +232937,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "重置参考锚点（工作基准）",
   "description": "args:{scope:\"position\"|\"orientation\"|\"all\"}；只重置指定部分，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -235151,7 +233168,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:29bc7da66fa507110fa9387c38836912a8aada4107fa9a81df08ef3d559487b2"
+  "docsHash": "sha256:dbb1a212bfe363563f14d1fe6a50f867430675985d4b043444308a79103ae90b"
 }
 ```
 
@@ -235168,7 +233185,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "锁定参考锚点（工作基准）",
   "description": "args:{locked:boolean}；锁定后禁止设置、重置或激活工作基准，并停用自动避让。可撤销。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -235398,7 +233415,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5ed351c937a15a78e15c8bf75e5c3a8c845ff8a71fc10cd33f1c0dba1cd654b8"
+  "docsHash": "sha256:a09253a40b71bf88c97f489f7d31e0359e849bfe9e0e7b6951a03473acd55979"
 }
 ```
 
@@ -235415,7 +233432,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "保存具名基准",
   "description": "args:{name,frame:{origin,quaternion},frameId?,expectedFrameVersion?}；更新需版本匹配。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -235661,7 +233678,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f5899f0caf6ab7df5aef8b9381b8add37de5ad42019a1ced6667b674d7c03ad1"
+  "docsHash": "sha256:30578a49e22bf38869ce75ee35177a902f093a550e0835807e07a307e6c34cec"
 }
 ```
 
@@ -235678,7 +233695,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "激活具名基准",
   "description": "args:{frameId,expectedFrameVersion}；复制快照到当前工作基准，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -235917,7 +233934,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ed1ee7a83d3f9994b2196091b2fb1b1054ae77ec32b50dac73d94ac17ec2f9b6"
+  "docsHash": "sha256:4e87359044fdd29f75c8b6edb42186e362659d4a208b3c4ad2b4e51e71d4e689"
 }
 ```
 
@@ -235934,7 +233951,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "重命名具名基准",
   "description": "args:{frameId,expectedFrameVersion,name}。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -236180,7 +234197,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5e58e6d0daa74881f5daee3f3410fea4bbea0517cc484992421afc3d9903301e"
+  "docsHash": "sha256:7f2fa53a939c8225ce64ccdbeec045909ca47f959e74d216d8409499c686c14a"
 }
 ```
 
@@ -236197,7 +234214,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "删除具名基准",
   "description": "args:{frameId,expectedFrameVersion}；已冻结特征不受影响。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -236435,7 +234452,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:354eae904edabbd953fb5cdf5101117d6a56fd1cb2408c9cc8f518b66000eccf"
+  "docsHash": "sha256:69dfc6229b9b9ab26c9ef5884a713860ee3effed50fa5f8f9cede503192f3419"
 }
 ```
 
@@ -236452,7 +234469,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "对象锚点",
   "description": "args:{bodyId,name,referenceId,quaternion,anchorId?,expectedAnchorVersion?}；referenceId 来自当前 queryReferences 精确点，绑定 B-Rep 指纹。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -236718,7 +234735,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4d3759c602e916bfb213c0ff26b73cb58e6322fde60bedf03a8334a970be5fff"
+  "docsHash": "sha256:1a92a4edb993c151d152acb3fb790bfdb2f32cd14d2c072176210ba05216c218"
 }
 ```
 
@@ -236735,7 +234752,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "删除对象锚点",
   "description": "args:{bodyId,anchorId,expectedAnchorVersion}；仅删除元数据。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -236981,7 +234998,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:357498eb23220a19827f870da9f69506f58ba12f2be038880b903b15966915a4"
+  "docsHash": "sha256:74f3e0a0a18e949d918a6a3931cc12c14a71771cc64625b9377f618b7dd5cfb8"
 }
 ```
 
@@ -236998,7 +235015,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "新增几何",
   "description": "args:{op,opVersion,schemaHash,params,refs,name?,placement?,selectionToken?}；先 getTool 读取操作卡，按 placementPolicy 判断定位。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -237272,7 +235289,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fe218a927d10f60da3bf020058f2230a6d9646500f68459661ba7e82faa020d2"
+  "docsHash": "sha256:0274d4d3b124536496c82d249b4178cd69b17bfcfd38274c5b5563b7094cf9a7"
 }
 ```
 
@@ -237610,7 +235627,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "一次提交多特征",
   "description": "api.run 使用 method:addMany，args:{features:[{key,op,params,refs,name?,placement?}]}，省略 opVersion 和 schemaHash，由页面补齐。仅直接调用 execute 的 feature.addMany 时每项须带 opVersion、schemaHash。1–64项，前序引用{feature:key}。一次重建、一个撤销步骤；读api.feature-plan。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -238281,7 +236298,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:321bc3ac336f7b7d75c082269ccdcf40317089a81ce223838e51a180d20ab965"
+  "docsHash": "sha256:caf889cfb8e067ac70572379f3ef304262039287a751cd6f4229506091388488"
 }
 ```
 
@@ -238298,7 +236315,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "修改参数或抑制特征",
   "description": "args:{featureId,params,name?,placement?,opVersion?,schemaHash?,suppressed?}；省略 opVersion/schemaHash 时按被编辑特征的 op 当前工具卡自动补齐，显式传入且不一致才报错。params 为补丁，placement 提供时完整替换。规范化后参数、名称与放置均未变时返回 no_change，不增加修订或撤销记录。编辑及抑制回执不推断材料增减，需对照加工前后的实体测量。单独发送 params:{} 和 suppressed:true 暂停该步骤及依赖项，false 恢复自己的开关。回执 suppression 提供 paused、resumed、blockedBy。getState({include:[\"features\"]}) 中 suppressionState 给出 explicit 和 blockedBy。保存配方使用 mode=editable。features[].refs 是上游依赖，topologyReferences 为受支持选择保存定位依据。重建失败时可读 error.featureFailure 的 operation、sourceIds、affectedFeatureIds、stage 和 recoverySuggestion。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -238584,7 +236601,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f68198d87652245e57c257a74bb1361869f286d7ce5f015fbd276e662258dbab"
+  "docsHash": "sha256:3487e4c1a4d6ea16036b0b2946a3db1fcf8d5ca5c6a403102efa188f787ca2fd"
 }
 ```
 
@@ -238601,7 +236618,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "删除实体",
   "description": "args:{bodyIds}，不可使用历史已替换 ID。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -238843,7 +236860,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:0a68c73fac3a6af8db8cf4dc6770a10a9472f428786fb7ce94767e4f3a8d6100"
+  "docsHash": "sha256:e31ba4f30f9c94ee5f8fc0db2b02aa84f98534e10452a8be48af7b6410734585"
 }
 ```
 
@@ -238860,7 +236877,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "撤销",
   "description": "args:{}；撤销一个已提交步骤。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -239082,7 +237099,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a6e4e32a1e93f21965aab0ccbf4f06de6eec1b9336f2850cf9650d0cc8d2e284"
+  "docsHash": "sha256:f898311a612f58444926755b2d2b17a0c37100e999743f73b6342aff9e94cb1f"
 }
 ```
 
@@ -239099,7 +237116,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "重做",
   "description": "args:{}；重做一个步骤。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -239321,7 +237338,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f32a4a4a0ada44b8d400d9d27e231936feea89b54ec1e13597d379ce9cf8ee54"
+  "docsHash": "sha256:abcd50843d28826173c2c6a8387c638a65be0a7afd3ae1eb99e11966efbe6969"
 }
 ```
 
@@ -239338,7 +237355,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "重建工程",
   "description": "args:{}；重建当前历史。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -239572,7 +237589,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fc3599352676fc58cb733367a40a4ba74670f658291970743da9807738f58ea2"
+  "docsHash": "sha256:bf5b2a84bdc8e069043344c1279dfeffea120887ba902f77e074db44b6305b86"
 }
 ```
 
@@ -239589,7 +237606,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "预览模型、原特征编辑或文件插入",
   "description": "普通特征 args 同 feature.add；原特征编辑 args:{featureEdit:{featureId,params,name?}}，保留原 ID/位置/引用，精确重建当前宿主及邻层；文件插入 args:{fileImport:{resourceId,placement}}。预览编号在 result.preview.previewId，同时在回执顶层提供 previewId、generation、baseRevision 别名。提交前工程 revision 不变。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -239827,7 +237844,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dd9731181181ecdd5d7a0f26a028d49b6f8b6a856100053516c25a88ff579f05"
+  "docsHash": "sha256:fb224a44e31a95a47b5fea130ebe82c29ba4a6996ce96f7c4fda0cf475c8df31"
 }
 ```
 
@@ -239844,7 +237861,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "更新预览",
   "description": "args:{previewId,expectedGeneration,patch:{params?,placement?}}；文件预览仅可更新 placement。旧代次拒绝，不修改工程 revision。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -240070,7 +238087,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c2ddb3b39d95282c4f838e2b97a65cc07b0118a07760c4bed48c8b4ed45e9ee4"
+  "docsHash": "sha256:31023c6a7610ee5055e6d6d2219f09ce17c7002e67d7f4970e608987000ba367"
 }
 ```
 
@@ -240087,7 +238104,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "应用预览",
   "description": "仅用于普通预览。previewInfo.owner 为 workbench 时必须使用 workbench.apply 或 workbench.cancel。新版 args:{previewId,expectedGeneration}。preview.start 回执的 generation 可作为 expectedGeneration 的别名。字段名错误时 error.details.unknownField 与 expected 会指出应使用的字段。仅旧版 UI 预览允许 args:{}。提交为一个撤销步骤，并复用预览已算出的形状。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -240305,7 +238322,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0973f44fee2df5966f579a19559779343c624cba8d2b6df4ead6cb849bdf45c5"
+  "docsHash": "sha256:738aaba5c058a09642d7b19aef6838091a96962eefad3eadbf436c82a2e6c810"
 }
 ```
 
@@ -240322,7 +238339,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "取消预览",
   "description": "新版 args:{previewId,expectedGeneration}。generation 是 expectedGeneration 的别名。仅旧版 UI 预览允许 args:{}。取消不增加 revision。",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -240539,16 +238556,12 @@ workbench.invokeExtension: contextPolicy=revision
       {
         "id": "cancelJob",
         "chooseWhen": "请求取消指定页面作业；是否停止/提交以最终回执为准。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ca6f5ec6e7dfdc40502addc8267ceb232d8260e219b8b3562f4cd898bc9476f0"
+  "docsHash": "sha256:48191867a597cba00f6ea539b959a6294e3d60a03114bb83a1ef9fc5c5bf2e5a"
 }
 ```
 
@@ -240559,7 +238572,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "document.parameters",
   "title": "命名参数与尺寸联动",
   "category": "document",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "mcpCall": {
     "tool": "webcad_submit",
     "method": "execute",
@@ -240846,7 +238859,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:56c6d8b39627102610c074de90ca98aa554e2f99941db42e481033985380dc53"
+  "docsHash": "sha256:3a4e94cf385e0c218becc597cab0b0893f92b47d3a11c39258f81dcac8e4b2b0"
 }
 ```
 
@@ -240862,7 +238875,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.capabilities",
   "title": "files.capabilities",
   "category": "file",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "label": "文件能力",
   "synonyms": [
@@ -240987,7 +239000,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:62784882716bbd29c213ba50dc24c574d59c826fdef4887561a4e2aa54860d28"
+  "docsHash": "sha256:9243a5b365c114d812f2af04e12409207564abf17612a64c18725ef8b40ff648"
 }
 ```
 
@@ -241004,7 +239017,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.register",
   "title": "files.register",
   "category": "file",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "label": "登记文件资源",
   "synonyms": [
@@ -241151,7 +239164,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:c1a43df4f2894ad10791012ec8847d253c8d1795a85f9189cb050a0415f63b51"
+  "docsHash": "sha256:bfe29dbbae5c2545d57f4319438967a278c4d69092c4976204873c57070ada75"
 }
 ```
 
@@ -241168,7 +239181,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.new",
   "title": "files.new",
   "category": "file",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "label": "新建工程",
   "synonyms": [
@@ -241379,7 +239392,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:1da75f09fb8ce8f2a9dc6ddc7e3b35d6d3bb5da79637320407a8eb9f56b78e80"
+  "docsHash": "sha256:2c355bdeea75c3694271dc06743893f62c44a61fc3f8c4a43414e67176fc46a2"
 }
 ```
 
@@ -241396,7 +239409,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.open",
   "title": "files.open",
   "category": "file",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "label": "打开工程",
   "synonyms": [
@@ -241644,7 +239657,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:c86856c1083c0d845e1b2d043ab4827bcd990020ba0745d3eabe071ee93d6105"
+  "docsHash": "sha256:1bd04037cf25b2acb100213d393d2af6ba98bbd7c86d27325855db4d66a107c6"
 }
 ```
 
@@ -241660,7 +239673,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.import",
   "title": "files.import",
   "category": "file",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "label": "导入",
   "synonyms": [
@@ -241944,7 +239957,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:ae7ffd12687e41e3c92267fe5d92703f48ee23db3ec137e15ed2e2ad5e11a1ec"
+  "docsHash": "sha256:b8d326a62d672e416769f5b85db3be6885eadc20d8b4da03694eb9bdd5ec4a9b"
 }
 ```
 
@@ -241960,7 +239973,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.inspectInsert",
   "title": "files.inspectInsert",
   "category": "file",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "label": "inspectInsert",
   "synonyms": [
@@ -242180,7 +240193,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:3d3313c25c7cdaeac0c62daac30ecf7816e43743305f049a5ee789764a7d7a5e"
+  "docsHash": "sha256:37d964ea3c33afa106dd11ecf5aea94d0145b9c3adaed3c45d28cbf0b1e32010"
 }
 ```
 
@@ -242196,7 +240209,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.save",
   "title": "files.save",
   "category": "file",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "label": "保存工程",
   "synonyms": [
@@ -242417,7 +240430,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:e0fd8365f9fdb64688fa1a94277dc44e62c0ee392a63d262d893d7eb202bd569"
+  "docsHash": "sha256:895771c3738868848ccef2277ee709d294f8b3185a66e1ecf32b19b1bed53d06"
 }
 ```
 
@@ -242433,7 +240446,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.export",
   "title": "files.export",
   "category": "file",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "label": "导出文件",
   "synonyms": [
@@ -242650,7 +240663,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:65324cae2904bcb9845e81e721e62917bf1bce9521065b6c702c174d9fa6cac2"
+  "docsHash": "sha256:d99c746c8e1e85d28dacd6291fec5a0e23ae018d1a06f3a076aaff7878aff3b3"
 }
 ```
 
@@ -242666,7 +240679,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.reattach",
   "title": "files.reattach",
   "category": "file",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "label": "reattach",
   "synonyms": [
@@ -242875,7 +240888,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:7ec2241425f7da497d51d68f589809f588d9eb656efb58bb3cb52df4fc479559"
+  "docsHash": "sha256:f1001d33afa7de68536ff37abe593018f348bba8933a8aa5ba98ad61a04761a5"
 }
 ```
 
@@ -242892,7 +240905,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.read",
   "title": "files.read",
   "category": "file",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "label": "读取文件字节",
   "synonyms": [
@@ -243045,7 +241058,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:fd8e649e5fe8761fb6bd89ba4a70ed9e38f96ee4b70ee2fbb5e648847c4cdeda"
+  "docsHash": "sha256:e01ba95dace6793ddcd323cfe860a2b22ce7834e70dc12278422a186a75ef569"
 }
 ```
 
@@ -243062,7 +241075,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.download",
   "title": "files.download",
   "category": "file",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "label": "下载文件",
   "synonyms": [
@@ -243207,7 +241220,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:092c196854f240e99b897b65a82240b970f12794c4760b15dbc69ad05904bb89"
+  "docsHash": "sha256:ad4856c8dc558168ecc22b7f48ecf7c3f6a68e90b647f773a229ec3f20e7a497"
 }
 ```
 
@@ -243224,7 +241237,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.write",
   "title": "files.write",
   "category": "file",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "label": "写入文件",
   "synonyms": [
@@ -243378,7 +241391,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:bda6ec3096854ad727354e2e27d74d672ce55ac8ecb2e42289d7c14a3b40d9f2"
+  "docsHash": "sha256:8b7b48d3344f3ed639f8dc952da4029d594af1deef2eac86bd7a7d7204415498"
 }
 ```
 
@@ -243395,7 +241408,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.confirmWritten",
   "title": "files.confirmWritten",
   "category": "file",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "label": "confirmWritten",
   "synonyms": [
@@ -243553,7 +241566,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:b1e0a007f09434d581d0a2b0cb5945a5dfbe8aec30738d05c16f49969c383862"
+  "docsHash": "sha256:075a6fff93c9274af25ded480a713bebd04ef4e7fb6de02d8e7df3f2dcf6dc87"
 }
 ```
 
@@ -243570,7 +241583,7 @@ workbench.invokeExtension: contextPolicy=revision
   "id": "files.release",
   "title": "files.release",
   "category": "file",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "label": "释放文件资源",
   "synonyms": [
@@ -243711,7 +241724,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:9bff555afc10c97c9a53276bca9f83baf0959e9f4dc736503f348ebaa007c1b6"
+  "docsHash": "sha256:8cb80bcf0691d7787884a2b6d0ef6cc943b683002b5966f95f5f77e15ec26b50"
 }
 ```
 
@@ -243753,7 +241766,7 @@ workbench.invokeExtension: contextPolicy=revision
     "孔规"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "description": "读取 build 内的精确建模操作、参数和输入数量，包括 replaceFaceRegion.matchRims 补片边缘贴合、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
   "purpose": "读取 build 内的精确建模操作、参数和输入数量，包括 replaceFaceRegion.matchRims 补片边缘贴合、周期边局部修正、变半径过渡和保形裁剪。工程来源 ID 从 getState 读取。",
@@ -243954,7 +241967,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fc75232971b059be54d0c5c16374028885269e7a1daeefdbcbd40f30507ebe86"
+  "docsHash": "sha256:26a52c8d96e07b9acc53eb6f59d55ca68dc6a1fcb141954a4a6701b534d217d0"
 }
 ```
 
@@ -243978,7 +241991,7 @@ workbench.invokeExtension: contextPolicy=revision
     "list"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "description": "列出当前工程中的脚本工作台实例及源码/参数哈希与输出键。",
   "purpose": "列出当前工程中的脚本工作台实例及源码/参数哈希与输出键。",
@@ -244175,7 +242188,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2f97c3cc09d66021716bd4259e065be4a86651bf55155f12b0a28ed65f385680"
+  "docsHash": "sha256:0c9e82d9d35a4b675b72dce41cb9da27fe1514b00c4e3fd5dcde3653bc5699ed"
 }
 ```
 
@@ -244199,7 +242212,7 @@ workbench.invokeExtension: contextPolicy=revision
     "read"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "description": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs。直接接面与组合建模的 outputs[].modelReport 为提交时的报告，旧件可重新预览取得。",
   "purpose": "按 workbenchId 读取源码、字段、参数、输出映射、provenance 与最近回执。组合输出另含 inputIds、replaceInputs。直接接面与组合建模的 outputs[].modelReport 为提交时的报告，旧件可重新预览取得。",
@@ -244403,7 +242416,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a544da20428fa12053d635421f2d49f0704f9efdaf4d17f6a4a61df814db5945"
+  "docsHash": "sha256:69e81d4b09d09d0138dc56ccb1e0432d74c2534c525e93a11b907de6bfeb181b"
 }
 ```
 
@@ -244429,7 +242442,7 @@ workbench.invokeExtension: contextPolicy=revision
     "js workbench"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "description": "创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。",
   "purpose": "创建或整段替换草稿源码；首次可省略 workbenchId。与正式 apply 分离。",
@@ -244671,7 +242684,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3daae131e0c046ee2b3a1c90efd5dc1224d7755fdf6a9e045f880222ae7c6e50"
+  "docsHash": "sha256:bcc1ea8df8f8fa3a9e17570b0b3a992e565b34e9921d666a2f0b3adaf67edf07"
 }
 ```
 
@@ -244695,7 +242708,7 @@ workbench.invokeExtension: contextPolicy=revision
     "setParameters"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "description": "替换草稿参数对象或按顶层键合并 patch。按条目 ID 在当前列表中找到要更新的记录后提交新列表。",
   "purpose": "替换草稿参数对象或按顶层键合并 patch。按条目 ID 在当前列表中找到要更新的记录后提交新列表。",
@@ -244946,7 +242959,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ea9af835665abcba30c55c5ac13413368c4147100c138e36a49d0bf84e976da8"
+  "docsHash": "sha256:c6c3c0ccee1b794047bde742f52283cfd560770bdaf483d911d11cba446720ee"
 }
 ```
 
@@ -244982,7 +242995,7 @@ workbench.invokeExtension: contextPolicy=revision
     "脚本预览"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "description": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。径向内窗检查 removedVolumeMm3 和 seamShift。新建样条原坯用 cylinder 连续切孔或切拱，孔口修正见 modelReport.checks[].rims 和 strictValid。严格检查未通过但原结果闭合且常规有效时，保留原结果并返回 reviewReason。接补启用 matchRims 时读 modelReport.checks[].rimMatch 的实际位移上界、贴合前后偏差和受保护 V 范围，超限查 error.details。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差、protectedRegions 保护区偏移和 profiles 对 G1 中段的同参偏差及可选 sections 固定截面下陷，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。",
   "purpose": "在浏览器隔离解释器中运行草稿，再用 CAD Worker 在原画布生成候选。只有当前成功预览可以应用。径向内窗检查 removedVolumeMm3 和 seamShift。新建样条原坯用 cylinder 连续切孔或切拱，孔口修正见 modelReport.checks[].rims 和 strictValid。严格检查未通过但原结果闭合且常规有效时，保留原结果并返回 reviewReason。接补启用 matchRims 时读 modelReport.checks[].rimMatch 的实际位移上界、贴合前后偏差和受保护 V 范围，超限查 error.details。cad.makeBridgedSolid 的 outputs[].modelReport.checks 给出 seams 接缝间隙、法向夹角、法曲率差、protectedRegions 保护区偏移和 profiles 对 G1 中段的同参偏差及可选 sections 固定截面下陷，详见 api.workbench。组合建模输出可从 modelReport.reusedSteps 读取本次重建复用的前序步骤数，末尾变换和孔规仍重算。",
@@ -245227,7 +243240,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0962e5e1ba8971aafec462499cc5f9f09ed4d7609be2dee68bb7542733ee22c5"
+  "docsHash": "sha256:d7e2c9144d96a31a4fbf95c953498141fe3d0ba780bda2c4c327f91e49cfea55"
 }
 ```
 
@@ -245255,7 +243268,7 @@ workbench.invokeExtension: contextPolicy=revision
     "查询运行编号"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "description": "查询当前工程的预览回执。省略 runId 时返回指定工作台或当前工程的最近一次运行，尚无运行时 run 为 null。",
   "purpose": "查询当前工程的预览回执。省略 runId 时返回指定工作台或当前工程的最近一次运行，尚无运行时 run 为 null。",
@@ -245456,7 +243469,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fa2ef0497db4ec16db4ae7e56d8e7977c6b5482ca088f9b7e701ecbb4e250e89"
+  "docsHash": "sha256:81083445d5807a9f9e8df5b1dc4d9e3d45d419b149b8c7f2ce206bbd57028e8d"
 }
 ```
 
@@ -245480,7 +243493,7 @@ workbench.invokeExtension: contextPolicy=revision
     "停止脚本预览"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "description": "取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。",
   "purpose": "取消当前预览并恢复已应用的模型。进行中的脚本计算由解释器 Worker 终止。",
@@ -245684,7 +243697,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bba6f6413f39b5224d6afd87159d48aba270086d889648b60e8db7d6a345f87d"
+  "docsHash": "sha256:685ef0c4db63f11e8d1c36db052d02af35e28e0f0c0b892b5868113eb646fba3"
 }
 ```
 
@@ -245708,7 +243721,7 @@ workbench.invokeExtension: contextPolicy=revision
     "提交脚本实体"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "description": "outputs[].modelReport 保留接面实测。核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
   "purpose": "outputs[].modelReport 保留接面实测。核对源码/参数哈希后原位应用输出并重建依赖加工。一次撤销恢复已提交的几何，草稿单独撤销。",
@@ -245941,7 +243954,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f3cad4e270b99b1aa0e4534313ad5eae1abcfd1d8b75d099d4cd9d511031de26"
+  "docsHash": "sha256:89af2ff557f033178dd512fca95f4422962feefff2f9adc403c7a4936e820fb5"
 }
 ```
 
@@ -245965,7 +243978,7 @@ workbench.invokeExtension: contextPolicy=revision
     "resolveSelection"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "description": "把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。",
   "purpose": "把 bodyId/featureId 解析为 {instanceId,outputKey,sourceHash,sourceRange,parameterPath,revision}；不唯一时返回 candidates。",
@@ -246181,7 +244194,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9eb82b4273706f1351b227b4fba5b5382b527f77af79b94f0b1e2b74bde4faba"
+  "docsHash": "sha256:d3e1a3fe62d84f29e4f6f501ac61209eba1bacfb85c026b4ef79f5be56a6b092"
 }
 ```
 
@@ -246204,7 +244217,7 @@ workbench.invokeExtension: contextPolicy=revision
     "locateSource"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "description": "返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。",
   "purpose": "返回实体对应的 cad.output 源码区间与摘录；过期可 recompute。",
@@ -246424,7 +244437,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b25c3d3e8d52ea52265a4fd0f601efb9092a55b74f062f2d95a4f34ead00406c"
+  "docsHash": "sha256:f1a0fa5dabce3f9925e11ca1f1648b8b6200fbe73f887d9f60f9e37398950d94"
 }
 ```
 
@@ -246447,7 +244460,7 @@ workbench.invokeExtension: contextPolicy=revision
     "locateParameters"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "description": "返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。",
   "purpose": "返回稳定条目 ID 索引的参数路径与记录，并可选选中该实体。",
@@ -246675,7 +244688,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:95dc1ef3c217f492dfe27406d66f196a2eeb2c483e7ee544173802ce4340ed3e"
+  "docsHash": "sha256:8f8f1148c1ca292fa64e436fff1360cbe3e113973f6530b93d34976d971d2510"
 }
 ```
 
@@ -246704,7 +244717,7 @@ workbench.invokeExtension: contextPolicy=revision
     "裁线同参修正"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "description": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正、裁线同参修正），读取不会安装。",
   "purpose": "按名称、版本和编号检索。library 默认 project 只查当前工程，builtin 只查内置示例（双瓣接谷、自由五瓣花、周期边局部修正、裁线同参修正），读取不会安装。",
@@ -246908,7 +244921,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:40f7718ca43161cdf7988e60916db30bb9fcc0ab9dc3a1e167fd2b424ad229e8"
+  "docsHash": "sha256:7d731f241a998c71182e920ee04e3f0830b6b4dffa65fa1f6da0fee17bec1f9b"
 }
 ```
 
@@ -246931,7 +244944,7 @@ workbench.invokeExtension: contextPolicy=revision
     "readDefinition"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "description": "按编号和版本读取定义包。library 默认 project；builtin 读取内置示例。将 pack 传入 importDefinition 新建实例，预览后再应用。",
   "purpose": "按编号和版本读取定义包。library 默认 project；builtin 读取内置示例。将 pack 传入 importDefinition 新建实例，预览后再应用。",
@@ -247144,7 +245157,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a5ae58b4710f2741a3de6d541026835e6dbbbef350f6d3a0451499e86f704e00"
+  "docsHash": "sha256:aef48f88a91c2bded40d3726955623e1f5d18f3dc132f915f6626680ed61b891"
 }
 ```
 
@@ -247167,7 +245180,7 @@ workbench.invokeExtension: contextPolicy=revision
     "exportDefinition"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "description": "导出最小可移植定义包（schema、源码哈希、字段定义）。",
   "purpose": "导出最小可移植定义包（schema、源码哈希、字段定义）。",
@@ -247378,7 +245391,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2b366d2c5968140b023579a00705f9ffb548b0bcb6fd1c85a151738ab478d664"
+  "docsHash": "sha256:1d34d09653bddd95317086acc5731311d63ab9a78bd333c540d7b0effbe70ed8"
 }
 ```
 
@@ -247401,7 +245414,7 @@ workbench.invokeExtension: contextPolicy=revision
     "importDefinition"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "description": "导入已验收定义并创建/更新实例；参数可不同。",
   "purpose": "导入已验收定义并创建/更新实例；参数可不同。",
@@ -247630,7 +245643,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7a2b43bc03fcd02d80a5dd08236ba0509f21ca4b8765c8bf524891b384ec7a9a"
+  "docsHash": "sha256:8b77a8ae96c3e0a2c4199ca565be340748ecf710228914f6284c55bed6922401"
 }
 ```
 
@@ -247654,7 +245667,7 @@ workbench.invokeExtension: contextPolicy=revision
     "previewUpgrade"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "description": "预览新增/改名/单位/类型冲突；不提交。类型冲突 canApply=false。",
   "purpose": "预览新增/改名/单位/类型冲突；不提交。类型冲突 canApply=false。",
@@ -247868,7 +245881,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a40d68cc41e5a3e9be43d06e18bf30ace90af48f12840278918ae643b44b1652"
+  "docsHash": "sha256:1553de9eba015fc0051b54963d170b383dd170464a7e5a7925afd94aa7e8e19b"
 }
 ```
 
@@ -247892,7 +245905,7 @@ workbench.invokeExtension: contextPolicy=revision
     "applyUpgrade"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "description": "只升级所选实例；accept:false 拒绝；成功后可用 history.undo 撤销。",
   "purpose": "只升级所选实例；accept:false 拒绝；成功后可用 history.undo 撤销。",
@@ -248132,7 +246145,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:aa9be2251108533a18593be971eef0a5fc3f78a596695c0fad6cc58136a457d4"
+  "docsHash": "sha256:64e638d8b1d59c73f1a0ec4cebfd4dcc450ad48c040993073c1dbb51f91b8dce"
 }
 ```
 
@@ -248156,7 +246169,7 @@ workbench.invokeExtension: contextPolicy=revision
     "工作台扩展"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "description": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
   "purpose": "列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。",
@@ -248959,7 +246972,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3934427425e1ae47a7b31f2eeb7fa181e4978c57cfde1fec24740e264498b759"
+  "docsHash": "sha256:bd091120ded6b836659e2c6d5a3db1b6e5153826d8d20edd2e96bd0515973278"
 }
 ```
 
@@ -248982,7 +246995,7 @@ workbench.invokeExtension: contextPolicy=revision
     "getExtension"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "description": "按 extensionId 读取完整扩展卡（参数 schema、可调用性、阻塞原因）。",
   "purpose": "按 extensionId 读取完整扩展卡（参数 schema、可调用性、阻塞原因）。",
@@ -249196,7 +247209,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3638efeb6fa4348c8a2431ed62dfa2b44b51bb5506204b7fb9870225b17f94b5"
+  "docsHash": "sha256:044be9d56fb6571021ea5df64fa39f1ae95a46426666c276afe2b02343cc9df8"
 }
 ```
 
@@ -249218,7 +247231,7 @@ workbench.invokeExtension: contextPolicy=revision
     "workbench.invokeExtension"
   ],
   "category": "workbench",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "description": "按扩展卡的 inputSchema 校验 args 后，在隔离解释器中调用脚本声明的同步纯函数。CAD 运行时扩展仅在 build 内可用。",
   "purpose": "按扩展卡的 inputSchema 校验 args 后，在隔离解释器中调用脚本声明的同步纯函数。CAD 运行时扩展仅在 build 内可用。",
@@ -249452,7 +247465,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c73f26e214cea13c6acd1afd708ad1bcd465c3945ed54458fff7b84bd72dce7a"
+  "docsHash": "sha256:b91dbd5455c070d9e4925ca21f11fc442115527bc7ca0c54b03104acac0b7f02"
 }
 ```
 
@@ -249464,7 +247477,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "IGES/IGS 导入",
   "description": "当前静态版不含原本的本机 IGES 转换。可先在现有 CAD 工具中离线转 STEP。",
   "category": "unavailable",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "unavailable",
   "contractStatus": "unavailable",
   "runtimeAvailability": "unavailable",
@@ -249527,7 +247540,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:eaa5fd88d43f8587df088960d98ed1742869632a3e3fc6e49ed7619c2654a6cb"
+  "docsHash": "sha256:237c131d0ec78549b09fdf06b0d8ae553a4393dcdda443e2571300030a14e452"
 }
 ```
 
@@ -249539,7 +247552,7 @@ workbench.invokeExtension: contextPolicy=revision
   "title": "SVG/DWG/DXF/PDF/AI 服务端矢量转换",
   "description": "当前静态版不含原本的本机矢量转换服务；浏览器已有的直接输入能力以运行时界面为准。",
   "category": "unavailable",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "implementationStatus": "unavailable",
   "contractStatus": "unavailable",
   "runtimeAvailability": "unavailable",
@@ -249602,6 +247615,6 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:73719584a059818a944ded9acf165b2d40b724bf21268fefe178d388514f820e"
+  "docsHash": "sha256:2c44862ea1a31b520084a5c898f1b629fd0091c639df99042d5a7e521fa29254"
 }
 ```

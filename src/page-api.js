@@ -1,3 +1,4 @@
+import {readLocalSettings,saveLocalSettings} from './local-settings.js';
 import {prepareCageEdit} from './modeling/freeform-editor/prepare-cage.js';
 import {CAGE_EDIT_SCHEMA} from './cage-edit-schema.js';
 import {sectionReadings} from './modeling/inspection/section-readings.js';
@@ -23,8 +24,6 @@ import {prepareReliefReferenceSource} from './relief-design-reference.js';
 import {logoDXF} from './logo-dxf.js';
 import {inspectLogoMachiningCapacity,validateRegions,logoOperationData} from './logo-model.js';
 import {getLogoConverterConfig,setLogoConverterConfig} from './logo-converter-settings.js';
-import {getServicesConfig,saveServicesConfig,clearServicesCredential} from './services/settings.js';
-import {servicesClient,createServicesClient} from './services/client.js';
 import {compileTextCommands} from './text-commands.js';
 import {fitProfilePoints} from './profile-fitting.js';
 import {traceTwinWindowProfile} from './dwg-spline-twin-window.js';
@@ -724,10 +723,10 @@ export function createPageAPI(host){
       const action=input.action??'get',entry=host.state({include:['reliefDesigns']}).reliefDesigns?.find(d=>d.id===input.designId);
       if(!entry)fail('STALE_REFERENCE','设计草稿不存在，请读取当前工程中的设计草稿。');
       if(entry.revision!==input.expectedDraftRevision)fail('REVISION_CONFLICT','草稿已改变，请读取当前草稿修订。');
-      if(!['fit','get','cancel','servicesFirst'].includes(action))fail('PARAM_SCHEMA_INVALID','拟合只接受 fit、get、cancel 或 servicesFirst。');
-      if(input.options!==undefined&&!['fit','servicesFirst'].includes(action))fail('PARAM_SCHEMA_INVALID','只有 fit 接受 options；读取或取消不应携带拟合参数。');
+      if(!['fit','get','cancel','prepareFit'].includes(action))fail('PARAM_SCHEMA_INVALID','拟合只接受 fit、get、cancel 或 prepareFit。');
+      if(input.options!==undefined&&!['fit','prepareFit'].includes(action))fail('PARAM_SCHEMA_INVALID','只有 fit 接受 options；读取或取消不应携带拟合参数。');
       const latest=()=>{const state=host.state({include:['reliefDesigns']});return {context:state.context,entry:state.reliefDesigns?.find(d=>d.id===input.designId)};};
-      const result=action==='fit'?await runReliefDesignFit(s.context,entry,input.options,latest):action==='servicesFirst'?provisionalReliefDesignFit(s.context,entry,input.options):action==='cancel'?cancelReliefDesignFit():readReliefDesignFit(s.context,entry);
+      const result=action==='fit'?await runReliefDesignFit(s.context,entry,input.options,latest):action==='prepareFit'?provisionalReliefDesignFit(s.context,entry,input.options):action==='cancel'?cancelReliefDesignFit():readReliefDesignFit(s.context,entry);
       return {...result,context:current().context};
     }),
     // Read-only: retained fit + the caller's explicit current face/placement/datum/intent ->
@@ -851,7 +850,7 @@ export function createPageAPI(host){
           const id=crypto.randomUUID(),receipt=await api.execute({context:requestContext(current().context),idempotencyKey:input.idempotencyKey,action:'document.reliefDesign',args:{id,expectedDraftRevision:0,draft:result.draft}});
           if(!['committed','no_change'].includes(receipt.status))return receipt;
           const entry=current().reliefDesigns?.find(d=>d.id===id);
-          return {status:'created-design',commitState:'design_only',geometryReady:false,designId:id,draftRevision:entry?.revision??1,conversion:result.conversion,context:current().context,nextAction:'使用reliefDesignField solve、reliefDesignFit servicesFirst、prepareReliefDesignRelief读取所选平面并明确placement/datum/intent，再preview.start和commit；这是图片拟合链路，不提交到通用轮廓relief桥接。'};
+          return {status:'created-design',commitState:'design_only',geometryReady:false,designId:id,draftRevision:entry?.revision??1,conversion:result.conversion,context:current().context,nextAction:'使用reliefDesignField solve、reliefDesignFit prepareFit、prepareReliefDesignRelief读取所选平面并明确placement/datum/intent，再preview.start和commit；这是图片拟合链路，不提交到通用轮廓relief桥接。'};
         })();imageDesignRequests.set(key,{fingerprint,promise});return promise;
       }
       if(!['get','source','handoff','parameters','position','align'].includes(action))fail('PARAM_SCHEMA_INVALID','未知浮雕向导动作。','action');
@@ -956,23 +955,11 @@ export function createPageAPI(host){
     setMetalMaterials:guarded(async input=>{check(input,['context','configuration']);const configuration=validateMetalMaterials(input.configuration);if(!host.metalMaterials)fail('CAPABILITY_UNAVAILABLE','Material configuration is unavailable');const result=await host.metalMaterials(configuration);return {status:'applied',context:current().context,...result};}),
     setDisplayPreferences:guarded(async input=>{check(input,['context','values']);const values=validateDisplayPreferences(input.values);const result=await host.preferences(values);return {status:'applied',context:current().context,...result};}),
     getLogoConverter:async()=>getLogoConverterConfig(),
-    getServices:async()=>getServicesConfig(),
-    getServicesCapabilities:async()=>servicesClient.capabilities(),
-    getServicesRequest:async input=>{if(!input||Object.keys(input).some(k=>k!=='idempotencyKey')||!/^[a-zA-Z0-9_-]{1,160}$/.test(input.idempotencyKey))fail('PARAM_SCHEMA_INVALID','Provide a Services idempotencyKey');return servicesClient.getRequest(input.idempotencyKey);},
-    setServices:guarded(async input=>{const keys=['context','url','authMode','credential','enabled','computeMode','allowGeometryUploads','localTimeoutMs','serverWaitMs'];check(input,keys);const {context,...config}=input;if(config.enabled===undefined)config.enabled=!!config.url?.trim();const connection=config.enabled?await createServicesClient({config,credential:config.credential}).handshake():null;check(input,keys);return {status:'applied',context:current().context,...saveServicesConfig(config),connection};}),
-    getServicesRouting:()=>host.servicesRouting?.()??{lastDecision:null,historyStorage:'bounded-session-memory'},
-    decideServicesWait:guarded(async input=>{
-      if(!input||Object.keys(input).some(key=>!['jobId','decision'].includes(key))||typeof input.jobId!=='string'||!/^[a-f0-9]{32}$/.test(input.jobId)||!['continue','stop'].includes(input.decision))fail('PARAM_SCHEMA_INVALID','选择当前任务的 continue 或 stop');
-      return host.decideServicesWait(input);
+    getLocalCalculation:()=>readLocalSettings(),
+    setLocalCalculation:guarded(async input=>{
+      check(input,['context','localTimeoutMs']);
+      return {status:'applied',context:current().context,...saveLocalSettings(input.localTimeoutMs)};
     }),
-    recoverServicesJob:guarded(async input=>{
-      if(!input||Object.keys(input).some(key=>!['jobId','reason','approved','acknowledgedState','idempotencyKey'].includes(key))||typeof input.jobId!=='string'||!/^[a-f0-9]{32}$/.test(input.jobId)||input.approved!==true||input.acknowledgedState!=='interrupted'||typeof input.reason!=='string'||!input.reason.trim()||input.reason.length>240||typeof input.idempotencyKey!=='string'||!input.idempotencyKey||input.idempotencyKey.length>160)fail('RECOVERY_AUTH_REQUIRED','先核对旧 interrupted 任务，再明确授权一次环境恢复');
-      const old=await servicesClient.getJob(input.jobId);if(old.execution!=='interrupted')fail('RECOVERY_NOT_ALLOWED','旧任务不是已停止的环境中断，禁止重算');
-      return servicesClient.recoverJob(input.jobId,{reason:input.reason,approved:true,acknowledgedState:input.acknowledgedState},input.idempotencyKey);
-    }),
-    clearServicesCredential:guarded(async input=>{check(input,['context']);return {status:'applied',context:current().context,...clearServicesCredential()};}),
-    getServicesJob:async input=>{if(!input||Object.keys(input).some(k=>k!=='jobId')||!/^[a-f0-9]{32}$/.test(input.jobId))fail('PARAM_SCHEMA_INVALID','Provide a Services jobId');return servicesClient.getJob(input.jobId);},
-    cancelServicesJob:guarded(async input=>{check(input,['context','jobId']);if(!/^[a-f0-9]{32}$/.test(input.jobId))fail('PARAM_SCHEMA_INVALID','Provide a Services jobId');return servicesClient.cancelJob(input.jobId);}),
     setLogoConverter:guarded(async input=>{check(input,['context','url','key']);const result=setLogoConverterConfig(input);return {status:'applied',context:current().context,...result};}),
     convertLogoPdf:guarded(async input=>{check(input,['context','name','data','targetWidthMm','page','sizeConfirmed','allowUpload','pdfJoinToleranceMm']);if(typeof input.name!=='string'||!input.name.toLowerCase().endsWith('.pdf')||!(input.data instanceof Uint8Array||input.data instanceof ArrayBuffer||input.data instanceof Blob))fail('PARAM_SCHEMA_INVALID','Provide PDF bytes and filename');const file=new File([input.data],input.name,{type:'application/pdf'});const logo=await readBrowserLogo(file,x=>x,{targetWidthMm:input.targetWidthMm,page:input.page,pdfJoinToleranceMm:input.pdfJoinToleranceMm,sizeConfirmed:input.sizeConfirmed,allowUpload:input.allowUpload});return {status:'read',context:current().context,logo};}),
     redraw:guarded(async input=>{check(input,['context']);await host.redraw();check(input,['context']);return {status:'read',context:current().context,display:host.display()};}),

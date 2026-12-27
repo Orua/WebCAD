@@ -2,7 +2,6 @@ import {humanError} from '../../error-recovery.js';
 import {validateReliefDesign} from '../../relief-design-drafts.js';
 import {DESIGN_EDIT_LABELS,changeDesignEdit,designEditSummary} from './relief-design-edits-ui.js';
 import {createReliefBrepPanel} from './relief-design-brep-panel.js';
-import {reliefServicesReady} from '../../services/relief-pipeline.js';
 import {createReliefHeightPanel} from './relief-design-height-panel.js';
 import {adaptiveBrowserControlNet,adaptiveFieldResolution,effectiveEdgeMargins} from '../../relief-design-field.js';
 
@@ -37,9 +36,9 @@ export function showReliefDesignDialog({getState,openDialog,element,button,onSav
  for(const input of [name,cx,cy,low,high,kind])advancedForm.append(input.closest('label'));
  const resolution=numeric('数值场每轴采样（9–129）',9,129,advancedForm);resolution.value='';resolution.placeholder='自动（按高度图与加工精度）';
  const precision=numeric('加工精度 mm（0.01–0.5，小于此值的起伏、噪声和台阶被平滑）',.01,.5,advancedForm);precision.value=.05;
- // Services 高精度拟合: image reliefs fit from the full-resolution height source with an adaptive control net
+
  // (spacing chosen from size and machining precision); authored points/local edits keep the field fit.
- const qualityMode=field('服务器高精度拟合（图像浮雕）',element('select',{'data-relief-quality-mode':'true'}),advancedForm);for(const [value,label]of [['adaptive','自适应控制网（默认）'],['off','关闭（沿用数值场拟合）']])qualityMode.append(element('option',{value},label));
+ const qualityMode=field('高精度拟合（图像浮雕）',element('select',{'data-relief-quality-mode':'true'}),advancedForm);for(const [value,label]of [['adaptive','自适应控制网（默认）'],['off','关闭（沿用数值场拟合）']])qualityMode.append(element('option',{value},label));
  const qualitySide=numeric('高精度最大控制网边长（16–1025）',16,1025,advancedForm);qualitySide.step='1';qualitySide.value=513;
  const base=numeric('网格底厚 mm',.001,100,advancedForm);base.value=1;
  function section(title,hint,rows=4){
@@ -83,9 +82,8 @@ export function showReliefDesignDialog({getState,openDialog,element,button,onSav
  const fitColumns=fitNumber('控制列数',4,65,'',1),fitRows=fitNumber('控制行数',4,65,'',1),fitMax=fitNumber('控制高度上限 mm',0,20,3),fitTolerance=fitNumber('接受的采样误差 mm',.000001,20,.05);
  const fitControls=[fitMode,fitColumns,fitRows,fitMax,fitTolerance];for(const control of fitControls)control.dataset.designFit='true';
  const fitResult=element('p',{class:'property-footnote','aria-live':'polite'},'尚未拟合；需当前草稿的已求解数值场。');fitResult.style.cssText='white-space:pre-line;overflow-wrap:anywhere';
- const fitStart=button('拟合当前数值场',()=>fitPreferServices(),'secondary'),fitBrowser=button('浏览器拟合（回退）',()=>computeFit(),'secondary'),fitStop=button('停止拟合',()=>stopFit(),'secondary');fitStop.disabled=true;
- const fitButtons=element('div',{});fitButtons.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';fitButtons.append(fitStart,fitBrowser,fitStop);fitPanel.append(fitSummary,fitHint,fitForm,fitButtons,fitResult);fitPanel.open=false;fitSummary.textContent='数值拟合与诊断';advanced.append(fitPanel);advancedForm.append(fitMode.closest('label'));
- let servicesFirstOK=false;reliefServicesReady('reliefDesign').then(v=>{servicesFirstOK=v;brep?.sync?.();});
+ const fitStart=button('拟合当前数值场',()=>fitCurrent(),'secondary'),fitStop=button('停止拟合',()=>stopFit(),'secondary');fitStop.disabled=true;
+ const fitButtons=element('div',{});fitButtons.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';fitButtons.append(fitStart,fitStop);fitPanel.append(fitSummary,fitHint,fitForm,fitButtons,fitResult);fitPanel.open=false;fitSummary.textContent='数值拟合与诊断';advanced.append(fitPanel);advancedForm.append(fitMode.closest('label'));
  brep=createReliefBrepPanel({element,button,runPreview:onPreview,request:()=>({context:window.webcad.api.getState().context,designId:loaded?.id,expectedDraftRevision:loaded?.revision}),isBusy:()=>busy,ensureSaved:async()=>{if(!loaded||dirty||editInputsDirty)await commit(false);return !!loaded&&!dirty&&!editInputsDirty;},onProgress:seconds=>{if(floating)floating.textContent=seconds===null?'浮雕设置 / 预览结果':`浮雕计算 ${seconds}s · 查看进度`;},onChooseFace:canvasMode,onPlacement:async(...args)=>{if(args[0])await canvasMode();return onPlacement?.(...args);},getFootprint:()=>({widthMm:Number(width.value),heightMm:kind.value==='circle'?Number(width.value):Number(height.value),depthMm:Number(high.value)-Number(low.value),canvas:heightPanel.panel.querySelector('canvas')}),draftGate:()=>({saved:!!loaded&&!dirty&&!editInputsDirty,reason:!loaded?'请先保存草稿到工程':(dirty||editInputsDirty)?'请先保存当前设计和笔画修改':'已保存'}),ensureFit:()=>ensureFit(),setBusy:value=>{busy=value;},getFitBaseline:()=>fitBaselineMm});scroller.append(brep.panel);
  const canvas=element('canvas',{width:640,height:240,'aria-label':'支撑范围和人工高度点示意'});
  canvas.style.cssText='width:100%;height:auto;max-height:240px;border:1px solid var(--border);margin-top:12px';
@@ -143,7 +141,7 @@ export function showReliefDesignDialog({getState,openDialog,element,button,onSav
    await commit(false,{draft,selectEdit:index,message:removing?'已移除此笔，并保存当前设计修改；可用工程撤销恢复。':'笔画和当前设计修改已一起保存；重新求解后查看局部编辑结果。'});
   }catch(error){status.textContent=humanError(error);}
  }
- function syncFitControls(){brep?.sync();fitStart.disabled=fitBrowser.disabled=busy||dirty||editInputsDirty||!loaded||!fieldResult;fitStop.disabled=!fitRunning;}
+ function syncFitControls(){brep?.sync();fitStart.disabled=busy||dirty||editInputsDirty||!loaded||!fieldResult;fitStop.disabled=!fitRunning;}
  function showFitReport(result){
   const report=result.fit?.report||result.error?.details?.metrics&&{metrics:result.error.details.metrics},metric=(label,m)=>m?`${label}：最大 ${m.maxMm} mm，RMS ${m.rmsMm} mm（${m.count} 点）`:'';
   const lines=[...(report?.status==='approximation-candidate'?['已生成近似候选：偏差或收敛未达参考值，可继续生成并保存；请检查实际效果。']:[]),metric('训练采样',report?.metrics?.training),metric('独立采样',report?.metrics?.independent),metric('保护采样',report?.metrics?.protection)].filter(Boolean);
@@ -166,31 +164,30 @@ export function showReliefDesignDialog({getState,openDialog,element,button,onSav
   finally{busy=fitRunning=false;for(const [el,disabled]of controls)el.disabled=disabled;save.disabled=solve.disabled=false;remove.disabled=!loaded;generate.disabled=wasGenerateDisabled||dirty||editInputsDirty||!fieldResult;syncEditControls();}
  }
  function readFitOptions(){const number=n=>n.value.trim()===''?NaN:Number(n.value),f=fieldResult?.field,auto=f?adaptiveBrowserControlNet(f.columns,f.rows):{columns:9,rows:9},pick=(n,a)=>n.value.trim()===''?a:Number(n.value);return {...(fitMode.value==='engraveDepth'?{mode:'engrave',heightInterpretation:'engraveDepth'}:{mode:fitMode.value}),controlColumns:pick(fitColumns,auto.columns),controlRows:pick(fitRows,auto.rows),controlMaxMm:number(fitMax),acceptanceToleranceMm:number(fitTolerance)};}
- // Services-first (261022-05): with Services ready, 准备 needs no browser fit — a provisional net is retained and
- // the first full (high-res) fit runs on Services at preview; the browser fit is only the fallback.
+
+
  async function ensureFit(){
   // Saving a newly imported image starts restoreRetained asynchronously.
-  // Share its solve instead of racing Services preparation against an empty field.
+
   if(fieldComputation)await fieldComputation;
   if(!fieldResult)await compute();
   if(!fieldResult)throw Object.assign(new Error('数值场尚未求解完成，请检查求解结果'),{code:'RELIEF_DESIGN_UNSOLVED'});
   if(Number.isFinite(fitBaselineMm))return true;
-  if(!servicesFirstOK)return false;
-  const r=await window.webcad.api.reliefDesignFit(request('servicesFirst',{options:readFitOptions()}));
-  if(r.status!=='fitted')throw Object.assign(new Error(r.error?.message??'Services 首次拟合准备失败'),{code:r.error?.code});
-  fitBaselineMm=r.fit.baselineMm;fitResult.textContent='浏览器未拟合：首次完整拟合将在 Services 以高分辨率完成（预览时），浏览器复核结果；Services 不可用时请先用浏览器拟合（回退）。';return true;
+  const r=await window.webcad.api.reliefDesignFit(request('prepareFit',{options:readFitOptions()}));
+  if(r.status!=='fitted')throw Object.assign(new Error(r.error?.message??'高精度拟合准备失败'),{code:r.error?.code});
+  fitBaselineMm=r.fit.baselineMm;fitResult.textContent='已准备拟合参数，预览时将计算精确曲面并检查误差。';return true;
  }
- // 「拟合当前数值场」: Services first (high-precision adaptive net computed at preview, verified by the browser);
- // browser fit only when Services is unavailable.
- async function fitPreferServices(){
-  if(busy)return;if(!servicesFirstOK){await computeFit();fitResult.textContent='执行端：浏览器（Services 不可用或未提供 relief.design-fit-brep-1）\n'+fitResult.textContent;return;}
+
+
+ async function fitCurrent(){
+  if(busy)return;if(!loaded?.draft.heightSource||loaded.draft.fieldSettings?.servicesQuality?.mode==='off')return computeFit();
   if(!loaded||dirty||editInputsDirty||!fieldResult){fitResult.textContent='请先保存草稿和笔画到工程，再求解当前数值场；不会自动求解。';return;}
   busy=true;syncFitControls();
-  try{fitBaselineMm=NaN;brep.reset();const r=await window.webcad.api.reliefDesignFit(request('servicesFirst',{options:readFitOptions()}));
-   if(r.status!=='fitted')throw Object.assign(new Error(r.error?.message??'Services 首次拟合准备失败'),{code:r.error?.code});
+  try{fitBaselineMm=NaN;brep.reset();const r=await window.webcad.api.reliefDesignFit(request('prepareFit',{options:readFitOptions()}));
+   if(r.status!=='fitted')throw Object.assign(new Error(r.error?.message??'高精度拟合准备失败'),{code:r.error?.code});
    fitBaselineMm=r.fit.baselineMm;const q=loaded.draft.fieldSettings?.servicesQuality,adaptive=!!loaded.draft.heightSource&&(q?.mode??'adaptive')==='adaptive';
-   fitResult.textContent=`执行端：Services（高精度拟合在“生成浮雕实体 → 预览”时执行，浏览器复核结果）\n控制网：${adaptive?`自适应，最大边长 ${q?.maxControlSide??513}，按加工精度 ${loaded.draft.fieldSettings?.machiningPrecisionMm??.05} mm 选择`:`数值场拟合（临时 ${r.fit.columns}×${r.fit.rows}，Services 以 ≤129² 重新拟合）`}\n最终控制网与最大/RMS 误差在预览完成后显示于“生成浮雕实体”面板。Services 失败时请用“浏览器拟合（回退）”。`;}
-  catch(error){fitResult.textContent='Services 拟合准备失败：'+humanError(error)+'\n可改用“浏览器拟合（回退）”。';}
+   fitResult.textContent=adaptive?'已准备高精度拟合，控制网边长上限 '+(q?.maxControlSide??513)+'。预览时将计算曲面并显示误差。':'已准备数值场，预览时将拟合曲面并检查误差。';}
+  catch(error){fitResult.textContent='拟合准备失败。'+humanError(error);}
   finally{busy=false;syncFitControls();}
  }
  async function stopFit(){if(!fitRunning)return;fitStop.disabled=true;try{await window.webcad.api.reliefDesignFit(request('cancel'));fitResult.textContent='拟合已停止；已求解数值场仍保留。';}catch(error){fitResult.textContent=humanError(error);}}
@@ -283,7 +280,7 @@ export function showReliefDesignDialog({getState,openDialog,element,button,onSav
     const c=await api.reliefDesignField({...req('candidate'),baseMm:Number(base.value)});generate.disabled=c.status!=='candidate';
     const fit=await api.reliefDesignFit(req('get'));if(loaded?.id!==entry.id||fit.status!=='fitted')return;
     fitBaselineMm=fit.fit.baselineMm;
-    if(fit.fit.report?.provisional)fitResult.textContent=`已恢复：Services 首次拟合已准备（临时控制网 ${fit.fit.columns}×${fit.fit.rows}），高精度拟合在预览时执行。`;else{showFitReport(fit);fitResult.textContent='已恢复上次拟合结果。\n'+fitResult.textContent;}
+    if(fit.fit.report?.provisional)fitResult.textContent=`已恢复：高精度拟合已准备（临时控制网 ${fit.fit.columns}×${fit.fit.rows}），高精度拟合在预览时执行。`;else{showFitReport(fit);fitResult.textContent='已恢复上次拟合结果。\n'+fitResult.textContent;}
     return;
    }
    // heightSource present, or sessionStorage hint from a prior solved/fit on this saved draft: auto re-solve

@@ -3,7 +3,7 @@
   "title": "高度图浮雕精修",
   "label": "高度图浮雕精修",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "description": "发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。",
   "implementationStatus": "implemented",
   "runtimeAvailability": "requires_ready_page",
@@ -64,6 +64,10 @@
       {
         "id": "meshReliefEdit",
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
+      },
+      {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
       },
       {
         "id": "reliefShoulder",
@@ -129,5 +133,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:e8cb26c116e8b3516bcb2d5b9c4ffcd3489fea53dab6754fc53324ef2a1340a5"
+  "docsHash": "sha256:f9766cfc9c80b8377c30fe06ed53f51d7d49016b47ce8ff687ff25b5576d524c"
 }

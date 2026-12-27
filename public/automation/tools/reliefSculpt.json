@@ -3,7 +3,7 @@
   "title": "精确浮雕精修",
   "label": "精确浮雕精修",
   "category": "command",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "description": "发现入口；用feature.edit修改已选浮雕特征，不是独立建模操作。",
   "implementationStatus": "implemented",
   "runtimeAvailability": "requires_ready_page",
@@ -64,6 +64,10 @@
       {
         "id": "meshReliefEdit",
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
+      },
+      {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
       },
       {
         "id": "reliefShoulder",
@@ -129,5 +133,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:3c75a883527f366841a17dae1134d4bc9e7e56693522cb9055a8f65e18556cb4"
+  "docsHash": "sha256:2ab3033adb0a203c16d046542e9831fd4006481b846e4fa9b3954fa6948f2cb3"
 }

@@ -52,8 +52,11 @@ def download(url, path, expected=None, headers=None):
 
 
 def prepare(cache):
-    token = json.load(urllib.request.urlopen("https://ghcr.io/token?service=ghcr.io&scope=repository:taucad/opencascade.js:pull", timeout=30))["token"]
-    headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.oci.image.manifest.v1+json"}
+    if all((cache / name).is_file() for name in ["image-manifest.json", "replicad-source.zip", "upstream-package.tgz", *["layer-" + str(i) + ".tgz" for i in [11,13,17,19,26,28]]]):
+        headers = {}
+    else:
+        token = json.load(urllib.request.urlopen("https://ghcr.io/token?service=ghcr.io&scope=repository:taucad/opencascade.js:pull", timeout=30))["token"]
+        headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.oci.image.manifest.v1+json"}
     manifest_path = download(OCI + "manifests/" + IMAGE, cache / "image-manifest.json", IMAGE, headers)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     image = windows_path(cache / "image")
@@ -105,7 +108,14 @@ def prepare(cache):
     return image / "opencascade.js", baseline
 
 
-def build(cache, emsdk, output, image, baseline):
+def build(cache, emsdk, output, image, baseline, json_header):
+    version = (emsdk / "upstream/emscripten/emscripten-version.txt").read_text().strip().strip('"')
+    if version != "5.0.1":
+        raise RuntimeError("Use Emscripten 5.0.1 for the pinned OCCT objects")
+    os.environ["EM_CONFIG"] = str(emsdk / ".emscripten")
+    if digest(json_header) != "9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6":
+        raise RuntimeError("Expected the nlohmann/json 3.11.3 single header")
+    browser_source = Path(__file__).resolve().parents[1] / "services/WebCADServices/native/occt-worker/browser.cpp"
     include = cache / "include"
     include.mkdir(exist_ok=True)
     for source in (image / "deps/OCCT").rglob("*"):
@@ -114,7 +124,10 @@ def build(cache, emsdk, output, image, baseline):
             if not target.exists() or digest(source) != digest(target):
                 shutil.copyfile(source, target)
     # The precompiled bindings use this exact upstream embind runtime patch.
-    shutil.copyfile(image.parent / "emsdk/upstream/emscripten/src/lib/libembind.js", emsdk / "upstream/emscripten/src/lib/libembind.js")
+    runtime = image.parent / "emsdk/upstream/emscripten/src/lib/libembind.js"
+    target = emsdk / "upstream/emscripten/src/lib/libembind.js"
+    if digest(runtime) != digest(target):
+        shutil.copyfile(runtime, target)
     baseline_types = (baseline / "dist/replicad_single.d.ts").read_text(encoding="utf-8")
     config = (cache / "replicad-build-config/custom_build_single.yml").read_text(encoding="utf-8")
     symbols = set(re.findall(r"^  - symbol: (\S+)", config, re.M))
@@ -159,11 +172,22 @@ def build(cache, emsdk, output, image, baseline):
         with (cache / log_name).open("w", encoding="utf-8") as log:
             subprocess.run([sys.executable, str(emcc), *arguments], stdout=log, stderr=subprocess.STDOUT, check=True)
     run(["-std=c++17", "-fwasm-exceptions", "-msimd128", "-O3", "-DOCCT_NO_DUMP", "-UOCC_CONVERT_SIGNALS", "-DOCCT_NO_PLUGINS", "-DIGNORE_NO_ATOMICS=1", "-frtti", "-I" + str(include), "-c", str(cpp), "-o", str(custom)], "compile.log")
+    geometry = cache / "browser.o"
+    run(["-std=c++17", "-fwasm-exceptions", "-msimd128", "-O2", "-DOCCT_NO_DUMP", "-UOCC_CONVERT_SIGNALS",
+         "-DOCCT_NO_PLUGINS", "-DIGNORE_NO_ATOMICS=1", "-frtti", "-I" + str(include),
+         "-I" + str(json_header.resolve().parents[1]),
+         "-ffile-prefix-map=" + str(json_header.resolve().parents[1]) + "=include",
+         "-ffile-prefix-map=" + str(browser_source.parent) + "=geometry",
+         "-ffile-prefix-map=" + str(include) + "=occt", "-c", str(browser_source), "-o", str(geometry)], "geometry.log")
     output.mkdir(parents=True, exist_ok=True)
-    arguments = ["-lembind", str(custom), *map(str, objects), *[str(f) for f in sorted((image / "build/occt-libraries").glob("*.a"))], "-o", str(output / "replicad_single.js"), "-fwasm-exceptions", "-sEXPORT_EXCEPTION_HANDLING_HELPERS", "-sEXPORT_ES6=1", "-sMODULARIZE", "-sALLOW_MEMORY_GROWTH=1", "-sINITIAL_MEMORY=100MB", "-sMAXIMUM_MEMORY=4GB", '-sEXPORTED_RUNTIME_METHODS=["FS","wasmMemory"]', "-sENVIRONMENT=web,worker,node", "--no-entry", "-sERROR_ON_UNDEFINED_SYMBOLS=0", "-sSTACK_SIZE=8388608", "-sWASM_BIGINT", "-msimd128", "-O3", "-sEVAL_CTORS=2", "-sMALLOC=mimalloc"]
+    arguments = ["-lembind", str(custom), str(geometry), *map(str, objects), *[str(f) for f in sorted((image / "build/occt-libraries").glob("*.a"))], "-o", str(output / "replicad_single.js"), "-fwasm-exceptions", "-sEXPORT_EXCEPTION_HANDLING_HELPERS", "-sEXPORT_ES6=1", "-sMODULARIZE", "-sALLOW_MEMORY_GROWTH=1", "-sINITIAL_MEMORY=100MB", "-sMAXIMUM_MEMORY=4GB", '-sEXPORTED_RUNTIME_METHODS=["FS","wasmMemory"]', "-sENVIRONMENT=web,worker,node", "--no-entry", "-sERROR_ON_UNDEFINED_SYMBOLS=0", "-sSTACK_SIZE=8388608", "-sWASM_BIGINT", "-msimd128", "-O3", "-sEVAL_CTORS=2", "-sMALLOC=mimalloc"]
     response = cache / "link.rsp"
     response.write_text("\n".join('"' + a.replace("\\", "/").replace('"', '\\"') + '"' for a in arguments), encoding="utf-8")
     run(["@" + str(response)], "link.log")
+    warnings = [line for line in (cache / "link.log").read_text().splitlines() if "undefined symbol:" in line]
+    for line in warnings:
+        if line.split("undefined symbol: ")[1].split()[0] not in {"_ZN23TCollection_AsciiString7IsEqualERKS_PKc", "mallinfo"}:
+            raise RuntimeError(line)
     # CJS delegates to the exact same ESM/WASM pair, avoiding a second kernel.
     (output / "replicad_single.cjs").write_text('module.exports = async function(options) { return (await import("./replicad_single.js")).default(options); };\n', encoding="utf-8")
     enum = json.loads(fragments["BRepFill_ThruSectionErrorStatus"].read_text(encoding="utf-8"))[".d.ts"]
@@ -172,11 +196,11 @@ def build(cache, emsdk, output, image, baseline):
     types = types.replace("export type OpenCascadeInstance = {", "export type OpenCascadeInstance = {\n  BRepFill_ThruSectionErrorStatus: typeof BRepFill_ThruSectionErrorStatus;")
     affine = json.loads(fragments["BRepBuilderAPI_GTransform"].read_text(encoding="utf-8"))[".d.ts"]
     types = types.replace("export type OpenCascadeInstance = {", "export type OpenCascadeInstance = {\n  BRepBuilderAPI_GTransform: typeof BRepBuilderAPI_GTransform;")
-    (output / "replicad_single.d.ts").write_text(enum + affine + types, encoding="utf-8")
+    (output / "replicad_single.d.ts").write_text(enum + affine + types.replace("export type OpenCascadeInstance = {", "export type OpenCascadeInstance = {\n  computeGeometry(shape: TopoDS_Shape, payload: string, progress?: (stage: string) => void): {shape?: TopoDS_Shape, report?: string, error?: string};"), encoding="utf-8")
     # Multi-threaded is not used by WebCAD; preserve its original upstream pair.
     for name in ["replicad_multi.js", "replicad_multi.cjs", "replicad_multi.wasm", "replicad_multi.d.ts"]:
         shutil.copyfile(baseline / "dist" / name, output / name)
-    receipt = {"schemaVersion": 1, "upstreamCommit": REPLICAD, "occtVersion": "8.0.1", "emscriptenVersion": "5.0.1", "imageManifest": IMAGE, "bindingAdded": ["BRepFill_ThruSectionErrorStatus", "BRepBuilderAPI_GTransform"], "compiledBindingCount": len(objects), "multiThreaded": "upstream unchanged; not the WebCAD execution kernel", "files": {f.name: {"sha256": digest(f), "sizeBytes": f.stat().st_size} for f in output.iterdir() if f.is_file()}}
+    receipt = {"schemaVersion": 1, "upstreamCommit": REPLICAD, "occtVersion": "8.0.1", "emscriptenVersion": "5.0.1", "imageManifest": IMAGE, "bindingAdded": ["BRepFill_ThruSectionErrorStatus", "BRepBuilderAPI_GTransform", "computeGeometry"], "compiledBindingCount": len(objects), "multiThreaded": "upstream unchanged; not the WebCAD execution kernel", "files": {f.name: {"sha256": digest(f), "sizeBytes": f.stat().st_size} for f in output.iterdir() if f.is_file()}}
     (output / "build-manifest.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(receipt), flush=True)
 
@@ -186,7 +210,10 @@ if __name__ == "__main__":
     parser.add_argument("--cache", required=True, type=Path)
     parser.add_argument("--emsdk", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--json-header", type=Path, help="Local nlohmann/json.hpp 3.11.3")
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
     image_root, upstream_package = prepare(args.cache.resolve())
-    build(args.cache.resolve(), args.emsdk.resolve(), args.output.resolve(), image_root, upstream_package)
+    header = args.json_header or download("https://raw.githubusercontent.com/nlohmann/json/v3.11.3/single_include/nlohmann/json.hpp",
+        args.cache / "json/nlohmann/json.hpp", "sha256:9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6")
+    build(args.cache.resolve(), args.emsdk.resolve(), args.output.resolve(), image_root, upstream_package, header)

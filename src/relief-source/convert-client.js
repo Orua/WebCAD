@@ -31,8 +31,17 @@ export function runSourceConvertJob(rgba,params,onProgress){
 const abortError=()=>Object.assign(new Error('已取消转换'),{code:'RELIEF_CONVERT_CANCELLED',name:'AbortError'});
 
 /** Convert in a worker when possible. opts: {onProgress(fraction,stage), signal, timeoutMs, workerFactory, allowFallback}. */
+let kernelConvert;
+export function setKernelConverter(convert){kernelConvert=convert;}
 export function convertInBackground(rgba,params,{onProgress=()=>{},signal,timeoutMs=RELIEF_CONVERT_TIMEOUT_MS,workerFactory=defaultWorkerFactory,allowFallback=true}={}){
  if(signal?.aborted)return Promise.reject(abortError());
+ if(kernelConvert&&workerFactory===defaultWorkerFactory){
+  return kernelConvert(new Uint8Array(rgba),params,signal).then(out=>{
+    if(signal?.aborted)throw abortError();
+    onProgress(1,'done');
+    return {...out,where:'worker'};
+  });
+ }
  let worker=null;try{worker=workerFactory();}catch{worker=null;}
  if(!worker){
   if(!allowFallback)return Promise.reject(Object.assign(new Error('浏览器不支持后台转换'),{code:'RELIEF_WORKER_UNAVAILABLE'}));

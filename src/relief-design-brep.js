@@ -77,7 +77,7 @@ export function prepareReliefDesignRelief({fit,solved,entry,expectedDraftRevisio
    controls:{columns:cols,rows,mode:F.mode,locked:encodeU8(lockedU8),lockedSha256:sha(lockedU8),controlsSha256:controlsSha256(values,depthMm,F.mode),maxDeltaMm:D},
    mask:{generator:RELIEF_DESIGN_MASK_GENERATOR,regionsSha256:regionsSha256(mask.regions)},
    audit:{deviationPolicy:fit.options.deviationPolicy??'strict',designId:fit.designId,draftRevision:fit.draftRevision,draftFingerprint:fit.source.draftFingerprint,fieldFingerprint:fit.source.fieldFingerprint,optionsFingerprint:fit.source.optionsFingerprint,
-    ...(F.report.provisional?{servicesFirstFit:{acceptanceToleranceMm:F.report.acceptanceToleranceMm}}:{}),
+    ...(F.report.provisional?{fitRequest:{acceptanceToleranceMm:F.report.acceptanceToleranceMm}}:{}),
     metrics:{trainingMaxMm:F.report.metrics.training.maxMm,independentMaxMm:F.report.metrics.independent.maxMm,protectionMaxMm:F.report.metrics.protection.maxMm,deviationKind:'sampled-not-global'}}}};
  // Locked (protected) controls must be exactly zero after translation.
  for(let k=0;k<locked.length;k++)if(locked[k]&&values[Math.floor(k/cols)][k%cols]!==0)stale('受保护控制点不为零，拟合数据不可信');
@@ -87,8 +87,6 @@ export function prepareReliefDesignRelief({fit,solved,entry,expectedDraftRevisio
  const cross=circularEdgeConflict(support,placement,mask.regions,F.widthMm,F.heightMm);
  if(cross){block('RELIEF_OUTSIDE_FACE',`边 ${cross.edgeIndex}（R${+cross.radiusMm.toFixed(3)}，中心 [${cross.centerMm.map(v=>+v.toFixed(3)).join(', ')}]）距图案中心 ${+cross.distanceMm.toFixed(3)} mm`);return done();}
  const complexity=reliefDesignComplexity(params);
- // Services-first nets are computed on Services (never locally), so local complexity does not gate them.
- // Complexity selects an executor at preview time; it does not invalidate the authored candidate.
  return {status:'prepared',blockers:[],geometryReady:false,brepComputed:false,commitState:'notCommitted',
   fingerprints:{sourceSha256:support.sourceSha256,draftFingerprint:fit.source.draftFingerprint,fieldFingerprint:fit.source.fieldFingerprint,optionsFingerprint:fit.source.optionsFingerprint,controlsSha256:params.designBinding.controls.controlsSha256,regionsSha256:params.designBinding.mask.regionsSha256},
   maskReport:{...mask.report,simplifiedVertexCount:mask.vertexCount,boundary:'retained-grid-cell-boundary-not-new-exact-circle'},

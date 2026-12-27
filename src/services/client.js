@@ -19,7 +19,7 @@ export function servicesConnectionTimeoutMessage({op,elapsedMs,timeoutMs,bytes=0
  // Prefer route labels without a leading "/" so businessReason keeps the Chinese guidance.
  const label=String(op||'unknown').replace(/^\/+/, '');
  const key=idempotencyKey?`，请求/幂等键 ${idempotencyKey}`:'';
- return `SERVICES_CONNECTION_UNKNOWN：后台计算超时或断线，操作 ${label}，已用 ${Math.round(Number(elapsedMs)||0)}ms / 限时 ${Math.round(Number(timeoutMs)||0)}ms，请求体 ${sizeClass}（${body}B）${key}。先 getServicesRequest 查询，勿盲目重算。`;
+ return `SERVICES_CONNECTION_UNKNOWN：标志文件转换超时或断线，操作 ${label}，已用 ${Math.round(Number(elapsedMs)||0)}ms / 限时 ${Math.round(Number(timeoutMs)||0)}ms，请求体 ${sizeClass}（${body}B）${key}。请核对文件转换状态。`;
 }
 
 /** Phase-specific Services HTTP timeouts (ms). Upload/result/submit scale with payload; submit floor matches serverWaitMs (180s). */
@@ -30,18 +30,18 @@ export function servicesRequestTimeoutMs(phase,{bytes=0}={}){
  // Live 2026-10-28: ~3MB POST /v1/compute/jobs aborted at client 30000 while upload already scaled (~209s).
  if(phase==='submit')return Math.max(180000,Math.min(600000,180000+Math.ceil(n/1024)*25));
  // Remote capabilities may take 15–19s; give headroom. Poll/cancel/recover aligned to 60s.
- if(phase==='capabilities'||phase==='poll'||phase==='cancel'||phase==='recover')return 60000;
+ if(phase==='poll'||phase==='cancel')return 60000;
  return 60000;
 }
 
 export function createServicesClient({config,credential,fetchImpl=globalThis.fetch,now=Date.now,delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
  const read=()=>config?normalizeServicesConfig(config):getServicesConfig();
- let defaultWaitHandler=null,visitorReadyFor='';
+ let visitorReadyFor='';
  async function sendRequest(route,{method='GET',body,headers={},binary=false,timeoutMs,idempotencyKey}={}){
-  const settings=read();if(!settings.enabled||!settings.url)throw serviceError('CAPABILITY_UNAVAILABLE','请先连接后台计算');
+  const settings=read();if(!settings.enabled||!settings.url)throw serviceError('CAPABILITY_UNAVAILABLE','请先配置标志文件转换');
   const siteSession=settings.authMode==='siteSession';
   let existing='';if(!siteSession&&credential===undefined){const saved=getServicesConfig();if(settings.url===saved.url)existing=getServicesCredential();}
-  const auth=credential??existing;if(!auth&&!siteSession)throw serviceError('SERVICES_AUTH_REQUIRED','请在“计算设置”连接后台计算');
+  const auth=credential??existing;if(!auth&&!siteSession)throw serviceError('SERVICES_AUTH_REQUIRED','请先配置标志文件转换');
   if(siteSession&&method!=='GET'&&visitorReadyFor!==settings.url)await handshake();
   if(!/^\/v1\/[a-zA-Z0-9/_-]+$/.test(route))throw serviceError('PARAM_SCHEMA_INVALID','Services 路由无效');
   const url=new URL(settings.url);url.searchParams.set('route',route);let response;
@@ -50,7 +50,7 @@ export function createServicesClient({config,credential,fetchImpl=globalThis.fet
   const began=now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),limit);
   try{response=await fetchImpl(url.href,{method,body,headers:{...headers,...(siteSession?{'X-WebCAD-Compute':'1'}:{Authorization:`Bearer ${auth}`})},redirect:'error',credentials:siteSession?'same-origin':'omit',cache:'no-store',signal:controller.signal});}catch{clearTimeout(timer);const elapsedMs=Math.max(0,now()-began);throw serviceError('SERVICES_CONNECTION_UNKNOWN',servicesConnectionTimeoutMessage({op:route,elapsedMs,timeoutMs:limit,bytes:bodyBytes,idempotencyKey}),{observation:'unknown',op:route,elapsedMs,timeoutMs:limit,bodyBytes,bodySizeClass:servicesBodySizeClass(bodyBytes),...(idempotencyKey?{idempotencyKey}:{})});}
   try{
-  if(!response.ok){let error;try{error=await response.json();}catch{}const fallback=response.status===404?'后台计算接口未找到，请核对当前计算地址':response.status===401?(siteSession?'同域计算版本尚未就绪，请核对 Services 发布':'计算端专用授权无效，请检查设置'):`后台计算请求失败（HTTP ${response.status}）`;throw serviceError(error?.code??'SERVICES_REQUEST_FAILED',error?.message??fallback,{httpStatus:response.status,supportBinding:error?.supportBinding,blendDiagnostics:error?.blendDiagnostics,stage:error?.stage,diagnosticsRef:error?.diagnosticsRef,commitState:error?.commitState??error?.commit,recoveryAction:error?.recoveryAction});}
+  if(!response.ok){let error;try{error=await response.json();}catch{}const fallback=response.status===404?'未找到文件转换地址':response.status===401?(siteSession?'本站文件转换暂不可用':'文件转换凭据无效'):`文件转换失败（HTTP ${response.status}）`;throw serviceError(error?.code??'SERVICES_REQUEST_FAILED',error?.message??fallback,{httpStatus:response.status,supportBinding:error?.supportBinding,blendDiagnostics:error?.blendDiagnostics,stage:error?.stage,diagnosticsRef:error?.diagnosticsRef,commitState:error?.commitState??error?.commit,recoveryAction:error?.recoveryAction});}
   return binary?new Uint8Array(await response.arrayBuffer()):await response.json();
   }finally{clearTimeout(timer);}
  }
@@ -61,16 +61,15 @@ export function createServicesClient({config,credential,fetchImpl=globalThis.fet
   }
   return traceDebug('services',route,{method:options.method||'GET',timeoutMs:options.timeoutMs,bytes},()=>sendRequest(route,options));
  }
- async function capabilities(){const value=await request('/v1/capabilities',{timeoutMs:servicesRequestTimeoutMs('capabilities')});if(value.protocolVersion!=='1.0'||!value.supportedClientProtocolRange?.includes('1.0'))throw serviceError('SERVICES_PROTOCOL_MISMATCH','Services 协议版本不兼容');if(read().authMode==='siteSession'&&value.anonymousCompute?.isolationVersion!==1)throw serviceError('SERVICES_PROTOCOL_MISMATCH','本站计算尚未发布访客隔离版本，请更新 Services 后再连接');return value;}
  async function handshake(){
   const challenge=globalThis.crypto.randomUUID().replaceAll('-',''),started=now();
   const value=await request('/v1/hello/'+challenge,{timeoutMs:5000});
-  if(value.service!=='webcad-services'||value.protocolVersion!=='1.0'||value.handshakeVersion!==1||value.challenge!==challenge||value.authorized!==true)throw serviceError('SERVICES_PROTOCOL_MISMATCH','计算接口握手格式不匹配，请核对 Services 版本');
-  const settings=read();if(settings.authMode==='siteSession'){if(value.visitorIsolationVersion!==1)throw serviceError('SERVICES_PROTOCOL_MISMATCH','本站计算尚未发布访客隔离版本，请更新 Services 后再连接');visitorReadyFor=settings.url;}
+  if(value.service!=='webcad-services'||value.protocolVersion!=='1.0'||value.handshakeVersion!==1||value.challenge!==challenge||value.authorized!==true)throw serviceError('SERVICES_PROTOCOL_MISMATCH','文件转换协议不匹配');
+  const settings=read();if(settings.authMode==='siteSession'){if(value.visitorIsolationVersion!==1)throw serviceError('SERVICES_PROTOCOL_MISMATCH','本站文件转换缺少访客隔离支持');visitorReadyFor=settings.url;}
   return {status:'connected',protocolVersion:value.protocolVersion,gatewayBuildId:value.gatewayBuildId,elapsedMs:Math.max(0,now()-started)};
  }
- async function upload(file,{kind='logo'}={}){if(!['logo','brep','mesh','raster'].includes(kind)||file.size<1||file.size>(kind==='mesh'?128:20)*1024*1024)throw serviceError('SIZE_LIMIT','源资产超过当前 Services 的 20 MiB 输入上限');const bytes=new Uint8Array(await file.arrayBuffer()),hash=await sha256(bytes),asset=await request('/v1/assets',{method:'POST',body:bytes,headers:{'Content-Type':'application/octet-stream','X-File-Name':encodeURIComponent(file.name),'X-Asset-Kind':kind},timeoutMs:servicesRequestTimeoutMs('upload',{bytes:bytes.length})});if(asset.sha256!==hash||asset.bytes!==bytes.length)throw serviceError('ARTIFACT_CORRUPT','上传源文件哈希不一致');return asset;}
- async function submit(kind,payload,idempotencyKey){if(!['logo/inspect','logo/convert','compute/jobs'].includes(kind)||!idempotencyKey)throw serviceError('PARAM_SCHEMA_INVALID','请使用明确任务与幂等键');const body=JSON.stringify(payload);try{return await request(`/v1/${kind}`,{method:'POST',body,headers:{'Content-Type':'application/json','Idempotency-Key':idempotencyKey},timeoutMs:servicesRequestTimeoutMs('submit',{bytes:body.length}),idempotencyKey});}catch(error){error.idempotencyKey=idempotencyKey;if(error.code==='SERVICES_CONNECTION_UNKNOWN'&&!String(error.message||'').includes('getServicesRequest'))error.message=servicesConnectionTimeoutMessage({op:`v1/${kind}`,elapsedMs:error.elapsedMs,timeoutMs:error.timeoutMs,bytes:error.bodyBytes??body.length,idempotencyKey});throw error;}}
+ async function upload(file,{kind='logo'}={}){if(!['logo','raster'].includes(kind)||file.size<1||file.size>20*1024*1024)throw serviceError('SIZE_LIMIT','源资产超过当前 Services 的 20 MiB 输入上限');const bytes=new Uint8Array(await file.arrayBuffer()),hash=await sha256(bytes),asset=await request('/v1/assets',{method:'POST',body:bytes,headers:{'Content-Type':'application/octet-stream','X-File-Name':encodeURIComponent(file.name),'X-Asset-Kind':kind},timeoutMs:servicesRequestTimeoutMs('upload',{bytes:bytes.length})});if(asset.sha256!==hash||asset.bytes!==bytes.length)throw serviceError('ARTIFACT_CORRUPT','上传源文件哈希不一致');return asset;}
+ async function submit(kind,payload,idempotencyKey){if(!['logo/inspect','logo/convert'].includes(kind)||!idempotencyKey)throw serviceError('PARAM_SCHEMA_INVALID','请使用明确任务与幂等键');const body=JSON.stringify(payload);try{return await request(`/v1/${kind}`,{method:'POST',body,headers:{'Content-Type':'application/json','Idempotency-Key':idempotencyKey},timeoutMs:servicesRequestTimeoutMs('submit',{bytes:body.length}),idempotencyKey});}catch(error){error.idempotencyKey=idempotencyKey;if(error.code==='SERVICES_CONNECTION_UNKNOWN'&&!String(error.message||'').includes('标志文件转换'))error.message=servicesConnectionTimeoutMessage({op:`v1/${kind}`,elapsedMs:error.elapsedMs,timeoutMs:error.timeoutMs,bytes:error.bodyBytes??body.length,idempotencyKey});throw error;}}
  const cancelJob=jobId=>request("/v1/jobs/"+jobId+"/cancel",{method:"POST",timeoutMs:servicesRequestTimeoutMs('cancel')});
  const getJob=jobId=>request(`/v1/jobs/${jobId}`,{timeoutMs:servicesRequestTimeoutMs('poll')});
  async function durableGetJob(jobId,{retries=6}={}){
@@ -84,21 +83,12 @@ export function createServicesClient({config,credential,fetchImpl=globalThis.fet
   }
   throw last;
  }
- async function wait(job,{signal,onProgress=()=>{},onWaitTimeout=defaultWaitHandler,waitTimeoutMs=read().serverWaitMs,pollIntervalMs=1000}={}){
-  if(!Number.isInteger(waitTimeoutMs)||waitTimeoutMs<1||waitTimeoutMs>900000)throw serviceError('PARAM_SCHEMA_INVALID','等待提醒时间无效');
-  const began=now();let reminderAt=began,current=job,lastPhase='';
+ async function wait(job,{signal,onProgress=()=>{},pollIntervalMs=1000}={}){
+  const began=now();let current=job,lastPhase='';
   while(['queued','running'].includes(current.execution)){
    onProgress({execution:current.execution,stage:current.stage??null,elapsedMs:now()-began});
    const phase=String(current.execution)+':'+String(current.stage??'');if(phase!==lastPhase){lastPhase=phase;debugJournal.record('services','job-phase',{jobId:current.jobId,execution:current.execution,stage:current.stage,elapsedMs:now()-began});}
    if(signal?.aborted)throw serviceError('OBSERVATION_CANCELLED','已停止等待，任务须另行查询',{jobId:job.jobId,idempotencyKey:job.requestKey,commitState:'unknown'});
-   if(now()-reminderAt>=waitTimeoutMs){
-    if(!onWaitTimeout)throw serviceError('SERVICES_WAIT_DECISION_REQUIRED','任务仍在进行，请选择继续等待或停止运算',{jobId:job.jobId,idempotencyKey:job.requestKey,commitState:'unknown',requiresDecision:true,execution:current.execution});
-    const decision=await onWaitTimeout({jobId:job.jobId,requestKey:job.requestKey,elapsedMs:now()-began,execution:current.execution});
-    if(decision==='continue')reminderAt=now();
-    else if(decision==='stop'){
-     try{await cancelJob(job.jobId);const stopAt=now();let stopped=await durableGetJob(job.jobId);while(['queued','running'].includes(stopped.execution)&&now()-stopAt<10000){await delay(250);stopped=await durableGetJob(job.jobId);}if(['queued','running'].includes(stopped.execution))throw serviceError('SERVICES_CONNECTION_UNKNOWN','已请求停止，但终止结果仍需核对');throw serviceError('SERVICES_JOB_CANCELLED','已停止本次操作，当前工程保留',{jobId:job.jobId,idempotencyKey:job.requestKey,execution:stopped.execution,commitState:'notCommitted'});}catch(error){error.jobId=job.jobId;error.idempotencyKey=job.requestKey;if(error.code!=='SERVICES_JOB_CANCELLED')error.commitState='unknown';throw error;}
-    }else throw serviceError('PARAM_SCHEMA_INVALID','等待决定必须为 continue 或 stop');
-   }
    await delay(pollIntervalMs);
    try{current=await durableGetJob(job.jobId);}catch(error){
     // Connection blip after a known jobId: try request-key recovery before declaring unknown.
@@ -118,10 +108,8 @@ export function createServicesClient({config,credential,fetchImpl=globalThis.fet
   }
   const manifest=await request(job.requestKey?`/v1/requests/${job.requestKey}/result`:`/v1/jobs/${job.jobId}/result`,{timeoutMs:servicesRequestTimeoutMs('result')});if(manifest.jobId!==job.jobId||manifest.inputFingerprint!==job.inputFingerprint)throw serviceError('RESULT_MISMATCH','任务结果指纹不一致');
   if(job.requestBinding&&JSON.stringify(manifest.requestBinding)!==JSON.stringify(job.requestBinding))throw serviceError('RESULT_MISMATCH','服务未返回对应请求的安装绑定');
-  if(manifest.geometryArtifact){const artifact=manifest.geometryArtifact,geometryBytes=await request(`/v1/artifacts/${artifact.artifactId}`,{binary:true,timeoutMs:servicesRequestTimeoutMs('artifact',{bytes:artifact.bytes||0})});if(geometryBytes.length!==artifact.bytes||await sha256(geometryBytes)!==artifact.sha256)throw serviceError('ARTIFACT_CORRUPT','精确结果完整性失败');return {manifest,geometryBytes};}
-  if(manifest.gridArtifact){const a=manifest.gridArtifact,bytes=await request(`/v1/artifacts/${a.artifactId}`,{binary:true,timeoutMs:servicesRequestTimeoutMs('artifact',{bytes:a.bytes||0})});if(bytes.length!==a.bytes||await sha256(bytes)!==a.sha256)throw serviceError('ARTIFACT_CORRUPT','高度网格产物校验失败');return {manifest,result:JSON.parse(new TextDecoder().decode(bytes))};}
   const bytes=await request(`/v1/artifacts/${manifest.artifactId}`,{binary:true,timeoutMs:servicesRequestTimeoutMs('artifact',{bytes:manifest.bytes||0})});if(bytes.length!==manifest.bytes||await sha256(bytes)!==manifest.artifactSha256)throw serviceError('ARTIFACT_CORRUPT','结果产物校验失败');return {manifest,result:JSON.parse(new TextDecoder().decode(bytes))};
  }
- return {setWaitHandler:handler=>{if(handler!==null&&typeof handler!=="function")throw serviceError("PARAM_SCHEMA_INVALID","Wait handler must be a function");defaultWaitHandler=handler;},handshake,capabilities,upload,submit,getJob,wait,getRequest:key=>request(`/v1/requests/${key}`,{timeoutMs:servicesRequestTimeoutMs('poll')}),cancelJob:jobId=>request(`/v1/jobs/${jobId}/cancel`,{method:'POST',timeoutMs:servicesRequestTimeoutMs('cancel')}),recoverJob:(jobId,approval,idempotencyKey)=>request(`/v1/jobs/${jobId}/recover`,{method:'POST',body:JSON.stringify(approval),headers:{'Content-Type':'application/json','Idempotency-Key':idempotencyKey},timeoutMs:servicesRequestTimeoutMs('recover')})};
+ return {handshake,upload,submit,getJob,wait,cancelJob};
 }
 export const servicesClient=createServicesClient();

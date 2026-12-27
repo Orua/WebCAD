@@ -5,8 +5,7 @@ import {convertRgbaToHeightGrid,encodeHeightGrid,RELIEF_CONVERT_LIMITS,autoGridS
 import {convertInBackground,decodeTargetSize,downscaleRgba} from '../../relief-source/convert-client.js';
 import {createReliefHeightSource,PHOTO_HEIGHTMAP_CONFIRMATION} from '../../relief-source/source.js';
 import {humanError} from '../../error-recovery.js';
-import {sourceConvertWorkerParams,convertSourceOnServices,reliefServicesReady} from '../../services/relief-pipeline.js';
-import {getServicesConfig} from '../../services/settings.js';
+import {sourceConvertWorkerParams} from '../../services/relief-pipeline.js';
 
 /** Default max protrusion for high-relief feel (several mm relative to a typical plate). */
 export const DEFAULT_RELIEF_DEPTH_MM=3;
@@ -22,7 +21,6 @@ export async function decodeImageFile(file){
   let rgba=ctx.getImageData(0,0,bitmap.width,bitmap.height).data,width=bitmap.width,height=bitmap.height,fileBytes=bytes,mime=file.type||'image/png',downscaledFrom=null;
   const t=decodeTargetSize(width,height);
   if(t.downscaled){
-   // Deterministic area-average (not browser canvas resampling) so browser and Services see the same pixels.
    rgba=downscaleRgba(rgba,width,height,t.width,t.height);downscaledFrom={width,height};width=t.width;height=t.height;
    canvas.width=width;canvas.height=height;ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba),width,height),0,0);
    const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));fileBytes=blob?new Uint8Array(await blob.arrayBuffer()):null;mime='image/png';
@@ -43,7 +41,7 @@ export function heightPanelRequest(v,{image,sizeMm,precisionMm}={}){
  if(usePhoto){settings.mode='photoRelief';settings.photo=v.photo===undefined?defaultPhotoReliefParams():normalizePhotoReliefParams(v.photo);}
  return {settings,depthMm:n(v.depth,'最大凸起高度'),edgeKeepoutMm:n(v.keepout??0,'边缘留空'),edgeFadeMm:n(v.fade??0,'边缘过渡'),interpretation:usePhoto?'shadedReference':'authoredHeightMap'};
 }
-export function createReliefHeightPanel({element,button,field,onApply,getCurrent,getPrecision=()=>.05,getSizeMm=()=>null,servicesReady=()=>reliefServicesReady('reliefSourceConvert'),convertRemote=convertSourceOnServices}){
+export function createReliefHeightPanel({element,button,field,onApply,getCurrent,getPrecision=()=>.05,getSizeMm=()=>null}){
  const panel=element('details',{}),summary=element('summary',{},'从图片导入高度');
  const hint=element('p',{class:'property-footnote'},'设置最大凸起高度后选图即可：高度图按灰度；照片 / 光影图自动用照片浮雕转换，直接生成可预览的高度场（再求解得 BRep 曲面）。默认偏高浮雕。');
  const why=element('p',{class:'property-footnote','aria-live':'polite'});why.style.cssText='color:var(--warning,#b45309)';
@@ -135,23 +133,17 @@ export function createReliefHeightPanel({element,button,field,onApply,getCurrent
    const interpretation=resolveUse();
    const r=heightPanelRequest({columns:columns.value,black:black.value,white:white.value,gamma:gamma.value,blur:blur.value,invert:invert.checked,depth:depth.value,keepout:keepout.value,fade:fade.value,use:interpretation,photo:photoParams()},ctx());
    const params=sourceConvertWorkerParams({width:image.width,height:image.height,settings:r.settings,depthMm:r.depthMm,machiningPrecisionMm:getPrecision()});
-   let grid,settings=params.settings,where='浏览器转换（Services 未启用）';
-   const ready=await servicesReady();
-   if(!ready&&getServicesConfig().configured)throw Object.assign(new Error('Services 未就绪，无法转换图片；请检查连接和转换能力'),{code:'SERVICES_UNAVAILABLE'});
-   if(ready){info.textContent='正在上传图片并等待 Services 转换…';abort=new AbortController();cancel.hidden=false;progress.hidden=false;progress.removeAttribute('value');const out=await convertRemote({rgba:image.rgba,params,signal:abort.signal,onProgress:state=>{info.textContent=`Services 转换：${state.execution==='queued'?'排队中':'计算中'}${state.stage?' · '+state.stage:''}（${Math.round(state.elapsedMs/1000)} 秒）`;},context:window.webcad.api.getState().context,imageSha256:image.sha256,fileBytes:image.fileBytes,mime:image.mime,fileName:image.name});grid=out.grid;settings=out.settings??params.settings;where='Services 转换';}
-   if(!grid){
-    abort=new AbortController();cancel.hidden=false;progress.hidden=false;progress.value=0;
-    const stages={lighting:'光照抑制',bands:'分层',mask:'主体识别',envelope:'体量包络',compose:'合成',done:'完成'};
-    const out=await convertInBackground(image.rgba,params,{signal:abort.signal,onProgress:(f,st)=>{progress.value=f;info.textContent=`正在转换高度图… ${Math.round(f*100)}%${stages[st]?' · '+stages[st]:''}`;}});
-    grid=out.grid;if(out.where==='main')where+='（主线程）';
-   }
+   const settings=params.settings,where='本地转换';
+   abort=new AbortController();cancel.hidden=false;progress.hidden=false;progress.removeAttribute('value');
+   info.textContent='正在计算高度图…';
+   const {grid}=await convertInBackground(image.rgba,params,{signal:abort.signal,allowFallback:false});
    const asked=r.settings,note=asked.columns!==grid.columns||asked.rows!==grid.rows?`，已按节点上限由 ${asked.columns}×${asked.rows} 降采样`:'';
    const source=createReliefHeightSource({original:{sha256:image.sha256,name:image.name.slice(0,255)},interpretation:r.interpretation,settings,grid});
    onApply({source,depthMm:r.depthMm,edgeKeepoutMm:r.edgeKeepoutMm,edgeFadeMm:r.edgeFadeMm});
    const modeNote=settings.mode==='photoRelief'?'，照片浮雕':'';
    info.textContent=`已应用到草稿（${grid.columns}×${grid.rows}${String(columns.value).trim()===''?' 自动':''}${note}，最大凸起 ${r.depthMm} mm${modeNote}，${where}，加工精度 ${params.machiningPrecisionMm} mm）；保存草稿并重新求解后生成 BRep 曲面。`;
    preview();
-  }catch(e){info.textContent=e?.code==='RELIEF_CONVERT_CANCELLED'||e?.code==='SERVICES_JOB_CANCELLED'||e?.name==='AbortError'?'已取消转换；草稿未改变。':humanError(e);}
+  }catch(e){info.textContent=e?.code==='RELIEF_CONVERT_CANCELLED'||e?.name==='AbortError'?'已取消转换；草稿未改变。':humanError(e);}
   finally{running=false;abort=null;cancel.hidden=true;progress.hidden=true;}
   sync();
  }

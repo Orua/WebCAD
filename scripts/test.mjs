@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const groups = {
   contracts: [
-    'accepted-capabilities',
+    'accepted-capabilities','browser-geometry',
     'performance-preparation','performance-runtime','performance-api','performance-viewport','performance-quality-install',
     'public-edition',
     'agent-state-observer','agent-floating-toggle','agent-host-workspace','agent-metal-routing','agent-run-envelope','message-presenter', 'tool-reading-guide', 'deploy-plan',

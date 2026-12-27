@@ -61,6 +61,7 @@ import { buildQuickModel } from './quick-models.js';
 import { buildLogoOnPlane, buildVectorProfile } from './logo-model.js';
 import {buildRelief} from './modeling/manufacturing/relief.js';
 import {prepareCompiledReliefPlan} from './services/relief-plan.js';
+import {computeExact,exactProcessing,exactDesign} from './modeling/exact-geometry.js';
 import {prepareShoulderPlan} from './services/shoulder-plan.js';
 import {inspectFaceRoundSource} from './services/face-round-plan.js';
 import {geometryFeatureSignature} from './services/geometry-signature.js';
@@ -313,6 +314,19 @@ export class CadKernel {
     if(feature.op==='remove'){if(!sources.length)throw new Error('请选择要删除的实体');return null;}
     if(sources.some(s=>s.geometryType==='mesh')&&!['transform','copy','meshReliefEdit','meshBoolean','meshReconstruct'].includes(feature.op))throw meshError('MESH_TOOL_UNAVAILABLE','This precise BRep tool does not operate on raw meshes; source is retained.');
     const source = () => { if (sources.length !== 1) throw new Error('此操作需要选择一个实体'); return sources[0]; };
+    const progress=label=>this.reportRebuildProgress('feature',label,{featureId:feature.id});
+    // A stale imported checkpoint must re-run its original exact algorithm.
+    // Native and ordinary local operations share the same heap and transaction.
+    const legacy=feature.exactRecipe||feature.compiledCheckpoint&&feature.compiledCheckpoint.kind!=='local-rebuild';
+    const spatial=['fillet','smoothTransition'].includes(feature.op)&&p.selector?.edgesNear&&
+      p.selector.edgesNear.sharpOnly!==false&&Object.keys(p).every(k=>k==='radius'||k==='selector');
+    const boundary=feature.op==='round'&&p.faceIds?.length===1&&['auto','edge'].includes(p.mode??'auto')&&
+      (p.strength??.5)===.5&&Object.keys(p).every(k=>['mode','strength','faceIds','radiusMm'].includes(k));
+    if(feature.op==='deform'||boundary||spatial||
+       legacy&&(['union','cut'].includes(feature.op)||feature.op==='relief'&&!p.designBinding)){
+      const result=exactProcessing(this.oc,cad,sources,{...feature,params:p},progress);
+      if(result)return result;
+    }
     switch (feature.op) {
       case 'meshReliefPlate': return new MeshShape(makeReliefPlate(p),{units:'mm',sourceFormat:'generated-mesh',report:{authoritativeEditableKind:'mesh-f64',recipeVersion:1}});
       case 'meshHeightfieldRelief': {
@@ -434,10 +448,21 @@ export class CadKernel {
       case 'curvedLogo': return buildCurvedLogo(source(),p,cad);
       case 'scultaPart': return buildScultaFeature(p,cad,feature.reconstruction);
       case 'fittedSurface': return buildFittedSurface(p,cad);
-      case 'reliefShoulder': throw Object.assign(new Error('中央肩部需要已配置的 Services；离线仅能打开已保存结果'),{code:'SERVICES_CONFIG_REQUIRED'});
+      case 'reliefShoulder': {
+        const input=source();
+        const plan=prepareShoulderPlan(input,p,this.oc,cad,{inMemory:true});
+        const {shape,report}=computeExact(this.oc,cad,input,{
+          operation:feature.op,semanticVersion:plan.semanticVersion,strategy:'source-boundary-replacement',
+          params:{...plan.params,faceIntent:plan.selectionIntent}
+        },label=>this.reportRebuildProgress('feature',label,{featureId:feature.id}));
+        shape.reliefReport={...report.shoulderReport,kernelVersion:report.kernelVersion};
+        return shape;
+      }
       case 'relief': {
         // Fit-bound relief: re-verify frozen source bytes, face, placement, masks and controls before any geometry.
         if(p.designBinding){const shape=source();verifyReliefDesignBinding(p,{sourceSha256:execution.sourceFingerprint?.slice(7),support:readPlanarSupport(shape,p.faceId,cad,referencePlanarFace)});}
+        if(p.designBinding&&(p.designBinding.audit?.fitRequest||p.designBinding.audit?.servicesFirstFit||legacy||execution.reliefDesigns?.some(d=>d.id===p.designBinding.audit?.designId&&d.draft.heightSource)))
+          return exactDesign(this.oc,cad,source(),feature,execution.reliefDesigns,progress);
         return buildRelief(source(),p,this.oc,cad,{onProgress:this.onProgress,layerCache:this.reliefLayerCache,sourceFingerprint:execution.sourceFingerprint});
       }
       case 'badge': return buildBadge(source(),p,cad);
@@ -1570,7 +1595,7 @@ export class CadKernel {
                 snapshots:(feature.refs??[]).map(id=>this.geometrySourceSnapshot(next.get(id)))
               }:undefined;
               shape=await this.operation(resolved,inputs,document.imports||{},document.features,{sourceFingerprint,
-                workbenchCheckpoint,rebuildVolumes:this.#rebuildVolumes});
+                workbenchCheckpoint,reliefDesigns:document.reliefDesigns,rebuildVolumes:this.#rebuildVolumes});
             }
             if(checkpoint&&feature.op==='subdBody'&&shape.subdApproximation&&!shape.subdApproximation.cageToWorld){
               // Legacy checkpoint witnesses were in the original cage frame.

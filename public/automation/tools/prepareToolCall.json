@@ -2,7 +2,7 @@
   "id": "prepareToolCall",
   "title": "prepareToolCall",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -80,7 +80,7 @@
     "浮雕"
   ],
   "inputContract": "prepareToolCall({context,toolId,args?})；续接{context,callPreparationId,answers:{问题answerPath:答案}}。全部工具卡都有preparation入口。建模操作会路由prepareOperation；页面方法、编辑命令和文件工具预检后返回原工具nextCall。",
-  "outputContract": "prepared/needs_input/routed/blocked/guidance，均not_committed；不执行、不取消、不重试、不改变权限。只能补当前身份、唯一实体和真实特征版本；设计值和来源不猜。HOST_MANAGED_TOOL给出当前公开替代，不能绕过宿主。预检只验证输入结构；真实来源、任务阶段、Services与几何由原工具核验。见api.prepare-tools。",
+  "outputContract": "prepared/needs_input/routed/blocked/guidance，均not_committed；不执行、不取消、不重试、不改变权限。只能补当前身份、唯一实体和真实特征版本；设计值和来源不猜。HOST_MANAGED_TOOL给出当前公开替代，不能绕过宿主。预检只验证输入结构；真实来源、任务阶段与几何由原工具核验。见api.prepare-tools。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -110,60 +110,24 @@
   },
   "selectionGuide": {
     "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
+    "groupTitle": "本地计算与标志识别",
     "chooseWhen": "所有工具共用只读参数预检；按字段问询并返回原工具nextCall，建模转prepareOperation，宿主和不可用入口明确返回blocker，不执行或绕过权限。",
     "alternatives": [
       {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
+        "id": "getLocalCalculation",
+        "chooseWhen": "读取本机下一次建模的等待提醒时间。"
       },
       {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
+        "id": "setLocalCalculation",
+        "chooseWhen": "更新本地计算提醒时间，不改变正在执行的操作。"
       },
       {
         "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
+        "chooseWhen": "读取标志文件转换地址和启用状态，建模无需配置。"
       },
       {
         "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
+        "chooseWhen": "设置标志文件转换地址，仅用于标志识别。"
       },
       {
         "id": "prepareOperation",
@@ -193,5 +157,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4f0b1be175fa6e0d31ca449866d09e2ac2b2a44d1f08cb1ef9ded2e8544ac345"
+  "docsHash": "sha256:e8441a38ef10deeb8b80520dbbf1e0616a8520b16248f73af92e6c9c4666ff9b"
 }

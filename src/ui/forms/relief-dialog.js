@@ -44,11 +44,11 @@ export function showReliefDialog({getState,openDialog,element,button,emit,close,
  const preview=button('预览曲面',async()=>{if(busy||!file)return;setBusy(true);const ticket=generation;ready=false;stopGuide();
   try{await canceling;await emit('cancelPreview',{});if(!processed)await process();if(!live||ticket!==generation)return;
    const p=read();status.textContent='正在生成浮雕预览…';const t0=performance.now();
-   const timer=setInterval(()=>{const routing=window.webcad?.api?.getServicesRouting?.();const remote=routing?.lastDecision?.executor==='remote';status.textContent=`${remote?'后台服务':'浏览器'}正在计算浮雕 · ${((performance.now()-t0)/1000).toFixed(0)} 秒${routing?.pendingWait?.jobId?' · 同一任务等待中':''}`;},1000);
+   const timer=setInterval(()=>{status.textContent='正在计算浮雕 · '+((performance.now()-t0)/1000).toFixed(1)+' 秒';},500);
    let result;try{result=await emit('preview',{op:'relief',params:{...p,_targetRefs:[target]}});}finally{clearInterval(timer);}
    if(!live||ticket!==generation)return;if(!result||result===false){status.textContent='未能生成浮雕；请查看错误，调整大小、位置或高度。';return;}
-   ready=true;const report=result.reliefReport,routing=window.webcad?.api?.getServicesRouting?.(),executor=routing?.lastDecision?.executor==='remote'?'后台服务':'浏览器';
-   status.textContent=`预览完成 · ${executor} · ${((performance.now()-t0)/1000).toFixed(1)} 秒。`+(report?.layerCount?`${report.layerCount} 个矢量层；核对层次和原表面后应用。`:report?`${report.mode==='engrave'?'去除':'增加'} ${(report.removedMm3||report.addedMm3||0).toFixed(3)} mm³；核对位置和起伏后应用。`:'核对位置和起伏后应用。');
+   ready=true;const report=result.reliefReport;
+   status.textContent=`预览完成 · ${((performance.now()-t0)/1000).toFixed(1)} 秒。`+(report?.layerCount?`${report.layerCount} 个矢量层；核对层次和原表面后应用。`:report?`${report.mode==='engrave'?'去除':'增加'} ${(report.removedMm3||report.addedMm3||0).toFixed(3)} mm³；核对位置和起伏后应用。`:'核对位置和起伏后应用。');
   }catch(e){if(live)status.textContent=humanError(e);}finally{if(live)setBusy(false);}
  },'primary');preview.disabled=true;
  const foot=element('div',{class:'dialog-footer relief-footer'});foot.append(button('取消',()=>{close();},'secondary'),preview,apply);d.append(targetText,form,status,foot);

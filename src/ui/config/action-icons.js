@@ -32,7 +32,7 @@ export const ACTION_ICONS={
  helix:['M5 3h14 M5 7c0-4 14-4 14 0s-14 2-14 6 14 2 14 6 M5 21h14'],coil:['M3 8c2-6 4-6 6 0s4 6 6 0 4-6 6 0 M3 8v8 M21 8v8 M3 16c2 6 4 6 6 0s4-6 6 0 4 6 6 0'],thread:['M7 3h10v18H7Z M5 7l14-3 M5 11l14-3 M5 15l14-3 M5 19l14-3'],
  offsetSolid:['M4 8l7-4 7 4v9l-7 4-7-4Z M4 8l7 4 7-4 M11 12v9 M8 2l6-1 7 4v12'],offsetSurface:['M3 6l12-3 6 5-12 3Z M3 14l12-3 6 5-12 3Z M9 11v8'],draftByPlane:['M3 20 7 4h10l4 16Z M3 13h18 M12 2v8'],
  roundEnd:['M4 6h9a6 6 0 0 1 0 12H4 M13 6v12 M18 3l3 3 M18 21l3-3'],rounding:['M3 19h18 M4 13l5-7h11l-5 7Z M7 16h2 M12 16h2 M17 16h2'],
- servicesSettings:['M4 3h16v7H4Z M4 14h16v7H4Z M7 6h.1 M7 17h.1 M11 6h6 M11 17h6 M12 10v4'],profileConstraints:['M3 5h14v14H3Z M6 2v6 M2 9h6 M11 8v8 M8 12h6 M19 11l3 3-3 3'],
+ deform:['M3 17Q12 18 15 4L21 6Q18 22 3 21Z M10 16l2 4 M14 10l5 2'],localCalculation:['M5 3h14v18H5Z M8 6h8v4H8Z M8 14h1 M12 14h1 M16 14h.1 M8 17h1 M12 17h1 M16 17h.1'],logoFileSettings:['M5 3h9l5 5v13H5Z M14 3v6h5 M8 17l3-4 2 2 2-2 2 4Z'],profileConstraints:['M3 5h14v14H3Z M6 2v6 M2 9h6 M11 8v8 M8 12h6 M19 11l3 3-3 3'],
  // Path commands have distinct silhouettes rather than the generic fallback diamond.
  spatialLine:['M6 18L18 6 M3.5 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0 M15.5 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0'],
  vectorImport:['M4 3h9l5 5v4 M13 3v5h5 M4 3v13','M2 17h4v4H2Z M18 17h4v4h-4Z M6 19h12','M12 10v6 M9 13l3 3 3-3'],

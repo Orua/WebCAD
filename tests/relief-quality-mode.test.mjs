@@ -2,7 +2,7 @@
 // precision semantics, draft/plan wiring and independent verification of a Services result.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {decodeQualitySource,buildQualityTarget,finestControlSpacing,evaluateQualitySurface} from '../src/relief-design-core/quality-target.mjs';
-import {reliefQualityParams,verifyServicesQualityFit} from '../src/services/relief-pipeline.js';
+import {reliefQualityParams,verifyLocalQualityFit} from '../src/services/relief-pipeline.js';
 import {validateReliefDesign} from '../src/relief-design-drafts.js';
 const fx=JSON.parse(fs.readFileSync(new URL('./fixtures/relief-quality-small.json',import.meta.url)));
 const f64=b=>{const u=Buffer.from(b,'base64');return Array.from({length:u.length/8},(_,i)=>u.readDoubleLE(i*8));};
@@ -33,13 +33,13 @@ test('finest spacing derives from size, capacity, source pixels and precision',(
 
 test('capacity retry metadata cannot change the requested precision target arbitrarily',()=>{
  const report={reliefDesign:{fit:structuredClone(fx.fit),qualityCapacityRetry:{fromMaxControlSide:q.maxControlSide,toMaxControlSide:513,reason:'RELIEF_QUALITY_CHECK_FAILED'}}};
- assert.throws(()=>verifyServicesQualityFit(P,report),/容量重试记录/);
+ assert.throws(()=>verifyLocalQualityFit(P,report),/容量重试记录/);
 });
 test('Services quality result is re-verified independently; tampering is rejected',()=>{
  const report={reliefDesign:{fit:structuredClone(fx.fit)}},params={...P};
- const v=verifyServicesQualityFit(params,report);assert.equal(v.verified,true);assert.ok(v.checkedSamples>1000);assert.ok(v.resampledMaxMm<=fx.fit.report.metrics.training.maxMm+1e-6);
- const bad=structuredClone(report);bad.reliefDesign.fit.report.metrics.training.maxMm=v.resampledMaxMm/4;assert.throws(()=>verifyServicesQualityFit(params,bad),/大于服务器报告值/);
- const bad2=structuredClone(report);const d=f64(bad2.reliefDesign.fit.controlDeltasF64LE);d[d.length>>1]+=.5;bad2.reliefDesign.fit.controlDeltasF64LE=Buffer.from(new Float64Array(d).buffer).toString('base64');assert.throws(()=>verifyServicesQualityFit(params,bad2),/哈希/);
+ const v=verifyLocalQualityFit(params,report);assert.equal(v.verified,true);assert.ok(v.checkedSamples>1000);assert.ok(v.resampledMaxMm<=fx.fit.report.metrics.training.maxMm+1e-6);
+ const bad=structuredClone(report);bad.reliefDesign.fit.report.metrics.training.maxMm=v.resampledMaxMm/4;assert.throws(()=>verifyLocalQualityFit(params,bad),/大于服务器报告值/);
+ const bad2=structuredClone(report);const d=f64(bad2.reliefDesign.fit.controlDeltasF64LE);d[d.length>>1]+=.5;bad2.reliefDesign.fit.controlDeltasF64LE=Buffer.from(new Float64Array(d).buffer).toString('base64');assert.throws(()=>verifyLocalQualityFit(params,bad2),/哈希/);
  const z=evaluateQualitySurface(f64(fx.fit.controlDeltasF64LE),fx.fit.columns,fx.fit.rows,W,H,[-W/2,0,W/2],[-H/2,0,H/2]);assert.equal(z[0],0);assert.equal(z[8],0);
 });
 test('draft wiring: quality block only for pure image reliefs; advanced setting can switch it off',()=>{
