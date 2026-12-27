@@ -117,3 +117,6 @@
 .slider-junction-original{display:flex;gap:6px;align-items:center;margin:10px 0}
 .slider-junction-original input{accent-color:var(--accent,#376fbd)}
 @media(max-width:520px){.slider-junction-pictures{gap:4px}.slider-junction-option{padding:5px}.slider-junction-option img{height:90px}.slider-junction-option strong{font-size:12px}}
+
+.busy-overlay .dialog-footer[hidden]{display:none}
+.busy-overlay .dialog-footer{pointer-events:auto;gap:8px;margin:8px 0 0}

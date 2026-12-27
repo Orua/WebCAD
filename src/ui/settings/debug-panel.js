@@ -28,7 +28,7 @@ export function showDebugPanel({getReport}){
  filters.append(source,level,search,refresh);
  function render(){
   if(!report)return;for(const [key,b]of tabButtons)b.setAttribute('aria-selected',String(key===tab));filters.hidden=tab==='state';body.replaceChildren();
-  const c=report.coverage;coverage.textContent=`当前标签页 · 保留 ${c.retained}/${c.maxEvents} 条 · ${Math.ceil(c.retainedBytes/1024)}/${c.maxBytes/1024} KiB · 显示 ${report.events.length}/${report.matching} 条${c.restored?' · 含刷新前记录':''}${c.dropped?' · 已淘汰 '+c.dropped+' 条':''}${c.storageError?' · '+c.storageError:''} · 不含服务器磁盘日志`;
+  const c=report.coverage;coverage.textContent=`当前标签页 · 保留 ${c.retained}/${c.maxEvents} 条 · ${Math.ceil(c.retainedBytes/1024)}/${c.maxBytes/1024} KiB · 显示 ${report.events.length}/${report.matching} 条${c.restored?' · 含刷新前记录':''}${c.dropped?' · 已淘汰 '+c.dropped+' 条':''}${c.storageError?' · '+c.storageError:''}`;
   if(tab==='state'){body.append(el('pre',{},JSON.stringify(report.state??{},null,2)));return;}
   const events=tab==='errors'?report.events.filter(e=>e.level==='error'):report.events;
   if(!events.length){body.append(el('p',{class:'debug-empty'},'当前筛选下没有日志。'));return;}

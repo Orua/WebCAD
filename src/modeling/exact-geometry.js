@@ -97,6 +97,7 @@ export function exactProcessing(oc,cad,sources,feature,progress){
   if(op==='fillet'||op==='smoothTransition'){
     const {shape,report}=run('spatial-sharp-edges',p);
     shape.blendReport=report.blendReport;
+    if(typeof p.radius==='object')shape.radiusSearchReport=report.blendReport;
     return shape;
   }
   return withInputs(oc,write=>{

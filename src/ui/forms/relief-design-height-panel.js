@@ -21,7 +21,6 @@ export async function decodeImageFile(file){
   let rgba=ctx.getImageData(0,0,bitmap.width,bitmap.height).data,width=bitmap.width,height=bitmap.height,fileBytes=bytes,mime=file.type||'image/png',downscaledFrom=null;
   const t=decodeTargetSize(width,height);
   if(t.downscaled){
-   // Deterministic area-average (not browser canvas resampling) so browser and Services see the same pixels.
    rgba=downscaleRgba(rgba,width,height,t.width,t.height);downscaledFrom={width,height};width=t.width;height=t.height;
    canvas.width=width;canvas.height=height;ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba),width,height),0,0);
    const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));fileBytes=blob?new Uint8Array(await blob.arrayBuffer()):null;mime='image/png';
@@ -144,7 +143,7 @@ export function createReliefHeightPanel({element,button,field,onApply,getCurrent
    const modeNote=settings.mode==='photoRelief'?'，照片浮雕':'';
    info.textContent=`已应用到草稿（${grid.columns}×${grid.rows}${String(columns.value).trim()===''?' 自动':''}${note}，最大凸起 ${r.depthMm} mm${modeNote}，${where}，加工精度 ${params.machiningPrecisionMm} mm）；保存草稿并重新求解后生成 BRep 曲面。`;
    preview();
-  }catch(e){info.textContent=e?.code==='RELIEF_CONVERT_CANCELLED'||e?.code==='SERVICES_JOB_CANCELLED'||e?.name==='AbortError'?'已取消转换；草稿未改变。':humanError(e);}
+  }catch(e){info.textContent=e?.code==='RELIEF_CONVERT_CANCELLED'||e?.name==='AbortError'?'已取消转换；草稿未改变。':humanError(e);}
   finally{running=false;abort=null;cancel.hidden=true;progress.hidden=true;}
   sync();
  }

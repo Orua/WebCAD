@@ -1,6 +1,11 @@
 {
   "featureTopologyReferences20261227": {
-    "sourcePaths": ["src/modeling/feature-references/contract.js", "src/apply-reference-updates.js", "src/history-edit-safety.js", "src/cad-kernel.js"],
+    "sourcePaths": [
+      "src/modeling/feature-references/contract.js",
+      "src/apply-reference-updates.js",
+      "src/history-edit-safety.js",
+      "src/cad-kernel.js"
+    ],
     "localImpact": "Resolve saved edge, face, nested target and protected-face selections for boundedFillet, splitSurface, curveOnSurface and badge during normal history rebuild.",
     "servicesImpact": "Fixed local WASM execution.",
     "nativeImpact": "Uses existing browser OCCT bindings.",
@@ -8,7 +13,12 @@
     "contractImpact": "Named parameter edits use the saved exact or unique topology match. Unproven correspondence still requires reselection.",
     "documentImpact": "Stores source-bound reference records in editable history and restores records from reproducible legacy geometry.",
     "cacheImpact": "Reference evidence remains part of the existing recipe fingerprint.",
-    "requiredTests": ["tests/freeform-editor-references.test.mjs", "tests/freeform-editor-references-curves.test.mjs", "tests/named-parameters.test.mjs", "tests/history-edit-safety.test.mjs"]
+    "requiredTests": [
+      "tests/freeform-editor-references.test.mjs",
+      "tests/freeform-editor-references-curves.test.mjs",
+      "tests/named-parameters.test.mjs",
+      "tests/history-edit-safety.test.mjs"
+    ]
   },
   "workbenchAndSurfaceRegression20261226": {
     "localImpact": "Validate script extension calls, explain suppressed workbench outputs and failed seam fillets, clip planar-backed grid solids, and repair SubD, trimmed spline splitting, fairing and positional bridges.",
@@ -37,7 +47,10 @@
     "contractImpact": "The UI action advertises the existing sketchProfile run route and inspection.spatialLine state.",
     "documentImpact": "The same editable sketchProfile line and single undo step are committed.",
     "cacheImpact": "Regenerate UI route and layout metadata.",
-    "requiredTests": ["Path ribbon placement and viewport icon-only presentation", "Localhost line drafting, cancel, commit, undo, redo and editable reopen"]
+    "requiredTests": [
+      "Path ribbon placement and viewport icon-only presentation",
+      "Localhost line drafting, cancel, commit, undo, redo and editable reopen"
+    ]
   },
   "legacyPanelReadback": {
     "localImpact": "Bind quick drawing, fit, layout check and printability to live UI drafts and results. Vector face creation submits the checked profile via the local CommandService with a trusted human source.",
@@ -47,7 +60,11 @@
     "contractImpact": "Page API 1.93.0 adds manualTask and property draft readback, UI_TASK_ACTIVE handshake guidance and on-demand inspection groups.",
     "documentImpact": "Panel state is transient. Vector face creation adds one editable sketchProfile transaction.",
     "cacheImpact": "Publish matching tool cards and knowledge. Panel reports are bound to the original document instance and geometry revision.",
-    "requiredTests": ["Localhost property draft blocking, cancel, apply and Agent retry", "SVG face creation, undo and redo", "Live panel draft, result, failure, invalidation and close readback"]
+    "requiredTests": [
+      "Localhost property draft blocking, cancel, apply and Agent retry",
+      "SVG face creation, undo and redo",
+      "Live panel draft, result, failure, invalidation and close readback"
+    ]
   },
   "workbenchModelProgram": {
     "localImpact": "QuickJS emits ordered, bounded CAD recipes. The existing local OCCT Worker resolves project inputs and builds, previews and validates the output.",
@@ -57,7 +74,11 @@
     "contractImpact": "Add workbench.modelCapabilities. Preview and apply report input IDs, display replacement scope, seam measurements and clearance checks.",
     "documentImpact": "Editable projects store program version, operations, ordered input refs and stable outputs. Legacy spline-net recipes retain their representation. Final-state save still stores final geometry.",
     "cacheImpact": "Real recipe and input changes invalidate the affected feature chain. Regenerate operation cards, UI routes and the knowledge bundle.",
-    "requiredTests": ["Model operation allowlist, input bounds and downstream topology guard", "Exact workbench program with editable round trip", "Localhost reference-based join and bore verification, source and parameter edits, commit, undo and failed draft"]
+    "requiredTests": [
+      "Model operation allowlist, input bounds and downstream topology guard",
+      "Exact workbench program with editable round trip",
+      "Localhost reference-based join and bore verification, source and parameter edits, commit, undo and failed draft"
+    ]
   },
   "workbenchLocalPrecision": {
     "localImpact": "Worker builds authored exact spline and spherical faces, replaces bounded regions, checks section radii and clips two-face height solids on their original surfaces.",
@@ -67,7 +88,13 @@
     "contractImpact": "Extend modelCapabilities and report measured seams, radius sections, cut volume and bounded preview failure details.",
     "documentImpact": "The same editable recipe and stable output mapping store the new ordered operations. Failed previews retain the committed shape.",
     "cacheImpact": "Geometry edits invalidate affected descendants. Publish matching local API cards, knowledge and UI coverage.",
-    "requiredTests": ["Actual local region seams and hole gauge", "Measured plateau and ramp radii with strict BRep", "Bounded window rebind success and rejection", "Preserved height chart and backing volume", "Same-key update, descendant rebuild, undo and failed apply on localhost"]
+    "requiredTests": [
+      "Actual local region seams and hole gauge",
+      "Measured plateau and ramp radii with strict BRep",
+      "Bounded window rebind success and rejection",
+      "Preserved height chart and backing volume",
+      "Same-key update, descendant rebuild, undo and failed apply on localhost"
+    ]
   },
   "meshSurfaceReconstruction": {
     "localImpact": "Topology and fitted solids use the browser Worker and local OCCT.",
@@ -77,7 +104,10 @@
     "contractImpact": "Read-only mesh inspection and strict meshReconstruct operation with source geometry fingerprint, contact-shell provenance, and incomplete candidate-face sampling gate.",
     "documentImpact": "Raw mesh is preserved, and validated independent BRep solids commit in a single undo step.",
     "cacheImpact": "Regenerate tool cards, routing and coverage.",
-    "requiredTests": ["Rotated annulus, contact cap separation and rollback on stale fingerprint", "Whole-file STL reconstruction and STEP readback"]
+    "requiredTests": [
+      "Rotated annulus, contact cap separation and rollback on stale fingerprint",
+      "Whole-file STL reconstruction and STEP readback"
+    ]
   },
   "scultaReconstruction": {
     "localImpact": "Bounded literal Sculta input and local OCCT construction of independent solids.",
@@ -186,7 +216,11 @@
     "contractImpact": "Workstation cut reports removedVolumeMm3, seamShift and open or closed rim details.",
     "documentImpact": "Existing parameters, no source control point displacement.",
     "cacheImpact": "New kernel and guide.",
-    "requiredTests": ["Periodic window opening", "Cylinder chain and open arches", "STEP readback"]
+    "requiredTests": [
+      "Periodic window opening",
+      "Cylinder chain and open arches",
+      "STEP readback"
+    ]
   },
   "workbenchHoleRims": {
     "localImpact": "Check a fresh spline blank cut by a cylinder. Reconstruct a failed closed intersection on a copy.",
@@ -196,7 +230,11 @@
     "contractImpact": "Optional cut rims diagnostic in workbench receipts.",
     "documentImpact": "No schema change. Preserve the original recipe and edge tolerances.",
     "cacheImpact": "New worker bundle and regenerated workbench guide.",
-    "requiredTests": ["Closed spline rim", "Single solid compound repair", "Source isolation"]
+    "requiredTests": [
+      "Closed spline rim",
+      "Single solid compound repair",
+      "Source isolation"
+    ]
   },
   "agentDiscoveryPerformance": {
     "localImpact": "Local CAD Python batch reads, cached static tool ranking, hash and card metadata, projected discovery state. Group mixedCurve with spatial editing tools to retain six actions or fewer per group.",
@@ -206,7 +244,11 @@
     "contractImpact": "Page API 2.1.0 optional compact discovery and api.local-cad workflow.",
     "documentImpact": "No persisted model, schema or selection changes.",
     "cacheImpact": "Rebuild discovery, onboarding, routes, local host sources and knowledge archive.",
-    "requiredTests": ["Cold and stale cache", "Complete card and document readback", "Local Python read parity"]
+    "requiredTests": [
+      "Cold and stale cache",
+      "Complete card and document readback",
+      "Local Python read parity"
+    ]
   },
   "ruledSectionChecks": {
     "localImpact": "Probe horizontal crossings before trimming or on a selected ruled face.",
@@ -216,7 +258,11 @@
     "contractImpact": "Page API 1.98.0 ruledSections and optional splineFace guard.",
     "documentImpact": "Optional checkSectionsZMm, legacy recipes unchanged.",
     "cacheImpact": "Regenerate knowledge and schemas.",
-    "requiredTests": ["Crossing and outside levels", "Workbench rejection", "Surface input paths"]
+    "requiredTests": [
+      "Crossing and outside levels",
+      "Workbench rejection",
+      "Surface input paths"
+    ]
   },
   "seamInteriorSide": {
     "localImpact": "Reuse native trim interior classification for two-face seam direction at one interior sample.",
@@ -226,7 +272,11 @@
     "contractImpact": "Page API 1.97.0 surfaceAnalysis seams sideAt, sideCheck and inspection.surfacePanel.",
     "documentImpact": "Read-only. No geometry changes.",
     "cacheImpact": "Update cards and modeling guide.",
-    "requiredTests": ["Same and opposite trim directions", "Design crease and periodic seam", "Unresolved side"]
+    "requiredTests": [
+      "Same and opposite trim directions",
+      "Design crease and periodic seam",
+      "Unresolved side"
+    ]
   },
   "adaptiveEdgeSampling": {
     "localImpact": "Use angular and chord sampling with a hard edge segment budget.",
@@ -236,7 +286,11 @@
     "contractImpact": "Page API 1.96.0 displayReport.edgeSampling on adaptive bodies.",
     "documentImpact": "Display only. Exact geometry, topology IDs and serialization unchanged.",
     "cacheImpact": "Refresh client build, cards and knowledge.",
-    "requiredTests": ["Small circle and straight edges", "Segment budget", "Projection of display report"]
+    "requiredTests": [
+      "Small circle and straight edges",
+      "Segment budget",
+      "Projection of display report"
+    ]
   },
   "workbenchPatchRims": {
     "localImpact": "Match two opposing UV aperture edges on a copy of a single rectangular patch and require strict solid validity.",
@@ -246,7 +300,11 @@
     "contractImpact": "Page API 1.95.0 replaceFaceRegion.matchRims and optional rimMatch report.",
     "documentImpact": "Optional workbench recipe field. No changes to existing patch recipes.",
     "cacheImpact": "Program hash includes rim parameters. Regenerate guide, cards and knowledge.",
-    "requiredTests": ["Shift cap and wrong rim", "Protected center", "Strict assembled solid and readback"]
+    "requiredTests": [
+      "Shift cap and wrong rim",
+      "Protected center",
+      "Strict assembled solid and readback"
+    ]
   },
   "workbenchBridgeSections": {
     "localImpact": "Vertical section minima and extrema on the actual bridge and its cubic reference.",
@@ -256,7 +314,11 @@
     "contractImpact": "Page API 1.94.0 per-join sections and partial measurement results.",
     "documentImpact": "Optional sections. Keep version 2 examples readable.",
     "cacheImpact": "Regenerate cards, knowledge and example metadata.",
-    "requiredTests": ["Plane minimum and monotonicity", "Unreachable and duplicate offsets", "Stored older example"]
+    "requiredTests": [
+      "Plane minimum and monotonicity",
+      "Unreachable and duplicate offsets",
+      "Stored older example"
+    ]
   },
   "workbenchGuidedBridge": {
     "localImpact": "Optional C2 quintic end transitions retain the center of the cubic guide.",
@@ -266,7 +328,11 @@
     "contractImpact": "Page API 1.92.0 joins[].preserveCenter and profiles on makeBridgedSolid.",
     "documentImpact": "Optional G2 flag. Existing definitions and defaults unchanged.",
     "cacheImpact": "Geometry key includes joins, regenerate knowledge and cards.",
-    "requiredTests": ["G1 rejection", "G2 guide retention", "Petal profile and peak comparison"]
+    "requiredTests": [
+      "G1 rejection",
+      "G2 guide retention",
+      "Petal profile and peak comparison"
+    ]
   },
   "workbenchBridgeInspection": {
     "localImpact": "Sample sewn bridge contacts and retained main faces with OCCT D2 and D0.",
@@ -276,7 +342,10 @@
     "contractImpact": "Page API 1.91.0 exposes bridge measurements on preview, apply and read.",
     "documentImpact": "Optional output modelReport in editable V4, old reports remain optional.",
     "cacheImpact": "Regenerate cards and knowledge. Missing legacy measurements require preview.",
-    "requiredTests": ["G1 and G2 pair", "Five joins and unchanged source regions after edit and V4 reopen"]
+    "requiredTests": [
+      "G1 and G2 pair",
+      "Five joins and unchanged source regions after edit and V4 reopen"
+    ]
   },
   "workbenchFeedback": {
     "localImpact": "Report pending and superseded previews. Coalesce identical workbench requests. Reject generic commits of unbound workbench candidates.",
@@ -286,7 +355,12 @@
     "contractImpact": "workbench.status accepts an optional runId, workbench.cancel reports no_change when no preview was cancelled. Errors retain source positions where available.",
     "documentImpact": "No format change. Only workbench.apply installs the source and output bindings.",
     "cacheImpact": "Bounded per-page request receipts scoped to instance, method, key and arguments. Regenerate the adapter and capability cards.",
-    "requiredTests": ["Concurrent and retried imports", "Cancellation and stale instance", "Rejected generic preview commit", "QuickJS source locations"]
+    "requiredTests": [
+      "Concurrent and retried imports",
+      "Cancellation and stale instance",
+      "Rejected generic preview commit",
+      "QuickJS source locations"
+    ]
   },
   "comparisonFeedback": {
     "localImpact": "Let agents operate the current light sweep and inspect document-scoped comparison images and their capture metadata.",
@@ -296,7 +370,11 @@
     "contractImpact": "setView.experience.lightSweep and capture.comparisonSlot. Return original image revision and camera independently from live context.",
     "documentImpact": "Ephemeral images only. No history, document serialization or upload.",
     "cacheImpact": "Drop on replacement and clear. Recheck slot identity after encoding. No blob URLs or image data in automatic state.",
-    "requiredTests": ["Sweep bounds and stop", "Original revision and replaced slot", "Browser A/B capture, image retrieval, clearing"]
+    "requiredTests": [
+      "Sweep bounds and stop",
+      "Original revision and replaced slot",
+      "Browser A/B capture, image retrieval, clearing"
+    ]
   },
   "prepareCageEdit": {
     "localImpact": "Read a committed control cage or compute a disposable edit using the same topology, soft-selection and brush helpers as the editor.",
@@ -306,7 +384,11 @@
     "contractImpact": "Page API 1.90.0 prepareCageEdit. Feature identifier and matching revision required. Reuse preview.start featureEdit schema.",
     "documentImpact": "Read-only. Preview and commit remain separate and use existing validation.",
     "cacheImpact": "Rebuild public cards, knowledge, current toolkit and contract inventory.",
-    "requiredTests": ["Bound revision, strict arguments, pinned points and invalid edge", "Unchanged source after transforms, topology and brush candidates", "Agent read through actual preview and commit"]
+    "requiredTests": [
+      "Bound revision, strict arguments, pinned points and invalid edge",
+      "Unchanged source after transforms, topology and brush candidates",
+      "Agent read through actual preview and commit"
+    ]
   },
   "cagePlacementFeedback": {
     "localImpact": "Transform placed SubD witnesses into world coordinates. Keep control cage draft and brush inputs local. Share the placement transform with overlay and handles.",
@@ -316,7 +398,11 @@
     "contractImpact": "Expose inspection.cage on demand, preview scope and finalSurfaceDeviation.coordinateSystem.",
     "documentImpact": "Optional coordinate metadata in existing checkpoint reports. Legacy local witnesses use the saved source anchor when known.",
     "cacheImpact": "Keep reports in deferred and headless descriptions, isolate headless display entries from visible bodies.",
-    "requiredTests": ["Rotated translated placement with nonzero source point", "Headless re-open and display", "Browser cage, brush and soft selection readback"]
+    "requiredTests": [
+      "Rotated translated placement with nonzero source point",
+      "Headless re-open and display",
+      "Browser cage, brush and soft selection readback"
+    ]
   },
   "featureImpactFeedback": {
     "localImpact": "Expose the same dependency calculation used in the properties pane for up to 50 named features. Do not prepare edits for suppressed cages.",
@@ -326,7 +412,10 @@
     "contractImpact": "Optional impact in featureFields and inspection.propertyImpact, plus worldStartMm on draft lines.",
     "documentImpact": "No new persisted fields.",
     "cacheImpact": "Compute from the current history only; omit from normal snapshots.",
-    "requiredTests": ["Direct and transitive dependents, suppression, missing feature and world frame", "Current model history and revision readback"]
+    "requiredTests": [
+      "Direct and transitive dependents, suppression, missing feature and world frame",
+      "Current model history and revision readback"
+    ]
   },
   "draftingFeedback": {
     "localImpact": "Read the open profile draft, snap evidence, plane and world line measurements, and visible context commands.",
@@ -336,7 +425,10 @@
     "contractImpact": "Optional inspection.profile and inspection.commands in Page API state.",
     "documentImpact": "No changes. Discard transient measurements on edit close.",
     "cacheImpact": "Regenerate tool cards and discovery metadata.",
-    "requiredTests": ["Precision line and snap controls", "Localhost live profile gesture, invalid and closed states"]
+    "requiredTests": [
+      "Precision line and snap controls",
+      "Localhost live profile gesture, invalid and closed states"
+    ]
   },
   "inspectionFeedback": {
     "localImpact": "Page API returns section coordinates, aligned height values and active relation, surface, pointer, lighting and frame readings on demand. Report-bearing shapes retain their evidence on checkpoint reopen.",
@@ -346,7 +438,11 @@
     "contractImpact": "Page API 1.89.0 extends getState fields and measureRelation results, and corrects single-object tool preparation.",
     "documentImpact": "Optional evidence uses existing V4 report bundle, size guard and cleaned topology identifiers.",
     "cacheImpact": "Rebuild generated tool cards, routes and the Agent knowledge archive. Existing documents keep their saved evidence.",
-    "requiredTests": ["Public fields on demand with stale instance and closed panel", "Agent one-body preflight and section cursor", "Local checkpoint round trip for sculpt and spatial spline"]
+    "requiredTests": [
+      "Public fields on demand with stale instance and closed panel",
+      "Agent one-body preflight and section cursor",
+      "Local checkpoint round trip for sculpt and spatial spline"
+    ]
   },
   "sectionReadings": {
     "localImpact": "Compare exact envelope samples at the same world station in the profile and difference plots. Each kernel retains four body sections by shape, plane and offset.",
@@ -356,7 +452,11 @@
     "contractImpact": "Existing measureRelation includePoints fields support the readout. No new document command.",
     "documentImpact": "Read-only, no change to revisions or serialization.",
     "cacheImpact": "Drop sections on geometry replacement, eviction and disposal. Recompute samples and decisions for each request.",
-    "requiredTests": ["Gap and signed same-station deltas, different peak positions", "Changed section and replaced solid, LRU and edit reversal", "Local browser slider, keyboard and pointer readout"]
+    "requiredTests": [
+      "Gap and signed same-station deltas, different peak positions",
+      "Changed section and replaced solid, LRU and edit reversal",
+      "Local browser slider, keyboard and pointer readout"
+    ]
   },
   "realPartDisplayAndInspection": {
     "localImpact": "Local BRep display retries only missing faces; cold open defers unused hidden BRep meshes, preserves exact snapshots and reports source-bound timings. View depth range follows visible bounds. Compound design colors, sided projected decals, metal confirmation and fit location run in the browser.",
@@ -565,7 +665,10 @@
     "contractImpact": "The existing ultra setting and readback keep the same API schema.",
     "documentImpact": "BRep, topology, saved geometry and export tolerances are unaffected.",
     "cacheImpact": "Rebuild the WebCAD frontend and shared CadViewer runtime from the same source revision.",
-    "requiredTests": ["Exact-face refinement uses ultra chord and angle tolerances", "Local P745 STEP close-up and orbit in both viewers"]
+    "requiredTests": [
+      "Exact-face refinement uses ultra chord and angle tolerances",
+      "Local P745 STEP close-up and orbit in both viewers"
+    ]
   },
   "retainedSurfaceDetailDuringNavigation": {
     "localImpact": "Render the same STL/mesh positions and normals during orbit, pan and zoom. Keep installed BRep refinements visible through motion and suspend the additional metal cavity depth pass for dense interactive views.",
@@ -2306,25 +2409,25 @@
       ],
       "publicToolIds": [
         "reliefShoulder",
-        "feature.compileServices",
         "files.save",
         "files.open"
       ],
-      "localImpact": "Frozen source plan, result import and offline checkpoint only; no duplicate local geometry algorithm.",
-      "servicesImpact": "Native central shoulder plus strict managed whitelist and capability gate.",
+      "localImpact": "Browser OCCT with exact source checks and transactional commit.",
+      "servicesImpact": "No geometry transport.",
       "logoImpact": "None; Logo converter and DLL interface unchanged.",
       "contractImpact": "New reliefShoulder operation, native semantic and conservative routing.",
       "documentImpact": "Original source and recipe retained with v3 exact compiled artifact and reliefReport.",
-      "cacheImpact": "Semantic, kernel build, source SHA and recipe fingerprint remain mandatory.",
+      "cacheImpact": "Read compatible historical geometry and invalidate changed recipes.",
       "requiredTests": [
+        "tests/browser-geometry.test.mjs",
         "tests/services-shoulder-native.test.mjs",
         "tests/operation-registry.test.mjs",
-        "tests/services-routing.test.mjs",
         "tests/project-container.test.mjs"
       ],
       "manualChecks": [
         "actual page commit/preview-cancel/save/offline"
-      ]
+      ],
+      "nativeImpact": "Shared C++ routines linked with Emscripten."
     },
     {
       "operation": "round",
@@ -2356,18 +2459,21 @@
       ],
       "publicToolIds": [
         "round",
-        "feature.compileServices",
-        "getServicesRouting",
         "files.save",
         "files.open"
       ],
       "requiredTests": [
+        "tests/browser-geometry.test.mjs",
         "tests/services-round-plan.test.mjs",
         "tests/services-round-native.test.mjs",
         "tests/round-tool-dialog.test.mjs",
         "tests/round-tool-contract.test.mjs"
       ],
-      "manualChecks": []
+      "manualChecks": [],
+      "localImpact": "Browser OCCT with exact source checks and transactional commit.",
+      "servicesImpact": "No geometry transport.",
+      "nativeImpact": "Shared C++ routines linked with Emscripten.",
+      "cacheImpact": "Read compatible historical geometry and invalidate changed recipes."
     },
     {
       "operation": "roundEnd",
@@ -2430,13 +2536,14 @@
         "src/operation-catalog.js",
         "src/operation-registry.js"
       ],
-      "localImpact": "平滑过渡 / Smooth shared seams of adjacent faces together; current-rebuild OCCT face provenance supports semantic blend selection; bounded radius samples reuse one current independent BRep source; independent DAG branches may run on up to four Workers; per-feature timings and exact BRep checkpoints",
-      "servicesImpact": "Shared Services routing and capability checks apply",
+      "localImpact": "Browser OCCT with exact source checks and transactional commit.",
+      "servicesImpact": "No geometry transport.",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card; seamBetween, edgesNear and facesFromFeature selectors resolve against current geometry; numeric or bounded radius range and read-only probeBlendRadius with actual used radius; getState.kernelPerformance and optional local-rebuild persisted checkpoint, Native artifact gates unchanged",
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
-      "cacheImpact": "Feature signature/render cache and static contract hashes; local kernel/semantic/codec/recipe/upstream artifact hashes invalidate checkpoints; no persisted topology indices",
+      "cacheImpact": "Read compatible historical geometry and invalidate changed recipes.",
       "requiredTests": [
+        "tests/browser-geometry.test.mjs",
         "tests/operation-contract.test.mjs",
         "tests/semantic-blend-integration.test.mjs",
         "tests/face-origin-restore.test.mjs",
@@ -2445,7 +2552,8 @@
         "tests/local-checkpoint.test.mjs",
         "tests/rebuild-pool.test.mjs"
       ],
-      "manualChecks": []
+      "manualChecks": [],
+      "nativeImpact": "Shared C++ routines linked with Emscripten."
     },
     {
       "operation": "logo",
@@ -2713,13 +2821,14 @@
         "src/operation-catalog.js",
         "src/operation-registry.js"
       ],
-      "localImpact": "Scale, rotate X/Y/Z about origin, then translate",
-      "servicesImpact": "Local execution; no Services algorithm change",
+      "localImpact": "Browser OCCT with exact source checks and transactional commit.",
+      "servicesImpact": "No geometry transport.",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card",
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
-      "cacheImpact": "Feature signature/render cache and static contract hashes",
+      "cacheImpact": "Read compatible historical geometry and invalidate changed recipes.",
       "requiredTests": [
+        "tests/browser-geometry.test.mjs",
         "tests/operation-contract.test.mjs"
       ],
       "manualChecks": [],
@@ -2743,7 +2852,8 @@
         "manualChecks": [
           "17674 v6 dynamic floor and simple upstream radius change"
         ]
-      }
+      },
+      "nativeImpact": "Shared C++ routines linked with Emscripten."
     },
     {
       "operation": "copy",
@@ -2938,13 +3048,14 @@
         "src/legacy-topology-policy.js",
         "src/rebuild-dispatch.js"
       ],
-      "localImpact": "Fuse bodies; current-rebuild OCCT face provenance supports semantic blend selection; one multi-fuse with one validated recovery and accurate failure points; independent DAG branches may run on up to four Workers; per-feature timings and exact BRep checkpoints; saved ordinal face/edge histories retain sequential fusion and serial rebuild; multi-argument reordering is disabled for their default union recipe",
-      "servicesImpact": "Shared Services routing and capability checks apply",
+      "localImpact": "Browser OCCT with exact source checks and transactional commit.",
+      "servicesImpact": "No geometry transport.",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card; seamBetween, edgesNear and facesFromFeature selectors resolve against current geometry; explicit fuzzyMm/glue; bounded details identify participating tools or invalid transient topology; getState.kernelPerformance and optional local-rebuild persisted checkpoint, Native artifact gates unchanged",
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority; failed operation leaves committed history and geometry unchanged",
-      "cacheImpact": "Feature signature/render cache and static contract hashes; local kernel/semantic/codec/recipe/upstream artifact hashes invalidate checkpoints; no persisted topology indices; local rebuild semantic version v2 invalidates prior checkpoints and changing ordinal policy invalidates hot history",
+      "cacheImpact": "Read compatible historical geometry and invalidate changed recipes.",
       "requiredTests": [
+        "tests/browser-geometry.test.mjs",
         "tests/operation-contract.test.mjs",
         "tests/semantic-blend-integration.test.mjs",
         "tests/face-origin-restore.test.mjs",
@@ -2955,7 +3066,8 @@
       ],
       "manualChecks": [
         "Original whale and v3-v6 unchanged source volume within 0.5%; retained ordinal face selections"
-      ]
+      ],
+      "nativeImpact": "Shared C++ routines linked with Emscripten."
     },
     {
       "operation": "cut",
@@ -2985,15 +3097,13 @@
       ],
       "publicToolIds": [
         "cut",
-        "feature.compileServices",
-        "getServicesRouting",
         "files.save",
         "files.open"
       ],
       "requiredTests": [
+        "tests/browser-geometry.test.mjs",
         "tests/services-boolean-contract.test.mjs",
         "tests/services-boolean-native.test.mjs",
-        "tests/services-routing.test.mjs",
         "tests/project-container.test.mjs",
         "tests/boolean-roles.test.mjs",
         "tests/semantic-blend-integration.test.mjs",
@@ -3002,12 +3112,13 @@
         "tests/rebuild-pool.test.mjs"
       ],
       "manualChecks": [],
-      "localImpact": "Same existing Boolean geometry; current-rebuild OCCT face provenance supports semantic blend selection; independent DAG branches may run on up to four Workers; per-feature timings and exact BRep checkpoints",
+      "localImpact": "Browser OCCT with exact source checks and transactional commit.",
       "contractImpact": "Existing source-bound schema; seamBetween, edgesNear and facesFromFeature selectors resolve against current geometry; getState.kernelPerformance and optional local-rebuild persisted checkpoint, Native artifact gates unchanged",
-      "servicesImpact": "Existing Native routing and artifact gates retained",
+      "servicesImpact": "No geometry transport.",
       "logoImpact": "none; no conversion change",
       "documentImpact": "Editable feature recipe and current refs retained",
-      "cacheImpact": "Static contracts regenerated; no cached topology IDs; local kernel/semantic/codec/recipe/upstream artifact hashes invalidate checkpoints; no persisted topology indices"
+      "cacheImpact": "Read compatible historical geometry and invalidate changed recipes.",
+      "nativeImpact": "Shared C++ routines linked with Emscripten."
     },
     {
       "operation": "intersect",
@@ -3038,13 +3149,14 @@
         "src/operation-catalog.js",
         "src/operation-registry.js"
       ],
-      "localImpact": "Add segment-specific inner wall radii with trimmed end patches. Recover single spline junctions with measured circular sections and actual support contacts. Round sharp edges, shared face edges, face boundaries or the whole solid; current-rebuild OCCT face provenance supports semantic blend selection; bounded radius samples reuse one current independent BRep source; independent DAG branches may run on up to four Workers; per-feature timings and exact BRep checkpoints",
-      "servicesImpact": "Shared Services routing and capability checks apply",
+      "localImpact": "Browser OCCT with exact source checks and transactional commit.",
+      "servicesImpact": "No geometry transport.",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card; seamBetween, edgesNear and facesFromFeature selectors resolve against current geometry; numeric or bounded radius range and read-only probeBlendRadius with actual used radius; getState.kernelPerformance and optional local-rebuild persisted checkpoint, Native artifact gates unchanged",
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
-      "cacheImpact": "Feature signature/render cache and static contract hashes; local kernel/semantic/codec/recipe/upstream artifact hashes invalidate checkpoints; no persisted topology indices",
+      "cacheImpact": "Read compatible historical geometry and invalidate changed recipes.",
       "requiredTests": [
+        "tests/browser-geometry.test.mjs",
         "tests/operation-contract.test.mjs",
         "tests/semantic-blend-integration.test.mjs",
         "tests/face-origin-restore.test.mjs",
@@ -3053,7 +3165,8 @@
         "tests/local-checkpoint.test.mjs",
         "tests/rebuild-pool.test.mjs"
       ],
-      "manualChecks": []
+      "manualChecks": [],
+      "nativeImpact": "Shared C++ routines linked with Emscripten."
     },
     {
       "operation": "chamfer",
@@ -3852,7 +3965,7 @@
         "src/modeling/freeform/quality/fairing-audit.js",
         "src/modeling/freeform/quality/fairing-corrections.js"
       ],
-    "localImpact": "Point or polygon soft deformation of a trimmed B-spline face, including selection after a split. Only the picked spline support changes, with adjacent faces and original trims protected.",
+      "localImpact": "Point or polygon soft deformation of a trimmed B-spline face, including selection after a split. Only the picked spline support changes, with adjacent faces and original trims protected.",
       "servicesImpact": "Bounded local operation; no backend or Native worker algorithm change.",
       "logoImpact": "None; no logo or extrusion preparation.",
       "contractImpact": "Strict v2 operation with explicit face, spatial samples, signed displacement and direction; UI, preview and generated tool card. Opt-in bounded fairing and paired differential quality report with protected rings.",
@@ -3860,11 +3973,11 @@
       "cacheImpact": "Current face and displacement are part of the feature signature; static catalog, docs and knowledge hashes are regenerated together. The local fairing strategy and protected point constraints are part of the geometry recipe.",
       "requiredTests": [
         "tests/operation-contract.test.mjs",
-      "tests/freeform-quality.test.mjs",
-      "tests/freeform-tools.test.mjs"
+        "tests/freeform-quality.test.mjs",
+        "tests/freeform-tools.test.mjs"
       ],
       "manualChecks": [
-      "Split a filled face in localhost WebCAD, displace or fair one piece, and verify the adjacent surface and both trims."
+        "Split a filled face in localhost WebCAD, displace or fair one piece, and verify the adjacent surface and both trims."
       ]
     },
     {
@@ -3929,6 +4042,7 @@
         "sampleReliefHeight"
       ],
       "requiredTests": [
+        "tests/browser-geometry.test.mjs",
         "tests/relief-contract.test.mjs",
         "tests/relief-kernel.test.mjs",
         "tests/relief-sculpt.test.mjs",
@@ -3938,7 +4052,11 @@
         "tests/relief-local-patch.test.mjs",
         "tests/services-support-intent.test.mjs"
       ],
-      "manualChecks": []
+      "manualChecks": [],
+      "localImpact": "Browser OCCT with exact source checks and transactional commit.",
+      "servicesImpact": "No geometry transport.",
+      "nativeImpact": "Shared C++ routines linked with Emscripten.",
+      "cacheImpact": "Read compatible historical geometry and invalidate changed recipes."
     },
     {
       "operation": "tap",
@@ -3983,7 +4101,7 @@
       "localImpact": "Bounded Catmull-Clark cage evaluation, B-spline fitting and exact OCCT shell sewing; explicit approximation evidence",
       "servicesImpact": "Local bounded 200000 refined-face budget; no unadvertised remote algorithm",
       "logoImpact": "none; no glyph conversion",
-    "contractImpact": "Closed quad cage, persistent crease weights and replayable spatial brushes. Fitted conversion can refit a smooth cage with shared boundaries at the original tolerance when independent fitting cannot sew, and reports both attempts. ExactRegular and adaptive keep their sampled deviation and seam evidence. Editing control vertices retains brush replay and uses feature.edit.",
+      "contractImpact": "Closed quad cage, persistent crease weights and replayable spatial brushes. Fitted conversion can refit a smooth cage with shared boundaries at the original tolerance when independent fitting cannot sew, and reports both attempts. ExactRegular and adaptive keep their sampled deviation and seam evidence. Editing control vertices retains brush replay and uses feature.edit.",
       "documentImpact": "Cage/brush recipe remains editable; standard BRep export and self-contained cache",
       "cacheImpact": "Catalog/docs and local recipe hashes change",
       "requiredTests": [
@@ -4122,23 +4240,35 @@
         "tests/operation-contract.test.mjs"
       ],
       "manualChecks": []
+    },
+    {
+      "operation": "deform",
+      "semanticVersion": "deform.nurbs-1.0",
+      "sourcePaths": [
+        "src/modeling/exact-geometry.js",
+        "services/WebCADServices/native/occt-worker/browser.cpp"
+      ],
+      "localImpact": "Build NURBS deformations in the current worker.",
+      "servicesImpact": "None",
+      "nativeImpact": "Shared C++ deformation methods",
+      "logoImpact": "None",
+      "contractImpact": "Expose the six explicit deformation recipes.",
+      "documentImpact": "Editable feature with a source reference.",
+      "cacheImpact": "Invalidate on source, parameters or kernel changes.",
+      "requiredTests": [
+        "tests/browser-geometry.test.mjs"
+      ],
+      "manualChecks": [
+        "source and result volume, valid STEP and reopen"
+      ]
     }
   ],
   "executionRouting": {
-    "policyVersion": "complexity-routing-2.0",
+    "policyVersion": "browser-local-1.0",
     "sharedPolicy": "contracts/services/v1/execution-routing.json",
     "localTimeoutMsDefault": 60000,
-    "serverWaitMsDefault": 180000,
-    "timeoutSettings": [
-      "localTimeoutMs",
-      "serverWaitMs"
-    ],
-    "noService": "local",
-    "simple": "local",
-    "complex": "Native OCCT",
-    "unsupportedComplex": "blocked",
-    "failureFallback": "none",
-    "crossKernelEqualityGate": false
+    "executor": "browser-worker",
+    "geometryUploads": false
   },
   "reliefTopologyUpgrade": {
     "publicMethod": "prepareReliefTopologyUpgrade",
@@ -4309,41 +4439,72 @@
         "tests/face-origin-restore.test.mjs",
         "tests/boolean-result-selection.test.mjs"
       ],
-      "manualChecks": ["Reproduce the reported workbench scenarios, including nonzero rim fitting, at the deployed localhost entry."]
+      "manualChecks": [
+        "Reproduce the reported workbench scenarios, including nonzero rim fitting, at the deployed localhost entry."
+      ]
     },
     {
       "operation": "viewport.panelMenu",
-      "sourcePaths": ["src/ui.js", "src/ui/config/ui-layout.js", "src/workspace-upgrade.css"],
+      "sourcePaths": [
+        "src/ui.js",
+        "src/ui/config/ui-layout.js",
+        "src/workspace-upgrade.css"
+      ],
       "localImpact": "The file menu opens the display, same-camera comparison and camera bookmark panels from labeled icon buttons.",
       "servicesImpact": "None.",
       "logoImpact": "None.",
       "contractImpact": "getUILayout describes the viewport panel menu. Existing view and comparison operations use their current contracts.",
       "documentImpact": "Panel visibility remains transient.",
       "cacheImpact": "Regenerate discovery data for the current page version.",
-      "requiredTests": ["tests/agent-interface-coverage.test.mjs"],
-      "manualChecks": ["Desktop and narrow-host menu and panel visibility checks"]
+      "requiredTests": [
+        "tests/agent-interface-coverage.test.mjs"
+      ],
+      "manualChecks": [
+        "Desktop and narrow-host menu and panel visibility checks"
+      ]
     },
     {
       "operation": "agent.workbench",
-      "sourcePaths": ["src/agent/protocol.js", "src/workbench/contracts.js", "src/workbench/host.js", "src/workbench/page-api.js"],
+      "sourcePaths": [
+        "src/agent/protocol.js",
+        "src/workbench/contracts.js",
+        "src/workbench/host.js",
+        "src/workbench/page-api.js"
+      ],
       "localImpact": "Authorized Agent commands can read definitions, prepare candidates and apply checked workbench output through page jobs.",
       "servicesImpact": "None. Workbench modeling still uses the local worker.",
       "logoImpact": "None.",
       "contractImpact": "Publish workbench method schemas and edit permissions, with revision guards on workbench jobs and geometry validation on committed apply receipts.",
       "documentImpact": "Same definition, draft and compiled geometry persistence.",
       "cacheImpact": "Regenerate Agent contract, routes and knowledge metadata.",
-      "requiredTests": ["tests/remote-agent-adapter.test.mjs", "tests/workbench-api-catalog.test.mjs", "tests/flat-back-workbench.test.mjs", "tests/agent-interface-coverage.test.mjs", "tests/page-api.test.mjs"]
+      "requiredTests": [
+        "tests/remote-agent-adapter.test.mjs",
+        "tests/workbench-api-catalog.test.mjs",
+        "tests/flat-back-workbench.test.mjs",
+        "tests/agent-interface-coverage.test.mjs",
+        "tests/page-api.test.mjs"
+      ]
     },
     {
       "operation": "kernel.startup",
-      "sourcePaths": ["src/kernel-timeout.js", "src/kernel-wasm.js", "src/cad-worker-bootstrap.js", "src/cad-worker.js", "src/rebuild-task-worker.js"],
+      "sourcePaths": [
+        "src/kernel-timeout.js",
+        "src/kernel-wasm.js",
+        "src/cad-worker-bootstrap.js",
+        "src/cad-worker.js",
+        "src/rebuild-task-worker.js"
+      ],
       "localImpact": "Stream compressed WASM and distinguish download inactivity, initialization, and model execution.",
       "servicesImpact": "None. Startup and recovery use the in-browser WASM kernel.",
       "logoImpact": "None.",
       "contractImpact": "Expose loading progress and distinguish terminal startup failure on connect.",
       "documentImpact": "Startup and failed recovery retain committed geometry and history.",
       "cacheImpact": "The compressed companion uses the immutable WASM asset name; retain raw asset fallback.",
-      "requiredTests": ["tests/kernel-timeout.test.mjs", "tests/page-api.test.mjs", "tests/agent-interface-coverage.test.mjs"]
+      "requiredTests": [
+        "tests/kernel-timeout.test.mjs",
+        "tests/page-api.test.mjs",
+        "tests/agent-interface-coverage.test.mjs"
+      ]
     },
     {
       "operation": "parametricFeatureHistory",
@@ -4407,7 +4568,12 @@
     {
       "operation": "agentStageEvidence",
       "semanticVersion": "agent.stage-evidence-1",
-      "sourcePaths": ["src/stage-evidence-guidance.js", "scripts/generate-agent-kit.mjs", "scripts/local-cad/stage-evidence.mjs", "skills/webcad-page-api/SKILL.md"],
+      "sourcePaths": [
+        "src/stage-evidence-guidance.js",
+        "scripts/generate-agent-kit.mjs",
+        "scripts/local-cad/stage-evidence.mjs",
+        "skills/webcad-page-api/SKILL.md"
+      ],
       "localImpact": "Optional Node host helpers use an authorized page and independent measurement callbacks.",
       "servicesImpact": "None",
       "nativeImpact": "None",
@@ -4415,12 +4581,20 @@
       "contractImpact": "Publish stage evidence, mesh and shaping recipes, route them and describe legacy STEP errors.",
       "documentImpact": "Existing editable projects and schema 2 receipts remain readable.",
       "cacheImpact": "Regenerate and verify the knowledge bundle, tool cards and both routing indexes.",
-      "requiredTests": ["tests/agent-kit.test.mjs", "tests/agent-knowledge.test.mjs", "tests/public-edition.test.mjs"]
+      "requiredTests": [
+        "tests/agent-kit.test.mjs",
+        "tests/agent-knowledge.test.mjs",
+        "tests/public-edition.test.mjs"
+      ]
     },
     {
       "operation": "stepSphereExchange",
       "semanticVersion": "step.sphere-loop-1",
-      "sourcePaths": ["src/modeling/io/step-export.js", "src/modeling/io/step-history.js", "src/exact-source.js"],
+      "sourcePaths": [
+        "src/modeling/io/step-export.js",
+        "src/modeling/io/step-history.js",
+        "src/exact-source.js"
+      ],
       "localImpact": "Rotate double pole seam loops on STEP read and write in the local OCCT worker.",
       "servicesImpact": "None",
       "nativeImpact": "None",
@@ -4428,8 +4602,14 @@
       "contractImpact": "Existing file methods and UNSAFE_LEGACY_REFERENCE error.",
       "documentImpact": "Retain original source bytes and mark the import revision. Match unique legacy linear blend edges before replay.",
       "cacheImpact": "New import marker participates in the import fingerprint.",
-      "requiredTests": ["tests/step-export-colors.test.mjs", "tests/local-cad-exchange.test.mjs", "tests/project-container.test.mjs"],
-      "manualChecks": ["Reopen STEP twice, compare solid volume, trim extents and sphere peaks, and verify the saved fillet location."]
+      "requiredTests": [
+        "tests/step-export-colors.test.mjs",
+        "tests/local-cad-exchange.test.mjs",
+        "tests/project-container.test.mjs"
+      ],
+      "manualChecks": [
+        "Reopen STEP twice, compare solid volume, trim extents and sphere peaks, and verify the saved fillet location."
+      ]
     },
     {
       "operation": "nativeDeformPrototype",
@@ -4647,60 +4827,6 @@
       ]
     },
     {
-      "operation": "services.configuration",
-      "semanticVersion": "1.0",
-      "sourcePaths": [
-        "src/services",
-        "src/ui/settings/services-dialog.js",
-        "src/logo-converter-settings.js",
-        "src/page-api",
-        "services/WebCADServices/src",
-        "src/ui.js",
-        "src/ui/config/ui-layout.js",
-        "src/ui-api-coverage.js",
-        "skills/webcad-page-api/scripts/page-client.mjs",
-        "scripts/start-package.ps1",
-        "scripts/install-services.ps1",
-        "scripts/package-all.ps1",
-        "scripts/build-all.ps1",
-        "scripts/rollback-all.ps1",
-        "scripts/verify-package.mjs",
-        "scripts/initialize-services-local.ps1"
-      ],
-      "schemaFiles": [
-        "contracts/services/v1/job.schema.json"
-      ],
-      "cacheVersion": "services-v1",
-      "documentVersion": 2,
-      "localSupported": true,
-      "remoteSupported": true,
-      "acceptanceStatus": "local protocol, durable fault gates, local IIS and dedicated service identity passed; full geometry and public production gates pending",
-      "targetedTests": [
-        "tests/services-settings.test.mjs",
-        "tests/services-runtime.test.mjs",
-        "tests/services-infrastructure.mjs",
-        "tests/rollback-all.test.ps1",
-        "tests/page-api.test.mjs",
-        "tests/page-batch.test.mjs",
-        "tests/mechanical-tools-contracts.test.mjs",
-        "tests/build-identity.test.mjs",
-        "tests/services-store-faults.test.mjs",
-        "tests/services-routing.test.mjs",
-        "tests/services-wait-policy.test.mjs"
-      ],
-      "publicToolIds": [
-        "getServices",
-        "setServices",
-        "getServicesCapabilities",
-        "clearServicesCredential",
-        "getServicesJob",
-        "cancelServicesJob",
-        "getServicesRequest",
-        "getServicesRouting",
-        "decideServicesWait"
-      ]
-    },
-    {
       "operation": "logo.convert",
       "semanticVersion": "logo-1.0",
       "sourcePaths": [
@@ -4725,44 +4851,6 @@
       ],
       "publicToolIds": [
         "convertLogoPdf"
-      ]
-    },
-    {
-      "operation": "feature.compileServices",
-      "semanticVersion": "transform.translation-1.0",
-      "sourcePaths": [
-        "src/services/geometry-exchange.js",
-        "src/services/remote-executor.js",
-        "src/project-container.js",
-        "src/cad-kernel.js",
-        "src/cad-worker.js",
-        "src/main.js",
-        "src/document-timeline.js",
-        "src/document-limits.js",
-        "services/WebCADServices/native",
-        "services/WebCADServices/src/WebCADServices.Runtime/NativeAdapter.cs",
-        "src/services/geometry-signature.js"
-      ],
-      "schemaFiles": [
-        "contracts/geometry/geometry-exchange-v1.json"
-      ],
-      "cacheVersion": "exact-brep-recipe-source-v1",
-      "documentVersion": 3,
-      "localSupported": true,
-      "remoteSupported": "world pure translation only",
-      "acceptanceStatus": "persistent exact translation/relief and accepted cache binding core passed; full relief/page gates pending",
-      "targetedTests": [
-        "tests/services-native-bridge.test.mjs",
-        "tests/services-compute.test.mjs",
-        "tests/project-container.test.mjs",
-        "tests/command-service.test.mjs",
-        "tests/services-relief.test.mjs",
-        "tests/geometry-cache.test.mjs"
-      ],
-      "publicToolIds": [
-        "feature.compileServices",
-        "files.save",
-        "files.open"
       ]
     },
     {
@@ -5036,6 +5124,31 @@
       ],
       "manualChecks": [
         "17674 shallow engraved LOGO: solid and soft edges, metal colour, selection, perspective and orthographic"
+      ]
+    },
+    {
+      "operation": "calculation.local",
+      "semanticVersion": "deform.nurbs-1.0",
+      "sourcePaths": [
+        "src/local-settings.js",
+        "src/ui/settings/local-calculation.js"
+      ],
+      "localImpact": "Read and configure local reminders without any connection.",
+      "servicesImpact": "None",
+      "nativeImpact": "None",
+      "logoImpact": "None",
+      "contractImpact": "Local timeout in milliseconds.",
+      "documentImpact": "No project mutations.",
+      "cacheImpact": "Invalidate on source, parameters or kernel changes.",
+      "requiredTests": [
+        "tests/browser-geometry.test.mjs"
+      ],
+      "manualChecks": [
+        "source and result volume, valid STEP and reopen"
+      ],
+      "publicToolIds": [
+        "getLocalCalculation",
+        "setLocalCalculation"
       ]
     }
   ],

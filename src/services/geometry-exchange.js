@@ -161,7 +161,7 @@ export function compiledCheckpointBytes(document,feature,sourceBytes){
   if(c.sourceSnapshotVersion!==2||!validCutHashes(c,feature))throw serviceError('ARTIFACT_CORRUPT','切除检查点缺少完整的目标和刀具指纹');
   if(sourceBytes&&(!Array.isArray(sourceBytes)||sourceBytes.length!==feature.refs.length||sourceBytes.some((bytes,i)=>!(bytes instanceof Uint8Array)||binaryHash(bytes).slice(7)!==c.inputSha256[i])))return null;
  }else if(sourceBytes&&binaryHash(sourceBytes).slice(7)!==c.sourceSha256)return null;
- if(c.codec!==GEOMETRY_CODEC||c.semanticVersion!==compiledSemanticVersion(feature)||![LOCAL_KERNEL_BUILD_ID,PREVIOUS_KERNEL_BUILD_ID].includes(c.consumerKernelBuildId)||!/^native-occt@7\.8\.1:sha256:[0-9a-f]{64}$/.test(c.kernelBuildId))throw serviceError('GEOMETRY_CODEC_MISMATCH','保存检查点的内核或 codec 不兼容');
+ if(c.codec!==GEOMETRY_CODEC||c.semanticVersion!==compiledSemanticVersion(feature)||![LOCAL_KERNEL_BUILD_ID,PREVIOUS_KERNEL_BUILD_ID].includes(c.consumerKernelBuildId)||!VERIFIED_NATIVE_KERNELS.has(c.kernelBuildId))throw serviceError('GEOMETRY_CODEC_MISMATCH','保存检查点的内核或 codec 不兼容');
  const bytes=document.compiledArtifacts?.[c.artifactSha256];if(!(bytes instanceof Uint8Array)||binaryHash(bytes).slice(7)!==c.artifactSha256)throw serviceError('ARTIFACT_CORRUPT','工程缺少完整精确检查点');return bytes;
 }
 const validCutHashes=(value,feature)=>Array.isArray(value.inputSha256)&&value.inputSha256.length===feature.refs.length&&value.inputSha256.every(hash=>typeof hash==='string'&&/^[a-f0-9]{64}$/.test(hash))&&value.sourceSha256===value.inputSha256[0];

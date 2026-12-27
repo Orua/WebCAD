@@ -184,7 +184,7 @@ function buildCard(id, source) {
       ...(id==='meshReliefPlate'?['RELIEF_PLATE_INVALID','RELIEF_EDIT_CAPACITY','RELIEF_THICKNESS']:[]),
       ...(id==='meshReliefEdit'?['RELIEF_FIELD_INVALID','RELIEF_PROFILE_INVALID','RELIEF_DEFORMATION_INVALID','RELIEF_SAMPLE_OUTSIDE','RELIEF_RESOLUTION_INSUFFICIENT','RELIEF_TARGET_OUTSIDE','RELIEF_CONSTRAINT_CONFLICT','RELIEF_LAYERS_INVALID']:[]),
       ...(id==='meshReliefEdit'?['RELIEF_SOURCE_UNSUPPORTED','RELIEF_EDIT_CAPACITY','RELIEF_EDIT_VERSION','RELIEF_SUPPORT_INVALID','RELIEF_REGION_INVALID','RELIEF_CONSTRAINT_INVALID','RELIEF_GEOMETRY_INVALID','RELIEF_NOT_CLOSED','RELIEF_SELECTION_AMBIGUOUS','RELIEF_BOUNDARY_CONFLICT','RELIEF_MULTIVALUED','RELIEF_THICKNESS_UNKNOWN','RELIEF_INTERSECTION','RELIEF_THICKNESS','STALE_REFERENCE','NO_CHANGE']:[]),
-      ...(id==='reliefShoulder'?['SELECTION_UNSUPPORTED','GEOMETRY_INVALID','OCCT_FAILURE']:[]),
+      ...(['reliefShoulder','deform'].includes(id)?['SELECTION_UNSUPPORTED','GEOMETRY_INVALID','OCCT_FAILURE']:[]),
       ...(id==='round'?['ROUND_SELECTION_AMBIGUOUS','END_ROUNDING_UNSUPPORTED','KERNEL_BUILD_FAILED','NO_CHANGE','STALE_REFERENCE']:[]),
       ...(['fillet','autoRound','smoothTransition'].includes(id)?['NO_CHANGE']:[]),
       ...(id==='roundEnd'?['END_ROUNDING_UNSUPPORTED','KERNEL_BUILD_FAILED','NO_CHANGE']:[]),
@@ -231,7 +231,7 @@ function buildCard(id, source) {
   details.sourcePaths=operationSourceErrors[id]?.sourcePaths||[];
   if(operationSourceErrors[id]?.testIds)card.testIds=[...new Set([...card.testIds,...operationSourceErrors[id].testIds])];
   Object.assign(card,{contract:details,purpose:details.purpose,whenToUse:details.whenToUse,whenNotToUse:details.whenNotToUse,limits:details.limits,outputs:details.outputs,errors:details.errors,routing:details.routing,status:details.status,relatedTools:details.related,synonyms:[...new Set([...details.synonyms,...card.synonyms])],errorCodes:details.errors.map(e=>e.code),testIds:card.testIds.length?card.testIds:['tests/operation-contract.test.mjs']});
-  card.availabilityGuidance='implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.';
+  card.availabilityGuidance='implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.';
   if(id==='curvedLogo')Object.assign(card,{deprecated:true,replacement:'logo',status:'deprecated',contract:{...details,status:'deprecated',replacement:'logo'}});
   return card;
 }

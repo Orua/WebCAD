@@ -13,5 +13,5 @@ export function reliefReadResult(data,{includeData=true}={}){
  if(includeData)return data;
  const {values,regions,layers,...summary}=data;
  return {...summary,...(data.source?.sourceInterpretation==='authoredHeightMap'?{recommendedWorkflow:{method:'reliefWizard',action:'createDesign',source:'original image',reason:'连续高度图使用图片拟合链路；通用Services轮廓桥接不支持连续灰度曲面。'}}:{}),dataIncluded:false,layerCount:layers?.length??0,regionCount:regions?.length??null,holeCount:regions?.reduce((n,r)=>n+(r.holes?.length??0),0)??null,
-  nextAction:'将reliefId交给prepareOperation(op:relief)，补齐毫米尺寸、方向和高度后applyPreparedOperation一次；执行端和提交结果从getServicesRouting及reliefReport读取。'};
+  nextAction:'将reliefId交给prepareOperation(op:relief)，补齐毫米尺寸、方向和高度后applyPreparedOperation一次；从 getState 和 reliefReport 核对提交结果。'};
 }

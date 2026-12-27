@@ -46,12 +46,7 @@ export function fitReliefDesignField(draft,solved,options){
  fit.precision={machiningPrecisionMm:precisionMm,independentMaxMm:worst,withinPrecision:Number.isFinite(worst)&&worst<=precisionMm,guidance:'acceptanceToleranceMm 建议不大于加工精度；超出时细节将按精度被平滑'};
  return {fit,options:prepared.options,source:prepared.source,geometryReady:false,brepComputed:false,commitState:'notCommitted'};
 }
-// Services-first fit (261022-05): when Services advertises relief.design-fit-brep-1 the first full fit runs
-// there (high resolution) at preview; the browser does NOT have to fit first. This provisional control net
-// only drives the binding/low-res browser preview: control deltas are the solved field sampled at uniform
-// control positions, and every control whose (±2 spans) support touches an inactive or fixed field node is
-// locked to zero. It is never installed as geometry on its own — if Services is unavailable or fails, the
-// route blocks and asks for a browser fit (fallback) instead of applying this net.
+// A temporary control grid is preparation data. The exact fit runs in the browser worker at preview.
 export function provisionalServicesFit(draft,solved,options){
  const prepared=prepareReliefDesignFit(draft,solved,options),F=prepared.input.field,nx=Math.min(65,F.columns,Math.max(prepared.options.controlColumns,F.columns)),ny=Math.min(65,F.rows,Math.max(prepared.options.controlRows,F.rows));
  const sign=prepared.options.mode==='engrave'?-1:1,base=prepared.input.baselineMm,w=F.widthMm,h=F.heightMm,C=F.columns,R=F.rows;
@@ -67,7 +62,7 @@ export function provisionalServicesFit(draft,solved,options){
  const fit={kind:'webcad-masked-baseline-bspline-v1',columns:nx,rows:ny,widthMm:w,heightMm:h,baselineMm:base,mode:prepared.options.mode,
   controlHeightsMm:deltas.map(d=>base+d),controlDeltasMm:deltas,domain:prepared.input.domain,sourceMasks:{active:Array.from(F.active),fixedMask:Array.from(F.fixedMask)},lockedControlMask:locked,
   report:{status:'services-first-provisional',provisional:true,acceptanceToleranceMm:prepared.options.acceptanceToleranceMm,
-   // Not a fit: deviation bound of the provisional net is the authored peak; Services reports the real metrics.
+   // Not a fit: deviation bound of the provisional net is the authored peak; The exact solver reports the real metrics.
    metrics:{training:{maxMm:worst},independent:{maxMm:worst},protection:{maxMm:0}},deviationKind:'sampled-not-global',brepComputed:false,commitState:'notCommitted'}};
  return {fit,options:prepared.options,source:prepared.source,provisional:true,geometryReady:false,brepComputed:false,commitState:'notCommitted'};
 }

@@ -55,11 +55,11 @@ test('formal website defaults survive a new tab without storing or exposing the 
   const disabled=getServicesConfig();assert.equal(disabled.enabled,false);assert.equal(disabled.configured,false);assert.equal(disabled.url,'');
   globalThis.WEBCAD_DEPLOYMENT_CONFIG={services:{enabled:true,url:'/subdir/compute/api.ashx',authMode:'siteSession'}};
   const config=getServicesConfig();assert.equal(config.enabled,true);assert.equal(config.configured,true);assert.equal(config.authMode,'siteSession');assert.equal(config.url,'https://cad.invalid/subdir/compute/api.ashx');assert.equal(config.hasCredential,false);assert.equal(config.credentialStorage,'none');assert.equal(config.storage,'deployment-default');assert.equal('credential' in config,false);
-  const requests=[];const client=createServicesClient({fetchImpl:async(url,options)=>{requests.push({url,options});return Response.json({protocolVersion:'1.0',supportedClientProtocolRange:['1.0'],anonymousCompute:{isolationVersion:1}});}});
-  await client.capabilities();
-  globalThis.sessionStorage=memory();assert.deepEqual(getServicesConfig(),config);await client.capabilities();assert.equal(requests.length,2);
+  const requests=[];const client=createServicesClient({fetchImpl:async(url,options)=>{requests.push({url,options});return Response.json({service:'webcad-services',protocolVersion:'1.0',handshakeVersion:1,authorized:true,visitorIsolationVersion:1,challenge:new URL(url).searchParams.get('route').split('/').at(-1)});}});
+  await client.handshake();
+  globalThis.sessionStorage=memory();assert.deepEqual(getServicesConfig(),config);await client.handshake();assert.equal(requests.length,2);
   for(const {url,options}of requests){
-   const endpoint=new URL(url);assert.equal(endpoint.origin+endpoint.pathname,config.url);assert.equal(endpoint.searchParams.get('route'),'/v1/capabilities');
+   const endpoint=new URL(url);assert.equal(endpoint.origin+endpoint.pathname,config.url);assert.match(endpoint.searchParams.get('route'),/^\/v1\/hello\/[a-f0-9]{32}$/);
    assert.equal(options.credentials,'same-origin');assert.equal(options.headers.Authorization,undefined);assert.equal(options.headers['X-WebCAD-Compute'],'1');assert.equal(options.redirect,'error');
   }
   assert.equal(localStorage.getItem('webcad.services.v1'),null);assert.equal(sessionStorage.getItem('webcad.services.credential.v1'),null);
@@ -75,6 +75,6 @@ test('formal website defaults survive a new tab without storing or exposing the 
   assert.throws(()=>saveServicesConfig({url:'https://other.invalid/api.ashx',authMode:'siteSession'}),{code:'PARAM_SCHEMA_INVALID'});
   saveServicesConfig({enabled:false,url:config.url,authMode:'siteSession'});assert.equal(getServicesConfig().enabled,false);assert.equal(getServicesConfig().authorizationRestored,false);assert.equal(sessionStorage.getItem('webcad.services.credential.v1'),null);
  }finally{for(const key of keys){if(previous[key])Object.defineProperty(globalThis,key,previous[key]);else delete globalThis[key];}}
- for(const method of ['readLogo','getServices','getServicesCapabilities','getServicesRouting'])assert.ok(READ_METHODS.has(method));
- assert.ok(HOST_ONLY_METHODS.setServices);assert.equal(HOST_ONLY_METHODS.getServices,undefined);
+ for(const method of ['readLogo','getLocalCalculation'])assert.ok(READ_METHODS.has(method));
+ assert.ok(HOST_ONLY_METHODS.setLocalCalculation);assert.equal(HOST_ONLY_METHODS.getServices,undefined);
 });

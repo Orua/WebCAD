@@ -226,6 +226,7 @@ const groups = [
     meshHeightfieldRelief:'高度图生成三角网格浮雕；图像亮度须先解释成设计高度。',
     meshReliefPlate:'创建网格浮雕底板，不是修高既有浮雕。',
     meshReliefEdit:'对已有网格浮雕局部修高；不生成精确 BRep 曲面。',
+    deform:'对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。',
     reliefShoulder:'已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。',
     reliefSculpt:'精确浮雕精修发现入口；用 feature.edit 更新原浮雕，不是独立 add。',
     heightfieldSculpt:'高度图精修发现入口；用 feature.edit 更新原特征。',
@@ -336,11 +337,11 @@ const groups = [
     waitFor:'等待指定修订变化或 job 变化；不是持续执行建模。',
     cancelJob:'请求取消指定页面作业；是否停止/提交以最终回执为准。',
   }],
-  ['services','统一服务与远程作业',{
+  ['services','本地计算与标志识别',{
     getLocalCalculation:'读取本地计算提醒时间。',
     setLocalCalculation:'更新本地计算提醒时间，不改变正在执行的操作。',
-    getLogoConverter:'旧配置读取兼容入口，委托统一 Services；不是独立授权。',
-    setLogoConverter:'已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。',
+    getLogoConverter:'读取文件转换配置。',
+    setLogoConverter:'设置标志文件转换参数。',
     prepareToolCall:'所有工具共用只读参数预检；按字段问询并返回原工具nextCall，建模转prepareOperation，宿主和不可用入口明确返回blocker，不执行或绕过权限。',
     prepareOperation:'简化建模首选：给op及实际设计参数，页面补齐唯一目标/图案和技术字段；缺意图返回needs_input问询，准备不计算几何。LOGO转换后只需face、mode、depthMm、widthMm；浮雕保留readRelief的reliefId来源。',
     applyPreparedOperation:'只用prepareOperation返回的编号应用同一完整请求；不重拼refs/版本/哈希/加工意图。重复编号回原回执，unknown不重算。',

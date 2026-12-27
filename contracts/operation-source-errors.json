@@ -331,6 +331,7 @@
       "src/relief-sculpt.js"
     ],
     "testIds": [
+      "tests/browser-geometry.test.mjs",
       "tests/relief-contract.test.mjs",
       "tests/relief-kernel.test.mjs",
       "tests/relief-sculpt.test.mjs",

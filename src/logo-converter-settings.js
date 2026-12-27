@@ -1,4 +1,9 @@
-import {getServicesConfig,serviceError} from './services/settings.js';
-// Deprecated adapter; old LOGO endpoint and key never authorize Services.
-export function getLogoConverterConfig(){const value=getServicesConfig();return {...value,hasKey:value.hasCredential,deprecated:true};}
-export function setLogoConverterConfig(){throw serviceError('SERVICES_MIGRATION_REQUIRED','旧 LOGO URL/Key 不再使用，请在唯一 Services 设置中重新验证地址和授权');}
+import {getServicesConfig,saveServicesConfig} from './services/settings.js';
+export function getLogoConverterConfig(){
+ const {url,enabled,configured,hasCredential}=getServicesConfig();
+ return {url,enabled,configured,hasKey:hasCredential};
+}
+export function setLogoConverterConfig({url,key}){
+ saveServicesConfig({url,enabled:!!url,...(key?{credential:key}:{})});
+ return getLogoConverterConfig();
+}

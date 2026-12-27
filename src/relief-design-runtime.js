@@ -94,7 +94,7 @@ export async function runReliefDesignFit(context,entry,options,current){
  }
  fail('FIT_WORK_BUDGET','Numerical total work budget reached after control-net reductions');
 }
-// Services-first: install a provisional (non-geometry) net as the retained fit so 准备 needs no browser fit.
+// Local preview: install a provisional (non-geometry) net as the retained fit so 准备 needs no browser fit.
 export function provisionalReliefDesignFit(context,entry,options){
  const solved=readReliefDesignField(context,entry);
  if(solved.status!=='solved')fail('RELIEF_DESIGN_UNSOLVED','Solve the current design field before preparing');
