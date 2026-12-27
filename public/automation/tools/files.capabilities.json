@@ -121,10 +121,6 @@
         "chooseWhen": "旧文件选择兼容操作；Agent 用 files.register/open/import 的显式资源，不依赖原生选择器。"
       },
       {
-        "id": "import.iges",
-        "chooseWhen": "当前静态版不可用的 IGES 入口；不能宣称直接导入成功。"
-      },
-      {
         "id": "import.vector-server",
         "chooseWhen": "当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。"
       }
@@ -132,5 +128,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:9243a5b365c114d812f2af04e12409207564abf17612a64c18725ef8b40ff648"
+  "docsHash": "sha256:4ec9d1034d8d5618c16ab21be1f0da88cad9ba550622a2ade5413ec8ec93a192"
 }

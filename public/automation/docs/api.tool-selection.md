@@ -376,7 +376,6 @@
 - files.import：把已登记模型插入当前工程，原对象保留；交换文件不恢复源 CAD 特征树。
 - files.inspectInsert：读取另一个已登记 WebCAD 工程的来源范围和对象数，用于插入前确定比例和坐标。
 - import：旧文件选择兼容操作；Agent 用 files.register/open/import 的显式资源，不依赖原生选择器。
-- import.iges：当前静态版不可用的 IGES 入口；不能宣称直接导入成功。
 - import.vector-server：当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。
 
 ## JS 参数化脚本工作台

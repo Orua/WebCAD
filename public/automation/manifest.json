@@ -1,9 +1,9 @@
 {
   "version": "2.2.0",
-  "buildId": "85fc835bf0a7790fc32c869e4f8f34d3d4da509f-src-352164295176d681",
+  "buildId": "d44c5bb26b9e2e05e3e3875398218cc903c0ed07-src-e311865afec7bde0",
   "searchVersion": "2",
-  "catalogHash": "sha256:4d9082b5b92495e827ff41c0a949a17a410f7c2222b1fcf0778b965f91865221",
-  "docsHash": "sha256:b329de023da718baf106211e573db9d4e8c54c6232733268f407bb1ae5d25f31",
+  "catalogHash": "sha256:2d243c57ffc67d8e65be29d6585383810d6b869e8d350265282afcd8613abcff",
+  "docsHash": "sha256:3ffb262cc9d2b85846e402cbda680eba63701c06be989622672e86ed93eb1e14",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -489,7 +489,7 @@
       "label": "导入",
       "category": "document",
       "version": "legacy-1",
-      "docsHash": "sha256:0594923578a3990e2ff1381a2e2486bdd2de8f124639c039fcf027816c5c2167",
+      "docsHash": "sha256:466a962656c9038bd0826bf45722687223b4b1722554670a44c8010463574e46",
       "url": "tools/import.json"
     },
     {
@@ -2772,7 +2772,7 @@
       "label": "文件能力",
       "category": "file",
       "version": "2.2.0",
-      "docsHash": "sha256:9243a5b365c114d812f2af04e12409207564abf17612a64c18725ef8b40ff648",
+      "docsHash": "sha256:4ec9d1034d8d5618c16ab21be1f0da88cad9ba550622a2ade5413ec8ec93a192",
       "url": "tools/files.capabilities.json"
     },
     {
@@ -2781,7 +2781,7 @@
       "label": "登记文件资源",
       "category": "file",
       "version": "2.2.0",
-      "docsHash": "sha256:bfe29dbbae5c2545d57f4319438967a278c4d69092c4976204873c57070ada75",
+      "docsHash": "sha256:147acdf75db48e4c77741e8c34caca1c5064034f83c3b6c66a4eeef8c26f715e",
       "url": "tools/files.register.json"
     },
     {
@@ -2790,7 +2790,7 @@
       "label": "新建工程",
       "category": "file",
       "version": "2.2.0",
-      "docsHash": "sha256:2c355bdeea75c3694271dc06743893f62c44a61fc3f8c4a43414e67176fc46a2",
+      "docsHash": "sha256:0e40649915c2880d633815c27fc14424d37ab842fec8e566c1527aef3abc0671",
       "url": "tools/files.new.json"
     },
     {
@@ -2799,7 +2799,7 @@
       "label": "打开工程",
       "category": "file",
       "version": "2.2.0",
-      "docsHash": "sha256:1bd04037cf25b2acb100213d393d2af6ba98bbd7c86d27325855db4d66a107c6",
+      "docsHash": "sha256:b0359994ef015ac01d3efc22ccfe8b8c6eaa1b2742689a865dc7a34fb58fbdd3",
       "url": "tools/files.open.json"
     },
     {
@@ -2808,7 +2808,7 @@
       "label": "导入",
       "category": "file",
       "version": "2.2.0",
-      "docsHash": "sha256:b8d326a62d672e416769f5b85db3be6885eadc20d8b4da03694eb9bdd5ec4a9b",
+      "docsHash": "sha256:dcf45301f2f65a9e932481f342fa12552f4595776ad8450670c6004769e18621",
       "url": "tools/files.import.json"
     },
     {
@@ -2817,7 +2817,7 @@
       "label": "inspectInsert",
       "category": "file",
       "version": "2.2.0",
-      "docsHash": "sha256:37d964ea3c33afa106dd11ecf5aea94d0145b9c3adaed3c45d28cbf0b1e32010",
+      "docsHash": "sha256:c36f129c504809395e9c5ed5c3009cd2da8036c62cb7d2a5f46985081bc2a704",
       "url": "tools/files.inspectInsert.json"
     },
     {
@@ -3082,19 +3082,11 @@
       "url": "tools/workbench.invokeExtension.json"
     },
     {
-      "id": "import.iges",
-      "title": "IGES/IGS 导入",
-      "category": "unavailable",
-      "version": "2.2.0",
-      "docsHash": "sha256:237c131d0ec78549b09fdf06b0d8ae553a4393dcdda443e2571300030a14e452",
-      "url": "tools/import.iges.json"
-    },
-    {
       "id": "import.vector-server",
       "title": "SVG/DWG/DXF/PDF/AI 服务端矢量转换",
       "category": "unavailable",
       "version": "2.2.0",
-      "docsHash": "sha256:2c44862ea1a31b520084a5c898f1b629fd0091c639df99042d5a7e521fa29254",
+      "docsHash": "sha256:14720e2782117bd7ad070c8b2ec249c374674bb637001591403a68e97527efd6",
       "url": "tools/import.vector-server.json"
     }
   ],
@@ -3211,7 +3203,7 @@
     },
     {
       "id": "api.guide.rounding",
-      "docsHash": "sha256:5da8fc305b401d554e58144bb4cb8a57583ab7580ef16b9f99de90363bae7d58",
+      "docsHash": "sha256:a70a74ba8872e2fc5c6938a836437398dd36b357a28b03ba9ec290c393979c49",
       "url": "docs/api.guide.rounding.md"
     },
     {
@@ -3691,12 +3683,12 @@
     },
     {
       "id": "api.tool-selection",
-      "docsHash": "sha256:cfadca39d7185c3a427bda5104f17583b8cf34c013f0bfcc225dc97294680e3b",
+      "docsHash": "sha256:34b8b8e39cc527050c1e0122f3f1b378505d4a1a133f5c30dfdbee38f12bf6ae",
       "url": "docs/api.tool-selection.md"
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:dc2b224fc9f762894cecc6948eee5144bca18fd43dd2ed4b44f7a40a12394703",
+      "docsHash": "sha256:55804037e738871e3dc2e641343c38a4acb5ba5abb763901c6f9218eb5cc271e",
       "url": "docs/api.ui-coverage.md"
     },
     {
@@ -3891,7 +3883,7 @@
     },
     {
       "id": "recipe.file-workflow",
-      "docsHash": "sha256:1a572b537ab1fa27a62dca30f4439935d919b059cdf38aa49c5468d4da69ff4a",
+      "docsHash": "sha256:ac9a18e5634410459cebbb7af6e05189ede8ad824f7e3beafb108a340e05a95b",
       "url": "docs/recipe.file-workflow.md"
     },
     {
@@ -4066,7 +4058,7 @@
     },
     {
       "id": "recipes.reference-reconstruction",
-      "docsHash": "sha256:0b8c6f590601668c0ecedad343fbc9169753e3a5ef35ae0f538185a1aec6dd4d",
+      "docsHash": "sha256:8232c3a1daed286d08a4de1384d44bed58bfe1942f7d3a30a7b281b7c2ea11d3",
       "url": "docs/recipes.reference-reconstruction.md"
     },
     {

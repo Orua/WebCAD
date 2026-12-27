@@ -13,6 +13,10 @@
   "synonyms": [
     "导入",
     "import",
+    "导入IGS",
+    "导入IGES",
+    "IGES",
+    "IGS",
     "本地Python",
     "本地编程",
     "本地建模",
@@ -29,8 +33,8 @@
     "Workspace.show",
     "BRep 直传"
   ],
-  "description": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?,replaceFeatureId?,partIds?})。replaceFeatureId 仅限无下游引用的 STEP/BRep 导入特征，必须传幂等键，不传 placement 或 units。保留特征 ID、名称、放置和视角，返回 inserted.replacedFeatureId。STALE_REFERENCE 或 UNSAFE_LEGACY_REFERENCE 时重新读取历史，禁止自动删除加工。STEP、BRep、STL、typed mesh、.webcad 和 .sculta 先登记原件。Sculta 只允许源坐标和单位，partIds 为明确的零件名数组，省略时读全件；必须提供幂等键。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。 本机 Python 精确几何双向传输先读 api.local-cad。",
-  "inputContract": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?,replaceFeatureId?,partIds?})。replaceFeatureId 仅限无下游引用的 STEP/BRep 导入特征，必须传幂等键，不传 placement 或 units。保留特征 ID、名称、放置和视角，返回 inserted.replacedFeatureId。STALE_REFERENCE 或 UNSAFE_LEGACY_REFERENCE 时重新读取历史，禁止自动删除加工。STEP、BRep、STL、typed mesh、.webcad 和 .sculta 先登记原件。Sculta 只允许源坐标和单位，partIds 为明确的零件名数组，省略时读全件；必须提供幂等键。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。",
+  "description": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?,replaceFeatureId?,partIds?})。replaceFeatureId 仅限无下游引用的 STEP/BRep 导入特征，必须传幂等键，不传 placement 或 units。保留特征 ID、名称、放置和视角，返回 inserted.replacedFeatureId。STALE_REFERENCE 或 UNSAFE_LEGACY_REFERENCE 时重新读取历史，禁止自动删除加工。STEP、IGES、BRep、STL、typed mesh、.webcad 和 .sculta 先登记原件。Sculta 只允许源坐标和单位，partIds 为明确的零件名数组，省略时读全件；必须提供幂等键。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。 本机 Python 精确几何双向传输先读 api.local-cad。",
+  "inputContract": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?,replaceFeatureId?,partIds?})。replaceFeatureId 仅限无下游引用的 STEP/BRep 导入特征，必须传幂等键，不传 placement 或 units。保留特征 ID、名称、放置和视角，返回 inserted.replacedFeatureId。STALE_REFERENCE 或 UNSAFE_LEGACY_REFERENCE 时重新读取历史，禁止自动删除加工。STEP、IGES、BRep、STL、typed mesh、.webcad 和 .sculta 先登记原件。Sculta 只允许源坐标和单位，partIds 为明确的零件名数组，省略时读全件；必须提供幂等键。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。",
   "outputContract": "status=committed 后可读 createdBodyIds、前后修订和 inserted。inserted 带原件 SHA-256、大小、前后对象数、位置范围和网格面数。装配保留子件几何及外观，可整体移动、复制、撤销和冷重开。单个命令贡献一个撤销步骤。",
   "units": {
     "length": "mm",
@@ -100,7 +104,7 @@
     "previewSupported": "registered-file-only"
   },
   "caveats": [
-    "IGES requires unavailable local conversion in the static build."
+    "IGES 由本机转换并保存为 BRep，原件最大 20 MiB。"
   ],
   "errorCodes": [
     "PARAM_SCHEMA_INVALID",
@@ -268,10 +272,6 @@
         "chooseWhen": "旧文件选择兼容操作；Agent 用 files.register/open/import 的显式资源，不依赖原生选择器。"
       },
       {
-        "id": "import.iges",
-        "chooseWhen": "当前静态版不可用的 IGES 入口；不能宣称直接导入成功。"
-      },
-      {
         "id": "import.vector-server",
         "chooseWhen": "当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。"
       },
@@ -291,5 +291,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:b8d326a62d672e416769f5b85db3be6885eadc20d8b4da03694eb9bdd5ec4a9b"
+  "docsHash": "sha256:dcf45301f2f65a9e932481f342fa12552f4595776ad8450670c6004769e18621"
 }

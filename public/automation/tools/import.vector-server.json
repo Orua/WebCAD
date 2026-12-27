@@ -57,14 +57,10 @@
       {
         "id": "import",
         "chooseWhen": "旧文件选择兼容操作；Agent 用 files.register/open/import 的显式资源，不依赖原生选择器。"
-      },
-      {
-        "id": "import.iges",
-        "chooseWhen": "当前静态版不可用的 IGES 入口；不能宣称直接导入成功。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2c44862ea1a31b520084a5c898f1b629fd0091c639df99042d5a7e521fa29254"
+  "docsHash": "sha256:14720e2782117bd7ad070c8b2ec249c374674bb637001591403a68e97527efd6"
 }

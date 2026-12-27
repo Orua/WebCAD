@@ -13,10 +13,14 @@
   "label": "打开工程",
   "synonyms": [
     "打开工程",
-    "open"
+    "open",
+    "导入IGS",
+    "导入IGES",
+    "IGES",
+    "IGS"
   ],
-  "description": "open({context,resourceId,unsaved:\"fail\"|\"discard\",units?}); 打开=替换当前设计，从不合并。.webcad/.json 工程或单个 STEP/BREP/STL 模型或 .sculta 参数文件（放入新文档；STL 需 units，Sculta 读取声明单位）。unsaved 必填：fail 在未保存时返回 UNSAVED_REPLACEMENT，discard 放弃修改。要加入当前设计请用 files.import。",
-  "inputContract": "open({context,resourceId,unsaved:\"fail\"|\"discard\",units?}); 打开=替换当前设计，从不合并。.webcad/.json 工程或单个 STEP/BREP/STL 模型或 .sculta 参数文件（放入新文档；STL 需 units，Sculta 读取声明单位）。unsaved 必填：fail 在未保存时返回 UNSAVED_REPLACEMENT，discard 放弃修改。要加入当前设计请用 files.import。",
+  "description": "open({context,resourceId,unsaved:\"fail\"|\"discard\",units?}); 打开=替换当前设计，从不合并。.webcad/.json 工程或单个 STEP/IGES/BREP/STL 模型或 .sculta 参数文件（放入新文档；STL 需 units，Sculta 读取声明单位）。unsaved 必填：fail 在未保存时返回 UNSAVED_REPLACEMENT，discard 放弃修改。要加入当前设计请用 files.import。",
+  "inputContract": "open({context,resourceId,unsaved:\"fail\"|\"discard\",units?}); 打开=替换当前设计，从不合并。.webcad/.json 工程或单个 STEP/IGES/BREP/STL 模型或 .sculta 参数文件（放入新文档；STL 需 units，Sculta 读取声明单位）。unsaved 必填：fail 在未保存时返回 UNSAVED_REPLACEMENT，discard 放弃修改。要加入当前设计请用 files.import。",
   "outputContract": "成功返回新 documentInstanceId、opened{name,sourceSha256,bodyCount,deferredDisplayCount,cacheHit,unpackMs,rebuildMs}。cacheHit=null 表示没有命中整份重建缓存。getState 的 kernelPerformance/rendered 另行确认首帧。打开失败保留原工程；内核失败只恢复原工程一次。",
   "units": {
     "length": "mm",
@@ -233,10 +237,6 @@
         "chooseWhen": "旧文件选择兼容操作；Agent 用 files.register/open/import 的显式资源，不依赖原生选择器。"
       },
       {
-        "id": "import.iges",
-        "chooseWhen": "当前静态版不可用的 IGES 入口；不能宣称直接导入成功。"
-      },
-      {
         "id": "import.vector-server",
         "chooseWhen": "当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。"
       },
@@ -256,5 +256,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:1bd04037cf25b2acb100213d393d2af6ba98bbd7c86d27325855db4d66a107c6"
+  "docsHash": "sha256:b0359994ef015ac01d3efc22ccfe8b8c6eaa1b2742689a865dc7a34fb58fbdd3"
 }

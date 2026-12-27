@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 2.2.0 · 操作目录 sha256:4d9082b5b92495e827ff41c0a949a17a410f7c2222b1fcf0778b965f91865221
+API 2.2.0 · 操作目录 sha256:2d243c57ffc67d8e65be29d6585383810d6b869e8d350265282afcd8613abcff
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -463,8 +463,8 @@ API 2.2.0 · 操作目录 sha256:4d9082b5b92495e827ff41c0a949a17a410f7c2222b1fcf
 - `files.capabilities` · browser-file-adapter · capabilities(); no arguments.
 - `files.register` · browser-file-adapter · register({name,data,mime?}); data is File, Blob, ArrayBuffer or Uint8Array; name is a safe basename.
 - `files.new` · browser-file-adapter · new({context,name?,unsaved?:"fail"|"discard"}); use createRequestContext() to supply the current document identity and expectedRevision. unsaved 省略视为 fail：未保存时拒绝 UNSAVED_REPLACEMENT。files.save 只在页面内存生成文件（dirtyCleared:false），不会单独清掉未保存标记；要先 files.write 或 files.download，再 files.confirmWritten。明确放弃当前修改可传 unsaved:"discard"。另开 ?document=<id> 标签页也不破坏当前工程。name (1–120 characters, trimmed) becomes the live title; omitted, the default is 新建工程YYYYMMDD-NNN using the current local date and a daily browser-persisted sequence (minimum three digits).
-- `files.open` · browser-file-adapter · open({context,resourceId,unsaved:"fail"|"discard",units?}); 打开=替换当前设计，从不合并。.webcad/.json 工程或单个 STEP/BREP/STL 模型或 .sculta 参数文件（放入新文档；STL 需 units，Sculta 读取声明单位）。unsaved 必填：fail 在未保存时返回 UNSAVED_REPLACEMENT，discard 放弃修改。要加入当前设计请用 files.import。
-- `files.import` · browser-file-adapter · import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?,replaceFeatureId?,partIds?})。replaceFeatureId 仅限无下游引用的 STEP/BRep 导入特征，必须传幂等键，不传 placement 或 units。保留特征 ID、名称、放置和视角，返回 inserted.replacedFeatureId。STALE_REFERENCE 或 UNSAFE_LEGACY_REFERENCE 时重新读取历史，禁止自动删除加工。STEP、BRep、STL、typed mesh、.webcad 和 .sculta 先登记原件。Sculta 只允许源坐标和单位，partIds 为明确的零件名数组，省略时读全件；必须提供幂等键。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。 本机 Python 精确几何双向传输先读 api.local-cad。
+- `files.open` · browser-file-adapter · open({context,resourceId,unsaved:"fail"|"discard",units?}); 打开=替换当前设计，从不合并。.webcad/.json 工程或单个 STEP/IGES/BREP/STL 模型或 .sculta 参数文件（放入新文档；STL 需 units，Sculta 读取声明单位）。unsaved 必填：fail 在未保存时返回 UNSAVED_REPLACEMENT，discard 放弃修改。要加入当前设计请用 files.import。
+- `files.import` · browser-file-adapter · import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?,replaceFeatureId?,partIds?})。replaceFeatureId 仅限无下游引用的 STEP/BRep 导入特征，必须传幂等键，不传 placement 或 units。保留特征 ID、名称、放置和视角，返回 inserted.replacedFeatureId。STALE_REFERENCE 或 UNSAFE_LEGACY_REFERENCE 时重新读取历史，禁止自动删除加工。STEP、IGES、BRep、STL、typed mesh、.webcad 和 .sculta 先登记原件。Sculta 只允许源坐标和单位，partIds 为明确的零件名数组，省略时读全件；必须提供幂等键。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。 本机 Python 精确几何双向传输先读 api.local-cad。
 - `files.inspectInsert` · browser-file-adapter · inspectInsert({context,resourceId})。读取已登记 .webcad 来源最终对象的世界包围范围、对象数和 SHA-256。兼容来源已有建模历史时在隔离内核中求最终形态。Sculta 返回单位和零件列表 parts[{id,line,primitive}]。用 preview.start 的 fileImport:{resourceId,partIds?} 预览，在同一修订下提交或取消。
 - `files.save` · browser-file-adapter · save({context,name?,mode?:"final"|"editable"}); complete current context. mode=editable preserves the committed recipes and assets for rebuild and reports saveMode=editable. Frozen workbench snapshots without an output recipe fail HISTORY_INVALID. Save committed data even while busy, previewing or the kernel is unavailable. Normally final BRep/typed mesh with ids/appearance/visibility/material/anchors; if final checkpoints are unavailable, retain the original committed recipe and embedded assets in a recovery project. Codec failure uses direct encoding; no geometry recomputation. name may omit .webcad.
 - `files.export` · browser-file-adapter · export({context,format,ids?,name?}); format step/stp/stl/brep/brp/png. Omitted ids export all current bodies, including hidden bodies; an explicit list exports only those current IDs. Empty or stale IDs fail. STEP preserves exact surfaces and writes eligible closed meshes as faceted solids in the same file. STL writes independent shells without fusing them. BREP requires exact geometry. name may omit its extension; matching .stp/.brp suffixes are retained. 本机 Python 精确几何双向传输先读 api.local-cad。
@@ -495,7 +495,6 @@ API 2.2.0 · 操作目录 sha256:4d9082b5b92495e827ff41c0a949a17a410f7c2222b1fcf
 - `workbench.listExtensions` · page-workbench-adapter · 列出平台 CAD/runtime 扩展与当前实例脚本声明的扩展；绑定 sourceHash/revision，过期标 stale。
 - `workbench.getExtension` · page-workbench-adapter · 按 extensionId 读取完整扩展卡（参数 schema、可调用性、阻塞原因）。
 - `workbench.invokeExtension` · page-workbench-adapter · 按扩展卡的 inputSchema 校验 args 后，在隔离解释器中调用脚本声明的同步纯函数。CAD 运行时扩展仅在 build 内可用。
-- `import.iges` · unavailable · 当前静态版不含原本的本机 IGES 转换。可先在现有 CAD 工具中离线转 STEP。
 - `import.vector-server` · unavailable · 当前静态版不含原本的本机矢量转换服务；浏览器已有的直接输入能力以运行时界面为准。
 
 旧工程兼容：已知旧操作可通过 getTool({id}) 读取原契约；不作为新建工具展示。

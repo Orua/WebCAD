@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:4d9082b5b92495e827ff41c0a949a17a410f7c2222b1fcf0778b965f91865221
+API 2.2.0 · sha256:2d243c57ffc67d8e65be29d6585383810d6b869e8d350265282afcd8613abcff
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -3998,7 +3998,7 @@ workbench.invokeExtension: contextPolicy=revision
 准备：取得当前实体、边/面拓扑及用户要求的 R，区分需要处理的边与仅作参考的边。几何修改后旧边编号失效，重新 queryGeometry；不要把旧索引换到新对象。
 操作：读 api.smooth-transition 和目标卡；用现有 probeBlendRadius 等只读工具检查适用性。探测建议不构成修改 R 的授权，执行仍保留要求的半径。仅对当前已验证来源执行。
 检查：核对实际作用边、R、实体有效性、相邻孔/薄壁及剩余对象。显示更新不是几何有效性证明。
-失败：区分选边过期、半径不可行、内核/服务不可用和未知提交。定位到具体来源/阶段，不自动减小 R，不反复换内核，不删除细节以换取成功。未知结果查询原 job/request；已有部分提交先保留。
+失败：区分选边过期、半径不可行、本机内核不可用和未知提交。定位到具体来源/阶段，不自动减小 R，不反复换内核，不删除细节以换取成功。未知结果查询原 job/request；已有部分提交先保留。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -12451,7 +12451,6 @@ workbench.invokeExtension: contextPolicy=revision
 - files.import：把已登记模型插入当前工程，原对象保留；交换文件不恢复源 CAD 特征树。
 - files.inspectInsert：读取另一个已登记 WebCAD 工程的来源范围和对象数，用于插入前确定比例和坐标。
 - import：旧文件选择兼容操作；Agent 用 files.register/open/import 的显式资源，不依赖原生选择器。
-- import.iges：当前静态版不可用的 IGES 入口；不能宣称直接导入成功。
 - import.vector-server：当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。
 
 ## JS 参数化脚本工作台
@@ -12677,7 +12676,7 @@ workbench.invokeExtension: contextPolicy=revision
       "files.download"
     ],
     "method": "reviewLogo",
-    "usage": "LOGO默认AI流程由原生readLogo(sessionFileId)宿主直连Services并本地保存矢量，默认automatic后用logoId雕刻；用户要求先看才preview/open大窗暂停。人工LOGO紧凑向导：上传/后台计算/优化状态由logoWizard.transferStage读回，轮廓保存和放大图标在右上；选图自动识别→缩略图校对→目标面，各步持续预览，技术参数隐藏。logoWizard action edit打开大窗矢量编辑、closeEditor收回，get.editorOpen读回；保存图标与artifacts/exportDrawing同源。位图加工精度由readLogo.machining或logoWizard.parameters.machining设置enabled/toleranceMm/minDetailMm，共享报告和原始轮廓。reviewLogo在独立logoId草稿中读、选环/点、修改毫米节点、删除、撤销和明确确认；artifacts生成中间文件。logoWizard共享已打开向导的参数、草稿、确认；attach登记UI原件和同一草稿，artifacts导出当前稿；UI编辑后API不能导出旧缓存；load用logoId和原资源加载底图。每次写入需对应expectedRevision，确认不提交CAD几何。"
+    "usage": "LOGO默认AI流程由原生readLogo(sessionFileId)宿主直连Services并本地保存矢量，默认automatic后用logoId雕刻；用户要求先看才preview/open大窗暂停。人工LOGO紧凑向导：标志文件上传/识别/优化状态由logoWizard.transferStage读回，轮廓保存和放大图标在右上；选图自动识别→缩略图校对→目标面，各步持续预览，技术参数隐藏。logoWizard action edit打开大窗矢量编辑、closeEditor收回，get.editorOpen读回；保存图标与artifacts/exportDrawing同源。位图加工精度由readLogo.machining或logoWizard.parameters.machining设置enabled/toleranceMm/minDetailMm，共享报告和原始轮廓。reviewLogo在独立logoId草稿中读、选环/点、修改毫米节点、删除、撤销和明确确认；artifacts生成中间文件。logoWizard共享已打开向导的参数、草稿、确认；attach登记UI原件和同一草稿，artifacts导出当前稿；UI编辑后API不能导出旧缓存；load用logoId和原资源加载底图。每次写入需对应expectedRevision，确认不提交CAD几何。"
   },
   "logoExport": {
     "tools": [
@@ -20119,7 +20118,7 @@ workbench.invokeExtension: contextPolicy=revision
 ## recipe.file-workflow
 
 浏览器文件流程：先调用 api.files.capabilities() 读取格式和限制。api.files.register({name,data,mime?}) 登记 File/Blob/ArrayBuffer/Uint8Array 真实字节，返回 resourceId。api.files.new({context})、open({context,resourceId,unsaved})或import({context,resourceId,units?,placement?,idempotencyKey?})；网格须明确units和idempotencyKey，先读api.mesh-assets 操作当前工程；save({context,name?}) 默认保存最终形态，不保存建模历史；最终BRep/完整网格保留对象ID、外观、显隐和锚点，重开不重放建模链。会话撤销最多20次，timeline最多20状态/512KiB；旧工程仍可读。export({context,format,ids?,name?}) 返回 status=generated 的资源描述。STEP 中精确 BRep 保留当前实体设计原色；未设实体颜色时使用当前默认颜色。材质灯光效果属于视口显示，STEP 不保存 PBR 渲染效果；改色后导出无需重建几何。read({resourceId,as:"blob"|"bytes"}) 返回实际 Blob 或 Uint8Array。download({resourceId}) 返回 download_initiated；write({resourceId,handle}) 仅在已授权句柄写入、关闭与 SHA-256/大小回读匹配后返回 write_verified。release({resourceId}) 释放页面资源；已启动下载的 Object URL 由定时器回收，不因 release 立即撤销。
-files.capabilities()返回常规资源与按扩展名分类的限额。v4工程的条目数和展开上限见projectContainerLimits。页面最多保留32个资源，有效期30分钟。生成 Blob 不等于写盘，下载启动不等于写盘成功。旧快照写入不能清除新 revision 的 dirty。页面 API 的新建默认 unsaved:"fail"，遇 dirty 拒绝 UNSAVED_REPLACEMENT，并提示先 save→write/download→confirmWritten，或传 unsaved:"discard"；打开必须显式 unsaved。UI 的真实用户确认是独立路径。File/Blob 不保证能跨侧边栏 JSON 通道传递；宿主不能传字节时由用户在页面选择文件。当前静态版不含本机 IGES 转换器及服务端矢量转换器。
+files.capabilities()返回常规资源与按扩展名分类的限额。v4工程的条目数和展开上限见projectContainerLimits。页面最多保留32个资源，有效期30分钟。生成 Blob 不等于写盘，下载启动不等于写盘成功。旧快照写入不能清除新 revision 的 dirty。页面 API 的新建默认 unsaved:"fail"，遇 dirty 拒绝 UNSAVED_REPLACEMENT，并提示先 save→write/download→confirmWritten，或传 unsaved:"discard"；打开必须显式 unsaved。UI 的真实用户确认是独立路径。File/Blob 不保证能跨侧边栏 JSON 通道传递；宿主不能传字节时由用户在页面选择文件。静态版可直接导入 IGES，标志文件转换单独配置。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -24987,7 +24986,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.reference-reconstruction
 
-读取 info()/getState() 后，搜索 referenceExtrude/referenceLoft 并读工具卡。已有 planeSection 与 faceBoundary 提供精确参考线框。referenceExtrude 接收一个平面闭合线框或单张带孔平面面，params:{direction:[0,0,1],distance:3}；散边多环不猜孔关系。referenceLoft 按 refs 顺序使用 2–12 个平面单闭环截面，params:{ruled:false}。结果均保留原参考对象；STEP 导出应显式传新实体 ids。可先平移/复制一个参考截面再放样。不自动补缺边，不提高公差来强行闭合。参考驱动的成体不等同从零参数化重建，放样的截面间形状必须对照源件验证。静态版仍无直接 IGES 转换器，离线开发检查的 OCP 不属于产品运行依赖。
+读取 info()/getState() 后，搜索 referenceExtrude/referenceLoft 并读工具卡。已有 planeSection 与 faceBoundary 提供精确参考线框。referenceExtrude 接收一个平面闭合线框或单张带孔平面面，params:{direction:[0,0,1],distance:3}；散边多环不猜孔关系。referenceLoft 按 refs 顺序使用 2–12 个平面单闭环截面，params:{ruled:false}。结果均保留原参考对象；STEP 导出应显式传新实体 ids。可先平移/复制一个参考截面再放样。不自动补缺边，不提高公差来强行闭合。参考驱动的成体不等同从零参数化重建，放样的截面间形状必须对照源件验证。IGES 通过本机浏览器转换为精确 BRep，曲面保持为曲面。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -69083,10 +69082,6 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "读取另一个已登记 WebCAD 工程的来源范围和对象数，用于插入前确定比例和坐标。"
       },
       {
-        "id": "import.iges",
-        "chooseWhen": "当前静态版不可用的 IGES 入口；不能宣称直接导入成功。"
-      },
-      {
         "id": "import.vector-server",
         "chooseWhen": "当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。"
       }
@@ -69094,7 +69089,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0594923578a3990e2ff1381a2e2486bdd2de8f124639c039fcf027816c5c2167"
+  "docsHash": "sha256:466a962656c9038bd0826bf45722687223b4b1722554670a44c8010463574e46"
 }
 ```
 
@@ -238989,10 +238984,6 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "旧文件选择兼容操作；Agent 用 files.register/open/import 的显式资源，不依赖原生选择器。"
       },
       {
-        "id": "import.iges",
-        "chooseWhen": "当前静态版不可用的 IGES 入口；不能宣称直接导入成功。"
-      },
-      {
         "id": "import.vector-server",
         "chooseWhen": "当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。"
       }
@@ -239000,7 +238991,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:9243a5b365c114d812f2af04e12409207564abf17612a64c18725ef8b40ff648"
+  "docsHash": "sha256:4ec9d1034d8d5618c16ab21be1f0da88cad9ba550622a2ade5413ec8ec93a192"
 }
 ```
 
@@ -239153,10 +239144,6 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "旧文件选择兼容操作；Agent 用 files.register/open/import 的显式资源，不依赖原生选择器。"
       },
       {
-        "id": "import.iges",
-        "chooseWhen": "当前静态版不可用的 IGES 入口；不能宣称直接导入成功。"
-      },
-      {
         "id": "import.vector-server",
         "chooseWhen": "当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。"
       }
@@ -239164,7 +239151,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:bfe29dbbae5c2545d57f4319438967a278c4d69092c4976204873c57070ada75"
+  "docsHash": "sha256:147acdf75db48e4c77741e8c34caca1c5064034f83c3b6c66a4eeef8c26f715e"
 }
 ```
 
@@ -239381,10 +239368,6 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "旧文件选择兼容操作；Agent 用 files.register/open/import 的显式资源，不依赖原生选择器。"
       },
       {
-        "id": "import.iges",
-        "chooseWhen": "当前静态版不可用的 IGES 入口；不能宣称直接导入成功。"
-      },
-      {
         "id": "import.vector-server",
         "chooseWhen": "当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。"
       }
@@ -239392,7 +239375,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:2c355bdeea75c3694271dc06743893f62c44a61fc3f8c4a43414e67176fc46a2"
+  "docsHash": "sha256:0e40649915c2880d633815c27fc14424d37ab842fec8e566c1527aef3abc0671"
 }
 ```
 
@@ -239414,10 +239397,14 @@ workbench.invokeExtension: contextPolicy=revision
   "label": "打开工程",
   "synonyms": [
     "打开工程",
-    "open"
+    "open",
+    "导入IGS",
+    "导入IGES",
+    "IGES",
+    "IGS"
   ],
-  "description": "open({context,resourceId,unsaved:\"fail\"|\"discard\",units?}); 打开=替换当前设计，从不合并。.webcad/.json 工程或单个 STEP/BREP/STL 模型或 .sculta 参数文件（放入新文档；STL 需 units，Sculta 读取声明单位）。unsaved 必填：fail 在未保存时返回 UNSAVED_REPLACEMENT，discard 放弃修改。要加入当前设计请用 files.import。",
-  "inputContract": "open({context,resourceId,unsaved:\"fail\"|\"discard\",units?}); 打开=替换当前设计，从不合并。.webcad/.json 工程或单个 STEP/BREP/STL 模型或 .sculta 参数文件（放入新文档；STL 需 units，Sculta 读取声明单位）。unsaved 必填：fail 在未保存时返回 UNSAVED_REPLACEMENT，discard 放弃修改。要加入当前设计请用 files.import。",
+  "description": "open({context,resourceId,unsaved:\"fail\"|\"discard\",units?}); 打开=替换当前设计，从不合并。.webcad/.json 工程或单个 STEP/IGES/BREP/STL 模型或 .sculta 参数文件（放入新文档；STL 需 units，Sculta 读取声明单位）。unsaved 必填：fail 在未保存时返回 UNSAVED_REPLACEMENT，discard 放弃修改。要加入当前设计请用 files.import。",
+  "inputContract": "open({context,resourceId,unsaved:\"fail\"|\"discard\",units?}); 打开=替换当前设计，从不合并。.webcad/.json 工程或单个 STEP/IGES/BREP/STL 模型或 .sculta 参数文件（放入新文档；STL 需 units，Sculta 读取声明单位）。unsaved 必填：fail 在未保存时返回 UNSAVED_REPLACEMENT，discard 放弃修改。要加入当前设计请用 files.import。",
   "outputContract": "成功返回新 documentInstanceId、opened{name,sourceSha256,bodyCount,deferredDisplayCount,cacheHit,unpackMs,rebuildMs}。cacheHit=null 表示没有命中整份重建缓存。getState 的 kernelPerformance/rendered 另行确认首帧。打开失败保留原工程；内核失败只恢复原工程一次。",
   "units": {
     "length": "mm",
@@ -239634,10 +239621,6 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "旧文件选择兼容操作；Agent 用 files.register/open/import 的显式资源，不依赖原生选择器。"
       },
       {
-        "id": "import.iges",
-        "chooseWhen": "当前静态版不可用的 IGES 入口；不能宣称直接导入成功。"
-      },
-      {
         "id": "import.vector-server",
         "chooseWhen": "当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。"
       },
@@ -239657,7 +239640,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:1bd04037cf25b2acb100213d393d2af6ba98bbd7c86d27325855db4d66a107c6"
+  "docsHash": "sha256:b0359994ef015ac01d3efc22ccfe8b8c6eaa1b2742689a865dc7a34fb58fbdd3"
 }
 ```
 
@@ -239679,6 +239662,10 @@ workbench.invokeExtension: contextPolicy=revision
   "synonyms": [
     "导入",
     "import",
+    "导入IGS",
+    "导入IGES",
+    "IGES",
+    "IGS",
     "本地Python",
     "本地编程",
     "本地建模",
@@ -239695,8 +239682,8 @@ workbench.invokeExtension: contextPolicy=revision
     "Workspace.show",
     "BRep 直传"
   ],
-  "description": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?,replaceFeatureId?,partIds?})。replaceFeatureId 仅限无下游引用的 STEP/BRep 导入特征，必须传幂等键，不传 placement 或 units。保留特征 ID、名称、放置和视角，返回 inserted.replacedFeatureId。STALE_REFERENCE 或 UNSAFE_LEGACY_REFERENCE 时重新读取历史，禁止自动删除加工。STEP、BRep、STL、typed mesh、.webcad 和 .sculta 先登记原件。Sculta 只允许源坐标和单位，partIds 为明确的零件名数组，省略时读全件；必须提供幂等键。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。 本机 Python 精确几何双向传输先读 api.local-cad。",
-  "inputContract": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?,replaceFeatureId?,partIds?})。replaceFeatureId 仅限无下游引用的 STEP/BRep 导入特征，必须传幂等键，不传 placement 或 units。保留特征 ID、名称、放置和视角，返回 inserted.replacedFeatureId。STALE_REFERENCE 或 UNSAFE_LEGACY_REFERENCE 时重新读取历史，禁止自动删除加工。STEP、BRep、STL、typed mesh、.webcad 和 .sculta 先登记原件。Sculta 只允许源坐标和单位，partIds 为明确的零件名数组，省略时读全件；必须提供幂等键。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。",
+  "description": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?,replaceFeatureId?,partIds?})。replaceFeatureId 仅限无下游引用的 STEP/BRep 导入特征，必须传幂等键，不传 placement 或 units。保留特征 ID、名称、放置和视角，返回 inserted.replacedFeatureId。STALE_REFERENCE 或 UNSAFE_LEGACY_REFERENCE 时重新读取历史，禁止自动删除加工。STEP、IGES、BRep、STL、typed mesh、.webcad 和 .sculta 先登记原件。Sculta 只允许源坐标和单位，partIds 为明确的零件名数组，省略时读全件；必须提供幂等键。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。 本机 Python 精确几何双向传输先读 api.local-cad。",
+  "inputContract": "import({context,resourceId,units?,placement?,idempotencyKey?,projectMode?,scale?,replaceFeatureId?,partIds?})。replaceFeatureId 仅限无下游引用的 STEP/BRep 导入特征，必须传幂等键，不传 placement 或 units。保留特征 ID、名称、放置和视角，返回 inserted.replacedFeatureId。STALE_REFERENCE 或 UNSAFE_LEGACY_REFERENCE 时重新读取历史，禁止自动删除加工。STEP、IGES、BRep、STL、typed mesh、.webcad 和 .sculta 先登记原件。Sculta 只允许源坐标和单位，partIds 为明确的零件名数组，省略时读全件；必须提供幂等键。STL 支持完整二进制与 ASCII，显式传单位。网格、原生工程和显式定位需要幂等键。原生工程接受 assembly（默认）或 parts，以及有限正数的统一比例，默认 1。放置坐标架支持姿态。原生工程默认保留源坐标，旧 STEP/BRep 和网格调用省略 placement 时仍使用当前工作基准。",
   "outputContract": "status=committed 后可读 createdBodyIds、前后修订和 inserted。inserted 带原件 SHA-256、大小、前后对象数、位置范围和网格面数。装配保留子件几何及外观，可整体移动、复制、撤销和冷重开。单个命令贡献一个撤销步骤。",
   "units": {
     "length": "mm",
@@ -239766,7 +239753,7 @@ workbench.invokeExtension: contextPolicy=revision
     "previewSupported": "registered-file-only"
   },
   "caveats": [
-    "IGES requires unavailable local conversion in the static build."
+    "IGES 由本机转换并保存为 BRep，原件最大 20 MiB。"
   ],
   "errorCodes": [
     "PARAM_SCHEMA_INVALID",
@@ -239934,10 +239921,6 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "旧文件选择兼容操作；Agent 用 files.register/open/import 的显式资源，不依赖原生选择器。"
       },
       {
-        "id": "import.iges",
-        "chooseWhen": "当前静态版不可用的 IGES 入口；不能宣称直接导入成功。"
-      },
-      {
         "id": "import.vector-server",
         "chooseWhen": "当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。"
       },
@@ -239957,7 +239940,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:b8d326a62d672e416769f5b85db3be6885eadc20d8b4da03694eb9bdd5ec4a9b"
+  "docsHash": "sha256:dcf45301f2f65a9e932481f342fa12552f4595776ad8450670c6004769e18621"
 }
 ```
 
@@ -240170,10 +240153,6 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "旧文件选择兼容操作；Agent 用 files.register/open/import 的显式资源，不依赖原生选择器。"
       },
       {
-        "id": "import.iges",
-        "chooseWhen": "当前静态版不可用的 IGES 入口；不能宣称直接导入成功。"
-      },
-      {
         "id": "import.vector-server",
         "chooseWhen": "当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。"
       },
@@ -240193,7 +240172,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:37d964ea3c33afa106dd11ecf5aea94d0145b9c3adaed3c45d28cbf0b1e32010"
+  "docsHash": "sha256:c36f129c504809395e9c5ed5c3009cd2da8036c62cb7d2a5f46985081bc2a704"
 }
 ```
 
@@ -247469,81 +247448,6 @@ workbench.invokeExtension: contextPolicy=revision
 }
 ```
 
-## 工具 import.iges · IGES/IGS 导入
-
-```json
-{
-  "id": "import.iges",
-  "title": "IGES/IGS 导入",
-  "description": "当前静态版不含原本的本机 IGES 转换。可先在现有 CAD 工具中离线转 STEP。",
-  "category": "unavailable",
-  "version": "2.2.0",
-  "implementationStatus": "unavailable",
-  "contractStatus": "unavailable",
-  "runtimeAvailability": "unavailable",
-  "errorCodes": [
-    "CAPABILITY_UNAVAILABLE"
-  ],
-  "batchCapable": false,
-  "preparation": {
-    "method": "prepareToolCall",
-    "readOnly": true,
-    "geometryComputed": false,
-    "missingParameters": "needs_input/questions/answerPath",
-    "callShape": "prepareToolCall({toolId,context,args})",
-    "example": {
-      "toolId": "import.iges",
-      "context": "<live context>",
-      "args": {}
-    },
-    "docs": "api.prepare-tools",
-    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
-  },
-  "selectionGuide": {
-    "groupId": "file-input",
-    "groupTitle": "文件登记、打开与导入",
-    "chooseWhen": "当前静态版不可用的 IGES 入口；不能宣称直接导入成功。",
-    "alternatives": [
-      {
-        "id": "files.capabilities",
-        "chooseWhen": "读文件格式、大小与宿主写入能力，不证明某文件已读到。"
-      },
-      {
-        "id": "files.register",
-        "chooseWhen": "登记获授权原始字节，返回资源 ID；尚未打开/导入。"
-      },
-      {
-        "id": "files.new",
-        "chooseWhen": "新建空工程并替换当前设计；不默默丢弃未保存更改。"
-      },
-      {
-        "id": "files.open",
-        "chooseWhen": "替换整个当前设计，原工程文件可带历史；不是合并插入。"
-      },
-      {
-        "id": "files.import",
-        "chooseWhen": "把已登记模型插入当前工程，原对象保留；交换文件不恢复源 CAD 特征树。"
-      },
-      {
-        "id": "files.inspectInsert",
-        "chooseWhen": "读取另一个已登记 WebCAD 工程的来源范围和对象数，用于插入前确定比例和坐标。"
-      },
-      {
-        "id": "import",
-        "chooseWhen": "旧文件选择兼容操作；Agent 用 files.register/open/import 的显式资源，不依赖原生选择器。"
-      },
-      {
-        "id": "import.vector-server",
-        "chooseWhen": "当前静态版不可用的旧服务端矢量入口；应查当前 readVector/Services 实际能力。"
-      }
-    ],
-    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
-  },
-  "readingGuide": "api.reading-map",
-  "docsHash": "sha256:237c131d0ec78549b09fdf06b0d8ae553a4393dcdda443e2571300030a14e452"
-}
-```
-
 ## 工具 import.vector-server · SVG/DWG/DXF/PDF/AI 服务端矢量转换
 
 ```json
@@ -247606,15 +247510,11 @@ workbench.invokeExtension: contextPolicy=revision
       {
         "id": "import",
         "chooseWhen": "旧文件选择兼容操作；Agent 用 files.register/open/import 的显式资源，不依赖原生选择器。"
-      },
-      {
-        "id": "import.iges",
-        "chooseWhen": "当前静态版不可用的 IGES 入口；不能宣称直接导入成功。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2c44862ea1a31b520084a5c898f1b629fd0091c639df99042d5a7e521fa29254"
+  "docsHash": "sha256:14720e2782117bd7ad070c8b2ec249c374674bb637001591403a68e97527efd6"
 }
 ```
