@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { ArtifactStore } from './artifact-store.mjs';
 import { fileToolDefinitions, getFileTool } from '../src/file-contracts.js';
-import { checkIgesEnvironment } from './iges-import.mjs';
 
 const MAX_BYTES=20*1024*1024;
 const fail=(code,message)=>Object.assign(new Error(message),{code});
@@ -47,9 +46,8 @@ export function createDocumentAssets({command,allowed,root,ttlMs=1800000}){
     return {status:'generated',artifactId:record.id,name:record.name,mime:record.mime,size:record.size,sha256:record.sha256,expiresAt:record.expiresAt,context,format,downloadUrl:`/api/artifacts/${record.id}`,downloadToken,generated:true,downloaded:false,written:false};
   }
   const handlers={
-    async file_capabilities(){return {status:'read',maxBytes:MAX_BYTES,ttlSeconds:ttlMs/1000,imports:['step','brep','iges'],exports:['step','stl','brep','png'],native:'webcad',iges:await checkIgesEnvironment(),authorization:'local loopback session and explicitly authorized client directory'};},
+    async file_capabilities(){return {status:'read',maxBytes:MAX_BYTES,ttlSeconds:ttlMs/1000,imports:['step','brep','iges'],exports:['step','stl','brep','png'],native:'webcad',iges:{available:true,executor:'browser-worker',result:'brep'},authorization:'local loopback session and explicitly authorized client directory'};},
     async register_asset(args){
-      if(/\.(igs|iges)$/i.test(args.name)){const capability=await checkIgesEnvironment();if(!capability.available)throw fail('OCP_UNAVAILABLE',capability.reason);}
       return {status:'registered',uploadUrl:'/api/assets',...store.createUpload(args)};
     },
     async new_document({context},extra){return runFile(context,'new',{},extra.signal);},

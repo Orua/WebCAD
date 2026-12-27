@@ -1,3 +1,4 @@
+import {translateIges} from './iges-import-client.js';
 import {convertImage} from './modeling/exact-geometry.js';
 import {loadKernelWasm} from './kernel-wasm.js';
 import {encodeProjectV4,decodeProject,decodedProjectTransfers} from './project-container.js';
@@ -34,6 +35,10 @@ export function handleKernelRequest({data}) {
       engine.onProgress=progress=>{const p=progress.partial;self.postMessage({requestId,kind:'progress',progress},p?[p.positions.buffer,p.normals.buffer,p.indices.buffer]:[]);};
       let result;
       if(type==='ready')result={ready:true};
+      else if(type==='translateIges'){
+        engine.onProgress({kind:'rebuild',phase:'iges',label:'转换并校验 IGES 曲面'});
+        result=translateIges(engine.oc,data.bytes);
+      }
       else if(type==='convertImage')result=convertImage(engine.oc,data.rgba,data.params);
       else if(type==='encodeProject')result={bytes:encodeProjectV4(data.document)};
       else if(type==='bakeProject')result=engine.bakeProject(data.document,data.options);
@@ -105,7 +110,7 @@ export function handleKernelRequest({data}) {
         }
       } else throw new Error(`未知请求 ${type}`);
       if(data.assetRefs){const retained=new Set(Object.entries(data.assetRefs).flatMap(([table,hashes])=>hashes.map(hash=>`${table}:${hash}`)));for(const key of assetCache.keys())if(!retained.has(key))assetCache.delete(key);}
-      const transfers=type==='export'&&result.data instanceof Uint8Array&&!result.meshReport?.sourceBytesUnchanged?[result.data.buffer]
+      const transfers=type==='translateIges'?[result.data.buffer]:type==='export'&&result.data instanceof Uint8Array&&!result.meshReport?.sourceBytesUnchanged?[result.data.buffer]
         :type==='refineDisplay'?result.patches.flatMap(p=>p.limited?[]:[p.positions.buffer,p.normals.buffer,p.indices.buffer])
         :type==='encodeProject'?[result.bytes.buffer]:['decodeProject','freezeProjectSource'].includes(type)?decodedProjectTransfers(result.document):[];
       self.postMessage({ requestId, ok: true, ...result,wasmHeapBytes:engine.oc.wasmMemory?.buffer.byteLength,registeredAssets:[...assetCache.keys()] },transfers);

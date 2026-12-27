@@ -1,16 +1,17 @@
-// Local-only conversion; the native project stores the returned STEP for replay.
-export async function importIgesFile(file, encode, fetcher=fetch) {
-  if(file.size>20*1024*1024)throw new Error('IGS 本地转换限制 20 MiB');
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),100000);
+// Serialized by the CAD worker queue. Both paths are internal to this WASM
+// instance. The returned byte array is transferred into the project asset table.
+export function translateIges(oc,bytes){
+  if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>20*1024*1024)
+    throw Object.assign(new Error('IGES 文件应为非空文件，最大 20 MiB。'),{code:'SIZE_LIMIT'});
+  const fs=oc.FS,input='/webcad/source.igs',output='/webcad/result.brep';
+  if(!fs.analyzePath('/webcad').exists)fs.mkdir('/webcad');
   try{
-    const response=await fetcher('/api/iges-import',{
-      method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
-      body:JSON.stringify({name:file.name,data:encode(new Uint8Array(await file.arrayBuffer()))}),
-    });
-    const result=await response.json().catch(()=>{throw new Error('本地 IGS 转换服务不可用，请使用带转换服务的 WebCAD 启动入口。');});
-    if(!response.ok||!result.ok)throw new Error(result.error||'IGS 转换失败');
-    if(typeof result.step!=='string'||!result.step.length)throw new Error('转换服务未返回 STEP 几何');
-    return {format:'step',data:result.step,source:{format:'iges',name:file.name,sha256:result.sha256,unit:result.unit,topology:result.topology,entityStatus:result.entityStatus}};
-  } finally {clearTimeout(timeout);}
+    fs.writeFile(input,bytes);
+    const info=JSON.parse(oc.importIges());
+    if(info.error||!info.valid||info.transferred!==info.roots)
+      throw Object.assign(new Error('IGES 数据不完整或拓扑无效，请检查原件的实体和曲面。'),{code:'GEOMETRY_INVALID',details:info});
+    return {data:fs.readFile(output),info};
+  }finally{
+    for(const path of [input,output])if(fs.analyzePath(path).exists)fs.unlink(path);
+  }
 }

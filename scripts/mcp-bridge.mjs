@@ -126,7 +126,7 @@ function v2Failure(error,requestId,args){
 export function createMCPBridge(httpServer,{commandTimeout=LIMITS.transport.commandTimeoutMs,artifactRoot}={}) {
  const serverInstanceId=randomUUID();
  const sourceHash=createHash('sha256');
- for(const source of ['./mcp-bridge.mjs','./document-assets.mjs','./artifact-store.mjs','./file-transfer-client.mjs','./iges-import.mjs','../src/file-contracts.js','../src/main.js','../src/command-service.js','../src/ai-docs.js','../src/operation-registry.js','../src/operation-catalog.js'])sourceHash.update(readFileSync(new URL(source,import.meta.url)));
+ for(const source of ['./mcp-bridge.mjs','./document-assets.mjs','./artifact-store.mjs','./file-transfer-client.mjs','../src/iges-import-client.js','../src/file-contracts.js','../src/main.js','../src/command-service.js','../src/ai-docs.js','../src/operation-registry.js','../src/operation-catalog.js'])sourceHash.update(readFileSync(new URL(source,import.meta.url)));
  const buildId=`mcp-source-${sourceHash.digest('hex').slice(0,16)}`;
  const sessions=new Map();
  const wss=new WebSocketServer({noServer:true,maxPayload:Math.ceil(LIMITS.transport.maxArtifactBytes*4/3)+LIMITS.transport.maxResultBytes});

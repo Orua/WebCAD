@@ -69,7 +69,7 @@ test('every UI-backed operation name and every exact ID is discoverable',()=>{
     if(TOOL_LABELS[card.id])assert(ids(TOOL_LABELS[card.id]).includes(card.id),card.id);
   }
   assert.equal(all.length,infoMetadata().discovery.toolCount);
-  assert(searchTools({query:'导入IGS'}).items.some(card=>card.id==='import.iges'&&card.runtimeAvailability==='unavailable'));
+  assert(searchTools({query:'导入IGS'}).items.some(card=>card.id==='files.import'&&card.runtimeAvailability!=='unavailable'));
 });
 
 test('ranking and pagination are stable and cursors cannot cross queries or categories',()=>{

@@ -81,7 +81,8 @@ test('register copies bytes, applies basename and size limits, and forwards exac
   await h.files.open({ context: context(), resourceId: native.resourceId, unsaved: 'discard' });
   assert.equal(h.calls.at(-1).action, 'open');assert.equal(h.calls.at(-1).args.unsaved, 'discard');
   const iges = await h.files.register({ name: 'old.iges', data: new Blob(['IGES']) });
-  await assert.rejects(h.files.import({ context: context(), resourceId: iges.resourceId }), { code: 'CAPABILITY_UNAVAILABLE' });
+  await h.files.import({ context: context(), resourceId: iges.resourceId });
+  assert.equal(h.calls.at(-1).args.name,'old.iges');
   await assert.rejects(h.files.register({ name: '../outside.step', data: original }), { code: 'NAME_INVALID' });
   await assert.rejects(h.files.register({ name: 'https:evil.step', data: original }), { code: 'NAME_INVALID' });
   await assert.rejects(h.files.register({ name: 'big.step', data: {byteLength:256 * 1024 * 1024 + 1} }), { code: 'SIZE_LIMIT' });

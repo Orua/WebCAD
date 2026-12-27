@@ -24,7 +24,7 @@ async (page) => {
     await unchanged('old-token',()=>a.execute(stale),'STALE_REFERENCE');
     for(const name of ['../bad.step','C:\\secret.step','https://x/file.step'])await unchanged('invalid-file-name',()=>a.files.register({name,data:new Blob(['x'])}),'NAME_INVALID');
     await unchanged('oversized-file',()=>a.files.register({name:'large.step',data:new Blob([...Array(256).fill(new Blob([new Uint8Array(1024*1024)])),new Uint8Array(1)])}),'SIZE_LIMIT');
-    const iges=await a.files.register({name:'part.igs',data:new Blob(['x'])});await unchanged('IGES-unavailable',()=>a.files.import({context:ctx(),resourceId:iges.resourceId}),'CAPABILITY_UNAVAILABLE');
+    const iges=await a.files.register({name:'part.igs',data:new Blob(['x'])});await unchanged('IGES-invalid',()=>a.files.import({context:ctx(),resourceId:iges.resourceId}),'GEOMETRY_INVALID');
     const artifact=await a.files.save({context:ctx()});await unchanged('fake-handle',()=>a.files.write({resourceId:artifact.resourceId,handle:{kind:'file'}}),'HANDLE_REQUIRED');
     await accept(command('box',{width:4,depth:4,height:4}));const dir=await navigator.storage.getDirectory(),handle=await dir.getFileHandle('race.webcad',{create:true});const written=await a.files.write({resourceId:artifact.resourceId,handle});assert(a.getState().summary.dirty,'old snapshot cleared new edits');records.push({name:'save-race',written,state:a.getState()});
     const current=await a.files.save({context:ctx()});await a.files.write({resourceId:current.resourceId,handle});assert(!a.getState().summary.dirty,'current saved');

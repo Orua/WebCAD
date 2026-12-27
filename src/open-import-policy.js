@@ -2,7 +2,7 @@
 // Nothing here chooses by file extension alone: the caller states the intent.
 export const PROJECT_EXTENSIONS=Object.freeze(['webcad','json']);
 export const MODEL_EXTENSIONS=Object.freeze(['step','stp','brep','brp','stl','mesh','sculta']);
-export const INSERT_EXTENSIONS=Object.freeze([...MODEL_EXTENSIONS,'webcad']);
+export const INSERT_EXTENSIONS=Object.freeze([...MODEL_EXTENSIONS,'igs','iges','webcad']);
 export const UNSAVED_MODES=Object.freeze(['fail','discard']);
 const fail=(code,message,path)=>{throw Object.assign(new Error(message),{code,...(path?{path}:{})});};
 export const extensionOf=name=>String(name||'').split('.').pop().toLowerCase();
@@ -22,19 +22,17 @@ export function assertOpenAllowed({unsaved,dirty}){return assertReplacementAllow
 export function assertNewAllowed({unsaved,dirty}){return assertReplacementAllowed({unsaved:unsaved??'fail',dirty,action:'new'});}
 export function assertInsertable(name){
   const kind=classifyFile(name);
-  if(kind==='iges')fail('CAPABILITY_UNAVAILABLE','静态版不支持 IGES；请离线转换为 STEP / BREP。');
-  if(!INSERT_EXTENSIONS.includes(extensionOf(name)))fail('FORMAT_UNSUPPORTED','请选择 WebCAD、STEP、BRep、STL、typed mesh 或 Sculta 原件。');
+  if(!INSERT_EXTENSIONS.includes(extensionOf(name)))fail('FORMAT_UNSUPPORTED','请选择 WebCAD、STEP、IGES、BRep、STL、typed mesh 或 Sculta 原件。');
 }
 export function assertOpenable(name){
   const kind=classifyFile(name);
-  if(kind==='iges')fail('CAPABILITY_UNAVAILABLE','静态版不支持 IGES；请离线转换为 STEP / BREP。');
-  if(!kind)fail('FORMAT_UNSUPPORTED','请选择 .webcad 工程或 STEP/BREP/STL/Sculta 模型文件。');
+  if(!kind)fail('FORMAT_UNSUPPORTED','请选择 .webcad 工程或 STEP/IGES/BREP/STL/Sculta 模型文件。');
 }
 // Drag-and-drop cannot express intent. Only an empty, clean document opens directly;
 // otherwise the user chooses, and Cancel is the default.
 export function dropDecision({files,documentEmpty,dirty}){
   const kinds=files.map(f=>classifyFile(f.name));
-  if(!files.length||kinds.some(k=>!k||k==='iges'))return {mode:'reject',reason:'FORMAT_UNSUPPORTED'};
+  if(!files.length||kinds.some(k=>!k))return {mode:'reject',reason:'FORMAT_UNSUPPORTED'};
   const hasProject=kinds.includes('project');
   if(hasProject&&files.length>1)return {mode:'reject',reason:'ONE_PROJECT_ONLY'};
   if(documentEmpty&&!dirty&&files.length===1)return {mode:'open'};

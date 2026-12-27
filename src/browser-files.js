@@ -131,9 +131,6 @@ export function createBrowserFiles({ command, confirmSaved, capture } = {}) {
     const source = requireResource(resourceId);
     if (source.kind !== 'input') throw failure('ASSET_INVALID', 'Only registered input can be opened or imported');
     const extension = source.name.split('.').pop().toLowerCase();
-    if (extension === 'igs' || extension === 'iges') {
-      throw failure('CAPABILITY_UNAVAILABLE', 'Static browser build has no local IGES converter');
-    }
     if (!extensions.includes(extension)) throw failure('FORMAT_UNSUPPORTED', 'Unsupported input format');
     return source;
   }
@@ -172,7 +169,7 @@ export function createBrowserFiles({ command, confirmSaved, capture } = {}) {
     capabilities() { return Object.freeze({ limits:LIMITS, maxBytes: MAX_BYTES, maxResources: MAX_RESOURCES,
       maxTotalBytes: MAX_TOTAL_BYTES, ttlSeconds: TTL_MS / 1000,
       imports: INSERT_EXTENSIONS, replaceExactSource:true, projectSaveModes:['final','editable'], projectImportModes:['assembly','parts'],projectContainerLimits:PROJECT_V4_LIMITS,typedByteBudgets:FILE_TYPED_BYTE_BUDGETS, meshUnits:['mm','cm','m','in'],meshCodec:'webcad-mesh-f64-u32-v1', exports: ['step', 'stl', 'brep', 'png'],
-      native: 'webcad', iges: 'unavailable_in_static_browser', transport: 'in-page' }); },
+      native: 'webcad', iges: 'local-brep-v3', transport: 'in-page' }); },
     async register({ name, data, mime } = {}) {
       basename(name);
       if (data?.size > fileByteBudget(name) || data?.byteLength > fileByteBudget(name)) throw failure('SIZE_LIMIT', 'File exceeds browser resource limit');
@@ -182,7 +179,7 @@ export function createBrowserFiles({ command, confirmSaved, capture } = {}) {
     // unsaved is required so an agent never silently discards or merges work.
     async open({ context, resourceId, unsaved, units } = {}) {
       if (!['fail', 'discard'].includes(unsaved)) throw failure('PARAM_SCHEMA_INVALID', 'files.open 需要显式 unsaved:"fail"|"discard"；打开会替换当前设计，从不合并。要加入当前设计请用 files.import。');
-      const source = inputFor(resourceId, ['webcad', 'json', 'step', 'stp', 'brep', 'brp', 'stl', 'mesh', 'sculta']);
+      const source = inputFor(resourceId, ['webcad', 'json', 'step', 'stp', 'brep', 'brp', 'igs', 'iges', 'stl', 'mesh', 'sculta']);
       const mesh = /\.(stl|mesh)$/i.test(source.name);
       if (mesh && !['mm', 'cm', 'm', 'in'].includes(units)) throw failure('MESH_UNITS_REQUIRED', 'Declare STL units; mesh codec units must be mm.');
       const bytes = new Uint8Array(await source.blob.arrayBuffer());

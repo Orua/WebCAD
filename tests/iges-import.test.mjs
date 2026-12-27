@@ -1,14 +1,25 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {convertIges, validateIgesRequest} from '../scripts/iges-import.mjs';
-import path from 'node:path';
+import init from 'replicad-opencascadejs';
+import {translateIges} from '../src/iges-import-client.js';
+import {CadKernel} from '../src/cad-kernel.js';
 const source=process.env.WEBCAD_IGES_IMPORT_FIXTURE||'G:/TEXT-TO-CAD/工程图3D_20260914/0/gc15372.igs';
 const bytes=await fs.readFile(source);
-const out=await convertIges({name:'gc15372.igs',data:bytes.toString('base64')});
-assert.equal(out.ok,true); assert.equal(out.topology.solids,0); assert.ok(out.topology.faces>0); assert.ok(out.brep.length>100); assert.ok(out.step.length>100);
-assert.throws(()=>validateIgesRequest({name:'x.step',data:bytes.toString('base64')}),/仅支持/);
-assert.throws(()=>validateIgesRequest({name:'x.igs',data:'x'}),/base64/);
-await assert.rejects(()=>convertIges({name:'bad.igs',data:Buffer.from('not an iges').toString('base64')}),/IGES 转换失败/);
-const jobs=await fs.readdir(path.resolve('agent/temp/iges-import')).catch(()=>[]);
-assert.equal(jobs.filter(name=>name.startsWith('job-')).length,0,'temporary conversion jobs are cleaned');
-console.log('PASS IGES local conversion',out.topology);
+const oc=await init({wasmBinary:await fs.readFile(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
+const {data,info}=translateIges(oc,bytes);
+assert.equal(info.roots,21);
+assert.equal(info.transferred,21);
+assert.equal(info.valid,true);
+assert.equal(info.sourceUnit,'MM');
+assert.throws(()=>translateIges(oc,new Uint8Array([0,1,2])),{code:'GEOMETRY_INVALID'});
+assert.throws(()=>translateIges(oc,new Uint8Array(20*1024*1024+1)),{code:'SIZE_LIMIT'});
+assert.deepEqual(oc.FS.readdir('/webcad').sort(),['.','..']);
+const kernel=new CadKernel(oc);
+try{
+ const project={version:1,features:[{id:'part',op:'import',params:{key:'part'},refs:[]}],imports:{part:{format:'brep',data:Buffer.from(data).toString('base64')}},hidden:[]};
+ const result=await kernel.rebuild(project);
+ assert.equal(result.bodies[0].solidCount,0);
+ assert.ok(result.bodies[0].faceCount>0||result.bodies[0].faceGroups.length>0);
+ const exported=await kernel.export('step');
+ assert.ok(exported.data.byteLength>100);
+}finally{kernel.dispose();}

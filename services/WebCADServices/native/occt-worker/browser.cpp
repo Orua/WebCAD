@@ -1,6 +1,9 @@
 // Browser entry point. Shapes stay in the same OCCT heap as Replicad.
 #include "geometry.hxx"
 #include <emscripten/bind.h>
+#include <IGESControl_Reader.hxx>
+#include <IGESData_IGESModel.hxx>
+#include <TCollection_HAsciiString.hxx>
 using emscripten::val;
 
 static val computeGeometry(const TopoDS_Shape& input, const std::string& payload, val notify) {
@@ -91,6 +94,36 @@ static val computeGeometry(const TopoDS_Shape& input, const std::string& payload
     catch(const Standard_Failure& e){return fail("OCCT_FAILURE",e.GetMessageString()?e.GetMessageString():"OCCT failure");}
     catch(const std::exception& e){return fail("GEOMETRY_INVALID",e.what());}
 }
+// IGES is an exchange format. Keep independent sheets and wires as such.
+// Transfer directly to BRep v3 in MEMFS, never via a tessellated intermediate.
+static std::string importIges() {
+  try {
+    IGESControl_Reader reader;
+    reader.SetReadVisible(false);
+    if(reader.ReadFile("/webcad/source.igs")!=IFSelect_RetDone)
+      return json{{"error","IGES read failed"}}.dump();
+    const auto model=reader.IGESModel();
+    if(model.IsNull())return json{{"error","Missing IGES model"}}.dump();
+    const auto unit=model->GlobalSection().UnitName();
+    const int roots=reader.NbRootsForTransfer();
+    const int transferred=reader.TransferRoots();
+    const auto shape=reader.OneShape();
+    if(transferred<1||shape.IsNull())return json{{"error","No translatable IGES geometry"}}.dump();
+    if(!BRepCheck_Analyzer(shape,true).IsValid())return json{{"error","Invalid IGES topology"}}.dump();
+    std::ofstream stream("/webcad/result.brep",std::ios::binary);
+    stream.precision(17);
+    BRepTools::Write(shape,stream,false,false,TopTools_FormatVersion_VERSION_3);
+    stream.flush();
+    if(!stream||stream.tellp()>128*1024*1024)return json{{"error","BRep exceeds exchange capacity"}}.dump();
+    return json{{"roots",roots},{"transferred",transferred},{"sourceUnit",unit.IsNull()?"":unit->ToCString()},
+                {"units","mm"},{"valid",true}}.dump(-1,' ',false,json::error_handler_t::replace);
+  }catch(const Standard_Failure& e){
+    return json{{"error",e.GetMessageString()?e.GetMessageString():"IGES failed"}}.dump(-1,' ',false,json::error_handler_t::replace);
+  }catch(const std::exception& e){
+    return json{{"error",e.what()}}.dump(-1,' ',false,json::error_handler_t::replace);
+  }
+}
 EMSCRIPTEN_BINDINGS(webcad_geometry) {
+  emscripten::function("importIges",&importIges);
   emscripten::function("computeGeometry",&computeGeometry);
 }

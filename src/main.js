@@ -221,7 +221,7 @@ function request(type,payload={},{hardTimeoutMs,startupBudgetMs}={}){return trac
     reject:error=>{if(type==='ready')kernelStartup={...kernelStartup,status:'failed',errorCode:error.code||'KERNEL_START_FAILED'};reject(error);},
     clock,enqueuedAt,hasDocument:!!packet,snapshotBase,snapshotContext,bodyBase:bodies,start(queueMs){job.queueMs=queueMs;clock.started();},pulse(){}};
   pending.set(requestId,job);
-  try{instance.postMessage({requestId,type,...payload,...packet,...(type==='rebuild'?{knownSourceHashes:[...new Set(snapshotLeafSources(snapshotBase).map(s=>s.sourceHash))],knownRenderVersions:Object.fromEntries(bodies.map(b=>[b.id,b.renderVersion])),snapshotContext}:{})},type==='convertImage'?[payload.rgba.buffer]:[]);}
+  try{instance.postMessage({requestId,type,...payload,...packet,...(type==='rebuild'?{knownSourceHashes:[...new Set(snapshotLeafSources(snapshotBase).map(s=>s.sourceHash))],knownRenderVersions:Object.fromEntries(bodies.map(b=>[b.id,b.renderVersion])),snapshotContext}:{})},type==='convertImage'?[payload.rgba.buffer]:type==='translateIges'?[payload.bytes.buffer]:[]);}
   catch(error){clock.finish();pending.delete(requestId);reject(Object.assign(error,{code:error.code||'WORKER_SEND_FAILED',commitState:'not_committed'}));}
 }));}
 
@@ -1101,10 +1101,14 @@ async function appendModel(next,file,{mcp=false,placement,units,partIds}={}){
     const bytes=new Uint8Array(await file.arrayBuffer()),hash=binaryHash(bytes).slice(7),key=crypto.randomUUID(),id=crypto.randomUUID();next.version=4;next.binaryAssets={...next.binaryAssets,[hash]:bytes};next.imports[key]={format:ext,units:declared,assetHash:hash,name:file.name};next.features.push(markTopologySemantics({id,op:'import',name:file.name,params:{key},refs:[],...(placement?{placement,semanticsVersion:2}:{})}));
     return {id,large:false,sourceSha256:hash};
   }
-  const format=['step','stp'].includes(ext)?'step':['brep','brp'].includes(ext)?'brep':null;
+  const iges=ext==='igs'||ext==='iges';
+  const format=['step','stp'].includes(ext)?'step':iges||['brep','brp'].includes(ext)?'brep':null;
   if(!format)throw Object.assign(new Error('请选择 STEP/STP、BREP 或 STL 模型文件。'),{code:'FORMAT_UNSUPPORTED'});
   const key=crypto.randomUUID(),id=crypto.randomUUID();
-  attachExactSource(next,{key,name:file.name,format,data:new Uint8Array(await file.arrayBuffer())});
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  const converted=iges?await request('translateIges',{bytes},{hardTimeoutMs:rebuildHardTimeoutMs(readLocalSettings().localTimeoutMs)}):null;
+  attachExactSource(next,{key,name:file.name,format,data:converted?.data??bytes});
+  if(converted)next.imports[key].exchange=converted.info;
   next.features.push(markTopologySemantics({id,op:'import',name:file.name,params:{key},refs:[],...(placement?{placement,semanticsVersion:2}:{})}));
   return {id,large:true,sourceSha256:next.imports[key].assetHash};
 }
@@ -1694,8 +1698,8 @@ async function executeAI(command,args={},options={}){
     return {dirty,name:documentModel.name};
   }else if(command==='file_open'||command==='file_import'||command==='file_inspectInsert'){
     const ext=args.name?.split('.').pop().toLowerCase();
-    const allowed=command==='file_open'?['webcad','json','step','stp','brep','brp','stl','mesh','sculta']:
-      command==='file_inspectInsert'?['webcad','sculta']:[...INSERT_EXTENSIONS,'igs','iges'];
+    const allowed=command==='file_open'?['webcad','json','step','stp','brep','brp','igs','iges','stl','mesh','sculta']:
+      command==='file_inspectInsert'?['webcad','sculta']:INSERT_EXTENSIONS;
     if(!allowed.includes(ext))throw Object.assign(new Error('Unsupported file type for this action.'),{code:'FORMAT_UNSUPPORTED'});
     // Legacy callers that omit unsaved keep the old safe refusal (fail on dirty).
     if(command==='file_open')assertOpenAllowed({unsaved:args.unsaved??'fail',dirty});

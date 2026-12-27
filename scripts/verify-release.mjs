@@ -88,7 +88,7 @@ if(wasmAssets.length!==1)throw Error('Expected one released OpenCascade WASM ass
 const wasm=await readFile(resolve(assets,wasmAssets[0]));
 const compressed=await readFile(resolve(assets,wasmAssets[0]+'.gzip.wasm'));
 const kernelManifest=await json('vendor/replicad-opencascadejs/dist/build-manifest.json');
-if(kernelManifest.occtVersion!=='8.0.1'||!kernelManifest.bindingAdded.includes('computeGeometry')||
+if(kernelManifest.occtVersion!=='8.0.1'||!kernelManifest.bindingAdded.includes('computeGeometry')||!kernelManifest.bindingAdded.includes('importIges')||
    kernelManifest.files['replicad_single.wasm'].sha256!==createHash('sha256').update(wasm).digest('hex'))
   throw Error('Rebuild the browser geometry kernel from the pinned sources before packaging');
 if(edition.geometry!=='browser-worker')throw Error('Expected local geometry execution');

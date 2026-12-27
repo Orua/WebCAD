@@ -24,6 +24,10 @@
 |mesh.inspect|mesh.source-preservation-1.0|../mesh-worker/worker.cpp|网格诊断|对照本地网格检查|闭合 STL|待验证|
 |mesh.translate|mesh.translation-1.0|../mesh-worker/worker.cpp|网格位移|核对 Float64 原始网格|平移 STL|待验证|
 
+## 文件交换
+
+IGS/IGES 由同一模块的 IGESControl_Reader 读取。保留文件声明的单位信息，将结果直接写为 BRep v3。根对象未完全转换、拓扑检查失败或容量超限时拒绝候选。开放曲面保持开放，禁止为获取实体标记而补面。原生对照脚本不参与页面运行。
+
 ## 既有本地实现
 
 以下逐项从调度契约提取。已有实现保留，用真实输入核对几何、导出和重开。服务候选标记不证明存在更高级 C++ 代码。

@@ -142,8 +142,12 @@ if(group==='reference-browser') {
   const names = group === 'portable' ? [...groups.contracts, ...groups.kernel, ...groups.mcp] : groups[group];
   const gates = ['portable','contracts'].includes(group)
     ? ['scripts/verify-release.test.mjs','tests/acceptance/audit.test.mjs'] : [];
-  console.log('[' + group + '] ' + (names.length + gates.length) + ' test files; serial execution. Local fixtures and browser E2E are separate explicit targets.');
-  args = ['--test', '--test-concurrency=1', ...gates, ...names.map(name => `tests/${name}.test.mjs`)];
+  const concurrency=Number(process.env.WEBCAD_TEST_CONCURRENCY??1);
+  if(!Number.isInteger(concurrency)||concurrency<1||concurrency>4)stop('FAIL','WEBCAD_TEST_CONCURRENCY must be 1–4',1);
+  console.log('[' + group + '] ' + (names.length + gates.length) + ' test files; concurrency '+concurrency+'. Local fixtures and browser E2E are separate explicit targets.');
+  // A junction-backed skills checkout still imports its own repository's scripts.
+  const preserve=fs.lstatSync(path.join(root,'webcad-skills')).isSymbolicLink()?['--preserve-symlinks']:[];
+  args = [...preserve, '--test', '--test-concurrency='+concurrency, ...gates, ...names.map(name => `tests/${name}.test.mjs`)];
 }
 const result = spawnSync(process.execPath, args, { cwd: root, env: process.env, stdio: 'inherit', windowsHide: true });
 if (result.error) stop('FAIL', result.error.message, 1);
