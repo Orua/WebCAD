@@ -1,4 +1,5 @@
 import {normalizeChainSize} from './quick-models/chain-size.js';
+import {restoreGrooveParams} from './modeling/feature-references/groove.js';
 import { assertOperationContract, normalizeOperationParams, normalizeOperationPatch, validateOperationRefs, migratedOperationIds, getOperation, validateOperationExample } from './operation-registry.js';
 import { EDITOR_ACTIONS, INTERNAL_EDITOR_ACTIONS, validateEditorAction } from './editor-actions.js';
 import {REFERENCE_ACTIONS,applyReferenceAction} from './reference-contracts.js';
@@ -297,7 +298,8 @@ export function createCommandService(adapter) {
             args={featureId:a.featureId,suppressed:a.suppressed};
             break;
           }
-          const merged=['transform','copy'].includes(op)&&a.params?.mode&&!feature.params.mode?a.params:{...feature.params,...a.params};
+          const previous=op==='projectedGroove'?restoreGrooveParams(feature.params):feature.params;
+          const merged=['transform','copy'].includes(op)&&a.params?.mode&&!feature.params.mode?a.params:{...previous,...a.params};
           const params=migratedOperationIds.includes(op)?normalizeOperationPatch(op,feature.params,a.params):parameters(op,merged,{creation:false});if(['transform','copy'].includes(op)&&params.mode&&a.placement===undefined&&!feature.placement)fail('FRAME_INVALID','args.placement',SPATIAL_MODE_PLACEMENT_MESSAGE);if(a.name!==undefined)string(a.name,'args.name',120);await verifyNamedPlacement(a.placement,s,feature.refs||[]);
           command='edit_feature';args={featureId:a.featureId,params,name:a.name,...(Object.hasOwn(a,'placement')?{placement:resolvePlacement(a.placement,s.referenceSystem,op,params)}:{})};break;
         }

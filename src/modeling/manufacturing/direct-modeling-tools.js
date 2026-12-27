@@ -1,5 +1,6 @@
 import {contractError,validateSchema} from '../../contracts/operation-schema.js';
 import {directModelingOperations} from './direct-modeling-contracts.js';
+import {circularStock} from '../circular-stock.js';
 
 const dispose=value=>{try{value?.delete?.();}catch{}};
 const OFFSET_SURFACES=new Set(['PLANE','CYLINDRE','CONE','SPHERE','TORUS']);
@@ -149,7 +150,11 @@ export function buildDraftByPlane(source,p,oc,cad){
   if(Math.abs(dot(pullValues,normalValues))<1-1e-8)contractError('PARAM_RANGE_INVALID','params.neutralNormal','中性平面法线须与拉出方向平行或反平行');
   let copy,builder,pull,point,normal,plane,raw,result;let faces=[];
   try{
-    const before=requireOneSolid(source,oc);copy=deepCopy(source,oc,cad);faces=copy.faces;
+    const before=requireOneSolid(source,oc);
+    const stock=circularStock(source,p.faceIds,'side',cad);
+    copy=stock?.shape??deepCopy(source,oc,cad);
+    if(stock)p={...p,faceIds:stock.faceIds};
+    faces=copy.faces;
     if(p.faceIds.some(id=>!faces[id]))contractError('STALE_REFERENCE','params.faceIds','选定面不在当前对象中','READ_STATE_AND_REPLAN');
     supportedFaces(p.faceIds.map(id=>faces[id]),DRAFT_SURFACES);
     pull=new oc.gp_Dir(...pullValues);point=new oc.gp_Pnt(...p.neutralPoint);normal=new oc.gp_Dir(...normalValues);plane=new oc.gp_Pln(point,normal);

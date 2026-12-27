@@ -1,4 +1,29 @@
 {
+  "solidFinishingAndProjection": {
+    "sourcePaths": [
+      "src/modeling/shell-solid.js",
+      "src/modeling/circular-stock.js",
+      "src/modeling/manufacturing/direct-modeling-tools.js",
+      "src/modeling/feature-references/groove.js",
+      "src/projected-groove.js",
+      "src/cad-kernel.js",
+      "src/command-service.js",
+      "src/main.js"
+    ],
+    "localImpact": "Recover a verified open cavity when the offset builder fails on a rounded solid. Normalize equivalent circular stock for cap removal and full-side draft. Check detached rigid pattern and mirror results after a bounded tolerance update.",
+    "servicesImpact": "Existing browser execution only.",
+    "nativeImpact": "No new bindings.",
+    "logoImpact": "No change to artwork.",
+    "contractImpact": "Single face projected groove preserves its face signature and optional geometric samples. Existing snap and normal limits apply. Draft requires explicit selection of the complete cylindrical or conical wall.",
+    "documentImpact": "Remove worker envelope fields from old single face groove witnesses on edit. Never persist the envelope in new operations.",
+    "cacheImpact": "Uses existing recipe fingerprints.",
+    "requiredTests": [
+      "tests/solid-finishing-regression.test.mjs",
+      "tests/direct-modeling-tools.test.mjs",
+      "tests/projected-groove.test.mjs",
+      "tests/kernel-postconditions.test.mjs"
+    ]
+  },
   "featureTopologyReferences20261227": {
     "sourcePaths": [
       "src/modeling/feature-references/contract.js",

@@ -185,6 +185,27 @@ function axisVector(p) {
   if (!value) throw new Error('轴方向必须为 X、Y 或 Z');
   return value;
 }
+// A rigid copy can retain edge tolerances below the discrepancy of its
+// transformed pcurves. Recompute only on detached, unfused copies. Do not
+// accept a change beyond 10 nm or skip the final geometric validity check.
+function verifyRigidCopies(shape,feature,oc) {
+  const {op,params:p} = feature;
+  if (!(op==='mirror' && !p.variation && !p.linkedOverrides ||
+        (op==='linearPattern'||op==='circularPattern') && (p.outputMode??'compound')==='compound')) return false;
+  oc.BRepLib.UpdateTolerances(shape.wrapped,true);
+  for (const [kind,cast] of [['face','Face'],['edge','Edge'],['vertex','Vertex']]) {
+    for (const raw of cad.iterTopo(shape.wrapped,kind)) {
+      let part;
+      try {
+        part=oc.TopoDS[cast](raw);
+        if (!(oc.BRep_Tool.Tolerance(part)<=1e-5)) return false;
+      } finally { dispose(part); dispose(raw); }
+    }
+  }
+  const check=new oc.BRepCheck_Analyzer(shape.wrapped,true,false,false);
+  try { return check.IsValid(); } finally { dispose(check); }
+}
+
 function instanceCount(p) {
   const count = finite(p, 'count', 3);
   if (!Number.isInteger(count) || count < 2 || count > 100) throw new Error('阵列数量必须是 2–100 的整数（包含原件）');
@@ -1618,7 +1639,7 @@ export class CadKernel {
               if(!hasEdges)throw new Error('操作未生成有效面或曲线');
             }
             const checker = new this.oc.BRepCheck_Analyzer(shape.wrapped, true, false, false);
-            try { if (!checker.IsValid()) throw new Error('操作生成无效几何，请减小参数或检查轮廓是否自交'); } finally { dispose(checker); }
+            try { if (!checker.IsValid() && !verifyRigidCopies(shape,feature,this.oc)) throw new Error('操作生成无效几何，请减小参数或检查轮廓是否自交'); } finally { dispose(checker); }
             this.validatedShapes.add(shape);
             const instance=this.rigidInstances?.get(shape);if(instance)this.validatedShapes.add(instance.source);
           }

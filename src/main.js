@@ -30,6 +30,7 @@ import {mountFrameComparison} from './viewport-experience/comparison/comparison-
 let eBookmarks;
 import {createViewportSelectionIntent,applyViewportSelectionRecovery} from './ui/freeform/reference-selection.js';
 import {applyReferenceUpdates} from './apply-reference-updates.js';
+import {grooveSupportData} from './modeling/feature-references/groove.js';
 import {featureReferencesCover,signedFaceOperations} from './modeling/feature-references/contract.js';
 import {suppressionPlan,setFeatureSuppression} from './feature-suppression.js';
 import {resolveCage} from './subd-templates.js';
@@ -810,7 +811,7 @@ async function stampMachiningFace(op,params,refs,options={}){
   if(op==='projectedGroove'&&params.faceIds===undefined&&Number.isInteger(params.faceId)&&refs.length===1){
     const atRevision=revision;
     const face=await request('logoTarget',{bodyId:refs[0],faceId:params.faceId});
-    const support=await request('grooveSupport',{bodyId:refs[0],faceId:params.faceId,points:params.pointsMm});
+    const support=grooveSupportData(await request('grooveSupport',{bodyId:refs[0],faceId:params.faceId,points:params.pointsMm}));
     checkTransaction(options.signal,options.expectedRevision);
     if(atRevision!==revision)throw Object.assign(new Error('投影刻槽对应的工程已变化，请重新选面。'),{code:'REVISION_CONFLICT'});
     if(params.targetFaceSignature!==undefined&&params.targetFaceSignature!==face.stableFaceSignature)

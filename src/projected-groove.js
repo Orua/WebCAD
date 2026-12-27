@@ -1,4 +1,5 @@
 import {measureSignedVolume} from './signed-volume.js';
+import {restoreGrooveParams} from './modeling/feature-references/groove.js';
 import {logoFaceSignature} from './logo-face-signature.js';
 import {buildProjectedPattern} from './projected-groove-pattern.js';
 import {projectPointToFace as projectPoint,normalAtFace as faceNormal} from './surface-projection.js';
@@ -414,6 +415,7 @@ function resolveGrooveSupport(source,params,cad){
   });
 }
 export function buildProjectedGroove(source,params,cad){
+ params=restoreGrooveParams(params);
  if(params.targetFaceSignature&&Number.isInteger(params.faceId)&&params.faceIds===undefined)
    params={...params,faceId:resolveGrooveSupport(source,params,cad)};
  if(params.pattern!==undefined)return buildProjectedPattern(source,params,cad,p=>buildGroove(source,p,cad,{collectOnly:true}));

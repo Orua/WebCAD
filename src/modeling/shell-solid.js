@@ -1,3 +1,5 @@
+import {circularStock} from './circular-stock.js';
+import {buildOffsetSolid} from './manufacturing/direct-modeling-tools.js';
 const dispose=value=>{try{value?.delete?.();}catch{}};
 function invalid(message){throw Object.assign(new Error(message),{code:'GEOMETRY_INVALID',recoveryAction:'CORRECT_PARAMETERS'});}
 function preciseVolume(shape,oc){
@@ -10,6 +12,139 @@ function preciseVolume(shape,oc){
   }finally{dispose(properties);}
 }
 export function buildShell(shape,params,oc,cad){
+  const stock=Array.isArray(params?.faceIds)&&circularStock(shape,params.faceIds,'cap',cad);
+  if(!stock){
+    try{return shellOnSupport(shape,params,oc,cad);}
+    catch(error){
+      if(params?.faceIds?.length!==1||!Number.isFinite(params.thickness)||!params.thickness||
+          error instanceof WebAssembly.RuntimeError||error instanceof RangeError)throw error;
+      const fallback=roundedShell(shape,params,oc,cad);
+      if(!fallback)throw error;
+      return fallback;
+    }
+  }
+  try{return shellOnSupport(stock.shape,{...params,faceIds:stock.faceIds},oc,cad);}
+  finally{dispose(stock.shape);}
+}
+
+// When the wall reaches the radius of a convex edge the internal round
+// disappears. Prove the sharp inner box using all six supporting planes,
+// the quarter-cylinder axis and the removed volume, never the AABB alone.
+function insetRoundedBox(faces,shape,t,oc,cad,hold) {
+  if(t<=0||![7,26].includes(faces.length))return null;
+  const planes=faces.filter(f=>f.geomType==='PLANE');
+  const rounds=faces.filter(f=>f.geomType==='CYLINDRE');
+  const full=faces.length===26;
+  if(planes.length!==6||rounds.length!==(full?12:1)||
+     (full&&faces.filter(f=>f.geomType==='SPHERE').length!==8))return null;
+  const lo=[],hi=[];
+  for(const f of planes){
+    const n=hold(f.normalAt()).toTuple(), i=n.findIndex(x=>Math.abs(x)>1-1e-12);
+    if(i<0||f.wires.map(hold).length!==1)return null;
+    (n[i]>0?hi:lo)[i]=hold(f.center).toTuple()[i];
+  }
+  const spans=[0,1,2].map(i=>hi[i]-lo[i]);
+  if(!spans.every(x=>x>2*t))return null;
+  let radius,along;
+  const seen=new Set();
+  for(const round of rounds){
+    const cylinder=hold(hold(new oc.BRepAdaptor_Surface(round.wrapped,true)).Cylinder());
+    radius??=cylinder.Radius();
+    const axis=hold(cylinder.Axis()), dir=hold(axis.Direction()), origin=hold(axis.Location());
+    along=[dir.X(),dir.Y(),dir.Z()].findIndex(v=>Math.abs(v)>1-1e-12);
+    if(along<0||radius>t+1e-8||Math.abs(radius-cylinder.Radius())>1e-7)return null;
+    const key=[along];
+    for(const [i,value] of [origin.X(),origin.Y(),origin.Z()].entries()){
+      if(i===along)continue;
+      if(Math.abs(value-lo[i]-radius)<1e-6)key.push(0);
+      else if(Math.abs(hi[i]-value-radius)<1e-6)key.push(1);
+      else return null;
+    }
+    seen.add(key.join(':'));
+  }
+  if(seen.size!==rounds.length)return null;
+  const [x,y,z]=spans.map(d=>d-2*radius);
+  const expected=full?x*y*z+2*radius*(x*y+y*z+z*x)+Math.PI*radius**2*(x+y+z)+4*Math.PI*radius**3/3:
+    spans[0]*spans[1]*spans[2]-(1-Math.PI/4)*radius**2*spans[along];
+  if(Math.abs(preciseVolume(shape,oc)-expected)>1e-7*expected)return null;
+  return cad.makeBox(lo.map(v=>v+t),hi.map(v=>v-t));
+}
+
+// A circular end round consumes a quarter disk in the axial section.
+// Integrate its revolved area to exclude tapered, hollow or stepped stock.
+function insetRoundedCylinder(faces,shape,t,oc,cad,hold){
+  const caps=faces.filter(f=>f.geomType==='PLANE'),wall=faces.filter(f=>f.geomType==='CYLINDRE');
+  const rounds=faces.filter(f=>f.geomType==='TORUS').length;
+  if(t<=0||caps.length!==2||wall.length!==1||!rounds||faces.length!==3+rounds)return null;
+  const radius=hold(hold(new oc.BRepAdaptor_Surface(wall[0].wrapped,true)).Cylinder()).Radius();
+  const [a,b]=caps.map(f=>hold(f.center).toTuple());
+  const direction=hold(caps[1].normalAt()).toTuple();
+  const h=Math.hypot(...a.map((v,i)=>v-b[i]));
+  if(h<=2*t||radius<=t||a.some((v,i)=>Math.abs(b[i]-v-direction[i]*h)>1e-7))return null;
+  let expected=Math.PI*radius**2*h, count=0;
+  for(const face of caps){
+    if(face.wires.map(hold).length!==1||face.edges.map(hold).some(e=>e.geomType!=='CIRCLE'))return null;
+    const end=Math.sqrt(cad.measureArea(face)/Math.PI),r=radius-end;
+    if(Math.abs(r)<1e-7)continue;
+    if(r<0||r>t+1e-8)return null;
+    count++;
+    expected-=Math.PI*(radius**2*r-end**2*r-end*Math.PI*r*r/2-2*r**3/3);
+  }
+  if(count!==rounds||Math.abs(preciseVolume(shape,oc)-expected)>1e-7*expected)return null;
+  return cad.makeCylinder(radius-t,h-2*t,a.map((v,i)=>v+t*direction[i]),direction);
+}
+
+// OCCT may return the untouched solid for a tangent opening. Offset the
+// complete closed boundary, then extend just the selected offset cap through
+// its parallel support. Validate the exact cavity and rim volume separately.
+function roundedShell(shape,{faceIds,thickness:t},oc,cad){
+  const held=[],hold=x=>{held.push(x);return x;};
+  try{
+    const faces=shape.faces.map(hold),opener=faces[faceIds[0]];
+    const loft=t>0&&faces.length===7&&faces.filter(f=>f.geomType==='BSPLINE_SURFACE').length===5&&
+      faces.filter(f=>f.geomType==='PLANE').length===2;
+    if(!Number.isInteger(faceIds[0])||opener?.geomType!=='PLANE'||opener.wires.map(hold).length!==1||
+        !(loft||faces.some(f=>['CYLINDRE','TORUS'].includes(f.geomType))))return null;
+    const solids=shape.solids.map(hold);
+    if(solids.length!==1||solids[0].faces.map(hold).length!==faces.length)return null;
+    const n=hold(opener.normalAt()).toTuple(), dot=p=>p.reduce((s,v,i)=>s+v*n[i],0);
+    const axis=n.findIndex(v=>Math.abs(v)>1-1e-12);
+    if(axis<0)return null;
+    const plane=dot(hold(opener.center).toTuple());
+    const bounds=hold(shape.boundingBox).bounds;
+    if(Math.abs(bounds[n[axis]>0?1:0][axis]*Math.sign(n[axis])-plane)>1e-5)return null;
+    let offset;
+    if(loft){
+      // Ruled sides and their blend can all be stored as splines. An arc
+      // join retains tangencies at the interior opening of this closed core.
+      const copy=hold(cad.deserializeShape(solids[0].serialize()));
+      const builder=hold(new oc.BRepOffsetAPI_MakeOffsetShape());
+      builder.PerformByJoin(copy.wrapped,-t,1e-7,oc.BRepOffset_Mode.BRepOffset_Skin,false,false,oc.GeomAbs_JoinType.GeomAbs_Arc,false);
+      if(!builder.IsDone())return null;
+      offset=hold(cad.cast(builder.Shape()));
+      const cores=offset.solids.map(hold);
+      if(cores.length!==1||cores[0].faces.map(hold).length!==offset.faces.map(hold).length||
+        !hold(new oc.BRepCheck_Analyzer(offset.wrapped,true,false,false)).IsValid())return null;
+    }else{
+      offset=hold(insetRoundedBox(faces,shape,t,oc,cad,hold)??
+        insetRoundedCylinder(faces,shape,t,oc,cad,hold)??
+        buildOffsetSolid(shape,{distanceMm:-t,join:t>0?'intersection':'round'},oc,cad));
+    }
+    const [inner,outer]=t>0?[offset,shape]:[shape,offset];
+    const caps=inner.faces.map(hold).filter(f=>f.geomType==='PLANE'&&dot(hold(f.normalAt()).toTuple())>1-1e-10&&
+      Math.abs(dot(hold(f.center).toTuple())-plane+Math.max(t,0))<1e-6);
+    if(caps.length!==1||caps[0].wires.map(hold).length!==1)return null;
+    const prism=hold(cad.basicFaceExtrusion(caps[0],hold(new cad.Vector(n.map(x=>x*(Math.abs(t)+1))))));
+    const tool=hold(hold(inner.fuse(prism)).simplify());
+    const result=hold(outer.cut(tool));
+    const expected=preciseVolume(outer,oc)-preciseVolume(inner,oc)-cad.measureArea(caps[0])*Math.abs(t);
+    const volume=preciseVolume(result,oc);
+    if(!(expected>1e-9)||Math.abs(volume-expected)>Math.max(1e-6,expected*1e-6)||
+        result.solids.map(hold).length!==1||!hold(new oc.BRepCheck_Analyzer(result.wrapped,true,false,false)).IsValid())return null;
+    return result.clone();
+  }finally{held.reverse().forEach(dispose);}
+}
+function shellOnSupport(shape,params,oc,cad){
   const thickness=Number(params?.thickness);
   if(!Number.isFinite(thickness))invalid('thickness 必须是有限数值');
   if(!thickness)invalid('抽壳厚度不能为 0');
