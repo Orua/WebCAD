@@ -90,8 +90,15 @@ namespace WebCADServices.Gateway
                     Write(context, WireResponse.Json(new { service = "webcad-services", protocolVersion = Protocol.Version, handshakeVersion = 1, challenge, authorized = true, gatewayBuildId = BuildId, visitorIsolationVersion=1, visitorSessionSeconds=AnonymousSession.LifetimeSeconds }));return;
                 }
                 var runtime = IisRuntime.Get(credential);
-                var authorized = runtime.Handle(new WireRequest { Method = "GET", Route = "/v1/health", Credential = credential });
-                if (authorized.Status != 200) { Write(context, authorized);return; }
+                // Health and discovery authenticate in Handle and check readiness
+                // against the very same native pair used to build the response.
+                // Other routes still preflight before reading a potentially large body.
+                if (request.HttpMethod != "GET" || (route != "/v1/health" && route != "/v1/capabilities"))
+                {
+                    var authorized = runtime.Handle(new WireRequest { Method = "GET", Route = "/v1/health", Credential = credential });
+                    if (authorized.Status != 200) { Write(context, authorized);return; }
+                }
+                else IisRuntime.AuthorizeCredential(credential);
                 int resourceBudget=Protocol.ResourceBudget(route,request.Headers["X-Asset-Kind"],request.Headers["X-File-Name"]);
                 if(credential.StartsWith("anon1.",StringComparison.Ordinal))resourceBudget=Math.Min(resourceBudget,Protocol.MaxUpload);
                 if (request.ContentLength > resourceBudget) throw new ServiceError("SIZE_LIMIT", "Resource limit is 20 MiB", 413);
@@ -142,10 +149,10 @@ namespace WebCADServices.Gateway
             string root = Path.GetDirectoryName(HttpContext.Current.Request.PhysicalPath);
             Func<string,string,string> path = (key, fallback) => Path.GetFullPath(Path.Combine(root, ConfigurationManager.AppSettings["WebCAD." + key] ?? fallback));
             string logo = path("LogoWorker", "runtime/logo/LogoVector.Worker.exe"),native = path("NativeWorker", "runtime/occt/WebCADOcctWorker.exe"),proof = path("NativeAcceptance", "runtime/kernel-pair.json");
-            if (!File.Exists(logo) || !File.Exists(native) || !File.Exists(proof)) throw new ServiceError("WORKER_UNAVAILABLE", "Required Logo/OCCT runtime files are missing", 503);
+            if (!File.Exists(logo)) throw new ServiceError("WORKER_UNAVAILABLE", "Logo worker is missing", 503);
             NativeAdapter.Configure(native, proof);
             MeshAdapter.Configure(path("MeshWorker","runtime/mesh/WebCADMeshWorker.exe"),path("MeshAcceptance","runtime/mesh-acceptance.json"));
-            if (NativeAdapter.Acceptance == null) throw new ServiceError("NATIVE_ACCEPTANCE_INVALID", "Native binary and proof do not match", 503);
+            NativeAdapter.RequireAcceptedPair();
             runtime = new ServiceRuntime(path("DataRoot", "../../WebCADServices-data"), logo, credential, true, "iis-dll");
             HostingEnvironment.RegisterObject(this);
         }

@@ -8,17 +8,18 @@ using WebCADServices.Contracts;
 
 namespace WebCADServices.Runtime
 {
-    public static class NativeAdapter
+    public static partial class NativeAdapter
     {
         public const string SemanticVersion="transform.translation-1.0";
         public const string DeformSemanticVersion="deform.nurbs-1.0";
         public const string DeformStrategy="nurbs-control-point-map";
         static bool HasDeformAcceptance(JObject proof) => proof?["availableSemantics"] is JArray semantics && semantics.Values<string>().Contains(DeformSemanticVersion) && (string)proof["status"]=="passed" && (string)proof["deformStatus"]=="passed";
-        public static bool DeformEnabled => HasDeformAcceptance(Acceptance);
+        public static bool DeformEnabled => ReadPair().DeformEnabled;
         public static bool MatchesDeformOperation(string operation,string semanticVersion,string strategy) => operation=="deform"&&semanticVersion==DeformSemanticVersion&&strategy==DeformStrategy;
-        public static JObject DeformCapability() {
-            var proof=Acceptance;if(!HasDeformAcceptance(proof))return null;
-            return new JObject { ["operation"]="deform",["schemaVersion"]="1.0",["semanticVersion"]=DeformSemanticVersion,["supportedStrategies"]=new JArray(DeformStrategy),["kernelBuildId"]=BuildId,["resultFormats"]=new JArray("occt-text-brep-v1"),["limits"]=new JObject{["maxSourceBytes"]=Protocol.MaxUpload,["maxSolids"]=1,["maxResultSolids"]=1,["clientResultBudgetBytes"]=Protocol.MaxUpload,["maxFfdDimension"]=8,["maxFfdControlPoints"]=512},["kinds"]=new JArray("scaleXYZ","ellipsoid","bend","twist","taper","ffd"),["enabled"]=true,["blockers"]=new JArray(),["acceptanceStatus"]="passed" };
+        public static JObject DeformCapability() => DeformCapability(ReadPair());
+        internal static JObject DeformCapability(KernelPair pair) {
+            if(!pair.DeformEnabled)return null;
+            return new JObject { ["operation"]="deform",["schemaVersion"]="1.0",["semanticVersion"]=DeformSemanticVersion,["supportedStrategies"]=new JArray(DeformStrategy),["kernelBuildId"]=pair.BuildId,["resultFormats"]=new JArray("occt-text-brep-v1"),["limits"]=new JObject{["maxSourceBytes"]=Protocol.MaxUpload,["maxSolids"]=1,["maxResultSolids"]=1,["clientResultBudgetBytes"]=Protocol.MaxUpload,["maxFfdDimension"]=8,["maxFfdControlPoints"]=512},["kinds"]=new JArray("scaleXYZ","ellipsoid","bend","twist","taper","ffd"),["enabled"]=true,["blockers"]=new JArray(),["acceptanceStatus"]="passed" };
         }
         public const string ReliefSemanticVersion="relief.compiled-contours-1.0";
         public const string ReliefPatchSemanticVersion="relief.compiled-contours-local-patch-1.1";
@@ -26,14 +27,14 @@ namespace WebCADServices.Runtime
         public const string UnionSeamSemanticVersion="boolean.union-seam-1.0";
         public const string UnionRangeSemanticVersion="boolean.union-seam-1.1";
         public const string SpatialRangeSemanticVersion="blend.spatial-edges-1.1";
-        public static bool SeamRangeEnabled => SeamEnabled && Acceptance?["availableSemantics"] is JArray semantics && semantics.Values<string>().Contains(UnionRangeSemanticVersion) && semantics.Values<string>().Contains(SpatialRangeSemanticVersion) && (string)Acceptance["seamRangeStatus"]=="passed";
+        public static bool SeamRangeEnabled => ReadPair().SeamRangeEnabled;
         public const string SpatialBlendSemanticVersion="blend.spatial-edges-1.0";
-        public static bool SeamEnabled => Acceptance?["availableSemantics"] is JArray semantics && semantics.Values<string>().Contains(UnionSeamSemanticVersion) && semantics.Values<string>().Contains(SpatialBlendSemanticVersion) && (string)Acceptance["seamStatus"]=="passed";
+        public static bool SeamEnabled => ReadPair().SeamEnabled;
         public const string BooleanCutSemanticVersion="boolean.cut-1.0";
         public const string BooleanCutSelectionSemanticVersion="boolean.cut-1.1";
-        public static bool BooleanCutSelectionEnabled => BooleanCutEnabled && Acceptance?["availableSemantics"] is JArray selectionSemantics && selectionSemantics.Values<string>().Contains(BooleanCutSelectionSemanticVersion) && (string)Acceptance["booleanCutSelectionStatus"]=="passed";
+        public static bool BooleanCutSelectionEnabled => ReadPair().BooleanCutSelectionEnabled;
         public const string ShoulderSemanticVersion="relief.central-shoulder-1.0";
-        public static bool ShoulderEnabled => Acceptance?["availableSemantics"] is JArray semantics && semantics.Values<string>().Contains(ShoulderSemanticVersion) && (string)Acceptance["shoulderStatus"]=="passed";
+        public static bool ShoulderEnabled => ReadPair().ShoulderEnabled;
         public const string RoundBoundarySemanticVersion="round.planar-boundary-1.0";
         // 261022-04 relief pipeline: first full computation on Services (browser keeps fine-tune + fallback).
         public const string ReliefDesignSemanticVersion="relief.design-fit-brep-1";
@@ -41,26 +42,15 @@ namespace WebCADServices.Runtime
         public const string SourceConvertSemanticVersion="relief.source-convert-1";
         public const string SourceConvertStrategy="rgba-area-average";
         public const string HeightGridFormat="relief-height-grid-u16le-v1";
-        public static bool ReliefDesignEnabled => Acceptance?["availableSemantics"] is JArray semantics && semantics.Values<string>().Contains(ReliefDesignSemanticVersion) && (string)Acceptance["reliefDesignStatus"]=="passed";
-        public static bool SourceConvertEnabled => Acceptance?["availableSemantics"] is JArray semantics && semantics.Values<string>().Contains(SourceConvertSemanticVersion) && (string)Acceptance["sourceConvertStatus"]=="passed";
+        public static bool ReliefDesignEnabled => ReadPair().ReliefDesignEnabled;
+        public static bool SourceConvertEnabled => ReadPair().SourceConvertEnabled;
         public static bool MatchesReliefDesign(string operation,string semanticVersion,string strategy) => operation=="reliefDesign"&&semanticVersion==ReliefDesignSemanticVersion&&strategy==ReliefDesignStrategy;
         public static bool MatchesSourceConvert(string operation,string semanticVersion,string strategy) => operation=="reliefSourceConvert"&&semanticVersion==SourceConvertSemanticVersion&&strategy==SourceConvertStrategy;
-        public static bool BooleanCutEnabled => Acceptance?["availableSemantics"] is JArray semantics && semantics.Values<string>().Contains(BooleanCutSemanticVersion) && (string)Acceptance["booleanCutStatus"]=="passed";
-        public static bool RoundBoundaryEnabled => Acceptance?["availableSemantics"] is JArray semantics && semantics.Values<string>().Contains(RoundBoundarySemanticVersion) && (string)Acceptance["roundBoundaryStatus"]=="passed";
-        public static bool ReliefStrokeEnabled => Acceptance?["availableSemantics"] is JArray semantics && semantics.Values<string>().Contains(ReliefStrokeSemanticVersion) && !ServiceRuntime.TbdOperations().Any(x => (string)x["semanticVersion"] == ReliefStrokeSemanticVersion && (bool?)x["enabled"] == false);
-        public static bool ReliefPatchEnabled => Acceptance?["availableSemantics"] is JArray semantics && semantics.Values<string>().Contains(ReliefPatchSemanticVersion);
-        public static bool ReliefEnabled => Acceptance?["availableSemantics"] is JArray semantics && semantics.Values<string>().Contains(ReliefSemanticVersion);
-        static string configuredWorker,configuredProof;
-        public static void Configure(string worker,string proof) { configuredWorker=Path.GetFullPath(worker);configuredProof=Path.GetFullPath(proof); }
-        public static string Worker => configuredWorker ?? Environment.GetEnvironmentVariable("WEBCAD_SERVICES_OCCT_WORKER");
-        public static JObject Acceptance
-        {
-            get {
-                string proof=configuredProof ?? Environment.GetEnvironmentVariable("WEBCAD_SERVICES_NATIVE_ACCEPTANCE");if(string.IsNullOrEmpty(Worker)||!File.Exists(Worker)||string.IsNullOrEmpty(proof)||!File.Exists(proof))return null;
-                try{var value=JObject.Parse(File.ReadAllText(proof));if((string)value["producerKernelBuildId"]!=BuildId|| (string)value["codec"]!="occt-text-brep-v1" || (int?)value["brepVersion"]!=3)return null;return value;}catch(IOException){return null;}catch(Newtonsoft.Json.JsonException){return null;}
-            }
-        }
-        public static string BuildId => "native-occt@7.8.1:sha256:"+Protocol.Hash(File.ReadAllBytes(Worker));
+        public static bool BooleanCutEnabled => ReadPair().BooleanCutEnabled;
+        public static bool RoundBoundaryEnabled => ReadPair().RoundBoundaryEnabled;
+        public static bool ReliefStrokeEnabled => ReadPair().ReliefStrokeEnabled;
+        public static bool ReliefPatchEnabled => ReadPair().ReliefPatchEnabled;
+        public static bool ReliefEnabled => ReadPair().ReliefEnabled;
         static JObject Pick(JToken value,params string[] keys){var result=new JObject();if(value is JObject obj)foreach(string key in keys)if(obj[key]!=null)result[key]=obj[key].DeepClone();return result;}
         static JObject BoundSupport(JToken value){
             if(value is not JObject diagnostic||(string)diagnostic["version"]!="support-binding-1")return null;
@@ -72,21 +62,31 @@ namespace WebCADServices.Runtime
             var samples=diagnostic["samples"] as JArray??new JArray();result["samples"]=new JArray(samples.Take(16).Select(sample=>Pick(sample,"radiusMm","radiusErrorMm","axisDotAbs","trimmedDistanceMm","reason")));
             result["sampleLimit"]=16;result["truncated"]=(bool?)result["truncated"]==true||samples.Count>16;return result;
         }
+        // Queue entries are bound to a binary hash. An operator can also
+        // withdraw an individual strategy without replacing that binary.
+        static (bool translation, bool deformation, bool unionBlend, bool spatialBlend, bool booleanCut, bool shoulder, bool roundBoundary, bool reliefDesign, bool sourceConvert, bool relief)
+            CheckOperation(JObject input, KernelPair pair)
+        {
+            bool translation=(string)input["operation"]=="transform"&&(string)input["semanticVersion"]==SemanticVersion&&(string)input["strategy"]=="translation";
+            bool deformation=pair.DeformEnabled&&MatchesDeformOperation((string)input["operation"],(string)input["semanticVersion"],(string)input["strategy"]);
+            bool unionBlend=pair.SeamEnabled&&(string)input["operation"]=="union"&&((string)input["semanticVersion"]==UnionSeamSemanticVersion||pair.SeamRangeEnabled&&(string)input["semanticVersion"]==UnionRangeSemanticVersion)&&(string)input["strategy"]=="multi-source-union-seam";
+            bool spatialBlend=pair.SeamEnabled&&new[]{"fillet","smoothTransition"}.Contains((string)input["operation"])&&((string)input["semanticVersion"]==SpatialBlendSemanticVersion||pair.SeamRangeEnabled&&(string)input["semanticVersion"]==SpatialRangeSemanticVersion)&&(string)input["strategy"]=="spatial-sharp-edges";
+            bool booleanCut=pair.BooleanCutEnabled&&(string)input["operation"]=="cut"&&((string)input["semanticVersion"]==BooleanCutSemanticVersion||pair.BooleanCutSelectionEnabled&&(string)input["semanticVersion"]==BooleanCutSelectionSemanticVersion)&&(string)input["strategy"]=="multi-source-boolean";
+            bool shoulder=pair.ShoulderEnabled&&(string)input["operation"]=="reliefShoulder"&&(string)input["semanticVersion"]==ShoulderSemanticVersion&&(string)input["strategy"]=="source-boundary-replacement";
+            bool roundBoundary=pair.RoundBoundaryEnabled&&(string)input["operation"]=="round"&&(string)input["semanticVersion"]==RoundBoundarySemanticVersion&&(string)input["strategy"]=="planar-boundary-cutter";
+            bool reliefDesign=pair.ReliefDesignEnabled&&MatchesReliefDesign((string)input["operation"],(string)input["semanticVersion"],(string)input["strategy"]);
+            bool sourceConvert=pair.SourceConvertEnabled&&MatchesSourceConvert((string)input["operation"],(string)input["semanticVersion"],(string)input["strategy"]);
+            bool relief=(pair.ReliefEnabled&&(string)input["semanticVersion"]==ReliefSemanticVersion||pair.ReliefPatchEnabled&&(string)input["semanticVersion"]==ReliefPatchSemanticVersion||pair.ReliefStrokeEnabled&&(string)input["semanticVersion"]==ReliefStrokeSemanticVersion)&&(string)input["operation"]=="relief"&&new[]{"cutHoleSolids","faceWithHolesExtrude"}.Contains((string)input["strategy"]);
+            if((!unionBlend&&!spatialBlend&&!translation&&!deformation&&!relief&&!booleanCut&&!roundBoundary&&!shoulder&&!reliefDesign&&!sourceConvert)||(string)input["schemaVersion"]!="1.0"||(string)input["requiredResultFormat"]!=(sourceConvert?HeightGridFormat:"occt-text-brep-v1"))throw new ServiceError("OPERATION_VERSION_UNSUPPORTED","Native operation semantics/strategy/codec are not accepted",409);
+            return (translation, deformation, unionBlend, spatialBlend, booleanCut, shoulder, roundBoundary, reliefDesign, sourceConvert, relief);
+        }
+
         public static JObject Validate(JObject input,Store store,string owner)
         {
-            if(Acceptance==null)throw new ServiceError("OPERATION_UNAVAILABLE","Native kernel pair is not accepted",409);
+            var pair = ReadPair();
+            if(!pair.Accepted)throw new ServiceError("OPERATION_UNAVAILABLE","Native kernel pair is not accepted",409);
             Protocol.Keys(input,"requestId","documentId","documentInstanceId","expectedRevision","featureId","operation","schemaVersion","semanticVersion","inputs","placementSnapshot","selectionIntent","params","strategy","requiredResultFormat","recipeFingerprint");
-            bool translation=(string)input["operation"]=="transform"&&(string)input["semanticVersion"]==SemanticVersion&&(string)input["strategy"]=="translation";
-            bool deformation=DeformEnabled&&MatchesDeformOperation((string)input["operation"],(string)input["semanticVersion"],(string)input["strategy"]);
-            bool unionBlend=SeamEnabled&&(string)input["operation"]=="union"&&((string)input["semanticVersion"]==UnionSeamSemanticVersion||SeamRangeEnabled&&(string)input["semanticVersion"]==UnionRangeSemanticVersion)&&(string)input["strategy"]=="multi-source-union-seam";
-            bool spatialBlend=SeamEnabled&&new[]{"fillet","smoothTransition"}.Contains((string)input["operation"])&&((string)input["semanticVersion"]==SpatialBlendSemanticVersion||SeamRangeEnabled&&(string)input["semanticVersion"]==SpatialRangeSemanticVersion)&&(string)input["strategy"]=="spatial-sharp-edges";
-            bool booleanCut=BooleanCutEnabled&&(string)input["operation"]=="cut"&&((string)input["semanticVersion"]==BooleanCutSemanticVersion||BooleanCutSelectionEnabled&&(string)input["semanticVersion"]==BooleanCutSelectionSemanticVersion)&&(string)input["strategy"]=="multi-source-boolean";
-            bool shoulder=ShoulderEnabled&&(string)input["operation"]=="reliefShoulder"&&(string)input["semanticVersion"]==ShoulderSemanticVersion&&(string)input["strategy"]=="source-boundary-replacement";
-            bool roundBoundary=RoundBoundaryEnabled&&(string)input["operation"]=="round"&&(string)input["semanticVersion"]==RoundBoundarySemanticVersion&&(string)input["strategy"]=="planar-boundary-cutter";
-            bool reliefDesign=ReliefDesignEnabled&&MatchesReliefDesign((string)input["operation"],(string)input["semanticVersion"],(string)input["strategy"]);
-            bool sourceConvert=SourceConvertEnabled&&MatchesSourceConvert((string)input["operation"],(string)input["semanticVersion"],(string)input["strategy"]);
-            bool relief=(ReliefEnabled&&(string)input["semanticVersion"]==ReliefSemanticVersion||ReliefPatchEnabled&&(string)input["semanticVersion"]==ReliefPatchSemanticVersion||ReliefStrokeEnabled&&(string)input["semanticVersion"]==ReliefStrokeSemanticVersion)&&(string)input["operation"]=="relief"&&new[]{"cutHoleSolids","faceWithHolesExtrude"}.Contains((string)input["strategy"]);
-            if((!unionBlend&&!spatialBlend&&!translation&&!deformation&&!relief&&!booleanCut&&!roundBoundary&&!shoulder&&!reliefDesign&&!sourceConvert)||(string)input["schemaVersion"]!="1.0"||(string)input["requiredResultFormat"]!=(sourceConvert?HeightGridFormat:"occt-text-brep-v1"))throw new ServiceError("OPERATION_VERSION_UNSUPPORTED","Native operation semantics/strategy/codec are not accepted",409);
+            var (translation, deformation, unionBlend, spatialBlend, booleanCut, shoulder, roundBoundary, reliefDesign, sourceConvert, relief) = CheckOperation(input, pair);
             foreach(var field in new[]{"requestId","documentId","documentInstanceId","featureId","recipeFingerprint"})if(input[field]?.Type!=JTokenType.String||((string)input[field]).Length<1||((string)input[field]).Length>200)throw new ServiceError("PARAM_SCHEMA_INVALID","Missing identity/fingerprint");
             if(input["expectedRevision"]?.Type!=JTokenType.Integer||(long)input["expectedRevision"]<1)throw new ServiceError("PARAM_SCHEMA_INVALID","Expected positive document revision");
             if(input["placementSnapshot"]?.Type!=JTokenType.Null)throw new ServiceError("PARAM_SCHEMA_INVALID","Compiled world-coordinate snapshots do not accept a second placement transform");
@@ -127,7 +127,7 @@ namespace WebCADServices.Runtime
             // Every ordered source participates in the physical cache key.
             // keepTools belongs to document history, not native geometry.
             if(booleanCut||unionBlend){semanticParams=(JObject)parameters.DeepClone();semanticParams.Remove("keepTools");semanticParams["inputSha256"]=new JArray(sources.Select(part=>part["sha256"].DeepClone()));}
-            return new JObject { ["operation"]=input["operation"],["engineBuildId"]=BuildId,["assetId"]=asset["id"],["sourceSha256"]=asset["sha"],["params"]=parameters,["semanticParams"]=semanticParams,["assets"]=assets,["publicRequest"]=input };
+            return new JObject { ["operation"]=input["operation"],["engineBuildId"]=pair.BuildId,["assetId"]=asset["id"],["sourceSha256"]=asset["sha"],["params"]=parameters,["semanticParams"]=semanticParams,["assets"]=assets,["publicRequest"]=input };
         }
         static void ValidateSeamRadius(JToken value,bool allowRange){
             if(value is not JObject range){Bounded(value,1e-9,10000,"radius");return;}
@@ -263,7 +263,11 @@ namespace WebCADServices.Runtime
         {
             string id=(string)row["id"],owner=(string)row["owner"];var payload=JObject.Parse((string)row["request"]);var input=(JObject)payload["publicRequest"];
             string source=Path.Combine(store.Root,"assets",(string)payload["assetId"]);if(Protocol.Hash(File.ReadAllBytes(source))!=(string)payload["sourceSha256"])throw new ServiceError("SOURCE_HASH_MISMATCH","Stored BRep changed");
-            if((string)payload["engineBuildId"]!=BuildId)throw new ServiceError("KERNEL_BUILD_CHANGED","Queued native build changed; inspect instead of executing new semantics",409);
+            // A job can outlive its submission. Recheck the actual worker and
+            // retain its read lease through launch, even if a rollout starts.
+            using var executable = OpenForExecution(out var pair);
+            if((string)payload["engineBuildId"]!=pair.BuildId)throw new ServiceError("KERNEL_BUILD_CHANGED","Queued native build changed; inspect instead of executing new semantics",409);
+            CheckOperation(input, pair);
             string dir=Path.Combine(store.Root,"jobs",id);Directory.CreateDirectory(dir);string request=Path.Combine(dir,"request.json"),output=Path.Combine(dir,"geometry.brep"),report=Path.Combine(dir,"native-report.json");
             LayerCheckpointCache layerCache=null;var checkpointKeys=new System.Collections.Generic.List<string>();
             var privateParams=(JObject)payload["params"].DeepClone();if(new[]{"cut","union"}.Contains((string)input["operation"])){
@@ -277,7 +281,7 @@ namespace WebCADServices.Runtime
             }else if(new[]{"round","reliefShoulder","reliefDesign"}.Contains((string)input["operation"])){
                 privateParams["faceIntent"]=input["selectionIntent"].DeepClone();
             }else if((string)input["operation"]=="relief"){
-                layerCache=new LayerCheckpointCache(store.Root,owner,BuildId);string chain=LayerCheckpointCache.Hash(new JObject{["version"]="native-layer-cache-1",["sourceSha256"]=payload["sourceSha256"],["engineBuildId"]=BuildId,["semanticVersion"]=input["semanticVersion"],["strategy"]=input["strategy"],["supportIntent"]=input["selectionIntent"]});
+                layerCache=new LayerCheckpointCache(store.Root,owner,pair.BuildId);string chain=LayerCheckpointCache.Hash(new JObject{["version"]="native-layer-cache-1",["sourceSha256"]=payload["sourceSha256"],["engineBuildId"]=pair.BuildId,["semanticVersion"]=input["semanticVersion"],["strategy"]=input["strategy"],["supportIntent"]=input["selectionIntent"]});
                 privateParams["supportIntent"]=input["selectionIntent"];int index=0;
                 foreach(JObject layer in (JArray)privateParams["layers"]){
                     string assetId=(string)layer["toolAssetId"],path=Path.Combine(store.Root,"assets",assetId);if(Protocol.Hash(File.ReadAllBytes(path))!=(string)payload["assets"][assetId]["sha256"])throw new ServiceError("SOURCE_HASH_MISMATCH","Stored tool BRep changed");
@@ -287,7 +291,7 @@ namespace WebCADServices.Runtime
                 }
             }
             var requestBytes=System.Text.Encoding.UTF8.GetBytes(new JObject { ["operation"]=input["operation"],["semanticVersion"]=input["semanticVersion"],["strategy"]=input["strategy"],["params"]=privateParams,["sourcePath"]=source,["outputPath"]=output,["reportPath"]=report,["inputFingerprint"]=row["fingerprint"],["featureId"]=input["featureId"],["expectedRevision"]=input["expectedRevision"] }.ToString(Newtonsoft.Json.Formatting.None));if(requestBytes.Length>Protocol.MaxNativePlan)throw new ServiceError("SIZE_LIMIT","Compiled native plan exceeds its declared request budget");Store.Atomic(request,requestBytes);
-            int exit;try{exit=new WorkerSupervisor().Run(Worker,request,cancelled,pid=>store.Attempt(id,pid),out string diagnostic);}catch(ServiceError error){string progressPath=report+".progress.json";var progress=File.Exists(progressPath)?JObject.Parse(File.ReadAllText(progressPath)):null;throw new ServiceError(error.Code,error.Message,error.Status,(string)progress?["stage"],id+":native-progress");}store.Attempt(id,0,exit);
+            int exit;try{exit=new WorkerSupervisor().Run(pair.Worker,request,cancelled,pid=>store.Attempt(id,pid),out string diagnostic);}catch(ServiceError error){string progressPath=report+".progress.json";var progress=File.Exists(progressPath)?JObject.Parse(File.ReadAllText(progressPath)):null;throw new ServiceError(error.Code,error.Message,error.Status,(string)progress?["stage"],id+":native-progress");}store.Attempt(id,0,exit);
             if(exit!=0){var details=File.Exists(report)?JObject.Parse(File.ReadAllText(report)):null;throw new ServiceError((string)details?["code"]??"NATIVE_WORKER_FAILED",(string)details?["message"]??("Native worker exit "+exit),400,(string)details?["stage"],id+":native-report",BoundSupport(details?["supportBinding"])){BlendDiagnostics=BoundBlend(details?["blendDiagnostics"])};}
             if(cancelled())throw new ServiceError("WORKER_TERMINATED","Native process finished after a cancellation request");
             var result=JObject.Parse(File.ReadAllText(report));if((bool?)result["ok"]!=true||(string)result["inputFingerprint"]!=(string)row["fingerprint"])throw new ServiceError("RESULT_MISMATCH","Native report does not match accepted input");
@@ -296,14 +300,14 @@ namespace WebCADServices.Runtime
             result["supportBinding"]=BoundSupport(result["supportBinding"]);
             if((string)input["operation"]=="reliefSourceConvert"){
                 var grid=store.PublishArtifact(owner,File.ReadAllBytes(output),HeightGridFormat);
-                return new JObject{["jobId"]=id,["inputFingerprint"]=row["fingerprint"],["recipeFingerprint"]=input["recipeFingerprint"],["documentId"]=input["documentId"],["documentInstanceId"]=input["documentInstanceId"],["expectedRevision"]=input["expectedRevision"],["featureId"]=input["featureId"],["operation"]=input["operation"],["semanticVersion"]=input["semanticVersion"],["strategy"]=input["strategy"],["kernelBuildId"]=BuildId,["gridArtifact"]=grid,["grid"]=result["grid"],["downsampledFrom"]=privateParams["downsampledFrom"]?.DeepClone(),["precision"]=result["precision"],["sourceSha256"]=payload["sourceSha256"],["timings"]=result["timings"],["commit"]="notCommitted"};
+                return new JObject{["jobId"]=id,["inputFingerprint"]=row["fingerprint"],["recipeFingerprint"]=input["recipeFingerprint"],["documentId"]=input["documentId"],["documentInstanceId"]=input["documentInstanceId"],["expectedRevision"]=input["expectedRevision"],["featureId"]=input["featureId"],["operation"]=input["operation"],["semanticVersion"]=input["semanticVersion"],["strategy"]=input["strategy"],["kernelBuildId"]=pair.BuildId,["gridArtifact"]=grid,["grid"]=result["grid"],["downsampledFrom"]=privateParams["downsampledFrom"]?.DeepClone(),["precision"]=result["precision"],["sourceSha256"]=payload["sourceSha256"],["timings"]=result["timings"],["commit"]="notCommitted"};
             }
             var artifact=store.PublishGeometry(owner,File.ReadAllBytes(output));
             var warnings=new JArray();
             try{for(int i=0;i<checkpointKeys.Count;i++)layerCache.Publish(checkpointKeys[i],Path.Combine(dir,"layer-"+i+".brep"));}
             catch(IOException){warnings.Add(new JObject{["code"]="LAYER_CACHE_NOT_PUBLISHED",["message"]="Precise result accepted; optional layer cache could not be published"});}
             catch(UnauthorizedAccessException){warnings.Add(new JObject{["code"]="LAYER_CACHE_NOT_PUBLISHED",["message"]="Precise result accepted; optional layer cache storage is unavailable"});}
-            var manifest=new JObject { ["jobId"]=id,["inputFingerprint"]=row["fingerprint"],["recipeFingerprint"]=input["recipeFingerprint"],["documentId"]=input["documentId"],["documentInstanceId"]=input["documentInstanceId"],["expectedRevision"]=input["expectedRevision"],["featureId"]=input["featureId"],["operation"]=input["operation"],["semanticVersion"]=input["semanticVersion"],["strategy"]=input["strategy"],["stages"]=result["stages"],["kernelBuildId"]=BuildId,["codec"]="occt-text-brep-v1",["units"]="mm",["coordinateSystem"]="world-xyz-right-handed",["geometryArtifact"]=artifact,["sourceSha256"]=payload["sourceSha256"],["topologyBinding"]=result["topologyBinding"],["supportBinding"]=result["supportBinding"],["validation"]=result["validation"],["before"]=result["before"],["timings"]=result["timings"],["warnings"]=warnings,["commit"]="notCommitted" };
+            var manifest=new JObject { ["jobId"]=id,["inputFingerprint"]=row["fingerprint"],["recipeFingerprint"]=input["recipeFingerprint"],["documentId"]=input["documentId"],["documentInstanceId"]=input["documentInstanceId"],["expectedRevision"]=input["expectedRevision"],["featureId"]=input["featureId"],["operation"]=input["operation"],["semanticVersion"]=input["semanticVersion"],["strategy"]=input["strategy"],["stages"]=result["stages"],["kernelBuildId"]=pair.BuildId,["codec"]="occt-text-brep-v1",["units"]="mm",["coordinateSystem"]="world-xyz-right-handed",["geometryArtifact"]=artifact,["sourceSha256"]=payload["sourceSha256"],["topologyBinding"]=result["topologyBinding"],["supportBinding"]=result["supportBinding"],["validation"]=result["validation"],["before"]=result["before"],["timings"]=result["timings"],["warnings"]=warnings,["commit"]="notCommitted" };
             if(new[]{"cut","union"}.Contains((string)input["operation"]))manifest["inputSha256"]=payload["semanticParams"]["inputSha256"].DeepClone();
             if((string)input["operation"]=="deform")manifest["deformation"]=result["deformation"]?.DeepClone();
             if((string)input["operation"]=="union")manifest["unionReport"]=result["unionReport"]?.DeepClone();
