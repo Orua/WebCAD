@@ -1,6 +1,6 @@
 async(page)=>{
   const testContext=await page.context().browser().newContext();page=await testContext.newPage();
-  await page.goto(process.env.WEBCAD_TEST_URL || 'http://127.0.0.1:17670/');await page.waitForFunction(()=>window.webcad?.api.getState().summary?.kernelReady);
+  await page.goto(process.env.WEBCAD_TEST_URL || 'http://127.0.0.1:17670/');await page.waitForFunction(()=>{const s=window.webcad?.api.getState().summary;return s?.kernelReady&&s.busy===false;});
   const setup=await page.evaluate(async()=>{
     const a=window.webcad.api,ctx=()=>{const{revision,...c}=a.getState().context;return{...c,expectedRevision:revision};};
     const call=async(action,args)=>{const r=await a.execute({context:ctx(),idempotencyKey:crypto.randomUUID(),action,args});if(r.status!=='committed')throw new Error(JSON.stringify(r));return r;};

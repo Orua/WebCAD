@@ -4,7 +4,7 @@ async (page) => {
   page.on('response',r=>responses.push({url:r.url(),status:r.status(),mime:r.headers()['content-type']}));
   page.on('request',r=>network.push({method:r.method(),url:r.url()}));page.on('websocket',s=>sockets.push(s.url()));
   await page.goto(process.env.WEBCAD_TEST_URL||'http://127.0.0.1:4173/');
-  await page.waitForFunction(()=>window.webcad?.api.getState().summary?.kernelReady);
+  await page.waitForFunction(()=>{const s=window.webcad?.api.getState().summary;return s?.kernelReady&&s.busy===false;});
   if(process.env.WEBCAD_TEST_CASE==='heightfield-contract'){
     const {pathToFileURL}=await import('node:url'),{runHeightfieldContractE2E}=await import(pathToFileURL(process.cwd()+'/tests/heightfield-contract-e2e.js').href);
     const result=await page.evaluate(runHeightfieldContractE2E);await page.screenshot({path:process.env.WEBCAD_TEST_SCREENSHOT||'G:/CAD-Workspace/WebCAD/agent-contract-20261014/reports/t9.png'});await testContext.close();return result;
@@ -56,7 +56,7 @@ async (page) => {
     return {records,files,finalState:api.getState(),portableName:'portable-import.webcad'};
   });
   const clean=await page.context().browser().newContext();
-  const p=await clean.newPage();p.on('response',r=>responses.push({url:r.url(),status:r.status(),mime:r.headers()['content-type']}));await p.goto(new URL('sub/',process.env.WEBCAD_TEST_URL || 'http://127.0.0.1:17670/').href);await p.waitForFunction(()=>window.webcad?.api.getState().summary?.kernelReady);
+  const p=await clean.newPage();p.on('response',r=>responses.push({url:r.url(),status:r.status(),mime:r.headers()['content-type']}));await p.goto(new URL('sub/',process.env.WEBCAD_TEST_URL || 'http://127.0.0.1:17670/').href);await p.waitForFunction(()=>{const s=window.webcad?.api.getState().summary;return s?.kernelReady&&s.busy===false;});
   const portable=result.files.find(f=>f.name===result.portableName);
   result.clean=await p.evaluate(async data=>{
     const a=window.webcad.api,c=()=>{const{revision,...x}=a.getState().context;return{...x,expectedRevision:revision};};

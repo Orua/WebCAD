@@ -3,7 +3,7 @@ async (page) => {
   // Separate UI regression: simulate a browser without the optional save-picker capability.
   // No fake permission/handle and no acceptance of an unsaved-replacement confirmation.
   await page.addInitScript(()=>Object.defineProperty(window,'showSaveFilePicker',{value:undefined}));
-  await page.goto(process.env.WEBCAD_TEST_URL || 'http://127.0.0.1:17670/');await page.waitForFunction(()=>window.webcad?.api.getState().summary?.kernelReady);
+  await page.goto(process.env.WEBCAD_TEST_URL || 'http://127.0.0.1:17670/');await page.waitForFunction(()=>{const s=window.webcad?.api.getState().summary;return s?.kernelReady&&s.busy===false;});
   await page.evaluate(async()=>{
     const a=window.webcad.api,card=a.getTool({id:'box'}),{revision,...c}=a.getState().context;
     const r=await a.execute({context:{...c,expectedRevision:revision},idempotencyKey:crypto.randomUUID(),action:'feature.add',args:{op:'box',opVersion:card.version,schemaHash:card.schemaHash,params:{width:16,depth:12,height:3},refs:[]}});if(r.status!=='committed')throw new Error(JSON.stringify(r));

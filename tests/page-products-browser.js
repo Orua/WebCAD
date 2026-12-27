@@ -1,6 +1,6 @@
 async (page) => {
   const context=await page.context().browser().newContext();page=await context.newPage();
-  await page.goto(process.env.WEBCAD_TEST_URL || 'http://127.0.0.1:17670/');await page.waitForFunction(()=>window.webcad?.api.getState().summary?.kernelReady);
+  await page.goto(process.env.WEBCAD_TEST_URL || 'http://127.0.0.1:17670/');await page.waitForFunction(()=>{const s=window.webcad?.api.getState().summary;return s?.kernelReady&&s.busy===false;});
   const results=await page.evaluate(async()=>{
     const a=window.webcad.api,records=[],files=[],assert=(v,m)=>{if(!v)throw new Error(m);},near=(x,y)=>assert(Math.abs(x-y)<.01,`${x} != ${y}`);
     const ctx=()=>{const{revision,...c}=a.getState().context;return{...c,expectedRevision:revision};};
