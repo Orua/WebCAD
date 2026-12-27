@@ -1,5 +1,6 @@
 import {createRenderModes} from './render-modes.js';
 import {mountProductStudioPanel, syncProductStudioPanel} from '../studio/product-studio-panel.js';
+import {mountSeamLocation} from '../studio/seam-location-panel.js';
 import {mountSweepPanel} from '../studio/sweep-panel.js';
 import './mode-panel.css';
 
@@ -41,6 +42,13 @@ export function mountRenderModes(viewport, {getContext, comparison} = {}) {
   panel.append(mode, colorLabel, visibility, shadowLabel, calibratedLabel, status);
   mountProductStudioPanel(panel, modes, () => viewport.renderFrame());
   const sweepPanel = getContext && comparison ? mountSweepPanel(panel, {viewport, modes, getContext, comparison}) : null;
+  const seamLocation = mountSeamLocation(panel, viewport, {
+    stopSweep: () => sweepPanel?.sweep.stop(), mode: () => mode.value,
+    setMode(value) {
+      mode.value = value;
+      apply();
+    },
+  });
   root.append(panel);
   viewport.host.append(root);
 
@@ -50,7 +58,7 @@ export function mountRenderModes(viewport, {getContext, comparison} = {}) {
     visibility.hidden = mode.value === 'modeling';
     syncProductStudioPanel(panel, modes.read());
     viewport.renderFrame();
-    status.textContent = mode.value === 'inspect' ? '反射检查' : '';
+    status.textContent = mode.value === 'inspect' ? '反射预览 · 接缝须核对实测' : '';
   }
   mode.addEventListener('change', () => { sweepPanel?.sweep.stop(); apply(); });
   for (const input of [background, guides, shadow, calibration]) input.addEventListener('input', apply);
@@ -62,9 +70,11 @@ export function mountRenderModes(viewport, {getContext, comparison} = {}) {
   });
   return {root, modes, sweep: sweepPanel?.sweep, beforeFrame() {
     sweepPanel?.sweep.guard();
+    seamLocation.beforeFrame();
     return modes.beforeFrame();
   }, dispose() {
     sweepPanel?.dispose();
+    seamLocation.dispose();
     modes.dispose();
     root.remove();
   }};

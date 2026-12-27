@@ -124,6 +124,7 @@ export function createRenderModes(viewport) {
       const entries = [...viewport.drawEntries()];
       set(viewport.scene, 'background', colors[mode]);
       set(viewport.renderer, 'toneMapping', ACESFilmicToneMapping);
+      if (mode === 'product') set(viewport.surfaceAnalysis?.object, 'visible', false);
       for (const entry of entries) {
         if (!entry.root.visible || !entry.body.indices?.length) continue;
         const original = entry.mesh.material;

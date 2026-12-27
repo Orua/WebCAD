@@ -57,7 +57,7 @@ function zebra(entry,report,clipPlanes) {
   const mesh=new THREE.Mesh(geometry,material);
   mesh.renderOrder=3;
   entry.root.add(mesh);
-  return ()=>{entry.root.remove(mesh);material.dispose();};
+  return {object:mesh,dispose(){entry.root.remove(mesh);material.dispose();}};
 }
 
 function buildComb(report,span,clip) {
@@ -118,12 +118,12 @@ export function installSurfaceAnalysis(viewport,report) {
   if (!entry?.root.visible) return null;
   const state={bodyId:report.bodyId,mode:report.mode,sampleCount:report.samples?.length??0};
   if (['zebra','draft','rainbow','isophote'].includes(report.mode)&&entry.mesh.geometry.index?.count) {
-    return {state,dispose:zebra(entry,report,viewport.clipPlanes)};
+    return {state,...zebra(entry,report,viewport.clipPlanes)};
   }
   const model=report.mode==='comb'?buildComb(report,viewport.span||1,viewport.clipPlanes):
     report.mode==='thickness'?buildThickness(report,viewport.span||1,viewport.clipPlanes):
     ['pathNormals','seams','edgeAudit','ruledSections'].includes(report.mode)?diagnosticPoints(report,viewport.clipPlanes):null;
   if (!model) return null;
   viewport.modelRoot.add(model);
-  return {state,dispose(){viewport.modelRoot.remove(model);model.geometry.dispose();model.material.dispose();}};
+  return {state,object:model,dispose(){viewport.modelRoot.remove(model);model.geometry.dispose();model.material.dispose();}};
 }

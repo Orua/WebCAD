@@ -35,4 +35,9 @@
   white-space: nowrap;
 }
 :is(.viewport-e-sweep, .viewport-product-studio) input { min-width: 0; width: 100%; box-sizing: border-box; }
-.viewport-e-sweep output { display: block; }
+.viewport-e-sweep output, .viewport-seam-location output { display: block; }
+.viewport-seam-location {
+  padding: 5px 0;
+  border-block: 1px solid #b4c4d2;
+}
+.viewport-seam-location button { margin: 4px 4px 0 0; }

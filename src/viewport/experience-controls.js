@@ -20,7 +20,7 @@ const errorCodes = new Map([
   ['VIEW_NOT_FOUND', stale], ['VIEW_CONTEXT_REQUIRED', stale], ['VIEW_LIMIT', 'PARAM_RANGE_INVALID'],
   ['VIEW_NAME_INVALID', 'PARAM_SCHEMA_INVALID'], ['VIEW_NAME_EXISTS', 'SELECTION_CONFLICT'],
   ['COMPARE_BUSY', blocked], ['COMPARE_SPLIT_VIEW', blocked], ['COMPARE_A_REQUIRED', stale],
-  ['COMPARE_FRAME_MISMATCH', stale], ['COMPARE_RENDER_STALE', stale], ['COMPARE_CAPTURE_STALE', stale]
+  [stale, stale], [blocked, blocked], ['COMPARE_FRAME_MISMATCH', stale], ['COMPARE_RENDER_STALE', stale], ['COMPARE_CAPTURE_STALE', stale]
 ]);
 const reasons = new Set(['no-frame', 'inactive', 'disabled', 'split-view', 'interactive-overlay',
   'output-settings', 'fewer-than-two-translucent-bodies', 'unsupported-transparency',
@@ -42,7 +42,8 @@ function renderState(value) {
     || typeof value.background !== 'string' || !/^#[0-9a-f]{6}$/i.test(value.background)) return null;
   return {mode:value.mode, background:value.background, showGuides:value.showGuides === true,
     contactShadow:value.contactShadow === true, calibrateMetal:value.calibrateMetal === true,
-    ...(value.studio && {studio:productStudioSettings(value.studio)})};
+    ...(value.studio && {studio:productStudioSettings(value.studio)}),
+    ...(Number.isSafeInteger(value.temporaryMaterials) && {temporaryMaterials:count(value.temporaryMaterials)})};
 }
 
 function transparencyState(value) {
@@ -87,7 +88,7 @@ function syncRender(panel, value) {
     input.parentElement.hidden = hidden;
   }
   const output = panel.querySelector(':scope > output');
-  if (output) output.textContent = value.mode === 'inspect' ? '反射检查' : '';
+  if (output) output.textContent = value.mode === 'inspect' ? '反射预览 · 接缝须核对实测' : '';
   syncProductStudioPanel(panel, value);
 }
 
@@ -124,10 +125,12 @@ export function createExperienceControls({
     }
     return {
       render:read(renderModes, renderState),
+      ...(viewport.seamLocation && {seamLocation:viewport.seamLocation.read()}),
       lightSweep:read(lightSweep,({active,playing,direction,azimuth,elevation,environmentRotation,width,strength})=>
         ({active,playing,direction,azimuth,elevation,environmentRotation,width,strength})),
       layout:read(multiView, value => ['single','dual','quad'].includes(value.layout)
-        ? {layout:value.layout, active:value.active === true, count:count(value.count)} : null),
+        ? {layout:value.layout, active:value.active === true, count:count(value.count),
+          ...(Number.isSafeInteger(value.meshes) && {meshes:count(value.meshes)})} : null),
       transparency:read(transparency, transparencyState),
       idle:read(framePerformance, value => ({enabled:value.enabled === true})),
       navigation:read(navigation, value => ({cursor:Number.isSafeInteger(value.cursor) ? value.cursor : -1,
@@ -197,6 +200,10 @@ export function createExperienceControls({
         renderModes.set(args);
         syncRender(panel(), renderState(renderModes.read()));
         break;
+      case 'seamLocation':
+        requireView(viewport.seamLocation);
+        try { return viewport.seamLocation.run(args.operation); }
+        catch (error) { throw new ViewError(errorCodes.get(error?.code) ?? unavailable, error.message); }
       case 'layout': {
         requireView(multiView);
         requireView(args.layout === 'single' || !(lightSweep?.read().active || viewport.sketch || viewport.measuring

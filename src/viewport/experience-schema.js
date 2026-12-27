@@ -40,6 +40,7 @@ export const EXPERIENCE_SCHEMA = {
         width:{type:'number',minimum:.025,maximum:.5},
         strength:{type:'number',minimum:.1,maximum:4}
       },anyOf:['azimuth','environmentRotation','elevation','width','strength'].map(key=>({required:[key]}))}}),
+    action('seamLocation', {operation:{enum:['locate','return']}}),
     action('compareCapture', {slot:{enum:['A','B']}}),
     action('compareRestore'),
     action('compareClear')
