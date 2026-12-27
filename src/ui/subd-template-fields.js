@@ -1,5 +1,13 @@
 import {cageTemplates} from '../subd-templates.js';
 
+// Legacy features can predate the form defaults. Show the values that the
+// kernel actually replayed, including when only the feature name is edited.
+export function subdEditValue(params,key){
+  return params[key]??({
+    conversionMode:'fitted',sampleDepth:5,fitGrid:9,fittingTolerance:.02,sewingTolerance:.02
+  })[key];
+}
+
 // Keep a single authoritative cage field for creation, preview and feature edits.
 export function mountCageTemplates(form,input,element){
   const row=input.closest('label');
@@ -53,10 +61,7 @@ export function mountCageTemplates(form,input,element){
   select.addEventListener('change',()=>{
     if(!row.hidden)custom=input.value;
     draw();
-    if(select.value){
-      form.elements.namedItem('conversionMode').value='exactRegular';
-      form.elements.namedItem('sampleDepth').value='4';
-    }
+    // Switching the source must not overwrite an explicit fitting choice.
     input.dispatchEvent(new Event('input',{bubbles:true}));
   });
   draw();

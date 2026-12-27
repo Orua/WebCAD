@@ -129,7 +129,13 @@ export function buildSubdBRep(params, cad) {
         conversion.seams ??= {};
         conversion.seams.sewnTopology = verifySewnTopology(cage, solid, faces, cad, checkContacts);
       }
+      // A successful legacy fit intentionally has no conversion object.
+      // Expose the surface composition independently of the requested mode.
+      const exactPatchCount = conversion?.exactPatchCount ?? 0;
+      const fittedPatchCount = faces.length - exactPatchCount;
       const report = {
+        conversionSummary: { actualMode: !exactPatchCount ? 'fitted' : fittedPatchCount ? 'mixed' : 'exactRegular',
+          exactPatchCount, fittedPatchCount },
         sampleDepth, fitGrid, fittingTolerance, sewingTolerance, area, volume,
         referenceArea: reference.area, referenceVolume: reference.volume, areaRelativeError, volumeRelativeError,
         maxLimitSampleError, finalSurfaceDeviation, limitSampleGrid: 5, referenceGrid: reference.divisions,

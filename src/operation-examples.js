@@ -55,7 +55,7 @@ export const operationExamples = {
   draftFaces:{faceIds:[0,1,2,3],neutralFaceId:4,pullDirection:[0,0,1],angleDeg:2},
   ...mechanicalExamples,
   bumpSet:{bumps:[{centerMm:[0,0,4],radiusMm:1}],blendRadiusMm:.1},
-  subdBody:SUBD_EXAMPLE,
+  subdBody:{...SUBD_EXAMPLE,conversionMode:'exactRegular',sampleDepth:4},
   guidedLoft:guidedExample,
   ellipsoid:{radiiMm:[2,3,4]},
 };
