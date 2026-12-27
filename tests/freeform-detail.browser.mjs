@@ -50,6 +50,10 @@ try{
   const record=[current];
   const body=page.getByText('细分曲面体 1',{exact:true}).first();
   await body.click();
+  const protection=page.locator('[data-detail-report]:visible').last();
+  await protection.waitFor();
+  assert.match(await protection.innerText(),/孔沿.*底面.*外轮廓 XY.*最大偏移/);
+  await shot('protection-report');
   await field('template_widthMm').fill('28');
   await btn('应用参数').click();
   const waitFeature=async(width,enabled)=>{

@@ -1137,6 +1137,18 @@ export function createUI(root,callbacks={}) {
    editCage.disabled=state.busy;
    area.append(editCage);
    const approximation=body?.id===f.id?body.subdApproximation:null;
+   const detail=approximation?.detailLayer;
+   if(detail){
+     const report=element('p',{class:'property-callout','data-detail-report':'true'});
+     const protection=detail.protection;
+     report.textContent=detail.enabled?'局部细节已启用，移动 '+detail.movedCount+' 个控制点。':'局部细节已关闭，保留编辑记录。';
+     if(detail.enabled&&protection?.samples&&Number.isFinite(protection.maxOffsetMm)){
+       const labels={centerHole:'孔沿',bottom:'底面',outline:'外轮廓 XY'};
+       const regions=Object.keys(protection.regions).map(key=>labels[key]??key).join('、');
+       report.textContent+=regions+' 共采样 '+protection.samples+' 点，最大偏移 '+Number(protection.maxOffsetMm.toPrecision(5))+' mm。';
+     }
+     area.append(report);
+   }
    const conversion=approximation?.conversion??approximation?.conversionSummary;
    if(conversion)area.append(element('p',{class:'property-callout'},
      '精确 '+conversion.exactPatchCount+' 面，拟合 '+conversion.fittedPatchCount+' 面'+
