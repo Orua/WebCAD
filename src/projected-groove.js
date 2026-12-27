@@ -368,18 +368,78 @@ function withWitnessResources(callback){
   try{return callback(hold);}
   finally{owned.reverse().forEach(dispose);}
 }
+// A point exactly on a periodic seam can project to an edge and have no
+// face UV. For a complete cylinder its normal is still uniquely radial.
+function fullCylinder(faces,face,cad,hold){
+  if(faces.length!==3||face.geomType!=='CYLINDRE'||face.orientation!=='forward'||
+    faces.filter(f=>f.geomType==='PLANE').length!==2||face.wires.map(hold).length!==1)return null;
+  const oc=cad.getOC(),adaptor=hold(new oc.BRepAdaptor_Surface(face.wrapped,true));
+  const cylinder=hold(adaptor.Cylinder()),axis=hold(cylinder.Axis());
+  const d=hold(axis.Direction()),o=hold(axis.Location());
+  const direction=[d.X(),d.Y(),d.Z()],origin=[o.X(),o.Y(),o.Z()],radius=cylinder.Radius();
+  if(Math.abs(adaptor.LastUParameter()-adaptor.FirstUParameter()-2*Math.PI)>1e-7)return null;
+  for(const cap of faces.filter(f=>f!==face)){
+    if(Math.abs(dot(tuple(hold(cap.normalAt())),direction))<1-1e-9||
+       Math.abs(cad.measureArea(cap)-Math.PI*radius**2)>1e-6*Math.max(1,radius**2))return null;
+  }
+  return point=>{
+    const v=point.map((x,i)=>x-origin[i]),h=dot(v,direction);
+    const radial=v.map((x,i)=>x-h*direction[i]),length=norm(radial);
+    if(length<1e-8)return null;
+    const normal=unit(radial);
+    return {normal,length,point:point.map((x,i)=>x+(radius-length)*normal[i])};
+  };
+}
+
 export function recordGrooveSupport(source,faceId,points,cad){
   return withWitnessResources(hold=>{
     const faces=source.faces.map(hold),face=faces[faceId];
     if(!face)throw Object.assign(new Error('投影刻槽目标面已失效'),{code:'STALE_REFERENCE'});
+    const cylinder=fullCylinder(faces,face,cad,hold);
     const indices=[...new Set([0,Math.floor((points.length-1)/2),points.length-1])];
     const samples=indices.map(index=>{
       const hit=projectPoint(face,cad,points[index],hold);
-      if(!hit.uv||hit.residualMm>SNAP_TOLERANCE_MM)return null;
+      if(hit.residualMm>SNAP_TOLERANCE_MM)return null;
+      if(cylinder){
+        const radial=cylinder(hit.point);
+        return radial&&{point:hit.point,normal:radial.normal};
+      }
+      if(!hit.uv)return null;
       return {point:hit.point,normal:faceNormal(face,hit.point,hold,hit.uv,cad)};
     });
     if(samples.some(sample=>!sample))return null;
     return {surfaceType:face.geomType,samples};
+  });
+}
+
+// Preserve angular and axial coordinates when the selected cylindrical
+// wall changes radius. The stored samples must still prove the original
+// axis, radius and path. The normal 0.1 mm gate still checks the new trim.
+function followCylinder(source,params,cad){
+  const support=params.targetSupport;
+  if(support?.surfaceType!=='CYLINDRE'||support.samples?.length<2||params.pattern)return null;
+  return withWitnessResources(hold=>{
+    const faces=source.faces.map(hold),id=faces.findIndex(f=>f.geomType==='CYLINDRE');
+    if(id<0||logoFaceSignature(faces[id],cad)===params.targetFaceSignature)return null;
+    const project=fullCylinder(faces,faces[id],cad,hold);
+    if(!project)return null;
+    const indices=[...new Set([0,Math.floor((params.pointsMm.length-1)/2),params.pointsMm.length-1])];
+    if(indices.length!==support.samples.length)return null;
+    let radius;
+    for(const [i,sample] of support.samples.entries()){
+      const location=project(sample.point);
+      if(!location||dist(location.normal,sample.normal)>1e-6||
+         dist(sample.point,params.pointsMm[indices[i]])>SNAP_TOLERANCE_MM)return null;
+      radius??=location.length;
+      if(Math.abs(location.length-radius)>1e-6)return null;
+    }
+    const pointsMm=[];
+    for(const point of params.pointsMm){
+      const mapped=project(point);
+      if(!mapped||Math.abs(mapped.length-radius)>SNAP_TOLERANCE_MM)return null;
+      pointsMm.push(mapped.point);
+    }
+    return {...params,faceId:id,pointsMm};
   });
 }
 function resolveGrooveSupport(source,params,cad){
@@ -417,7 +477,7 @@ function resolveGrooveSupport(source,params,cad){
 export function buildProjectedGroove(source,params,cad){
  params=restoreGrooveParams(params);
  if(params.targetFaceSignature&&Number.isInteger(params.faceId)&&params.faceIds===undefined)
-   params={...params,faceId:resolveGrooveSupport(source,params,cad)};
+   params=followCylinder(source,params,cad)??{...params,faceId:resolveGrooveSupport(source,params,cad)};
  if(params.pattern!==undefined)return buildProjectedPattern(source,params,cad,p=>buildGroove(source,p,cad,{collectOnly:true}));
  return buildGroove(source,params,cad);
 }

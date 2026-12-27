@@ -316,15 +316,25 @@ inline void refine(Geom_BSplineCurve& curve, int divisions) {
   for (const auto& span : spans) for (int part = 1; part < divisions; ++part) curve.InsertKnot(span.first + (span.second - span.first) * part / divisions, 1, 1e-12, Standard_True);
 }
 
-inline void refine(Geom_BSplineSurface& surface, int divisions) {
+// Bending is affine on every plane normal to the spine. Keep a common
+// grid on all varying directions, including both sides of a rounded seam.
+struct BendSpan {
+  double axial = 0;
+  void include(const gp_Pnt& a, const gp_Pnt& b, int axis) {
+    axial = std::max(axial, std::abs(toArray(a)[axis] - toArray(b)[axis]));
+  }
+  int divisions(int limit) const { return axial < 1e-12 ? 1 : limit; }
+};
+
+inline void refine(Geom_BSplineSurface& surface, int uCount, int vCount) {
   std::vector<std::pair<double, double>> uSpans, vSpans;
   for (int i = 1; i < surface.NbUKnots(); ++i) { const double a = surface.UKnot(i), b = surface.UKnot(i + 1); if (b - a > 1e-12) uSpans.emplace_back(a, b); }
   for (int i = 1; i < surface.NbVKnots(); ++i) { const double a = surface.VKnot(i), b = surface.VKnot(i + 1); if (b - a > 1e-12) vSpans.emplace_back(a, b); }
-  if (surface.NbUPoles() + uSpans.size() * (divisions - 1) > 500 ||
-      surface.NbVPoles() + vSpans.size() * (divisions - 1) > 500)
+  if (surface.NbUPoles() + uSpans.size() * (uCount - 1) > 500 ||
+      surface.NbVPoles() + vSpans.size() * (vCount - 1) > 500)
     throw std::runtime_error("NURBS refinement exceeds the bounded per-face control-point budget; source was preserved");
-  for (const auto& span : uSpans) for (int part = 1; part < divisions; ++part) surface.InsertUKnot(span.first + (span.second - span.first) * part / divisions, 1, 1e-12, Standard_True);
-  for (const auto& span : vSpans) for (int part = 1; part < divisions; ++part) surface.InsertVKnot(span.first + (span.second - span.first) * part / divisions, 1, 1e-12, Standard_True);
+  for (const auto& span : uSpans) for (int part = 1; part < uCount; ++part) surface.InsertUKnot(span.first + (span.second - span.first) * part / uCount, 1, 1e-12, Standard_True);
+  for (const auto& span : vSpans) for (int part = 1; part < vCount; ++part) surface.InsertVKnot(span.first + (span.second - span.first) * part / vCount, 1, 1e-12, Standard_True);
 }
 
 inline TopoDS_Shape ellipsoidFromUnitSphere(const TopoDS_Shape& source, const std::array<double, 3>& radii) {
@@ -389,7 +399,7 @@ inline Handle(Geom2d_Curve) rebuildMappedPcurve(const Handle(Geom_Curve)& edgeCu
     // Affine sections can retain the original UV curve, including a complete
     // rational circle. Re-fitting it can introduce a boundary gap.
     sourceResidual = measureResidual(sourcePcurve);
-    if (sourceResidual <= 1e-7) {
+    if (sourceResidual <= 1e-7 || (fitSegments > 64 && sourceResidual <= 1e-4)) {
       maxResidual = sourceResidual;
       reusedSource = true;
       return sourcePcurve;
@@ -491,7 +501,7 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
   // Independently mapped surfaces and 3D trimming curves must meet the same
   // edge tolerance. Curves sweeping across both face parameters need tighter
   // subdivision, and strong twist needs bounded angular increments.
-  const int divisions = curvedBendingTrim ? (refineTrim ? 96 : 32) : field.kind == "twist" ?
+  const int divisions = curvedBendingTrim ? (refineTrim ? 144 : 32) : field.kind == "twist" ?
     std::max(4, static_cast<int>(std::ceil(std::abs(field.angle) / (pi / 20)))) : 4;
   const int fitSegments = refineTrim ? 192 : 64;
   const int axialSpans = cylinderSpans(source, field);
@@ -507,7 +517,18 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
       ++faceCount;
       continue;
     }
-    refine(*surface, divisions);
+    int uCount = divisions, vCount = divisions;
+    if (curvedBendingTrim) {
+      BendSpan alongU, alongV;
+      auto pole = [&](int u, int v) { return surface->Pole(u,v).Transformed(location.Transformation()); };
+      for (int u=1; u<=surface->NbUPoles(); ++u) for (int v=1; v<=surface->NbVPoles(); ++v) {
+        if (u>1) alongU.include(pole(u-1,v), pole(u,v), field.axis);
+        if (v>1) alongV.include(pole(u,v-1), pole(u,v), field.axis);
+      }
+      uCount = alongU.divisions(divisions);
+      vCount = alongV.divisions(divisions);
+    }
+    refine(*surface, uCount, vCount);
     if (surface->NbUPoles() > 500 || surface->NbVPoles() > 500 || surface->NbUPoles() * surface->NbVPoles() > 250000)
       throw std::runtime_error("NURBS refinement exceeds the bounded per-face control-point budget; source was preserved");
     for (int u = 1; u <= surface->NbUPoles(); ++u) for (int v = 1; v <= surface->NbVPoles(); ++v) {
@@ -527,7 +548,14 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
       ++edgeCount;
       continue;
     }
-    refine(*curve, divisions);
+    int count = divisions;
+    if (curvedBendingTrim) {
+      BendSpan span;
+      for (int i=2; i<=curve->NbPoles(); ++i)
+        span.include(curve->Pole(i-1).Transformed(location.Transformation()),curve->Pole(i).Transformed(location.Transformation()),field.axis);
+      count = span.divisions(divisions);
+    }
+    refine(*curve, count);
     if (curve->NbPoles() > 50000) throw std::runtime_error("NURBS refinement exceeds the bounded trim-curve control-point budget; source was preserved");
     for (int i = 1; i <= curve->NbPoles(); ++i) { gp_Pnt world = curve->Pole(i).Transformed(location.Transformation()); world = from(field.map(toArray(world))); curve->SetPole(i, world.Transformed(inverse)); ++poleCount; }
     builder.UpdateEdge(edge, curve, location, BRep_Tool::Tolerance(edge)); ++edgeCount;

@@ -41,7 +41,8 @@ function supportedFeature(feature) {
     return selected;
   }
   const signedFace = signedFaceOperations.has(op) && (op !== 'logo' ||
-    (params.placementVersion === 2 && params.projectionMode !== 'connectedFaces'));
+    ((params.placementVersion === 2 || (params.schemaVersion === 2 && params.placementVersion === undefined))
+      && params.projectionMode !== 'connectedFaces'));
   if (singleFaceOperations.has(op) || signedFace) {
     return selected.length === 1 && pathKey(selected[0].path) === '["faceId"]' ? selected : null;
   }

@@ -26,6 +26,10 @@ export function computeExact(oc,cad,source,recipe,onStage){
   try{
     if(result.error){
       const detail=JSON.parse(result.error);
+      if(recipe.operation==='deform' && /stage=verify-residual/.test(detail.message)){
+        detail.details={...detail.details,diagnostic:detail.message};
+        detail.message='变形后的修剪边与曲面偏差超过 0.0001 mm，原模型已保留。请检查弯曲范围和角度。';
+      }
       throw Object.assign(new Error(detail.message),detail);
     }
     const report=JSON.parse(result.report);

@@ -4,6 +4,7 @@ import {captureExtendedReferences,captureFeatureReferences,featureReferencesCove
 import {multiSourceReferenceSlots,signedFaceOperations} from './modeling/feature-references/contract.js';
 import {captureHolePointSupport,capturePlanePointSupport,followHolePoint,followLogoPoint,isSingleFaceLogo} from './modeling/feature-references/follow-face.js';
 import {isWasmMemoryError} from './modeling/io/display-budget.js';
+import {deformedBoxRoles} from './modeling/feature-references/deformed-box.js';
 
 export function rememberRoundMode(feature, shape, updates) {
   if (feature.op !== 'round' || (feature.params.mode ?? 'auto') !== 'auto') return;
@@ -17,10 +18,10 @@ export function rememberRoundMode(feature, shape, updates) {
 const endPlaneOperations = new Set(['shell','faceGroove','relief']);
 const finishingOperations = new Set(['fillet','chamfer']);
 
-export function refreshCheckpointReferences(feature, inputs, cad, updates) {
+export function refreshCheckpointReferences(feature, inputs, cad, updates, history) {
   const saved = feature.topologyReferences;
   if (saved === undefined) {
-    resolveRebuildFeature(feature, inputs, cad, updates, true);
+    resolveRebuildFeature(feature, inputs, cad, updates, true, history);
     return;
   }
   const refreshable = (feature.op === 'faceHole' && feature.params.followFace !== true) ||
@@ -31,7 +32,7 @@ export function refreshCheckpointReferences(feature, inputs, cad, updates) {
   // An already restored result only needs stronger evidence from its exact
   // sources. A role match is for rebuilding, not for upgrading a checkpoint.
   const candidate = [];
-  try { resolveRebuildFeature(feature, inputs, cad, candidate, true); }
+  try { resolveRebuildFeature(feature, inputs, cad, candidate, true, history); }
   catch (error) { if (error.code !== 'STALE_REFERENCE') throw error; }
   for (const row of candidate) {
     if (row.bindings.every(item => item.method === 'exact')) updates.push(row);
@@ -40,7 +41,7 @@ export function refreshCheckpointReferences(feature, inputs, cad, updates) {
 
 // Capture is optional on new operations. Recorded selections must always
 // resolve on the actual detached BRep that the operation will modify.
-export function resolveRebuildFeature(feature,inputs,cad,updates,capture){
+export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history){
   const record=feature.topologyReferences;
   const follow=feature.op==='faceHole'&&feature.params?.followFace===true;
   if(record===undefined&&!capture&&!follow)return feature;
@@ -81,6 +82,7 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture){
   try{
     // A failed optional capture must leave the original history guard in force.
     let geometry=inspectReferenceGeometry(shape,cad,{finishing:finishingOperations.has(feature.op)});
+    if(finishingOperations.has(feature.op))geometry=deformedBoxRoles(geometry,shape,inputs,history?.get(sourceFeatureId));
     if(endPlaneOperations.has(feature.op)&&paths.length===1)geometry=withEndPlaneGuards(geometry);
     if(feature.op==='faceHole'&&!follow)geometry=withDrillPlaneRoles(geometry);
     if((feature.op==='waterlines'||feature.op==='surfaceSculpt')&&geometry.faces.length===1){

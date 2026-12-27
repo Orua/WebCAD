@@ -418,7 +418,12 @@ export class CadKernel {
       case 'profileRevolve': return buildProfileRevolve(sources,p,cad);
       case 'profileSweep': return buildProfileSweep(sources,p,cad);
       case 'profileLoft': return buildProfileLoft(sources,p,cad);
-      case 'offsetSolid': return buildOffsetSolid(source(),p,this.oc,cad);
+      case 'offsetSolid': {
+        const parent=historyFeatures.find(f=>f.id===refs[0]);
+        const operands=parent?.op==='union' && !parent.params.blendRadiusMm && !parent.params.blendLaw &&
+          parent.refs.every(id=>shapes.get(id)?.wrapped) ? parent.refs.map(id=>shapes.get(id)) : undefined;
+        return buildOffsetSolid(source(),p,this.oc,cad,operands);
+      }
       case 'rodJunction': return buildRodJunction(source(),p,this.oc,cad);
       case 'refineShape': return buildRefineShape(source());
       case 'surfaceFill': return buildSurfaceFill(sources,p,cad);
@@ -1522,11 +1527,12 @@ export class CadKernel {
     const reused = new Set();
     const nextRenderCache = new Map();
     const compiledReuse=[],compiledInvalidated=[],perFeatureMs=[],referenceUpdates=[];
+    const byId=new Map(features.map(feature=>[feature.id,feature]));
     try {
       // Same recipe as the shapes already in memory: return the display cache.
       // Appending a feature still falls through and rebuilds only the suffix.
       if(prefix===signatures.length&&signatures.length===this.historySignature.length&&this.active.size&&[...this.active.keys()].every(displayCached)){
-        const byId=new Map(features.map(feature=>[feature.id,feature])),displayNames=resultDisplayNames(features);
+        const displayNames=resultDisplayNames(features);
         const cachedBodies=[];
         let complete=true;
         for(const [id] of this.active){
@@ -1579,7 +1585,7 @@ export class CadKernel {
               // source checkpoint. A newly rebuilt source may have different IDs.
               if(captureReferences&&supportedReferencePaths(feature)&&
                 feature.refs.every(id=>compiledReuse.includes(id))){
-                refreshCheckpointReferences(feature,inputs,cad,referenceUpdates);
+                refreshCheckpointReferences(feature,inputs,cad,referenceUpdates,byId);
               }
               shape=cad.deserializeShape(new TextDecoder().decode(checkpoint));
               restoreCheckpointReports(shape,feature.compiledCheckpoint.reports);
@@ -1611,7 +1617,7 @@ export class CadKernel {
                 if(copy.faceOrigins)copy.faceOrigins=copy.faceOrigins.map(row=>row?{...row,featureIds:[...new Set([...(row.featureIds||[row.featureId]),id])]}:null);
                 copies.push(copy);inputs.set(id,copy);
               }
-              const resolved=resolveRebuildFeature(feature,inputs,cad,referenceUpdates,captureReferences);
+              const resolved=resolveRebuildFeature(feature,inputs,cad,referenceUpdates,captureReferences,byId);
               const workbenchCheckpoint=feature.op==='jsWorkbenchSolid'&&feature.params.program?{
                 store:workbenchStore,featureId:current,
                 snapshots:(feature.refs??[]).map(id=>this.geometrySourceSnapshot(next.get(id)))

@@ -1,4 +1,29 @@
 {
+  "deformationAndDependentMachining": {
+    "sourcePaths": [
+      "src/cad-kernel.js",
+      "src/rebuild-references.js",
+      "src/modeling/feature-references/contract.js",
+      "src/modeling/feature-references/deformed-box.js",
+      "src/modeling/manufacturing/direct-modeling-tools.js",
+      "src/projected-groove.js",
+      "src/modeling/exact-geometry.js",
+      "services/WebCADServices/native/occt-worker/deform.hxx"
+    ],
+    "localImpact": "Trace selected edges to deformed box corners. Resolve periodic seam groove samples and retain angles and axial coordinates on a verified full cylinder. Offset cylindrical unions across seams.",
+    "servicesImpact": "The browser kernel uses the shared deformation implementation. No service protocol change.",
+    "nativeImpact": "Refine varying directions for bent trims and verify original UV branches against the existing 0.0001 mm limit before reuse.",
+    "logoImpact": "Bind the selected plane for schema v2 single-face engraving without changing legacy placement semantics.",
+    "contractImpact": "Preserve explicit operation selection, geometric validity and workbench input retention.",
+    "documentImpact": "Existing source-bound reference format and geometric groove witnesses. No additional document fields.",
+    "cacheImpact": "Existing feature signatures include binding records.",
+    "requiredTests": [
+      "tests/dependent-geometry-regression.test.mjs",
+      "tests/history-selector-coverage.test.mjs",
+      "tests/direct-modeling-tools.test.mjs",
+      "tests/browser-geometry.test.mjs"
+    ]
+  },
   "solidFinishingAndProjection": {
     "sourcePaths": [
       "src/modeling/shell-solid.js",

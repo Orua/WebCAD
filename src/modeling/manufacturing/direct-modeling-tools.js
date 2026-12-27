@@ -85,7 +85,39 @@ function orientedResult(raw,oc,cad){
 function wrapKernelFailure(error,message){if(error?.code)throw error;fail(message);}
 
 /** Replace one solid with a true equidistant B-Rep offset; never scale it. */
-export function buildOffsetSolid(source,p,oc,cad){
+export function buildOffsetSolid(source,p,oc,cad,unionMembers){
+  try{return offsetBoundary(source,p,oc,cad,false);}
+  catch(error){
+    if(error?.code!=='GEOMETRY_INVALID'||!(p.distanceMm>0))throw error;
+    // A protrusion crossing a periodic seam can split a non-neighbouring
+    // offset face. Intersect all generated faces before joining round edges.
+    if(p.join==='round')return offsetBoundary(source,p,oc,cad,true);
+    if(!unionMembers?.length)throw error;
+    // For the sharp intersection of a cylinder and prismatic lugs the
+    // extended planes meet the enlarged cylinder at the same section as
+    // the union of their individual sharp offsets.
+    const held=[],hold=s=>{held.push(s);return s;};
+    try{
+      const members=unionMembers.flatMap(s=>s.solids.map(hold));
+      if(members.length<2||members.length>32)throw error;
+      let cylinders=0;
+      for(const solid of members){
+        const faces=solid.faces.map(hold);
+        if(faces.length===3&&faces.filter(f=>f.geomType==='CYLINDRE').length===1&&
+          faces.filter(f=>f.geomType==='PLANE').length===2)cylinders++;
+        else if(faces.length!==6||faces.some(f=>f.geomType!=='PLANE'))throw error;
+      }
+      if(cylinders!==1)throw error;
+      const offsets=members.map(s=>hold(offsetBoundary(s,p,oc,cad,false)));
+      const union=offsets.reduce((a,b)=>hold(a.fuse(b)));
+      const result=hold(orientedResult(hold(union.simplify()),oc,cad));
+      if(exactMeasures(result,oc,true).volume<=requireOneSolid(source,oc).volume)throw error;
+      return result.clone();
+    }finally{held.reverse().forEach(dispose);}
+  }
+}
+
+function offsetBoundary(source,p,oc,cad,intersectAll){
   paramsFor('offsetSolid',p);
   let copy,builder,raw,result;let faces=[];
   try{
@@ -97,7 +129,7 @@ export function buildOffsetSolid(source,p,oc,cad){
     try { copy=deepCopy(solids[0],oc,cad); }
     finally { solids.forEach(dispose); }
     builder=new oc.BRepOffsetAPI_MakeOffsetShape();
-    builder.PerformByJoin(copy.wrapped,p.distanceMm,1e-7,oc.BRepOffset_Mode.BRepOffset_Skin,false,false,p.join==='round'?oc.GeomAbs_JoinType.GeomAbs_Arc:oc.GeomAbs_JoinType.GeomAbs_Intersection,false);
+    builder.PerformByJoin(copy.wrapped,p.distanceMm,1e-7,oc.BRepOffset_Mode.BRepOffset_Skin,intersectAll,false,p.join==='round'?oc.GeomAbs_JoinType.GeomAbs_Arc:oc.GeomAbs_JoinType.GeomAbs_Intersection,false);
     if(!builder.IsDone())fail('实体偏置求解失败；未自动减小距离或改变连接方式');
     raw=cad.cast(builder.Shape());result=orientedResult(raw,oc,cad);
     const after=exactMeasures(result,oc,true),delta=after.volume-before.volume;
