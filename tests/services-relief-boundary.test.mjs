@@ -8,7 +8,7 @@ import {join} from 'node:path';
 import * as cad from 'replicad';
 import {createKernel,measureExact,reopenStepProcess} from './freeform-exchange.mjs';
 import {designCase} from './fixtures/relief-services/cases.mjs';
-import {RELIEF_SERVICES_OPERATIONS} from '../src/services/relief-pipeline.js';
+import {RELIEF_OPERATIONS} from '../src/services/relief-pipeline.js';
 import {scope} from '../src/modeling/freeform/exact-input.js';
 
 const golden=JSON.parse(readFileSync(new URL('./fixtures/relief-services/golden-design-33.json',import.meta.url)));
@@ -23,7 +23,7 @@ for(const name of ['box','disc'])test('native relief retains the true '+name+' t
     const shape=name==='box'?hold(cad.makeBox([-15,-15,0],[15,15,20])):
       hold(hold(cad.makeCylinder(15,10)).cut(hold(cad.makeCylinder(3,12,[8,0,-1]))));
     const dir=mkdtempSync(join(root,'relief-trim-')),params=designCase(name).params;
-    const request={...RELIEF_SERVICES_OPERATIONS.designFitBrep,params:{...params,faceIntent:params.faceIntent},
+    const request={...RELIEF_OPERATIONS.designFitBrep,params:{...params,faceIntent:params.faceIntent},
       inputFingerprint:'bounds',featureId:'relief',expectedRevision:1,
       sourcePath:join(dir,'source.brep'),outputPath:join(dir,'result.brep'),reportPath:join(dir,'report.json')};
     writeFileSync(request.sourcePath,shape.serialize());

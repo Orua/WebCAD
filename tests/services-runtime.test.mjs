@@ -14,26 +14,41 @@ test('real net48 Host persists Logo jobs and verifies camelCase JSON, review, id
  assert.ok(root&&host&&worker,'Use scripts/test-services.ps1 to supply actual binaries and an explicit test data root');
  await fs.mkdir(root,{recursive:true});const data=await fs.mkdtemp(path.join(root,'runtime-'));
  const reserve=net.createServer();await new Promise(r=>reserve.listen(0,'127.0.0.1',r));const port=reserve.address().port;await new Promise(r=>reserve.close(r));
- const credential=randomBytes(32).toString('hex'),config={enabled:true,url:`http://127.0.0.1:${port}/api.ashx`,computeMode:'local'};
+ const credential=randomBytes(32).toString('hex'),config={enabled:true,url:`http://127.0.0.1:${port}/api.ashx`};
  let child,errors='';const start=()=>{child=spawn(host,['--console'],{windowsHide:true,stdio:['ignore','ignore','pipe'],env:{...process.env,WEBCAD_SERVICES_TOKEN:credential,WEBCAD_SERVICES_DATA_ROOT:data,WEBCAD_SERVICES_LOGO_WORKER:worker,WEBCAD_SERVICES_DEV_HTTP:`http://127.0.0.1:${port}/`}});child.stderr.on('data',b=>{errors=(errors+b).slice(-4096);});};
  const client=createServicesClient({config,credential});
- async function ready(){const begin=Date.now();for(;;){try{return await client.capabilities();}catch(error){if(child.exitCode!==null)throw new Error(`Host exited ${child.exitCode}: ${errors}`);if(Date.now()-begin>15000)throw error;await new Promise(r=>setTimeout(r,100));}}}
+ // The standalone console host has no IIS visitor handshake. Check the isolated
+ // Logo store without requiring a geometry capability or a configured engine.
+ async function ready(){
+  const begin=Date.now();
+  for(;;){
+   try{await client.getJob('logo-readiness-probe');assert.fail('unexpected test job');}
+   catch(error){
+    if(error.code==='JOB_NOT_FOUND')return;
+    if(child.exitCode!==null)throw new Error('Host exited '+child.exitCode+': '+errors);
+    if(error.code!=='SERVICES_CONNECTION_UNKNOWN'||Date.now()-begin>15000)throw error;
+    await new Promise(r=>setTimeout(r,100));
+   }
+  }
+ }
  async function stop(){if(child.exitCode===null){child.kill();await new Promise(r=>child.once('exit',r));}}
  try{
-  start();const caps=await ready();assert.equal(caps.operations.length,0);assert.equal(caps.geometryExchange.supportedFormats.length,0);
+  start();await ready();assert.equal(client.capabilities,undefined);
   // An interrupted authenticated upload must not leave an accepted job or
   // terminate the Host. This exercises the real HttpListener read path.
   await new Promise((resolve,reject)=>{const socket=net.connect(port,'127.0.0.1');socket.on('error',reject);socket.on('connect',()=>{socket.write(`POST /api.ashx?route=/v1/assets HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nAuthorization: Bearer ${credential}\r\nX-File-Name: interrupted.logo.json\r\nContent-Length: 10000\r\n\r\nshort`);socket.end();});socket.on('close',resolve);socket.on('data',()=>{});});
-  assert.equal((await ready()).protocolVersion,'1.0');assert.deepEqual(await fs.readdir(path.join(data,'assets')),[],'Partial upload must not publish an asset');
+  await ready();assert.deepEqual(await fs.readdir(path.join(data,'assets')),[],'Partial upload must not publish an asset');
   const bytes=await fs.readFile(new URL('../services/WebCADServices/modules/LogoVector/tests/sample-ring.logo.json',import.meta.url));
   const file=new File([bytes],'sample-ring.logo.json'),asset=await client.upload(file);
   const payload={assetId:asset.assetId,options:{sizeConfirmed:true,sizeMode:'sourceUnits',mode:'vector',pdfJoinToleranceMm:0}},key='ring-real-protocol';
   const job=await client.submit('logo/convert',payload,key),completed=await client.wait(job);assert.equal(completed.result.logoDocument.type,'webcad-logo');assert.equal(completed.result.logoDocument.units,'mm');assert.equal(completed.result.logoDocument.regions[0].holes.length,1);assert.equal(completed.result.logoDocument.source.coordinateSystem,'x-right-y-up');assert.equal(completed.manifest.commit,'notCommitted');assert.ok(completed.result.conversionReport);assert.equal('Logo' in completed.result,false);
   await validateServiceSchema(job,'contracts/services/v1/job.schema.json');await validateServiceSchema(completed.result,'contracts/services/v1/logo-result.schema.json');
   assert.equal((await client.submit('logo/convert',payload,key)).jobId,job.jobId);
-  assert.equal((await client.getRequest(key)).jobId,job.jobId);
+  const receipt=await fetch(config.url+'?route=/v1/requests/'+key,{headers:{Authorization:'Bearer '+credential}});
+  assert.equal(receipt.status,200);assert.equal((await receipt.json()).jobId,job.jobId);
   await assert.rejects(client.submit('logo/convert',{...payload,options:{...payload.options,targetWidthMm:7}},key),{code:'IDEMPOTENCY_KEY_REUSED'});
-  await assert.rejects(client.submit('compute/jobs',{},'native-not-accepted'),{code:'OPERATION_UNAVAILABLE'});
+  const logoOnly=createServicesClient({config,credential,fetchImpl:()=>assert.fail('geometry must be rejected before fetch')});
+  await assert.rejects(logoOnly.submit('compute/jobs',{},'native-not-accepted'),{code:'PARAM_SCHEMA_INVALID'});
   await assert.rejects(createServicesClient({config,credential:'invalid'}).getJob(job.jobId),{code:'UNAUTHORIZED'});
   await assert.rejects(client.submit('logo/convert',{assetId:'not-owned',options:payload.options},'not-owned'),{code:'ASSET_NOT_FOUND'});
   await assert.rejects(client.submit('logo/convert',{...payload,serverPath:'C:/secret'},'path'),{code:'PARAM_SCHEMA_INVALID'});
