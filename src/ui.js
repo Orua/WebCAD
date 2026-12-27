@@ -80,6 +80,7 @@ import { inspectProfileModel } from './profile-inspection.js';
 import { usesDiameter, displayDimension, geometryDimensions } from './dimension-adapter.js';
 import {featureImpact} from './feature-dependencies.js';
 import {suppressionPlan} from './feature-suppression.js';
+import {mountSubdDetail} from './ui/subd-detail-fields.js';
 import {mountCageTemplates,subdEditValue} from './ui/subd-template-fields.js';
 import { advancedFields, advancedNotes } from './advanced-tool-fields.js';
 import { referenceFields, referenceNotes } from './reference-tool-fields.js';
@@ -452,6 +453,7 @@ export function createUI(root,callbacks={}) {
   }
   const control=addAdvancedField(form,spec,value,element)||addBasicField(form,spec,value);
   if(spec[0]==='cage'&&spec[3]==='jsonObject')mountCageTemplates(form,control,element);
+  if(spec[0]==='detailLayer')mountSubdDetail(form,control,element);
   return control;
  }
  function readParams(form,specs,base={}){

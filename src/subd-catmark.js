@@ -150,8 +150,8 @@ export function sampleCatmullClarkLimit(cage, faceIndex, u, v, levels = 6) {
   return add(add(scale(p0, (1 - uu) * (1 - vv)), scale(p1, uu * (1 - vv))), add(scale(p2, uu * vv), scale(p3, (1 - uu) * vv)));
 }
 
-export function makeCatmullClarkSampler(cage, levels = 5) {
-  return createSampler(validateSubdCage(cage), levels);
+export function makeCatmullClarkSampler(cage, levels = 5, detailGrid) {
+  return createSampler(validateSubdCage(cage), levels, undefined, detailGrid);
 }
 
 // One worker-local entry. Keep no OCCT resources and no UI-owned references.
@@ -172,7 +172,7 @@ export function createRebuildSamplerCache() {
   };
 }
 
-function createSampler(cage, levels, previous) {
+function createSampler(cage, levels, previous, detailGrid) {
   const faceMaps = [cage];
   let changed;
   if (previous) {
@@ -182,6 +182,9 @@ function createSampler(cage, levels, previous) {
     });
   }
   for (let i = 0; i <= levels; i++) {
+    // The sparse detail belongs to the existing first subdivision level.
+    // All parent charts share that level, including its edge midpoints.
+    if (i === 0 && detailGrid) { faceMaps.push(detailGrid); continue; }
     const next = previous && changed.size === 0 ? previous[i + 1] : subdivisionStep(faceMaps[i], previous?.[i + 1], changed);
     faceMaps.push(next);
   }

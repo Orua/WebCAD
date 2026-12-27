@@ -1,5 +1,6 @@
 import { edgeKey } from '../../subd-catmark.js';
 import { makeSurface } from '../../workbench/bspline-solid.js';
+import { uniformSurfaceGrid } from '../../uniform-surface-grid.js';
 
 // Walk the four oriented face fans instead of inferring neighbors from XYZ.
 // With U along the first edge, the cyclic corner order is 00, 10, 11, 01.
@@ -46,9 +47,23 @@ function clampSpan([a, b, c, d]) {
 }
 const transpose = grid => grid[0].map((_, i) => grid.map(row => row[i]));
 
-export function regularPatch(cage, faceIndex) {
+export function regularPatch(cage, faceIndex, detail, sampler) {
   const indices = regularControlIndices(cage, faceIndex);
   if (!indices) return null;
+  if (detail?.grid) {
+    // One refinement of a regular chart consists of four C2 bicubic
+    // spans. A tensor space with one simple half-knot therefore represents
+    // the exact surface. Solve its 5 x 5 unisolvent collocation system only
+    // where a child stencil actually touches a changed coefficient.
+    const children = [0,1,2,3].map(i => regularControlIndices(detail.grid, 4*faceIndex+i));
+    if (children.some(child => !child)) throw new Error('Invalid regular detail stencil');
+    if (children.some(child => child.some(row => row.some(i => detail.moved.has(i))))) {
+      const ticks = [0,.25,.5,.75,1];
+      const {poles,u,v} = uniformSurfaceGrid(ticks.map(x => ticks.map(y => sampler.limitVertex(faceIndex,x,y))));
+      return {version:1,poles,uDegree:3,vDegree:3,uKnotUnique:u.knots,uMult:u.multiplicities,
+        vKnotUnique:v.knots,vMult:v.multiplicities};
+    }
+  }
   const grid = indices.map(row => row.map(i => cage.vertices[i]));
   const poles = transpose(transpose(grid.map(clampSpan)).map(clampSpan));
   const knots = [0, 0, 0, 0, 1, 1, 1, 1];

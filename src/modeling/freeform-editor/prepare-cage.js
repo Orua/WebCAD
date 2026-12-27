@@ -6,6 +6,7 @@ import {createCageDraft,selectedCageVertices,transformCageVertices} from './cage
 import {prepareSoftCageMove} from './soft-selection.js';
 import {validateEditableCage} from './cage-topology.js';
 import {applyCageTopology} from './topology-edit.js';
+import {assertSubdDetail} from '../../subd-detail.js';
 
 function reject(message,path='edit',code='PARAM_SCHEMA_INVALID'){
   throw Object.assign(Error(message),{path,code});
@@ -25,6 +26,7 @@ export function prepareCageEdit(state,input){
   let ids;
   try{ids=selectedCageVertices(elements,selection);}catch(e){reject(e.message,'selection','STALE_REFERENCE');}
   const result={featureId,coordinateSystem:'cage-local',cage,brushes,edges:elements.edge,selectedVertexIds:ids,
+    ...(params.detailLayer?{detailLayer:structuredClone(params.detailLayer)}:{}),
     pinnedVertexIds:pins,frame,displayVerticesWorld:frame?cage.vertices.map(v=>worldPoint(frame,v)):null,
     validation:{geometry:'not_built',downstream:'not_checked'}};
   if(!edit)return result;
@@ -55,6 +57,7 @@ export function prepareCageEdit(state,input){
     }
   }
   validateEditableCage(next);
+  if(params.detailLayer)assertSubdDetail({...params,cage:next});
   const replay=applySubdBrushes(next,nextBrushes);
   if(edit.kind==='brush')result.brushReport=replay.brushReport.at(-1);
   result.patch={...(next!==cage?{cage:next}:{}),...(nextBrushes!==brushes?{brushes:nextBrushes}:{})};

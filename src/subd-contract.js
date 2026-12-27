@@ -19,9 +19,19 @@ const templates=Object.values(cageTemplates).map(({id,label,defaults,ranges,fiel
   return {type:'object',description:label,additionalProperties:false,required:['template'],properties};
 });
 const cage={oneOf:[explicitCage,...templates]};
+const coordinate={type:'number',enum:[0,.5,1]};
+const detailLayer={type:'object',additionalProperties:false,required:['enabled'],
+  description:'One optional reversible level after base edits and brushes. Disable with enabled:false while retaining offsets. Inspect subdApproximation.detailLayer for movedCount. Stale references must be corrected before replay.',
+  properties:{
+    enabled:{type:'boolean'},
+    offsets:{type:'array',maxItems:256,items:{type:'object',additionalProperties:false,required:['parent','u','v','deltaMm'],properties:{
+      parent:{type:'string',maxLength:15,description:'Ordered zero-based cage face vertex IDs joined with colons, e.g. 0:16:17:1. U follows the first edge, V the last edge in reverse.'},
+      u:coordinate,v:coordinate,deltaMm:{...p3,description:'Displace a shared first-level handle once in cage-local XYZ millimeters. Duplicate aliases are rejected.'}
+    }}}
+  }};
 export const SUBD_OPERATION={
   description:'细分曲面体 / Catmull–Clark cage to sewn B-spline solid',refs:0,
-  paramsSchema:{type:'object',additionalProperties:false,required:['cage'],properties:{cage,brushes,
+  paramsSchema:{type:'object',additionalProperties:false,required:['cage'],properties:{cage,brushes,detailLayer,
     conversionMode:{type:'string',enum:['fitted','exactRegular','adaptive','adaptiveSmooth','adaptiveStrict'],description:'For new smooth cages specify exactRegular and sampleDepth:4, as in the creation form. Omitting the mode preserves legacy behavior (explicit cage: fitted, template: exactRegular). fitted fits limit samples independently and refits shared boundaries if the first sewing leaves free or nonmanifold edges on a smooth cage. Read conversion.initialSewing and conversion.seams if refitting occurs. adaptive refines high-error spans once (up to 17 stations per axis) before applying the final volume gate. adaptiveSmooth also checks 51 stations per sewn edge, refining irregular spans with a normal jump over 0.30 degrees. Design creases are position-only. Read conversion.adaptive.normalTriggers, positionTriggered, warning, before.dense, after.dense and conversion.seams.dense. If refinement fails, only a valid initial result can be retained with a warning. adaptiveStrict rejects missed angle targets or failed refinements. The accepted result, including any fallback, must meet fittingTolerance and have less than 2% relative volume error. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Read subdApproximation.conversionSummary for actualMode (exactRegular, mixed or fitted), exactPatchCount and fittedPatchCount. conversion describes requested mode and fallbackReason when present. A direct fitted result has no conversion.'},
     sampleDepth:{type:'integer',minimum:3,maximum:6},fitGrid:{type:'integer',minimum:5,maximum:17},referenceGrid:{type:'integer',minimum:4,maximum:64},fittingTolerance:{...positive,maximum:.5},sewingTolerance:{...positive,maximum:.5}
   }},

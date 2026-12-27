@@ -1,3 +1,4 @@
+import {assertSubdDetail} from './subd-detail.js';
 import {exampleReferenceCount} from './operation-contracts.js';
 import {freeformIds} from './modeling/freeform/freeform-contracts.js';
 import {spineLawKnots} from './spine-law-sampling.js';
@@ -351,6 +352,7 @@ export function normalizeOperationParams(op, params, { selectionToken, phase = '
   if(op==='linearPattern'&&[normalized.dx,normalized.dy,normalized.dz].every(value=>value===0))contractError('PARAM_RANGE_INVALID','params','Linear pattern requires at least one nonzero step.');
   if(op==='sketchProfile'&&normalized.constraints?.length) return solveSketchIntent(normalized).profile;
   if(op==='subdBody'){
+    if(normalized.detailLayer)assertSubdDetail(normalized);
     if(normalized.cage?.template){
       normalized.sampleDepth??=4;
       normalized.conversionMode??='exactRegular';
