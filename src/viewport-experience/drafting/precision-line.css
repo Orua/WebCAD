@@ -20,6 +20,7 @@
 .viewport-e-precision input:focus-visible,
 .viewport-e-precision select:focus-visible { outline: 2px solid #176c58; outline-offset: 1px; }
 .viewport-e-precision-value { max-width: 270px; }
+.viewport-e-precision output { overflow-wrap: anywhere; }
 .viewport-e-precision-relation { color: #07536c; }
 .viewport-e-precision-relation:empty, .viewport-e-precision output:empty { display: none; }
 .viewport-e-precision > .viewport-e-precision-actions { flex-wrap: wrap; }

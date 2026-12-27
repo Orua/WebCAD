@@ -3,7 +3,7 @@ import {validateProfile} from '../../modeling/profiles/profile-model.js';
 import {profileIntersections,editProfileEndpoint,filletProfileLines,trimProfileCircle} from '../../modeling/profiles/profile-editing.js';
 import {mountProfileCanvas} from './profile-canvas-ui.js';
 import {PROFILE_PRIMITIVES,primitiveEntities} from '../../modeling/profiles/profile-primitives.js';
-import {appendSketchIntent, sketchConstraintEntityIds, solveSketchIntent} from '../../modeling/profiles/profile-sketch-intent.js';
+import {appendSketchIntent, sketchConflictSummary, sketchConstraintEntityIds, solveSketchIntent} from '../../modeling/profiles/profile-sketch-intent.js';
 import {mountSketchConstraintEditor} from './profile-sketch-constraint-ui.js';
 
 const number = (label, value, field) => {
@@ -135,8 +135,10 @@ export function mountProfileEditor(form, initial, {getFrame} = {}) {
     constraintMessage=previous.message;
     load(previous.params);
   }
-  function solveChange(current, pending, message, role=activeRole){
-    const solved=solveSketchIntent(pending,{draft:true});
+  function solveChange(current, pending, message, role=activeRole, newEntityId){
+    let solved;
+    try{solved=solveSketchIntent(pending,{draft:true});}
+    catch(error){error.draftMessage=sketchConflictSummary(error,pending,newEntityId);throw error;}
     // The line and its accepted relationships share a single undo snapshot.
     saveUndo(current);
     constraintDiagnostics=solved.diagnostics;
@@ -153,7 +155,7 @@ export function mountProfileEditor(form, initial, {getFrame} = {}) {
     const {constraints:next,duplicates}=appendSketchIntent(constraints,proposed);
     if(next.length)pending.constraints=next;
     const message=duplicates.length?`已跳过 ${duplicates.length} 项重复约束`:'';
-    const result=solveChange(before,pending,message,role);
+    const result=solveChange(before,pending,message,role,entity.id);
     return {closed:groupClosed(),line:result.entities.find(item=>item.id===entity.id)};
   }
   function applyConstraint(relation,{replace=false}={}){
@@ -175,7 +177,7 @@ export function mountProfileEditor(form, initial, {getFrame} = {}) {
       solveChange(current,{...current,constraints:next.constraints},'');
       canvas.finish();
     }catch(error){
-      constraintMessage=error.message;
+      constraintMessage=error.draftMessage||error.message;
       refreshConstraints(read({validate:false}));
     }
   }
@@ -187,7 +189,7 @@ export function mountProfileEditor(form, initial, {getFrame} = {}) {
         solveChange(current,{...current,constraints:constraints.filter((_,i)=>i!==index)},'');
         canvas.finish();
       }catch(error){
-        constraintMessage=error.message;
+        constraintMessage=error.draftMessage||error.message;
         refreshConstraints(read({validate:false}));
       }
     },

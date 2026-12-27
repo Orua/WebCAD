@@ -19,6 +19,21 @@ export function sketchConstraintEntityIds(constraint) {
   ].filter(Boolean))];
 }
 
+export function sketchConflictSummary(error, profile, newEntityId) {
+  const bad = error.diagnostics?.constraintResiduals
+    .filter(item => !item.satisfied)
+    .map(item => profile.constraints?.[item.index])
+    .filter(Boolean);
+  if (!bad?.length) return error.message;
+  const names = new Map(profile.entities.map((entity,index)=>[entity.id,`图元 ${index + 1}`]));
+  if (newEntityId) names.set(newEntityId,'新线段');
+  const conflicts = bad.map(relation => {
+    const references = sketchConstraintEntityIds(relation).map(id => names.get(id) || id);
+    return `${sketchConstraintLabel(relation.type)}（${references.join('、')}）`;
+  });
+  return `约束未同时满足：${conflicts.join('、')}`;
+}
+
 function signature(constraint) {
   if (constraint.type === 'coincident') {
     const points = [constraint.first, constraint.second].map(ref => `${ref.entityId}:${ref.point}`).sort();
@@ -58,6 +73,7 @@ const openProfile = profile => {
       distance(a?.[first.reversed ? 'endMm' : 'startMm'], b?.[last.reversed ? 'startMm' : 'endMm']) <= 1e-6;
     (closed ? loops : chains).push(path);
   }
+  if (profile.output === 'face' && !chains.length) return profile;
   return {...profile, output: 'wire', loops, chains, regions: []};
 };
 

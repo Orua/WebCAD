@@ -204,7 +204,9 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
       }
     } catch (error) {
       witness=null;
-      notice.textContent = acceptIntent ? `${error.message}。可选择“仅画线”或取消。` : error.message;
+      const message = error.draftMessage || error.message;
+      notice.textContent = acceptIntent ? `${message}。可选择“仅画线”或取消。` : message;
+      positionPanel();
       onError?.(error);
     } finally {
       committing = false;
@@ -224,18 +226,21 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
     event.stopImmediatePropagation();
     if (dragPending) return;
     if (inputs.some(input => input === document.activeElement && input.value.trim())) return;
-    if (down && !start && Math.hypot(event.clientX - down.x, event.clientY - down.y) >= 5) {
-      start = down.point;
-      startSnap = down.snap;
-      cursor = {x: down.x, y: down.y};
-      panel.hidden = false;
+    if (down && !down.dragged && Math.hypot(event.clientX - down.x, event.clientY - down.y) >= 5) {
+      down.dragged = true;
+      if (!start) {
+        start = down.point;
+        startSnap = down.snap;
+        cursor = {x: down.x, y: down.y};
+        panel.hidden = false;
+      }
     }
     notice.textContent = '';
     readPointer(event);
     draw();
   }, options);
   surface.addEventListener('pointerdown', event => {
-    if (!active() || start || event.button !== 0) return;
+    if (!active() || dragPending || event.button !== 0) return;
     readPointer(event);
     const snap = candidate();
     down = {x: event.clientX, y: event.clientY, snap, point: [...(snap?.position ?? (suppress ? pointer : gridPoint))]};
@@ -243,8 +248,9 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
   }, options);
   surface.addEventListener('pointerup', event => {
     if (!active() || !down) return;
+    const {dragged} = down;
     down = undefined;
-    if (!start) return;
+    if (!dragged) return;
     readPointer(event);
     dragPending = true;
     ignoreClick = true;
@@ -339,7 +345,10 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
     }, options);
   }
 
-  surface.addEventListener('pointerleave', () => indicator.draw(null), options);
+  surface.addEventListener('pointerleave', () => {
+    if (down) reset();
+    indicator.draw(null);
+  }, options);
   reset();
   function inspect(){
     const snap=indicator.read();
