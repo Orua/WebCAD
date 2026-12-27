@@ -83,7 +83,7 @@ const groups = {
     'planar-thickness-invariant', 'round-edit-preferences', 'rounding-modes', 'rounding-history', 'rounding-kernel', 'rounding-unified', 'rounding-spline', 'rounding-section-metrics', 'smooth-transition',
   ],
   'host-integration': ['host-attachment-identity'],
-  services: ['services-store-faults','services-runtime', 'services-compute', 'services-native-bridge', 'services-boolean-native', 'services-round-native','services-shoulder-native', 'services-relief', 'services-support-intent', 'services-handshake', 'cad-stability-upgrade', 'relief-checkpoint-capacity', 'relief-photo-cancellation', 'relief-photo-v2'],
+  services: ['services-store-faults','services-runtime', 'services-compute', 'services-native-bridge', 'services-relief-boundary', 'services-boolean-native', 'services-round-native','services-shoulder-native', 'services-relief', 'services-support-intent', 'services-handshake', 'cad-stability-upgrade', 'relief-checkpoint-capacity', 'relief-photo-cancellation', 'relief-photo-v2'],
   mcp: ['bridge-cancellation', 'mcp-bridge', 'mcp-v2', 'document-assets', 'agent-cli'],
   'local-fixtures': ['iges-import', 'iges-roundtrip'],
   'browser-dom-modules':['relief-browser','profile-solid-dialogs','direct-modeling-dialogs','profile-constraints-dialog'],

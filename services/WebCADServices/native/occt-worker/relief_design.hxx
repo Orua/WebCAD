@@ -46,7 +46,7 @@
 #include <Poly_Triangulation.hxx>
 #include <BRepClass_FaceClassifier.hxx>
 #include <BRepTools_WireExplorer.hxx>
-#include <Geom2dAPI_PointsToBSpline.hxx>
+#include <gp_Vec2d.hxx>
 #include <TColgp_Array1OfPnt2d.hxx>
 #include <Geom2d_BSplineCurve.hxx>
 #include <Message.hxx>
@@ -98,6 +98,69 @@ inline TopoDS_Face supportOutlineFace(const Shape& s,const Frame& fr){
 inline double paramOf(int n,double x,double span){const int d=std::min(3,n-1),end=n-d;if(x<=-span/2)return 0;if(x>=span/2)return end;double lo=0,hi=1;for(int i=0;i<60;i++){double m=(lo+hi)/2;if(axisCoordinate(n,m,span)<x)lo=m;else hi=m;}return (lo+hi)/2*end;}
 inline void local(const Frame& fr,const gp_Pnt& p,double& u,double& v,double& h){gp_Vec d(fr.origin,p);u=d.Dot(fr.x);v=d.Dot(fr.y);h=d.Dot(fr.n);}
 
+// The clamped B-spline has non-uniform speed near the outside knots. A
+// least-squares fit of uniformly spaced UV positions does not preserve the
+// parameter of the original edge. Interpolate endpoint position and velocity
+// in the original edge parameter and test the lift back to 3D on each span.
+inline Handle(Geom2d_BSplineCurve) reliefPCurve(
+    const TopoDS_Edge& edge,const Handle(Geom_BSplineSurface)& surface,
+    const Fit& fit,const Frame& fr){
+ BRepAdaptor_Curve c(edge);
+ const double first=c.FirstParameter(),last=c.LastParameter();
+ const double goal=std::min(1e-7,BRep_Tool::Tolerance(edge))*.2;
+ struct Jet {double t;gp_Pnt2d uv;gp_Vec2d velocity;};
+ auto jet=[&](double t){
+  gp_Pnt p,q;gp_Vec tangent,su,sv;c.D1(t,p,tangent);
+  double x,y,z;local(fr,p,x,y,z);
+  const double u=paramOf(fit.nx,x,fit.widthMm),v=paramOf(fit.ny,y,fit.heightMm);
+  surface->D1(u,v,q,su,sv);
+  const double dx=su.Dot(fr.x),dy=sv.Dot(fr.y);
+  if(!(dx>0&&dy>0&&p.Distance(q)<=goal))
+   fail("RELIEF_INVALID","浮雕边界点未落在目标曲面，无法保留原边。");
+  return Jet{t,gp_Pnt2d(u,v),gp_Vec2d(tangent.Dot(fr.x)/dx,tangent.Dot(fr.y)/dy)};
+ };
+ if(!(last>first&&std::isfinite(last-first)&&goal>0))
+  fail("RELIEF_INVALID","浮雕裁剪边缺少有效参数范围。");
+ std::vector<gp_Pnt2d> poles;
+ std::vector<double> knots;
+ const auto begin=jet(first);poles.push_back(begin.uv);knots.push_back(first);
+ auto fitSpan=[&](auto&& self,const Jet& a,const Jet& b,int depth)->void{
+  const double h=b.t-a.t;
+  const gp_Pnt2d p=a.uv.Translated(a.velocity*(h/3)),q=b.uv.Translated(b.velocity*(-h/3));
+  for(int i=1;i<8;i++){
+   const double t=i/8.,r=1-t;
+   const auto xy=a.uv.XY()*(r*r*r)+p.XY()*(3*r*r*t)+q.XY()*(3*r*t*t)+b.uv.XY()*(t*t*t);
+   if(!(surface->Value(xy.X(),xy.Y()).Distance(c.Value(a.t+t*h))<=goal)){
+    const double mid=a.t+.5*h;
+    if(depth>=16||!(a.t<mid&&mid<b.t))fail("RELIEF_INVALID","裁剪边同参偏差未收敛。");
+    const auto center=jet(mid);
+    self(self,a,center,depth+1);
+    self(self,center,b,depth+1);
+    return;
+   }
+  }
+  if(knots.size()>8192)fail("RELIEF_INVALID","裁剪边超过局部细分预算。");
+  poles.push_back(p);poles.push_back(q);poles.push_back(b.uv);knots.push_back(b.t);
+ };
+ // Separate seed spans also prevent a periodic edge from aliasing its endpoints.
+ Jet a=begin;
+ for(int i=1;i<=16;i++){
+  const Jet b=jet(i==16?last:first+(last-first)*i/16.);
+  fitSpan(fitSpan,a,b,0);
+  a=b;
+ }
+ TColgp_Array1OfPnt2d points(1,int(poles.size()));
+ for(int k=1;k<=points.Length();k++)points(k)=poles[k-1];
+ TColStd_Array1OfReal parameters(1,int(knots.size()));
+ TColStd_Array1OfInteger multiplicities(1,int(knots.size()));
+ for(int k=1;k<=parameters.Length();k++){
+  parameters(k)=knots[k-1];
+  multiplicities(k)=(k==1||k==parameters.Length())?4:3;
+ }
+ return new Geom2d_BSplineCurve(points,parameters,multiplicities,3,false);
+}
+
+
 // Independent quality checks (GProp on trimmed high-knot B-spline faces can be off by ~0.1 %% of the
 // host-plane term, so material change is cross-checked with a triangulation and the analytic field).
 inline double meshVolume(const TopoDS_Shape& original,double deflection){const TopoDS_Shape s=BRepBuilderAPI_Copy(original,true,false).Shape();BRepMesh_IncrementalMesh m(s,deflection,false,0.05);double v=0;for(TopExp_Explorer x(s,TopAbs_FACE);x.More();x.Next()){const TopoDS_Face& f=TopoDS::Face(x.Current());TopLoc_Location L;auto t=BRep_Tool::Triangulation(f,L);if(t.IsNull())return NAN;for(int i=1;i<=t->NbTriangles();i++){int a,b,c;t->Triangle(i).Get(a,b,c);if(f.Orientation()==TopAbs_REVERSED)std::swap(b,c);const gp_XYZ p=t->Node(a).Transformed(L).XYZ(),q=t->Node(b).Transformed(L).XYZ(),r=t->Node(c).Transformed(L).XYZ();v+=p.Dot(q.Crossed(r))/6;}}return v;}
@@ -147,12 +210,11 @@ inline DesignResult build(const TopoDS_Shape& input,const json& params,double be
   for(TopExp_Explorer w(fwd,TopAbs_WIRE);w.More();w.Next())bb.Add(nf,w.Current());
   // Orientation: plane outward normal vs surface normal (x cross y == n).
   BRepAdaptor_Surface ps(fwd,true);const bool planeForward=gp_Vec(ps.Plane().Axis().Direction()).Dot(fr.n)>0;if(!planeForward)nf.Reverse();
-  // Exact pcurves: invert the separable XY mapping of the fitted surface at dense edge samples.
-  for(TopExp_Explorer e(nf,TopAbs_EDGE);e.More();e.Next()){const auto edge=TopoDS::Edge(e.Current());BRepAdaptor_Curve c(edge);const int N=129;
-   TColgp_Array1OfPnt2d pts(1,N);TColStd_Array1OfReal prm(1,N);
-   for(int k=0;k<N;k++){const double t=c.FirstParameter()+(c.LastParameter()-c.FirstParameter())*k/(N-1);double u,v,h;local(fr,c.Value(t),u,v,h);pts.SetValue(k+1,gp_Pnt2d(paramOf(fit.nx,u,fit.widthMm),paramOf(fit.ny,v,fit.heightMm)));prm.SetValue(k+1,t);}
-   Geom2dAPI_PointsToBSpline approx(pts,prm,3,8,GeomAbs_C2,1e-10);if(!approx.IsDone())fail("RELIEF_INVALID","边界参数曲线构造失败");
-   bb.UpdateEdge(edge,approx.Curve(),nf,BRep_Tool::Tolerance(edge));bb.Range(edge,nf,c.FirstParameter(),c.LastParameter());}
+  for(TopExp_Explorer e(nf,TopAbs_EDGE);e.More();e.Next()){
+   const auto edge=TopoDS::Edge(e.Current());BRepAdaptor_Curve c(edge);
+   bb.UpdateEdge(edge,reliefPCurve(edge,surface,fit,fr),nf,BRep_Tool::Tolerance(edge));
+   bb.Range(edge,nf,c.FirstParameter(),c.LastParameter());
+  }
   BRepLib::SameParameter(nf,1e-7,false);
   {double mt=0;for(TopExp_Explorer e(nf,TopAbs_EDGE);e.More();e.Next())mt=std::max(mt,BRep_Tool::Tolerance(TopoDS::Edge(e.Current())));if(mt>1e-5)fail("RELIEF_INVALID","精确裁剪边界容差超限："+std::to_string(mt)+" mm");edgeTolMax=std::max(edgeTolMax,mt);}
   reshape.Replace(fwd,nf);
@@ -171,6 +233,17 @@ inline DesignResult build(const TopoDS_Shape& input,const json& params,double be
    after={{"volumeMm3",mv},{"volumeBasis","mesh-deflection-0.05"}};
   }else{ShapeFix_Shape fix(result);fix.Perform();result=fix.Shape();after=measure(result);}
  }
+ // SameParameter alone can be stale after exchanging the support. Never
+ // accept a nominally valid repair that inflated trim or vertex tolerances.
+ for(TopExp_Explorer ex(result,TopAbs_VERTEX);ex.More();ex.Next()){
+  const double tol=BRep_Tool::Tolerance(TopoDS::Vertex(ex.Current()));
+  if(!(tol>=0&&tol<=1e-5))fail("RELIEF_INVALID","浮雕成品顶点容差超限。");
+ }
+ for(TopExp_Explorer ex(result,TopAbs_EDGE);ex.More();ex.Next()){
+  const double tol=BRep_Tool::Tolerance(TopoDS::Edge(ex.Current()));
+  if(!(tol>=0&&tol<=1e-5))fail("RELIEF_INVALID","浮雕成品边界容差超限。");
+ }
+ if(!BRepCheck_Analyzer(result,true,false,true).IsValid())fail("RELIEF_INVALID","浮雕精确边面检查失败。");
  // Adaptive surface integration resolves dense B-spline spans that fixed quadrature can miss.
  {GProp_GProps refined;const double err=BRepGProp::VolumeProperties(result,refined,1e-6,true);
   const double v=std::abs(refined.Mass());if(std::isfinite(err)&&err>=0&&std::isfinite(v)&&v>0){after["volumeMm3"]=v;after["volumeBasis"]="adaptive-surface-integration-1e-6";}}

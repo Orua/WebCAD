@@ -15,7 +15,7 @@ if($NativeWorker -or $NativeAcceptance){
  if($NativeShoulderCheck){$env:WEBCAD_NATIVE_SHOULDER_CHECK=[IO.Path]::GetFullPath($NativeShoulderCheck)}
  $env:WEBCAD_NATIVE_ACCEPTANCE=[IO.Path]::GetFullPath($NativeAcceptance)
  $env:WEBCAD_NATIVE_TEST_ROOT=Join-Path $DataRoot 'native'
- $tests+=@('services-native-bridge','services-boolean-native','services-round-native','services-shoulder-native','services-compute','services-relief','services-support-intent')
+ $tests+=@('services-native-bridge','services-relief-boundary','services-boolean-native','services-round-native','services-shoulder-native','services-compute','services-relief','services-support-intent')
 }
 & node --test --test-concurrency=1 ($tests | ForEach-Object {if($_ -eq "services-infrastructure"){Join-Path $repoRoot "tests/services-infrastructure.mjs"}else{Join-Path $repoRoot "tests/$_.test.mjs"}})
 exit $LASTEXITCODE
