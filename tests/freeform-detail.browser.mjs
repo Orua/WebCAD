@@ -22,14 +22,20 @@ try{
   const field=name=>page.locator('[name="'+name+'"]:visible').last();
   const btn=name=>page.getByRole('button',{name,exact:true}).last();
   const state=()=>page.evaluate(()=>webcad.api.getState({include:['features','bodies','summary']}));
-  await page.goto(process.env.WEBCAD_TEST_URL||'http://127.0.0.1:18674/');
-  await page.waitForFunction(()=>window.webcad?.api?.getState()?.summary.kernelReady,null,{timeout:45000});
+  async function flowerForm(target){
+    await target.goto(process.env.WEBCAD_TEST_URL||'http://127.0.0.1:18674/');
+    await target.waitForFunction(()=>{
+      const summary=window.webcad?.api?.getState()?.summary;
+      return summary?.kernelReady&&!summary.busy;
+    },null,{timeout:45000});
+    assert.equal(await target.evaluate(()=>webcad.api.getState({include:['features']}).features.length),0);
+    await target.getByText('曲面',{exact:true}).first().click();
+    await target.locator('summary[aria-label="曲面生成：更多工具"]').click();
+    await target.locator('[data-action=subdBody]').click();
+    await target.locator('[name=cageTemplate]:visible').last().selectOption('naturalFlower');
+  }
+  await flowerForm(page);
   const edition=await page.evaluate(async()=>await (await fetch('./edition.json')).json());
-  assert.equal((await state()).features.length,0);
-  await page.getByText('曲面',{exact:true}).first().click();
-  await page.locator('summary[aria-label="曲面生成：更多工具"]').click();
-  await page.locator('[data-action=subdBody]').click();
-  await field('cageTemplate').selectOption('naturalFlower');
   await field('detailEnabled').check();
   await btn('添加花瓣调整').click();
   await field('petalIndex0').selectOption('2');
@@ -37,6 +43,8 @@ try{
   await field('curlMm0').fill('0.18');
   await field('deflectMm0').fill('0.12');
   for (const key of ['bottom','centerHole','outline']) await field('protect_'+key).check();
+  assert.match(await field('protect_bottom').locator('..').innerText(),/底面接触带/);
+  await page.getByText(/底面保护仅检查接触带.*其余下侧.*整底/).last().waitFor();
   await shot('controls');
   await btn('预览').click();
   await page.getByText('预览已生成。',{exact:false}).first().waitFor({timeout:30000});
@@ -89,16 +97,49 @@ try{
     const {cage,detailLayer}=features[0].params;
     assert.equal(report.conversionSummary.exactPatchCount,64);
     assert.ok(Math.abs(bounds.max[0]-bounds.min[0]-cage.widthMm)<.05);
-    if(detailLayer.enabled)assert.ok(report.detailLayer.protection.maxOffsetMm<=.02);
+    const protection=report.detailLayer.protection;
+    if(detailLayer.enabled){
+      assert.ok(protection.maxOffsetMm<=.02);
+      assert.equal(protection.wholeUndersideVerified,false);
+      const bottom=protection.regions.bottom,rest=protection.remainingUnderside;
+      assert.equal(bottom.samples,2448);
+      assert.equal(rest.samples,6528);
+      for(const part of [bottom,rest]){
+        assert.equal(part.samples,part.expectedSamples);
+        assert.equal(part.missingSamples,0);
+        assert.ok(part.complete);
+      }
+      assert.ok(bottom.maxOffsetMm<=.02&&bottom.envelopeOffsetMm<=.02);
+      assert.ok(rest.maxOffsetMm>.02);
+      assert.equal(rest.scope,'diagnostic-only');
+    } else assert.equal(protection,undefined);
     assert.deepEqual(report.detailLayer.selectedPetals,[2]);
     return {revision:context.revision,params:features[0].params,volume,bounds,report:report.detailLayer};
   });
   assert.deepEqual(samples[1].params,samples[3].params);
   assert.deepEqual(samples[3].params,samples[5].params);
   assert.deepEqual(samples[2].params,samples[4].params);
+  // Independently create the plain 28 mm form, without any layer history.
+  const plain=await browser.newPage({viewport:{width:1520,height:980}});
+  plain.on('pageerror',error=>errors.push(error.message));
+  await flowerForm(plain);
+  await plain.locator('[name=template_widthMm]:visible').last().fill('28');
+  await plain.getByRole('button',{name:'应用',exact:true}).last().click();
+  await plain.waitForFunction(()=>webcad.api.getState({include:['bodies']}).bodies.length===1,null,{timeout:30000});
+  const baseline=await plain.evaluate(()=>{
+    const {features,bodies}=webcad.api.getState({include:['features','bodies']});
+    return {params:features[0].params,bounds:bodies[0].bounds,volume:bodies[0].volume};
+  });
+  assert.equal(baseline.params.detailLayer,undefined);
+  assert.deepEqual(baseline.params.cage,samples[2].params.cage);
+  assert.ok(baseline.volume>0);
+  for(const disabled of [samples[2],samples[4]]){
+    assert.deepEqual(disabled.bounds,baseline.bounds);
+    assert.equal(disabled.volume,baseline.volume);
+  }
   assert.deepEqual(errors,[]);
   console.log(edition.buildId,samples.map(s=>[s.revision,s.params.cage.widthMm,s.report.enabled]));
-  if(out)writeFileSync(join(out,'browser.json'),JSON.stringify({buildId:edition.buildId,samples,errors},null,2));
+  if(out)writeFileSync(join(out,'browser.json'),JSON.stringify({buildId:edition.buildId,samples,baseline,errors},null,2));
 }finally{
   await browser?.close();
   await server?.close();

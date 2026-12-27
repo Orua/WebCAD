@@ -1,6 +1,33 @@
 import {resolveCage} from '../subd-templates.js';
 import {detailParent} from '../subd-detail.js';
 
+const mm=value=>Number.isFinite(value)?Number(value.toPrecision(6))+' mm':'未测';
+function sampleSummary(region) {
+  if (!region) return '未测';
+  const {samples,expectedSamples,missingSamples,maxOffsetMm}=region;
+  const coverage=Number.isInteger(expectedSamples)?samples+'/'+expectedSamples:samples;
+  const missing=Number.isInteger(missingSamples)?missingSamples+' 点':'未知';
+  const incomplete=region.complete===false?'，覆盖不足':'';
+  return `有效 ${coverage} 点，缺样 ${missing}，最大偏移 ${mm(maxOffsetMm)}${incomplete}`;
+}
+
+export function formatSubdDetailReport(detail) {
+  if (!detail.enabled) return '局部细节已关闭，保留编辑记录。';
+  const title='局部细节已启用，移动 '+detail.movedCount+' 个控制点。';
+  const p=detail.protection;
+  if (!p) return title;
+  const labels={centerHole:'孔沿',bottom:'底面接触带',outline:'外轮廓 XY'};
+  const names=Object.keys(p.regions).map(key=>labels[key]??key);
+  const lines=[title,names.join('、')+' 共采样 '+p.samples+' 点，保护区最大偏移 '+mm(p.maxOffsetMm)+'。'];
+  if (p.regions.bottom) {
+    lines.push('底面接触带（截面参数 1.75–2.25）同参数 XYZ 抽检，'+sampleSummary(p.regions.bottom)+
+      '，最低 Z 变化 '+mm(p.regions.bottom.envelopeOffsetMm)+'。');
+    lines.push('其余下侧（截面参数 1–3，扣除接触带）同参数 XYZ 抽检，'+sampleSummary(p.remainingUnderside)+
+      '。带外数据仅供参考，未验证整底。');
+  }
+  return lines.join('');
+}
+
 // This optional textarea is the only persisted source, for both the creation
 // dialog and feature properties. Existing records without a layer remain so.
 export function mountSubdDetail(form,input,element) {
@@ -81,7 +108,9 @@ export function mountSubdDetail(form,input,element) {
     }
     if (['naturalFlower','irregularFrame'].includes(template) || layer.protect || layer.petals?.length) {
       controls.append(element('small',{class:'wide'},'曲面保护 · 相对笔刷后的基形，抽检偏移上限为 0.02 mm。外轮廓保护保留 XY，允许升降。'));
-      for(const [key,label] of [['centerHole','中心孔'],['bottom','底面'],['outline','外轮廓 XY']]) {
+      controls.append(element('small',{class:'wide'},
+        '底面保护仅检查接触带（截面参数 1.75–2.25）和最低 Z。其余下侧单独量测，可能超过 0.02 mm，不能据此判定整底合格。'));
+      for(const [key,label] of [['centerHole','中心孔'],['bottom','底面接触带'],['outline','外轮廓 XY']]) {
         const wrap=element('label',{class:'wide'});
         const control=element('input',{name:'protect_'+key,type:'checkbox'});
         control.checked=!!layer.protect?.[key];
