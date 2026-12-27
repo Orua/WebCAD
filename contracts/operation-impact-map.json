@@ -44,13 +44,14 @@
     "nativeImpact": "Offset the one verified solid inside a boolean or finishing result using existing browser OCCT bindings.",
     "logoImpact": "Single-face logos on verified parallel exterior planes retain their normal placement across edits. Bound coordinates and unsupported surfaces stay unchanged.",
     "contractImpact": "Single shell, groove and relief selections can retain a unique four-sided end plane through side-wall changes. Constant fillets and chamfers recognize shortened exterior edges and cylinder shoulders under a matching topology guard. Named edits retain explicit polishing edges and unique sheet edges for curve blends. T-junctions require equal rod radii. Unproven correspondence still requires reselection.",
-    "documentImpact": "Stores source-bound reference records in editable history. Explicit per-input selectors carry their source ID, selector path and edge direction where measurable. Reproducible legacy geometry can restore missing records.",
+    "documentImpact": "Stores source-bound reference records in editable history. Explicit per-input selectors carry their source ID, selector path and edge direction where measurable. Reproducible legacy geometry can restore missing records. Upstream edits require coverage of every selected index including supports, exclusions and extraction ordinals. Moved hole and logo points must match their new witnesses.",
     "cacheImpact": "Reference evidence remains part of the existing recipe fingerprint.",
     "requiredTests": [
       "tests/freeform-editor-references.test.mjs",
       "tests/freeform-editor-references-curves.test.mjs",
       "tests/named-parameters.test.mjs",
       "tests/history-edit-safety.test.mjs",
+      "tests/history-selector-coverage.test.mjs",
       "tests/acceptance/topology-rebuild-regression.test.mjs",
       "tests/direct-modeling-tools.test.mjs",
       "tests/freeform-editor-follow-face.test.mjs"

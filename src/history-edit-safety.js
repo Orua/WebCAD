@@ -1,26 +1,28 @@
-import {featureReferencesCover} from './modeling/feature-references/contract.js';
+import {featureReferencesCover, signedFaceOperations} from './modeling/feature-references/contract.js';
 import { canonicalJson } from './contracts/operation-schema.js';
 import { workbenchSolidGeometry } from './workbench/model-program.js';
 
 // Numeric selectors are revision-local. Follow actual source refs, not history order.
-const selectors = new Set(['faceId', 'faceIds', 'edgeId', 'edgeIds', 'neutralFaceId', 'protectedFaceIds', 'removeFaceIds']);
-function selectorKeys(value, found = new Set()) {
+const selectors = new Set(['faceId', 'faceIds', 'edgeId', 'edgeIds', 'neutralFaceId', 'protectedFaceIds', 'removeFaceIds',
+  'referenceFaceId', 'supportFaceId', 'directionEdgeId', 'excludeEdgeIds', 'faceAIds', 'faceBIds', 'solidIndex', 'shellIndex']);
+function selectorPaths(value, path = [], found = []) {
   if (!value || typeof value !== 'object') return found;
   for (const [key, item] of Object.entries(value)) {
-    if (selectors.has(key)) found.add(key);
-    selectorKeys(item, found);
+    const next = [...path, Array.isArray(value) ? Number(key) : key];
+    if (!selectors.has(key)) selectorPaths(item, next, found);
+    else if (Array.isArray(item)) item.forEach((_,i)=>found.push([...next,i]));
+    else found.push(next);
   }
   return found;
-}
-function hasIndexedTopology(value) {
-  return selectorKeys(value).size > 0;
 }
 // Logo and face machining store a face signature plus a point. A later rebuild
 // remaps faceId from that signature, so an upstream edit must not be blocked
 // just because a numeric face index exists on an unaffected face.
 export function canRemapIndexedTopology(feature) {
-  const keys = selectorKeys(feature?.params);
-  if (!keys.size || [...keys].some(key => key === 'edgeId' || key === 'edgeIds')) return false;
+  if (!signedFaceOperations.has(feature?.op) && feature?.op !== 'projectedGroove') return false;
+  const paths = selectorPaths(feature.params);
+  if (paths.length !== 1 || paths[0].length !== 1 || paths[0][0] !== 'faceId' ||
+      feature.params.faceIds !== undefined) return false;
   const signature = feature.params?.targetFaceSignature;
   return typeof signature === 'string' && signature.length > 0 && Number.isInteger(feature.params.faceId);
 }
@@ -47,10 +49,14 @@ export function assertHistoryEditSafe(previous, next) {
       const feature = queue.shift();
       if (seen.has(feature.id)) continue;
       seen.add(feature.id);
+      const paths=selectorPaths(feature.params);
       const stored=prior.get(feature.id)?.topologyReferences;
+      // Older records may cover the primary edge but omit its support face.
+      // Keep them readable and require complete coverage only on upstream edits.
       const bound=stored&&featureReferencesCover(feature,stored)&&
-        canonicalJson(stored)===canonicalJson(feature.topologyReferences??null);
-      if (hasIndexedTopology(feature.params) && !bound && !canRemapIndexedTopology(feature)) {
+        canonicalJson(stored)===canonicalJson(feature.topologyReferences??null)&&
+        stored.bindings.length===paths.length&&coversAllPaths(stored,paths);
+      if (paths.length && !bound && !canRemapIndexedTopology(feature)) {
         affected.add(feature.id); unsafe = true;
       }
       queue.push(...(children.get(feature.id) || []));
@@ -62,4 +68,9 @@ export function assertHistoryEditSafe(previous, next) {
     code: 'UNSAFE_LEGACY_REFERENCE', path: 'features', recoveryAction: 'RESELECT_TOPOLOGY',
     featureId: roots[0], changedFeatureIds: roots, affectedFeatureIds: [...affected],
   });
+}
+
+function coversAllPaths(record,paths) {
+  const covered=new Set(record.bindings.map(binding=>JSON.stringify(binding.path)));
+  return paths.every(path=>covered.has(JSON.stringify(path)));
 }
