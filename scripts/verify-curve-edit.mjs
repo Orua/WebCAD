@@ -1,0 +1,97 @@
+// Run against a dedicated loopback server with WEBCAD_TEST_URL and WEBCAD_DELIVERY_OUTPUT.
+import assert from 'node:assert/strict';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {launchDeliveryBrowser,openDeliveryPage} from './agent-delivery-browser.mjs';
+import {openArtifact} from '../webcad-skills/benchmark/adapters/upgrade-page.mjs';
+
+const url=process.env.WEBCAD_TEST_URL,out=process.env.WEBCAD_DELIVERY_OUTPUT;
+assert.equal(new URL(url).hostname,'127.0.0.1');
+await mkdir(out,{recursive:true});
+const line={id:'source',type:'line',startMm:[-10,0],endMm:[10,0]};
+const circle={id:'target',type:'circle',centerMm:[0,0],diameterMm:10,construction:true};
+function wire(source,target){
+  return {profileVersion:1,output:'wire',entities:[source,target],loops:[],regions:[],
+    chains:[{id:'path',edges:[{entityId:source.id,reversed:false}]}]};
+}
+async function add(page,params,op='sketchProfile',refs=[]){
+  return page.evaluate(async ({op,params,refs})=>{
+    const api=window.webcad.api,{version,schemaHash}=api.getTool({id:op});
+    return api.execute({context:api.createRequestContext(),idempotencyKey:crypto.randomUUID(),
+      action:'feature.add',args:{op,opVersion:version,schemaHash,params,refs}});
+  },{op,params,refs});
+}
+const draft=page=>page.evaluate(()=>window.webcad.api.getState({fields:['inspection']}).inspection.profile);
+const button=(scope,name)=>scope.getByRole('button',{name,exact:true});
+let browser=await launchDeliveryBrowser();
+try{
+  const {page,api}=await openDeliveryPage(browser,url);
+  page.setDefaultTimeout(5500);
+  const created=await add(page,wire(line,circle));
+  assert.equal(created.status,'committed',JSON.stringify(created));
+  const bodyId=created.createdBodyIds[0];
+  const edit=await page.evaluate(bodyId=>{
+    const api=window.webcad.api;
+    return api.prepareProfileEdit({context:api.createRequestContext(),bodyId,mode:'trim',
+      entityId:'source',targetId:'target',candidateId:'intersection-2'});
+  },bodyId);
+  assert.deepEqual(edit.profile.entities[0].endMm,[5,0]);
+  const feature=page.locator('[data-feature-id="'+edit.sourceFeatureId+'"]');
+  if(!await feature.isVisible())await page.getByText('历史',{exact:true}).click();
+  await feature.click();
+  await button(page,'编辑轮廓').click();
+  const dialog=page.locator('[data-command-id=sketchProfile]').filter({has:page.locator('form')});
+  await dialog.locator('[data-edit-mode=trim]').click();
+  await dialog.getByLabel('选定交点',{exact:true}).selectOption('intersection-2');
+  const selection=(await draft(page)).edit;
+  console.log('selected',selection);
+  const apply=button(dialog,'应用到轮廓草稿');
+  await apply.hover();
+  const preview=await dialog.locator('path[stroke="#cf493c"]').getAttribute('d');
+  console.log('preview',preview);
+  await page.screenshot({path:join(out,'trim.png')});
+  await apply.click();
+  const end=async()=>(await draft(page)).params.entities[0].endMm;
+  console.log('applied',await end());
+  assert.deepEqual(await end(),[5,0]);
+  assert.equal(selection.selected,'intersection-2');
+  assert.equal(preview,'M 10 0 L 5 0');
+  await button(dialog,'撤销绘制').click();
+  assert.deepEqual(await end(),[10,0]);
+  await button(dialog,'重做绘制').click();
+  assert.deepEqual(await end(),[5,0]);
+  await button(dialog,'应用轮廓修改').click();
+  await page.waitForFunction(()=>window.webcad.api.getState().features[0].params.entities[0].endMm[0]===5);
+  const save=await api.files.save({context:(await api.getState()).requestContext,name:'trim.webcad',mode:'editable'});
+  assert.equal(save.status,'generated');
+  const path=join(out,'trim.webcad');
+  await writeFile(path,Uint8Array.from(await api.files.read({resourceId:save.resourceId,as:'bytes'})));
+  await browser.close();
+  browser=await launchDeliveryBrowser();
+  const cold=await openDeliveryPage(browser,url);
+  await openArtifact(cold,'trim.webcad',await readFile(path));
+  const state=await cold.api.getState();
+  assert.deepEqual(state.features[0].params.entities[0].endMm,[5,0]);
+  const geometry=await cold.api.queryGeometry({context:state.requestContext,bodyId:state.bodies[0].id,kind:'edge'});
+  console.log('cold',JSON.stringify(geometry.items));
+  assert.equal(geometry.items[0].lengthMm,15);
+  const arc={id:'source',type:'arc3',startMm:[5,0],midMm:[0,5],endMm:[-5,0]};
+  const axis={id:'target',type:'line',startMm:[0,-10],endMm:[0,10],construction:true};
+  for(const [mode,n,expected] of [['trim',2,5*Math.PI/2],['extend',1,15*Math.PI/2]]){
+    const added=await add(cold.page,wire(arc,axis));
+    assert.equal(added.status,'committed');
+    const id=added.createdBodyIds[0];
+    const edited=await cold.page.evaluate(async ({mode,n,id})=>{
+      const api=window.webcad.api;
+      const input={context:api.createRequestContext(),bodyId:id,entityId:'source',targetId:'target',mode};
+      const proposal=await api.prepareProfileEdit({...input,candidateId:'intersection-'+n});
+      return api.execute({context:input.context,idempotencyKey:crypto.randomUUID(),action:'feature.edit',
+        args:{featureId:proposal.sourceFeatureId,params:proposal.profile}});
+    },{mode,n,id});
+    assert.equal(edited.status,'committed',JSON.stringify(edited));
+    const current=await cold.api.getState();
+    const edges=await cold.api.queryGeometry({context:current.requestContext,bodyId:id,kind:'edge'});
+    console.log(mode,JSON.stringify(edges.items));
+    assert.ok(Math.abs(edges.items[0].lengthMm-expected)<1e-6);
+  }
+}finally{await browser.close();}

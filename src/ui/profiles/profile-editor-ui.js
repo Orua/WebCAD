@@ -198,8 +198,38 @@ export function mountProfileEditor(form, initial, {getFrame} = {}) {
     constraintEditor.render({entities:current.entities,entityId:source.value,constraints,diagnostics:constraintDiagnostics,message:constraintMessage});
   }
   const refreshEntities=()=>{refreshGroups();const current=read({validate:false});for(const [control,previous] of [[source,source.value],[target,target.value]]){control.replaceChildren();for(const [index,item] of current.entities.entries()){const option=document.createElement('option');option.value=item.id;option.textContent=`${index+1}. ${{line:'直线',arc3:'圆弧',circle:'圆',rectangle:'矩形',roundedRectangle:'圆角矩形',capsule:'长圆'}[item.type]}`;control.append(option);}if(previous&&current.entities.some(item=>item.id===previous))control.value=previous;else if(control===target&&control.options.length>1)control.selectedIndex=1;}for(const item of outputButtons)item.setAttribute('aria-pressed',String(item.dataset.output===output.value));status.textContent=`${current.entities.length} 个图元 · ${drawingGroups.get(activeRole)||'当前路径'}${groupClosed()?'已闭合':'：点回起点，或点击「闭合轮廓」'}`;entityButtons.replaceChildren();for(const [index,item] of current.entities.entries()){const row=rows.querySelector(`[data-id="${item.id}"]`),selected=item.id===source.value;row.hidden=!selected;row.style.display=selected?'':'none';const button=document.createElement('button');button.type='button';button.textContent=`${index+1}. ${row.querySelector('strong').textContent}`;button.setAttribute('aria-pressed',String(selected));button.addEventListener('click',()=>{source.value=item.id;const role=row.querySelector('.profile-role').value;if(role!=='construction')activeRole=role;refreshEntities();});entityButtons.append(button);}precise.hidden=!current.entities.length;refreshCandidates();refreshConstraints(current);canvas?.render();undoButton.disabled=!undo.length;redoButton.disabled=!redo.length;};
-  let intersections=[];
-  const refreshCandidates=()=>{intersections=[];candidate.replaceChildren();candidateEnd.replaceChildren();candidateEnd.hidden=keepSide.hidden=true;radius.hidden=end.hidden=candidate.hidden=true;apply.hidden=!editActive;selectedCurves.textContent=`源：${source.selectedOptions[0]?.textContent||'未选择'} · 目标：${target.selectedOptions[0]?.textContent||'未选择'}`;if(!editActive){info.textContent='';return;}radius.hidden=mode.value!=='fillet';end.hidden=['fillet','trimCircle'].includes(mode.value);keepSide.hidden=mode.value!=='trimCircle';try{const current=read({validate:false}),a=current.entities.find(e=>e.id===source.value),b=current.entities.find(e=>e.id===target.value);if([a,b].some(entity=>entity&&PROFILE_PRIMITIVES.includes(entity.type))){info.textContent='参数图形先用「转为独立直线 / 圆弧」，再点击需要编辑的两条曲线。';return;}if(a&&b&&a.id!==b.id&&mode.value!=='fillet')for(const item of (intersections=profileIntersections(a,b))){for(const control of [candidate,candidateEnd]){const option=document.createElement('option');option.value=item.id;option.textContent=`${item.id}: ${item.point.map(n=>Number(n.toFixed(4))).join(', ')} mm`;control.append(option);}}candidate.hidden=mode.value==='fillet'||candidate.options.length<2;candidateEnd.hidden=mode.value!=='trimCircle'||candidateEnd.options.length<3;if(candidateEnd.options.length>1)candidateEnd.selectedIndex=1;info.textContent=mode.value==='fillet'?'选两条相邻直线，输入圆角半径。':mode.value==='trimCircle'?'选择两个交点和要保留的方向。':candidate.length?`${candidate.length} 个交点；选择起端或末端后应用。`:'先点击源曲线，再点击「选目标曲线」或按 Shift 点击目标。';}catch(error){info.textContent=humanError(error);}};
+  let intersections=[],candidateKey;
+  const refreshCandidates=()=>{
+    const previous=candidate.value,previousKey=candidateKey;
+    intersections=[];candidateKey=null;
+    candidate.replaceChildren();candidateEnd.replaceChildren();
+    candidateEnd.hidden=keepSide.hidden=radius.hidden=end.hidden=candidate.hidden=true;
+    apply.hidden=!editActive;
+    selectedCurves.textContent=`源：${source.selectedOptions[0]?.textContent||'未选择'} · 目标：${target.selectedOptions[0]?.textContent||'未选择'}`;
+    if(!editActive){info.textContent='';return;}
+    const fillet=mode.value==='fillet',circle=mode.value==='trimCircle';
+    radius.hidden=!fillet;end.hidden=fillet||circle;keepSide.hidden=!circle;
+    try{
+      const current=read({validate:false}),a=current.entities.find(e=>e.id===source.value),b=current.entities.find(e=>e.id===target.value);
+      if([a,b].some(entity=>entity&&PROFILE_PRIMITIVES.includes(entity.type))){
+        info.textContent='参数图形先用「转为独立直线 / 圆弧」，再点击需要编辑的两条曲线。';return;
+      }
+      if(a&&b&&a.id!==b.id&&!fillet){
+        intersections=profileIntersections(a,b);
+        // Candidate IDs are local to this pair of curves, including their geometry.
+        candidateKey=JSON.stringify([mode.value,a,b]);
+        for(const item of intersections)for(const control of [candidate,candidateEnd]){
+          const option=document.createElement('option');
+          option.value=item.id;option.textContent=`${item.id}: ${item.point.map(n=>Number(n.toFixed(4))).join(', ')} mm`;
+          control.append(option);
+        }
+        if(previousKey===candidateKey&&intersections.some(item=>item.id===previous))candidate.value=previous;
+        if(candidateEnd.length===2)candidateEnd.selectedIndex=1-candidate.selectedIndex;
+      }
+      candidate.hidden=candidate.length<2;
+      info.textContent=fillet?'选两条相邻直线，输入圆角半径。':circle?'选择起交点和要保留的方向。':candidate.length?`${candidate.length} 个交点；选择起端或末端后应用。`:'先点击源曲线，再点击「选目标曲线」或按 Shift 点击目标。';
+    }catch(error){info.textContent=humanError(error);}
+  };
   const proposedEdit=()=>{const current=read(),next=mode.value==='fillet'?filletProfileLines(current,{firstId:source.value,secondId:target.value,radiusMm:Number(radius.value),arcId:crypto.randomUUID()}):mode.value==='trimCircle'?trimProfileCircle(current,{entityId:source.value,targetId:target.value,startCandidateId:candidate.value,endCandidateId:candidateEnd.value,keepSide:keepSide.value}):editProfileEndpoint(current,{mode:mode.value,entityId:source.value,targetId:target.value,candidateId:candidate.value,end:end.value});return {current,next:solveSketchIntent(next).profile};};
   const apply=document.createElement('button');apply.type='button';apply.textContent='应用到轮廓草稿';apply.addEventListener('click',()=>{try{const {current,next}=proposedEdit();solveChange(current,next,'');info.textContent='已修改轮廓草稿；完成轮廓前可局部撤销。';}catch(error){info.textContent=humanError(error);}});
   const undoButton=document.createElement('button');undoButton.type='button';undoButton.disabled=true;undoButton.textContent='撤销绘制';undoButton.addEventListener('click',()=>restore(undo,redo));
