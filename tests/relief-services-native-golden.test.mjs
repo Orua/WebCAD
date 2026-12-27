@@ -60,7 +60,7 @@ const worker=process.env.WEBCAD_SERVICES_OCCT_WORKER,sources=process.env.RELIEF_
 test('live native worker re-run @33 (skipped without WEBCAD_SERVICES_OCCT_WORKER)',{skip:!(worker&&sources&&fs.existsSync(worker))},()=>{
  for(const name of ['box','disc']){
   const c=designCase(name),dir=fs.mkdtempSync(path.join(os.tmpdir(),'relief-live-')),req={...RELIEF_SERVICES_OPERATIONS.designFitBrep,params:{...c.params,faceIntent:c.params.faceIntent},sourcePath:path.join(sources,c.source),outputPath:dir+'/g.brep',reportPath:dir+'/r.json',inputFingerprint:'live',featureId:'f',expectedRevision:1};
-  fs.writeFileSync(dir+'/q.json',JSON.stringify(req));try{execFileSync(worker,[dir+'/q.json']);}catch{}
+  fs.writeFileSync(dir+'/q.json',JSON.stringify(req));execFileSync(worker,[dir+'/q.json'],{windowsHide:true,timeout:60000});
   const rep=JSON.parse(fs.readFileSync(dir+'/r.json','utf8'));assert.ok(rep.ok,rep.message);
   assert.equal(rep.reliefDesign.fit.controlDeltasSha256,golden.cases.find(g=>g.name===name).controlDeltasSha256);
   assert.ok(fs.readFileSync(dir+'/g.brep.step','latin1').includes('B_SPLINE_SURFACE'));
