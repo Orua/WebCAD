@@ -87,9 +87,45 @@ export function captureExtendedReferences(feature, geometries) {
   return {version:2,sourceFeatureIds:[...feature.refs],bindings};
 }
 
+// A single polygon patch consumes the whole closed contour as a set. Its
+// builder orders the edges from their endpoints and validates the resulting
+// wire. A rotated or skewed contour can lose all axis-based edge roles.
+function completePatchBoundary(feature, geometries) {
+  const {params, refs, topologyReferences:record} = feature;
+  if (feature.op !== 'patchOpening' || params.mode !== 'polygon' || params.layout !== 'single' ||
+      refs.length !== 1 || !Array.isArray(params.boundary) ||
+      params.boundary.some(item => item.supportFaceId !== undefined)) return null;
+  const {faces, edges, topologyGuard} = geometries.get(refs[0]);
+  if (faces.length !== 1 || faces[0].wireCount !== 1 || edges.length !== params.boundary.length ||
+      edges.some(edge => edge.closed || edge.adjacentFaceIds?.length !== 1 || edge.adjacentFaceIds[0] !== faces[0].id)) return null;
+  const selected = new Set(params.boundary.map(item => item.edgeId));
+  if (selected.size !== edges.length || record.bindings.length !== edges.length ||
+      !record.bindings.every(({selection}) => selection.kind === 'edge' &&
+        selection.anchors[0].id < edges.length && selection.topologyGuard === topologyGuard)) return null;
+  const rebound = structuredClone(params);
+  const bindings = record.bindings.map(({path, selection}, index) => {
+    const id = edges[index].id;
+    rebound.boundary[path[1]].edgeId = id;
+    return {path, kind:'edge', sourceFeatureId:refs[0], oldId:selection.anchors[0].id, id, method:'complete-patch-boundary'};
+  });
+  return {params:rebound, bindings};
+}
+
 export function rebindExtendedReferences(feature, geometries) {
   const record = feature.topologyReferences;
   if (!featureReferencesCover(feature, record)) throw staleTopology('unsupported', {featureId:feature.id});
+  try {
+    return rebindSelectedInputs(feature, geometries);
+  } catch (error) {
+    if (error.code !== 'STALE_REFERENCE' || error.details?.reason !== 'missing') throw error;
+    const boundary = completePatchBoundary(feature, geometries);
+    if (!boundary) throw error;
+    return boundary;
+  }
+}
+
+function rebindSelectedInputs(feature, geometries) {
+  const record = feature.topologyReferences;
   const params = structuredClone(feature.params), used = new Map();
   const bindings = record.bindings.map(({path, selection, direction}) => {
     const { kind, sourceFeatureId } = selection, geometry = extendedGeometry(geometries.get(sourceFeatureId));

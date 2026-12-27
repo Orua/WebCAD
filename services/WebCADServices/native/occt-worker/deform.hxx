@@ -1,5 +1,6 @@
 #pragma once
 
+#include <BRepAdaptor_Surface.hxx>
 #include <BRepBuilderAPI_Copy.hxx>
 #include <BRepBuilderAPI_GTransform.hxx>
 #include <BRepBuilderAPI_NurbsConvert.hxx>
@@ -208,6 +209,105 @@ inline TopoDS_Shape scaleXYZ(const TopoDS_Shape& source, const std::array<double
   return maker.Shape();
 }
 
+// An axial cylinder has a straight generator. Mapping a degree-one control
+// polygon bends it into chords and shrinks circular sections during twist.
+// For a full axial sweep use the same C1 cubic interpolation on the cylinder
+// and on its seam. At fixed height the field is affine in the section plane,
+// so the original rational section weights and cap trims remain valid.
+inline int cylinderSpans(const TopoDS_Shape& source, const Field& field) {
+  if ((field.kind != "bend" && field.kind != "twist") || std::abs(field.angle) < 1e-12) return 0;
+  const gp_Dir axis(field.axis == 0, field.axis == 1, field.axis == 2);
+  bool cylinder = false;
+  for (TopExp_Explorer ex(source, TopAbs_FACE); ex.More(); ex.Next()) {
+    const BRepAdaptor_Surface support(TopoDS::Face(ex.Current()), true);
+    if (support.GetType() == GeomAbs_Cylinder) {
+      if (!support.Cylinder().Axis().Direction().IsParallel(axis, 1e-10)) return 0;
+      cylinder = true;
+    } else if (support.GetType() != GeomAbs_Plane ||
+               !support.Plane().Axis().Direction().IsParallel(axis, 1e-10)) return 0;
+  }
+  if (!cylinder) return 0;
+  for (TopExp_Explorer ex(source, TopAbs_VERTEX); ex.More(); ex.Next()) {
+    const double height = toArray(BRep_Tool::Pnt(TopoDS::Vertex(ex.Current())))[field.axis];
+    if (height < field.x0 - 1e-9 || height > field.x1 + 1e-9) return 0;
+  }
+  // At most two degrees per interval. The cubic Hermite position error
+  // divided by the trajectory radius is at most (pi/90)^4 / 384.
+  return static_cast<int>(std::ceil(std::abs(field.angle) * 90 / pi));
+}
+
+inline gp_Pnt axialPole(const Field& field, const gp_Pnt& start, const gp_Pnt& finish,
+                        int spans, int index) {
+  const int axis = field.axis, normal = (axis + 1) % 3, binormal = (axis + 2) % 3;
+  auto point = toArray(start);
+  const double step = (toArray(finish)[axis] - point[axis]) / spans;
+  const int station = (index - 1) / 2;
+  point[axis] += step * station;
+  auto mapped = field.map(point);
+  if (index == 1 || index == 2 * spans + 2) return from(mapped);
+  // Double interior knots put the shared interpolation point exactly
+  // halfway between its incoming and outgoing tangent control points.
+  const double tangentStep = (index % 2 == 0 ? step : -step) / 3;
+  const double rate = field.angle / (field.x1 - field.x0);
+  if (field.kind == "bend") {
+    const double angle = rate * (point[axis] - field.x0);
+    const double distance = tangentStep * (1 - rate * (point[normal] - field.center[normal]));
+    mapped[axis] += distance * std::cos(angle);
+    mapped[normal] += distance * std::sin(angle);
+  } else {
+    const double u = mapped[normal] - field.center[normal];
+    const double v = mapped[binormal] - field.center[binormal];
+    mapped[axis] += tangentStep;
+    mapped[normal] -= tangentStep * rate * v;
+    mapped[binormal] += tangentStep * rate * u;
+  }
+  return from(mapped);
+}
+
+inline bool isGenerator(const gp_Pnt& a, const gp_Pnt& b, int axis) {
+  const std::array<double, 3> delta{b.X()-a.X(), b.Y()-a.Y(), b.Z()-a.Z()};
+  return std::abs(delta[axis]) > 1e-9 &&
+         std::hypot(delta[(axis + 1) % 3], delta[(axis + 2) % 3]) <= 1e-9;
+}
+
+inline bool mapCylinderSurface(Geom_BSplineSurface& surface, const gp_Trsf& placement,
+                               const Field& field, int spans) {
+  if (surface.VDegree() != 1 || surface.NbVPoles() != 2 || surface.IsVPeriodic()) return false;
+  for (int u = 1; u <= surface.NbUPoles(); ++u) {
+    if (std::abs(surface.Weight(u, 1) - surface.Weight(u, 2)) > 1e-12 ||
+        !isGenerator(surface.Pole(u, 1).Transformed(placement),
+                     surface.Pole(u, 2).Transformed(placement), field.axis)) return false;
+  }
+  const auto inverse = placement.Inverted();
+  const double first = surface.VKnot(1), last = surface.VKnot(2);
+  surface.IncreaseDegree(surface.UDegree(), 3);
+  for (int i = 1; i < spans; ++i) surface.InsertVKnot(first + (last - first) * i / spans, 2, 1e-12);
+  if (surface.NbVPoles() != 2 * spans + 2 || surface.NbUPoles() > 500)
+    throw std::runtime_error("Cannot represent the axial surface within its spline budget");
+  for (int u = 1; u <= surface.NbUPoles(); ++u) {
+    const auto start = surface.Pole(u, 1).Transformed(placement);
+    const auto end = surface.Pole(u, surface.NbVPoles()).Transformed(placement);
+    for (int v = 1; v <= surface.NbVPoles(); ++v)
+      surface.SetPole(u, v, axialPole(field, start, end, spans, v).Transformed(inverse));
+  }
+  return true;
+}
+
+inline bool mapCylinderSeam(Geom_BSplineCurve& curve, const gp_Trsf& placement,
+                            const Field& field, int spans) {
+  if (curve.Degree() != 1 || curve.NbPoles() != 2 || curve.IsRational() || curve.IsPeriodic()) return false;
+  const auto start = curve.Pole(1).Transformed(placement), end = curve.Pole(2).Transformed(placement);
+  if (!isGenerator(start, end, field.axis)) return false;
+  const auto inverse = placement.Inverted();
+  const double first = curve.Knot(1), last = curve.Knot(2);
+  curve.IncreaseDegree(3);
+  for (int i = 1; i < spans; ++i) curve.InsertKnot(first + (last - first) * i / spans, 2, 1e-12);
+  if (curve.NbPoles() != 2 * spans + 2) throw std::runtime_error("Cannot represent the axial seam");
+  for (int i = 1; i <= curve.NbPoles(); ++i)
+    curve.SetPole(i, axialPole(field, start, end, spans, i).Transformed(inverse));
+  return true;
+}
+
 inline void refine(Geom_BSplineCurve& curve, int divisions) {
   std::vector<std::pair<double, double>> spans;
   for (int i = 1; i < curve.NbKnots(); ++i) { const double a = curve.Knot(i), b = curve.Knot(i + 1); if (b - a > 1e-12) spans.emplace_back(a, b); }
@@ -394,12 +494,19 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
   const int divisions = curvedBendingTrim ? (refineTrim ? 96 : 32) : field.kind == "twist" ?
     std::max(4, static_cast<int>(std::ceil(std::abs(field.angle) / (pi / 20)))) : 4;
   const int fitSegments = refineTrim ? 192 : 64;
+  const int axialSpans = cylinderSpans(source, field);
   int faceCount = 0, edgeCount = 0, poleCount = 0;
   for (int n = 1; n <= faces.Extent(); ++n) {
     const auto face = TopoDS::Face(faces(n)); TopLoc_Location location; const auto base = BRep_Tool::Surface(face, location);
     auto surface = Handle(Geom_BSplineSurface)::DownCast(base);
     if (surface.IsNull()) throw std::runtime_error("NURBS conversion left a non-B-spline trimmed face; source was preserved");
     surface = Handle(Geom_BSplineSurface)::DownCast(surface->Copy()); const auto inverse = location.Transformation().Inverted();
+    if (axialSpans && mapCylinderSurface(*surface, location.Transformation(), field, axialSpans)) {
+      poleCount += surface->NbUPoles() * surface->NbVPoles();
+      builder.UpdateFace(face, surface, location, BRep_Tool::Tolerance(face));
+      ++faceCount;
+      continue;
+    }
     refine(*surface, divisions);
     if (surface->NbUPoles() > 500 || surface->NbVPoles() > 500 || surface->NbUPoles() * surface->NbVPoles() > 250000)
       throw std::runtime_error("NURBS refinement exceeds the bounded per-face control-point budget; source was preserved");
@@ -414,6 +521,12 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
     auto curve = Handle(Geom_BSplineCurve)::DownCast(base);
     if (curve.IsNull()) throw std::runtime_error("NURBS conversion left a non-B-spline trim edge; source was preserved");
     curve = Handle(Geom_BSplineCurve)::DownCast(curve->Copy()); const auto inverse = location.Transformation().Inverted();
+    if (axialSpans && mapCylinderSeam(*curve, location.Transformation(), field, axialSpans)) {
+      poleCount += curve->NbPoles();
+      builder.UpdateEdge(edge, curve, location, BRep_Tool::Tolerance(edge));
+      ++edgeCount;
+      continue;
+    }
     refine(*curve, divisions);
     if (curve->NbPoles() > 50000) throw std::runtime_error("NURBS refinement exceeds the bounded trim-curve control-point budget; source was preserved");
     for (int i = 1; i <= curve->NbPoles(); ++i) { gp_Pnt world = curve->Pole(i).Transformed(location.Transformation()); world = from(field.map(toArray(world))); curve->SetPole(i, world.Transformed(inverse)); ++poleCount; }
@@ -498,6 +611,7 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
     }
   }
   detail = {{"conversion", "BRepBuilderAPI_NurbsConvert"}, {"facesMapped", faceCount}, {"edgesMapped", edgeCount}, {"controlPointsMapped", poleCount}, {"refinementDivisions", divisions}, {"trimCurvesReprojected", trimsReprojected}, {"trimCurvesReused", trimsReused}, {"degenerateTrimsRetained", degenerateTrims}, {"trimToleranceMm", 0.0001}, {"maxTrimResidualMm", maxTrimResidual}, {"trimTopology", "all-associated-pcurves-rebuilt"}};
+  if (axialSpans) detail["axialCubicSpans"] = axialSpans;
   return result;
 }
 

@@ -74,6 +74,38 @@ test('polygon patch boundaries remain bound when an upstream sheet changes width
   } finally { kernel.dispose(); }
 });
 
+test('a complete polygon patch follows a skew or rotated sheet but rejects a new edge', async () => {
+  const kernel = await createKernel();
+  try {
+    const rectangle = [[-8,-8,0],[8,-8,0],[8,8,0],[-8,8,0]];
+    const rotate = ([x,y,z]) => [0.8*x - 0.6*y, 0.6*x + 0.8*y, z];
+    const fill = points => ({boundary:{kind:'points',curve:'segments',points}, output:{kind:'surface'}});
+    for (const [initial, edited, expected] of [
+      [rectangle, [[-8,-8,0],[8,-8,0],[10,8,0],[-8,8,0]], 272],
+      [rectangle.map(rotate), [[-8,-8,0],[10,-8,0],[10,8,0],[-8,8,0]].map(rotate), 288],
+    ]) {
+      const source = feature('sheet','surfaceFill',fill(initial));
+      await commit(kernel, documentFor([source]));
+      const boundary = geometry(kernel,'sheet').edges.map(({id}) => ({sourceIndex:0,edgeId:id}));
+      const original = await commit(kernel, documentFor([source,
+        feature('patch','patchOpening',{mode:'polygon',layout:'single',boundary},['sheet']),
+      ]));
+      const next = structuredClone(original);
+      next.features[0].params = fill(edited);
+      assertHistoryEditSafe(original,next);
+      const accepted = await commit(kernel,next);
+      const result = measureExact(kernel,kernel.activeShape('patch'));
+      assert.ok(result.valid);
+      assert.equal(result.edgeCount,4);
+      near(result.area,expected);
+      const changed = structuredClone(accepted);
+      changed.features[0].params = fill([[-8,-8,0],[8,-8,0],[10,5,0],[8,8,0],[-8,8,0]]);
+      await assert.rejects(commit(kernel,changed),{code:'STALE_REFERENCE'});
+      near(measureExact(kernel,kernel.activeShape('patch')).area,expected);
+    }
+  } finally { kernel.dispose(); }
+});
+
 test('explicit full edge blends on a tapered box survive upstream sizing', async () => {
   const kernel = await createKernel();
   try {

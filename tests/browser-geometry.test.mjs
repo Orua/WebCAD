@@ -121,6 +121,39 @@ test('exact deformation retains degenerate poles and keeps strong twist within t
   } finally { sphere.delete(); cylinder.delete(); }
 });
 
+test('cylinder bend and twist follow the analytic trajectory between axial stations', () => {
+  const source = cad.makeCylinder(5,40);
+  try {
+    for (const [kind,angleDeg] of [['bend',90],['twist',170]]) {
+      const {shape,report} = computeExact(oc,cad,source,{
+        operation:'deform',semanticVersion:'deform.nurbs-1.0',strategy:'nurbs-control-point-map',
+        params:{kind,axis:'z',rangeMm:[0,40],angleDeg},
+      });
+      const edges = shape.edges;
+      try {
+        assert.equal(report.validation.solidCount,1);
+        assert.ok(Math.abs(preciseVolume(shape,oc)/(1000*Math.PI)-1) < 1e-6);
+        assert.ok(report.deformation.mapping.maxTrimResidualMm <= 1e-4);
+        const seam = edges.find(edge => oc.BRep_Tool.IsClosed(edge.wrapped) === false);
+        assert.ok(seam);
+        const curve = new oc.BRepAdaptor_Curve(seam.wrapped);
+        const point = new oc.gp_Pnt();
+        try {
+          const angle = Math.PI*angleDeg/180;
+          for (const t of [0,0.21,0.5,0.79,1]) {
+            curve.D0(curve.FirstParameter() + t*(curve.LastParameter()-curve.FirstParameter()),point);
+            const theta = angle*t;
+            const radius = 40/angle;
+            const expected = kind==='twist' ? [5*Math.cos(theta),5*Math.sin(theta),40*t] :
+              [radius-(radius-5)*Math.cos(theta),0,(radius-5)*Math.sin(theta)];
+            assert.ok(Math.hypot(point.X()-expected[0],point.Y()-expected[1],point.Z()-expected[2]) < 1e-6, kind);
+          }
+        } finally { point.delete(); curve.delete(); }
+      } finally { edges.forEach(edge => edge.delete()); shape.delete(); }
+    }
+  } finally { source.delete(); }
+});
+
 test('bending a drilled solid retains a valid circular trim within the existing tolerance', () => {
   const blank = cad.makeBox([-20,-10,0],[20,10,10]);
   const cutter = cad.makeCylinder(3,12,[0,0,-1]);
