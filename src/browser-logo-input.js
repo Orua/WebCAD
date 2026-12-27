@@ -58,7 +58,7 @@ export async function readBrowserLogo(file,validate,{targetWidthMm,page,sizeConf
   }
   if(/\.(svg|pdf|ai|dxf|png|jpe?g|bmp)$/.test(name)){
     if(file.size>20*1024*1024)throw inputError('LOGO 源文件必须不超过 20 MiB。');
-    if(client===servicesClient&&!getServicesConfig().configured)throw inputError('请在“计算设置”启用后台计算，然后重新识别图片。','CAPABILITY_UNAVAILABLE');
+    if(client===servicesClient&&!getServicesConfig().configured)throw inputError('请先配置标志文件转换，再重新识别图片。','CAPABILITY_UNAVAILABLE');
     if(!allowUpload)throw inputError('识别此文件需要上传到已配置的后台计算，请明确允许上传。','UPLOAD_AUTH_REQUIRED');
     const isRaster=/\.(png|jpe?g|bmp)$/.test(name);
     if(raster!==undefined&&!isRaster&&!isPaged)throw inputError('raster 选项只用于位图或 PDF／AI 栅格回退。','PARAM_SCHEMA_INVALID');

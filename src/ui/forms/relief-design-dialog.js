@@ -2,7 +2,6 @@ import {humanError} from '../../error-recovery.js';
 import {validateReliefDesign} from '../../relief-design-drafts.js';
 import {DESIGN_EDIT_LABELS,changeDesignEdit,designEditSummary} from './relief-design-edits-ui.js';
 import {createReliefBrepPanel} from './relief-design-brep-panel.js';
-import {reliefServicesReady} from '../../services/relief-pipeline.js';
 import {createReliefHeightPanel} from './relief-design-height-panel.js';
 import {adaptiveBrowserControlNet,adaptiveFieldResolution,effectiveEdgeMargins} from '../../relief-design-field.js';
 
@@ -85,7 +84,6 @@ export function showReliefDesignDialog({getState,openDialog,element,button,onSav
  const fitResult=element('p',{class:'property-footnote','aria-live':'polite'},'尚未拟合；需当前草稿的已求解数值场。');fitResult.style.cssText='white-space:pre-line;overflow-wrap:anywhere';
  const fitStart=button('拟合当前数值场',()=>fitPreferServices(),'secondary'),fitBrowser=button('浏览器拟合（回退）',()=>computeFit(),'secondary'),fitStop=button('停止拟合',()=>stopFit(),'secondary');fitStop.disabled=true;
  const fitButtons=element('div',{});fitButtons.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';fitButtons.append(fitStart,fitBrowser,fitStop);fitPanel.append(fitSummary,fitHint,fitForm,fitButtons,fitResult);fitPanel.open=false;fitSummary.textContent='数值拟合与诊断';advanced.append(fitPanel);advancedForm.append(fitMode.closest('label'));
- let servicesFirstOK=false;reliefServicesReady('reliefDesign').then(v=>{servicesFirstOK=v;brep?.sync?.();});
  brep=createReliefBrepPanel({element,button,runPreview:onPreview,request:()=>({context:window.webcad.api.getState().context,designId:loaded?.id,expectedDraftRevision:loaded?.revision}),isBusy:()=>busy,ensureSaved:async()=>{if(!loaded||dirty||editInputsDirty)await commit(false);return !!loaded&&!dirty&&!editInputsDirty;},onProgress:seconds=>{if(floating)floating.textContent=seconds===null?'浮雕设置 / 预览结果':`浮雕计算 ${seconds}s · 查看进度`;},onChooseFace:canvasMode,onPlacement:async(...args)=>{if(args[0])await canvasMode();return onPlacement?.(...args);},getFootprint:()=>({widthMm:Number(width.value),heightMm:kind.value==='circle'?Number(width.value):Number(height.value),depthMm:Number(high.value)-Number(low.value),canvas:heightPanel.panel.querySelector('canvas')}),draftGate:()=>({saved:!!loaded&&!dirty&&!editInputsDirty,reason:!loaded?'请先保存草稿到工程':(dirty||editInputsDirty)?'请先保存当前设计和笔画修改':'已保存'}),ensureFit:()=>ensureFit(),setBusy:value=>{busy=value;},getFitBaseline:()=>fitBaselineMm});scroller.append(brep.panel);
  const canvas=element('canvas',{width:640,height:240,'aria-label':'支撑范围和人工高度点示意'});
  canvas.style.cssText='width:100%;height:auto;max-height:240px;border:1px solid var(--border);margin-top:12px';
@@ -175,7 +173,6 @@ export function showReliefDesignDialog({getState,openDialog,element,button,onSav
   if(!fieldResult)await compute();
   if(!fieldResult)throw Object.assign(new Error('数值场尚未求解完成，请检查求解结果'),{code:'RELIEF_DESIGN_UNSOLVED'});
   if(Number.isFinite(fitBaselineMm))return true;
-  if(!servicesFirstOK)return false;
   const r=await window.webcad.api.reliefDesignFit(request('servicesFirst',{options:readFitOptions()}));
   if(r.status!=='fitted')throw Object.assign(new Error(r.error?.message??'Services 首次拟合准备失败'),{code:r.error?.code});
   fitBaselineMm=r.fit.baselineMm;fitResult.textContent='浏览器未拟合：首次完整拟合将在 Services 以高分辨率完成（预览时），浏览器复核结果；Services 不可用时请先用浏览器拟合（回退）。';return true;
@@ -183,7 +180,7 @@ export function showReliefDesignDialog({getState,openDialog,element,button,onSav
  // 「拟合当前数值场」: Services first (high-precision adaptive net computed at preview, verified by the browser);
  // browser fit only when Services is unavailable.
  async function fitPreferServices(){
-  if(busy)return;if(!servicesFirstOK){await computeFit();fitResult.textContent='执行端：浏览器（Services 不可用或未提供 relief.design-fit-brep-1）\n'+fitResult.textContent;return;}
+  if(busy)return;if(!loaded?.draft.heightSource||loaded.draft.fieldSettings?.servicesQuality?.mode==='off')return computeFit();
   if(!loaded||dirty||editInputsDirty||!fieldResult){fitResult.textContent='请先保存草稿和笔画到工程，再求解当前数值场；不会自动求解。';return;}
   busy=true;syncFitControls();
   try{fitBaselineMm=NaN;brep.reset();const r=await window.webcad.api.reliefDesignFit(request('servicesFirst',{options:readFitOptions()}));

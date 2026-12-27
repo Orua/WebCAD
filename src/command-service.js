@@ -337,7 +337,7 @@ export function createCommandService(adapter) {
           paused:[...now.keys()].filter(id=>!before.has(id)),
           resumed:[...before.keys()].filter(id=>!now.has(id))};
       }
-      if(command==='editor_action')result.validation={geometry:result.status==='committed'&&['body.explode','body.align','history.restore','feature.compileServices'].includes(input.action)?'passed':'unchanged',editor:'passed'};
+      if(command==='editor_action')result.validation={geometry:result.status==='committed'&&['body.explode','body.align','history.restore'].includes(input.action)?'passed':'unchanged',editor:'passed'};
       if(command==='add_features')result.featurePlan={atomic:true,featureCount:args.features.length,featureIds:clone(args.featureIds)};
       if(command==='reference_action'){result.validation={geometry:'unchanged',reference:'passed'};result.referenceSystem=clone(after.referenceSystem);}
       if(args?.placement)result.resolvedPlacement={...describeResolvedPlacement(op,args.params,args.placement),geometryValidated:result.status==='committed',referenceQuality:'provided-coordinates',binding:'snapshot'};

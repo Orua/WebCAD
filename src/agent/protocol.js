@@ -22,7 +22,7 @@ VIEW_METHODS.add('surfaceAnalysis');
 VIEW_METHODS.add('analyzeSlopeContinue');
 export const DISCOVERY_METHODS = new Set(['getBatchReceipt','connect','info','getState','getAgentPanel','getHistory','searchTools','getTools','getTool','readDocs','files.capabilities','getUILayout','getQuickModelUsage','getModelLibrary']);
 export const EDIT_ACTIONS = new Set(['feature.add','feature.addMany','feature.edit','feature.rename','document.rename',
-  'document.materials','feature.compileServices','document.reliefDesign',
+  'document.materials','document.reliefDesign',
   'body.visibility','body.appearance','body.explode','document.appearance','history.undo','history.redo',
   'reference.setWorkFrame','reference.resetWorkFrame','reference.setLocked','reference.setBodyAnchor',
   'reference.saveFrame','reference.activateFrame','reference.renameFrame','reference.deleteFrame','reference.deleteBodyAnchor',
@@ -48,7 +48,7 @@ for (const name of Object.keys(WORKBENCH_METHOD_CONTRACTS)) {
     JOB_METHODS.add(id);
   }
 }
-for(const method of ['getServices','getServicesCapabilities','getServicesRouting','readLogo'])READ_METHODS.add(method);
+for(const method of ['getLocalCalculation','readLogo'])READ_METHODS.add(method);
 for(const method of ['reviewLogo','logoWizard','reliefDesignField','reliefDesignReference','reliefDesignFit']){READ_METHODS.add(method);JOB_METHODS.add(method);}
 READ_METHODS.add('prepareReliefDesignRelief');
 READ_METHODS.add('prepareOperation');JOB_METHODS.add('prepareOperation');JOB_METHODS.add('applyPreparedOperation');EDIT_METHODS.add('applyPreparedOperation');
@@ -59,10 +59,7 @@ JOB_METHODS.add('probeBlendRadius');
 JOB_METHODS.add('files.reattach');
 // Host-managed resources and service credentials never enter model-controlled arguments.
 export const HOST_ONLY_METHODS = Object.freeze({invoke:'dispatch wrapper',submit:'adapter owns job IDs',getJob:'original receipt via webcad_job',cancelJob:'host stop control',awaitJob:'adapter awaits page job completion',
-  configureAgentPanel:'user-owned assistant destination',setAgentPanel:'user-owned connection lifetime',
-  setServices:'host service credentials and upload consent',clearServicesCredential:'host authorization lifetime',
-  getServicesJob:'host server job ownership',getServicesRequest:'host server request reconciliation',
-  cancelServicesJob:'host server cancellation',decideServicesWait:'host user wait decision',recoverServicesJob:'requires explicit recovery approval',
+  setLocalCalculation:'local calculation preference',configureAgentPanel:'user-owned assistant destination',setAgentPanel:'user-owned connection lifetime',
   prepareReliefTopologyUpgrade:'host-approved saved topology migration planning',
   createRequestContext:'use live requestContext',executeText:'use explicit run steps',getLogoConverter:'service configuration',setLogoConverter:'service credentials',convertLogoPdf:'host binary conversion',
   recoverUnsaved:'explicit user recovery and new document binding, like files.open',

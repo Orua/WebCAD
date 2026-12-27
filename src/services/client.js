@@ -38,10 +38,10 @@ export function createServicesClient({config,credential,fetchImpl=globalThis.fet
  const read=()=>config?normalizeServicesConfig(config):getServicesConfig();
  let defaultWaitHandler=null,visitorReadyFor='';
  async function sendRequest(route,{method='GET',body,headers={},binary=false,timeoutMs,idempotencyKey}={}){
-  const settings=read();if(!settings.enabled||!settings.url)throw serviceError('CAPABILITY_UNAVAILABLE','请先连接后台计算');
+  const settings=read();if(!settings.enabled||!settings.url)throw serviceError('CAPABILITY_UNAVAILABLE','请先配置标志文件转换');
   const siteSession=settings.authMode==='siteSession';
   let existing='';if(!siteSession&&credential===undefined){const saved=getServicesConfig();if(settings.url===saved.url)existing=getServicesCredential();}
-  const auth=credential??existing;if(!auth&&!siteSession)throw serviceError('SERVICES_AUTH_REQUIRED','请在“计算设置”连接后台计算');
+  const auth=credential??existing;if(!auth&&!siteSession)throw serviceError('SERVICES_AUTH_REQUIRED','请先配置标志文件转换');
   if(siteSession&&method!=='GET'&&visitorReadyFor!==settings.url)await handshake();
   if(!/^\/v1\/[a-zA-Z0-9/_-]+$/.test(route))throw serviceError('PARAM_SCHEMA_INVALID','Services 路由无效');
   const url=new URL(settings.url);url.searchParams.set('route',route);let response;
@@ -61,7 +61,6 @@ export function createServicesClient({config,credential,fetchImpl=globalThis.fet
   }
   return traceDebug('services',route,{method:options.method||'GET',timeoutMs:options.timeoutMs,bytes},()=>sendRequest(route,options));
  }
- async function capabilities(){const value=await request('/v1/capabilities',{timeoutMs:servicesRequestTimeoutMs('capabilities')});if(value.protocolVersion!=='1.0'||!value.supportedClientProtocolRange?.includes('1.0'))throw serviceError('SERVICES_PROTOCOL_MISMATCH','Services 协议版本不兼容');if(read().authMode==='siteSession'&&value.anonymousCompute?.isolationVersion!==1)throw serviceError('SERVICES_PROTOCOL_MISMATCH','本站计算尚未发布访客隔离版本，请更新 Services 后再连接');return value;}
  async function handshake(){
   const challenge=globalThis.crypto.randomUUID().replaceAll('-',''),started=now();
   const value=await request('/v1/hello/'+challenge,{timeoutMs:5000});
@@ -69,8 +68,8 @@ export function createServicesClient({config,credential,fetchImpl=globalThis.fet
   const settings=read();if(settings.authMode==='siteSession'){if(value.visitorIsolationVersion!==1)throw serviceError('SERVICES_PROTOCOL_MISMATCH','本站计算尚未发布访客隔离版本，请更新 Services 后再连接');visitorReadyFor=settings.url;}
   return {status:'connected',protocolVersion:value.protocolVersion,gatewayBuildId:value.gatewayBuildId,elapsedMs:Math.max(0,now()-started)};
  }
- async function upload(file,{kind='logo'}={}){if(!['logo','brep','mesh','raster'].includes(kind)||file.size<1||file.size>(kind==='mesh'?128:20)*1024*1024)throw serviceError('SIZE_LIMIT','源资产超过当前 Services 的 20 MiB 输入上限');const bytes=new Uint8Array(await file.arrayBuffer()),hash=await sha256(bytes),asset=await request('/v1/assets',{method:'POST',body:bytes,headers:{'Content-Type':'application/octet-stream','X-File-Name':encodeURIComponent(file.name),'X-Asset-Kind':kind},timeoutMs:servicesRequestTimeoutMs('upload',{bytes:bytes.length})});if(asset.sha256!==hash||asset.bytes!==bytes.length)throw serviceError('ARTIFACT_CORRUPT','上传源文件哈希不一致');return asset;}
- async function submit(kind,payload,idempotencyKey){if(!['logo/inspect','logo/convert','compute/jobs'].includes(kind)||!idempotencyKey)throw serviceError('PARAM_SCHEMA_INVALID','请使用明确任务与幂等键');const body=JSON.stringify(payload);try{return await request(`/v1/${kind}`,{method:'POST',body,headers:{'Content-Type':'application/json','Idempotency-Key':idempotencyKey},timeoutMs:servicesRequestTimeoutMs('submit',{bytes:body.length}),idempotencyKey});}catch(error){error.idempotencyKey=idempotencyKey;if(error.code==='SERVICES_CONNECTION_UNKNOWN'&&!String(error.message||'').includes('getServicesRequest'))error.message=servicesConnectionTimeoutMessage({op:`v1/${kind}`,elapsedMs:error.elapsedMs,timeoutMs:error.timeoutMs,bytes:error.bodyBytes??body.length,idempotencyKey});throw error;}}
+ async function upload(file,{kind='logo'}={}){if(!['logo','raster'].includes(kind)||file.size<1||file.size>20*1024*1024)throw serviceError('SIZE_LIMIT','源资产超过当前 Services 的 20 MiB 输入上限');const bytes=new Uint8Array(await file.arrayBuffer()),hash=await sha256(bytes),asset=await request('/v1/assets',{method:'POST',body:bytes,headers:{'Content-Type':'application/octet-stream','X-File-Name':encodeURIComponent(file.name),'X-Asset-Kind':kind},timeoutMs:servicesRequestTimeoutMs('upload',{bytes:bytes.length})});if(asset.sha256!==hash||asset.bytes!==bytes.length)throw serviceError('ARTIFACT_CORRUPT','上传源文件哈希不一致');return asset;}
+ async function submit(kind,payload,idempotencyKey){if(!['logo/inspect','logo/convert'].includes(kind)||!idempotencyKey)throw serviceError('PARAM_SCHEMA_INVALID','请使用明确任务与幂等键');const body=JSON.stringify(payload);try{return await request(`/v1/${kind}`,{method:'POST',body,headers:{'Content-Type':'application/json','Idempotency-Key':idempotencyKey},timeoutMs:servicesRequestTimeoutMs('submit',{bytes:body.length}),idempotencyKey});}catch(error){error.idempotencyKey=idempotencyKey;if(error.code==='SERVICES_CONNECTION_UNKNOWN'&&!String(error.message||'').includes('getServicesRequest'))error.message=servicesConnectionTimeoutMessage({op:`v1/${kind}`,elapsedMs:error.elapsedMs,timeoutMs:error.timeoutMs,bytes:error.bodyBytes??body.length,idempotencyKey});throw error;}}
  const cancelJob=jobId=>request("/v1/jobs/"+jobId+"/cancel",{method:"POST",timeoutMs:servicesRequestTimeoutMs('cancel')});
  const getJob=jobId=>request(`/v1/jobs/${jobId}`,{timeoutMs:servicesRequestTimeoutMs('poll')});
  async function durableGetJob(jobId,{retries=6}={}){
@@ -118,10 +117,8 @@ export function createServicesClient({config,credential,fetchImpl=globalThis.fet
   }
   const manifest=await request(job.requestKey?`/v1/requests/${job.requestKey}/result`:`/v1/jobs/${job.jobId}/result`,{timeoutMs:servicesRequestTimeoutMs('result')});if(manifest.jobId!==job.jobId||manifest.inputFingerprint!==job.inputFingerprint)throw serviceError('RESULT_MISMATCH','任务结果指纹不一致');
   if(job.requestBinding&&JSON.stringify(manifest.requestBinding)!==JSON.stringify(job.requestBinding))throw serviceError('RESULT_MISMATCH','服务未返回对应请求的安装绑定');
-  if(manifest.geometryArtifact){const artifact=manifest.geometryArtifact,geometryBytes=await request(`/v1/artifacts/${artifact.artifactId}`,{binary:true,timeoutMs:servicesRequestTimeoutMs('artifact',{bytes:artifact.bytes||0})});if(geometryBytes.length!==artifact.bytes||await sha256(geometryBytes)!==artifact.sha256)throw serviceError('ARTIFACT_CORRUPT','精确结果完整性失败');return {manifest,geometryBytes};}
-  if(manifest.gridArtifact){const a=manifest.gridArtifact,bytes=await request(`/v1/artifacts/${a.artifactId}`,{binary:true,timeoutMs:servicesRequestTimeoutMs('artifact',{bytes:a.bytes||0})});if(bytes.length!==a.bytes||await sha256(bytes)!==a.sha256)throw serviceError('ARTIFACT_CORRUPT','高度网格产物校验失败');return {manifest,result:JSON.parse(new TextDecoder().decode(bytes))};}
   const bytes=await request(`/v1/artifacts/${manifest.artifactId}`,{binary:true,timeoutMs:servicesRequestTimeoutMs('artifact',{bytes:manifest.bytes||0})});if(bytes.length!==manifest.bytes||await sha256(bytes)!==manifest.artifactSha256)throw serviceError('ARTIFACT_CORRUPT','结果产物校验失败');return {manifest,result:JSON.parse(new TextDecoder().decode(bytes))};
  }
- return {setWaitHandler:handler=>{if(handler!==null&&typeof handler!=="function")throw serviceError("PARAM_SCHEMA_INVALID","Wait handler must be a function");defaultWaitHandler=handler;},handshake,capabilities,upload,submit,getJob,wait,getRequest:key=>request(`/v1/requests/${key}`,{timeoutMs:servicesRequestTimeoutMs('poll')}),cancelJob:jobId=>request(`/v1/jobs/${jobId}/cancel`,{method:'POST',timeoutMs:servicesRequestTimeoutMs('cancel')}),recoverJob:(jobId,approval,idempotencyKey)=>request(`/v1/jobs/${jobId}/recover`,{method:'POST',body:JSON.stringify(approval),headers:{'Content-Type':'application/json','Idempotency-Key':idempotencyKey},timeoutMs:servicesRequestTimeoutMs('recover')})};
+ return {handshake,upload,submit,getJob,wait,cancelJob};
 }
 export const servicesClient=createServicesClient();

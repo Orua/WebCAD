@@ -1,6 +1,6 @@
 import {binaryHash} from '../contracts/operation-schema.js';
 import {compiledSemanticVersion} from '../services/geometry-exchange.js';
-import {reliefDesignServicesPlan,verifyServicesFit} from '../services/relief-pipeline.js';
+import {reliefDesignLocalPlan,verifyLocalFit} from '../services/relief-pipeline.js';
 import {prepareCompiledReliefPlan} from '../services/relief-plan.js';
 import {inspectFaceRoundSource} from '../services/face-round-plan.js';
 
@@ -66,11 +66,11 @@ export function convertImage(oc,rgba,params){
 }
 
 export function exactDesign(oc,cad,input,feature,designs,progress){
-  const plan=reliefDesignServicesPlan({reliefDesigns:designs},feature);
+  const plan=reliefDesignLocalPlan({reliefDesigns:designs},feature);
   const {shape,report}=computeExact(oc,cad,input,{operation:'reliefDesign',semanticVersion:plan.semanticVersion,
     strategy:'masked-bspline-face-replacement',params:{...plan.params,faceIntent:plan.faceIntent}},progress);
   try{
-    const verified=verifyServicesFit(plan.params,report);
+    const verified=verifyLocalFit(plan.params,report);
     const {fit,...details}=report.reliefDesign;
     shape.reliefReport={...details,verified,kernelVersion:report.kernelVersion,
       fit:{columns:fit.columns,rows:fit.rows,controlDeltasSha256:fit.controlDeltasSha256,report:fit.report}};

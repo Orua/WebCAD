@@ -59,7 +59,6 @@ import {errorRecovery,errorAuditSnapshot} from './error-recovery.js';
 import {debugJournal,traceDebug,makeDebugReport} from './debug-journal.js';
 import {getLogoWizardState} from './browser-logo-input.js';
 import '../public/automation/runtime-uuid.js';
-import tbdCapabilities from '../contracts/services/v1/tbd-capabilities.json' with {type:'json'};
 import {recordTimeline,restoreTimeline,timelineList,validateTimeline} from './document-timeline.js';
 import {cloneAssetDocument} from './mesh/mesh-assets.js';
 import {meshScale} from './mesh/mesh-contract.js';
@@ -68,15 +67,10 @@ import {fileByteBudget} from './browser-file-contracts.js';
 import {binaryHash} from './contracts/operation-schema.js';
 import {heightfieldSamples} from './mesh/heightfield-relief.js';
 import {decodeProject} from './project-container.js';
-import {servicesClient} from './services/client.js';
-import {getServicesConfig,serviceError} from './services/settings.js';
-import {chooseExecutor,classifyComplexity,complexBatchError,tbdForOperation,createExecutionHistory,EXECUTION_POLICY} from './services/execution-router.js';
-import {showServicesWait} from './ui/forms/services-wait.js';
-import {patternComplexity,aggregateSourceComplexity,collectRoutingSources,remotePlacementSupported,physicalExecutionKey} from './services/execution-context.js';
+import {readLocalSettings} from './local-settings.js';
+import {setKernelConverter} from './relief-source/convert-client.js';
+import {serviceError} from './services/settings.js';
 import {geometryFeatureRecord} from './services/geometry-signature.js';
-import {compileRemoteFeature} from './services/remote-executor.js';
-import {reliefDesignServicesPlan} from './services/relief-pipeline.js';
-import {assertCompilableFeature,geometryRecipeFingerprint,installCompiledCandidate,compiledCheckpointBytes,compiledSemanticVersion,VERIFIED_NATIVE_KERNELS,LOCAL_KERNEL_BUILD_ID,GEOMETRY_CODEC,TRANSLATION_SEMANTIC_VERSION} from './services/geometry-exchange.js';
 import {DOCUMENT_LIMITS,serializeBoundedDocument,assertDocumentCapacity} from './document-limits.js';
 import {nextProjectName} from './project-name.js';
 import {getQuickModelUsage,recordQuickModelUse} from './quick-model-usage.js';
@@ -141,7 +135,6 @@ const agentStateListeners=new Set();
 function notifyAgentState(){for(const listener of agentStateListeners)try{listener();}catch{}}
 let committedFinalSources=[];
 let lastLocationMarker=null,locationMarkerNumber=0,locationMarkers=[];
-const servicesExecutionHistory=createExecutionHistory();let lastServicesDecision=null,lastReliefDesignReceipt=null;
 let qualityKey='standard';
 function qualityState(){
   const displayed=bodies.flatMap(body=>body.parts||[body]);
@@ -163,7 +156,7 @@ Object.assign(labels,mechanicalNames);
 Object.assign(labels,{sketchProfile:'绘制轮廓',profileOffset:'等距偏移 / 边框',profileRepair:'修复轮廓',profileExtrude:'轮廓拉伸 / 加工',holeWizard:'孔向导',draftFaces:'受限拔模'});
 const pending=new Map();
 let loadingDepth=0;const loadingTracker=createLoadingTracker();
-let worker,recoveryPromise=null,kernelProgress=null,kernelPerformance=null,pendingServicesWait=null,displayCoarsen=1;
+let worker,recoveryPromise=null,kernelProgress=null,kernelPerformance=null,displayCoarsen=1;
 let kernelStartup={status:'loading',phase:'worker-start',receivedBytes:0};
 let workerAssets=new Set(),recoveryState=null,historyPerformance={},openingDocument=null;
 let measurementSeq=0;
@@ -197,8 +190,8 @@ function createWorker(){
     if(progress.kind==='rebuild'){if(partial&&!openingDocument){try{viewport.addProgressiveMesh(partial);}catch{}}loadingTracker.update(kernelProgress);if(busy||loadingDepth)ui.setBusyProgress?.(loadingTracker.value,loadingTracker.state);return;}
     return;
   }job.clock?.finish();pending.delete(result.requestId);kernelProgress=null;if(!result.ok)viewport.setErrorPoints(result.details?.pointsMm||[]);if(result.ok){try{if(result.finalSourceDelta)result.finalSources=installSnapshotDelta(result.finalSourceDelta,job.snapshotBase,job.snapshotContext);if(result.bodyDelta){const map=new Map([...job.bodyBase,...result.bodyDelta.changed].map(b=>[b.id,b]));result.bodies=result.bodyDelta.entries.map(entry=>{const b=map.get(entry.id);if(!b||b.renderVersion!==entry.renderVersion)throw Object.assign(new Error('Display cache identity mismatch'),{code:'ARTIFACT_CORRUPT'});return {...b,name:entry.name};});}if(result.registeredAssets)workerAssets=new Set(result.registeredAssets);result.requestTiming={queueMs:job.queueMs||0,wallMs:Date.now()-job.enqueuedAt};job.resolve(result);}catch(error){job.reject(error);}}else {const error=Object.assign(new Error(result.error||'建模操作失败'),{code:result.code,path:result.path,recoveryAction:result.recoveryAction,featureId:result.featureId,featureFailure:result.featureFailure,report:result.report,details:result.details});if(kernelFailure(error))kernelReady=false;job.reject(error);}};
-  instance.onerror=event=>{if(instance!==worker)return;const error=Object.assign(new Error(event.message||'CAD 内核异常，请保存工程后刷新页面。'),{code:'KERNEL_CRASHED'});rejectPending(error);kernelReady=false;ui?.showError(error);};
-  instance.onmessageerror=()=>{if(instance!==worker)return;const error=Object.assign(new Error('CAD Worker 消息无法解码；已提交工程仍保留，请恢复内核后继续。'),{code:'WORKER_MESSAGE_ERROR',commitState:'not_committed'});rejectPending(error);instance.terminate();kernelReady=false;refresh();};
+  instance.onerror=event=>{if(instance!==worker)return;const error=Object.assign(new Error(event.message||'CAD 内核异常，请保存工程后刷新页面。'),{code:'KERNEL_CRASHED'});const recover=kernelReady;rejectPending(error);kernelReady=false;ui?.showError(error);if(recover)void restartWorker(error).catch(()=>{});};
+  instance.onmessageerror=()=>{if(instance!==worker)return;const error=Object.assign(new Error('CAD Worker 消息无法解码；已提交工程仍保留，请恢复内核后继续。'),{code:'WORKER_MESSAGE_ERROR',commitState:'not_committed'});const recover=kernelReady;rejectPending(error);instance.terminate();kernelReady=false;refresh();if(recover)void restartWorker(error).catch(()=>{});};
   return instance;
 }
 debugJournal.setContextProvider(()=>({documentId:documentModel.documentId,documentInstanceId,revision}));
@@ -211,7 +204,7 @@ function request(type,payload={},{hardTimeoutMs,startupBudgetMs}={}){return trac
   // safely release assets no longer retained by that document/history.
   const packet=payload.document?packWorkerDocument(payload.document,[...pending.values()].some(j=>j.hasDocument)?new Set():workerAssets):null;
   if(type==='ready')kernelStartup={status:'loading',phase:'worker-start',receivedBytes:0};
-  const clock=createKernelRequestClock(type,{localTimeoutMs:getServicesConfig().localTimeoutMs,hardTimeoutMs,startupBudgetMs,onSoft:ms=>setStatus(`本地计算已超过 ${ms/1000} 秒，仍在执行原任务；可停止并保存已提交工程。`),onStop:({reason,timeoutMs,phase,receivedBytes,queueMs,executionMs})=>{
+  const clock=createKernelRequestClock(type,{localTimeoutMs:readLocalSettings().localTimeoutMs,hardTimeoutMs,startupBudgetMs,onSoft:ms=>setStatus(`本地计算已超过 ${ms/1000} 秒，仍在执行原任务；可停止并保存已提交工程。`),onStop:({reason,timeoutMs,phase,receivedBytes,queueMs,executionMs})=>{
     if(instance!==worker||!pending.has(requestId))return;
     const code=reason==='startup'?'KERNEL_START_TIMEOUT':reason==='queue'?'KERNEL_QUEUE_TIMEOUT':'KERNEL_TIMEOUT';
     const seconds=Math.round(timeoutMs/1000);
@@ -228,9 +221,20 @@ function request(type,payload={},{hardTimeoutMs,startupBudgetMs}={}){return trac
     reject:error=>{if(type==='ready')kernelStartup={...kernelStartup,status:'failed',errorCode:error.code||'KERNEL_START_FAILED'};reject(error);},
     clock,enqueuedAt,hasDocument:!!packet,snapshotBase,snapshotContext,bodyBase:bodies,start(queueMs){job.queueMs=queueMs;clock.started();},pulse(){}};
   pending.set(requestId,job);
-  try{instance.postMessage({requestId,type,...payload,...packet,...(type==='rebuild'?{knownSourceHashes:[...new Set(snapshotLeafSources(snapshotBase).map(s=>s.sourceHash))],knownRenderVersions:Object.fromEntries(bodies.map(b=>[b.id,b.renderVersion])),snapshotContext}:{})});}
+  try{instance.postMessage({requestId,type,...payload,...packet,...(type==='rebuild'?{knownSourceHashes:[...new Set(snapshotLeafSources(snapshotBase).map(s=>s.sourceHash))],knownRenderVersions:Object.fromEntries(bodies.map(b=>[b.id,b.renderVersion])),snapshotContext}:{})},type==='convertImage'?[payload.rgba.buffer]:[]);}
   catch(error){clock.finish();pending.delete(requestId);reject(Object.assign(error,{code:error.code||'WORKER_SEND_FAILED',commitState:'not_committed'}));}
 }));}
+
+setKernelConverter(async(rgba,params,signal)=>{
+  const job=request('convertImage',{rgba,params});
+  const id=requestSequence;
+  const stop=()=>{
+    if(pending.has(id)&&pending.size===1)
+      void restartWorker(Object.assign(new Error('已取消高度图转换，原工程保留。'),{code:'RELIEF_CONVERT_CANCELLED'})).catch(()=>{});
+  };
+  signal?.addEventListener('abort',stop,{once:true});
+  try{return await job;}finally{signal?.removeEventListener('abort',stop);}
+});
 
 function restartWorker(error){
   if(recoveryPromise)return recoveryPromise;
@@ -253,20 +257,6 @@ function restartWorker(error){
   void recovering.catch(recoveryError=>{recoveryState={...recoveryState,status:'failed',finishedAt:Date.now(),error:{code:recoveryError.code,message:recoveryError.message}};kernelReady=false;}).finally(()=>{if(recoveryPromise===recovering)recoveryPromise=null;setBusy(false);refresh();}).catch(()=>{});
   return recovering;
 }
-function decideServicesWait(jobId,decision){
- if(!pendingServicesWait||pendingServicesWait.jobId!==jobId||!['continue','stop'].includes(decision))throw serviceError('SERVICES_WAIT_NOT_PENDING','此任务当前没有等待决定');
- const waiting=pendingServicesWait;pendingServicesWait=null;waiting.dialog.close();waiting.resolve(decision);
- return {status:'applied',jobId,decision,newJobCreated:false};
-}
-function waitForServicesDecision(job,{signal}={}){
- if(signal?.aborted)return Promise.resolve('stop');
- return new Promise(resolve=>{const finish=decision=>{signal?.removeEventListener('abort',abort);resolve(decision);},abort=()=>{if(pendingServicesWait?.jobId===job.jobId)decideServicesWait(job.jobId,'stop');};
-  const dialog=showServicesWait({...job,onDecision:decideServicesWait});pendingServicesWait={...job,resolve:finish,dialog};signal?.addEventListener('abort',abort,{once:true});
-  setStatus('服务器达到等待提醒时间，请选择继续等待或停止运算。');
- });
-}
-servicesClient.setWaitHandler(job=>waitForServicesDecision(job));
-
 let cageReader=null;
 const relationFeedback=createInspectionFeedback(()=>{measurementSeq++;notifyAgentState();});
 const inspectionChanged=()=>{measurementSeq++;notifyAgentState();};
@@ -329,7 +319,6 @@ const ui=createUI(document.getElementById('app'),{
   onPreviewFeatureEdit:(featureId,params)=>{const feature=documentModel.features.find(f=>f.id===featureId);params=intentForUIParameterEdit(feature?.op,{...feature?.params,...params});return runEditorAction('preview.start',{featureEdit:{featureId,params}},{fromUI:true});},
   onPatchParameters:args=>runEditorAction('document.parameters',args,{fromUI:true}),
   onSetSuppressed:(featureId,suppressed)=>runEditorAction('feature.edit',{featureId,params:{},suppressed},{fromUI:true}),
-  onCompileServicesFeature:featureId=>runEditorAction('feature.compileServices',{featureId,allowUpload:true},{fromUI:true}),
   onPrepareReliefTopologyUpgrade:(featureId,maskStrategy)=>pageAPI.prepareReliefTopologyUpgrade({context:pageAPI.createRequestContext(),featureId,...(maskStrategy?{maskStrategy}:{})}),
   onApplyReliefTopologyUpgrade:async candidate=>{
     assertHumanEditing();
@@ -602,86 +591,11 @@ function applyAppearance(){
   viewport.setMetalFinish(FINISH_KEYS.includes(documentModel.renderFinish)?documentModel.renderFinish:FINISH_KEYS.includes(viewport.displayPreferences.defaultFinish)?viewport.displayPreferences.defaultFinish:'design');
 }
 
-async function routeChangedFeature(next,{signal,expectedRevision,featureId,explicitRemote=false,allowUpload}={}){
- const config=getServicesConfig(),servicesAvailable=config.configured;
- const records=new Map(documentModel.features.map(feature=>[feature.id,JSON.stringify(geometryFeatureRecord(feature))]));
- const affected=new Set(next.features.filter(feature=>records.get(feature.id)!==JSON.stringify(geometryFeatureRecord(feature))).map(feature=>feature.id));if(featureId)affected.add(featureId);
- for(const row of next.features)if(row.refs?.some(id=>affected.has(id)))affected.add(row.id);
- const plan=suppressionPlan(next.features);
- if(featureId&&plan.disabled.has(featureId))throw Object.assign(new Error('请先恢复特征及其上游步骤。'),{code:'STALE_REFERENCE',featureId});
- const changed=plan.active.filter(feature=>affected.has(feature.id));
- if(changed.length&&changed.every(row=>row.op==='reliefShoulder'))return {next};
- const authoritative=servicesAvailable?await collectRoutingSources(changed,{hasSource:id=>records.has(id),changedSourceIds:affected,readSource:async id=>{const source=await request('sourceComplexity',{featureId:id});checkTransaction(signal,expectedRevision);return source;}}):new Map();
- const sourceSummary=feature=>authoritative.get(feature?.id)??aggregateSourceComplexity((feature?.refs??[]).map(id=>{const body=bodies.find(row=>row.id===id);return {faces:body?.faceGroups?.length,edges:body?.edges?.length,solids:body?.solidCount};}));
- const feature=featureId?next.features.find(row=>row.id===featureId):changed.length===1?changed[0]:null;
- const publish=decision=>{debugJournal.record('runtime','executor-selected',{operation:feature?.op,featureId:feature?.id,decision});lastReliefDesignReceipt=null;lastServicesDecision={...decision,featureId:feature?.id??null,documentInstanceId,revision};setStatus(decision.reason);};
- const classifyChanged=row=>classifyComplexity({operation:row.op,params:row.params,source:sourceSummary(row),pattern:patternComplexity(row)});
- const downstream=featureId&&changed.find(row=>row.id!==featureId&&classifyChanged(row).complex);
- if(downstream)throw complexBatchError(downstream,classifyChanged(downstream),{downstream:true});
- if(!feature){
-  const pending=changed.find(row=>!row.compiledCheckpoint&&tbdForOperation({operation:row.op,semanticVersion:compiledSemanticVersion(row),params:row.params,source:sourceSummary(row),pattern:patternComplexity(row)}));
-  if(pending)throw serviceError('OPERATION_TBD','TBD：该运算尚未完成验收，已禁用。');
-  const complex=changed.find(row=>classifyChanged(row).complex);
-  if(servicesAvailable&&complex)throw complexBatchError(complex,classifyChanged(complex),{downstream:records.has(complex.id)});
-  return {next};
- }
- const base={servicesAvailable,explicitRemote,allowUpload:servicesAvailable||allowUpload===true,operation:feature.op,semanticVersion:compiledSemanticVersion(feature),params:feature.params,pattern:patternComplexity(feature),source:sourceSummary(feature)};
- const localReady=!!previewNext&&JSON.stringify(previewNext.features)===JSON.stringify(next.features);
- const savedReady=!!feature.compiledCheckpoint&&!!compiledCheckpointBytes(next,feature);
- // Fitted relief (designBinding): the first full computation goes to Services when it advertises
- // relief.design-fit-brep-1; the local preview is only the browser fine-tune view.
- const designServices=servicesAvailable&&feature.op==='relief'&&!!feature.params?.designBinding;
- // Services-first bindings carry only a provisional control net: never compute them locally.
- const servicesFirst=feature.op==='relief'&&!!feature.params?.designBinding?.audit?.servicesFirstFit;
- const needBrowserFit=reason=>serviceError('RELIEF_DESIGN_SERVICES_REQUIRED','首次拟合需在 Services 完成，但'+reason+'。请在“拟合”中先用浏览器拟合（回退），再重新准备。');
- if(servicesFirst&&!servicesAvailable)throw needBrowserFit('后台计算未连接');
- if((localReady&&!designServices)||savedReady){publish(chooseExecutor({...base,cache:{localCheckpoint:true}}));return {next};}
- if(servicesAvailable&&feature.op==='round'&&feature.refs?.length===1&&feature.params.faceIds?.length===1&&documentModel.features.some(row=>row.id===feature.refs[0])&&geometryRecipeFingerprint(next,feature.refs[0])===geometryRecipeFingerprint(documentModel,feature.refs[0])){
-  const inspected=await request('faceRoundPlan',{sourceFeatureId:feature.refs[0],params:feature.params});checkTransaction(signal,expectedRevision);
-  base.source.preexistingBoundaryRound=inspected.plan.candidate===true;
- }
- const classification=classifyComplexity(base);
- const pending=tbdForOperation(base);if(pending){publish(chooseExecutor(base));throw serviceError('OPERATION_TBD','TBD：'+pending.label+'尚未完成验收，已禁用。');}
- if(!servicesAvailable||!classification.complex&&!explicitRemote&&!designServices||classification.input.routingClass==='local-only'||classification.input.capacityGate==='bounded-local-mesh-contract'){
-  const decision=chooseExecutor(base);publish(decision);
-  if(decision.executor==='blocked')throw serviceError('SERVICES_OPERATION_UNAVAILABLE',decision.reason);
-  if(explicitRemote&&classification.input.routingClass==='local-only')throw serviceError('SERVICES_OPERATION_UNAVAILABLE','本工具固定使用本地计算，无需后台精确计算。');
-  if(explicitRemote&&!servicesAvailable)throw serviceError('SERVICES_CONFIG_REQUIRED','先连接并启用后台计算');return {next};
- }
- if(!remotePlacementSupported(feature))throw serviceError('SERVICES_OPERATION_UNAVAILABLE','此复杂操作的放置尚未由原生服务器支持，请明确使用已支持的世界坐标语义；不会回退本地。');
- try{assertCompilableFeature(feature);}catch(error){throw serviceError('SERVICES_OPERATION_UNAVAILABLE','此复杂操作尚未由原生服务器实现：'+error.message,{operation:feature.op});}
- if(!feature.refs?.length||feature.refs.some(id=>!documentModel.features.some(row=>row.id===id)||geometryRecipeFingerprint(next,id)!==geometryRecipeFingerprint(documentModel,id)))throw serviceError('SERVICES_SOURCE_UNAVAILABLE','复杂操作的目标和全部刀具都必须是已提交、未变化的来源；请先完成来源步骤。');
- let capabilities;try{capabilities=await servicesClient.capabilities();}catch(error){if(!(designServices&&!classification.complex))throw error;if(servicesFirst)throw needBrowserFit('Services 不可达');publish({executor:'local',reason:'Services 不可达（'+(error.code??'')+'），使用浏览器回退计算'});return {next};}checkTransaction(signal,expectedRevision);
- const capability=capabilities.operations.find(row=>row.operation===(designServices?'reliefDesign':feature.op)&&row.semanticVersion===base.semanticVersion&&row.enabled);
- const sources=[];for(const id of feature.refs){sources.push(await request('sourceComplexity',{featureId:id,...(feature.op==='relief'?{faceId:feature.params.faceId}:{})}));checkTransaction(signal,expectedRevision);}
- const source=['cut','union'].includes(feature.op)?aggregateSourceComplexity(sources):{...sources[0],preexistingBoundaryRound:base.source.preexistingBoundaryRound};
- const pair=capabilities.geometryExchange?.testedKernelPairs?.some(row=>row.producerKernelBuildId===capability?.kernelBuildId&&row.consumerKernelBuildId===LOCAL_KERNEL_BUILD_ID&&row.codec===GEOMETRY_CODEC&&row.brepVersion===3);
- const input={...base,source,endpoint:config.url,kernelBuildId:capability?.kernelBuildId??'unavailable'},executionKey=physicalExecutionKey(feature,source.inputSha256??source.sourceSha256,input.kernelBuildId,input.endpoint);
- const importReady=!!pair&&VERIFIED_NATIVE_KERNELS.has(capability?.kernelBuildId);
- // Browser fallback: Services lacks the capability / verified kernel pair and the design is simple enough locally.
- if(designServices&&!classification.complex&&(!capability||!importReady)){if(servicesFirst)throw needBrowserFit('Services 未提供已验证的 relief.design-fit-brep-1');publish({executor:'local',reason:'Services 未提供已验证的 relief.design-fit-brep-1，使用浏览器回退计算（相同纯模块，≤33 控制点）'});return {next};}
- const decision=designServices&&capability&&importReady?{executor:'remote',reason:'首次完整计算在 Services 执行（relief.design-fit-brep-1：高分辨率拟合 + 精确裁剪）'}:chooseExecutor({...input,capabilities,clientImportReady:importReady,knownTask:servicesExecutionHistory.task(executionKey)});publish(decision);
- if(decision.executor==='blocked')throw serviceError('SERVICES_OPERATION_UNAVAILABLE',decision.reason,{executionKey,routingDecision:decision});
- if(decision.executor==='local')return {next};
- try{
-  const snapshots=[];for(const id of feature.refs){snapshots.push((await request('serializeFeature',{featureId:id})).data);checkTransaction(signal,expectedRevision);}
-  const bytes=['cut','union'].includes(feature.op)?snapshots:snapshots[0];
-  const plan=feature.op==='reliefShoulder'?(await request('shoulderPlan',{sourceFeatureId:feature.refs[0],params:feature.params})).plan:designServices?reliefDesignServicesPlan(next,feature):feature.op==='relief'?(await request('prepareReliefPlan',{sourceFeatureId:feature.refs[0],params:feature.params})).plan:feature.op==='round'?(await request('faceRoundPlan',{sourceFeatureId:feature.refs[0],params:feature.params,prepare:true})).plan:null;
-  const context={documentId:next.documentId,documentInstanceId,expectedRevision};
-  const candidate=await compileRemoteFeature(next,feature.id,bytes,context,{allowUpload:true,plan,signal,waitTimeoutMs:config.serverWaitMs,onWaitTimeout:job=>waitForServicesDecision(job,{signal})});checkTransaction(signal,expectedRevision);
-  if(designServices){const rd=candidate.manifest?.reliefDesign??{},m=rd.fit?.report?.metrics?.training??{},p=rd.quality?.machiningPrecisionMm??rd.fit?.report?.machiningPrecisionMm??rd.fit?.precision?.machiningPrecisionMm??null;lastReliefDesignReceipt={featureId:feature.id,documentInstanceId,executor:'remote',jobId:candidate.manifest?.jobId??null,controlNet:[rd.fit?.columns??null,rd.fit?.rows??null],maxErrorMm:m.maxMm??null,independentMaxMm:rd.fit?.report?.metrics?.independent?.maxMm??null,rmsErrorMm:m.rmsMm??null,machiningPrecisionMm:p,qualityCapacityRetry:rd.qualityCapacityRetry??null,volumeReview:{consistent:rd.quality?.consistent===true,relativeError:rd.quality?.bestRel??null}};}
-  return {next:installCompiledCandidate(next,{manifest:candidate.manifest,bytes:candidate.geometryBytes,context,recipeFingerprint:candidate.recipeFingerprint}),record:{executor:'remote',input,executionKey,measurements:candidate.executionMeasurements}};
- }catch(error){if(!(error.code==='CANCELLED'&&error.submitted===false))servicesExecutionHistory.failure(executionKey,error);
-  // Fitted relief: a Services failure falls back to the browser (same modules) when the design is locally computable.
-  if(designServices&&!classification.complex&&!['CANCELLED','OBSERVATION_CANCELLED','SERVICES_JOB_CANCELLED','REVISION_CONFLICT'].includes(error.code)){if(servicesFirst)throw needBrowserFit('Services 计算失败（'+(error.code??'')+'：'+error.message+'）');publish({executor:'local',reason:'Services 计算失败（'+(error.code??'')+'：'+error.message+'），已用浏览器回退计算'});return {next};}
-  error.routingDecision=decision;throw error;}
-}
-
 async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,expectedRevision,parameterPatch,newInstance=false,restoring=false,restoredFrom=null,historyLabel,hardTimeoutMs,deferMassProperties=false,origin='user',preserveWorkFrame=false}={}){
   if(busy)throw new Error('当前操作尚未完成，请稍候。');
   if(!kernelReady)throw new Error('建模内核尚未就绪。');
   const operationBegan=performance.now();historyPerformance={};setBusy(true,'正在计算精确实体…');
-  let routed=null,localBegan,committed=false;
+  let localBegan,committed=false;
   try{
     checkTransaction(signal,expectedRevision);
     // Non-user rebuilds (open/undo/refresh/recovery) may refresh checkpoints or
@@ -703,12 +617,11 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     // Keep every committed project saveable through the bounded browser file API.
     // Reserve a small margin for subsequent UI name/appearance metadata changes.
     assertDocumentCapacity(next,{includeTimeline:false,reserveBytes:DOCUMENT_LIMITS.preflightReserveBytes});
-    if(record&&!newInstance&&!restoring&&next.documentId===documentModel.documentId){routed=await routeChangedFeature(next,{signal,expectedRevision:expectedRevision??revision});next=routed.next;}
     localBegan=performance.now();
     const previewSignature=JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)});
     let result,kernelRoundTripMs=null;
     if(!newInstance&&previewKernelCache&&previewKernelCache.signature===previewSignature&&!previewKernelCache.result.bodies.some(b=>b.displayDeferred&&!next.hidden?.includes(b.id)))result=previewKernelCache.result;
-    else {const sentAt=performance.now();result=await request('rebuild',{document:next,deferMassProperties,...selectionRequest},{hardTimeoutMs:hardTimeoutMs??rebuildHardTimeoutMs(getServicesConfig().localTimeoutMs)});kernelRoundTripMs=performance.now()-sentAt;}
+    else {const sentAt=performance.now();result=await request('rebuild',{document:next,deferMassProperties,...selectionRequest},{hardTimeoutMs:hardTimeoutMs??rebuildHardTimeoutMs(readLocalSettings().localTimeoutMs)});kernelRoundTripMs=performance.now()-sentAt;}
     const kernelResponseAt=performance.now();
     previewKernelCache=null;
     if(result.referenceUpdates?.length){
@@ -802,12 +715,9 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     // Commit is synchronous. Persistence follows without yielding between commit
     // and the command acknowledgement, so a late abort cannot claim rollback.
     try{viewport.setErrorPoints([]);ui.clearErrors();const warning=lastWarnings.find(w=>w.code==='DISPLAY_INCOMPLETE'||w.code==='DISPLAY_VOLUME_MISMATCH');setStatus(warning?errorRecovery(warning).userMessage:`就绪 · ${formatBodyCount(bodies)}`);}catch(error){lastWarnings.push({code:'DISPLAY_FAILED',message:error.message});}
-    if(routed?.record)servicesExecutionHistory.success(routed.record.input,routed.record.executor,routed.record.executor==='local'?{totalMs:performance.now()-localBegan}:routed.record.measurements);
-    if(lastServicesDecision?.documentInstanceId===documentInstanceId&&lastServicesDecision.revision===revision-1){lastServicesDecision.revision=revision;setStatus(`就绪 · ${lastServicesDecision.executor==='remote'?'后台':'本地'} · ${lastServicesDecision.reason}`);}
     return result;
   }catch(error){
     viewport.clearProgressiveMesh?.();
-    if(routed?.record)servicesExecutionHistory.failure(routed.record.executionKey,error);
     // A caught WASM trap can leave the Worker alive with a corrupt heap.
     // Restore the committed document; never retry the failed candidate.
     if(!committed&&kernelFailure(error)){
@@ -951,7 +861,7 @@ async function measureCurrentGeometry({bodyId,kind,topologyId,minMm,maxMm}){
     if(!body)throw Object.assign(new Error('Unknown current body'),{code:'STALE_REFERENCE'});
     const atRevision=revision,atInstance=documentInstanceId,atWorker=worker;
     try{
-      const measured=await request('measure',{bodyId,topologyType:'region',minMm,maxMm},{hardTimeoutMs:rebuildHardTimeoutMs(getServicesConfig().localTimeoutMs)});
+      const measured=await request('measure',{bodyId,topologyType:'region',minMm,maxMm},{hardTimeoutMs:rebuildHardTimeoutMs(readLocalSettings().localTimeoutMs)});
       if(worker!==atWorker||revision!==atRevision||documentInstanceId!==atInstance||!bodies.includes(body)||busy||previewNext||previewComputing)
         throw Object.assign(new Error('工程或几何已变化，请重新测量'),{code:'STALE_REFERENCE'});
       return measured;
@@ -969,7 +879,7 @@ async function measureCurrentGeometry({bodyId,kind,topologyId,minMm,maxMm}){
   const result=(async()=>{
     let measured;
     try{
-      measured=await request('measure',{bodyId},{hardTimeoutMs:rebuildHardTimeoutMs(getServicesConfig().localTimeoutMs)});
+      measured=await request('measure',{bodyId},{hardTimeoutMs:rebuildHardTimeoutMs(readLocalSettings().localTimeoutMs)});
     }catch(error){
       if(kernelFailure(error)&&worker===atWorker&&!busy)void restartWorker(error).catch(()=>{});
       throw error;
@@ -1002,7 +912,7 @@ async function planCurrentAlignment(input,{signal,expectedRevision=revision}={})
   let result;
   try{
     result=await request('planAlignment',{input,referenceSystem:documentModel.referenceSystem},
-      {hardTimeoutMs:rebuildHardTimeoutMs(getServicesConfig().localTimeoutMs)});
+      {hardTimeoutMs:rebuildHardTimeoutMs(readLocalSettings().localTimeoutMs)});
   }catch(error){
     if(kernelFailure(error)&&worker===atWorker&&!busy)void restartWorker(error).catch(()=>{});
     throw error;
@@ -1033,7 +943,7 @@ async function previewFeature(op,params,explicitRefs,name,placement,identity=nul
   const generation=++previewGeneration;previewComputing=true;previewComputingOwner=identity?.owner??'ui';setBusy(true,'预览 / Preview…');
   const selectionRequest=previousPreview?{selectionTicket:previewKernelCache?.result?.selectionTicket}:
     {selectionIntent:createViewportSelectionIntent(selectedTopology,{documentInstanceId,revision})};
-  try{const routed=await routeChangedFeature(next,{expectedRevision:revision});next=routed.next;const result=await request('rebuild',{document:next,...selectionRequest});
+  try{const result=await request('rebuild',{document:next,...selectionRequest});
     if(generation!==previewGeneration){await request('rebuild',{document:documentModel});previewNext=null;viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);return false;}
     previewNext=next;previewIdentity=identity;previewKernelCache={signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};const previewBody=result.bodies.find(body=>body.id===(editId??next.features.at(-1)?.id));previewScopeReport=op==='meshReliefEdit'?previewBody?.meshReport?.edit||null:['relief','reliefShoulder'].includes(op)?previewBody?.reliefReport||null:op==='refineShape'?previewBody?.refineReport||null:op==='round'?previewBody?.roundReport||null:op==='rounding'?previewBody?.roundingReport||null:op==='roundEnd'?previewBody?.endRoundingReport||null:null;
     if(previewBody?.detailReport)previewScopeReport=previewBody.detailReport;
@@ -1237,7 +1147,7 @@ async function prepareAndOpenDocument(file,{signal,expectedRevision,mcp,units}){
     deferMassProperties:project?'adaptive':false,...(select?{select}:{})};
   const unpackMs=project?performance.now()-unpackStarted:null,rebuildStarted=performance.now();
   show('prepare','准备模型');
-  const result=await rebuild(next,{...options,...(large?{hardTimeoutMs:Math.max(getServicesConfig().localTimeoutMs,120000)}:{})});
+  const result=await rebuild(next,{...options,...(large?{hardTimeoutMs:Math.max(readLocalSettings().localTimeoutMs,120000)}:{})});
   undoStack=[];redoStack=[];dirty=false;refresh();
   const opened={name:documentModel.name,sourceSha256:openingDocument.sourceSha256,bodyCount:bodies.length,
     deferredDisplayCount:bodies.filter(body=>body.displayDeferred).length,cacheHit:result.cacheHit??null,
@@ -1275,13 +1185,13 @@ async function prepareProjectSource(bytes,{signal,expectedRevision}={},includeBo
     let document=validateDocument((await request('decodeProject',{bytes})).document);
     checkTransaction(signal,expectedRevision);
     const replayed=!isFinalProject(document);
-    if(replayed)document=(await request('freezeProjectSource',{document},{hardTimeoutMs:rebuildHardTimeoutMs(getServicesConfig().localTimeoutMs)})).document;
+    if(replayed)document=(await request('freezeProjectSource',{document},{hardTimeoutMs:rebuildHardTimeoutMs(readLocalSettings().localTimeoutMs)})).document;
     checkTransaction(signal,expectedRevision);
     if(!document.features.length)throw Object.assign(new Error('来源工程没有可插入的最终对象。'),{code:'DOCUMENT_INVALID'});
     prepared=cachedProjectSource={document,sourceSha256,replayed,sourceBytes:bytes.length};
   }
   if(includeBounds&&!prepared.bounds){
-    prepared.bounds=(await request('projectSourceBounds',{document:prepared.document},{hardTimeoutMs:rebuildHardTimeoutMs(getServicesConfig().localTimeoutMs)})).bounds;
+    prepared.bounds=(await request('projectSourceBounds',{document:prepared.document},{hardTimeoutMs:rebuildHardTimeoutMs(readLocalSettings().localTimeoutMs)})).bounds;
     checkTransaction(signal,expectedRevision);
   }
   return {...prepared,prepareMs:performance.now()-started};
@@ -1362,7 +1272,7 @@ async function insertLocalFile(file){
 // display tessellation before reporting a readable error.
 const kernelFailure=error=>['KERNEL_TIMEOUT','KERNEL_CRASHED','KERNEL_QUEUE_TIMEOUT','KERNEL_START_TIMEOUT','WORKER_MESSAGE_ERROR'].includes(error?.code)||/memory access out of bounds|out of memory|Aborted|unreachable|RangeError/i.test(`${error?.message} ${error?.cause?.message||''}`);
 async function rebuildLargeImport(next,options){
-  const hardTimeoutMs=Math.max(getServicesConfig().localTimeoutMs,120000);
+  const hardTimeoutMs=Math.max(readLocalSettings().localTimeoutMs,120000);
   try{return await rebuild(next,{...options,hardTimeoutMs});}
   catch(error){
     if(!kernelFailure(error)||displayCoarsen>=16)throw error;
@@ -1675,7 +1585,7 @@ function debugState(){
   runtime:{busy,kernelReady,kernelStartup,pendingRequests:pending.size,previewComputing,previewActive:!!previewNext,kernelProgress,kernelPerformance,recovery:recoveryState},
   selection:{selectedIds,selectedTopology},bodies:bodies.slice(-50).map(b=>({id:b.id,name:b.name,bounds:b.bounds,volume:b.volume,area:b.area,faceCount:b.faceCount,edgeCount:b.edgeCount})),
   ui:ui.debugState(),logoWizard:{open:wizard.open,step:wizard.step,busy:wizard.busy,parameters:wizard.parameters,placement:wizard.placement,errorDetails:wizard.errorDetails,machiningReadiness:wizard.machiningReadiness,review:logo?{revision:wizard.review.revision,reviewRequired:wizard.review.reviewRequired,name:logo.name,sizeMm:logo.sizeMm,source:logo.source,regions:logo.regions.length,holes:logo.regions.reduce((n,r)=>n+(r.holes?.length||0),0)}:null},
-  services:safe(getServicesConfig),agent:safe(()=>window.webcad.assistantPanel.get()),uiErrors:errorAuditSnapshot()};
+  calculation:safe(readLocalSettings),agent:safe(()=>window.webcad.assistantPanel.get()),uiErrors:errorAuditSnapshot()};
 }
 function getState(){return {revision,document:clone(documentModel),bodies:bodies.map(bodyState),selectedIds:[...selectedIds],selectedTopology:clone(selectedTopology),busy,kernelReady,dirty,preview:!!previewNext};}
 function aiState(){return {sessionId:pageSessionId,revision,dirty,...(restoredIdentity&&restoredIdentity.instanceId===documentInstanceId?{restoredFrom:clone(restoredIdentity)}:{}),documentId:documentModel.documentId,documentInstanceId,documentName:documentModel.name,reliefDesigns:clone(documentModel.reliefDesigns||[]),referenceSystem:clone(documentModel.referenceSystem),features:clone(documentModel.features),hidden:[...documentModel.hidden],appearance:clone(documentModel.appearance||{}),bodies:bodies.map(bodyState),selectedIds:[...selectedIds],selectedTopology:clone(selectedTopology),busy,kernelReady,preview:!!previewNext,previewInfo:previewIdentity?clone(previewIdentity):null,previewScope:previewScopeReport?clone(previewScopeReport):null};}
@@ -1714,16 +1624,6 @@ async function executeAI(command,args={},options={}){
   if(command==='preview.cancel'){if(!previewNext)throw new Error('No preview to cancel');if(previewIdentity&&(previewIdentity.previewId!==args.previewId||previewIdentity.generation!==args.expectedGeneration))throw Object.assign(new Error('Preview identity changed'),{code:'STALE_REFERENCE'});await cancelPreview();return aiState();}
   if(command==='preview.commit'){if(!previewNext)throw new Error('No preview to apply');if(previewIdentity&&(previewIdentity.previewId!==args.previewId||previewIdentity.generation!==args.expectedGeneration))throw Object.assign(new Error('Preview identity changed'),{code:'STALE_REFERENCE'});await rebuild(clone(previewNext),options);return aiState();}
   if(command==='editor_action'){
-    if(args.action==='feature.compileServices'){
-      const expected=options.expectedRevision,snapshot=clone(documentModel),feature=snapshot.features.find(f=>f.id===args.values.featureId);assertCompilableFeature(feature);
-      let routed;
-      setBusy(true,'后台正在计算输入快照…');
-      try{routed=await routeChangedFeature(snapshot,{signal:options.signal,expectedRevision:expected,featureId:feature.id,explicitRemote:true,allowUpload:args.values.allowUpload});checkTransaction(options.signal,expected);}finally{setBusy(false);}
-      if(!routed.record)return aiState();
-      try{await rebuild(routed.next,{...options,historyLabel:'后台原特征编译',select:feature.id});}
-      catch(error){servicesExecutionHistory.failure(routed.record.executionKey,error);throw error;}
-      servicesExecutionHistory.success(routed.record.input,routed.record.executor,routed.record.measurements);return aiState();
-    }
     const {action,values:a}=args,next=clone(documentModel);
     if(action==='history.restore'){
       const restored=restoreTimeline(documentModel,a.stateId),entry=timelineList(documentModel).entries.find(e=>e.id===a.stateId);delete restored.timeline;
@@ -1880,7 +1780,7 @@ async function showWorkbenchDocumentPreview(next, identity={}){
   assertDocumentCapacity(next,{includeTimeline:false,reserveBytes:DOCUMENT_LIMITS.preflightReserveBytes});
   const generation=++previewGeneration;previewComputing=true;previewComputingOwner=identity?.owner??'workbench';setBusy(true,'工作台预览 / Workbench preview…');
   try{
-    const result=await request('rebuild',{document:next,workbenchOutputIds:identity.outputIds},{hardTimeoutMs:rebuildHardTimeoutMs(getServicesConfig().localTimeoutMs)});
+    const result=await request('rebuild',{document:next,workbenchOutputIds:identity.outputIds},{hardTimeoutMs:rebuildHardTimeoutMs(readLocalSettings().localTimeoutMs)});
     if(generation!==previewGeneration){await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;previewKernelCache=null;viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);return false;}
     const solids=new Set((result.workbenchOutputs||[]).filter(body=>body.solidCount===1&&body.volume>0).map(body=>body.id));
     if(identity.outputIds?.some(id=>!solids.has(id)))throw Object.assign(new Error('工作台输出未生成单个实体。'),{code:'WORKBENCH_OUTPUT'});
@@ -1964,8 +1864,6 @@ const pageAPI=createPageAPI({
       return {status:'read',recovered:true,context:pageAPI.getState().context};
     }finally{if(!wasBusy||stopRunning)setBusy(false);}
   },
-  decideServicesWait:input=>decideServicesWait(input.jobId,input.decision),
-  servicesRouting:()=>({operationPolicy:{localOnly:EXECUTION_POLICY.localOnlyOperations,conditionalServices:EXECUTION_POLICY.servicesEligibleOperations,quickModels:'all-local',unknownOperation:EXECUTION_POLICY.unknownOperation},unavailableOperations:tbdCapabilities.operations,policyVersion:EXECUTION_POLICY.policyVersion,executionTimeouts:{localTimeoutMs:getServicesConfig().localTimeoutMs,serverWaitMs:getServicesConfig().serverWaitMs},pendingWait:pendingServicesWait?{jobId:pendingServicesWait.jobId,elapsedMs:pendingServicesWait.elapsedMs,execution:pendingServicesWait.execution,requestKey:pendingServicesWait.requestKey,decisionRequired:true}:null,lastDecision:lastServicesDecision?.documentInstanceId===documentInstanceId?clone(lastServicesDecision):null,lastReliefDesign:lastReliefDesignReceipt?.documentInstanceId===documentInstanceId?clone(lastReliefDesignReceipt):null,historyStorage:'bounded-session-memory',automaticUploadConsent:getServicesConfig().allowGeometryUploads}),
   history:()=>timelineList(documentModel),materialSettings:()=>validateMaterialSettings(documentModel.materialSettings),
   locationMarker:async input=>{if(input.screen||input.active)requireSingleViewport();if(input.screen)return deliverLocationMarker(viewport.pickLocation(input.screen));if(input.active!==undefined){if(input.active){if(!hostControl.get().connected)throw Object.assign(new Error('请先连接原生 Agent，再标记位置。'),{code:'AGENT_COMPOSER_UNAVAILABLE'});if(busy||previewNext||viewport.sketch||viewport.measuring||ui.hasActiveTask())throw Object.assign(new Error('请先完成当前操作再标记位置。'),{code:'UI_TASK_ACTIVE'});viewport.setSelectionMode('view');viewport.startLocationMarking();refresh();}else if(viewport.locationMarking)viewport.cancelTask();}const last=lastLocationMarker?.marker.context;return {status:'read',active:!!viewport.locationMarking,last:last?.documentInstanceId===documentInstanceId?lastLocationMarker:null};},
   planAlignment:planCurrentAlignment,

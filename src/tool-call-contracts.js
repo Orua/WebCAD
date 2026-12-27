@@ -25,7 +25,7 @@ export const METHOD_PREPARATION_SCHEMAS={
  getPerformanceState:schema({}),
  configurePerformance:context({settings:{type:'object',additionalProperties:false,anyOf:['mode','preferredQuality','manualLock','allowAgentGrouping'].map(key=>({required:[key]})),properties:{mode:{enum:['auto','manual']},preferredQuality:{enum:['draft','standard','fine','ultra']},manualLock:bool,allowAgentGrouping:bool}}},['settings']),
  acknowledgePerformanceAdvisory:context({advisoryId:{type:'string',minLength:1},status:{enum:['deferred','no-safe-candidates','declined','stale']}},['advisoryId','status']),
- ...Object.fromEntries(['getModelLibrary','getHistory','getQuickModelUsage','info','getAgentPanel','getServices','getServicesCapabilities','getServicesRouting','getLogoConverter'].map(name=>[name,schema()])),
+ ...Object.fromEntries(['getModelLibrary','getHistory','getQuickModelUsage','info','getAgentPanel','getLocalCalculation','getLogoConverter'].map(name=>[name,schema()])),
  recoverKernel:context({stopRunning:bool}),
  updateModelLibrary:context({expectedLibraryRevision:{type:'integer',minimum:-1},operation:{enum:['move','restore']},id:str,index:integer},['expectedLibraryRevision','operation']),
  resolveModelLibrary:context({id:str,expectedLibraryRevision:integer,params:obj},['id','expectedLibraryRevision']),
@@ -59,14 +59,14 @@ export const METHOD_PREPARATION_SCHEMAS={
  setDisplayPreferences:context({values:obj},['values']),redraw:context(),
  // Host-owned methods remain visible for diagnosis, and are explicitly blocked
  // before parameter inspection. Their credentials/handles are never requested.
- ...Object.fromEntries(['decideServicesWait','recoverServicesJob','prepareReliefTopologyUpgrade','createRequestContext','invoke','submit','getJob','cancelJob','waitFor','awaitJob','executeText','configureAgentPanel','setAgentPanel','setServices','clearServicesCredential','getServicesJob','getServicesRequest','cancelServicesJob','setLogoConverter','convertLogoPdf'].map(name=>[name,schema()])),
+ ...Object.fromEntries(['prepareReliefTopologyUpgrade','createRequestContext','invoke','submit','getJob','cancelJob','waitFor','awaitJob','executeText','configureAgentPanel','setAgentPanel','setLocalCalculation','setLogoConverter','convertLogoPdf'].map(name=>[name,schema()])),
  ...PAGE_METHOD_SCHEMAS,
 };
 // Unlike transport wrappers, waitFor is model-readable and has an explicit XOR.
 METHOD_PREPARATION_SCHEMAS.waitFor={...schema({afterRevision:integer,jobId:str,timeoutMs:{type:'integer',minimum:0,maximum:25000},documentInstanceId:str}),oneOf:[{required:['afterRevision'],not:{required:['jobId']}},{required:['jobId'],not:{required:['afterRevision']}}]};
 
 const commandDefinitions={
- 'document.materials':['settings','settings'],'feature.compileServices':['featureId allowUpload','featureId allowUpload'],
+ 'document.materials':['settings','settings'],
  'body.align':['bodyIds target axes sourceSide targetSide group gapMm','bodyIds target'],
  'history.restore':['stateId','stateId'],'document.reliefDesign':['id expectedDraftRevision draft remove','id expectedDraftRevision'],
  'document.rename':['name','name'],'feature.rename':['featureId name','featureId name'],'body.visibility':['bodyIds visible','bodyIds visible'],

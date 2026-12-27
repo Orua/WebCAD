@@ -29,7 +29,7 @@ import {showReliefSculptDialog} from './ui/forms/relief-sculpt-dialog.js';
 import {showRoundTool} from './ui/forms/round-tool-dialog.js';
 import {createVectorImportUI} from './vector-import-ui.js';
 import {showServicesSettings} from './ui/settings/services-dialog.js';
-import {showServicesFeatureCompile} from './ui/forms/services-feature-compile.js';
+import {showContourUpgrade} from './ui/forms/contour-upgrade.js';
 import {configureSliderJunctionChoice} from './ui/forms/slider-junction-choice.js';
 import {printabilityDialog as showprintabilityDialog} from './ui/inspection/printabilityDialog.js';
 import {detailDialog} from './ui/forms/details.js';
@@ -1188,7 +1188,7 @@ export function createUI(root,callbacks={}) {
      onEdit:callbacks.onEditFeature,closeDialog,showError:error=>api.showError(error)}),'secondary'));
  }
  if(f?.op==='profileConstraints'){renderConstraintProperties({area,feature:f,body,element,addField,onEdit:callbacks.onEditFeature,onError:message=>api.showError(message)});return;}
- if(f?.op==='relief'){const compileButton=button('后台精确计算',()=>showServicesFeatureCompile({feature:f,getState:()=>state,openDialog,element,button,onCompile:callbacks.onCompileServicesFeature,prepareUpgrade:callbacks.onPrepareReliefTopologyUpgrade,applyUpgrade:callbacks.onApplyReliefTopologyUpgrade,close:closeDialog}),'secondary');compileButton.disabled=state.busy;area.append(compileButton);}
+ if(f?.op==='relief'&&f.params?.layers){const compileButton=button('轮廓保护升级',()=>showContourUpgrade({feature:f,openDialog,element,button,prepareUpgrade:callbacks.onPrepareReliefTopologyUpgrade,applyUpgrade:callbacks.onApplyReliefTopologyUpgrade,close:closeDialog}),'secondary');compileButton.disabled=state.busy;area.append(compileButton);}
  if(body?.freeformReport?.kind==='surface-match'||body?.freeformReport?.seamQuality){
    const r=body.freeformReport,c=r.seamQuality||r.after;
    const fmt=v=>Number.isFinite(v)?Number(v.toPrecision(4)):'未测';
