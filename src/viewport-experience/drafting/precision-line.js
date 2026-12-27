@@ -1,6 +1,8 @@
 import {lineMetrics, resolveLine} from './resolve-line.js';
 import {createSketchSnap} from './sketch-snap.js';
 import {createSnapMarker} from './snap-marker.js';
+import {lineIntentConstraints, lineIntentOptions} from './sketch-intent.js';
+import {sketchConstraintLabel, sketchConstraintSymbol} from '../../modeling/profiles/profile-sketch-intent.js';
 import './precision-line.css';
 
 const fields = {
@@ -23,7 +25,7 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
   panel.className = 'viewport-e-precision';
   panel.hidden = true;
   panel.setAttribute('aria-label', '精确连线');
-  panel.setAttribute('aria-description', '空格切换捕捉候选，按住 Ctrl 暂停捕捉');
+  panel.setAttribute('aria-description', '空格切换捕捉候选，按住 Ctrl 暂停捕捉。点击接受才能保存关系。');
   const row = document.createElement('div');
   const mode = document.createElement('select');
   mode.setAttribute('aria-label', '尺寸输入方式');
@@ -32,7 +34,25 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
   }
   const measure = document.createElement('output');
   measure.className = 'viewport-e-precision-value';
-  panel.append(mode, row, measure);
+  const relationHint = document.createElement('output');
+  relationHint.className = 'viewport-e-precision-relation';
+  relationHint.setAttribute('aria-live', 'polite');
+  const notice = document.createElement('output');
+  notice.setAttribute('aria-live', 'polite');
+  const actions = document.createElement('div');
+  actions.className = 'viewport-e-precision-actions';
+  const action = (label, handler) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', handler);
+    actions.append(button);
+    return button;
+  };
+  const accept = action('画线并接受约束', () => commit(true, true));
+  const skip = action('仅画线', () => commit(true));
+  action('取消当前线段', () => { reset(); surface.focus({preventScroll: true}); });
+  panel.append(mode, row, measure, relationHint, actions, notice);
   surface.after(panel);
   const overlay = svgNode(surface, 'g');
   overlay.setAttribute('pointer-events', 'none');
@@ -48,7 +68,7 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
 
   const listeners = new AbortController();
   const options = {capture: true, signal: listeners.signal};
-  let start, pointer, gridPoint, previousAngle, cursor;
+  let start, startSnap, pointer, gridPoint, previousAngle, cursor, down, dragPending, ignoreClick;
   let inputs = [];
   let shift = false;
   let suppress = false;
@@ -93,6 +113,8 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
     return shift || suppress || inputs.some(input => input.value.trim()) ? null : nearby;
   }
 
+  const relations = () => lineIntentOptions({start, startSnap, endSnap: candidate(), project});
+
   function solution(forPointer = false) {
     const values = inputs.map(input => input.value);
     const typed = values.some(value => value.trim());
@@ -114,6 +136,14 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
   function draw() {
     witness=null;
     indicator.draw(candidate());
+    const proposed = relations();
+    accept.disabled = !proposed.length;
+    skip.disabled = !start || !pointer;
+    const snap = candidate();
+    relationHint.textContent = proposed.length
+      ? proposed.map(({type}) => `${sketchConstraintSymbol(type)} ${sketchConstraintLabel(type)}`).join(' · ')
+      : snap?.referenceType === 'arc3' ? '圆弧仅支持位置捕捉。约束支持独立直线和整圆。'
+        : snap ? `${snap.label} · 位置捕捉` : '';
     if (!start || !pointer) {
       overlay.style.display = 'none';
       return;
@@ -137,28 +167,35 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
   }
 
   function reset() {
-    start = pointer = gridPoint = previousAngle = cursor = nearby = undefined;
+    start = startSnap = pointer = gridPoint = previousAngle = cursor = nearby = down = dragPending = undefined;
     engine.reset();
     suppress = false;
     shift = false;
     mode.value = 'polar';
     buildFields();
     panel.hidden = true;
+    notice.textContent = '';
     draw();
   }
 
-  function commit(fromPointer) {
+  function commit(fromPointer, acceptIntent = false) {
     if (committing || !start || !pointer) return;
     committing = true;
     try {
       const {startMm, endMm, angleDeg} = solution(fromPointer);
-      const closed = onAdd({id: crypto.randomUUID(), type: 'line', startMm, endMm});
+      const id = crypto.randomUUID();
+      const constraints = acceptIntent ? lineIntentConstraints(id, relations()) : [];
+      const result = onAdd({id, type: 'line', startMm, endMm}, constraints);
+      notice.textContent = '';
+      dragPending = undefined;
+      const {closed, line} = result;
       if (closed) {
         reset();
         surface.focus({preventScroll: true});
       } else {
-        previousAngle = angleDeg;
-        start = endMm;
+        previousAngle = line ? lineMetrics(line.startMm, line.endMm).angleDeg : angleDeg;
+        start = line?.endMm || endMm;
+        startSnap = undefined;
         nearby = undefined;
         mode.value = 'polar';
         buildFields();
@@ -167,7 +204,7 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
       }
     } catch (error) {
       witness=null;
-      measure.textContent = error.message;
+      notice.textContent = acceptIntent ? `${error.message}。可选择“仅画线”或取消。` : error.message;
       onError?.(error);
     } finally {
       committing = false;
@@ -185,21 +222,53 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
   surface.addEventListener('pointermove', event => {
     if (!active()) return;
     event.stopImmediatePropagation();
+    if (dragPending) return;
     if (inputs.some(input => input === document.activeElement && input.value.trim())) return;
+    if (down && !start && Math.hypot(event.clientX - down.x, event.clientY - down.y) >= 5) {
+      start = down.point;
+      startSnap = down.snap;
+      cursor = {x: down.x, y: down.y};
+      panel.hidden = false;
+    }
+    notice.textContent = '';
     readPointer(event);
     draw();
   }, options);
+  surface.addEventListener('pointerdown', event => {
+    if (!active() || start || event.button !== 0) return;
+    readPointer(event);
+    const snap = candidate();
+    down = {x: event.clientX, y: event.clientY, snap, point: [...(snap?.position ?? (suppress ? pointer : gridPoint))]};
+    ignoreClick = false;
+  }, options);
+  surface.addEventListener('pointerup', event => {
+    if (!active() || !down) return;
+    down = undefined;
+    if (!start) return;
+    readPointer(event);
+    dragPending = true;
+    ignoreClick = true;
+    draw();
+    surface.focus({preventScroll: true});
+  }, options);
+  surface.addEventListener('pointercancel', () => { if (down) reset(); }, options);
   surface.addEventListener('click', event => {
     if (!active()) return;
     event.preventDefault();
     event.stopImmediatePropagation();
+    if (ignoreClick) {
+      ignoreClick = false;
+      return;
+    }
+    if (dragPending) return;
     cursor = {x: event.clientX, y: event.clientY};
     readPointer(event);
     if (start) {
       commit(true);
       return;
     }
-    start = [...(candidate()?.position ?? (suppress ? pointer : gridPoint))];
+    startSnap = candidate();
+    start = [...(startSnap?.position ?? (suppress ? pointer : gridPoint))];
     refreshSnap();
     panel.hidden = false;
     draw();
@@ -208,6 +277,7 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
 
   function keyDown(event) {
     if (!active()) return;
+    if (event.key !== 'Escape' && event.target instanceof HTMLButtonElement) return;
     if ((event.key === 'Shift' || event.key === 'Control') && pointer) {
       shift = event.shiftKey;
       suppress = event.ctrlKey;
@@ -239,7 +309,7 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
       }
     }
     if (event.key === 'Tab') {
-      const items = [mode, ...inputs];
+      const items = [mode, ...inputs, ...actions.querySelectorAll('button:not(:disabled)')];
       const index = items.indexOf(document.activeElement);
       items[(index + (event.shiftKey ? -1 : 1) + items.length) % items.length].focus();
     }
@@ -276,7 +346,7 @@ export function mountPrecisionLine({surface, active, pointerPoint, snapPoint, ge
     if(!active())return {snap};
     return structuredClone({snap,mode:mode.value,startMm:start??null,pointerMm:pointer??null,gridMm:gridPoint??null,
       values:inputs.map(input=>input.value),restricted:shift,snapDisabled:suppress,committing,
-      line:witness,error:!witness&&start&&pointer?measure.textContent:null});
+      line:witness,relations:relations(),awaitingDragDecision:!!dragPending,error:notice.textContent||(!witness&&start&&pointer?measure.textContent:null)});
   }
   return {reset, inspect, setEntities: engine.setEntities, circleCenter(event) {
     const raw = pointerPoint(event);

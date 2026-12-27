@@ -21,7 +21,7 @@ function prepare(entity) {
     const length = distance(a, b);
     if (length < 1e-7) return;
     return {entity, a, b, length, direction: unit(sub(b, a)), points: [
-      ['endpoint', a], ['endpoint', b], ['midpoint', scale(add(a, b), .5)],
+      ['endpoint', a, 'start'], ['endpoint', b, 'end'], ['midpoint', scale(add(a, b), .5)],
     ]};
   }
   if (!['circle', 'arc3'].includes(entity.type)) return;
@@ -35,7 +35,7 @@ function prepare(entity) {
   }
   if (entity.type === 'arc3') {
     const mid = startAngle + sweep / 2;
-    points.push(['endpoint', entity.startMm], ['endpoint', entity.endMm],
+    points.push(['endpoint', entity.startMm, 'start'], ['endpoint', entity.endMm, 'end'],
       ['midpoint', add(center, [radius * Math.cos(mid), radius * Math.sin(mid)])]);
   }
   return {entity, points, circle};
@@ -54,11 +54,14 @@ function closest(reference, point) {
   return distance(point, entity.startMm) < distance(point, entity.endMm) ? entity.startMm : entity.endMm;
 }
 
-function tangencies(start, reference) {
+function tangencies(start, reference, pointer) {
   const {center, radius} = reference.circle;
   const offset = sub(start, center);
   const length = Math.hypot(...offset);
-  if (length <= radius + 1e-7) return [];
+  if (Math.abs(length - radius) <= 1e-7 && containsAnalyticPoint(reference.entity, start)) {
+    return [along(pointer, start, normal(unit(offset)))];
+  }
+  if (length <= radius) return [];
   const radial = unit(offset);
   const foot = add(center, scale(radial, radius ** 2 / length));
   const height = radius * Math.sqrt(1 - (radius / length) ** 2);
@@ -118,22 +121,26 @@ export function createSketchSnap() {
     const direct = [];
     const seen = new Set();
 
-    function collect(out, kind, position, reference, guide) {
+    function collect(out, kind, position, reference, guide, options = {}) {
       if (!position?.every(Number.isFinite)) return;
       if (start && distance(start, position) < 1e-7) return;
       const distancePx = px(position);
       if (distancePx > radiusPx) return;
-      const id = `${kind}:${reference}:${position.map(value => value.toFixed(6)).join(',')}`;
+      const referenceId = typeof reference === 'string' ? reference : reference.entity.id;
+      const referenceType = typeof reference === 'string' ? undefined : reference.entity.type;
+      const id = `${kind}:${referenceId}:${position.map(value => value.toFixed(6)).join(',')}`;
       if (!seen.has(id)) {
         seen.add(id);
-        out.push({id, kind, position, guide, distancePx, label: snapLabels[kind]});
+        out.push({id, kind, position, guide, distancePx, label: snapLabels[kind], referenceId, referenceType, ...options});
       }
     }
 
     for (const reference of references) {
       const d = px(closest(reference, point));
       if (d <= radiusPx * 1.4) nearby.push({reference, d});
-      for (const [kind, position] of reference.points) collect(direct, kind, position, reference.entity.id);
+      for (const [kind, position, referencePoint] of reference.points) {
+        collect(direct, kind, position, reference, undefined, {referencePoint});
+      }
     }
     nearby.sort((a, b) => a.d - b.d);
     const touching = nearby.slice(0, 5).map(item => item.reference);
@@ -151,6 +158,10 @@ export function createSketchSnap() {
       }
     }
     const inferred = [];
+    if (start) {
+      collect(inferred, 'horizontal', [point[0], start[1]], '@axis', [start], {axisRelation: true, label: '水平'});
+      collect(inferred, 'vertical', [start[0], point[1]], '@axis', [start], {axisRelation: true, label: '竖直'});
+    }
     for (const reference of nearReferences) {
       const id = reference.entity.id;
       if (reference.direction) {
@@ -160,15 +171,15 @@ export function createSketchSnap() {
           collect(inferred, 'extension', add(a, scale(direction, projection)), id, [projection < 0 ? a : b]);
         }
         if (start) {
-          collect(inferred, 'parallel', along(point, start, direction), id, [a, b]);
-          collect(inferred, 'perpendicular', along(point, start, normal(direction)), id, [a, b]);
+          collect(inferred, 'parallel', along(point, start, direction), reference, [a, b]);
+          collect(inferred, 'perpendicular', along(point, start, normal(direction)), reference, [a, b]);
           if (distance(start, point) > 1e-7) {
             collect(inferred, 'equalLength', add(start, scale(unit(sub(point, start)), length)), id, [a, b]);
           }
         }
       } else if (start) {
-        for (const tangent of tangencies(start, reference)) {
-          collect(inferred, 'tangent', tangent, id, [reference.circle.center]);
+        for (const tangent of tangencies(start, reference, point)) {
+          collect(inferred, 'tangent', tangent, reference, [reference.circle.center]);
         }
       }
     }

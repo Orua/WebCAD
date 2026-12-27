@@ -23,6 +23,7 @@ import tbdCapabilities from '../contracts/services/v1/tbd-capabilities.json' wit
 import {migrateReliefParams,legacyReliefParams,reliefParamOperations} from './relief-param-migration.js';
 
 export const apiVersion = '2.0';
+import {solveSketchIntent} from './modeling/profiles/profile-sketch-intent.js';
 export const migratedOperationIds = Object.freeze(['raisedSpan','groupedCut','boundedFillet','patchOpening','meshReconstruct','scultaPart','ellipsoid','guidedLoft','subdBody','bumpSet','badge','meshHeightfieldRelief','meshBoolean','logo','union','cut','intersect','transform','copy','reliefShoulder','meshReliefPlate','meshReliefEdit','box', 'cylinder', 'sphere', 'cone', 'torus', 'mirror', 'linearPattern', 'circularPattern', 'hole', 'holeWizard', 'draftFaces', 'multiHole', 'multiPocket', 'multiBoss', 'tap', 'faceHole', 'round', 'roundEnd', 'rounding', 'fillet', 'chamfer', 'shell', 'smoothTransition', 'autoRound', 'extractFaces','extractShell','sketchProfile','profileOffset','profileRepair','profileExtrude',...mechanicalIds]);
 const migrated = new Set(migratedOperationIds);
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -348,6 +349,7 @@ export function normalizeOperationParams(op, params, { selectionToken, phase = '
   if(op==='cone'&&normalized.radius1===0&&normalized.radius2===0)contractError('PARAM_RANGE_INVALID','params.radius2','At least one cone radius must be positive.');
   if(op==='torus'&&normalized.majorRadius<=normalized.minorRadius)contractError('PARAM_RANGE_INVALID','params.majorRadius','majorRadius must exceed minorRadius; use centerline radius and tube radius, not diameters.');
   if(op==='linearPattern'&&[normalized.dx,normalized.dy,normalized.dz].every(value=>value===0))contractError('PARAM_RANGE_INVALID','params','Linear pattern requires at least one nonzero step.');
+  if(op==='sketchProfile'&&normalized.constraints?.length) return solveSketchIntent(normalized).profile;
   if(op==='subdBody'){
     if(normalized.cage?.template){
       normalized.sampleDepth??=4;

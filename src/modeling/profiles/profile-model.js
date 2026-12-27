@@ -1,6 +1,7 @@
 import {releaseNativeBoolean} from '../io/native-boolean-lifetime.js';
 import {inspectProfileModel} from './profile-inspection.js';
 import {expandProfilePrimitives} from './profile-primitives.js';
+import {solveSketchIntent} from './profile-sketch-intent.js';
 const fail = (message, path = 'params') => { throw Object.assign(new Error(message), { code: 'PROFILE_INVALID', path }); };
 const point = p => Array.isArray(p) && p.length === 2 && p.every(n => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= 1e6);
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -88,7 +89,8 @@ export function validateProfile(params) {
 const dispose = value => { try { value?.delete?.(); } catch {} };
 function commonArea(left,right,cad){let builder,result;try{builder=new (cad.getOC().BRepAlgoAPI_Common)(left.wrapped,right.wrapped);builder.Build();if(!builder.IsDone())fail('区域包含关系的精确求交失败','params.regions');result=cad.cast(builder.Shape());return result.isNull?0:cad.measureArea(result);}finally{dispose(result);releaseNativeBoolean(builder);}}
 export function buildSketchProfile(params, cad) {
-  const profile = validateProfile(params), owned = [], hold = value => { owned.push(value); return value; };
+  const solved = params?.constraints !== undefined ? solveSketchIntent(params).profile : params;
+  const profile = validateProfile(solved), owned = [], hold = value => { owned.push(value); return value; };
   const edge = (entity, reversed = false) => {
     if (entity.type === 'circle') {
       const drawing = hold(cad.drawCircle(entity.diameterMm / 2).translate(...entity.centerMm));
