@@ -138,6 +138,6 @@ test('integrated output drops only unreferenced preview copies and retains sourc
 });
 test('public output rejects stale bundles and unapproved configuration',()=>{
   assert.doesNotThrow(()=>assertPublicOutputPaths(['index.html','assets/current.js','edition.json'],['assets/current.js']));
-  for(const path of ['assets/old-integrated.js','config.json','automation/remote-agent/host-adapter.js'])
+  for(const path of ['assets/old-integrated.js','assets/replicad_single-old.wasm.gzip.wasm','config.json','automation/remote-agent/host-adapter.js'])
     assert.throws(()=>assertPublicOutputPaths([path],['assets/current.js']),/Unapproved or stale/);
 });

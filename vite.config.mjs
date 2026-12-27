@@ -1,6 +1,6 @@
 import {editionBuildPlugin} from './scripts/edition-build.mjs';
 import { defineConfig } from 'vite';
-import {mkdir,copyFile,readdir,readFile,writeFile} from 'node:fs/promises';
+import {mkdir,copyFile} from 'node:fs/promises';
 import {gzipSync} from 'node:zlib';
 import {resolve} from 'node:path';
 import {readBuildIdentity} from './scripts/build-identity.mjs';
@@ -26,12 +26,12 @@ export default defineConfig({
     },
   },{
     name:'compressed-kernel-wasm',
-    async writeBundle(){
-      const assets=resolve(outputDirectory,'assets');
-      const names=(await readdir(assets)).filter(name=>/^replicad_single-[\w-]+\.wasm$/.test(name));
-      if(names.length!==1)throw new Error('Expected one content-addressed OpenCascade WASM asset');
-      const wasm=resolve(assets,names[0]);
-      await writeFile(wasm+'.gzip.wasm',gzipSync(await readFile(wasm),{level:9}));
+    generateBundle(_options,bundle){
+      // Emit the compressed companion before the edition inventory is frozen.
+      const kernels=Object.values(bundle).filter(item=>item.type==='asset'&&/^assets\/replicad_single-[\w-]+\.wasm$/.test(item.fileName));
+      if(kernels.length!==1)throw new Error('Expected one content-addressed OpenCascade WASM asset');
+      const [kernel]=kernels;
+      this.emitFile({type:'asset',fileName:kernel.fileName+'.gzip.wasm',source:gzipSync(kernel.source,{level:9})});
     },
   },openSourcePlugin(root,identity),editionBuildPlugin(root,identity)],
   define:{__WEBCAD_BUILD__:JSON.stringify(buildId),__WEBCAD_EDITION__:JSON.stringify(identity.edition)},
