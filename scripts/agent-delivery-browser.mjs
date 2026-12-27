@@ -37,10 +37,10 @@ export function browserPageApi(page) {
     if (response.error) throw Object.assign(new Error(response.error.message), response.error);
     return response.result;
   };
-  const methods = ['info','connect','getState','getTool','prepareOperation','prepareToolCall','run','submit','getBatchReceipt','getJob','cancelJob','awaitJob',
-    'queryGeometry','measure','measureRelation','surfaceAnalysis','inspectConstraints','prepareCageEdit','setView','execute'];
+  const methods = ['info','connect','getState','getTool','getTools','getHistory','searchTools','readDocs','prepareOperation','prepareToolCall','run','submit','getBatchReceipt','getJob','cancelJob','awaitJob',
+    'queryGeometry','measure','measureRelation','surfaceAnalysis','inspectConstraints','inspectDraft','prepareCageEdit','setView','selectRectangle','capture','execute'];
   const api = Object.fromEntries(methods.map(method => [method,args=>call(method,args)]));
-  api.files = Object.fromEntries(['save','export','read','open','register','confirmWritten','release'].map(method => [method,args=>call(`files.${method}`,args)]));
+  api.files = Object.fromEntries(['capabilities','save','export','read','open','register','confirmWritten','release'].map(method => [method,args=>call(`files.${method}`,args)]));
   return api;
 }
 
@@ -56,7 +56,13 @@ export async function verifyDeliveryPreflight({api}) {
   const invalidReference = await preflightPreview(api, {context:ready.context, args:{op:'hole',opVersion:hole.version,schemaHash:hole.schemaHash,
     params:{radius:1,depth:8,x:0,y:0,z:-1,axis:'Z',direction:1}, refs:['missing-source']}});
   const state = await api.getState({compact:true, include:['summary'], fields:['summary']});
-  const report = {ready, wrong, goodInput, invalidInput, invalidReference, state};
+  const discovery = await api.getTools({ids:['inspectDraft','selectRectangle','capture','preview.start']});
+  const search = await api.searchTools({query:'框选',limit:5});
+  const actionPreflight = await api.prepareToolCall({context:ready.context,toolId:'selectRectangle',args:{rect:[0,0,1,1],mode:'crossing'}});
+  const selection = await api.selectRectangle({context:ready.context,rect:[0,0,1,1],mode:'crossing'});
+  const {dataUrl,...capture} = await api.capture({context:ready.context,maxWidth:320,format:'png',detail:'current'});
+  const report = {ready, wrong, goodInput, invalidInput, invalidReference, state, discovery:discovery.items.map(({id,status})=>({id,status})),
+    search:search.items.map(({id})=>id),actionPreflight, selection, capture:{...capture, png:dataUrl?.startsWith('data:image/png;base64,')}};
   return report;
 }
 
@@ -77,6 +83,11 @@ if (process.argv[2] === '--preflight') {
     assert.deepEqual(report.invalidReference.issues[0].objects,['missing-source']);
     assert.equal(report.state.summary.featureCount,0);
     assert.equal(report.state.context.revision,report.ready.context.expectedRevision);
-    console.log(JSON.stringify({status:'PASS', identity:report.ready.identity, checks:6}));
+    assert.ok(report.discovery.every(card=>card.status==='read'));
+    assert.ok(report.search.includes('selectRectangle'));
+    assert.equal(report.actionPreflight.status,'prepared');
+    assert.equal(report.selection.status,'read');
+    assert.equal(report.capture.png,true);
+    console.log(JSON.stringify({status:'PASS', identity:report.ready.identity, checks:11}));
   } finally {await browser.close();}
 }
