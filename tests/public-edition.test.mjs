@@ -19,7 +19,7 @@ test('public startup ignores poisoned private storage and deployment defaults',(
     globalThis.WEBCAD_DEPLOYMENT_CONFIG=new Proxy({}, {get(){throw Error('private deployment touched')}});
     const settings=await import('./src/services/settings.js');
     assert.equal(settings.getServicesConfig().configured,false);
-    assert.equal(settings.getServicesConfig().allowGeometryUploads,false);
+    assert.equal(settings.getServicesConfig().allowGeometryUploads,undefined);
     assert.equal(settings.getServicesCredential(),'');
     assert.throws(()=>settings.saveServicesConfig({enabled:true,url:'/private'}),{code:'PARAM_SCHEMA_INVALID'});
     assert.equal(settings.clearServicesCredential().hasCredential,false);
@@ -45,7 +45,7 @@ test('public compute settings isolate old credentials and permit only explicit s
   const configured=s.saveServicesConfig({enabled:true,url:'/cadservices/api.ashx'});
   assert.equal(configured.authMode,'siteSession');assert.equal(configured.configured,true);assert.equal(s.getServicesCredential(),'');
   assert.equal(values.get('webcad.services.v1'),'private');assert.equal(values.get('webcad.services.credential.v1'),'secret');
-  s.saveServicesConfig({enabled:false,url:''});assert.equal(s.getServicesConfig().allowGeometryUploads,false);
+  s.saveServicesConfig({enabled:false,url:''});assert.equal(s.getServicesConfig().allowGeometryUploads,undefined);
  `);
 });
 

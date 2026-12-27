@@ -26,16 +26,16 @@ test('Services connection timeout message is agent-readable',async()=>{
  const {servicesBodySizeClass,servicesConnectionTimeoutMessage}=await import('../src/services/client.js');
  assert.equal(servicesBodySizeClass(0),'empty');
  assert.equal(servicesBodySizeClass(3*1024*1024),'large');
- const msg=servicesConnectionTimeoutMessage({op:'/v1/compute/jobs',elapsedMs:30001,timeoutMs:30000,bytes:3057103,idempotencyKey:'req-demo'});
+ const msg=servicesConnectionTimeoutMessage({op:'/v1/logo/convert',elapsedMs:30001,timeoutMs:30000,bytes:3057103,idempotencyKey:'req-demo'});
  assert.match(msg,/超时|断线/);
- assert.match(msg,/操作 v1\/compute\/jobs/);
+ assert.match(msg,/操作 v1\/logo\/convert/);
  assert.match(msg,/30001/);
  assert.match(msg,/30000/);
  assert.match(msg,/large/);
  assert.match(msg,/3057103/);
  assert.match(msg,/req-demo/);
- assert.match(msg,/getServicesRequest/);
- assert.match(msg,/勿盲目重算/);
+ assert.match(msg,/标志文件转换/);
+ assert.doesNotMatch(msg,/getServicesRequest/);
 });
 
 test('restore key omits whole-document revision',()=>{
@@ -72,19 +72,18 @@ test('edge-blend and analytic-round wire mill fallback',()=>{
  assert.match(analytic,/millComplementaryFillet/);
 });
 
-test('configured Services never silently falls back and draft preview helpers exist',()=>{
+test('local height conversion never uploads and draft preview helpers exist',()=>{
  const h=readFileSync(join(root,'src/ui/forms/relief-design-height-panel.js'),'utf8');
  assert.doesNotMatch(h,/已改用浏览器转换/);
- assert.match(h,/!ready&&getServicesConfig\(\)\.configured/);
+ assert.doesNotMatch(h,/getServicesConfig|convertSourceOnServices/);
  assert.match(h,/showFromDraft/);
  assert.match(h,/fileBytes/);
 });
 
-test('convertSourceOnServices prefers compressed upload when provided',()=>{
- const p=readFileSync(join(root,'src/services/relief-pipeline.js'),'utf8');
- assert.match(p,/compressed/);
- assert.match(p,/fileBytes/);
- assert.match(p,/MaterializeRgba|JPEG|jpeg|png/i);
+test('image pixels transfer to the modeling worker with a local request',()=>{
+ const p=readFileSync(join(root,'src/main.js'),'utf8');
+ assert.match(p,/payload.rgba.buffer/);
+ assert.doesNotMatch(p,/compute\/jobs|convertSourceOnServices|servicesClient/);
 });
 
 test('60→18 margin scale keeps free half ≥75% so center detail budget remains',()=>{
@@ -138,7 +137,7 @@ test('BRep panel allows applying a measured quality candidate',()=>{
  const src=readFileSync(join(root,'src/ui/forms/relief-design-brep-panel.js'),'utf8');
  assert.equal(src.includes('拟合超差不会拒绝'),false);
  assert.match(src,/可以应用并保存/);
- const done=brepExecutionSummary({lastDecision:{executor:'remote'},lastReliefDesign:{controlNet:[257,257],maxErrorMm:.082,rmsErrorMm:.02,machiningPrecisionMm:.05}},{elapsedMs:1000,done:true});
+ const done=brepExecutionSummary({fit:{columns:257,rows:257,report:{metrics:{training:{maxMm:.082,rmsMm:.02}}}},quality:{machiningPrecisionMm:.05}},{elapsedMs:1000,done:true});
  assert.match(done,/0\.0820/);
  assert.match(done,/超过目标精度/);
 });

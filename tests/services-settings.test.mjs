@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {getServicesConfig,getServicesCredential,saveServicesConfig,clearServicesCredential,defaultServicesConfig,normalizeServicesConfig} from '../src/services/settings.js';
 import {createServicesClient} from '../src/services/client.js';
-import {chooseExecutor} from '../src/services/execution-router.js';
 import {getLogoConverterConfig,setLogoConverterConfig} from '../src/logo-converter-settings.js';
 const memory=()=>{const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};};
 function servicesEnvironment(t,href='https://cad.invalid/webcad/'){
@@ -35,7 +34,7 @@ test('已有配置、有效凭据与关闭选择优先于部署默认且不被�
  localStorage.setItem('webcad.services.v1',saved);localStorage.setItem('webcad.logoConverter.v1',legacy);sessionStorage.setItem('webcad.services.credential.v1',auth);
  globalThis.WEBCAD_DEPLOYMENT_CONFIG={services:{enabled:true,url:'/compute'},servicesMigrationUrls:[url]};
  const config=getServicesConfig();assert.equal(config.url,url);assert.equal(config.authMode,'bearer');assert.equal(config.authorizationRestored,false);assert.equal(config.hasCredential,true);assert.equal(getServicesCredential(),'existing-test-only');
- assert.equal(config.localTimeoutMs,125000);assert.equal(config.serverWaitMs,240000);assert.equal(config.storage,'localStorage');
+ assert.equal(config.localTimeoutMs,undefined);assert.equal(config.serverWaitMs,undefined);assert.equal(config.storage,'localStorage');
  assert.equal(localStorage.getItem('webcad.services.v1'),saved);assert.equal(sessionStorage.getItem('webcad.services.credential.v1'),auth);assert.equal(localStorage.getItem('webcad.logoConverter.v1'),legacy);
  const off=JSON.stringify({...JSON.parse(saved),enabled:false});localStorage.setItem('webcad.services.v1',off);
  assert.equal(getServicesConfig().enabled,false);assert.equal(getServicesConfig().authorizationRestored,false);assert.equal(getServicesCredential(),'existing-test-only');assert.equal(localStorage.getItem('webcad.services.v1'),off);
@@ -51,7 +50,7 @@ test('旧 Services 地址仅在部署名单显式允许时迁移至同源入口'
  globalThis.WEBCAD_DEPLOYMENT_CONFIG={services:{enabled:true,url:'/cadservices/api.ashx',authMode:'siteSession'}};
  assert.equal(getServicesConfig().url,oldUrl);
  globalThis.WEBCAD_DEPLOYMENT_CONFIG.servicesMigrationUrls=[oldUrl];
- const migrated=getServicesConfig();assert.equal(migrated.url,'http://localhost/cadservices/api.ashx');assert.equal(migrated.authMode,'siteSession');assert.equal(migrated.authorizationRestored,true);assert.equal(migrated.localTimeoutMs,90000);assert.equal(migrated.serverWaitMs,300000);assert.equal(localStorage.getItem('webcad.services.v1'),saved);
+ const migrated=getServicesConfig();assert.equal(migrated.url,'http://localhost/cadservices/api.ashx');assert.equal(migrated.authMode,'siteSession');assert.equal(migrated.authorizationRestored,true);assert.equal(migrated.localTimeoutMs,undefined);assert.equal(migrated.serverWaitMs,undefined);assert.equal(localStorage.getItem('webcad.services.v1'),saved);
  globalThis.WEBCAD_DEPLOYMENT_CONFIG.servicesMigrationUrls=[oldUrl.replace('/api.ashx','/other.ashx')];assert.equal(getServicesConfig().url,oldUrl);
  globalThis.WEBCAD_DEPLOYMENT_CONFIG={services:{enabled:true,url:'https://other.invalid/compute',authMode:'bearer'},servicesMigrationUrls:[oldUrl]};assert.equal(getServicesConfig().url,oldUrl);
  globalThis.WEBCAD_DEPLOYMENT_CONFIG.services.authMode='siteSession';assert.throws(()=>getServicesConfig(),{code:'PARAM_SCHEMA_INVALID'});
@@ -79,33 +78,20 @@ test('a failed job retains actual worker diagnostics and an observation disconne
 test('one Services fact source never promotes legacy credentials or discloses authorization',async()=>{
  globalThis.localStorage=memory();globalThis.sessionStorage=memory();localStorage.setItem('webcad.logoConverter.v1',JSON.stringify({url:'https://old.invalid/Convert.ashx?userid=2',key:'old'}));
  assert.equal(getServicesConfig().migrationRequired,true);assert.equal(getServicesConfig().hasCredential,false);
- assert.throws(()=>setLogoConverterConfig({url:'https://old.invalid',key:'old'}),{code:'SERVICES_MIGRATION_REQUIRED'});
+ assert.equal(getServicesConfig().configured,false);
  const config=saveServicesConfig({url:'https://services.invalid/api.ashx',credential:'private-test-value',computeMode:'auto'});assert.equal(config.hasCredential,true);assert.equal(JSON.stringify(config).includes('private-test-value'),false);assert.equal('key' in getLogoConverterConfig(),false);assert.equal(localStorage.getItem('webcad.services.v1').includes('private-test-value'),false);
- let called=false;await assert.rejects(createServicesClient({config:{url:'https://different.invalid/api.ashx'},fetchImpl:()=>{called=true;}}).capabilities(),{code:'SERVICES_AUTH_REQUIRED'});assert.equal(called,false);
+ let called=false;await assert.rejects(createServicesClient({config:{url:'https://different.invalid/api.ashx'},fetchImpl:()=>{called=true;}}).handshake(),{code:'SERVICES_AUTH_REQUIRED'});assert.equal(called,false);
  saveServicesConfig({url:'https://different.invalid/api.ashx'});assert.equal(getServicesConfig().hasCredential,false);clearServicesCredential();
  assert.throws(()=>saveServicesConfig({url:'http://public.invalid/api.ashx'}),{code:'PARAM_SCHEMA_INVALID'});
  assert.throws(()=>saveServicesConfig({url:'https://services.invalid/api.ashx?userid=2'}),{code:'PARAM_SCHEMA_INVALID'});
 });
-test('authorized Services configuration routes complexity without the legacy upload toggle; unverified semantics and codec block',()=>{
+test('legacy geometry configuration cannot change the modeling executor or local timeout',async()=>{
  globalThis.localStorage=memory();globalThis.sessionStorage=memory();
- const config=saveServicesConfig({url:'https://services.invalid/api.ashx',credential:'test-only',computeMode:'auto',allowGeometryUploads:false});
- const caps={operations:[{operation:'relief',semanticVersion:'2',enabled:true,acceptanceStatus:'pending'}]};
- // A stale caller may still pass the retired upload flag, even when settings
- // normalizes Services configuration into upload authorization.
- const input={servicesAvailable:config.enabled&&!!config.url,mode:config.computeMode,operation:'relief',semanticVersion:'2',capabilities:caps,allowUpload:false,clientImportReady:true,pattern:{regions:24}};
- assert.equal(input.servicesAvailable,true);assert.equal(config.hasCredential,true);assert.equal(input.allowUpload,false);
- assert.equal(chooseExecutor(input).executor,'blocked');assert.equal(chooseExecutor(input).routingReason,'remote-semantic-not-accepted');
- caps.operations[0].acceptanceStatus='bridge-passed-project-gates-pending';
- assert.equal(chooseExecutor(input).executor,'remote');
- assert.equal(chooseExecutor({...input,clientImportReady:false}).executor,'blocked');
- assert.equal(chooseExecutor({...input,clientImportReady:false}).routingReason,'client-geometry-bridge-not-accepted');
- assert.equal(chooseExecutor({...input,pattern:{regions:1},capabilities:null}).executor,'local');
- clearServicesCredential();const cleared=getServicesConfig();
- assert.equal(cleared.hasCredential,false);
- assert.equal(chooseExecutor({...input,servicesAvailable:cleared.enabled&&!!cleared.url,capabilities:null}).executor,'blocked');
- assert.equal(chooseExecutor({...input,servicesAvailable:false}).executor,'local');
+ const config=saveServicesConfig({url:'https://example.invalid/api.ashx',computeMode:'serverPreferred',allowGeometryUploads:true,localTimeoutMs:1000});
+ assert.equal(config.allowGeometryUploads,undefined);
+ assert.equal(config.computeMode,undefined);
+ assert.equal((await import('../src/local-settings.js')).readLocalSettings().localTimeoutMs,60000);
 });
-
 test('private LAN HTTP is accepted without admitting public HTTP endpoints',()=>{
  globalThis.localStorage=memory();globalThis.sessionStorage=memory();
  assert.equal(saveServicesConfig({url:'http://10.0.0.223/cadservices/api.ashx',credential:'test-only'}).configured,true);
@@ -121,7 +107,7 @@ test('新环境不按域名、IP 或挂载路径自动启用 Services',async t=>
   assert.deepEqual(defaultServicesConfig(),{enabled:false,url:''});
   const config=getServicesConfig();assert.equal(config.enabled,false);assert.equal(config.configured,false);assert.equal(config.url,'');
   let requests=0;
-  await assert.rejects(createServicesClient({fetchImpl:()=>{requests++;}}).capabilities(),{code:'CAPABILITY_UNAVAILABLE'});
+  await assert.rejects(createServicesClient({fetchImpl:()=>{requests++;}}).handshake(),{code:'CAPABILITY_UNAVAILABLE'});
   assert.equal(requests,0);assert.equal(localStorage.getItem('webcad.services.v1'),null);
  }
  delete globalThis.location;assert.deepEqual(defaultServicesConfig(),{enabled:false,url:''});
@@ -142,18 +128,18 @@ test('显式部署配置支持虚拟目录，普通规范化不迁移旧计算�
 
 test('an empty IIS 404 is a computation path error, never a successful capability response',async()=>{
  const client=createServicesClient({config:{url:'http://localhost/cadservices/api.ashx'},credential:'test-only',fetchImpl:async()=>new Response('',{status:404})});
- await assert.rejects(client.capabilities(),error=>error.httpStatus===404&&error.code==='SERVICES_REQUEST_FAILED'&&error.message.includes('计算接口未找到'));
+ await assert.rejects(client.handshake(),error=>error.httpStatus===404&&error.code==='SERVICES_REQUEST_FAILED'&&error.message.includes('文件转换地址'));
 });
 
 test('same-origin compute retains the isolated visitor cookie while custom endpoints retain explicit authorization',async()=>{
  const previous=globalThis.location;
  try{
   globalThis.location=new URL('https://goldenfu.cn/webcad/');globalThis.localStorage=memory();globalThis.sessionStorage=memory();
-  const calls=[];const fetchImpl=async(url,options)=>{calls.push({url,options});return Response.json({protocolVersion:'1.0',supportedClientProtocolRange:['1.0'],anonymousCompute:{isolationVersion:1}});};
-  await createServicesClient({config:{url:'/cadservices/api.ashx',authMode:'siteSession'},fetchImpl}).capabilities();
+  const calls=[];const fetchImpl=async(url,options)=>{calls.push({url,options});return Response.json({service:'webcad-services',protocolVersion:'1.0',handshakeVersion:1,challenge:new URL(url).searchParams.get('route').split('/').at(-1),authorized:true,visitorIsolationVersion:1});};
+  await createServicesClient({config:{url:'/cadservices/api.ashx',authMode:'siteSession'},fetchImpl}).handshake();
   assert.equal(new URL(calls[0].url).pathname,'/cadservices/api.ashx');
   assert.equal(calls[0].options.credentials,'same-origin');assert.equal(calls[0].options.headers.Authorization,undefined);
-  await createServicesClient({config:{url:'https://compute.invalid/api.ashx'},credential:'explicit-test-only',fetchImpl}).capabilities();
+  await createServicesClient({config:{url:'https://compute.invalid/api.ashx'},credential:'explicit-test-only',fetchImpl}).handshake();
   assert.equal(calls[1].options.headers.Authorization,'Bearer explicit-test-only');assert.equal(calls[1].options.credentials,'omit');
  }finally{if(previous===undefined)delete globalThis.location;else globalThis.location=previous;}
 });

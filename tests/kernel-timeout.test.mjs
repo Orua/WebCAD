@@ -59,12 +59,12 @@ test('only startup byte progress postpones the idle watchdog within an absolute 
 
 test('main rebuild passes the hard deadline and restores the committed kernel on timeout',()=>{
   const main=fs.readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
-  assert.match(main,/request\('rebuild',\{document:next,deferMassProperties,\.\.\.selectionRequest\},\{hardTimeoutMs:hardTimeoutMs\?\?rebuildHardTimeoutMs\(getServicesConfig\(\)\.localTimeoutMs\)\}\)/);
+  assert.match(main,/request\('rebuild',\{document:next,deferMassProperties,\.\.\.selectionRequest\},\{hardTimeoutMs:hardTimeoutMs\?\?rebuildHardTimeoutMs\(readLocalSettings\(\)\.localTimeoutMs\)\}\)/);
   assert.match(main,/'KERNEL_TIMEOUT'/);assert.match(main,/commitState:'not_committed'/);
   assert.match(main,/job\.clock\?\.finish\(\)/);
   assert.match(main,/if\(!committed&&kernelFailure\(error\)\)\{[\s\S]{0,200}restartWorker\(error\)/);
   // Large import keeps its own longer deadline and coarsen retry.
-  assert.match(main,/rebuildLargeImport[\s\S]{0,120}Math\.max\(getServicesConfig\(\)\.localTimeoutMs,120000\)/);
+  assert.match(main,/rebuildLargeImport[\s\S]{0,120}Math\.max\(readLocalSettings\(\)\.localTimeoutMs,120000\)/);
 });
 
 test('rounding postconditions stay on both mill paths (R6-001 not regressed)',()=>{

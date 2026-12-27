@@ -9,11 +9,11 @@ const feature=n=>({id:'relief',op:'relief',refs:['plate'],params:{
 test('sculpt preflight shares routing threshold and preserves configured execution policy',()=>{
  const original=feature(33),before=structuredClone(original);
  const blocked=reliefSculptPreflight(original,{servicesConfigured:true});
- assert.equal(blocked.executor,'blocked');assert.equal(blocked.blockers[0].code,'SERVICES_OPERATION_UNAVAILABLE');
+ assert.equal(blocked.executor,'local');assert.deepEqual(blocked.blockers,[]);
  assert(blocked.complexity.reasons.includes('large-surface-grid'));
  assert.equal(reliefSculptPreflight(feature(17),{servicesConfigured:true}).executor,'local');
  assert.equal(reliefSculptPreflight(original,{servicesConfigured:false}).executor,'local');
- assert.equal(reliefSculptPreflight(feature(17),{servicesConfigured:true,source:{faces:150}}).executor,'blocked');
+ assert.equal(reliefSculptPreflight(feature(17),{servicesConfigured:true,source:{faces:150}}).executor,'local');
  assert.deepEqual(original,before);
 });
 test('API preparation retains the draft but reports the same known server blocker',async()=>{
@@ -24,8 +24,8 @@ test('API preparation retains the draft but reports the same known server blocke
   const unexpected=()=>{throw new Error('preparation must not write or run geometry');};
   const api=createPageAPI({files:unexpected,confirmSaved:unexpected,state:()=>({context,features:[{id:'plate',op:'box',params:{width:16,height:16,depth:2},refs:[]},f],bodies:[],summary:{busy:false,kernelReady:true},preview:{active:false}})});
   const result=await api.prepareReliefSculpt({context:{sessionId:'s',documentId:'d',documentInstanceId:'i',expectedRevision:1},featureId:'relief',strokes:[{mode:'raise',radiusMm:2,amountMm:.1,points:[[0,0]]}]});
-  assert.equal(result.status,'prepared');assert.equal(result.canCommit,false);
-  assert.equal(result.blockers[0].code,'SERVICES_OPERATION_UNAVAILABLE');
+  assert.equal(result.status,'prepared');assert.equal(result.canCommit,true);
+  assert.deepEqual(result.blockers,[]);
   assert.ok(result.params.sculpt.deltaMm[16][16]>0);assert.equal(f.params.sculpt,undefined);
  }finally{globalThis.localStorage=oldStorage;}
 });

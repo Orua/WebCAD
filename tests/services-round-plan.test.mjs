@@ -6,7 +6,7 @@ import * as cad from 'replicad';
 import {buildEdgeBlend} from '../src/edge-blend.js';
 import {inspectFaceRoundSource} from '../src/services/face-round-plan.js';
 import {assertCompilableFeature,compiledSemanticVersion} from '../src/services/geometry-exchange.js';
-import {chooseExecutor} from '../src/services/execution-router.js';
+import {exactProcessing} from '../src/modeling/exact-geometry.js';
 const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});cad.setOC(oc);
 const tuple=point=>{try{return point.toTuple();}finally{point.delete();}};
 test('one pre-rounded rectangular face yields geometric intent and the original radius without source mutation',()=>{
@@ -24,9 +24,11 @@ test('one pre-rounded rectangular face yields geometric intent and the original 
   assert.equal(inspectFaceRoundSource(box,params,oc,cad).candidate,false);
   const feature={op:'round',refs:['source'],params};assert.equal(compiledSemanticVersion(feature),'round.planar-boundary-1.0');assertCompilableFeature(feature);
   for(const patch of [{strength:.8},{mode:'end'},{axis:'X'},{faceIds:[faceId,faceId]}])assert.throws(()=>assertCompilableFeature({...feature,params:{...params,...patch}}),{code:'OPERATION_UNAVAILABLE'});
-  const capability={operation:'round',semanticVersion:'round.planar-boundary-1.0',enabled:true,acceptanceStatus:'passed'};
-  const args={operation:'round',semanticVersion:capability.semanticVersion,params,source:{preexistingBoundaryRound:true},servicesAvailable:true,clientImportReady:true,capabilities:{operations:[capability]}};
-  assert.equal(chooseExecutor(args).executor,'remote');assert.equal(chooseExecutor({...args,servicesAvailable:false}).executor,'local');
-  assert.equal(chooseExecutor({...args,source:{preexistingBoundaryRound:false}}).executor,'local');
+  const rounded=exactProcessing(oc,cad,[source],feature);
+  try{
+    assert.equal(rounded.roundReport.radiusMm,2);
+    assert.ok(cad.measureVolume(rounded)<cad.measureVolume(source));
+    assert.equal(source.serialize(),before);
+  }finally{rounded.delete();}
  }finally{source?.delete();edges.forEach(edge=>edge.delete());box.delete();}
 });

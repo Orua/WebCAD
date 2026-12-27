@@ -7,11 +7,12 @@ import {MODELING_WORKFLOW} from '../src/automation-guidance.js';
 import {LIMITS} from '../src/limits.js';
 
 test('unsupported Services operations never inherit translation semantics',()=>{
- for(const op of ['union','intersect','newUnknownOperation']){
+ for(const op of ['intersect','newUnknownOperation']){
   assert.equal(compiledSemanticVersion({op,params:{}}),null);
-  assert.throws(()=>assertCompilableFeature({op,params:{}}),error=>error.code==='OPERATION_UNAVAILABLE'&&error.operation===op&&error.executor==='services'&&error.missingCapability==='compiled-semantic'&&!error.message.includes('纯平移'));
+  assert.throws(()=>assertCompilableFeature({op,params:{}}),error=>error.code==='OPERATION_UNAVAILABLE'&&error.operation===op&&error.executor==='local'&&error.missingCapability==='compiled-semantic'&&!error.message.includes('纯平移'));
  }
  assert.equal(compiledSemanticVersion({op:'transform'}),TRANSLATION_SEMANTIC_VERSION);
+ assert.equal(compiledSemanticVersion({op:'union'}),'boolean.union-seam-1.0');
  assert.equal(compiledSemanticVersion({op:'cut'}),BOOLEAN_CUT_SEMANTIC_VERSION);
  assert.doesNotThrow(()=>assertCompilableFeature({op:'transform',refs:['source'],params:{x:2}}));
 });
@@ -21,8 +22,8 @@ test('ready page discovery does not promise input-specific execution',()=>{
  assert(item);
  assert.equal(item.runtimeAvailability,'available');
  assert.equal(item.availabilityScope,'page');
- assert.equal(item.executionAvailability,'unknown');
- assert.deepEqual(item.executionCheck.methods,['getServicesCapabilities','getServicesRouting']);
+ assert.equal(item.executionAvailability,'local');
+ assert.deepEqual(item.executionCheck.methods,['getState']);
 });
 
 test('staged modeling is routed from one published chapter and batch text uses the shared limit',()=>{

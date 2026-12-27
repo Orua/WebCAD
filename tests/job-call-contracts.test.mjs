@@ -20,5 +20,5 @@ test('job observation schemas describe page arguments without opening host-owned
  const route=getTool({id:'getJob'}).mcpCall;
  assert.equal(route.alternative.tool,'webcad_job');assert.ok(route.alternative.arguments.commandId);
  assert.match(route.identityNote,/not pageJobId/);
- for(const id of ['invoke','submit','setServices'])assert.equal(getTool({id}).inputSchema,undefined);
+ for(const id of ['invoke','submit'])assert.equal(getTool({id}).inputSchema,undefined);
 });
