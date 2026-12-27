@@ -8,7 +8,7 @@
   "title": "激活具名基准",
   "description": "args:{frameId,expectedFrameVersion}；复制快照到当前工作基准，锁定时返回 REFERENCE_LOCKED。内容及来源均未变时返回 no_change，不递增版本。",
   "category": "command",
-  "version": "2.1.15",
+  "version": "2.1.16",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -247,5 +247,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:52db4d59b8c66fef6152b6a4aedff945da529a13712726d35fcdcbcf03af2e7b"
+  "docsHash": "sha256:ed1ee7a83d3f9994b2196091b2fb1b1054ae77ec32b50dac73d94ac17ec2f9b6"
 }

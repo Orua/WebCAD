@@ -2,7 +2,7 @@
   "id": "getMaterials",
   "title": "getMaterials",
   "category": "page-method",
-  "version": "2.1.15",
+  "version": "2.1.16",
   "contextPolicy": "none",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -68,5 +68,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e0d802bb255cd524656886dfeda9738301a04f390213dcbf94d20dad5ea7c83d"
+  "docsHash": "sha256:0d659c2f9e728bbee81c24e40bad10254b3ef53a04b8c70d69cdb9e65ddf733b"
 }

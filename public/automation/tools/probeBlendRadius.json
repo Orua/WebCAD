@@ -2,7 +2,7 @@
   "id": "probeBlendRadius",
   "title": "probeBlendRadius",
   "category": "page-method",
-  "version": "2.1.15",
+  "version": "2.1.16",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -277,5 +277,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:956f3e2cfd39dcfca31f74a8cdc29ac08640bdfdcf3a4dbdb9fe657381888df8"
+  "docsHash": "sha256:67542d5febc67ecad7d009c3aaf420111a19f45427843f060615e1e8e61796c3"
 }

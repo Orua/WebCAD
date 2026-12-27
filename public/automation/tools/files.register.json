@@ -8,7 +8,7 @@
   "id": "files.register",
   "title": "files.register",
   "category": "file",
-  "version": "2.1.15",
+  "version": "2.1.16",
   "contextPolicy": "none",
   "label": "登记文件资源",
   "synonyms": [
@@ -155,5 +155,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:5fb0b9faef812a61a8fb6c7dfa4f80f7f53d3a288c6b51c1076c97aabf78e0a7"
+  "docsHash": "sha256:c1a43df4f2894ad10791012ec8847d253c8d1795a85f9189cb050a0415f63b51"
 }

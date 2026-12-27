@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
-  "pageApiVersion": "2.1.15",
-  "buildId": "6cca6d0de52e8a30573dae7b79565747fe60bffc-src-34e122a184cf193b",
-  "catalogHash": "sha256:6a4af281fbb28bf3aa5057ab60c78883b38bfc8ae30b7605b205b9254556c5d1",
-  "docsHash": "sha256:7459747a03da0907f184ba9441fa754e31c918b00f759059acc04f3b4791126f",
+  "pageApiVersion": "2.1.16",
+  "buildId": "47eaf37bb64e8b578b940e15a247c0e2b6ba2e20-src-97338d036cdc0ebb",
+  "catalogHash": "sha256:c7073885398b174a3f5cf161a82e4351223648e2ec84e1e807df1360d8ca553f",
+  "docsHash": "sha256:260c55b44d1b9326b36baacab5e4c010e50a6e972d9abad1eb61dcb1c8bb435d",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -757,7 +757,7 @@
         "preview.commit"
       ],
       "method": "execute",
-      "usage": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+      "usage": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
     },
     "joinSurfaces": {
       "tools": [
@@ -1874,7 +1874,7 @@
         "preview.commit"
       ],
       "method": "execute",
-      "usage": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+      "usage": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
     },
     "splitSurface": {
       "tools": [

@@ -14,7 +14,7 @@
     "getExtension"
   ],
   "category": "workbench",
-  "version": "2.1.15",
+  "version": "2.1.16",
   "contextPolicy": "identity",
   "description": "按 extensionId 读取完整扩展卡（参数 schema、可调用性、阻塞原因）。",
   "purpose": "按 extensionId 读取完整扩展卡（参数 schema、可调用性、阻塞原因）。",
@@ -228,5 +228,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:425b1488adb0a1458502ce087ef2759885ba5e6246cbc68437aea5d9386c8a76"
+  "docsHash": "sha256:3638efeb6fa4348c8a2431ed62dfa2b44b51bb5506204b7fb9870225b17f94b5"
 }

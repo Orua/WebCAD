@@ -73,6 +73,13 @@
         "minItems": 0,
         "maxItems": 32,
         "description": "分割位置，逗号分隔"
+      },
+      "check": {
+        "enum": [
+          "strict",
+          "legacy"
+        ],
+        "description": "交点检查"
       }
     },
     "required": [
@@ -111,7 +118,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。",
   "title": "分割空间曲线 / split curve",
   "category": "reference",
   "synonyms": [
@@ -123,7 +130,7 @@
     "曲线打断"
   ],
   "description": "分割空间曲线 / split curve",
-  "schemaHash": "sha256:bf7ee262c61962a836747e6573bcde9acfed413201ddf4feecefd36cf1a68361",
+  "schemaHash": "sha256:d6b9f75d9ef2afd84f56c755b6d736191ddd10939315aad5c6bbb6a996bb4f92",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -183,7 +190,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+    "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -200,7 +207,8 @@
       "unit": "fraction",
       "positions": [
         0.5
-      ]
+      ],
+      "check": "strict"
     },
     "refs": [
       "<current-bodyId-1>"
@@ -217,7 +225,8 @@
       "unit": "fraction",
       "positions": [
         0.5
-      ]
+      ],
+      "check": "strict"
     },
     "refs": [
       "<current-bodyId-1>"
@@ -235,6 +244,7 @@
         "positions": [
           0.5
         ],
+        "check": "strict",
         "__unknownField": true
       },
       "errorCode": "PARAM_SCHEMA_INVALID",
@@ -282,7 +292,7 @@
   "contract": {
     "purpose": "分割空间曲线 / split curve",
     "whenToUse": [
-      "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+      "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
     ],
     "whenNotToUse": [
       {
@@ -325,6 +335,17 @@
           0,
           32
         ]
+      },
+      "check": {
+        "meaning": "交点检查",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       }
     },
     "refs": {
@@ -450,7 +471,8 @@
           "unit": "fraction",
           "positions": [
             0.5
-          ]
+          ],
+          "check": "strict"
         },
         "refs": [
           "<current-bodyId-1>"
@@ -467,7 +489,8 @@
           "unit": "fraction",
           "positions": [
             0.5
-          ]
+          ],
+          "check": "strict"
         },
         "refs": [
           "<current-bodyId-1>"
@@ -485,6 +508,7 @@
             "positions": [
               0.5
             ],
+            "check": "strict",
             "__unknownField": true
           },
           "errorCode": "PARAM_SCHEMA_INVALID",
@@ -520,7 +544,7 @@
   },
   "purpose": "分割空间曲线 / split curve",
   "whenToUse": [
-    "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+    "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
   ],
   "whenNotToUse": [
     {
@@ -882,7 +906,7 @@
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。",
+    "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -970,7 +994,7 @@
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -1048,5 +1072,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:97781e71bae4ab5e0ae2f342158cf25e192825fde384f5e8b1fe2f1d48785b84"
+  "docsHash": "sha256:80f131efaa7bdb219d516bfc6b9aceecf6194e24f47d14fd1e8af0e59d8feaf1"
 }

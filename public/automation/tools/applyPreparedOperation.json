@@ -2,7 +2,7 @@
   "id": "applyPreparedOperation",
   "title": "applyPreparedOperation",
   "category": "page-method",
-  "version": "2.1.15",
+  "version": "2.1.16",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -205,5 +205,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8458cad2ca69f66487e6b1c5cbc77923daeb1614e2c777b1fe24b78a46e4c25d"
+  "docsHash": "sha256:9287a031e5676b40ddb9377f46b9d4ddb1801d3aff86a320568a7169b3d972a9"
 }

@@ -19,9 +19,9 @@
 | 等高线组 | waterlines | 按世界坐标原点、截面法向与各层有符号距离（mm）求交。读取各层段数，未命中层为 0。 |
 | 柱锥面展开 | flattenFace | 完整无孔的圆柱或圆锥参数面展开到 XY 平面，核对母线长、边弧长与面积，保留来源面。 |
 | 空间曲线接顺 | blendCurve | 选择两条开放边及各自接点，按底层参数区分起终点。两侧可独立指定 G0/G1/G2 与张力。生成独立过渡线，核对两侧切向角与曲率差。 |
-| 拼接空间曲线 | joinCurves | 依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。 |
+| 拼接空间曲线 | joinCurves | 依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。 |
 | 延伸空间曲线 | extendCurve | 选一条开放边，按参数首端或末端沿切线或密切圆延伸。G2 模式零曲率处沿直线。可保留整条或仅取新增段。 |
-| 分割空间曲线 | splitCurve | 沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。 |
+| 分割空间曲线 | splitCurve | 沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。 |
 | 画瓣脊、截面与空间边界 | spatialSpline | points 按曲线行进顺序输入 XYZ 或 {refIndex,edgeId,nearMm}。顶点吸附到一条精确边的端点。开放曲线可选择 interpolate 或 fit，闭合曲线使用 interpolate，首点只输入一次。controlled 模式支持 pointTangents、linearSegments 及 weights，序号从 0 起。点可绑定边参数 parameter 或裁剪面 uv 位置。开放插值可指定 endpointTangents，两向量都沿行进方向。回读 tangentAnglesDeg。编辑时传 [] 解除切向。 |
 | 俯视和正视合成一条空间线 | mixedCurve | a、b 分别是各视图中同一个部位的精确边。directionA=[0,0,1]、directionB=[0,1,0] 为示例。branch=0 先取全部，按 branches 的 midMm 核对交线，从 1 选单条，读取 projectionDeviationMm。来源变化时重新预览。 |
 | 提取曲面参数线 | isoCurve | target 选精确面，axis=U 或 V 表示固定的参数。positions=[0.25,0.5,0.75] 按裁剪面参数范围取线，实际距离可能不等。segments 按输入顺序给出各位置的分段数。 |
@@ -60,7 +60,7 @@ analyzeSlopeContinue({context,bodyId,seamAnchorMm,maxAnchorDistanceMm?,...}) 用
 
 
 细分曲面体 subdBody。新建光滑控制笼建议 conversionMode="exactRegular"、sampleDepth=4。需要兼顾偏差和接缝法向时用 adaptiveSmooth，按每条缝合边 51 点检查，超出目标时检查 conversion.adaptive.warning。adaptiveStrict 要求加密达标。设计折痕只检查位置，读取 subdApproximation.conversion.seams.dense 与 designCreases。检查最大偏差用 finalSurfaceDeviation，缺样不能判定为通过。
-单瓣卷起示例参数 {cage:{template:"naturalFlower",shapeVersion:2,widthMm:25,lengthMm:25,thicknessMm:5.8},conversionMode:"exactRegular",sampleDepth:4,detailLayer:{enabled:true,petals:[{index:2,liftMm:0.5,curlMm:0.18,deflectMm:0.12,falloff:1}],protect:{centerHole:true,bottom:true,outline:true}}}。0–3 按 +X、+Y、−X、−Y 选瓣。自由细节用 detailLayer.offsets，父面按有序顶点编号定位，局部 u、v 取 0、0.5 或 1，共享点只移动一次。先预览再提交。修改宽度时保留原笼参数及局部记录；关闭只改 detailLayer.enabled，feature.edit 时传完整层对象。保护区量测基准为笔刷后的基形，孔沿和底面比 XYZ，外廓比 XY，读 subdApproximation.detailLayer.protection 的 samples、regions 和 maxOffsetMm。保护控制点的固定状态与成品曲面测量分别核对。
+单瓣卷起示例参数 {cage:{template:"naturalFlower",shapeVersion:2,widthMm:25,lengthMm:25,thicknessMm:5.8},conversionMode:"exactRegular",sampleDepth:4,detailLayer:{enabled:true,petals:[{index:2,liftMm:0.5,curlMm:0.18,deflectMm:0.12,falloff:1}],protect:{centerHole:true,bottom:true,outline:true}}}。0–3 按 +X、+Y、−X、−Y 选瓣。自由细节用 detailLayer.offsets，父面按有序顶点编号定位，局部 u、v 取 0、0.5 或 1，共享点只移动一次。先预览再提交。修改宽度时保留原笼参数及局部记录；关闭只改 detailLayer.enabled，feature.edit 时传完整层对象。保护区量测基准为笔刷后的基形，孔沿比 XYZ，外廓比 XY。protect.bottom 只保护截面参数 1.75–2.25 的底面接触带（同参数 XYZ 抽检）和最低 Z。其余下侧见 remainingUnderside，带外偏移可能超过 0.02 mm，不能据此判定整底合格。读 subdApproximation.detailLayer.protection 的 samples、regions 和 maxOffsetMm。保护控制点的固定状态与成品曲面测量分别核对。
 
 交付前先用 inspectDraft 的 curveSamples 读取拉出方向下的局部倾角及坐标，负角只标疑似倒扣，缺样和未测面需复核。不要把离散法向当作整件脱模验证。surfaceSculpt 的 quality.before / after 中 meanSquaredCurvaturePerMm2 表示按原面面积加权的两主曲率平方和均值。核对 improved、maxDeviationMm 与 protectedBoundary.holeCount、maxDriftMm；无变化和未验证单列。
 

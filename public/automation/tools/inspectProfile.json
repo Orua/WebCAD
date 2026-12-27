@@ -2,7 +2,7 @@
   "id": "inspectProfile",
   "title": "inspectProfile",
   "category": "page-method",
-  "version": "2.1.15",
+  "version": "2.1.16",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -22,7 +22,7 @@
     "自交"
   ],
   "inputContract": "inspectProfile({context,bodyId})；bodyId 指向当前 sketchProfile 解析来源，不接收过期 ID。界面检查选项按需展开；API 不依赖界面展开状态。",
-  "outputContract": "status=read、当前 context、每项 issueId/实体引用/位置/间隙 mm 与可修复方式；不修改 revision。",
+  "outputContract": "status 为 clear 或 issues，返回当前 context、summary.canMakeFace 和 issues 中的 issueId、entityIds、position、间隙或重叠长度（mm）及可用修复方式。闭环检查包括共线重叠、同圆弧重叠、T 形接触、非相邻共享端点和孔环越界。检查不修改 revision。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -207,5 +207,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e1fe4a2c1737df9f34c8693c51d3c4106970733af71f8c3ccb402c2be7e5deb5"
+  "docsHash": "sha256:baabe7d6fbb5146fabb22b3c0d32c3dfca25d6081e18366ef09e6eb51d519ae8"
 }
