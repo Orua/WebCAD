@@ -764,8 +764,8 @@ function featureDocument(op,params={},explicitRefs=[],name,placement){
     if(!Number.isInteger(params.faceId))throw new Error(op==='logo'&&params.placementVersion===2?'请先选择 LOGO 目标面。':['curvedLogo','thickenFace'].includes(op)?'请先选择目标曲面。':'请先选择一个平面。 / Select one planar face first.');
   }
   if(['fillet','chamfer'].includes(op)){
-    const scopes=Number(!!params.edgeIds?.length)+Number(!!params.faceIds?.length)+Number(params.allEdges===true);
-    if(scopes!==1)throw new Error('请选择边、面边界或整个实体的全部边，三种范围只能选一种。');
+    const scopes=Number(!!params.edgeIds?.length)+Number(!!params.faceIds?.length)+Number(params.allEdges===true)+Number(op==='fillet'&&!!params.selector);
+    if(scopes!==1)throw new Error('请选择一种加工范围。可选指定边、面边界或整个实体的全部边。');
   }
   if(op==='shell'){
     if(!params.faceIds?.length)throw new Error('抽壳需要先切换到“选面”，点击要去掉的开口面，再设置壁厚。');

@@ -49,7 +49,7 @@ export function adaptUISelection(op, input, refs, topology) {
   }
   // R9-P1: fillet with only the body selected rounds every sharp edge.
   if(op==='fillet'&&refs.length===1&&params.edgeIds===undefined&&params.faceIds===undefined&&params.allEdges===undefined&&params.selector===undefined&&(!topology||topology.bodyId!==refs[0]||!topology.ids?.length))return {...params,allEdges:true};
-  if(!topology || topology.bodyId!==refs[0])return params;
+  if(!topology || topology.bodyId!==refs[0]||(['fillet','smoothTransition'].includes(op)&&params.selector!==undefined))return params;
   if(op==='smoothTransition'&&params.faceIds===undefined&&topology.type==='face')params.faceIds=[...topology.ids];
   if(op==='extractFaces'&&(!Array.isArray(params.faceIds)||!params.faceIds.length)&&topology.type==='face')params.faceIds=[...topology.ids];
   if(['fillet','chamfer'].includes(op)&&params.edgeIds===undefined&&params.faceIds===undefined&&params.allEdges!==true){

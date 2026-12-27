@@ -19,3 +19,14 @@ test('public probe is read-only and bounded; a range records the actually used r
     assert.equal(variable.bodies[0].blendRadiusReport.mode,'variable');
   }finally{kernel.dispose();}
 });
+
+import {adaptUISelection} from '../src/ui-selection-adapter.js';
+test('an explicit world-space blend scope is never combined with stale UI face or edge ids',()=>{
+ const selector={edgesNear:{pointMm:[0,0,5],radiusMm:.2,sharpOnly:true}};
+ const params={selector,radius:.4};
+ for(const op of ['fillet','smoothTransition']){
+   const input=adaptUISelection(op,structuredClone(params),['body'],{bodyId:'body',type:'face',ids:[2]});
+   assert.deepEqual(input,params);
+   assert.doesNotThrow(()=>normalizeOperationParams(op,input));
+ }
+});
