@@ -1,4 +1,5 @@
 import { captureTopologySelection, resolveTopologySelection, staleTopology } from './geometry.js';
+import { assertEqualRodRadii } from '../rounding/rod-junction-tool.js';
 
 import { extendedReferenceSlots, featureReferencesCover, readReferenceSelectors, validFeatureReferenceRecord } from './contract.js';
 export { featureReferencesCover, supportedReferencePaths } from './contract.js';
@@ -118,6 +119,17 @@ export function rebindExtendedReferences(feature, geometries) {
     return rebindSelectedInputs(feature, geometries);
   } catch (error) {
     if (error.code !== 'STALE_REFERENCE' || error.details?.reason !== 'missing') throw error;
+    // Changing just one radius changes how the seam splits the intersection.
+    // Explain a provable radius mismatch without accepting any stale indices.
+    if (feature.op === 'rodJunction' && record.bindings.length === 2) {
+      const cylinders = geometries.get(feature.refs[0]).faces.filter(face => face.type === 'CYLINDRE');
+      const [main, branch] = record.bindings.map(({selection}) => {
+        const role = selection.anchors[0].role;
+        return role && cylinders.find(face => face.rodRole === role);
+      });
+      if (cylinders.length === 2 && main && branch && main !== branch)
+        assertEqualRodRadii(main.rodRadius, branch.rodRadius);
+    }
     const boundary = completePatchBoundary(feature, geometries);
     if (!boundary) throw error;
     return boundary;

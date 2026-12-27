@@ -58,7 +58,8 @@ function supportedFeature(feature) {
     return ['edgeIds', 'faceIds'].includes(key) &&
       selected.every(({path}) => path.length === 2 && path[0] === key) ? selected : null;
   }
-  if (op === 'rounding' && params.mode === 'constant' && params.scope?.excludeEdgeIds === undefined) {
+  const explicitPolishing = params.specVersion === 3 && params.scope?.kind === 'edges';
+  if (op === 'rounding' && (params.mode === 'constant' || explicitPolishing) && params.scope?.excludeEdgeIds === undefined) {
     const key = { edges: 'edgeIds', 'face-boundaries': 'faceIds' }[params.scope?.kind];
     return key && selected.every(({path}) => path.length === 3 && path[0] === 'scope' && path[1] === key) ? selected : null;
   }

@@ -78,7 +78,7 @@ function cylinderAxisEvidence(face, cad) {
     const point = [origin.X(), origin.Y(), origin.Z()];
     const axial = dot(point, vector);
     const offset = point.map((value, i) => quantize(value - axial * vector[i]));
-    return {vector:vector.map(quantize),offset};
+    return {vector:vector.map(quantize),offset,radius:cylinder.Radius()};
   } finally { [direction, origin, axis, cylinder, adaptor].forEach(dispose); }
 }
 function faceEvidence(face, id, directionalBounds, cad, stableRodRoles) {
@@ -108,6 +108,7 @@ function faceEvidence(face, id, directionalBounds, cad, stableRodRoles) {
     const signature = logoFaceSignature(face, cad);
     return {
       id, type, center, normal, extreme, role, rodRole, signature, wireCount: wires.length, orientation: face.orientation,
+      ...(stableRodRoles && cylinder ? {rodRadius:cylinder.radius} : {}),
       exact: contractHash({ geometry: signature, orientation: face.orientation, normal: normal?.map(quantize) ?? null }),
     };
   } finally { wires.forEach(dispose); }

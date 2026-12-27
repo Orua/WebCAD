@@ -20,7 +20,8 @@ export function refreshCheckpointReferences(feature, inputs, cad, updates) {
     resolveRebuildFeature(feature, inputs, cad, updates, true);
     return;
   }
-  const refreshable = (feature.op === 'faceHole' && feature.params.followFace !== true) || feature.op === 'surfaceBridge';
+  const refreshable = (feature.op === 'faceHole' && feature.params.followFace !== true) ||
+    feature.op === 'surfaceBridge' || feature.op === 'blendCurve';
   if (!refreshable || !saved.bindings.some(({selection}) =>
     selection.anchors[0].role == null && selection.kind === (feature.op === 'faceHole' ? 'face' : 'edge'))) return;
   // An already restored result only needs stronger evidence from its exact
@@ -53,7 +54,7 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture){
         const shape=inputs.get(id);
         if(!shape?.wrapped)throw staleTopology('unsupported',{sourceFeatureId:id});
         return inspectReferenceGeometry(shape,cad,{bridgeCurves:bridge,extendedSelection:!bridge,
-          stableSheetRoles:['patchOpening','variableBridge'].includes(feature.op),stableRodRoles:feature.op==='rodJunction'});
+          stableSheetRoles:['patchOpening','variableBridge','blendCurve'].includes(feature.op),stableRodRoles:feature.op==='rodJunction'});
       };
       const geometries=bridge?inspectSurfaceBridgeReferences(feature,read):
         new Map([...new Set(slots.map(slot=>slot.sourceFeatureId))].map(id=>[id,read(id)]));

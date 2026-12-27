@@ -4,6 +4,12 @@ const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),sub=(a,b)=>a.map((x,i)=>x-b[i]),a
 const xyz=p=>[p.X(),p.Y(),p.Z()];
 const fail=message=>{throw Object.assign(new Error(message),{code:'GEOMETRY_INVALID'});};
 
+export function assertEqualRodRadii(main, branch) {
+  if (Math.abs(main - branch) > 1e-7) {
+    fail(`圆杆 T 接头要求等径。主杆半径为 ${main} mm，支杆半径为 ${branch} mm，请同时调整两根圆杆的半径。`);
+  }
+}
+
 /** Local replacement of one explicitly selected straight, equal-wire T junction. */
 export function buildRodJunction(source,p,oc,cad){
  const held=[],hold=x=>(held.push(x),x),faces=source.faces;faces.forEach(hold);let result;
@@ -13,7 +19,8 @@ export function buildRodJunction(source,p,oc,cad){
   if(!Array.isArray(ids)||ids.length!==2||ids[0]===ids[1]||ids.some(i=>!Number.isInteger(i)||!faces[i])||!(p.radiusMm>0)||p.radiusMm>20)fail('请明确选择同一实体上的两张圆柱面，并设置 0～20 mm 的正 R。第一张为贯通主杆，第二张为支杆。');
   const cylinder=face=>{const a=hold(new oc.BRepAdaptor_Surface(face.wrapped,true));if(a.GetType()!==oc.GeomAbs_SurfaceType.GeomAbs_Cylinder)fail('所选面须为直圆柱面；不支持圆锥、环面、样条面或已经加工的接头面。');const c=hold(a.Cylinder()),axis=hold(c.Axis()),location=hold(axis.Location()),direction=hold(axis.Direction());return {r:c.Radius(),o:xyz(location),v:xyz(direction)};};
   const main=cylinder(faces[ids[0]]),bar=cylinder(faces[ids[1]]),r=main.r,R=p.radiusMm,L=5*(r+R)/3;
-  if(Math.abs(r-bar.r)>1e-7||Math.abs(dot(main.v,bar.v))>1e-8||r>20)fail('当前只支持等径、轴线垂直且相交的圆杆 T 接头，线径≤40 mm。');
+  assertEqualRodRadii(r,bar.r);
+  if(Math.abs(dot(main.v,bar.v))>1e-8||r>20)fail('当前只支持等径、轴线垂直且相交的圆杆 T 接头，线径≤40 mm。');
   const delta=sub(bar.o,main.o),node=add(main.o,mul(main.v,dot(delta,main.v))),toBar=sub(node,bar.o),axisDistance=Math.hypot(...sub(toBar,mul(bar.v,dot(toBar,bar.v))));
   if(axisDistance>1e-7)fail('两根圆杆轴线不相交；不会移动来源或猜测连接位置。');
   // DistShapeShape includes the solid interior; the WASM binding does not

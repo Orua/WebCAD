@@ -5,6 +5,7 @@
       "src/modeling/feature-references/feature.js",
       "src/modeling/feature-references/geometry.js",
       "src/modeling/feature-references/bridge.js",
+      "src/modeling/rounding/rod-junction-tool.js",
       "src/rebuild-references.js",
       "src/apply-reference-updates.js",
       "src/history-edit-safety.js",
@@ -15,7 +16,7 @@
     "servicesImpact": "Fixed local WASM execution.",
     "nativeImpact": "Uses existing browser OCCT bindings.",
     "logoImpact": "None.",
-    "contractImpact": "Named parameter edits use a saved exact or unique topology match, or an unchanged topology guard when the selected set has one possible result. Unproven correspondence still requires reselection.",
+    "contractImpact": "Named edits retain explicit polishing edges and uniquely matched sheet edges for curve blends. T-junctions require equal rod radii. Unproven correspondence still requires reselection.",
     "documentImpact": "Stores source-bound reference records in editable history. Explicit per-input selectors carry their source ID, selector path and edge direction where measurable. Reproducible legacy geometry can restore missing records.",
     "cacheImpact": "Reference evidence remains part of the existing recipe fingerprint.",
     "requiredTests": [

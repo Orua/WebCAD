@@ -106,6 +106,79 @@ test('a complete polygon patch follows a skew or rotated sheet but rejects a new
   } finally { kernel.dispose(); }
 });
 
+test('automatic polishing follows a named width on the selected top edge', async () => {
+  const kernel = await createKernel();
+  try {
+    const source = stock();
+    const box = await commit(kernel,documentFor([source]));
+    const topEdge = geometry(kernel).edges.find(e => e.role === 'full-line:1:plane:0:min|plane:2:max');
+    const polish = feature('polish','rounding',{specVersion:3,scope:{kind:'edges',edgeIds:[topEdge.id]}},['stock']);
+    const doc = await commit(kernel,setUp({...box,features:[source,polish]},30));
+    const changed = change(doc,36);
+    assertHistoryEditSafe(doc,changed);
+    await commit(kernel,changed);
+    const shape = kernel.activeShape('polish');
+    const measured = measureExact(kernel,shape);
+    assert.ok(measured.valid && measured.closed && measured.solidCount === 1);
+    assert.ok(measured.volume > 8500 && measured.volume < 8640);
+    assert.equal(shape.roundingReport.specVersion,3);
+    assert.deepEqual(shape.roundingReport.region.requestedEdgeIds,[topEdge.id]);
+  } finally { kernel.dispose(); }
+});
+
+test('a curve blend rebinds the moved edge of a filled sheet after a legacy checkpoint reopen', async () => {
+  const kernel = await createKernel(), cold = new CadKernel(kernel.oc);
+  try {
+    const fill = (x,h) => ({boundary:{kind:'points',curve:'segments',
+      points:[[x-8,-8,0],[x+8,-8,0],[x+8,8,0],[x-8,8,0]]},points:[[x,0,h]],output:{kind:'surface'}});
+    const initial = await commit(kernel,documentFor([
+      feature('left','surfaceFill',fill(0,1.5)),feature('right','surfaceFill',fill(28,2)),
+      feature('blend','blendCurve',{a:{refIndex:0,edgeId:1},b:{refIndex:1,edgeId:3},
+        endA:'end',endB:'start',orderA:'G1',orderB:'G1',scaleA:1,scaleB:1},['left','right']),
+    ]));
+    for (const binding of initial.features[2].topologyReferences.bindings) binding.selection.anchors[0].role = null;
+    await kernel.rebuild(initial);
+    const baked = kernel.bakeProject(initial,{thresholdMs:0});
+    const restored = await commit(cold,await decodeProject(encodeProjectV4(baked.document)));
+    const next = structuredClone(restored);
+    next.features[0].params.boundary.points[1][0] = 10;
+    next.features[0].params.boundary.points[2][0] = 10;
+    assertHistoryEditSafe(restored,next);
+    await commit(cold,next);
+    const blend = cold.activeShape('blend');
+    const edges = blend.edges;
+    try {
+      assert.equal(edges.length,1);
+      const start=edges[0].startPoint, end=edges[0].endPoint;
+      try { near(start.toTuple()[0],10); near(end.toTuple()[0],20); }
+      finally { start.delete(); end.delete(); }
+    } finally { edges.forEach(edge=>edge.delete()); }
+  } finally { cold.dispose(); kernel.dispose(); }
+});
+
+test('two-cylinder junctions retain equal-radius edits and explain a mismatched radius', async () => {
+  const kernel=await createKernel();
+  try {
+    const doc = await commit(kernel,documentFor([
+      feature('main','cylinder',{radius:4,height:24}),
+      feature('bar','cylinder',{radius:4,height:16}),
+      feature('side','transform',{ry:90,z:12},['bar']),
+      feature('joined','union',{},['main','side']),
+      feature('result','rodJunction',{faceIds:[0,1],radiusMm:1},['joined']),
+    ]));
+    const before = measureExact(kernel,kernel.activeShape('result'));
+    const changed = structuredClone(doc);
+    changed.features[0].params.radius=4.5;
+    assertHistoryEditSafe(doc,changed);
+    await assert.rejects(commit(kernel,changed),{code:'GEOMETRY_INVALID',message:/等径/});
+    near(measureExact(kernel,kernel.activeShape('result')).volume,before.volume);
+    changed.features[1].params.radius=4.5;
+    await commit(kernel,changed);
+    const after = measureExact(kernel,kernel.activeShape('result'));
+    assert.ok(after.valid && after.closed && after.solidCount===1 && after.volume>before.volume);
+  } finally { kernel.dispose(); }
+});
+
 test('explicit full edge blends on a tapered box survive upstream sizing', async () => {
   const kernel = await createKernel();
   try {
