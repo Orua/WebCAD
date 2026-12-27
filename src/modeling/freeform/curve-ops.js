@@ -1,4 +1,5 @@
 import {add,sub,scale,unit,dot,norm,distance,tuple,curveReader} from './exact-input.js';
+import {inspectCut,overlapLength} from './curve-diagnostics.js';
 import {edgeOf,need,joinSplines,uniqueEdges} from './construction.js';
 
 function jet(edge,side,{oc,hold}){
@@ -67,8 +68,14 @@ function splitCurve(p,ctx){
       return (lo+hi)/2;
     }
     const cuts=(p.positions??[]).map(v=>parameter(p.unit==='fraction'?v*edge.length:v));
-    for(const cutter of p.cutters??[]){
+    const intersections=[];
+    for(const [index,cutter] of (p.cutters??[]).entries()){
       const other=ctx.edge(cutter);uniqueEdges([edge,other]);
+      if(p.check==='strict'){
+        const overlap=overlapLength(edge,other,ctx);
+        const full=Math.abs(overlap-edge.length)<=1e-6&&Math.abs(overlap-other.length)<=1e-6;
+        need(overlap<=1e-6,`第 ${index+1} 条分割边与来源${full?'完全重合':'区间重叠'} ${overlap.toPrecision(6)} mm，不能作为离散交点。`);
+      }
       const q=hold(new oc.BRepExtrema_DistShapeShape());
       q.LoadS1(edge.wrapped);q.LoadS2(other.wrapped);q.Perform();
       need(q.IsDone()&&q.Value()<1e-6,'分割边未与目标曲线相交。');
@@ -76,7 +83,9 @@ function splitCurve(p,ctx){
       for(let i=1;i<=q.NbSolution();i++){
         const point=tuple(hold(q.PointOnShape1(i)));
         if(Math.min(distance(point,r.at(0)),distance(point,r.at(1)))<=1e-6)continue;
-        cuts.push(q.ParOnEdgeS1(i).t);found=true;
+        const parameter=q.ParOnEdgeS1(i).t;
+        if(p.check==='strict')intersections.push({cutterIndex:index,...inspectCut(r,parameter,other,q,i,ctx)});
+        cuts.push(parameter);found=true;
       }
       need(found,'分割边未命中曲线内部。');
     }
@@ -89,7 +98,7 @@ function splitCurve(p,ctx){
     });
     const lengthsMm=pieces.map(q=>q.length),lengthMm=lengthsMm.reduce((a,b)=>a+b,0);
     need(Math.abs(lengthMm-edge.length)<Math.max(1e-5,edge.length*1e-5),'切分总长复核失败。','FREEFORM_TOLERANCE');
-    return {shapes:pieces,report:{lengthsMm,lengthMm,edgeCount:pieces.length}};
+    return {shapes:pieces,report:{lengthsMm,lengthMm,edgeCount:pieces.length,...(p.check==='strict'?{intersections}:{})}};
   }finally{raw[Symbol.dispose]();}
 }
-export const curveOps={blendCurve,extendCurve,splitCurve,joinCurves:(p,ctx)=>joinSplines(p.curves.map(ctx.edge),ctx)};
+export const curveOps={blendCurve,extendCurve,splitCurve,joinCurves:(p,ctx)=>joinSplines(p.curves.map(ctx.edge),ctx,p.check)};

@@ -1,3 +1,4 @@
+import {inspectJoin} from './curve-diagnostics.js';
 import {fail,readShape,scope,validShape,distance,tuple} from './exact-input.js';
 
 export const need=(ok,message,code='FREEFORM_CURVE')=>{if(!ok)fail(code,message);};
@@ -49,7 +50,8 @@ export function construct(kind,build,sources,params,cad){
     fail('FREEFORM_CURVE','几何内核无法完成所选约束，请检查来源、方向和尺寸。');
   }finally{close();}
 }
-export function joinSplines(edges,ctx){
+export function joinSplines(edges,ctx,check){
+  const junctions=[];
   const {oc,hold}=ctx;
   uniqueEdges(edges);
   const curves=edges.map(edge=>boundedSpline(edge,ctx));
@@ -64,8 +66,17 @@ export function joinSplines(edges,ctx){
     if(index){
       const [start,end]=ends(curve),last=tuple(poles.at(-1));
       if(distance(last,end)<distance(last,start))curve.Reverse();
-      gap=Math.max(gap,Math.min(distance(last,start),distance(last,end)));
+      const gapMm=Math.min(distance(last,start),distance(last,end));
+      gap=Math.max(gap,gapMm);
       need(gap<=1e-6,'选边没有依次相接，请先生成过渡曲线。');
+      if(check){
+        const joint=inspectJoin(curves[index-1],curve,edges[index-1],edges[index],gapMm,ctx);
+        junctions.push(joint);
+        if(check==='strict'){
+          need(joint.overlapMm<=1e-6,`第 ${index} 个接点两侧重叠 ${joint.overlapMm.toPrecision(6)} mm，请先修剪。`);
+          need(!joint.foldback,`第 ${index} 个接点切向折返，请先调整方向或接顺。`);
+        }
+      }
       mult[mult.length-1]=degree;
     }
     const factor=(weights.at(-1)??1)/curve.Weight(1);
@@ -84,5 +95,5 @@ export function joinSplines(edges,ctx){
     array(oc.NCollection_Array1_int,mult,hold),degree,false,true));
   const edge=edgeOf(spline,ctx),error=Math.abs(edge.length-offset);
   need(error<=Math.max(1e-5,offset*1e-5),'拼接后的长度变化超出公差。','FREEFORM_TOLERANCE');
-  return {shapes:[edge],report:{lengthMm:edge.length,maxGapMm:gap,lengthErrorMm:error,sourceCount:edges.length,degree}};
+  return {shapes:[edge],report:{lengthMm:edge.length,maxGapMm:gap,lengthErrorMm:error,sourceCount:edges.length,degree,...(check?{junctions}:{})}};
 }

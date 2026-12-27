@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import * as cad from 'replicad';
+import {scope} from '../src/modeling/freeform/exact-input.js';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {encodeProjectV4} from '../src/project-container.js';
@@ -35,11 +37,30 @@ function compare(a,b){
   }
 }
 
+// Fixed XY through the bent underside. This is a vertical height change,
+// independent of both the matching-UV guard and the lowest bounding Z.
+function undersideWitness(kernel,shape) {
+  const {hold,close}=scope();
+  try {
+    const line=hold(cad.makeLine([-8,-3,-3],[-8,-3,12]));
+    const section=hold(new kernel.oc.BRepAlgoAPI_Section(shape.wrapped,line.wrapped,true));
+    assert.ok(section.IsDone());
+    const vertices=Array.from(cad.iterTopo(hold(section.Shape()),'vertex'),hold);
+    assert.equal(vertices.length,2,'expected lower and upper intersections at (-8,-3)');
+    return Math.min(...vertices.map(v=>hold(kernel.oc.BRep_Tool.Pnt(v)).Z()));
+  } finally {close();}
+}
+
 async function build(kernel,doc){
   validateProject(doc);
-  await kernel.rebuild(doc);
+  const {bodies}=await kernel.rebuild(doc);
   const shape=kernel.activeShape(doc.features.at(-1).id);
-  return inspectDetail(kernel,shape,specOf(doc));
+  const result=inspectDetail(kernel,shape,specOf(doc));
+  if (doc.features[0].params.cage.template==='naturalFlower') {
+    result.undersideZ=undersideWitness(kernel,shape);
+    result.protection=bodies[0].subdApproximation.detailLayer?.protection;
+  }
+  return result;
 }
 
 async function product(kernel,name,doc,undoExpected) {
@@ -78,12 +99,26 @@ test('pierced light and staggered flowers, 28 mm replay and disabled detail surv
     const plain=await build(kernel,docs.plain);
     save('plain.json',JSON.stringify(plain));
     const light=await product(kernel,'light',docs.light,plain);
+    const shiftMm=Math.abs(light.before.undersideZ-plain.undersideZ);
+    assert.ok(Math.abs(shiftMm-.194577)<1e-6);
+    assert.ok(shiftMm>light.before.protection.toleranceMm);
+    assert.equal(light.before.protection.wholeUndersideVerified,false);
+    console.log(JSON.stringify({xyMm:[-8,-3],shiftMm,protection:light.before.protection}));
     const varied=await product(kernel,'varied',docs.varied,plain);
     const base=await build(kernel,docs.wideBase);
     save('wideBase.json',JSON.stringify(base));
     const wide=await product(kernel,'wide',docs.wide,light.before);
     const disabled=await product(kernel,'disabled',docs.disabled,wide.before);
+    assert.equal(disabled.before.protection,undefined);
+    assert.ok(Math.abs(disabled.before.undersideZ-base.undersideZ)<1e-7);
     for(const mode of ['before','editable','final','step']){
+      for(const result of [light,varied,wide,disabled]) {
+        const {probe,ring}=result[mode];
+        assert.equal(probe.diameterMm,2);
+        assert.equal(probe.contactVertices,0);
+        assert.equal(ring.regions.bottom.count,16*13*17);
+        assert.ok(ring.regions.bottom.maxMm<=.02);
+      }
       const rise=(result,unedited,index)=>result[mode].ring.tips[index].point[2]-unedited.ring.tips[index].point[2];
       for(const [result,unedited] of [[light,plain],[varied,plain],[wide,base]])
         assert.ok(rise(result,unedited,2)>=.30);

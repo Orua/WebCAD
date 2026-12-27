@@ -1,10 +1,11 @@
-import {PUBLIC_EDITION} from '../src/edition.js';
+import {PUBLIC_EDITION, EDITION_CAPABILITIES} from '../src/edition.js';
 import {assertPublicModules,verifyPublicOutput} from './edition-build.mjs';
 import {verifyQuickModelPreviews} from './quick-model-preview-contracts.mjs';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import {readBuildIdentity,assertBuildSourceIdentity} from './build-identity.mjs';
 import {verifyOpenSource} from './generate-open-source.mjs';
+import {reportReleaseReview} from './report-release-review.mjs';
 import {checkLicensePolicy} from './license-policy.mjs';
 import { infoMetadata, getTool, readDocs } from '../src/page-api-docs.js';
 import {assertAutomationParity} from '../src/automation-parity.js';
@@ -25,14 +26,45 @@ const root = resolve(import.meta.dirname, '..');
 const json = async path => JSON.parse(await readFile(resolve(root, path), 'utf8'));
 const outputDirectory=resolve(root,process.argv[2]||process.env.WEBCAD_DIST_DIR||'dist');
 const outputJson=path=>json(resolve(outputDirectory,path));
-// Standalone verification must follow the candidate profile, including when invoked
-// by the license gate without a build-profile environment.
-let candidateEdition='integrated';
-try{candidateEdition=(await outputJson('edition.json')).edition;}catch(error){if(error.code!=='ENOENT')throw error;}
-if(!['public','integrated'].includes(candidateEdition))throw Error('Invalid candidate edition');
-if(candidateEdition!==(PUBLIC_EDITION?'public':'integrated')){
- const child=spawnSync(process.execPath,[process.argv[1],outputDirectory],{cwd:root,env:{...process.env,WEBCAD_EDITION:candidateEdition},stdio:'inherit',windowsHide:true});
- if(child.error)throw child.error;process.exit(child.status??1);
+// A requested scope is a constraint, never a way to select a different profile.
+const configuredScope = process.env.WEBCAD_DISTRIBUTION_SCOPE;
+const scope = process.argv[3] ?? configuredScope;
+if (process.argv.length > 4 || (configuredScope !== undefined && scope !== configuredScope))
+  throw Error('Unexpected arguments or conflicting distribution scopes');
+if (scope !== undefined && !['public-web', 'integrated-web'].includes(scope))
+  throw Error(`Invalid static distribution scope: ${scope}`);
+
+const edition = await outputJson('edition.json');
+const candidateEdition = edition.edition;
+if (!['public', 'integrated'].includes(candidateEdition)) throw Error('Invalid candidate edition');
+const candidateScope = candidateEdition + '-web';
+if (scope !== undefined && scope !== candidateScope)
+  throw Error(`Distribution scope mismatch: ${candidateEdition} requires ${candidateScope}, got ${scope}`);
+if (process.env.WEBCAD_EDITION !== undefined && process.env.WEBCAD_EDITION !== candidateEdition)
+  throw Error('Configured edition differs from candidate edition');
+
+// Standalone verification with no build profile must load the actual runtime.
+if (candidateEdition !== EDITION_CAPABILITIES.edition) {
+  const child = spawnSync(process.execPath, [import.meta.filename, outputDirectory, ...process.argv.slice(3)], {
+    cwd: root, env: {...process.env, WEBCAD_EDITION: candidateEdition}, stdio: 'inherit', windowsHide: true,
+  });
+  if (child.error) throw child.error;
+  process.exit(child.status ?? 1);
+}
+const graph = await outputJson('build-modules.json');
+if (graph.edition !== candidateEdition || !Array.isArray(graph.modules) || !Array.isArray(graph.emittedFiles))
+  throw Error('Module inventory differs from candidate edition');
+if (edition.schemaVersion !== 1 || edition.services !== EDITION_CAPABILITIES.servicesPolicy ||
+    ['localPageApi', 'agentWorkspace', 'hostChannels'].some(key => edition[key] !== EDITION_CAPABILITIES[key]))
+  throw Error('Invalid candidate capability manifest');
+// Recheck the shipped helpers even when generated public/ files are absent
+// from the checkout. A clean diagnostic cannot replace the full policy gate.
+if (!PUBLIC_EDITION) {
+  const review = reportReleaseReview(outputDirectory);
+  const issues = [];
+  if (review.differences.length) issues.push('Reviewed bytes changed: ' + review.differences.map(file => file.path).join(', '));
+  if (review.inventoryMismatches.length) issues.push('Inventory mismatch: ' + review.inventoryMismatches.join(', '));
+  if (issues.length) throw Error('Integrated helper review blocked. ' + issues.join('\n'));
 }
 const metadata = infoMetadata();
 assertAutomationParity();
@@ -45,6 +77,8 @@ const [index, manifest, report] = await Promise.all([
 ]);
 const buildIdentity=assertBuildSourceIdentity((await outputJson('open-source/manifest.json')).identity,currentSourceIdentity);
 const {buildId}=buildIdentity;
+if (edition.buildId !== buildId || !isDeepStrictEqual(index.metadata.edition, EDITION_CAPABILITIES))
+  throw Error('Candidate edition or build ID differs from release artifacts');
 assertPlacementCoverage();
 await verifyOpenSource({root,outputDirectory});
 await verifyQuickModelPreviews(outputDirectory);
@@ -105,8 +139,6 @@ for(const file of [...kit.files,kit.installer]){
   if(file.sha256!==`sha256:${createHash('sha256').update(bytes).digest('hex')}`||file.sizeBytes!==bytes.length)throw new Error(`Agent kit file verification failed: ${file.url}`);
 }
 }else{
- const edition=await outputJson('edition.json'), graph=await outputJson('build-modules.json');
- if(edition.edition!=='public'||edition.buildId!==buildId||edition.agentWorkspace||edition.hostChannels)throw Error('Invalid public capability manifest');
  assertPublicModules(graph.modules);
  await verifyPublicOutput(outputDirectory);
  for(const path of ['automation/install-agent.ps1','automation/agent-kit.json','automation/remote-agent.json']){
@@ -141,10 +173,12 @@ if(!isDeepStrictEqual(routes.routes,UI_API_ROUTES))throw new Error('Agent operat
 verifyOperationContracts();
 for(const method of metadata.methods)if(!cards.get(method)?.contextPolicy)throw Error(`Missing method contextPolicy: ${method}`);
 const contextTest=spawnSync(process.execPath,['--test','tests/page-context-policy.test.mjs'],{cwd:root,encoding:'utf8',windowsHide:true});if(contextTest.status!==0)throw Error('Runtime context policy check failed: '+contextTest.stdout+contextTest.stderr);
-if(process.env.WEBCAD_DISTRIBUTION_SCOPE){
-  checkLicensePolicy(root,outputDirectory,process.env.WEBCAD_DISTRIBUTION_SCOPE);
-}else{
-  const policy=await outputJson('open-source/distribution-policy.json');
-  console.log('Distribution approval: '+policy.scopes.map(item=>`${item.scope}=${item.allowed?'APPROVED':'BLOCKED'}`).join(', ')+'; use verify-public-release.mjs before publication');
+if (scope !== undefined) {
+  checkLicensePolicy(root, outputDirectory, scope);
+  console.log(`Distribution check passed for ${scope} (${buildId})`);
+} else {
+  const policy = await outputJson('open-source/distribution-policy.json');
+  const result = policy.scopes.find(item => item.scope === candidateScope);
+  console.log(`Distribution policy for ${candidateScope}: ${result?.allowed ? 'APPROVED' : 'BLOCKED'}. Run verify-public-release.mjs before publication.`);
 }
 console.log(`Release integrity gate passed: ${report.operations.length} operations, ${report.executeActions.length} actions, ${report.uiRoutes.length} UI routes; ${PUBLIC_EDITION?'public module/asset boundary':'agent entry and kit'} and operation contracts verified (distribution approval is separate)`);

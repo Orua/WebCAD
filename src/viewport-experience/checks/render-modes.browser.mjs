@@ -1,3 +1,4 @@
+import {togglePanel, waitForViewport} from '../../../scripts/acceptance/viewport-ui.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir, writeFile} from 'node:fs/promises';
@@ -15,7 +16,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(process.env.E_APP_URL || 'http://127.0.0.1:16768/');
-  await page.waitForFunction(() => window.webcad?.api?.getState()?.summary.kernelReady);
+  await waitForViewport(page);
   const original = await page.evaluate(async () => {
     const api = window.webcad.api;
     await api.run({context: api.createRequestContext(), idempotencyKey: crypto.randomUUID(), steps: [{
@@ -28,10 +29,10 @@ try {
       action: 'body.appearance', args: {bodyIds: [id], finish: 'light-gold'}});
     await api.setView({context: api.createRequestContext(), direction: 'iso', anchorVisible: true, grid: true,
       selectedIds: [id], display: 'edges'});
-    return {state: api.getState(), cookies: document.cookie, camera: window.webcadViewportExperience.bookmarks.read()};
+    return {state: api.getState(), cookies: document.cookie, camera: window.webcad.api.getState().view.experience.camera};
   });
   const details = page.locator('.viewport-e-render-modes');
-  await details.locator(':scope > summary').click();
+  await togglePanel(page);
   const modes = details.getByRole('combobox', {name: '当前显示模式'});
   const screenshot = async name => {
     if (!evidence) return;
@@ -39,7 +40,7 @@ try {
     await page.screenshot({path: join(evidence, `E06-${name}.png`)});
   };
   const signature = () => page.evaluate(() => document.querySelector('#viewport canvas').toDataURL());
-  const readMode = () => page.evaluate(() => window.webcadViewportExperience.renderModes.read());
+  const readMode = () => page.evaluate(() => window.webcad.api.getState().view.experience.render);
   const modeling = await signature();
   await screenshot('modeling');
   await modes.selectOption('inspect');
@@ -50,12 +51,17 @@ try {
   await modes.selectOption('product');
   const product = await signature();
   assert.notEqual(product, inspect);
-  assert.equal((await readMode()).shadow, true);
+  // Check both the setting and the actual shadow render targets (two textures).
+  const textures = () => page.evaluate(() => window.webcad.api.getState({fields: ['inspection']}).inspection.framePerformance.textures);
+  assert.equal((await readMode()).contactShadow, true);
+  const withShadow = await textures();
   const shadow = details.getByLabel('接触阴影');
   await shadow.uncheck();
-  assert.equal((await readMode()).shadow, false);
+  assert.equal((await readMode()).contactShadow, false);
+  assert.equal(await textures(), withShadow - 2);
   assert.notEqual(await signature(), product);
   await shadow.check();
+  assert.equal(await textures(), withShadow);
   assert.equal(await signature(), product);
   await screenshot('product');
   const modesWithGuides = details.getByLabel('显示编辑辅助');
@@ -67,7 +73,7 @@ try {
   assert.equal(await signature(), modeling);
 
   const current = await page.evaluate(() => ({state: window.webcad.api.getState(), cookies: document.cookie,
-    camera: window.webcadViewportExperience.bookmarks.read()}));
+    camera: window.webcad.api.getState().view.experience.camera}));
   for (const field of ['selection', 'hidden', 'appearance', 'displayPreferences', 'features']) {
     assert.deepEqual(current.state[field], original.state[field]);
   }

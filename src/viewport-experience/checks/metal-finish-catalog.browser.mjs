@@ -1,3 +1,4 @@
+import {togglePanel, waitForViewport} from '../../../scripts/acceptance/viewport-ui.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
@@ -21,7 +22,7 @@ try {
     if (message.type() === 'error' && /WebGLProgram|shader/i.test(message.text())) errors.push(message.text());
   });
   await page.goto(process.env.E_APP_URL || 'http://127.0.0.1:16768/');
-  await page.waitForFunction(() => window.webcad?.api?.getState()?.summary.kernelReady);
+  await waitForViewport(page);
   const setup = await page.evaluate(async () => {
     const api = window.webcad.api;
     const context = () => api.createRequestContext();
@@ -39,11 +40,11 @@ try {
     const gl = document.querySelector('#viewport canvas').getContext('webgl2');
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     return {id, bounds: read.bounds, volume: read.volume, topology: report.geometryFingerprint,
-      camera: window.webcadViewportExperience.bookmarks.read(),
+      camera: window.webcad.api.getState().view.experience.camera,
       renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)};
   });
   const mode = page.locator('.viewport-e-render-modes');
-  await mode.locator(':scope > summary').click();
+  await togglePanel(page);
   await mode.getByRole('combobox', {name: '当前显示模式'}).selectOption('product');
   await mode.getByLabel('接触阴影').uncheck();
   const calibration = mode.getByLabel('金属调校');
@@ -70,7 +71,7 @@ try {
       const api = window.webcad.api;
       return {
         png: canvas.toDataURL('image/png').split(',')[1],
-        camera: window.webcadViewportExperience.bookmarks.read(),
+        camera: window.webcad.api.getState().view.experience.camera,
         revision: api.getState().context.revision, rendered: api.getState().display.rendered?.revision,
         resolution: [canvas.width, canvas.height],
         pixels: {sampledForeground: count, chroma: chroma / count, luma: luma / count,

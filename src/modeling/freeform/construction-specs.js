@@ -99,8 +99,8 @@ export const specs={
   },
   joinCurves:{
     name:'拼接空间曲线',result:'edge',aliases:['合并曲线','join curves'],
-    notes:'依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。',
-    fields:{curves:edge('按顺序选边',0,2,16)}
+    notes:'依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。',
+    fields:{curves:edge('按顺序选边',0,2,16),check:{...choice('接点检查',{strict:'拒绝折返与重叠',report:'仅报告'}),min:0}}
   },
   extendCurve:{
     name:'延伸空间曲线',result:'edge',aliases:['空间延长','extend curve'],
@@ -110,8 +110,8 @@ export const specs={
   },
   splitCurve:{
     name:'分割空间曲线',result:'wire',aliases:['按长度分段','曲线打断','split curve'],
-    notes:'沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。',
-    fields:{source:edge('选被分割边'),cutters:edge('可选相交边',1,0,8),unit:choice('位置单位',{fraction:'弧长比例（0–1）',mm:'距起点（mm）'}),positions:values('分割位置，逗号分隔',[.5])}
+    notes:'沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。',
+    fields:{source:edge('选被分割边'),cutters:edge('可选相交边',1,0,8),unit:choice('位置单位',{fraction:'弧长比例（0–1）',mm:'距起点（mm）'}),positions:values('分割位置，逗号分隔',[.5]),check:{...choice('交点检查',{strict:'拒绝重叠区间',legacy:'兼容旧工程'}),min:0}}
   },
 };
 export const entries=Object.entries(specs);

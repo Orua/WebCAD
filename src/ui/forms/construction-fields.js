@@ -39,6 +39,11 @@ export function constructionSummary(r){
     for(const guide of r.controls?.guides??[])if(guide.targetMm)
       values.push((guide.t?'终点':'起点')+'截面定位误差 '+guide.errorMm.toPrecision(3)+' mm');
   }
+  for(const [i,j] of (r.junctions??[]).entries()){
+    values.push(`接点 ${i+1} ${j.continuity}，间隙 ${j.gapMm.toPrecision(3)} mm，夹角 ${j.angleDeg.toFixed(4)}°，曲率差 ${j.curvatureDeltaPerMm.toPrecision(4)} mm⁻¹`+
+      (j.foldback?'，折返':'')+(j.overlapMm>1e-6?`，重叠 ${j.overlapMm.toPrecision(5)} mm`:''));
+  }
+  for(const hit of r.intersections??[])values.push(`分割边 ${hit.cutterIndex+1} ${hit.kind==='tangent'?'相切':'横交'} ${hit.angleDeg.toFixed(4)}°`);
   if(r.lengthsMm)values.push('各段长度 '+r.lengthsMm.map(x=>x.toFixed(3)).join('、')+' mm');
   if(r.anglesDeg)values.push('两端角差 '+r.anglesDeg.map(x=>x.toFixed(4)+'°').join('、'));
   return values.join('，')||'已生成，应用前请核对形状。';

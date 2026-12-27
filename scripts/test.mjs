@@ -39,7 +39,7 @@ const groups = {
     'tool-state', 'viewport-transform', 'orthographic-fit', 'dfam-inspection', 'profile-fitting', 'text-commands',
     'debug-journal', 'cad-completion', 'logo-endpoint-adaptation', 'logo-host-preparer', 'logo-placement-guide', 'native-state-projection', 'relief-reference', 'relief-photo-convert', 'relief-quality-fit-accuracy', 'state-facts', 'visual-evidence',
     'batch-capable-parity','tool-examples-schema','sweep-continuity','curve-sweep-contract','job-call-contracts','public-knowledge-cache','receipt-compact','procedural-antique-atlas','edge-batching','adaptive-scene-batching','recovery-save-queue','surface-appearance',
-    'button-quick-models','freeform-tools','space-curves','surface-construction','advanced-curves','transition-analysis','curve-construction','surface-fill','workbench-api-catalog','workbench-isolation-boundary','workbench-isolation','workbench-provenance',
+    'button-quick-models','freeform-tools','space-curves','curve-contacts','surface-construction','advanced-curves','transition-analysis','curve-construction','surface-fill','workbench-api-catalog','workbench-isolation-boundary','workbench-isolation','workbench-provenance',
   ],
   kernel: [
     'project-insertion','rebuild-performance','core-tools-regressions','d-buckle-boundary','history-compatibility','keyring-history','rod-junction','source-free-junction',
@@ -71,7 +71,7 @@ const groups = {
     'arched-bridge','edge-blend','r9-fillet-regressions','r10-fillet-regressions','body-resize','relief-fillet-261024-v2','mill-fillet-fallback','edge-picking','hanging-rod','key-ring','mushroom-rivet',
     'nipple-stud','pull-core-bar','section-curve-loft','two-piece-eyelet','quick-installation-models',
     'agent-profile-contract',
-    'drag-snap','drag-snap-controller','render-quality','display-budget-kernel','profile-edit','profile-editing','profile-primitives','profile-inspection','fit-inspection','thickness-inspection','relation-measure','relation-sample','boolean-roles','boolean-result-selection','hole-wizard','curved-draft','draft-tools',
+    'drag-snap','drag-snap-controller','render-quality','display-budget-kernel','profile-edit','profile-editing','curve-endpoints','profile-primitives','profile-inspection','profile-contacts','fit-inspection','thickness-inspection','relation-measure','relation-sample','boolean-roles','boolean-result-selection','hole-wizard','curved-draft','draft-tools',
     'advanced-integration', 'advanced-kernel', 'advanced-loft', 'align-kernel', 'curve-sweep', 'revolve-feedback',
     'kernel-postconditions','quick-model-parity','section-polyline-vertices','uniform-surface-grid',
     'curved-logo', 'projected-logo', 'fitted-surface', 'geometry-query', 'nearest-brep', 'group-explode',
@@ -140,8 +140,10 @@ if(group==='reference-browser') {
   args = ['tests/m1-e2e.mjs'];
 } else {
   const names = group === 'portable' ? [...groups.contracts, ...groups.kernel, ...groups.mcp] : groups[group];
-  console.log(`[${group}] ${names.length} test files; serial execution. Local fixtures and browser E2E are separate explicit targets.`);
-  args = ['--test', '--test-concurrency=1', ...names.map(name => `tests/${name}.test.mjs`)];
+  const gates = ['portable','contracts'].includes(group)
+    ? ['scripts/verify-release.test.mjs','tests/acceptance/audit.test.mjs'] : [];
+  console.log('[' + group + '] ' + (names.length + gates.length) + ' test files; serial execution. Local fixtures and browser E2E are separate explicit targets.');
+  args = ['--test', '--test-concurrency=1', ...gates, ...names.map(name => `tests/${name}.test.mjs`)];
 }
 const result = spawnSync(process.execPath, args, { cwd: root, env: process.env, stdio: 'inherit', windowsHide: true });
 if (result.error) stop('FAIL', result.error.message, 1);

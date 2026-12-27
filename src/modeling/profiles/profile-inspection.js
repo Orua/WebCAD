@@ -1,3 +1,4 @@
+import {ringContacts,insideMixedRing} from './profile-contacts.js';
 import {expandProfilePrimitives} from './profile-primitives.js';
 import {profileIntersections,containsAnalyticPoint,endpointsCoincide} from './profile-editing.js';
 const finitePoint = point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite);
@@ -12,10 +13,12 @@ const lineIntersection = (a,b,c,d) => {
   const u=((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]))/den;
   return t>1e-8&&t<1-1e-8&&u>1e-8&&u<1-1e-8?[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]:null;
 };
-const loopShape=(loop,byId)=>{const entities=loop?.edges?.map(ref=>byId.get(ref.entityId));if(!entities?.length||entities.some(item=>!item))return null;if(entities.length===1&&entities[0].type==='circle')return {kind:'circle',center:entities[0].centerMm,radius:entities[0].diameterMm/2};if(entities.every(item=>item.type==='line'))return {kind:'polygon',points:loop.edges.map((ref,i)=>ref.reversed?entities[i].endMm:entities[i].startMm)};return null;};
+const loopShape=(loop,byId)=>{const entities=loop?.edges?.map(ref=>byId.get(ref.entityId));if(!entities?.length||entities.some(item=>!item))return null;if(entities.length===1&&entities[0].type==='circle')return {kind:'circle',center:entities[0].centerMm,radius:entities[0].diameterMm/2};if(entities.every(item=>item.type==='line'))return {kind:'polygon',points:loop.edges.map((ref,i)=>ref.reversed?entities[i].endMm:entities[i].startMm)};if(entities.every(item=>['line','arc3'].includes(item.type)))return {kind:'mixed',entities,points:entities.map(e=>e.startMm)};return null;};
 const insidePolygon=(point,poly)=>{let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>point[1])!==(b[1]>point[1])&&point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;}return inside;};
 const edgeDistance=(point,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((point[0]-a[0])*dx+(point[1]-a[1])*dy)/(dx*dx+dy*dy)));return distance(point,[a[0]+t*dx,a[1]+t*dy]);};
 const holeContained=(outer,hole)=>{
+  // Boundary crossings are checked independently for all analytic curves.
+  if(outer.kind==='mixed')return insideMixedRing(hole.center||hole.points[0],outer.entities);
   if(outer.kind==='circle'&&hole.kind==='circle')return distance(outer.center,hole.center)+hole.radius<outer.radius-1e-8;
   if(outer.kind==='circle')return hole.points.every(point=>distance(point,outer.center)<outer.radius-1e-8);
   if(hole.kind==='circle')return insidePolygon(hole.center,outer.points)&&outer.points.every((point,i)=>edgeDistance(hole.center,point,outer.points[(i+1)%outer.points.length])>hole.radius+1e-8);
@@ -48,6 +51,11 @@ export function inspectProfileModel(profile) {
   }
   const analytic=profile.entities.filter(entity=>!entity.construction&&!issues.some(item=>item.severity==='error'&&item.entityIds.includes(entity.id)));
   for(let i=0;i<analytic.length;i++)for(let j=i+1;j<analytic.length;j++){const a=analytic[i],b=analytic[j];if(a.type==='line'&&b.type==='line')continue;try{if(a.type==='circle'&&b.type==='circle'&&distance(a.centerMm,b.centerMm)<1e-7&&Math.abs(a.diameterMm-b.diameterMm)<1e-7){issues.push(issue(`duplicate:${a.id}:${b.id}`,'duplicateCurve','重复解析圆',[a.id,b.id],a.centerMm));continue;}for(const crossing of profileIntersections(a,b)){const point=crossing.point;if(!containsAnalyticPoint(a,point))continue;const endpointA=a.type!=='circle'&&endpointsCoincide(point,a.startMm,a.endMm),endpointB=b.type!=='circle'&&endpointsCoincide(point,b.startMm,b.endMm);if(endpointA&&endpointB)continue;issues.push(issue(`cross:${a.id}:${b.id}:${crossing.id}`,'selfIntersection','解析曲线在非公共端点处相交',[a.id,b.id],point));}}catch(error){issues.push(issue(`curve:${a.id}:${b.id}`,'invalidCurve',error.message,[a.id,b.id],null));}}
+  for(const loop of profile.loops||[]){
+    ringContacts(loop,byId,(kind,message,ids,point,extra)=>{
+      issues.push(issue(`${kind}:${loop.id}:${ids.join(':')}`,kind,message,ids,point,'error',extra));
+    });
+  }
   const paths=[...(profile.loops||[]).map(path=>({...path,closed:true})),...(profile.chains||[]).map(path=>({...path,closed:false}))];
   for(const path of paths){
     if(!Array.isArray(path.edges)||!path.edges.length){issues.push(issue(`path:${path.id}:empty`,'emptyPath','路径为空',[],null));continue;}
@@ -70,6 +78,7 @@ export function inspectProfileModel(profile) {
   }
   const loopsById=new Map((profile.loops||[]).map(loop=>[loop.id,loop]));
   for(const [index,region] of (profile.regions||[]).entries()){
+    if(issues.some(item=>['invalidPoint','invalidCircle','degenerateArc','zeroLength','invalidCurve'].includes(item.kind)))continue;
     const outer=loopShape(loopsById.get(region.outerLoopId),byId);
     for(const holeId of region.holeLoopIds||[]){const hole=loopShape(loopsById.get(holeId),byId);if(outer&&hole&&!holeContained(outer,hole))issues.push(issue(`region:${index}:hole:${holeId}`,'holeOutside','孔环不完全位于所属外轮廓内部',[...(loopsById.get(holeId)?.edges||[]).map(ref=>ref.entityId)],hole.center||hole.points?.[0]||null));}
   }

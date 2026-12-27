@@ -1,14 +1,86 @@
-import {contractHash} from '../contracts/operation-schema.js';
+import {canonicalJson, contractHash} from '../contracts/operation-schema.js';
 import {errorRecovery} from '../error-recovery.js';
 import {requestContext} from '../page-context.js';
 import {preflightPreview, sameDeliveryDocument} from './delivery-preflight.js';
 
 const sameRevision = (a, b) => sameDeliveryDocument(a, b) && requestContext(a).expectedRevision === requestContext(b).expectedRevision;
 const fail = (code, message) => {throw Object.assign(new Error(message), {code});};
-const unknown = result => result?.status === 'unknown' || result?.facts?.commitState === 'unknown' ||
+const unknown = result => ['unknown','queued','running'].includes(result?.status) || result?.facts?.commitState === 'unknown' ||
+  result?.serviceCommitState === 'unknown' ||
   result?.commitState === 'unknown' || result?.error?.commitState === 'unknown' || result?.error?.serviceCommitState === 'unknown' ||
   Boolean(result?.results?.some(step => unknown(step.result)));
 const getStep = (outcome,id) => outcome.receipt?.results?.find(step => step.id === id)?.result;
+const sameValue = (a,b) => canonicalJson(a) === canonicalJson(b);
+const rejectResume = () => fail('PREVIOUS_ATTEMPT_UNKNOWN','原回执、修订或续接步骤不一致。请核对原作业，只按原计划续接未完成步骤。');
+
+// The batch and job channels may format recovery advice differently. Compare
+// the execution evidence, including the failed step, before trusting either.
+function receiptEvidence(receipt) {
+  const {idempotencyKey,status,context,progress,error,results} = receipt;
+  return {idempotencyKey,status,context:requestContext(context),progress,code:error?.code,path:error?.path,
+    commitState:error?.commitState,steps:results?.map(({id,inputFingerprint,result})=>({
+      id,inputFingerprint,status:result?.status,commitState:result?.commitState,code:result?.error?.code,path:result?.error?.path,
+    }))};
+}
+
+function confirmedFailure(receipt, result) {
+  return result?.status === 'failed' && result.commitState === 'not_committed' &&
+    [result.facts?.commitState,result.serviceCommitState,result.error?.commitState,result.error?.serviceCommitState,
+      receipt.error?.commitState].every(value=>value === undefined || value === 'not_committed');
+}
+
+function unresolvedMutation(plan, receipt) {
+  const {failedStepId,unattemptedStepIds} = receipt.progress ?? {};
+  if (!failedStepId || unattemptedStepIds?.includes(failedStepId)) return false;
+  const step = plan.find(candidate=>candidate.id===failedStepId);
+  return ['add','addMany','execute','files.import'].includes(step?.method) &&
+    !confirmedFailure(receipt,getStep({receipt},failedStepId));
+}
+
+function dependenciesAvailable(value, earlier) {
+  if (!value || typeof value !== 'object') return true;
+  if (Object.hasOwn(value,'$ref')) return typeof value.$ref === 'string' && earlier.has(value.$ref.split('.')[0]);
+  return Object.values(value).every(item => dependenciesAvailable(item,earlier));
+}
+
+// Only a failed add may replace a missing literal body ID in place. Keep live
+// operands, $ref dependencies, operation, placement and every parameter intact.
+function repairsStaleRefs(before, after, failure, current) {
+  const refs = before.args?.refs, replacements = after.args?.refs;
+  if (before.method !== 'add' || failure?.error?.code !== 'STALE_REFERENCE' || failure.error.path !== 'args.refs' ||
+      !Array.isArray(refs) || !Array.isArray(replacements) || refs.length !== replacements.length ||
+      !Array.isArray(current.bodies) || current.coverageDetails?.bodies?.complete !== true ||
+      !sameValue({...before,args:{...before.args,refs:replacements}},after)) return false;
+  const live = new Set(current.bodies.map(body => body.id));
+  return refs.every((id,index) => {
+    const replacement = replacements[index];
+    if (typeof id !== 'string') return sameValue(id,replacement);
+    return typeof replacement === 'string' && live.has(replacement) && (id === replacement || !live.has(id));
+  });
+}
+
+function validateRemainder(plan, receipt, steps, current) {
+  const {completedStepIds,failedStepId,unattemptedStepIds} = receipt.progress ?? {};
+  if (!Array.isArray(completedStepIds) || !Array.isArray(unattemptedStepIds) || !Array.isArray(steps) || !steps.length) rejectResume();
+  const remaining = plan.slice(completedStepIds.length);
+  const failed = failedStepId && !unattemptedStepIds.includes(failedStepId);
+  const attempted = failed ? [...completedStepIds,failedStepId] : completedStepIds;
+  if (!sameValue(plan.map(step=>step.id),[...attempted,...unattemptedStepIds]) ||
+      !sameValue(receipt.results?.map(step=>step.id),attempted) ||
+      receipt.results.some((step,i)=>i<completedStepIds.length && step.result?.status==='failed')) rejectResume();
+  const failure = failed && receipt.results.at(-1).result;
+  if (failed && !confirmedFailure(receipt,failure)) rejectResume();
+
+  const earlier = new Set();
+  let cursor = 0;
+  for (const step of steps) {
+    while (cursor < remaining.length && remaining[cursor].id !== step?.id) cursor++;
+    const before = remaining[cursor++];
+    if (!before || !dependenciesAvailable(step.args,earlier) ||
+        !sameValue(before,step) && !(step.id === failedStepId && repairsStaleRefs(before,step,failure,current))) rejectResume();
+    earlier.add(step.id);
+  }
+}
 
 export function createDeliverySession(api, {context:origin, timeoutMs=25000, allowFitGridAdjustment=false} = {}) {
   const originContext = requestContext(origin);
@@ -37,9 +109,13 @@ export function createDeliverySession(api, {context:origin, timeoutMs=25000, all
       return uncertain(entry, verified, pageJob, {code:'INSTANCE_MISMATCH'});
     }
     const receipt = batch.value?.receipt ?? pageJob?.result;
-    if (receipt && receipt.idempotencyKey === entry.input.idempotencyKey &&
-        sameDeliveryDocument(originContext, receipt.context) && !unknown(receipt)) {
-      return {status:receipt.status, jobId:entry.jobId, context:verified.requestContext, receipt};
+    if (unknown(pageJob) || unknown(pageJob?.result) || pageJob?.status === 'cancelled' && receipt ||
+        pageJob?.result && batch.value?.receipt && !sameValue(receiptEvidence(pageJob.result),receiptEvidence(receipt))) {
+      return uncertain(entry, verified, pageJob, pageJob?.result?.error);
+    }
+    if (['completed','partial','failed'].includes(receipt?.status) && receipt.idempotencyKey === entry.input.idempotencyKey &&
+        sameDeliveryDocument(originContext, receipt.context) && !unknown(receipt) && !unresolvedMutation(entry.input.steps,receipt)) {
+      return structuredClone({status:receipt.status, jobId:entry.jobId, context:verified.requestContext, receipt});
     }
     if (pageJob?.status === 'cancelled' && !receipt) {
       return {status:'cancelled', commitState:'not_committed', jobId:entry.jobId, context:verified.requestContext};
@@ -56,7 +132,8 @@ export function createDeliverySession(api, {context:origin, timeoutMs=25000, all
     return structuredClone(result);
   }
 
-  async function run(input) {
+  const run = input => submit(input);
+  async function submit(input, priorKey) {
     const snapshot = structuredClone(input);
     if (typeof snapshot.idempotencyKey !== 'string' || !snapshot.idempotencyKey.length || snapshot.idempotencyKey.length > 70 ||
       !Array.isArray(snapshot.steps) || !snapshot.steps.length) fail('PARAM_SCHEMA_INVALID','需要 1–70 字符的幂等键和至少一个步骤。');
@@ -65,6 +142,7 @@ export function createDeliverySession(api, {context:origin, timeoutMs=25000, all
     const hash = contractHash(JSON.stringify(snapshot));
     const existing = entries.get(idempotencyKey);
     if (existing) {
+      if (priorKey !== undefined && existing.priorKey !== priorKey) rejectResume();
       if (existing.hash !== hash) fail('IDEMPOTENCY_KEY_REUSED','此幂等键已绑定不同请求。');
       if (existing.pending) await existing.pending;
       return structuredClone(existing.outcome);
@@ -72,11 +150,19 @@ export function createDeliverySession(api, {context:origin, timeoutMs=25000, all
     if ([...entries.values()].some(entry => entry.pending || entry.outcome?.status === 'unknown')) {
       fail('PREVIOUS_ATTEMPT_UNKNOWN','先按原作业及幂等键确认前一项，再提交新作业。');
     }
-    const entry = {hash, input:snapshot, jobId:`delivery:${idempotencyKey}`};
+    // Reserve the resumed steps synchronously with the key. A new key cannot
+    // restart a step already handed to a child batch, even at the same revision.
+    if (priorKey !== undefined) {
+      const ids = new Set(snapshot.steps.map(step=>step.id));
+      for (const prior of entries.values()) {
+        if (prior.priorKey === priorKey && prior.input.steps.some(step=>ids.has(step.id))) rejectResume();
+      }
+    }
+    const entry = {hash, priorKey, input:snapshot, jobId:`delivery:${idempotencyKey}`};
     entries.set(idempotencyKey, entry);
     entry.pending = (async () => {
       try {
-        await api.submit({method:'run', args:snapshot, jobId:entry.jobId});
+        await api.submit({method:'run', args:structuredClone(snapshot), jobId:entry.jobId});
       } catch (error) {
         if (['PARAM_SCHEMA_INVALID','RESOURCE_LIMIT','IDEMPOTENCY_KEY_REUSED'].includes(error.code)) {
           entries.delete(idempotencyKey);
@@ -117,14 +203,13 @@ export function createDeliverySession(api, {context:origin, timeoutMs=25000, all
   async function resume({priorKey, context, idempotencyKey, steps}) {
     const previous = entries.get(priorKey);
     const original = previous?.outcome?.receipt;
-    const {completedStepIds = [], unattemptedStepIds = [], failedStepId} = original?.progress ?? {};
-    const permitted = new Set([...unattemptedStepIds, failedStepId].filter(id => id && !completedStepIds.includes(id)));
-    if (!['partial','failed'].includes(original?.status) || !sameRevision(context,original.context) ||
-      !steps?.length || steps.some((step,index) => !permitted.has(step.id) ||
-        index > 0 && previous.input.steps.findIndex(candidate=>candidate.id===step.id) <= previous.input.steps.findIndex(candidate=>candidate.id===steps[index-1].id))) {
-      fail('PREVIOUS_ATTEMPT_UNKNOWN','原回执、修订或续接步骤不一致。请只提交按原顺序确认未完成的步骤。');
-    }
-    return run({context,idempotencyKey,steps});
+    if (!['partial','failed'].includes(original?.status) || !sameRevision(context,original.context)) rejectResume();
+    const input = structuredClone({context,idempotencyKey,steps});
+    if (entries.has(idempotencyKey)) return submit(input,priorKey);
+    const current = await api.getState({compact:true,include:['bodiesLite'],fields:['bodies','coverageDetails']});
+    if (previous.outcome.receipt !== original || !sameRevision(input.context,current.requestContext)) rejectResume();
+    validateRemainder(previous.input.steps,original,input.steps,current);
+    return submit(input,priorKey);
   }
 
   async function adjustFitGrid({previewKey,idempotencyKey,fitGrid}) {

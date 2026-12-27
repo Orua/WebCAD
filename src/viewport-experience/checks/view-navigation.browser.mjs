@@ -1,3 +1,4 @@
+import {togglePanel, waitForViewport} from '../../../scripts/acceptance/viewport-ui.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir, writeFile} from 'node:fs/promises';
@@ -14,7 +15,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(process.env.E_APP_URL || 'http://127.0.0.1:16768/');
-  await page.waitForFunction(() => window.webcad?.api?.getState()?.summary.kernelReady);
+  await waitForViewport(page);
   const setup = await page.evaluate(async () => {
     const api = window.webcad.api;
     const steps = Array.from({length: 9}, (_, i) => ({
@@ -29,10 +30,10 @@ try {
     return {revision: state.context.revision, count: state.bodies.length, bounds: state.bodies[0].bounds};
   });
   assert.equal(setup.count, 9);
-  const read = () => page.evaluate(() => window.webcadViewportExperience.bookmarks.read());
+  const read = () => page.evaluate(() => window.webcad.api.getState().view.experience.camera);
   const before = await read();
   const details = page.locator('.viewport-e-bookmarks');
-  await details.locator('summary').click();
+  await togglePanel(page, 'bookmarks');
   const panel = details.getByRole('region', {name: '观察机位'});
   await panel.getByLabel('平滑切换').uncheck();
   await panel.getByRole('button', {name: '聚焦选中', exact: true}).click();
@@ -55,11 +56,11 @@ try {
   await panel.getByRole('button', {name: '显示全部', exact: true}).click();
   assert.equal(await page.evaluate(() => window.webcad.api.getState().view.temporaryDisplay), 'normal');
   await panel.getByLabel('以鼠标为缩放中心').check();
-  assert.equal(await page.evaluate(() => window.webcadViewportExperience.navigation.read().zoomToCursor), true);
+  assert.equal(await page.evaluate(() => window.webcad.api.getState().view.experience.navigation.zoomToCursor), true);
   const canvas = await page.locator('#viewport canvas').boundingBox();
   await page.mouse.move(canvas.x + canvas.width * .4, canvas.y + canvas.height * .3);
   await page.mouse.wheel(0, -180);
-  await page.waitForFunction(old => window.webcadViewportExperience.bookmarks.read().orthographicHeightMm < old, close.orthographicHeightMm);
+  await page.waitForFunction(old => window.webcad.api.getState().view.experience.camera.orthographicHeightMm < old, close.orthographicHeightMm);
   const after = await read();
   assert.notDeepEqual(after.target, close.target);
   const state = await page.evaluate(() => window.webcad.api.getState());

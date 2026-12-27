@@ -1,3 +1,4 @@
+import {solveSketchIntent} from './profile-sketch-intent.js';
 import {validateProfile} from './profile-model.js';
 
 const EPS=1e-8;
@@ -64,7 +65,7 @@ export function editProfileEndpoint(profile,{mode,entityId,targetId,candidateId,
     if(mode==='trim'&&!(t>EPS&&t<1-EPS))fail('此交点不在可修剪区间');
     if(mode==='extend'&&!(t>1+EPS))fail('此交点不会延伸所选端点');
   }else{
-    const circle=circleOf(source),sweep=arcSweep(source),base=angle(other,circle),a=angle(point,circle),fromOther=end==='end'?sweep:-sweep;
+    const circle=circleOf(source),sweep=arcSweep(source),base=angle(other,circle.center),a=angle(point,circle.center),fromOther=end==='end'?sweep:-sweep;
     const delta=fromOther>0?wrap(a-base):wrap(base-a),oldLength=Math.abs(fromOther);
     if(mode==='trim'&&!(delta>EPS&&delta<oldLength-EPS))fail('交点不在圆弧可修剪区间');
     if(mode==='extend'&&!(delta>oldLength+EPS&&delta<2*Math.PI-EPS))fail('交点不会沿原圆延伸所选端点');
@@ -72,7 +73,12 @@ export function editProfileEndpoint(profile,{mode,entityId,targetId,candidateId,
     source.midMm=add(circle.center,[circle.radius*Math.cos(midpointAngle),circle.radius*Math.sin(midpointAngle)]);
   }
   source[end==='start'?'startMm':'endMm']=point;
-  return next;
+  // A driven dimension must never silently move the chosen intersection.
+  const solved=solveSketchIntent(next).profile;
+  const edited=solved.entities.find(item=>item.id===entityId);
+  if(!near(edited.startMm,source.startMm)||!near(edited.endMm,source.endMm))
+    fail('草图约束会移动修剪或延伸端点，请先调整约束');
+  return solved;
 }
 
 export function trimProfileCircle(profile,{entityId,targetId,startCandidateId,endCandidateId,keepSide='ccw'}){

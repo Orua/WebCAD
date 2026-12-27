@@ -1,3 +1,4 @@
+import {togglePanel, waitForViewport} from '../../../scripts/acceptance/viewport-ui.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir, writeFile} from 'node:fs/promises';
@@ -19,7 +20,7 @@ try {
     if (message.type() === 'error' && /WebGLProgram|shader/i.test(message.text())) errors.push(message.text());
   });
   await page.goto(process.env.E_APP_URL || 'http://127.0.0.1:16768/');
-  await page.waitForFunction(() => window.webcad?.api?.getState()?.summary.kernelReady);
+  await waitForViewport(page);
   const geometry = await page.evaluate(async () => {
     const api = window.webcad.api;
     const context = () => api.createRequestContext();
@@ -65,8 +66,8 @@ try {
       });
       const state = window.webcad.api.getState();
       return {pixels, screen: [canvas.width, canvas.height], revision: state.context.revision,
-        rendered: state.display.rendered?.revision, camera: window.webcadViewportExperience.bookmarks.read(),
-        transparency: window.webcadViewportExperience.transparency?.read() ?? null};
+        rendered: state.display.rendered?.revision, camera: window.webcad.api.getState().view.experience.camera,
+        transparency: state.view.experience.transparency};
     });
     if (evidence) {
       await mkdir(evidence, {recursive: true});
@@ -76,9 +77,9 @@ try {
   };
 
   if (!baselineOnly) {
-    await page.locator('.viewport-e-render-modes > summary').click();
+    await togglePanel(page);
     await page.getByLabel('交叉透明排序').uncheck();
-    await page.locator('.viewport-e-render-modes > summary').click();
+    await togglePanel(page);
   }
   const before = await capture('before');
   const wrong = before.pixels[0][0] <= before.pixels[0][2] || before.pixels[1][2] <= before.pixels[1][0];
@@ -87,9 +88,9 @@ try {
     if (evidence) await writeFile(join(evidence, 'E06-crossing-baseline.json'), JSON.stringify({geometry, before}, null, 2));
     console.log(JSON.stringify({baseline: before.pixels}));
   } else {
-    await page.locator('.viewport-e-render-modes > summary').click();
+    await togglePanel(page);
     await page.getByLabel('交叉透明排序').check();
-    await page.locator('.viewport-e-render-modes > summary').click();
+    await togglePanel(page);
     const after = await capture('after');
     const [left, right, occluded] = after.pixels;
     assert.ok(left[0] > left[2] + 15 && right[2] > right[0] + 15, JSON.stringify(after));
@@ -103,10 +104,10 @@ try {
     assert.equal(after.transparency.active, true);
 
     const options = page.locator('.viewport-e-render-modes');
-    await options.locator(':scope > summary').click();
+    await togglePanel(page);
     await options.getByRole('combobox', {name: '当前显示模式'}).selectOption('product');
     await options.getByLabel('接触阴影').uncheck();
-    await options.locator(':scope > summary').click();
+    await togglePanel(page);
     const product = await capture('product');
     assert.deepEqual(cameraDifferences(before.camera, product.camera), []);
     assert.equal(product.rendered, after.rendered);
@@ -114,12 +115,12 @@ try {
     assert.ok(product.pixels[0][0] > product.pixels[0][2] && product.pixels[1][2] > product.pixels[1][0],
       JSON.stringify(product));
 
-    const textures = () => page.evaluate(() => window.webcadViewportExperience.framePerformance.read().textures);
+    const textures = () => page.evaluate(() => window.webcad.api.getState({fields: ['inspection']}).inspection.framePerformance.textures);
     const activeTextures = await textures();
-    await options.locator(':scope > summary').click();
+    await togglePanel(page);
     await options.getByLabel('交叉透明排序').uncheck();
     assert.ok(await textures() < activeTextures, 'turning off sorting should release its render targets');
-    assert.equal(await page.evaluate(() => window.webcadViewportExperience.transparency.read().active), false);
+    assert.equal(await page.evaluate(() => window.webcad.api.getState().view.experience.transparency.active), false);
     if (evidence) await writeFile(join(evidence, 'E06-crossing-result.json'), JSON.stringify({geometry, before, after, product, activeTextures, disabledTextures: await textures()}, null, 2));
     console.log(JSON.stringify({before: before.pixels, after: after.pixels, mode: after.transparency}));
   }

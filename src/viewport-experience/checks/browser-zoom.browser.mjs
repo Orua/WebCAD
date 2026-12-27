@@ -1,3 +1,4 @@
+import {waitForViewport} from '../../../scripts/acceptance/viewport-ui.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir, writeFile} from 'node:fs/promises';
@@ -21,7 +22,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(process.env.E_APP_URL || 'http://127.0.0.1:16768/');
-  await page.waitForFunction(() => window.webcad?.api?.getState()?.summary.kernelReady);
+  await waitForViewport(page);
   const layout = await page.evaluate(() => ({ratio: devicePixelRatio, cssWidth: innerWidth, cssHeight: innerHeight,
     actual: document.querySelector('#viewport canvas').width}));
   assert.ok(Math.abs(layout.ratio - 1.25) < 1e-9, JSON.stringify(layout));

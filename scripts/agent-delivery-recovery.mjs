@@ -14,6 +14,10 @@ const browser = await launchDeliveryBrowser();
 const log = {};
 try {
   const {api,page} = await openDeliveryPage(browser,url);
+  const {buildId} = await api.info();
+  log.buildId = buildId;
+  if (process.env.WEBCAD_DELIVERY_EXPECTED_BUILD) assert.equal(buildId,process.env.WEBCAD_DELIVERY_EXPECTED_BUILD);
+  await page.waitForFunction(()=>!window.webcad.api.getState({compact:true,fields:['summary']}).summary.busy);
   const start = (await api.getState({compact:true})).requestContext;
   const session = createDeliverySession(api,{context:start});
   const card = await api.getTool({id:'box'});
@@ -55,20 +59,44 @@ try {
   assert.equal(log.partial.status,'partial',JSON.stringify(log.partial));
   assert.deepEqual(log.partial.receipt.progress.completedStepIds,['rename']);
   assert.deepEqual(log.partial.receipt.progress.unattemptedStepIds,['inspect']);
+  assert.equal(log.partial.receipt.error.code,'STALE_REFERENCE');
+  assert.equal(log.partial.receipt.error.commitState,'not_committed');
   await assert.rejects(attempt.resume({priorKey:'partial',context:log.partial.context,idempotencyKey:'repeat-rename',steps:[request.steps[0]]}),{code:'PREVIOUS_ATTEMPT_UNKNOWN'});
+  assert.equal(submissions,1);
   submissions=0;
-  blackout=true;
   const remainder = {context:log.partial.context,idempotencyKey:'remainder',steps:[
     {...request.steps[1],args:{op:'hole',refs:[plateId],params:hole.params}}, request.steps[2],
   ]};
-  log.unknown = await attempt.resume({...remainder,priorKey:'partial'});
+  const continuation = {...remainder,priorKey:'partial'};
+  log.blocked = [];
+  for (const [name,change] of [
+    ['method',([drill])=>{drill.method='execute';}],
+    ['radius',([drill])=>{drill.args.params.radius=2;}],
+    ['dependency',([,inspect])=>{inspect.args.bodyId.$ref='rename.createdBodyIds.0';}],
+    ['missing-source',([drill])=>{drill.args.refs=['another-missing'];}],
+  ]) {
+    const changed=structuredClone(continuation);
+    change(changed.steps);
+    await assert.rejects(attempt.resume(changed),{code:'PREVIOUS_ATTEMPT_UNKNOWN'});
+    log.blocked.push(name);
+  }
+  assert.equal(submissions,0);
+  const beforeRepair = await api.getState({compact:true,include:['features','bodies']});
+  assert.deepEqual(beforeRepair.requestContext,log.partial.context);
+  assert.deepEqual(beforeRepair.bodies.map(body=>body.id),[plateId]);
+  assert.equal(beforeRepair.features.filter(feature=>feature.op==='hole').length,0);
+  blackout=true;
+  log.unknown = await attempt.resume(continuation);
   assert.equal(log.unknown.status,'unknown');
+  await assert.rejects(attempt.resume({...continuation,idempotencyKey:'during-blackout'}),{code:'PREVIOUS_ATTEMPT_UNKNOWN'});
   await assert.rejects(attempt.run({...remainder,idempotencyKey:'another-key'}),{code:'PREVIOUS_ATTEMPT_UNKNOWN'});
   blackout = false;
   log.settled = await attempt.reconcile('remainder',{wait:25000});
   assert.equal(log.settled.status,'completed',JSON.stringify(log.settled));
   log.replay = await attempt.run(remainder);
   assert.deepEqual(log.replay.receipt,log.settled.receipt);
+  assert.deepEqual(await attempt.resume(continuation),log.settled);
+  await assert.rejects(attempt.resume({...continuation,idempotencyKey:'repeat-drill'}),{code:'PREVIOUS_ATTEMPT_UNKNOWN'});
   assert.equal(submissions,1);
   await assert.rejects(attempt.run({...remainder,steps:[remainder.steps[0]]}),{code:'IDEMPOTENCY_KEY_REUSED'});
   const state = await api.getState({include:['features','bodies','summary'],compact:true});
@@ -119,7 +147,9 @@ try {
     },
   });
   assert.equal(log.delivery.status,'delivered',JSON.stringify(log.delivery.failure));
-  console.log(JSON.stringify({status:'PASS',featureCount:state.features.length,drillCount:1,submissions,volume:log.delivery.measurement.result.volume,stepPid:log.delivery.readback.step.readerPid}));
+  log.summary={status:'PASS',buildId,blocked:log.blocked,featureCount:state.features.length,drillCount:1,submissions,
+    volume:log.delivery.measurement.result.volume,hostPid:process.pid,stepPid:log.delivery.readback.step.readerPid};
+  console.log(JSON.stringify(log.summary));
 } catch (error) {
   log.error = {message:error.message,stack:error.stack};
   throw error;

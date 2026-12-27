@@ -1,3 +1,4 @@
+import {togglePanel, waitForViewport} from '../../../scripts/acceptance/viewport-ui.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir, writeFile} from 'node:fs/promises';
@@ -19,7 +20,7 @@ async function startPage() {
     if (message.type() === 'error' && /WebGLProgram|shader/i.test(message.text())) errors.push(message.text());
   });
   await page.goto(url);
-  await page.waitForFunction(() => window.webcad?.api?.getState()?.summary.kernelReady);
+  await waitForViewport(page);
   return page;
 }
 
@@ -80,7 +81,7 @@ try {
       grid: false, selectedIds: []});
     return api.getState().bodies[0].id;
   });
-  await metals.locator('.viewport-e-render-modes > summary').click();
+  await togglePanel(metals);
   await metals.getByRole('combobox', {name: '当前显示模式'}).selectOption('product');
   const calibration = metals.getByLabel('金属调校');
   const hash = () => metals.evaluate(async () => {
