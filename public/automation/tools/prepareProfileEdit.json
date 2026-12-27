@@ -2,7 +2,7 @@
   "id": "prepareProfileEdit",
   "title": "prepareProfileEdit",
   "category": "page-method",
-  "version": "2.1.14",
+  "version": "2.1.15",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -251,5 +251,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2618d49c13fd3c0f95121e23b0bbf65b279da11b15bb4954fed438fb9ba4fe3c"
+  "docsHash": "sha256:0e822c09c5f7010306fafcc12730dc519967121e35949fedcec1cf16703d284a"
 }

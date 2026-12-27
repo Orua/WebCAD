@@ -8,7 +8,7 @@
   "title": "撤销",
   "description": "args:{}；撤销一个已提交步骤。",
   "category": "command",
-  "version": "2.1.14",
+  "version": "2.1.15",
   "implementationStatus": "implemented",
   "contractStatus": "page-command",
   "runtimeAvailability": "requires_ready_page",
@@ -230,5 +230,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3c1c88bec0cf40fb499335751b37bcee9e4a3ba2b080d284a2a34badbfdcfd71"
+  "docsHash": "sha256:c6f1afd36bdba94e642c862b76c65ce0795cf5af3d23b404d41c14637e497f4b"
 }

@@ -2,7 +2,7 @@
   "id": "reliefWizard",
   "title": "reliefWizard",
   "category": "page-method",
-  "version": "2.1.14",
+  "version": "2.1.15",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -304,5 +304,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:62c4eb6fdf1a13f8eaee848f00ea7163df9058cbadb26694d5e84a57adf169d6"
+  "docsHash": "sha256:75e4bf77b663c72df413fd462efd438d0f7822fb3485b3ac25b3fa020f004106"
 }

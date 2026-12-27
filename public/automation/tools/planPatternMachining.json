@@ -2,7 +2,7 @@
   "id": "planPatternMachining",
   "title": "planPatternMachining",
   "category": "page-method",
-  "version": "2.1.14",
+  "version": "2.1.15",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -306,5 +306,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:2db1920aee581e5c17a526f620532498e7edc572d9da0ba2cff2ca58500c2334"
+  "docsHash": "sha256:a51d5bab04e4a85201ce36ec131387536713f5ac3f14396e4cbd80e6959fe5cd"
 }
