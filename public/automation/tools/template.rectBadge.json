@@ -207,10 +207,10 @@
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "validationMode": "schema-validation-with-kernel-prerequisites",
   "documentLimits": {
     "maxFeatures": 2000,
@@ -685,5 +685,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7a5de24b8493c4387b377bbcf83cd42e115e9fc068663255d67a75766f36a092"
+  "docsHash": "sha256:6b37c4af5d7ced584879f27735d10bf9b8b3ce68d6d59d4441dad94970f924ce"
 }

@@ -1,6 +1,6 @@
 # api.exact-source-assets
 
-STEP/STP/BREP/BRP 每源256MiB，通过files.register的真实二进制资源导入；UI打开与插入预览共用。原字节按SHA-256存于v4 ZIP资产，别名归一step/brep；导入当前曲面实体不会恢复来源软件的鼻眼等语义或特征配方。v4工程的展开字节数、ZIP条目数与JSON元数据限额由files.capabilities().projectContainerLimits返回。运行工程最多2000特征，旧JSON/v3仍可读取。当前会话在全部保留状态都不再引用源资产后回收；默认保存仅保留最终对象必需的几何资产，不承诺保留导入原件、配方或时间线。STEP/BREP导出也走二进制资源，不在Agent回执内回传base64。IGES及Logo转换预算不变，Services精确检查点仍独立20MiB。输入预算不代表全范围性能保证；真实内核失败/超时保留原工程。读取files.capabilities().typedByteBudgets并使用唯一idempotencyKey以便安全取回同次导入回执。
+STEP/STP/BREP/BRP 每源256MiB，通过files.register的真实二进制资源导入；UI打开与插入预览共用。原字节按SHA-256存于v4 ZIP资产，别名归一step/brep；导入当前曲面实体不会恢复来源软件的鼻眼等语义或特征配方。v4工程的展开字节数、ZIP条目数与JSON元数据限额由files.capabilities().projectContainerLimits返回。运行工程最多2000特征，旧JSON/v3仍可读取。当前会话在全部保留状态都不再引用源资产后回收；默认保存仅保留最终对象必需的几何资产，不承诺保留导入原件、配方或时间线。STEP/BREP导出也走二进制资源，不在Agent回执内回传base64。IGES及Logo转换预算不变，历史精确检查点仍独立20MiB。输入预算不代表全范围性能保证；真实内核失败/超时保留原工程。读取files.capabilities().typedByteBudgets并使用唯一idempotencyKey以便安全取回同次导入回执。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -31,8 +31,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -90,14 +88,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision

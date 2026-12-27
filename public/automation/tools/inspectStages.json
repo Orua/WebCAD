@@ -2,7 +2,7 @@
   "id": "inspectStages",
   "title": "inspectStages",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -149,6 +149,10 @@
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -212,5 +216,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2c2b45c42116ef72591577de152b2ba6428c2c3a36b084b212a0663c3392e333"
+  "docsHash": "sha256:d92a1d11d9915599d200b03ca335eeafd7b0e17f0b98d8f206bbf615add4b3e6"
 }

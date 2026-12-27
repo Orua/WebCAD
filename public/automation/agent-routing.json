@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:c7073885398b174a3f5cf161a82e4351223648e2ec84e1e807df1360d8ca553f",
-  "docsHash": "sha256:260c55b44d1b9326b36baacab5e4c010e50a6e972d9abad1eb61dcb1c8bb435d",
+  "catalogHash": "sha256:4d9082b5b92495e827ff41c0a949a17a410f7c2222b1fcf0778b965f91865221",
+  "docsHash": "sha256:b329de023da718baf106211e573db9d4e8c54c6232733268f407bb1ae5d25f31",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -665,8 +665,6 @@
         "getState",
         "getJob",
         "getBatchReceipt",
-        "getServicesJob",
-        "getServicesRequest",
         "getTool"
       ],
       "note": "Use error.recovery/userMessage; retain raw code/requestId for audit. Reconcile unknown before replay. Preview is conditional on unchanged intent, new mechanism and shared budget; never auto-retry, change dimensions, switch kernel or claim rollback without readback.",
@@ -1171,8 +1169,7 @@
         "applyPreparedOperation",
         "readLogo",
         "exportDrawing",
-        "getServices",
-        "getServicesCapabilities",
+        "getLogoConverter",
         "planPatternMachining",
         "meshHeightfieldRelief",
         "heightfieldSculpt",

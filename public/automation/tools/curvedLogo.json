@@ -862,7 +862,7 @@
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "sketchProfile",
@@ -949,10 +949,10 @@
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "deprecated",
-  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the browser kernel, not a missing Services operation.",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "deprecated": true,
   "replacement": "logo",
   "label": "曲面 LOGO",
@@ -1230,6 +1230,10 @@
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
       },
       {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
+      },
+      {
         "id": "reliefShoulder",
         "chooseWhen": "已登记的浮雕肩部过渡几何；不是任意倒圆或整体造型。"
       },
@@ -1297,5 +1301,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:e3a8e6725154ee34b0b68defad12789b91bb69d5adcd45961ab85ec41097e34b"
+  "docsHash": "sha256:70d60b082443d5e4bf5cba833ab6c0fc38ef5eaf58e38553d6beb2b00d504024"
 }

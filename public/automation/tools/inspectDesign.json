@@ -2,7 +2,7 @@
   "id": "inspectDesign",
   "title": "inspectDesign",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -394,5 +394,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:66417fbb480aa0feca17485434ab213ae09ab23c8e300241e5da5aebcdbcbc96"
+  "docsHash": "sha256:276d6fcbd3439e67b89a2d5f722d2568456a0fc6ea5f7d5d5a57379bd6e16ff1"
 }

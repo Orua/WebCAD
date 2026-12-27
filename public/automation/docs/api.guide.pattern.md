@@ -5,7 +5,7 @@
 准备：明确真实尺寸、凹凸方向/深度、目标实体与支撑面，取得来源轮廓/高度数据；核对孔、细节与坐标标架。资源ID不是磁盘路径，来源必须由当前宿主支持的文件链路获取，不限定某个下载工具。
 路线：先读 api.pattern-machining，调用 planPatternMachining；根据返回的 blockers/候选能力读 api.logo、api.relief-taxonomy 或 api.mesh-relief-edit，再读目标卡。规划返回可行方向，不证明计算已成功。
 阶段：来源解析 → 轮廓/高度审阅 → 定位与适用范围核对 → 预览或计算 → 明确提交 → 核对结果 → 用户需要时导出。readLogo/prepare/preview 的返回值不能当最终加工回执。外部上传仍遵守来源授权。
-限制：读取当前卡和 getServicesCapabilities 的适用面、精度、来源复杂度与输出类型；不将平面成功外推到柱面/自由曲面。meshBoolean 不会自动得到精确 STEP。
+限制：读取当前卡和 getState 中的适用面、精度、来源复杂度与输出类型；不将平面成功外推到柱面/自由曲面。meshBoolean 不会自动得到精确 STEP。
 失败：区分来源没取得、轮廓不闭合、孔解释错误、支撑面不兼容、服务请求失败和未知提交。保留来源与诊断；不删细节/孔洞、不用粗网格、不改变深度来掩盖失败。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
@@ -37,8 +37,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -96,14 +94,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision

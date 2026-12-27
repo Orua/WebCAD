@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
-  "pageApiVersion": "2.1.16",
-  "buildId": "53cd7356e0c987cbefc3cecd2893029e1fa54975-src-cc6c257b728ba52b",
-  "catalogHash": "sha256:c7073885398b174a3f5cf161a82e4351223648e2ec84e1e807df1360d8ca553f",
-  "docsHash": "sha256:260c55b44d1b9326b36baacab5e4c010e50a6e972d9abad1eb61dcb1c8bb435d",
+  "pageApiVersion": "2.2.0",
+  "buildId": "8708f3cdda6c0cb33b240b1d2bf62e70083f2923-src-b317acb93821d2a8",
+  "catalogHash": "sha256:4d9082b5b92495e827ff41c0a949a17a410f7c2222b1fcf0778b965f91865221",
+  "docsHash": "sha256:b329de023da718baf106211e573db9d4e8c54c6232733268f407bb1ae5d25f31",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -294,6 +294,13 @@
       ],
       "method": "getDebugReport",
       "usage": "按source/level/query筛选。复制/下载为宿主clipboard/download动作，API返回相同诊断数据供宿主保存；不宣称已写盘。不读取服务器磁盘日志。"
+    },
+    "deform": {
+      "tools": [
+        "deform"
+      ],
+      "method": "execute",
+      "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
     },
     "detailAction": {
       "tools": [
@@ -841,6 +848,14 @@
       "method": "execute",
       "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
     },
+    "localCalculation": {
+      "tools": [
+        "getLocalCalculation",
+        "setLocalCalculation"
+      ],
+      "method": "setLocalCalculation",
+      "usage": "设置本地计算提醒时间，单位毫秒，范围 1000–600000。"
+    },
     "loft": {
       "tools": [
         "loft",
@@ -855,8 +870,6 @@
         "reviewLogo",
         "logoWizard",
         "logo",
-        "getServices",
-        "getServicesCapabilities",
         "preview.start",
         "preview.commit",
         "preview.cancel"
@@ -872,6 +885,14 @@
       ],
       "method": "exportDrawing",
       "usage": "LOGO识别后下载原毫米轮廓DXF；API先readLogo取得logoId，再exportDrawing({context,logoId,format:\"dxf\"})。保留外环和孔洞，不创建实体，不自动确认描摹精度。"
+    },
+    "logoFileSettings": {
+      "tools": [
+        "getLogoConverter",
+        "setLogoConverter"
+      ],
+      "method": "setLogoConverter",
+      "usage": "仅设置标志识别的文件转换地址。"
     },
     "logoReview": {
       "tools": [
@@ -1725,45 +1746,6 @@
       "method": "setView",
       "usage": "实体模式左键拖框选，左向右全包含、右向左相交，Shift/Ctrl追加，Escape取消；Alt+左键保留旋转。selectRectangle 显式指定当前视口 0..1 矩形，分屏须用 view 指定可见的 front、top、right 或 perspective。相交模式处理近远裁剪面，仍按对象投影包围框判定。"
     },
-    "servicesFeatureCompile": {
-      "tools": [
-        "feature.compileServices",
-        "getServicesCapabilities",
-        "getServicesRouting",
-        "getState",
-        "getServicesRequest"
-      ],
-      "method": "execute",
-      "usage": "原特征属性→Services 精确计算为每次显式远程；普通新建/编辑在 setServices 设 allowGeometryUploads:true 后按同一 ExecutionRouter 选择。getServicesRouting 读取原因。失败保留工程，未知任务先核对，不自动重算。"
-    },
-    "servicesJobRecovery": {
-      "tools": [
-        "getServicesJob",
-        "recoverServicesJob"
-      ],
-      "method": "recoverServicesJob",
-      "usage": "先核对 interrupted 旧任务，再明确授权一次环境恢复；几何失败、未知或仍运行任务不会重算。"
-    },
-    "servicesSettings": {
-      "tools": [
-        "getServices",
-        "setServices",
-        "getServicesCapabilities",
-        "getServicesRouting",
-        "clearServicesCredential"
-      ],
-      "method": "setServices",
-      "usage": "主界面维护统一计算接口地址，可传本站相对路径或带域名/IP/端口的完整URL；地址即启用，相对/同域地址自动连接，无额外勾选；说明使用问号title。跨域端使用专用授权。context、url、authMode、credential、enabled、localTimeoutMs、serverWaitMs；人工与API共用5秒限时hello随机挑战握手，仅验证连接、协议及授权，不初始化运行时或查询队列；成功才保存，失败明确未保存。所有后台工具共享配置。getServicesRouting读取实际分流原因；不回显授权。"
-    },
-    "servicesWaitDecision": {
-      "tools": [
-        "decideServicesWait",
-        "getServicesRouting",
-        "getServicesJob"
-      ],
-      "method": "decideServicesWait",
-      "usage": "服务器达到可配置等待时间时，选择 continue 续查同任务，或 stop 终止受控任务；不创建新计算。"
-    },
     "sewFaces": {
       "tools": [
         "sewFaces"
@@ -2185,6 +2167,7 @@
     "curvedLogo": "曲面 LOGO",
     "cut": "相减",
     "cylinder": "圆柱",
+    "deform": "实体变形",
     "draftByPlane": "平面拔模",
     "draftFaces": "受限拔模 / 拔模",
     "ellipsoid": "椭球",
@@ -2215,7 +2198,7 @@
     "jsWorkbenchSolid": "脚本工作台 / 读取脚本工作台组合建模操作 / 读取扩展函数契约 / 列出脚本工作台实例 / 读取脚本工作台 / 写入或替换工作台脚本 / 设置工作台参数 / 预览工作台构建 / 应用成功预览 / 取消工作台预览 / getState",
     "linearPattern": "直线阵列",
     "loft": "放样 / 轮廓放样",
-    "logo": "LOGO / readLogo / reviewLogo / logoWizard / getServices / getServicesCapabilities / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",
+    "logo": "LOGO / readLogo / reviewLogo / logoWizard / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览",
     "meshBoolean": "网格布尔（STL） / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / getState / 导出文件",
     "meshHeightfieldRelief": "高度图浮雕（网格） / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数或抑制特征 / getState",
     "meshReconstruct": "网格曲面重建 / inspectMeshReconstruction / 空间样条曲线 / 新增几何 / getState / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 撤销 / 重做",
@@ -2284,9 +2267,7 @@
     "wrapCurveOnFace": "曲面包覆线 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
     "heightfieldSculpt": "高度图浮雕精修 / 修改参数或抑制特征 / 高度图浮雕（网格） / 撤销 / 重做 / getState",
     "meshReconstructionAction": "预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 新增几何 / 空间样条曲线",
-    "servicesWaitDecision": "decideServicesWait / getServicesRouting / getServicesJob",
     "reliefTopologyUpgrade": "prepareReliefTopologyUpgrade / 修改参数或抑制特征 / getState",
-    "servicesJobRecovery": "getServicesJob / recoverServicesJob",
     "selectTool": "选择 / setView / selectRectangle / 取消预览",
     "quickDrawing": "快速出图 / getState / createDrawing / exportDrawing / 下载文件",
     "drawingCreate": "createDrawing",
@@ -2338,8 +2319,8 @@
     "languageSettings": "语言 / setView",
     "agentGuide": "Agent 配置 / connect / getTools / readDocs",
     "agentPanel": "getAgentPanel / configureAgentPanel / setAgentPanel / getUILayout / setView",
-    "servicesSettings": "计算设置 / getServices / setServices / getServicesCapabilities / getServicesRouting / clearServicesCredential",
-    "servicesFeatureCompile": "Services 原特征编译 / getServicesCapabilities / getServicesRouting / getState / getServicesRequest",
+    "logoFileSettings": "标志文件转换 / getLogoConverter / setLogoConverter",
+    "localCalculation": "本地计算设置 / getLocalCalculation / setLocalCalculation",
     "metalMaterials": "getMetalMaterials / setMetalMaterials",
     "displayPreferences": "渲染设置 / setDisplayPreferences",
     "panels": "setView",

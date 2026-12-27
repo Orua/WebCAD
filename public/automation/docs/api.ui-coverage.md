@@ -223,6 +223,13 @@
     "method": "execute",
     "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
   },
+  "deform": {
+    "tools": [
+      "deform"
+    ],
+    "method": "execute",
+    "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+  },
   "draftByPlane": {
     "tools": [
       "draftByPlane"
@@ -475,8 +482,6 @@
       "reviewLogo",
       "logoWizard",
       "logo",
-      "getServices",
-      "getServicesCapabilities",
       "preview.start",
       "preview.commit",
       "preview.cancel"
@@ -1104,15 +1109,6 @@
     ],
     "method": "execute"
   },
-  "servicesWaitDecision": {
-    "tools": [
-      "decideServicesWait",
-      "getServicesRouting",
-      "getServicesJob"
-    ],
-    "method": "decideServicesWait",
-    "usage": "服务器达到可配置等待时间时，选择 continue 续查同任务，或 stop 终止受控任务；不创建新计算。"
-  },
   "reliefTopologyUpgrade": {
     "tools": [
       "prepareReliefTopologyUpgrade",
@@ -1121,14 +1117,6 @@
     ],
     "method": "execute",
     "usage": "只读预览策略差异后按同修订明确应用；不改设计尺寸、不静默迁移旧工程。"
-  },
-  "servicesJobRecovery": {
-    "tools": [
-      "getServicesJob",
-      "recoverServicesJob"
-    ],
-    "method": "recoverServicesJob",
-    "usage": "先核对 interrupted 旧任务，再明确授权一次环境恢复；几何失败、未知或仍运行任务不会重算。"
   },
   "selectTool": {
     "tools": [
@@ -1590,27 +1578,21 @@
     "method": "setAgentPanel",
     "usage": "configureAgentPanel({context,url})保存助手页面地址；setAgentPanel({context,visible:true/false})接入当前工程或退出并解锁。Agent入口及连接成功自动focus:true、toolbar:false；退出恢复原布局，活动任务保留并在完成后进入专注。getAgentPanel和getUILayout读回连接及布局。工程、历史、相机和dirty保留。"
   },
-  "servicesSettings": {
+  "logoFileSettings": {
     "tools": [
-      "getServices",
-      "setServices",
-      "getServicesCapabilities",
-      "getServicesRouting",
-      "clearServicesCredential"
+      "getLogoConverter",
+      "setLogoConverter"
     ],
-    "method": "setServices",
-    "usage": "主界面维护统一计算接口地址，可传本站相对路径或带域名/IP/端口的完整URL；地址即启用，相对/同域地址自动连接，无额外勾选；说明使用问号title。跨域端使用专用授权。context、url、authMode、credential、enabled、localTimeoutMs、serverWaitMs；人工与API共用5秒限时hello随机挑战握手，仅验证连接、协议及授权，不初始化运行时或查询队列；成功才保存，失败明确未保存。所有后台工具共享配置。getServicesRouting读取实际分流原因；不回显授权。"
+    "method": "setLogoConverter",
+    "usage": "仅设置标志识别的文件转换地址。"
   },
-  "servicesFeatureCompile": {
+  "localCalculation": {
     "tools": [
-      "feature.compileServices",
-      "getServicesCapabilities",
-      "getServicesRouting",
-      "getState",
-      "getServicesRequest"
+      "getLocalCalculation",
+      "setLocalCalculation"
     ],
-    "method": "execute",
-    "usage": "原特征属性→Services 精确计算为每次显式远程；普通新建/编辑在 setServices 设 allowGeometryUploads:true 后按同一 ExecutionRouter 选择。getServicesRouting 读取原因。失败保留工程，未知任务先核对，不自动重算。"
+    "method": "setLocalCalculation",
+    "usage": "设置本地计算提醒时间，单位毫秒，范围 1000–600000。"
   },
   "metalMaterials": {
     "tools": [
@@ -2182,8 +2164,6 @@ getModelLibrary: contextPolicy=none
 updateModelLibrary: contextPolicy=revision
 resolveModelLibrary: contextPolicy=identity
 planPatternMachining: contextPolicy=identity
-decideServicesWait: contextPolicy=none
-recoverServicesJob: contextPolicy=none
 prepareReliefTopologyUpgrade: contextPolicy=identity
 sampleReliefHeight: contextPolicy=identity
 prepareReliefSculpt: contextPolicy=identity
@@ -2241,14 +2221,8 @@ getAgentPanel: contextPolicy=none
 configureAgentPanel: contextPolicy=revision
 setAgentPanel: contextPolicy=revision
 markLocation: contextPolicy=revision
-getServices: contextPolicy=none
-setServices: contextPolicy=revision
-getServicesCapabilities: contextPolicy=none
-getServicesRouting: contextPolicy=none
-clearServicesCredential: contextPolicy=revision
-getServicesJob: contextPolicy=none
-getServicesRequest: contextPolicy=none
-cancelServicesJob: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
 getLogoConverter: contextPolicy=none
 setLogoConverter: contextPolicy=revision
 convertLogoPdf: contextPolicy=revision

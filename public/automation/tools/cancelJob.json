@@ -2,7 +2,7 @@
   "id": "cancelJob",
   "title": "cancelJob",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -106,10 +106,6 @@
         "chooseWhen": "等待指定修订变化或 job 变化；不是持续执行建模。"
       },
       {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
         "id": "preview.cancel",
         "chooseWhen": "丢弃未提交草稿，不删除已提交实体、不增加几何修订。"
       }
@@ -117,5 +113,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6c40bb2e157908c93600f94a2a9f4c580e9f13e2b82a48ba426bc81b0d1a9ca1"
+  "docsHash": "sha256:f1cae57cf12f8767f4f72f10660e26de523412c7ec4c28c59b3c4cfc338c56d7"
 }

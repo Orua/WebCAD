@@ -2,7 +2,7 @@
   "id": "reliefWizard",
   "title": "reliefWizard",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -179,7 +179,7 @@
     "method": "reliefWizard",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "reliefWizard({context,action:get|source|handoff|createDesign|parameters|position|align,expectedRevision?,parameters?:{widthMm,heightMm,depthMm,mode,offsetX,offsetY,angleDeg},placement?:{offsetX,offsetY,leftMm,topMm,scale,angleDeg,depthMm},alignment?:horizontal|vertical|center})。createDesign支持无UI调用：{reliefId或resourceId,name?,idempotencyKey,widthMm,heightMm,depthMm,precisionMm?:0.05,invert?:false,sourceInterpretation:authoredHeightMap}，从原始高度图走Services高度转换并保存设计草稿；返回designId/draftRevision/conversion，geometryReady:false，再按nextAction走reliefDesignField/reliefDesignFit/prepareReliefDesignRelief。它不使用普通轮廓桥接，不把照片当高度，不静默改变方向、尺寸或高度。get读取当前浮雕编辑器；source将实际UI原件绑定为reliefId，返回bodyId和params；handoff在绑定后受控关闭编辑器，释放任务占用供Agent提交；parameters修改同一表单；position/align操作同一平面画布定位草稿，不计算几何。需先由用户打开浮雕工具。",
+  "description": "reliefWizard({context,action:get|source|handoff|createDesign|parameters|position|align,expectedRevision?,parameters?:{widthMm,heightMm,depthMm,mode,offsetX,offsetY,angleDeg},placement?:{offsetX,offsetY,leftMm,topMm,scale,angleDeg,depthMm},alignment?:horizontal|vertical|center})。createDesign支持无UI调用：{reliefId或resourceId,name?,idempotencyKey,widthMm,heightMm,depthMm,precisionMm?:0.05,invert?:false,sourceInterpretation:authoredHeightMap}，从原始高度图在本机完成高度转换并保存设计草稿；返回designId/draftRevision/conversion，geometryReady:false，再按nextAction走reliefDesignField/reliefDesignFit/prepareReliefDesignRelief。它不使用普通轮廓桥接，不把照片当高度，不静默改变方向、尺寸或高度。get读取当前浮雕编辑器；source将实际UI原件绑定为reliefId，返回bodyId和params；handoff在绑定后受控关闭编辑器，释放任务占用供Agent提交；parameters修改同一表单；position/align操作同一平面画布定位草稿，不计算几何。需先由用户打开浮雕工具。",
   "synonyms": [
     "reliefWizard",
     "浮雕向导",
@@ -189,8 +189,8 @@
     "UI草稿",
     "Agent复用"
   ],
-  "inputContract": "reliefWizard({context,action:get|source|handoff|createDesign|parameters|position|align,expectedRevision?,parameters?:{widthMm,heightMm,depthMm,mode,offsetX,offsetY,angleDeg},placement?:{offsetX,offsetY,leftMm,topMm,scale,angleDeg,depthMm},alignment?:horizontal|vertical|center})。createDesign支持无UI调用：{reliefId或resourceId,name?,idempotencyKey,widthMm,heightMm,depthMm,precisionMm?:0.05,invert?:false,sourceInterpretation:authoredHeightMap}，从原始高度图走Services高度转换并保存设计草稿；返回designId/draftRevision/conversion，geometryReady:false，再按nextAction走reliefDesignField/reliefDesignFit/prepareReliefDesignRelief。它不使用普通轮廓桥接，不把照片当高度，不静默改变方向、尺寸或高度。get读取当前浮雕编辑器；source将实际UI原件绑定为reliefId，返回bodyId和params；handoff在绑定后受控关闭编辑器，释放任务占用供Agent提交；parameters修改同一表单；position/align操作同一平面画布定位草稿，不计算几何。需先由用户打开浮雕工具。",
-  "outputContract": "status:read|attached|draft，wizard包含revision、busy、sourceReady、previewReady、target、parameters和placement（实际边距）。expectedRevision锁定向导草稿。handoff返回的params可交prepareOperation(op:relief,bodyId,params)，缺参补答后applyPreparedOperation一次。原件数据不经模型转述；真正预览/应用仍用现有统一事务和Services路由。无活动UI返回CAPABILITY_UNAVAILABLE；旧草稿返回REVISION_CONFLICT。",
+  "inputContract": "reliefWizard({context,action:get|source|handoff|createDesign|parameters|position|align,expectedRevision?,parameters?:{widthMm,heightMm,depthMm,mode,offsetX,offsetY,angleDeg},placement?:{offsetX,offsetY,leftMm,topMm,scale,angleDeg,depthMm},alignment?:horizontal|vertical|center})。createDesign支持无UI调用：{reliefId或resourceId,name?,idempotencyKey,widthMm,heightMm,depthMm,precisionMm?:0.05,invert?:false,sourceInterpretation:authoredHeightMap}，从原始高度图在本机完成高度转换并保存设计草稿；返回designId/draftRevision/conversion，geometryReady:false，再按nextAction走reliefDesignField/reliefDesignFit/prepareReliefDesignRelief。它不使用普通轮廓桥接，不把照片当高度，不静默改变方向、尺寸或高度。get读取当前浮雕编辑器；source将实际UI原件绑定为reliefId，返回bodyId和params；handoff在绑定后受控关闭编辑器，释放任务占用供Agent提交；parameters修改同一表单；position/align操作同一平面画布定位草稿，不计算几何。需先由用户打开浮雕工具。",
+  "outputContract": "status:read|attached|draft，wizard包含revision、busy、sourceReady、previewReady、target、parameters和placement（实际边距）。expectedRevision锁定向导草稿。handoff返回的params可交prepareOperation(op:relief,bodyId,params)，缺参补答后applyPreparedOperation一次。原件数据不经模型转述；真正预览/应用仍用现有本地建模事务。无活动UI返回CAPABILITY_UNAVAILABLE；旧草稿返回REVISION_CONFLICT。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -239,6 +239,10 @@
       {
         "id": "meshReliefEdit",
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
+      },
+      {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
       },
       {
         "id": "reliefShoulder",
@@ -304,5 +308,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:e65966cdee3a74b9341838556b9fe13920f3aa473747ad7918e52578976ea9ef"
+  "docsHash": "sha256:3302613edd2bf2b55e362d1f2fb8ff8afb8e0901548290958b2ce7681667b3ce"
 }

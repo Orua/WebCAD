@@ -2,7 +2,7 @@
   "id": "setRenderQuality",
   "title": "setRenderQuality",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-or-batch",
   "batchCapable": true,
@@ -230,5 +230,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:37ad7ce3d680859795eea82cbd371420b521818432a369eb62e61b6ccda5740a"
+  "docsHash": "sha256:00ede5ac7aea65a379143abcaa5e8f38cb920ea09e06ec7104cb6e1480f05f1b"
 }

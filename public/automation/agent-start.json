@@ -1,9 +1,9 @@
 {
   "product": "WebCAD",
-  "pageApiVersion": "2.1.16",
-  "buildId": "53cd7356e0c987cbefc3cecd2893029e1fa54975-src-cc6c257b728ba52b",
-  "catalogHash": "sha256:c7073885398b174a3f5cf161a82e4351223648e2ec84e1e807df1360d8ca553f",
-  "docsHash": "sha256:260c55b44d1b9326b36baacab5e4c010e50a6e972d9abad1eb61dcb1c8bb435d",
+  "pageApiVersion": "2.2.0",
+  "buildId": "8708f3cdda6c0cb33b240b1d2bf62e70083f2923-src-b317acb93821d2a8",
+  "catalogHash": "sha256:4d9082b5b92495e827ff41c0a949a17a410f7c2222b1fcf0778b965f91865221",
+  "docsHash": "sha256:b329de023da718baf106211e573db9d4e8c54c6232733268f407bb1ae5d25f31",
   "version": 1,
   "entrypoint": "window.webcad.api.connect",
   "startUrl": "automation/agent-start.html",
@@ -106,7 +106,7 @@
     }
   ],
   "constraints": [
-    "Manual local CAD works without Agent or Services.",
+    "Manual local CAD works without an assistant or geometry server.",
     "Follow current host documentation.",
     "Transport failure does not imply API failure.",
     "Never reload or replace a document to connect.",

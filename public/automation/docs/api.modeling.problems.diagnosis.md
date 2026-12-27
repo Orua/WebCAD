@@ -7,7 +7,7 @@
 |现象或错误|先验证的原因|查询/处理工具|依据充分后可做|必须停止的情况|
 |---|---|---|---|---|
 |PARAM_SCHEMA_INVALID / PARAM_RANGE_INVALID|单位、半径/直径、字段、必填、范围|getTool/getTools，来源标注|修正错误参数，只重做失败部分|关键尺寸未确认，不能用模板默认代替|
-|CAPABILITY_UNAVAILABLE / UNKNOWN_OPERATION|实际页版本、对象是mesh还是BRep、执行许可|getTool/connect/getServicesRouting|选已支持且同几何意义路线|没有等价支持；不安装第二引擎绕过|
+|CAPABILITY_UNAVAILABLE / UNKNOWN_OPERATION|实际页版本、对象是mesh还是BRep、执行许可|getTool/connect/getState|选已支持且同几何意义路线|没有等价支持；不安装第二引擎绕过|
 |REVISION_CONFLICT / STALE_REFERENCE|用户编辑/改形/重载导致旧引用|getState/queryGeometry/queryReferences|按当前几何重新识别目标|仍有歧义；不能沿用原数字面边|
 |AMBIGUOUS_SELECTION / SELECTION_COUNT_CHANGED|过滤太宽、孔上下口、同R外角|queryGeometry，中心/法向/长度/邻接|缩小几何条件或明确多选与expectedCount|无法区分用户所指目标|
 |孔或槽没有出现|刀具不相交、方向错、深度错、加工模式错|measure/queryGeometry/inspectDesign|修正有证据的定位/贯穿范围|无法确认材料位置或用户要求|

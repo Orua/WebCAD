@@ -2,7 +2,7 @@
   "id": "prepareOperation",
   "title": "prepareOperation",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "identity",
   "invocation": "page-method-only",
   "batchCapable": false,
@@ -350,60 +350,24 @@
   },
   "selectionGuide": {
     "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
+    "groupTitle": "本地计算与标志识别",
     "chooseWhen": "简化建模首选：给op及实际设计参数，页面补齐唯一目标/图案和技术字段；缺意图返回needs_input问询，准备不计算几何。LOGO转换后只需face、mode、depthMm、widthMm；浮雕保留readRelief的reliefId来源。",
     "alternatives": [
       {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
+        "id": "getLocalCalculation",
+        "chooseWhen": "读取本机下一次建模的等待提醒时间。"
       },
       {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "decideServicesWait",
-        "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
+        "id": "setLocalCalculation",
+        "chooseWhen": "更新本地计算提醒时间，不改变正在执行的操作。"
       },
       {
         "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
+        "chooseWhen": "读取标志文件转换地址和启用状态，建模无需配置。"
       },
       {
         "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
+        "chooseWhen": "设置标志文件转换地址，仅用于标志识别。"
       },
       {
         "id": "prepareToolCall",
@@ -433,5 +397,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c1eb30abe6c39179d687a3e774838554477e704114269f99465870bc3fb77243"
+  "docsHash": "sha256:35a080dcad5467fd34c756096c82ed2c4ef4fdeb4ad2cc289cf1ca6648b8fc8b"
 }

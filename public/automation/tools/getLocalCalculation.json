@@ -1,37 +1,40 @@
 {
-  "id": "decideServicesWait",
-  "title": "decideServicesWait",
+  "id": "getLocalCalculation",
+  "title": "getLocalCalculation",
   "category": "page-method",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "contextPolicy": "none",
-  "invocation": "page-method-only",
-  "batchCapable": false,
-  "pageMethodOnly": true,
-  "batchNote": "decideServicesWait 不能作为 api.run 的 method。请直接调用 api.workbench.decideServicesWait。",
+  "invocation": "page-or-batch",
+  "batchCapable": true,
+  "batchNote": "此方法可以放进 api.run，也可以页面直调。",
   "mcpCall": {
-    "tool": "host-only",
-    "method": "decideServicesWait",
-    "reason": "host user wait decision",
-    "agentCallable": false
+    "tool": "webcad_read",
+    "method": "getLocalCalculation",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "decideServicesWait({jobId,decision:\"continue\"|\"stop\"})，可在工程忙碌时调用；jobId必须是getServicesRouting().pendingWait中的当前任务。",
+  "description": "getLocalCalculation()",
   "synonyms": [
-    "decideServicesWait",
-    "服务器",
-    "等待提醒",
-    "继续等待",
-    "停止运算"
+    "getLocalCalculation",
+    "本地计算",
+    "提醒"
   ],
-  "inputContract": "decideServicesWait({jobId,decision:\"continue\"|\"stop\"})，可在工程忙碌时调用；jobId必须是getServicesRouting().pendingWait中的当前任务。",
-  "outputContract": "continue仅继续查询同一个任务，不重新提交；stop取消该受控任务并核对实际终态，当前工程保持。没有待决任务或jobId过期则拒绝SERVICES_WAIT_NOT_PENDING。",
+  "inputContract": "getLocalCalculation()",
+  "outputContract": "返回 localTimeoutMs，单位毫秒。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [
-    "PARAM_SCHEMA_INVALID",
-    "SERVICES_WAIT_NOT_PENDING"
+    "本地计算 提醒",
+    "getLocalCalculation()",
+    "返回 localTimeoutMs，单位毫秒。"
   ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {},
+    "required": []
+  },
   "preparationSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -45,7 +48,7 @@
     "missingParameters": "needs_input/questions/answerPath",
     "callShape": "prepareToolCall({toolId,context,args})",
     "example": {
-      "toolId": "decideServicesWait",
+      "toolId": "getLocalCalculation",
       "context": "<live context>",
       "args": {}
     },
@@ -54,56 +57,20 @@
   },
   "selectionGuide": {
     "groupId": "services",
-    "groupTitle": "统一服务与远程作业",
-    "chooseWhen": "对等待中的原 job 继续或停止；继续不会重新提交计算。",
+    "groupTitle": "本地计算与标志识别",
+    "chooseWhen": "读取本机下一次建模的等待提醒时间。",
     "alternatives": [
       {
-        "id": "getServices",
-        "chooseWhen": "读统一 Services 配置及授权状态，不代表服务支持全部操作。"
-      },
-      {
-        "id": "setServices",
-        "chooseWhen": "设置统一服务地址、凭证与模式；配置不等于能力验收。"
-      },
-      {
-        "id": "clearServicesCredential",
-        "chooseWhen": "清除当前服务授权，不删除工程或服务器任务。"
-      },
-      {
-        "id": "getServicesCapabilities",
-        "chooseWhen": "读已配置后端实际协议与能力，不能用工具名猜支持。"
-      },
-      {
-        "id": "getServicesRouting",
-        "chooseWhen": "读实际分流规则和最近决策；不是强制把所有操作转远程。"
-      },
-      {
-        "id": "feature.compileServices",
-        "chooseWhen": "按当前后端能力编译匹配特征并验证导回；服务器成功不等于页面已提交。"
-      },
-      {
-        "id": "getServicesJob",
-        "chooseWhen": "读远程 Services job；与页面 getJob 的作业域不同。"
-      },
-      {
-        "id": "getServicesRequest",
-        "chooseWhen": "按原幂等键查询远程接收记录，用于断线未知结果对账。"
-      },
-      {
-        "id": "cancelServicesJob",
-        "chooseWhen": "对指定远程 job 请求受控停止，不等于暂停内核。"
-      },
-      {
-        "id": "recoverServicesJob",
-        "chooseWhen": "按明确批准与确认信息恢复远程作业；不能另造 jobId 规避状态。"
+        "id": "setLocalCalculation",
+        "chooseWhen": "更新本地计算提醒时间，不改变正在执行的操作。"
       },
       {
         "id": "getLogoConverter",
-        "chooseWhen": "旧配置读取兼容入口，委托统一 Services；不是独立授权。"
+        "chooseWhen": "读取标志文件转换地址和启用状态，建模无需配置。"
       },
       {
         "id": "setLogoConverter",
-        "chooseWhen": "已弃用的旧 setter，不能建立影子 URL/Key；配置用 setServices。"
+        "chooseWhen": "设置标志文件转换地址，仅用于标志识别。"
       },
       {
         "id": "prepareToolCall",
@@ -137,5 +104,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c5884ffa8e559ccaca2f05c11ce8d7f93d87f9cc58df6d9575557de8939b4364"
+  "docsHash": "sha256:6966bd833e9d45b529b7edbf60f04e5e98753e4804c16521e836a758cfe60b4e"
 }
