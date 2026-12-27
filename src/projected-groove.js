@@ -479,5 +479,27 @@ export function buildProjectedGroove(source,params,cad){
  if(params.targetFaceSignature&&Number.isInteger(params.faceId)&&params.faceIds===undefined)
    params=followCylinder(source,params,cad)??{...params,faceId:resolveGrooveSupport(source,params,cad)};
  if(params.pattern!==undefined)return buildProjectedPattern(source,params,cad,p=>buildGroove(source,p,cad,{collectOnly:true}));
- return buildGroove(source,params,cad);
+ const original=withWitnessResources(hold=>{
+   const faces=source.faces.map(hold);
+   return faces.length===1&&faces[0].geomType==='TORUS'?source.serialize():null;
+ });
+ try{return buildGroove(source,params,cad);}
+ catch(error){
+   if(!original||error.cause?.reason!=='SIGNED_VOLUME_UNRESOLVED')throw error;
+   // A tool crossing the periodic seam may leave just an inverted cutter
+   // fragment. A full torus is invariant under a half turn about its axis.
+   // Move only that seam and repeat the identical world-space operation.
+   return withWitnessResources(hold=>{
+     const pristine=hold(cad.deserializeShape(original));
+     const faces=pristine.faces.map(hold),face=faces[0];
+     if(faces.length!==1||face.geomType!=='TORUS'||solidCount(pristine)!==1||face.wires.map(hold).length!==1)throw error;
+     const {uMin,uMax,vMin,vMax}=face.UVBounds;
+     if([uMax-uMin,vMax-vMin].some(d=>Math.abs(d-2*Math.PI)>1e-7))throw error;
+     const [a,b,c]=[0,.25,.5].map(u=>tuple(hold(face.pointOnSurface(u,0))));
+     const center=a.map((v,i)=>(v+c[i])/2);
+     const axis=unit(cross(a.map((v,i)=>v-center[i]),b.map((v,i)=>v-center[i])));
+     const rotated=hold(pristine.clone().rotate(180,center,axis));
+     return buildGroove(hold(cad.deserializeShape(rotated.serialize())),params,cad);
+   });
+ }
 }

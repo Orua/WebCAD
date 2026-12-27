@@ -5,6 +5,7 @@ import {multiSourceReferenceSlots,signedFaceOperations} from './modeling/feature
 import {captureHolePointSupport,capturePlanePointSupport,followHolePoint,followLogoPoint,isSingleFaceLogo} from './modeling/feature-references/follow-face.js';
 import {isWasmMemoryError} from './modeling/io/display-budget.js';
 import {deformedBoxRoles} from './modeling/feature-references/deformed-box.js';
+import {loftRimRoles,curvedRoles,captureCurvePoint,followCurvePoint} from './modeling/feature-references/profile-support.js';
 
 export function rememberRoundMode(feature, shape, updates) {
   if (feature.op !== 'round' || (feature.params.mode ?? 'auto') !== 'auto') return;
@@ -26,7 +27,7 @@ export function refreshCheckpointReferences(feature, inputs, cad, updates, histo
   }
   const refreshable = (feature.op === 'faceHole' && feature.params.followFace !== true) ||
     feature.op === 'surfaceBridge' || feature.op === 'blendCurve';
-  if (!endPlaneOperations.has(feature.op) && !finishingOperations.has(feature.op) && !isSingleFaceLogo(feature) &&
+  if (!endPlaneOperations.has(feature.op) && !finishingOperations.has(feature.op) && !isSingleFaceLogo(feature) && feature.op!=='flattenFace' &&
       (!refreshable || !saved.bindings.some(({selection}) =>
         selection.anchors[0].role == null && selection.kind === (feature.op === 'faceHole' ? 'face' : 'edge')))) return;
   // An already restored result only needs stronger evidence from its exact
@@ -82,7 +83,10 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
   try{
     // A failed optional capture must leave the original history guard in force.
     let geometry=inspectReferenceGeometry(shape,cad,{finishing:finishingOperations.has(feature.op)});
-    if(finishingOperations.has(feature.op))geometry=deformedBoxRoles(geometry,shape,inputs,history?.get(sourceFeatureId));
+    const source=history?.get(sourceFeatureId);
+    if(finishingOperations.has(feature.op))geometry=source?.op==='advancedLoft'?
+      loftRimRoles(geometry,shape):deformedBoxRoles(geometry,shape,inputs,source);
+    if(feature.op==='curvedLogo'||feature.op==='flattenFace')geometry=curvedRoles(geometry,source);
     if(endPlaneOperations.has(feature.op)&&paths.length===1)geometry=withEndPlaneGuards(geometry);
     if(feature.op==='faceHole'&&!follow)geometry=withDrillPlaneRoles(geometry);
     if((feature.op==='waterlines'||feature.op==='surfaceSculpt')&&geometry.faces.length===1){
@@ -97,11 +101,13 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
       {params:feature.params,bindings:[]};
     const holePoint=follow&&record?followHolePoint(feature,params,geometry):null;
     if(holePoint)params.point=holePoint;
-    const logoPoint=record&&isSingleFaceLogo(feature)?followLogoPoint(feature,params,geometry):null;
+    const logoPoint=record&&isSingleFaceLogo(feature)?
+      followLogoPoint(feature,params,geometry)??followCurvePoint(feature,shape,params,bindings):null;
     if(logoPoint)params.point=logoPoint;
     const topologyReferences=captureFeatureReferences(geometry,{sourceFeatureId,params,paths});
     if(isSingleFaceLogo(feature)){
-      const support=capturePlanePointSupport({...feature,params},geometry,topologyReferences);
+      const support=capturePlanePointSupport({...feature,params},geometry,topologyReferences)??
+        captureCurvePoint({...feature,params},shape,topologyReferences);
       if(support)topologyReferences.logoPointSupport=support;
     }
     if(feature.op==='round'&&record?.roundMode&&(params.mode??'auto')==='auto'){

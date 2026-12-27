@@ -9,7 +9,8 @@ export function measureSignedVolume(shape, cad, {
   try {
     const relativeError = oc.BRepGProp.VolumePropertiesGK(shape.wrapped, properties, relativeTolerance, true, true, false, false, false);
     const volumeMm3 = properties.Mass();
-    if (!Number.isFinite(volumeMm3) || !Number.isFinite(relativeError) || relativeError < 0 || relativeError > 1e-6) throw new Error('自适应有向体积积分未收敛');
+    if (!Number.isFinite(volumeMm3) || !Number.isFinite(relativeError) || relativeError < 0 || relativeError > 1e-6)
+      throw Object.assign(new Error('自适应有向体积积分未收敛'),{reason:'SIGNED_VOLUME_UNRESOLVED'});
     return {
       volumeMm3,
       relativeError,

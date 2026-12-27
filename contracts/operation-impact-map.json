@@ -1,4 +1,28 @@
 {
+  "loftAndBendSupports": {
+    "sourcePaths": [
+      "src/cad-kernel.js",
+      "src/modeling/shell-solid.js",
+      "src/modeling/feature-references/profile-support.js",
+      "src/rebuild-references.js",
+      "src/projected-groove.js",
+      "src/signed-volume.js",
+      "services/WebCADServices/native/occt-worker/deform.hxx"
+    ],
+    "localImpact": "Recognize matching loft end edges and verify the opening and removed material when shell and exterior blend can commute. Reparameterize a complete torus if a seam prevents signed volume integration.",
+    "servicesImpact": "No service API changes. Shared native source is compiled into the browser WASM.",
+    "nativeImpact": "Express a bent transverse cylinder rim in its planar cap coordinates. Verify a full bend against the volume obtained by integrating its Jacobian at the original source centroid.",
+    "logoImpact": "Store and recover normalized surface coordinates for a supported curved anchor on cones, spheres and isolated edge rounds.",
+    "contractImpact": "Keep input axis, position, radius and thickness. The 1 percent volume check compares the measured full bend with its analytic material strain. Twist and partial bends retain the original volume reference.",
+    "documentImpact": "Optional support data shares the existing guarded face selection record. No changes to unrelated selections.",
+    "cacheImpact": "Existing history signature includes support evidence.",
+    "requiredTests": [
+      "tests/loft-and-bend-regression.test.mjs",
+      "tests/dependent-geometry-regression.test.mjs",
+      "tests/solid-finishing-regression.test.mjs",
+      "tests/browser-geometry.test.mjs"
+    ]
+  },
   "deformationAndDependentMachining": {
     "sourcePaths": [
       "src/cad-kernel.js",

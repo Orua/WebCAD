@@ -350,6 +350,37 @@ inline TopoDS_Shape ellipsoidFromUnitSphere(const TopoDS_Shape& source, const st
 
 struct TrimResidual : std::runtime_error { using std::runtime_error::runtime_error; };
 
+// Transverse bending leaves the cylinder ends in their respective planes.
+// Express the actual bent rational rim in an affine chart of the end plane.
+// This avoids fitting a second spline through the entry/exit of the bend.
+inline bool transverseCylinder(const TopoDS_Shape& source, const Field& field) {
+  if (field.kind != "bend") return false;
+  const int binormal = (field.axis + 2) % 3;
+  const gp_Dir axis(binormal == 0, binormal == 1, binormal == 2);
+  int sides=0, caps=0;
+  for (TopExp_Explorer ex(source, TopAbs_FACE); ex.More(); ex.Next()) {
+    BRepAdaptor_Surface s(TopoDS::Face(ex.Current()),true);
+    if (s.GetType()==GeomAbs_Cylinder && s.Cylinder().Axis().Direction().IsParallel(axis,1e-10)) ++sides;
+    else if (s.GetType()==GeomAbs_Plane && s.Plane().Axis().Direction().IsParallel(axis,1e-10)) ++caps;
+    else return false;
+  }
+  return sides==1 && caps==2;
+}
+
+inline bool keepEndPlane(Geom_BSplineSurface& s, const gp_Trsf& placement, const Field& field) {
+  if (s.NbUPoles()!=2 || s.NbVPoles()!=2 || s.IsURational() || s.IsVRational()) return false;
+  const auto origin=s.Pole(1,1);
+  const gp_Vec u(origin,s.Pole(2,1)), v(origin,s.Pole(1,2));
+  if (u.Magnitude()<1e-9 || v.Magnitude()<1e-9 ||
+      std::abs(u.Dot(v))>1e-10*u.Magnitude()*v.Magnitude()) return false;
+  const auto center=origin.Translated((u+v)*0.5);
+  const auto mapped=from(field.map(toArray(center.Transformed(placement)))).Transformed(placement.Inverted());
+  const double span=2*(u.Magnitude()+v.Magnitude());
+  for(int i=1;i<=2;++i) for(int j=1;j<=2;++j)
+    s.SetPole(i,j,mapped.Translated(u.Normalized()*((i==1?-1:1)*span)+v.Normalized()*((j==1?-1:1)*span)));
+  return true;
+}
+
 inline Handle(Geom2d_Curve) rebuildMappedPcurve(const Handle(Geom_Curve)& edgeCurve,
                                                 const Handle(Geom2d_Curve)& sourcePcurve,
                                                 const Handle(Geom_BSplineSurface)& surface,
@@ -357,7 +388,7 @@ inline Handle(Geom2d_Curve) rebuildMappedPcurve(const Handle(Geom_Curve)& edgeCu
                                                 double& maxResidual,
                                                 bool& reusedSource,
                                                 int fitSegments,
-                                                const std::string& context) {
+                                                const std::string& context, bool affineCap) {
   if (edgeCurve.IsNull() || sourcePcurve.IsNull() || surface.IsNull() || !(last > first))
     throw std::runtime_error("Cannot rebuild a mapped trim without bounded source curves; source was preserved");
   const int verifySegments = fitSegments * 4;
@@ -372,6 +403,24 @@ inline Handle(Geom2d_Curve) rebuildMappedPcurve(const Handle(Geom_Curve)& edgeCu
     }
     return residual;
   };
+  if (affineCap) {
+    const auto c=Handle(Geom_BSplineCurve)::DownCast(edgeCurve);
+    if (c.IsNull()) throw std::runtime_error("Missing cylinder rim spline");
+    const auto origin=surface->Pole(1,1);
+    const gp_Vec u(origin,surface->Pole(2,1)), v(origin,surface->Pole(1,2));
+    TColgp_Array1OfPnt2d poles(1,c->NbPoles());
+    TColStd_Array1OfReal weights(1,c->NbPoles());
+    for(int i=1;i<=c->NbPoles();++i) {
+      const gp_Vec p(origin,c->Pole(i));
+      poles.SetValue(i,gp_Pnt2d(surface->UKnot(1)+(surface->UKnot(2)-surface->UKnot(1))*p.Dot(u)/u.SquareMagnitude(),
+                              surface->VKnot(1)+(surface->VKnot(2)-surface->VKnot(1))*p.Dot(v)/v.SquareMagnitude()));
+      weights.SetValue(i,c->Weight(i));
+    }
+    Handle(Geom2d_Curve) rim = new Geom2d_BSplineCurve(poles,weights,c->Knots(),c->Multiplicities(),c->Degree(),c->IsPeriodic());
+    maxResidual=measureResidual(rim);
+    if (!(maxResidual<=1e-4)) throw TrimResidual(context+" stage=verify-residual mapped cap exceeds tolerance");
+    return rim;
+  }
   const int pointCount = fitSegments + 1;
   auto points = new TColgp_HArray1OfPnt2d(1, pointCount);
   auto parameters = new TColStd_HArray1OfReal(1, pointCount);
@@ -505,12 +554,20 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
     std::max(4, static_cast<int>(std::ceil(std::abs(field.angle) / (pi / 20)))) : 4;
   const int fitSegments = refineTrim ? 192 : 64;
   const int axialSpans = cylinderSpans(source, field);
+  const bool transverse = transverseCylinder(source,field);
+  std::set<int> affineCaps;
   int faceCount = 0, edgeCount = 0, poleCount = 0;
   for (int n = 1; n <= faces.Extent(); ++n) {
     const auto face = TopoDS::Face(faces(n)); TopLoc_Location location; const auto base = BRep_Tool::Surface(face, location);
     auto surface = Handle(Geom_BSplineSurface)::DownCast(base);
     if (surface.IsNull()) throw std::runtime_error("NURBS conversion left a non-B-spline trimmed face; source was preserved");
     surface = Handle(Geom_BSplineSurface)::DownCast(surface->Copy()); const auto inverse = location.Transformation().Inverted();
+    if (transverse && keepEndPlane(*surface,location.Transformation(),field)) {
+      affineCaps.insert(n);
+      builder.UpdateFace(face,surface,location,BRep_Tool::Tolerance(face));
+      ++faceCount;
+      continue;
+    }
     if (axialSpans && mapCylinderSurface(*surface, location.Transformation(), field, axialSpans)) {
       poleCount += surface->NbUPoles() * surface->NbVPoles();
       builder.UpdateFace(face, surface, location, BRep_Tool::Tolerance(face));
@@ -615,7 +672,7 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
         double branchResidual = 0;
         bool reusedSource = false;
         try {
-          rebuilt[branch] = rebuildMappedPcurve(inFaceFrame, sourceBranch.curve, Handle(Geom_BSplineSurface)::DownCast(surface), first, last, branchResidual, reusedSource, fitSegments, context);
+          rebuilt[branch] = rebuildMappedPcurve(inFaceFrame, sourceBranch.curve, Handle(Geom_BSplineSurface)::DownCast(surface), first, last, branchResidual, reusedSource, fitSegments, context,affineCaps.count(n)!=0);
         } catch (const TrimResidual& error) {
           if (curvedBendingTrim) throw;
           throw std::runtime_error(error.what());
@@ -698,7 +755,23 @@ inline TopoDS_Shape run(const TopoDS_Shape& source, const json& params, const js
   if (!valid) throw std::runtime_error("NURBS mapping did not preserve trimmed BRep validity; maxTrimResidualMm=" +
     mapping.at("maxTrimResidualMm").dump() + "; source was preserved");
   if (!std::isfinite(after) || after <= 0) throw std::runtime_error("Deformation produced no positive material volume (measured " + std::to_string(after) + "); source was preserved");
-  if ((mode == "bend" || mode == "twist") && std::abs(ratio - 1.0) > 0.01)
+  // The Jacobian of a full bend is 1 - curvature * (normal - center).
+  // Integrating it over the input accounts for an off-centre neutral axis
+  // without moving that axis or confusing physical strain with map error.
+  double expectedRatio=1.0;
+  if (mode=="bend" && box[0][field.axis]>=field.x0-1e-6 && box[1][field.axis]<=field.x1+1e-6) {
+    const int n=(field.axis+1)%3;
+    const double curvature=field.angle/(field.x1-field.x0);
+    for (const auto& corner : box)
+      if (1-curvature*(corner[n]-field.center[n])<=0) throw std::runtime_error("Bend folds the material across its axis");
+    GProp_GProps mass;
+    const double error=BRepGProp::VolumePropertiesGK(source,mass,1e-9,true,true,true,false,false);
+    if (!std::isfinite(error)||error<0||error>1e-6) throw std::runtime_error("Could not verify bend centroid");
+    expectedRatio=1-curvature*(toArray(mass.CentreOfMass())[n]-field.center[n]);
+    if(!std::isfinite(expectedRatio)||expectedRatio<=0) throw std::runtime_error("Invalid bend Jacobian");
+    mapping["expectedVolumeRatio"]=expectedRatio;
+  }
+  if ((mode == "bend" || mode == "twist") && std::abs(ratio / expectedRatio - 1.0) > 0.01)
     throw std::runtime_error("Bend/twist measured volume ratio " + std::to_string(ratio) + " exceeds the 1% volume-preservation gate; source was preserved");
   if (mode == "taper") {
     const double low = std::min(field.scale0, field.scale1), high = std::max(field.scale0, field.scale1);

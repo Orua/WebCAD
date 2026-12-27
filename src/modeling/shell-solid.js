@@ -1,5 +1,7 @@
 import {circularStock} from './circular-stock.js';
 import {buildOffsetSolid} from './manufacturing/direct-modeling-tools.js';
+import {inspectReferenceGeometry} from './feature-references/geometry.js';
+import {buildEdgeBlend} from '../edge-blend.js';
 const dispose=value=>{try{value?.delete?.();}catch{}};
 function invalid(message){throw Object.assign(new Error(message),{code:'GEOMETRY_INVALID',recoveryAction:'CORRECT_PARAMETERS'});}
 function preciseVolume(shape,oc){
@@ -11,20 +13,53 @@ function preciseVolume(shape,oc){
     return volume;
   }finally{dispose(properties);}
 }
-export function buildShell(shape,params,oc,cad){
+export function buildShell(shape,params,oc,cad,finish){
   const stock=Array.isArray(params?.faceIds)&&circularStock(shape,params.faceIds,'cap',cad);
   if(!stock){
     try{return shellOnSupport(shape,params,oc,cad);}
     catch(error){
       if(params?.faceIds?.length!==1||!Number.isFinite(params.thickness)||!params.thickness||
           error instanceof WebAssembly.RuntimeError||error instanceof RangeError)throw error;
-      const fallback=roundedShell(shape,params,oc,cad);
-      if(!fallback)throw error;
+      const fallback=(finish&&shellBeforeFinish(shape,params,finish,oc,cad))??roundedShell(shape,params,oc,cad);
+      if(!fallback){
+        if(error.message?.includes('shape has not type'))invalid('抽壳未生成有效实体，原件已保留。请检查壁厚、开口与相邻圆角。');
+        throw error;
+      }
       return fallback;
     }
   }
   try{return shellOnSupport(stock.shape,{...params,faceIds:stock.faceIds},oc,cad);}
   finally{dispose(stock.shape);}
+}
+
+// On a loft with a small exterior round, offsetting the round itself can
+// collapse it. The opening and the round may commute only if they are
+// disjoint and the same amount of material is removed by the round.
+function shellBeforeFinish(shape,params,{stock,blend},oc,cad){
+  if(!(params.thickness>blend.radius&&blend.radius>0)||blend.edgeIds?.length!==1||
+     blend.blendLaw||blend.selector||blend.faceIds||blend.allEdges||!stock?.wrapped)return null;
+  const held=[],hold=x=>{held.push(x);return x;};
+  try{
+    const original=hold(cad.deserializeShape(stock.serialize()));
+    const base=inspectReferenceGeometry(original,cad);
+    const opening=inspectReferenceGeometry(shape,cad).faces[params.faceIds[0]];
+    const same=base.faces.filter(f=>f.exact===opening?.exact);
+    if(same.length!==1||!opening?.extreme)return null;
+    const edge=base.edges[blend.edgeIds[0]];
+    if(!edge?.exact||edge.adjacentFaceIds.includes(same[0].id)||
+       !edge.adjacentFaceIds.some(i=>base.faces[i].extreme?.key===opening.extreme.key&&
+         base.faces[i].extreme.side!==opening.extreme.side))return null;
+    const removed=preciseVolume(original,oc)-preciseVolume(shape,oc);
+    if(!(removed>0))return null;
+    const wall=hold(shellOnSupport(original,{...params,faceIds:[same[0].id]},oc,cad));
+    const match=inspectReferenceGeometry(wall,cad).edges.filter(e=>e.exact===edge.exact);
+    if(match.length!==1)return null;
+    const result=hold(buildEdgeBlend(wall,'fillet',{...blend,edgeIds:[match[0].id]}));
+    const loss=preciseVolume(wall,oc)-preciseVolume(result,oc);
+    if(!(loss>0)||Math.abs(loss-removed)>Math.max(1e-5,removed*1e-5)||
+       result.solids.map(hold).length!==1||!hold(new oc.BRepCheck_Analyzer(result.wrapped,true,false,false)).IsValid())return null;
+    return result.clone();
+  }finally{held.reverse().forEach(dispose);}
 }
 
 // When the wall reaches the radius of a convex edge the internal round

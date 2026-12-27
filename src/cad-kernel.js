@@ -950,7 +950,11 @@ export class CadKernel {
         if(scopes!==1&&!mixedFillet)throw new Error('圆角/倒角必须明确选择边、面边界或整个实体的全部边');
         return buildEdgeBlend(shape,feature.op,p,{suggestRadius:feature.op==='fillet'});
       }
-      case 'shell': return buildShell(source(),p,this.oc,cad);
+      case 'shell': {
+        const parent=historyFeatures.find(f=>f.id===refs[0]);
+        const loft=parent?.op==='fillet'&&historyFeatures.find(f=>f.id===parent.refs?.[0]&&f.op==='advancedLoft');
+        return buildShell(source(),p,this.oc,cad,loft?{stock:shapes.get(loft.id),blend:parent.params}:null);
+      }
       case 'remove': if (!sources.length) throw new Error('请选择要删除的实体'); return null;
       default: throw new Error(`不支持的操作：${feature.op}`);
     }
