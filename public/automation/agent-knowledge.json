@@ -1,30 +1,30 @@
 {
   "schemaVersion": 1,
-  "buildId": "66e88063b0a9a35cbff9650090bdcae7906ca1f7-src-821282d00960a7e5",
-  "knowledgeVersion": "sha256:8994ad71b2be3689897a82f7fa3ecef487deabd6241843fbb019945a53d188ba",
+  "buildId": "5f5eb39bf3a10ebc1becbe4eaab1c35603a7933e-src-d0bd198244c3b7e1",
+  "knowledgeVersion": "sha256:e68fbfd8bb0e73769547a4dcc03537d0800254d716ad0766873671514032f3a4",
   "pageApiVersion": "2.2.0",
   "catalogHash": "sha256:8f912e8ba7d619d5c75d1d916353ea2d36cc541acf20bf6eb4152e94e4d80552",
-  "docsHash": "sha256:95473404e901956afa19966e818ae3cc482ecbeffdfe4d9342270b188dedd69b",
+  "docsHash": "sha256:985ae1849808563df707d3f0b93b763c1c5e9b3470f75c985dcc996a6c940516",
   "archive": {
     "url": "agent-bundle.zip",
     "format": "zip",
-    "sizeBytes": 1079800,
-    "sha256": "sha256:9ae33803e8caa26a89d207d5a068d0fafdafc4d17f415e8e00cf2eec9e189632",
+    "sizeBytes": 1079797,
+    "sha256": "sha256:ce385cdfb047ce71f60ce3a4df0a6170bdcee73b2c5fa9003357f5f634c606bc",
     "files": [
       {
         "name": "index.json",
-        "sizeBytes": 6716303,
-        "sha256": "sha256:355f667ca440d988bfbb030fbe1eb4eeda8913b24a45f7c68dcfa74e30f363bc"
+        "sizeBytes": 6716297,
+        "sha256": "sha256:d57fe212feaada32d8c96c3305b6650cf88958215a47859576691d2e08b634ef"
       },
       {
         "name": "agent-routing.json",
         "sizeBytes": 80153,
-        "sha256": "sha256:5c4f7068ce18f403272f73cdb5dc0175ad790b170215c81169f863cdb9093f1f"
+        "sha256": "sha256:22a9b4222b82b307378dd163408e0f5fb71275ff28d0f5aeead69cb736e77560"
       },
       {
         "name": "routes.json",
         "sizeBytes": 109531,
-        "sha256": "sha256:baf2f122faf03744f7c0422fc06ec109963892a41fd7a14ed82a816c0af3c791"
+        "sha256": "sha256:37e72f7a178138a0d43428fc2504cb057132a663bbaadec0e699ab0d49980b2f"
       },
       {
         "name": "webcad-page-api/SKILL.md",
@@ -39,7 +39,7 @@
       {
         "name": "agent-kit.json",
         "sizeBytes": 2800,
-        "sha256": "sha256:ed27adc59225afe5fdfbf2d90dce660942aca72826d011f839716a998645199e"
+        "sha256": "sha256:7588fbc9419bf624b5b02e69d7ae9ca88f008b1b733e062d6b08f23a074ce92a"
       },
       {
         "name": "webcad-page-api/scripts/page-client.mjs",
@@ -59,7 +59,7 @@
       {
         "name": "remote-agent.json",
         "sizeBytes": 1307,
-        "sha256": "sha256:01ba136edc4d3135def97b84dfdd1de594e6d26435d968d8317a48b9af5bc264"
+        "sha256": "sha256:578793fdf92a3a3287a1eb2a9638a684a50274f272d0340f2af6b156b630b0c7"
       },
       {
         "name": "remote-agent/host-adapter.js",
@@ -89,23 +89,23 @@
     {
       "name": "index.json",
       "url": "index.json",
-      "sizeBytes": 6716303,
-      "sha256": "sha256:355f667ca440d988bfbb030fbe1eb4eeda8913b24a45f7c68dcfa74e30f363bc"
+      "sizeBytes": 6716297,
+      "sha256": "sha256:d57fe212feaada32d8c96c3305b6650cf88958215a47859576691d2e08b634ef"
     },
     {
       "name": "agent-routing.json",
       "url": "agent-routing.json",
       "sizeBytes": 80153,
-      "sha256": "sha256:5c4f7068ce18f403272f73cdb5dc0175ad790b170215c81169f863cdb9093f1f"
+      "sha256": "sha256:22a9b4222b82b307378dd163408e0f5fb71275ff28d0f5aeead69cb736e77560"
     },
     {
       "name": "routes.json",
       "url": "routes.json",
       "sizeBytes": 109531,
-      "sha256": "sha256:baf2f122faf03744f7c0422fc06ec109963892a41fd7a14ed82a816c0af3c791"
+      "sha256": "sha256:37e72f7a178138a0d43428fc2504cb057132a663bbaadec0e699ab0d49980b2f"
     }
   ],
-  "totalBytes": 6905987,
+  "totalBytes": 6905981,
   "routing": "agent-routing.json",
   "index": "index.json",
   "uiRoutes": "routes.json",
