@@ -113,6 +113,8 @@ try {
     assert.equal((await render({studio: tuned})).status, 'read');
     const after = await snapshot('B');
     assert.deepEqual(after.studio, tuned);
+    assert.deepEqual(before.frame.lighting.studio, {softboxWidth:.24,highlightSoftness:0,exposure:1});
+    assert.deepEqual(after.frame.lighting.studio, tuned);
     assert.equal(await controls.getByRole('slider', {name: '柔光宽度'}).inputValue(), String(tuned.softboxWidth));
     assert.deepEqual(frameDifferences(before.frame, after.frame), []);
     assert.equal(before.exact.source, 'exact-brep');

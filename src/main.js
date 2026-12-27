@@ -7,6 +7,7 @@ import {mountSpatialLine} from './viewport-experience/drafting/spatial-line-pane
 let eSpatialLine;
 import {mountFramePerformance} from './viewport-experience/performance/performance-panel.js';
 let eFramePerformance;
+import {productStudioSettings} from './viewport/product-studio.js';
 import {readCameraState} from './viewport-experience/navigation/camera-state.js';
 import {createMultiView, addViewLayoutChoice} from './viewport-experience/navigation/multi-view.js';
 import './viewport-experience/navigation/multi-view.css';
@@ -393,7 +394,13 @@ const eComparison = mountFrameComparison(viewport.host, {
   viewport,
   getContext: () => ({documentId: documentModel.documentId, documentInstanceId, revision}),
   restoreCamera: eBookmarks.bookmarks.restoreState,
-  readLighting:()=>eRenderModes?.sweep?.read()??null,
+  readLighting:()=>{
+    const sweep=eRenderModes?.sweep?.read();
+    const settings=eRenderModes?.modes?.read();
+    return settings?.mode==='product'&&!sweep?.active
+      ? {...sweep,studio:productStudioSettings(settings.studio)}
+      : sweep??null;
+  },
 });
 
 ePickChooser = createCandidateChooser({viewport,
