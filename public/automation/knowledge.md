@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:2d243c57ffc67d8e65be29d6585383810d6b869e8d350265282afcd8613abcff
+API 2.2.0 · sha256:8f912e8ba7d619d5c75d1d916353ea2d36cc541acf20bf6eb4152e94e4d80552
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -47117,7 +47117,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 单个精确实体。使用 scaleXYZ、ellipsoid、bend、twist、taper 或 ffd，按世界坐标毫米定义变形范围。检查结果体积、曲面和保护区。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 单个精确实体。使用 scaleXYZ、ellipsoid、bend、twist、taper 或 ffd，按世界坐标毫米定义变形范围。ellipsoid 需要位于世界原点且半径为 1 mm 的原始球体。检查结果体积、曲面和保护区。",
   "title": "精确实体变形 / NURBS deformation",
   "category": "modification",
   "synonyms": [
@@ -47128,7 +47128,7 @@ workbench.invokeExtension: contextPolicy=revision
     "实体变形"
   ],
   "description": "精确实体变形 / NURBS deformation",
-  "schemaHash": "sha256:d419d02b32d255f0a6da8dae2f14c547133c794ffcd0b3bbead5ee4596d3669b",
+  "schemaHash": "sha256:96141c50f8f9eac9998f13e632a00c97b9b40ee7435ab0228a8b62e509dd45e4",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -47189,7 +47189,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "单个精确实体。使用 scaleXYZ、ellipsoid、bend、twist、taper 或 ffd，按世界坐标毫米定义变形范围。检查结果体积、曲面和保护区。"
+    "单个精确实体。使用 scaleXYZ、ellipsoid、bend、twist、taper 或 ffd，按世界坐标毫米定义变形范围。ellipsoid 需要位于世界原点且半径为 1 mm 的原始球体。检查结果体积、曲面和保护区。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -47291,7 +47291,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "精确实体变形 / NURBS deformation",
     "whenToUse": [
-      "单个精确实体。使用 scaleXYZ、ellipsoid、bend、twist、taper 或 ffd，按世界坐标毫米定义变形范围。检查结果体积、曲面和保护区。"
+      "单个精确实体。使用 scaleXYZ、ellipsoid、bend、twist、taper 或 ffd，按世界坐标毫米定义变形范围。ellipsoid 需要位于世界原点且半径为 1 mm 的原始球体。检查结果体积、曲面和保护区。"
     ],
     "whenNotToUse": [
       {
@@ -47470,7 +47470,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "精确实体变形 / NURBS deformation",
   "whenToUse": [
-    "单个精确实体。使用 scaleXYZ、ellipsoid、bend、twist、taper 或 ffd，按世界坐标毫米定义变形范围。检查结果体积、曲面和保护区。"
+    "单个精确实体。使用 scaleXYZ、ellipsoid、bend、twist、taper 或 ffd，按世界坐标毫米定义变形范围。ellipsoid 需要位于世界原点且半径为 1 mm 的原始球体。检查结果体积、曲面和保护区。"
   ],
   "whenNotToUse": [
     {
@@ -47896,7 +47896,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2bfcd2526153be7c8f9569d4c928347d47dd00c832e0f96157f553f724d7bd00"
+  "docsHash": "sha256:6a4a1bc39708444f6a11abf13d0a58398c9fda97bd1f86340897f2194f83122a"
 }
 ```
 
