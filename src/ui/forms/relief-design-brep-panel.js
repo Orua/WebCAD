@@ -29,7 +29,11 @@ export function brepExecutionSummary(report,{elapsedMs,done=false}={}){
    for(const [label,value] of [['最大偏差',metrics?.training?.maxMm],['均方根误差',metrics?.training?.rmsMm],['独立采样最大偏差',metrics?.independent?.maxMm]])
      if(Number.isFinite(value))lines.push(label+' '+value.toFixed(5)+' mm');
    if(metrics?.training?.maxMm>report.quality?.machiningPrecisionMm)lines.push('偏差超过目标精度，请检查曲面后调整控制网。');
-   if(report.quality?.consistent===false)lines.push('体积复核未通过，请检查支撑面与轮廓。');
+
+ }
+ if(done&&report?.quality?.consistent===false){
+   const rel=report.quality.bestRel;
+   lines.push('近似候选，体积未验证'+(Number.isFinite(rel)?'，相差 '+(rel*100).toFixed(2)+'%':'')+'，请检查支撑面和轮廓。');
  }
  return lines.join(' · ');
 }
@@ -100,7 +104,7 @@ export function createReliefBrepPanel({element,button,request,isBusy,setBusy,get
   // Poll the routing snapshot so the panel shows which side is executing and the current stage.
   const timer=setInterval(()=>{onProgress(Math.round((performance.now()-t0)/1000));info.textContent='正在计算精确浮雕预览…\n'+brepExecutionSummary(routing(),{elapsedMs:performance.now()-t0});},1000);
   try{const r=await route('preview.start',prepared.previewArgs);
-   if(r.status!=='previewing')throw Object.assign(new Error(r.error?.message||'预览未生成'),{code:r.error?.code});preview=r.preview??{};info.textContent='浮雕预览已生成。可以应用并保存，效果不满意可撤销。偏差与体积估算供参考，可在高级配置调整细节精度。\n'+brepExecutionSummary(r.reliefReport??preview.reliefReport,{elapsedMs:performance.now()-t0,done:true});}
+   if(r.status!=='previewing')throw Object.assign(new Error(r.error?.message||'预览未生成'),{code:r.error?.code});preview=r.preview??{};info.textContent='浮雕预览已生成。可以应用并保存，效果不满意可撤销。偏差与体积估算供参考，可在高级配置调整细节精度。\n'+brepExecutionSummary(r.reliefReport??preview.reliefReport??preview.scope,{elapsedMs:performance.now()-t0,done:true});}
   catch(error){preview=null;info.textContent=humanError(error)+'\n'+brepExecutionSummary(routing(),{elapsedMs:performance.now()-t0,done:true});}finally{clearInterval(timer);onProgress(null);setBusy(false);sync();}
  }
  const identity=()=>preview?.previewId?{previewId:preview.previewId,expectedGeneration:preview.generation}:{};

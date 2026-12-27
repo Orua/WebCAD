@@ -77,7 +77,7 @@ export function prepareReliefDesignRelief({fit,solved,entry,expectedDraftRevisio
    controls:{columns:cols,rows,mode:F.mode,locked:encodeU8(lockedU8),lockedSha256:sha(lockedU8),controlsSha256:controlsSha256(values,depthMm,F.mode),maxDeltaMm:D},
    mask:{generator:RELIEF_DESIGN_MASK_GENERATOR,regionsSha256:regionsSha256(mask.regions)},
    audit:{deviationPolicy:fit.options.deviationPolicy??'strict',designId:fit.designId,draftRevision:fit.draftRevision,draftFingerprint:fit.source.draftFingerprint,fieldFingerprint:fit.source.fieldFingerprint,optionsFingerprint:fit.source.optionsFingerprint,
-    ...(F.report.provisional?{servicesFirstFit:{acceptanceToleranceMm:F.report.acceptanceToleranceMm}}:{}),
+    ...(F.report.provisional?{fitRequest:{acceptanceToleranceMm:F.report.acceptanceToleranceMm}}:{}),
     metrics:{trainingMaxMm:F.report.metrics.training.maxMm,independentMaxMm:F.report.metrics.independent.maxMm,protectionMaxMm:F.report.metrics.protection.maxMm,deviationKind:'sampled-not-global'}}}};
  // Locked (protected) controls must be exactly zero after translation.
  for(let k=0;k<locked.length;k++)if(locked[k]&&values[Math.floor(k/cols)][k%cols]!==0)stale('受保护控制点不为零，拟合数据不可信');

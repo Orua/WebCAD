@@ -115,10 +115,10 @@ test('v2 browser fit: maxWork 800e6 and 129-field control net preserves 65 poles
  assert.deepEqual(adaptiveBrowserControlNet(65,65),{columns:65,rows:65});
 });
 
-test('quality candidate output: target=p, explicit strict still available, capacity ladder retained',()=>{
+test('quality candidate output: target=p, explicit strict still available, no reduced control net retry',()=>{
  const src=readFileSync(join(root,'src/services/relief-pipeline.js'),'utf8');
- assert.match(src,/acceptanceToleranceMm:quality\.machiningPrecisionMm/);
- assert.match(src,/deviationPolicy:'candidate'/);
+ assert.match(src,/acceptanceToleranceMm:plan.params.fit.deviationPolicy==='strict'\?Math.min\(quality.machiningPrecisionMm,plan.params.fit.acceptanceToleranceMm\):quality.machiningPrecisionMm/);
+ assert.doesNotMatch(src,/machiningPrecisionMm,deviationPolicy:'candidate'/);
  assert.match(src,/qualityStatus:maxMm>p/);
  assert.match(src,/allowedTo=new Set\(\[385,513,641,769\]\)/);
  const q=readFileSync(join(root,'services/WebCADServices/native/occt-worker/relief_quality.hxx'),'utf8');
@@ -126,8 +126,8 @@ test('quality candidate output: target=p, explicit strict still available, capac
  assert.match(q,/deviationPolicy",std::string\("strict"\)/);
  assert.match(q,/4\*finest/);
  assert.match(q,/passIter/);
- const w=readFileSync(join(root,'services/WebCADServices/native/occt-worker/worker.cpp'),'utf8');
- assert.match(w,/for\(int next:\{769,641,513,385\}\)/);
+ const w=readFileSync(join(root,'services/WebCADServices/native/occt-worker/browser.cpp'),'utf8');
+ assert.doesNotMatch(w,/for\(int next:\{769,641,513,385\}\)/);
  const d=readFileSync(join(root,'services/WebCADServices/native/occt-worker/relief_design.hxx'),'utf8');
  assert.match(d,/meshVolume/);
  assert.match(d,/BRepCheck_Analyzer/);

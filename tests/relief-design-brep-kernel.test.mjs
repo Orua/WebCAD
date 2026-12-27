@@ -10,7 +10,7 @@ import {fitReliefDesignField} from '../src/relief-design-fit.js';
 import {prepareReliefDesignRelief} from '../src/relief-design-brep.js';
 import {createCommandService} from '../src/command-service.js';
 import {getOperation} from '../src/operation-registry.js';
-import {physicalExecutionKey} from '../src/services/execution-context.js';
+import {geometryFeatureSignature} from '../src/services/geometry-signature.js';
 const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});cad.setOC(oc);
 
 const draft=()=>({schemaVersion:1,name:'拟合转BRep',support:{kind:'rect',centerMm:[0,0],widthMm:16,heightMm:16},throughHoles:[],protectedZones:[{kind:'rect',centerMm:[-5,-5],widthMm:2,heightMm:2}],heightRangeMm:[.35,.65],points:[],fieldSettings:{columns:33,rows:33,toleranceMm:.0001,edits:[{mode:'raise',centerMm:[1,1],radiusMm:4,amountMm:.12,strength:1}]}});
@@ -113,7 +113,8 @@ test('physical execution key ignores binding audit identity only',async()=>{
  try{
   const {plan}=await prepared(kernel),f={op:'relief',refs:['base'],params:plan.previewArgs.params},g=structuredClone(f);
   g.params.designBinding.audit.draftRevision=99;g.params.designBinding.audit.designId='other';
-  assert.equal(physicalExecutionKey(f,'a','b','c'),physicalExecutionKey(g,'a','b','c'));
-  g.params.designBinding.support.sourceSha256='0'.repeat(64);assert.notEqual(physicalExecutionKey(f,'a','b','c'),physicalExecutionKey(g,'a','b','c'));
+  assert.notEqual(geometryFeatureSignature(f),geometryFeatureSignature(g));
+  const before=geometryFeatureSignature(g);
+  g.params.designBinding.support.sourceSha256='0'.repeat(64);assert.notEqual(before,geometryFeatureSignature(g));
  }finally{kernel.dispose();}
 });

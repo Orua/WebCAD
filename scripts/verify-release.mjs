@@ -87,6 +87,11 @@ const wasmAssets=(await readdir(assets)).filter(name=>/^replicad_single-[\w-]+\.
 if(wasmAssets.length!==1)throw Error('Expected one released OpenCascade WASM asset');
 const wasm=await readFile(resolve(assets,wasmAssets[0]));
 const compressed=await readFile(resolve(assets,wasmAssets[0]+'.gzip.wasm'));
+const kernelManifest=await json('vendor/replicad-opencascadejs/dist/build-manifest.json');
+if(kernelManifest.occtVersion!=='8.0.1'||!kernelManifest.bindingAdded.includes('computeGeometry')||
+   kernelManifest.files['replicad_single.wasm'].sha256!==createHash('sha256').update(wasm).digest('hex'))
+  throw Error('Rebuild the browser geometry kernel from the pinned sources before packaging');
+if(edition.geometry!=='browser-worker')throw Error('Expected local geometry execution');
 if(compressed.length>=wasm.length||!gunzipSync(compressed).equals(wasm))throw Error('Compressed OpenCascade WASM differs from the released kernel');
 for (const [label, actual] of [['index', index.metadata], ['manifest', manifest], ['coverage', report]]) {
   for (const key of ['catalogHash', 'docsHash']) {

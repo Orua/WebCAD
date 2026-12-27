@@ -461,7 +461,7 @@ export class CadKernel {
       case 'relief': {
         // Fit-bound relief: re-verify frozen source bytes, face, placement, masks and controls before any geometry.
         if(p.designBinding){const shape=source();verifyReliefDesignBinding(p,{sourceSha256:execution.sourceFingerprint?.slice(7),support:readPlanarSupport(shape,p.faceId,cad,referencePlanarFace)});}
-        if(p.designBinding&&(p.designBinding.audit?.servicesFirstFit||legacy||execution.reliefDesigns?.some(d=>d.id===p.designBinding.audit?.designId&&d.draft.heightSource)))
+        if(p.designBinding&&(p.designBinding.audit?.fitRequest||p.designBinding.audit?.servicesFirstFit||legacy||execution.reliefDesigns?.some(d=>d.id===p.designBinding.audit?.designId&&d.draft.heightSource)))
           return exactDesign(this.oc,cad,source(),feature,execution.reliefDesigns,progress);
         return buildRelief(source(),p,this.oc,cad,{onProgress:this.onProgress,layerCache:this.reliefLayerCache,sourceFingerprint:execution.sourceFingerprint});
       }

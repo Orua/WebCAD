@@ -47,7 +47,7 @@ export function fitReliefDesignField(draft,solved,options){
  return {fit,options:prepared.options,source:prepared.source,geometryReady:false,brepComputed:false,commitState:'notCommitted'};
 }
 // A temporary control grid is preparation data. The exact fit runs in the browser worker at preview.
-export function provisionalServicesFit(draft,solved,options){
+export function prepareLocalFitGrid(draft,solved,options){
  const prepared=prepareReliefDesignFit(draft,solved,options),F=prepared.input.field,nx=Math.min(65,F.columns,Math.max(prepared.options.controlColumns,F.columns)),ny=Math.min(65,F.rows,Math.max(prepared.options.controlRows,F.rows));
  const sign=prepared.options.mode==='engrave'?-1:1,base=prepared.input.baselineMm,w=F.widthMm,h=F.heightMm,C=F.columns,R=F.rows;
  const hx=w/Math.max(1,nx-3),hy=h/Math.max(1,ny-3),deltas=new Array(nx*ny).fill(0),locked=new Array(nx*ny).fill(0);
@@ -61,7 +61,7 @@ export function provisionalServicesFit(draft,solved,options){
  for(let k=0;k<C*R;k++)if(F.active[k]&&!F.fixedMask[k])worst=Math.max(worst,Math.abs(F.heightsMm[k]-base));
  const fit={kind:'webcad-masked-baseline-bspline-v1',columns:nx,rows:ny,widthMm:w,heightMm:h,baselineMm:base,mode:prepared.options.mode,
   controlHeightsMm:deltas.map(d=>base+d),controlDeltasMm:deltas,domain:prepared.input.domain,sourceMasks:{active:Array.from(F.active),fixedMask:Array.from(F.fixedMask)},lockedControlMask:locked,
-  report:{status:'services-first-provisional',provisional:true,acceptanceToleranceMm:prepared.options.acceptanceToleranceMm,
+  report:{status:'local-fit-prepared',provisional:true,acceptanceToleranceMm:prepared.options.acceptanceToleranceMm,
    // Not a fit: deviation bound of the provisional net is the authored peak; The exact solver reports the real metrics.
    metrics:{training:{maxMm:worst},independent:{maxMm:worst},protection:{maxMm:0}},deviationKind:'sampled-not-global',brepComputed:false,commitState:'notCommitted'}};
  return {fit,options:prepared.options,source:prepared.source,provisional:true,geometryReady:false,brepComputed:false,commitState:'notCommitted'};

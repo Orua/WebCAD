@@ -4,23 +4,23 @@
 
 |操作|语义|原生文件|本地现状或差距|迁移方法|验收样件|状态|
 |---|---|---|---|---|---|---|
-|transform|transform.translation-1.0|worker.cpp|已在本地执行平移|保持 Replicad 刚体变换|带孔扣平移|待验证|
-|union|boolean.union-seam-1.0|seam_blend.hxx|相交接缝和显式半径范围|整组相交边原子圆角|交叉圆柱|待验证|
-|fillet|blend.spatial-edges-1.0|seam_blend.hxx|空间选锐边|固定半径及范围求解|立体框扣|待验证|
+|transform|transform.translation-1.0|worker.cpp|已在本地执行平移|保持 Replicad 刚体变换|带孔扣平移|基础样件已测，实件待复核|
+|union|boolean.union-seam-1.0|seam_blend.hxx|相交接缝和显式半径范围|整组相交边原子圆角|交叉圆柱|接缝实件待验，基础并集通过|
+|fillet|blend.spatial-edges-1.0|seam_blend.hxx|空间选锐边|固定半径及范围求解|立体框扣|固定和范围圆角样件通过|
 |smoothTransition|blend.spatial-edges-1.0|seam_blend.hxx|空间选锐边|全选边平顺性检查|交叉圆柱|待验证|
-|union|boolean.union-seam-1.1|seam_blend.hxx|相交接缝和显式半径范围|整组相交边原子圆角|交叉圆柱|待验证|
-|fillet|blend.spatial-edges-1.1|seam_blend.hxx|空间选锐边|固定半径及范围求解|立体框扣|待验证|
+|union|boolean.union-seam-1.1|seam_blend.hxx|相交接缝和显式半径范围|整组相交边原子圆角|交叉圆柱|接缝实件待验，基础并集通过|
+|fillet|blend.spatial-edges-1.1|seam_blend.hxx|空间选锐边|固定半径及范围求解|立体框扣|固定和范围圆角样件通过|
 |smoothTransition|blend.spatial-edges-1.1|seam_blend.hxx|空间选锐边|全选边平顺性检查|交叉圆柱|待验证|
-|cut|boolean.cut-1.0|boolean_plan.hxx|多刀、保留点与弃料上限|核对批量与逐刀切除|多孔框扣|待验证|
-|cut|boolean.cut-1.1|boolean_plan.hxx|多刀、保留点与弃料上限|核对批量与逐刀切除|多孔框扣|待验证|
+|cut|boolean.cut-1.0|boolean_plan.hxx|多刀、保留点与弃料上限|核对批量与逐刀切除|多孔框扣|十二刀和内部点样件通过|
+|cut|boolean.cut-1.1|boolean_plan.hxx|多刀、保留点与弃料上限|核对批量与逐刀切除|多孔框扣|十二刀和内部点样件通过|
 |reliefShoulder|relief.central-shoulder-1.0|relief_shoulder.hxx|只能读取旧结果|复用圆柱肩部替面与材料校验|带通孔圆柱浮雕|首件 UI、STEP 回读通过|
-|round|round.planar-boundary-1.0|face_boundary_round.hxx|已有邻边圆角处平面收角|裁剪体与角片|等半径预圆角板|待验证|
-|relief|relief.compiled-contours-1.0|relief_plan.hxx|局部补片、分层及刻线语义|复用轮廓布尔与支撑绑定|多层矢量标牌|待验证|
-|relief|relief.compiled-contours-local-patch-1.1|relief_plan.hxx|局部补片、分层及刻线语义|复用轮廓布尔与支撑绑定|多层矢量标牌|待验证|
-|reliefDesign|relief.design-fit-brep-1|relief_design.hxx|首次精确高密拟合与孔边裁剪|锁边拟合、替面缝合及误差检查|带孔虎头浮雕|待验证|
-|reliefSourceConvert|relief.source-convert-1|relief_design_numeric.hxx|高分辨率面积采样|RGBA 到 U16 高度场|图片浮雕|RGBA 小样哈希一致|
+|round|round.planar-boundary-1.0|face_boundary_round.hxx|已有邻边圆角处平面收角|裁剪体与角片|等半径预圆角板|预圆角板边界样件通过|
+|relief|relief.compiled-contours-1.0|relief_plan.hxx|局部补片、分层及刻线语义|复用轮廓布尔与支撑绑定|多层矢量标牌|圆柱轮廓、局部补片及刻线样件通过|
+|relief|relief.compiled-contours-local-patch-1.1|relief_plan.hxx|局部补片、分层及刻线语义|复用轮廓布尔与支撑绑定|多层矢量标牌|圆柱轮廓、局部补片及刻线样件通过|
+|reliefDesign|relief.design-fit-brep-1|relief_design.hxx|首次精确高密拟合与孔边裁剪|锁边拟合、替面缝合及误差检查|带孔虎头浮雕|页面拟合及独立 STEP 回读通过|
+|reliefSourceConvert|relief.source-convert-1|relief_design_numeric.hxx|高分辨率面积采样|RGBA 到 U16 高度场|图片浮雕|本地高度场哈希和页面实测通过|
 |deform|deform.nurbs-1.0|deform.hxx|仅有参数契约|NURBS 控制点映射|弯曲与扭转板|单独缩放已验，其他待验|
-|relief|relief.compiled-contours-strokes-1.2|relief_plan.hxx|局部补片、分层及刻线语义|复用轮廓布尔与支撑绑定|多层矢量标牌|待验证|
+|relief|relief.compiled-contours-strokes-1.2|relief_plan.hxx|局部补片、分层及刻线语义|复用轮廓布尔与支撑绑定|多层矢量标牌|圆柱轮廓、局部补片及刻线样件通过|
 |mesh.inspect|mesh.source-preservation-1.0|../mesh-worker/worker.cpp|网格诊断|对照本地网格检查|闭合 STL|待验证|
 |mesh.translate|mesh.translation-1.0|../mesh-worker/worker.cpp|网格位移|核对 Float64 原始网格|平移 STL|待验证|
 
@@ -30,7 +30,7 @@
 
 |操作|现有入口|目标与方法|样件族|状态|
 |---|---|---|---|---|
-|advancedLoft|cad-kernel.js L359|复用并回归|花瓣曲面|待验证|
+|advancedLoft|cad-kernel.js L359|复用并回归|花瓣曲面|基础样件已测，实件待复核|
 |arcProfile|cad-kernel.js L361|复用并回归|五金件|待验证|
 |autoRound|cad-kernel.js L876|复用并回归|五金件|待验证|
 |badge|cad-kernel.js L443|复用并回归|五金件|待验证|
@@ -46,7 +46,7 @@
 |cone|cad-kernel.js L616|复用并回归|五金件|待验证|
 |copy|cad-kernel.js L666|复用并回归|五金件|待验证|
 |curveOnSurface|cad-kernel.js L395|复用并回归|花瓣曲面|待验证|
-|curveSweep|cad-kernel.js L360|复用并回归|花瓣曲面|待验证|
+|curveSweep|cad-kernel.js L360|复用并回归|花瓣曲面|基础样件已测，实件待复核|
 |curvedLogo|cad-kernel.js L434|复用并回归|五金件|待验证|
 |cylinder|cad-kernel.js L614|复用并回归|五金件|待验证|
 |draft|注册表及工具分派|复用并回归|五金件|待验证|
@@ -63,7 +63,7 @@
 |faceGroove|cad-kernel.js L433|复用并回归|花瓣曲面|待验证|
 |faceHole|cad-kernel.js L537|复用并回归|花瓣曲面|待验证|
 |fillSurface|注册表及工具分派|复用并回归|花瓣曲面|待验证|
-|fittedSurface|cad-kernel.js L436|复用并回归|花瓣曲面|待验证|
+|fittedSurface|cad-kernel.js L436|复用并回归|花瓣曲面|基础样件已测，实件待复核|
 |flattenFace|cad-kernel.js L397|复用并回归|花瓣曲面|待验证|
 |fuse|注册表及工具分派|复用并回归|五金件|待验证|
 |gordonSurface|cad-kernel.js L398|复用并回归|花瓣曲面|待验证|
@@ -76,13 +76,13 @@
 |holeWizard|cad-kernel.js L791|复用并回归|五金件|待验证|
 |import|cad-kernel.js L665|复用并回归|五金件|待验证|
 |innerTurn|cad-kernel.js L433|复用并回归|五金件|待验证|
-|intersect|cad-kernel.js L811|复用并回归|五金件|待验证|
+|intersect|cad-kernel.js L811|复用并回归|五金件|基础样件已测，实件待复核|
 |isoCurve|cad-kernel.js L404|复用并回归|五金件|待验证|
 |joinCurves|cad-kernel.js L390|复用并回归|五金件|待验证|
 |joinSurfaces|cad-kernel.js L394|复用并回归|花瓣曲面|待验证|
 |jsWorkbenchSolid|cad-kernel.js L605|复用并回归|五金件|待验证|
 |linearPattern|cad-kernel.js L792|复用并回归|五金件|待验证|
-|loft|cad-kernel.js L494|复用并回归|花瓣曲面|待验证|
+|loft|cad-kernel.js L494|复用并回归|花瓣曲面|基础样件已测，实件待复核|
 |logo|cad-kernel.js L555|复用并回归|五金件|待验证|
 |meshBoolean|cad-kernel.js L323|复用并回归|五金件|待验证|
 |meshHeightfieldRelief|cad-kernel.js L318|复用并回归|五金件|待验证|
@@ -128,7 +128,7 @@
 |rounding|cad-kernel.js L887|复用并回归|五金件|待验证|
 |scultaPart|cad-kernel.js L435|复用并回归|五金件|待验证|
 |sewFaces|cad-kernel.js L471|复用并回归|花瓣曲面|待验证|
-|shell|cad-kernel.js L901|复用并回归|花瓣曲面|待验证|
+|shell|cad-kernel.js L901|复用并回归|花瓣曲面|基础样件已测，实件待复核|
 |sketchProfile|cad-kernel.js L362|复用并回归|五金件|待验证|
 |slice|注册表及工具分派|复用并回归|五金件|待验证|
 |slopeContinue|cad-kernel.js L410|复用并回归|五金件|待验证|
@@ -146,10 +146,10 @@
 |surfaceSculpt|cad-kernel.js L412|复用并回归|花瓣曲面|待验证|
 |surfaceSweep|注册表及工具分派|复用并回归|花瓣曲面|待验证|
 |surfaceTrim|cad-kernel.js L472|复用并回归|花瓣曲面|待验证|
-|sweep|cad-kernel.js L478|复用并回归|花瓣曲面|待验证|
+|sweep|cad-kernel.js L478|复用并回归|花瓣曲面|基础样件已测，实件待复核|
 |tap|cad-kernel.js L533|复用并回归|五金件|待验证|
 |thicken|注册表及工具分派|复用并回归|五金件|待验证|
-|thickenFace|cad-kernel.js L444|复用并回归|花瓣曲面|待验证|
+|thickenFace|cad-kernel.js L444|复用并回归|花瓣曲面|基础样件已测，实件待复核|
 |thread|cad-kernel.js L432|复用并回归|五金件|待验证|
 |torus|cad-kernel.js L624|复用并回归|五金件|待验证|
 |tube|注册表及工具分派|复用并回归|五金件|待验证|
@@ -205,3 +205,13 @@ STEP 由浏览器读写。原生可选 AP214 写出只服务拟合浮雕，未�
 BRepBuilderAPI_Copy, BRepBuilderAPI_NurbsConvert, BRepCheck_Wire, BRepClass3d_SolidClassifier, BRepClass_FaceClassifier, BRepLProp_SLProps, BRepTools_ReShape, BRepTools_WireExplorer, BRep_Builder, GC_MakeCircle, Geom2dAPI_Interpolate, GeomProjLib, Geom_Circle, Geom_Line, Geom_Plane, Geom_SurfaceOfRevolution, Message, Message_Messenger, ShapeAnalysis, ShapeAnalysis_Surface, ShapeExtend_WireData, ShapeFix_Edge, ShapeFix_Shape, Standard_Version, TopExp, TopTools_FormatVersion, TopTools_IndexedDataMapOfShapeListOfShape, TopTools_ListIteratorOfListOfShape
 
 重点调用面包括 BRepClass3d_SolidClassifier::PerformInfinitePoint、BRepBndLib::AddOptimal、BRepTools::Read/Write、曲面精确裁剪、ShapeFix 和 BRepCheck。以实际编译链接及运行结果判定可用性。
+
+## 2.2.0 本地执行边界
+
+- 创建、编辑、预览、重建、撤销和重做使用同一份已提交文档。页面通过队列访问 cad-worker.js，工作线程加载一次 Replicad 与共享 C++ 算法。网格布尔按需加载 Manifold。
+- browser.cpp 的形状入口直接传递 TopoDS_Shape。辅助工具和图像写入工作线程的临时内存文件，退出作用域清理。主动停止通过终止线程回收内存，从最后提交的文档重新建模。
+- 旧工程仍读取 servicesFirstFit、servicesQuality 和已保存的语义版本。新准备网格使用 fitRequest。高精度拟合以原始高度源和精度参数构造曲面，复核控制网哈希、锁点、误差和体积。失败不会自动降低控制网边长重试。
+- localTimeoutMs 是提醒时间。实际硬保护由 kernel-timeout.js 单独管理。复杂度仅用于统计资源需求。
+- 标志文件识别可按需配置，不能提交几何或向程序注册计算能力。未配置时仍可独立建模。旧 Native 程序仅作为对照和原服务维护工具保留。
+- 页面接口用 getLocalCalculation 和 setLocalCalculation 读取及设置本机提醒时间，reliefDesignFit 的 prepareFit 只准备数值场，最终几何以预览和提交回执为准。
+- 完整清单分开记录语义、样件及交付状态。单样件通过不能外推到所有选面、姿态、曲率、控制网尺寸或硬件环境。

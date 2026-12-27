@@ -26,14 +26,14 @@ export function designFitBrepRequest({draft,fitOptions,target,placement,datum,ma
  const body={contract:RELIEF_PIPELINE_CONTRACTS.designFitBrep,draft:d,machiningPrecisionMm:p,fitOptions,...(target?{target}:{}),...(placement?{placement}:{}),...(datum?{datum}:{}),...(machiningIntent?{machiningIntent}:{})};
  return {...body,requestHash:contractHash(body)};
 }
-// Response contract (both contracts): {contract,requestHash,status:'completed'|'failed',executedOn:'services'|'browser',result?,error?}
+// Response contract (both contracts): {contract,requestHash,status:'completed'|'failed',executedOn:'browser',result?,error?}
 export function validatePipelineResponse(request,response){
  if(!response||response.contract!==request.contract||response.requestHash!==request.requestHash)fail('RELIEF_RESULT_INVALID','响应与请求不对应（contract/requestHash）');
  if(!['completed','failed'].includes(response.status))fail('RELIEF_RESULT_INVALID','响应状态无效');
  if(response.status==='completed'&&!response.result)fail('RELIEF_RESULT_INVALID','完成响应缺少 result');
  return response;
 }
-// Local executor = the reference implementation the server must reproduce bit-for-bit (same modules).
+// Local executor = the reference implementation for numerical parity tests (same modules).
 export function runSourceConvertLocally(request,rgba){
  const g=convertRgbaToHeightGrid(rgba,request.source.width,request.source.height,request.settings);
  return {contract:request.contract,requestHash:request.requestHash,status:'completed',executedOn:'browser',result:{columns:g.columns,rows:g.rows,values:g.values,settingsHash:g.settingsHash}};
@@ -58,7 +58,7 @@ export function designFitWorkerParams({draft,solved,fitOptions,placement,faceInt
  Object.defineProperty(params,'faceIntent',{value:faceIntent,enumerable:false});
  return {params,source:prepared.source,options:prepared.options};
 }
-// Browser re-verification of a fit result (never trusts the server blindly):
+// Browser re-verification of a fit result (locks, control hash, and independent samples):
 // 1) control hash recomputed from returned deltas, 2) locked controls exactly zero,
 // 3) the returned controls re-sampled at every active field node reproduce the field within tolerance.
 import {sampleMaskedReliefBSpline} from '../relief-design-core/masked-bspline-fit.mjs';
@@ -124,9 +124,9 @@ function legacyReliefDesignLocalPlan(document,feature){
  const entry=(document.reliefDesigns||[]).find(d=>d.id===b.audit?.designId);
  if(!entry)fail('RELIEF_DESIGN_STALE','拟合绑定引用的设计草稿不存在；请重新拟合');
  const draft=validateReliefDesign(entry.draft);if(recipeHash(draft)!==b.audit.draftFingerprint)fail('RELIEF_DESIGN_STALE','设计草稿已修改，拟合绑定失效；请重新求解并拟合');
- const solved=solveReliefDesign(draft),f=solved.field,first=b.audit.servicesFirstFit,n=first?Math.min(129,f.columns,f.rows):controlResolution(Math.min(f.columns,f.rows),Math.max(b.controls.columns??0,b.controls.rows??0)),range=draft.heightRangeMm[1]-draft.heightRangeMm[0];
+ const solved=solveReliefDesign(draft),f=solved.field,first=b.audit.fitRequest??b.audit.servicesFirstFit,n=first?Math.min(129,f.columns,f.rows):controlResolution(Math.min(f.columns,f.rows),Math.max(b.controls.columns??0,b.controls.rows??0)),range=draft.heightRangeMm[1]-draft.heightRangeMm[0];
  const precision=draft.fieldSettings?.machiningPrecisionMm??RELIEF_PRECISION_LIMITS.defaultMm;
- const fitOptions={deviationPolicy:b.audit.deviationPolicy??'strict',mode:b.controls.mode,controlColumns:n,controlRows:n,controlMaxMm:Math.min(20,Math.abs(range)),acceptanceToleranceMm:Math.min(20,first?Math.max(.1,2*precision,first.acceptanceToleranceMm):Math.max(.1,2*precision,Math.ceil(1.05*Math.max(b.audit.metrics?.trainingMaxMm??0,b.audit.metrics?.independentMaxMm??0)*100)/100)),maxIterations:50000};
+ const fitOptions={deviationPolicy:b.audit.deviationPolicy??'strict',mode:b.controls.mode,controlColumns:n,controlRows:n,controlMaxMm:Math.min(20,Math.abs(range)),acceptanceToleranceMm:Math.min(20,first?(b.audit.deviationPolicy==='strict'?first.acceptanceToleranceMm:Math.max(.1,2*precision,first.acceptanceToleranceMm)):Math.max(.1,2*precision,Math.ceil(1.05*Math.max(b.audit.metrics?.trainingMaxMm??0,b.audit.metrics?.independentMaxMm??0)*100)/100)),maxIterations:50000};
  const {params}=designFitWorkerParams({draft,solved,fitOptions,placement:b.placement,faceIntent:{kind:'planar-face-geometric-intent',point:faceIntentPoint(b),normal:[...b.support.normal]}});
  return {semanticVersion:RELIEF_OPERATIONS.designFitBrep.semanticVersion,paramsFingerprint:recipeHash(feature.params),params,faceIntent:params.faceIntent,controls:n,field:{columns:f.columns,rows:f.rows}};
 }
@@ -142,12 +142,12 @@ export function reliefDesignLocalPlan(document,feature){
  const plan=legacyReliefDesignLocalPlan(document,feature),entry=(document.reliefDesigns||[]).find(d=>d.id===feature.params.designBinding.audit?.designId);
  const quality=reliefQualityParams(entry.draft);if(!quality)return plan;
  // User-adjustable precision target; valid geometry remains a usable candidate when deviation is larger.
- plan.params.fit={...plan.params.fit,acceptanceToleranceMm:quality.machiningPrecisionMm,deviationPolicy:'candidate'};
+ plan.params.fit={...plan.params.fit,acceptanceToleranceMm:plan.params.fit.deviationPolicy==='strict'?Math.min(quality.machiningPrecisionMm,plan.params.fit.acceptanceToleranceMm):quality.machiningPrecisionMm};
  Object.defineProperty(plan.params,'quality',{value:quality,enumerable:true});
  return {...plan,quality:{mode:'adaptive',machiningPrecisionMm:quality.machiningPrecisionMm,maxControlSide:quality.maxControlSide,source:[quality.source.columns,quality.source.rows]}};
 }
 // Independent browser re-verification: hash + locked zeros + the returned surface, sampled on a sub-grid of the
-// target the browser builds itself from the same source, must agree with the server's reported training deviation.
+// target the browser builds itself from the same source, must agree with the solver's reported training deviation.
 export function verifyLocalQualityFit(params,report){
  const r=report?.reliefDesign?.fit,q=params.quality,L=RELIEF_QUALITY_LIMITS;if(!r)fail('RELIEF_RESULT_INVALID','结果缺少拟合数据');
  if(!Number.isInteger(r.columns)||!Number.isInteger(r.rows)||r.columns<4||r.rows<4||r.columns>Math.min(L.maxControlSide,q.maxControlSide??L.maxControlSide)||r.rows>Math.min(L.maxControlSide,q.maxControlSide??L.maxControlSide))fail('RELIEF_RESULT_INVALID','自适应控制网尺寸无效');

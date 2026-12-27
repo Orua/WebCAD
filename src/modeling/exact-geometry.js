@@ -1,5 +1,5 @@
 import {binaryHash} from '../contracts/operation-schema.js';
-import {compiledSemanticVersion} from '../services/geometry-exchange.js';
+import {compiledSemanticVersion,reliefVolumeReview} from '../services/geometry-exchange.js';
 import {reliefDesignLocalPlan,verifyLocalFit} from '../services/relief-pipeline.js';
 import {prepareCompiledReliefPlan} from '../services/relief-plan.js';
 import {inspectFaceRoundSource} from '../services/face-round-plan.js';
@@ -9,7 +9,13 @@ const phases={
   'replace-central-shoulder':'构造肩部过渡并校验去料量',
   'bind-planar-face':'检查平面边界',
   'round-planar-boundary':'构造边界圆角',
-  'deform-nurbs-map':'计算曲面控制点'
+  'deform-nurbs-map':'计算曲面控制点',
+  'quality-check':'复核曲面误差和材料体积',
+  'fit':'拟合曲面控制网',
+  'report':'整理几何检查结果',
+  'support-binding':'确认浮雕支撑面',
+  'read-union-tools':'读取融合实体',
+  'relief-plan':'建立轮廓和图层'
 };
 
 // The returned wrapper owns its downcast handle. Release the intermediate
@@ -72,7 +78,7 @@ export function exactDesign(oc,cad,input,feature,designs,progress){
   try{
     const verified=verifyLocalFit(plan.params,report);
     const {fit,...details}=report.reliefDesign;
-    shape.reliefReport={...details,verified,kernelVersion:report.kernelVersion,
+    shape.reliefReport={...details,quality:reliefVolumeReview(feature,report.reliefDesign),verified,kernelVersion:report.kernelVersion,
       fit:{columns:fit.columns,rows:fit.rows,controlDeltasSha256:fit.controlDeltasSha256,report:fit.report}};
     return shape;
   }catch(error){shape.delete();throw error;}

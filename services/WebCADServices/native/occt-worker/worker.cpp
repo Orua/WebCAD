@@ -1,3 +1,8 @@
+#ifndef _WIN32
+// The reference CLI uses the existing linux-check compatibility headers.
+#include <windows.h>
+#include <psapi.h>
+#endif
 #include "geometry.hxx"
 int main(int argc,char** argv) {
   if(argc!=2) return 2;

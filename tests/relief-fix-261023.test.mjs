@@ -43,15 +43,15 @@ test('face placement frame maps local axes to the face',()=>{
  }
  assert.throws(()=>facePlacementFrame({originMm:[0,0],normal:[0,0,1],xDirection:[1,0,0]}),/placement/);
 });
-test('BRep receipt shows side, stage, control net and error',()=>{
- const run=brepExecutionSummary({lastDecision:{executor:'remote',reason:'capacity'},pendingWait:{jobId:'j1',elapsedMs:3000}},{elapsedMs:3500});
- assert.match(run,/Services/);assert.match(run,/j1/);
- const done=brepExecutionSummary({lastDecision:{executor:'remote'},lastReliefDesign:{controlNet:[257,129],maxErrorMm:.03,rmsErrorMm:.01,qualityCapacityRetry:{fromMaxControlSide:1025,toMaxControlSide:513}}},{elapsedMs:9000,done:true});
- assert.match(done,/257×129/);assert.match(done,/1025→513/);assert.match(done,/0\.0300/);
- assert.match(brepExecutionSummary({lastDecision:{executor:'local',reason:'Services 不可用'}},{done:true}),/浏览器（本地回退） — Services 不可用/);
+test('BRep receipt shows real stage, control net and error',()=>{
+ const run=brepExecutionSummary({label:'曲面裁剪'},{elapsedMs:5000});
+ assert.match(run,/曲面裁剪/);assert.match(run,/5.0 秒/);
+ const done=brepExecutionSummary({fit:{columns:257,rows:129,report:{metrics:{training:{maxMm:.03}}}}},{done:true});
+ assert.match(done,/257 × 129/);assert.match(done,/0\.0300/);
+ assert.doesNotMatch(done,/Services|回退|作业/);
 });
 import {createBilinearObservation} from '../src/relief-design-core/field-solver.mjs';
-import {convertSourceOnServices} from '../src/services/relief-pipeline.js';
+import {sourceConvertWorkerParams} from '../src/services/relief-pipeline.js';
 import {encodeHeightGrid} from '../src/relief-source/convert.js';
 import {normalizeReliefDesignFitOptions} from '../src/relief-design-fit.js';
 import {reliefVolumeReview} from '../src/services/geometry-exchange.js';
@@ -68,15 +68,12 @@ test('volume discrepancy is a visible candidate warning while strict and invalid
  assert.throws(()=>reliefVolumeReview({params:{designBinding:{audit:{deviationPolicy:'strict'}}}},report),{code:'RESULT_MISMATCH'});
  assert.throws(()=>reliefVolumeReview(feature,{...report,quality:{...report.quality,geometryValid:false}}),{code:'RESULT_MISMATCH'});
  assert.throws(()=>reliefVolumeReview(feature,{...report,quality:{...report.quality,bestRel:NaN}}),{code:'RESULT_MISMATCH'});
- assert.match(brepExecutionSummary({lastDecision:{executor:'remote'},lastReliefDesign:{volumeReview:{consistent:false,relativeError:.042015219}}},{done:true}),/近似候选/);assert.match(brepExecutionSummary({lastDecision:{executor:'remote'},lastReliefDesign:{volumeReview:{consistent:false,relativeError:.042015219}}},{done:true}),/4\.20%/);
+ assert.match(brepExecutionSummary({quality:{consistent:false,bestRel:.042015219}},{done:true}),/近似候选/);assert.match(brepExecutionSummary({quality:{consistent:false,bestRel:.042015219}},{done:true}),/4\.20%/);
 });
-test('Services downsample receipt is read from manifest separately from the grid artifact',async()=>{
- const asked={columns:2049,rows:9},b=budgetGridSize(asked.columns,asked.rows),grid=encodeHeightGrid({...b,values:new Float64Array(b.columns*b.rows)});
- const client={upload:async()=>({assetId:'a',sha256:'0'.repeat(64)}),submit:async()=>({jobId:'j'}),wait:async()=>({manifest:{downsampledFrom:[2049,9]},result:{grid}})};
- const r=await convertSourceOnServices({rgba:new Uint8Array(16),params:{width:2,height:2,settings:asked},context:{documentId:'d',documentInstanceId:'i',revision:1},imageSha256:'0'.repeat(64),client});
- assert.deepEqual(r.downsampledFrom,[2049,9]);assert.equal(r.settings.columns,b.columns);assert.equal(r.settings.rows,b.rows);
- client.wait=async()=>({manifest:{downsampledFrom:[1025,9]},result:{grid}});
- await assert.rejects(convertSourceOnServices({rgba:new Uint8Array(16),params:{width:2,height:2,settings:asked},context:{revision:1},imageSha256:'0'.repeat(64),client}),/降采样回执/);
+test('image conversion checks the local grid budget before allocating',()=>{
+ const settings={columns:2049,rows:9},b=budgetGridSize(settings.columns,settings.rows);
+ const p=sourceConvertWorkerParams({width:2049,height:9,settings});
+ assert.equal(p.settings.columns,b.columns);assert.equal(p.settings.rows,b.rows);
 });
 test('node-aligned samples never add round-off terms on neighbouring (possibly inactive) nodes',()=>{
  for(const [c,w] of [[121,6],[129,50],[97,13.7]]){const g={columns:c,rows:c,widthMm:w,heightMm:w};

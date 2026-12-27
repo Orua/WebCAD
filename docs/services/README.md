@@ -1,3 +1,13 @@
+# 服务边界与历史原生参考
+
+静态页面不使用几何服务。保留的标志文件转换客户端只接受标志资产及识别、转换作业。历史原生程序用于比对、服务维护和读取既有验收记录。任何工程的重建、定位、拟合和几何导出都不得要求运行该程序。
+
+浏览器由 Emscripten 编译原生目录的 browser.cpp，共享算法和精确测量代码。构建输入见 vendor/replicad-opencascadejs/README.md。页面行为以 PROJECT.md 和 docs/browser-kernel.md 为准。
+
+## 历史原生协议记录
+
+下文只记录旧服务的协议、样件和历史限制。旧地址、分流、任务恢复以及服务端配对仅适用于旧版本对照，不是当前客户端的工作步骤。
+
 ## Central shoulder upgrade (2026-10-11)
 
 `reliefShoulder` / `relief.central-shoulder-1.0` is a separate bounded Native operation. Select an interior point on the upper/lower four-edge planar step or a straight axial side between two coaxial outward cylindrical supports. Set a transition width (axial on upper/lower steps, circumferential on sides) and retained length at both ends. The source dimensions are inferred, including a rigidly rotated or translated body. Central support seams are G1; the two retained planar end caps are G0. This is not a fixed-R or full-boundary fillet. Fragmented arcs, multiple supports and unsupported source geometry reject without retry or approximation. Whole-boundary continuous shoulders remain TBD.
