@@ -66,7 +66,8 @@ vec3 productStudioRadiance(vec3 ray,float roughness,float anisotropy,vec3 keyDir
   float rim=productSoftbox(ray,vec3(0.88,0.14,-0.30),vec2(0.12,0.95),blur2);
   float top=productSoftbox(ray,vec3(0.0,0.97,0.24),vec2(0.85,0.20),blur2);
   float flag=productSoftbox(ray,vec3(0.15,-0.62,0.77),vec2(0.38,0.10),blur2+0.06);
-  vec3 light=vec3(room)*levels.z*(1.0-(0.85-0.5*softness)*flag);
+  float flagStrength=0.85*(1.0-softness)*(1.0-softness);
+  vec3 light=vec3(room)*levels.z*(1.0-flagStrength*flag);
   // Broader rough reflections carry the same finite source energy.
   float spread=1.0/(1.0+blur*2.0+0.85*softness);
   light+=vec3(1.0,0.98,0.95)*key*2.4*levels.x*spread;
