@@ -1,5 +1,5 @@
 // Relief quality mode (fit.quality v1): browser target reference == native relief_quality.hxx (golden fixture),
-// precision semantics, draft/plan wiring and independent verification of a Services result.
+// precision semantics, draft/plan wiring and independent verification of the local fit.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {decodeQualitySource,buildQualityTarget,finestControlSpacing,evaluateQualitySurface} from '../src/relief-design-core/quality-target.mjs';
 import {reliefQualityParams,verifyLocalQualityFit} from '../src/services/relief-pipeline.js';
@@ -35,10 +35,11 @@ test('capacity retry metadata cannot change the requested precision target arbit
  const report={reliefDesign:{fit:structuredClone(fx.fit),qualityCapacityRetry:{fromMaxControlSide:q.maxControlSide,toMaxControlSide:513,reason:'RELIEF_QUALITY_CHECK_FAILED'}}};
  assert.throws(()=>verifyLocalQualityFit(P,report),/容量重试记录/);
 });
-test('Services quality result is re-verified independently; tampering is rejected',()=>{
+test('local quality result is re-verified independently and rejects tampering',()=>{
  const report={reliefDesign:{fit:structuredClone(fx.fit)}},params={...P};
  const v=verifyLocalQualityFit(params,report);assert.equal(v.verified,true);assert.ok(v.checkedSamples>1000);assert.ok(v.resampledMaxMm<=fx.fit.report.metrics.training.maxMm+1e-6);
- const bad=structuredClone(report);bad.reliefDesign.fit.report.metrics.training.maxMm=v.resampledMaxMm/4;assert.throws(()=>verifyLocalQualityFit(params,bad),/大于服务器报告值/);
+ const bad=structuredClone(report);bad.reliefDesign.fit.report.metrics.training.maxMm=v.resampledMaxMm/4;
+ assert.throws(()=>verifyLocalQualityFit(params,bad),{code:'RELIEF_RESULT_INVALID',message:/超过拟合报告记录的误差/});
  const bad2=structuredClone(report);const d=f64(bad2.reliefDesign.fit.controlDeltasF64LE);d[d.length>>1]+=.5;bad2.reliefDesign.fit.controlDeltasF64LE=Buffer.from(new Float64Array(d).buffer).toString('base64');assert.throws(()=>verifyLocalQualityFit(params,bad2),/哈希/);
  const z=evaluateQualitySurface(f64(fx.fit.controlDeltasF64LE),fx.fit.columns,fx.fit.rows,W,H,[-W/2,0,W/2],[-H/2,0,H/2]);assert.equal(z[0],0);assert.equal(z[8],0);
 });

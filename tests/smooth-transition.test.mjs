@@ -42,6 +42,25 @@ test('failed transition keeps last committed body and geometry fingerprint',asyn
     assert.equal((await kernel.queryGeometry('box','edge',{})).geometryFingerprint,before.geometryFingerprint);
   }finally{kernel.dispose();}
 });
+test('portable engraved STEP preserves the two holes and CAD lettering during outer smoothing',async()=>{
+  const source=fs.readFileSync(new URL('./fixtures/engraved-plaque.step',import.meta.url));
+  const shape=(await cad.importSTEP(new Blob([source]))).asShape3D();
+  let result;
+  try{
+    // Seven outside planes of the 38 x 12 x 1.8 mm chamfered plaque.
+    const faceIds=[0,1,2,3,4,5,6];
+    const sharpEdges=body=>topologyDetails(body).filter(edge=>edge.sharp);
+    const midpoint=edge=>edge.midpoint.map(v=>Math.round(v*1e5)).join(',');
+    const keep=sharpEdges(shape).filter(edge=>edge.adjacentFaceIds.some(id=>!faceIds.includes(id)));
+    assert.equal(keep.length,97);
+    result=buildSmoothTransition(shape,{radius:.1,faceIds});
+    assert.equal(result.transitionReport.processedSeams,15);
+    assert.equal(result.transitionReport.remainingSharpEdgeCount,97);
+    assert.deepEqual(sharpEdges(result).map(midpoint).sort(),keep.map(midpoint).sort());
+    assert(Math.abs(cad.measureVolume(result)-789.2794747234219)<1e-6);
+    assert.equal(result.transitionReport.validation,'valid-solid; selected-sharp-seams-removed; no-new-sharp-seams-at-samples');
+  }finally{result?.delete();shape.delete();}
+});
 test('authorized local STEP: outer junctions smooth, engraved edges remain reported',{skip:!process.env.WEBCAD_TEST_STEP},async()=>{
   const shape=(await cad.importSTEP(new Blob([fs.readFileSync(process.env.WEBCAD_TEST_STEP)]))).asShape3D();
   let result;
