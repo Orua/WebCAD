@@ -1,3 +1,4 @@
+import {frameDifferences} from '../comparison/frame-comparison.js';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir, writeFile} from 'node:fs/promises';
@@ -36,11 +37,12 @@ try {
   });
   assert.ok(preparation.bodyId, JSON.stringify(preparation.model));
   const details = page.locator('.viewport-e-compare');
-  await details.locator('summary').click();
+  await page.locator('.file-menu > summary').click();
+  await page.locator('[data-viewport-panel="comparison"]').click();
   const panel = details.getByRole('region', {name: '同机位对比'});
   await panel.getByRole('button', {name: '保存 A'}).click();
   await panel.getByText('已保存画面 A').waitFor();
-  const a = await page.evaluate(() => window.webcadViewportExperience.comparison.read().A);
+  const a = await page.evaluate(() => window.webcad.api.getState().view.experience.comparison.A);
 
   await page.evaluate(async bodyId => {
     const api = window.webcad.api;
@@ -63,15 +65,21 @@ try {
   await panel.getByRole('button', {name: '采集 B'}).click();
   await panel.getByText('已保存同机位画面 B').waitFor();
   const result = await page.evaluate(async () => {
-    const {frameDifferences} = await import('/src/viewport-experience/comparison/frame-comparison.js');
-    const {A, B} = window.webcadViewportExperience.comparison.read();
+    const api = window.webcad.api;
+    const read = async comparisonSlot => {
+      const saved = await api.capture({context: api.createRequestContext(), comparisonSlot});
+      return {...saved.comparison, documentId: saved.context.documentId,
+        documentInstanceId: saved.context.documentInstanceId, url: saved.dataUrl};
+    };
+    const A = await read('A'), B = await read('B');
     const pixels = await Promise.all([A, B].map(async frame => {
       const bytes = await (await fetch(frame.url)).arrayBuffer();
       const digest = await crypto.subtle.digest('SHA-256', bytes);
       return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
     }));
-    return {A, B, differences: frameDifferences(A, B), pixels};
+    return {A, B, pixels};
   });
+  result.differences = frameDifferences(result.A, result.B);
   assert.deepEqual(result.differences, []);
   assert.ok(result.B.revision > result.A.revision);
   assert.notEqual(...result.pixels);

@@ -27,18 +27,19 @@ try {
         thickness: 4, edgeRadius: 1.25}},
     }]});
     await api.setView({context: api.createRequestContext(), direction: 'iso', grid: false, selectedIds: []});
-    const host = window.webcadViewportExperience;
-    return {camera: host.bookmarks.read(), state: api.getState(), cookie: document.cookie};
+    const host = window.webcad.api.getState().view.experience;
+    return {camera: host.camera, state: api.getState(), cookie: document.cookie};
   });
   const canvas = page.locator('#viewport canvas');
   const pixels = () => canvas.evaluate(node => node.toDataURL());
   const initial = await pixels();
-  await page.locator('.viewport-e-render-modes > summary').click();
+  await page.locator('.file-menu > summary').click();
+  await page.locator('[data-viewport-panel="display"]').click();
   const details = page.locator('.viewport-e-sweep');
   await details.locator('summary').click();
   const panel = page.getByRole('group', {name: '扫光控制'});
-  const read = () => page.evaluate(() => window.webcadViewportExperience.sweep.read());
-  await page.waitForFunction(() => window.webcadViewportExperience.sweep.read().active);
+  const read = () => page.evaluate(() => window.webcad.api.getState().view.experience.lightSweep);
+  await page.waitForFunction(() => window.webcad.api.getState().view.experience.lightSweep.active);
   const tilt = panel.getByRole('spinbutton', {name: '指定灯光高度 °'});
   await tilt.fill('30');
   await tilt.press('Tab');
@@ -62,7 +63,7 @@ try {
     await page.screenshot({path: join(evidence, 'E08-sweep.png')});
   }
   await panel.getByRole('button', {name: '连续扫光', exact: true}).click();
-  await page.waitForFunction(old => window.webcadViewportExperience.sweep.read().azimuth !== old, directionB.azimuth);
+  await page.waitForFunction(old => window.webcad.api.getState().view.experience.lightSweep.azimuth !== old, directionB.azimuth);
   await panel.getByRole('button', {name: '反向', exact: true}).click();
   assert.equal((await read()).direction, -1);
   await panel.getByRole('button', {name: '暂停', exact: true}).click();
@@ -76,16 +77,16 @@ try {
   await page.mouse.down();
   await page.mouse.move(bounds.x + bounds.width * .5, bounds.y + bounds.height * .48, {steps: 6});
   await page.mouse.up();
-  const locked = await page.evaluate(() => window.webcadViewportExperience.bookmarks.read());
+  const locked = await page.evaluate(() => window.webcad.api.getState().view.experience.camera);
   assert.deepEqual(cameraDifferences(baseline.camera, locked), []);
   await details.locator('summary').click();
-  await page.waitForFunction(() => !window.webcadViewportExperience.sweep.read().active);
+  await page.waitForFunction(() => !window.webcad.api.getState().view.experience.lightSweep.active);
   await page.waitForFunction(initial => document.querySelector('#viewport canvas').toDataURL() === initial, initial);
   const result = await page.evaluate(() => {
-    const host = window.webcadViewportExperience;
-    const {A, B} = host.comparison.read();
-    return {camera: host.bookmarks.read(), state: window.webcad.api.getState(), cookie: document.cookie,
-      mode: host.renderModes.read(), sweep: host.sweep.read(), revisions: [A.revision, B.revision]};
+    const host = window.webcad.api.getState().view.experience;
+    const {A, B} = host.comparison;
+    return {camera: host.camera, state: window.webcad.api.getState(), cookie: document.cookie,
+      mode: host.render, sweep: host.lightSweep, revisions: [A.revision, B.revision]};
   });
   assert.deepEqual(cameraDifferences(baseline.camera, result.camera), []);
   assert.equal(result.mode.temporaryMaterials, 0);

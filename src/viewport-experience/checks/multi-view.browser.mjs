@@ -23,10 +23,11 @@ try {
     }]});
     await api.setView({context: api.createRequestContext(), direction: 'iso', grid: false,
       anchorVisible: false, selectionMode: 'face', selectedIds: []});
-    return {revision: api.getState().context.revision, camera: window.webcadViewportExperience.bookmarks.read(),
-      split: window.webcadViewportExperience.multiView.read()};
+    return {revision: api.getState().context.revision, camera: window.webcad.api.getState().view.experience.camera,
+      split: window.webcad.api.getState().view.experience.layout};
   });
-  await page.locator('.viewport-e-render-modes > summary').click();
+  await page.locator('.file-menu > summary').click();
+  await page.locator('[data-viewport-panel="display"]').click();
   const choices = page.getByRole('combobox', {name: '视口布局'});
   await choices.selectOption('dual');
   const overlay = page.locator('.viewport-e-multiview');
@@ -34,7 +35,12 @@ try {
   await choices.selectOption('quad');
   assert.deepEqual(await overlay.locator('span').allTextContents(), ['正视', '俯视', '右视', '透视']);
   assert.equal(await page.locator('#viewport canvas').count(), 1);
-  await assert.rejects(page.evaluate(() => window.webcadViewportExperience.comparison.capture('A')), /单视图/);
+  const denied = await page.evaluate(() => window.webcad.api.setView({
+    context: window.webcad.api.createRequestContext(), experience: {action:'compareCapture',slot:'A'}
+  }));
+  assert.equal(denied.status, 'failed');
+  assert.equal(denied.error.code, 'UI_TASK_ACTIVE');
+  assert.match(denied.error.message, /单视图/);
   const pick = async (view, previous) => {
     const pane = await overlay.locator(`[data-view="${view}"]`).boundingBox();
     await page.mouse.click(pane.x + pane.width * .5, pane.y + pane.height * .5);
@@ -61,18 +67,20 @@ try {
     await mkdir(evidence, {recursive: true});
     await page.screenshot({path: join(evidence, 'E05-quad-hidpi.png')});
   }
-  const quad = await page.evaluate(() => window.webcadViewportExperience.multiView.read());
+  const quad = await page.evaluate(() => window.webcad.api.getState().view.experience.layout);
   await choices.selectOption('single');
   assert.equal(await overlay.isVisible(), false);
-  const end = await page.evaluate(() => ({camera: window.webcadViewportExperience.bookmarks.read(),
-    revision: window.webcad.api.getState().context.revision, split: window.webcadViewportExperience.multiView.read()}));
+  const end = await page.evaluate(() => ({camera: window.webcad.api.getState().view.experience.camera,
+    revision: window.webcad.api.getState().context.revision, split: window.webcad.api.getState().view.experience.layout}));
   assert.deepEqual(cameraDifferences(baseline.camera, end.camera), []);
   assert.equal(end.revision, baseline.revision);
+  assert.ok(quad.meshes > 0);
   assert.equal(quad.meshes, baseline.split.meshes);
-  await page.locator('.viewport-e-render-modes > summary').click();
-  await page.locator('.viewport-e-bookmarks > summary').click();
+  await page.getByRole('button',{name:'关闭显示模式'}).click();
+  await page.locator('.file-menu > summary').click();
+  await page.locator('[data-viewport-panel="bookmarks"]').click();
   await page.getByRole('button', {name: '设旋转中心', exact: true}).click();
-  const pivot = await page.evaluate(() => window.webcadViewportExperience.bookmarks.read().target);
+  const pivot = await page.evaluate(() => window.webcad.api.getState().view.experience.camera.target);
   pivot.forEach((value, index) => assert.ok(Math.abs(value - right.point[index]) < 1e-6));
   assert.deepEqual(errors, []);
   const result = {front, top, right, pivot, layouts: [baseline.split, quad, end.split]};
