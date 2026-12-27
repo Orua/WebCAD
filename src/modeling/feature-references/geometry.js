@@ -65,6 +65,22 @@ function directionalBoundsReader(shape, cad) {
 function close(a, b, range) {
   return Math.abs(a - b) <= Math.max(2e-6, (range[1] - range[0]) * 1e-9);
 }
+function cylinderRole(face, cad, wireCount) {
+  const oc = cad.getOC();
+  let adaptor, cylinder, axis, origin, direction;
+  try {
+    adaptor = new oc.BRepAdaptor_Surface(face.wrapped, false);
+    cylinder = adaptor.Cylinder();
+    axis = cylinder.Axis();
+    origin = axis.Location();
+    direction = axis.Direction();
+    const vector = directionRole([direction.X(), direction.Y(), direction.Z()]).vector;
+    const point = [origin.X(), origin.Y(), origin.Z()];
+    const axial = dot(point, vector);
+    const offset = point.map((value, i) => quantize(value - axial * vector[i]));
+    return JSON.stringify(['cylinder-axis', vector.map(quantize), offset, face.orientation, wireCount]);
+  } finally { [direction, origin, axis, cylinder, adaptor].forEach(dispose); }
+}
 function faceEvidence(face, id, directionalBounds, cad) {
   const center = tuple(face.center);
   const type = face.geomType;
@@ -74,10 +90,12 @@ function faceEvidence(face, id, directionalBounds, cad) {
   const extreme = range && close(dot(center, direction.vector), range[direction.side === 'min' ? 0 : 1], range) ? direction : null;
   const wires = face.wires;
   try {
-    const role = extreme ? `plane:${extreme.key}:${extreme.side}` : null;
+    const role = extreme ? `plane:${extreme.key}:${extreme.side}` :
+      type === 'CYLINDRE' ? cylinderRole(face, cad, wires.length) : null;
+    const signature = logoFaceSignature(face, cad);
     return {
-      id, type, center, normal, extreme, role, wireCount: wires.length, orientation: face.orientation,
-      exact: contractHash({ geometry: logoFaceSignature(face, cad), orientation: face.orientation, normal: normal?.map(quantize) ?? null }),
+      id, type, center, normal, extreme, role, signature, wireCount: wires.length, orientation: face.orientation,
+      exact: contractHash({ geometry: signature, orientation: face.orientation, normal: normal?.map(quantize) ?? null }),
     };
   } finally { wires.forEach(dispose); }
 }
@@ -150,7 +168,43 @@ function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalB
     bridgeRole: faces.length === 1 ? sheetBoundaryRole(edgeType, supports, start, end, directionalBounds) : null,
     parameterDirection: edgeType === 'LINE' ? unit(subtract(end, start)) : null,
     exact: contractHash({ edgeType, length: quantize(length), geom, supportKinds }),
-    ...(bridgeCurves ? { bridgeCurve: readBridgeCurve(edge, cad) } : {}) };
+    ...(bridgeCurves ? { bridgeCurve: readBridgeCurve(edge, cad),
+      ...(edgeType === 'LINE' ? {lineEndpoints: [start, end]} : {}) } : {}) };
+}
+
+// A drilled plane inside a Boolean result need not be an extreme of the solid.
+// Require the same oriented plane and unchanged topology guard. The hole
+// operation still checks its world point against the current trimmed face.
+export function withDrillPlaneRoles(geometry) {
+  return { ...geometry, faces: geometry.faces.map(face => {
+    if (face.role || !face.normal) return face;
+    const role = JSON.stringify(['drill-plane', face.normal.map(quantize),
+      quantize(dot(face.normal, face.center)), face.wireCount]);
+    return { ...face, role };
+  }) };
+}
+
+function rectangularBridgeRoles(edges, face) {
+  if (edges.length !== 4 || face.wireCount !== 1 ||
+      edges.some(edge => !edge.lineEndpoints || edge.adjacentFaceIds.length !== 1)) return edges;
+  const vertices = edges.flatMap(edge => edge.lineEndpoints);
+  const same = (a, b) => Math.hypot(...subtract(a, b)) <= 2e-6;
+  if (vertices.some(vertex => vertices.filter(other => same(vertex, other)).length !== 2)) return edges;
+  const roles = edges.map(edge => {
+    const [start, end] = edge.lineEndpoints;
+    const other = edges.find(item => item !== edge && item.lineEndpoints.some(point => same(point, start)));
+    const lateral = directionRole(other.parameterDirection), along = directionRole(edge.parameterDirection);
+    if (Math.abs(dot(lateral.vector, along.vector)) > 1e-9) return null;
+    const plane = cross(along.vector, lateral.vector);
+    if (vertices.some(vertex => Math.abs(dot(subtract(vertex, start), plane)) > 2e-6)) return null;
+    const across = vertices.map(vertex => dot(vertex, lateral.vector));
+    const range = [Math.min(...across), Math.max(...across)], level = dot(start, lateral.vector);
+    const side = close(level, range[0], range) ? 'min' : 'max';
+    if (range[1] - range[0] <= 4e-6 || !close(dot(end, lateral.vector), level, range)) return null;
+    return JSON.stringify(['rectangular-bridge', face.orientation, along.key, lateral.key, side]);
+  });
+  if (roles.some(role => !role) || new Set(roles).size !== 4) return edges;
+  return edges.map((edge, i) => ({ ...edge, bridgeRole: roles[i], rectangularBoundary: true }));
 }
 
 /** Read current OpenCascade topology in the same face/edge index convention as kernel operations. */
@@ -164,10 +218,13 @@ export function inspectReferenceGeometry(shape, cad, { bridgeCurves = false } = 
     const bounds = optimalBounds(shape.wrapped, cad.getOC());
     const directionalBounds = directionalBoundsReader(shape, cad, bounds);
     const faces = nativeFaces.map((face, id) => faceEvidence(face, id, directionalBounds, cad));
-    const edges = topologyDetails(shape, { connectivityOnly: true })
+    let edges = topologyDetails(shape, { connectivityOnly: true })
       .map(entry => edgeEvidence(nativeEdges[entry.edgeId], entry, faces, directionalBounds, cad, bridgeCurves));
+    if (bridgeCurves && faces.length === 1 && faces[0].type !== 'PLANE') {
+      edges = rectangularBridgeRoles(edges, faces[0]);
+    }
     const topologyGuard = contractHash({
-      faces: faces.map(face => JSON.stringify([face.type, face.role, face.wireCount])).sort(),
+      faces: faces.map(face => JSON.stringify([face.type, face.extreme ? face.role : null, face.wireCount])).sort(),
       edges: edges.map(edge => JSON.stringify([edge.type, edge.role, edge.supportKinds])).sort(),
     });
     return { faces, edges, topologyGuard, ...(bridgeCurves ? { bounds } : {}) };

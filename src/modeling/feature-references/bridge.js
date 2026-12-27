@@ -83,13 +83,16 @@ function matchCurve(geometry, { selection, curve }) {
   return { id: matches[0].id, oldId: anchor.id, method: exact.length ? 'exact' : 'translated-curve' };
 }
 
-function faceBinding(geometry, snapshot, curved) {
+function faceBinding(geometry, snapshot, supports) {
   try { return resolveTopologySelection(geometry, snapshot, { sourceFeatureId: snapshot.sourceFeatureId }).bindings[0]; }
   catch (error) {
-    if (error.details?.reason !== 'missing' || !curved?.curve.singleFace || geometry.faces.length !== 1 ||
+    if (error.details?.reason !== 'missing' || geometry.faces.length !== 1 ||
         geometry.topologyGuard !== snapshot.topologyGuard) throw error;
     const [face] = geometry.faces;
-    if (!sameFaceDescription(face, curved.curve.support)) throw error;
+    const curve = supports.find(item => item.curve)?.curve;
+    const rectangle = supports.some(({selection}) => geometry.edges.some(edge =>
+      edge.rectangularBoundary && edge.role === selection.anchors[0].role));
+    if (!rectangle && (!curve?.singleFace || !sameFaceDescription(face, curve.support))) throw error;
     return { oldId: snapshot.anchors[0].id, id: face.id, method: 'curve-support' };
   }
 }
@@ -98,18 +101,18 @@ export function rebindSurfaceBridgeReferences(feature, geometries) {
   const record = feature.topologyReferences;
   if (!surfaceBridgeReferencesCover(feature, record)) throw staleTopology('unsupported', { featureId: feature.id });
   const params = structuredClone(feature.params);
-  const curveEdges = new Map(record.bindings.filter(item => item.curve).map(item => [item.path[0], item]));
+  const edges = record.bindings.filter(item => item.selection.kind === 'edge');
   const bindings = record.bindings.map(item => {
     const { path, selection } = item, { kind, sourceFeatureId } = selection;
     const geometry = geometries.get(sourceFeatureId);
-    const binding = kind === 'face' ? faceBinding(geometry, selection, curveEdges.get(path[0])) :
+    const binding = kind === 'face' ? faceBinding(geometry, selection, edges.filter(edge => edge.path[0] === path[0])) :
       item.curve ? matchCurve(geometry, item) : resolveTopologySelection(geometry, selection, { sourceFeatureId }).bindings[0];
     const side = params[path[0]];
     if (path[1] === 'edgeIds') side.edgeIds[path[2]] = binding.id;
     else side[path[1]] = binding.id;
     return { ...binding, path, kind, sourceFeatureId };
   });
-  for (const { path, selection, direction, curve } of record.bindings.filter(item => item.selection.kind === 'edge')) {
+  for (const { path, selection, direction, curve } of edges) {
     const geometry = geometries.get(selection.sourceFeatureId), side = params[path[0]];
     const edgeId = path[1] === 'edgeIds' ? side.edgeIds[path[2]] : side.edgeId;
     const edge = resolveSide(geometry, side, selection.sourceFeatureId, edgeId);

@@ -1,0 +1,221 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as cad from 'replicad';
+import { applyReferenceUpdates } from '../../src/apply-reference-updates.js';
+import { CadKernel } from '../../src/cad-kernel.js';
+import { assertHistoryEditSafe } from '../../src/history-edit-safety.js';
+import { inspectReferenceGeometry } from '../../src/modeling/feature-references/geometry.js';
+import { patchDocumentParameters } from '../../src/named-parameters.js';
+import { decodeProject, encodeProjectV4 } from '../../src/project-container.js';
+import { createKernel, measureExact } from '../freeform-exchange.mjs';
+import { runWorkbenchScript } from '../../src/workbench/runtime.js';
+
+const feature = (id, op, params, refs = []) => ({ id, op, params, refs });
+const stock = (width = 30, depth = 20, height = 12) => feature('stock', 'box', { width, depth, height });
+const documentFor = features => ({ version: 2, features, imports: {} });
+const mm = value => ({ value, unit: 'mm' });
+const change = (doc, width) => patchDocumentParameters(doc, { parameters: { w: mm(width) } });
+const setUp = (doc, width) => patchDocumentParameters(doc, { parameters: { w: mm(width) }, bindings: { stock: { width: 'w' } } });
+const geometry = (kernel, id = 'stock') => inspectReferenceGeometry(kernel.shapes.get(id), cad);
+const top = (kernel, id = 'stock') => geometry(kernel, id).faces.find(f => f.normal?.[2] === 1 && Math.abs(f.center[2] - 12) < 1e-6);
+const near = (value, expected) => assert.ok(Math.abs(value - expected) < 1e-5, `${value} versus ${expected}`);
+
+async function commit(kernel, doc) {
+  const result = await kernel.rebuild(doc, { captureReferences: true });
+  const accepted = applyReferenceUpdates(doc, result.referenceUpdates);
+  kernel.adoptHistorySignature(accepted);
+  return accepted;
+}
+
+test('splitting the sole filled spline face survives a change to its boundary', async () => {
+  const kernel = await createKernel();
+  try {
+    const fillParams = r => ({ boundary: { kind: 'points', curve: 'smooth',
+      points: [[r, 0, 0], [0, r, 0], [-r, 0, 0], [0, -r, 0]] }, output: { kind: 'surface' } });
+    const doc = await commit(kernel, documentFor([
+      feature('sheet', 'surfaceFill', fillParams(10)),
+      feature('split', 'splitSurface', { target: { refIndex: 0, faceId: 0 }, axis: 'U', positions: [.5] }, ['sheet']),
+    ]));
+    const before = measureExact(kernel, kernel.activeShape('split'));
+    const next = structuredClone(doc);
+    next.features[0].params = fillParams(12);
+    assertHistoryEditSafe(doc, next);
+    await commit(kernel, next);
+    const after = measureExact(kernel, kernel.activeShape('split'));
+    assert.equal(after.faceCount, 2);
+    assert.ok(after.valid);
+    assert.ok(Math.abs(after.area / before.area - 1.44) < 1e-3);
+  } finally { kernel.dispose(); }
+});
+
+test('explicit full edge blends on a tapered box survive upstream sizing', async () => {
+  const kernel = await createKernel();
+  try {
+    for (const [op, params] of [['fillet', { radius: .5 }], ['chamfer', { distance: .5 }]]) {
+      const doc = await commit(kernel, documentFor([
+        stock(40, 10, 6),
+        feature('taper', 'deform', { kind: 'taper', axis: 'x', scaleStart: 1, scaleEnd: .5 }, ['stock']),
+        feature('blend', op, { ...params, edgeIds: Array.from({length: 12}, (_, i) => i) }, ['taper']),
+      ]));
+      const next = structuredClone(doc);
+      next.features[0].params.depth = 14;
+      assertHistoryEditSafe(doc, next);
+      await commit(kernel, next);
+      const after = measureExact(kernel, kernel.activeShape('blend'));
+      assert.ok(after.valid && after.closed && after.solidCount === 1, op);
+      const control = structuredClone(next);
+      control.features[2].params = { ...params, allEdges: true };
+      delete control.features[2].topologyReferences;
+      await commit(kernel, control);
+      near(after.volume, measureExact(kernel, kernel.activeShape('blend')).volume);
+    }
+  } finally { kernel.dispose(); }
+});
+
+test('shell, round and signed planar operations keep their selections through named edits', async () => {
+  const kernel = await createKernel();
+  try {
+    const source = stock();
+    await commit(kernel, documentFor([source]));
+    const face = top(kernel);
+    const front = geometry(kernel).edges.find(e => e.role === 'full-line:0:plane:1:min|plane:2:max');
+    const left = geometry(kernel).edges.find(e => e.role === 'full-line:1:plane:0:min|plane:2:max');
+    const examples = [
+      ['shell', { faceIds: [face.id], thickness: 1.5 }, 2995.5, 40],
+      ['round', { edgeIds: [front.id], mode: 'edge', radiusMm: 1 }, 8640 - 36 * (1 - Math.PI / 4), 36],
+      ['round', { edgeIds: [left.id] }, 8640 - 20 * (1 - Math.PI / 4) * 1.8 ** 2, 36],
+      ['faceGroove', { faceId: face.id, targetFaceSignature: face.signature, lengthMm: 8, widthMm: 4, depthMm: 2 }, 8576, 36],
+      ['logo', { faceId: face.id, point: [10, 10, 12], targetFaceSignature: face.signature, targetFaceArea: 600,
+        targetSurfaceType: 'PLANE', targetFaceCenter: face.center, placementVersion: 2, projectionMode: 'singleFace',
+        mode: 'engrave', depth: .2, regions: [{ outer: [[-2, -2], [2, -2], [0, 2]] }] }, 8638.4, 36],
+    ];
+    for (const [op, params, expected, width] of examples) {
+      const doc = await commit(kernel, setUp(documentFor([source, feature('output', op, params, ['stock'])]), 30));
+      assert.ok(doc.features[1].topologyReferences, op);
+      const candidate = change(doc, width);
+      assertHistoryEditSafe(doc, candidate);
+      const accepted = await commit(kernel, candidate);
+      const body = measureExact(kernel, kernel.activeShape('output'));
+      assert.ok(body.valid && body.solidCount === 1, op);
+      near(body.volume, expected);
+      if (op === 'round' && !params.mode) {
+        assert.equal(accepted.features[1].topologyReferences.roundMode, 'edge');
+        assert.equal(kernel.activeShape('output').roundReport.requestedMode, 'auto');
+      }
+      const again = change(accepted, 30);
+      assertHistoryEditSafe(accepted, again);
+      await commit(kernel, again);
+    }
+  } finally { kernel.dispose(); }
+});
+
+const workbench = `defineWorkbench({apiVersion:1,fields(v,ui){return [ui.body('stock'),ui.number('radius')];},build(v,cad){
+  const patch=cad.model('sphericalPatch',{radius:v.radius,center:[18,12,12],axis:[0,0,1],xDirection:[1,0,0],latitudeMinDeg:-90,latitudeMaxDeg:90});
+  const pearl=cad.model('sewFaces',{makeSolid:true},[patch]);
+  const shape=cad.model('union',{},[cad.input(v.stock),pearl]);
+  cad.output({key:'joined',shape,replaceInputs:[v.stock]});
+}});`;
+const makeProgram = async radius => (await runWorkbenchScript({
+  type: 'build', source: workbench, values: { stock: 'stock', radius },
+})).outputs[0].program;
+
+test('face hole stays on the same trimmed plane after ordinary and workbench union edits', async () => {
+  const kernel = await createKernel();
+  try {
+    const post = feature('post', 'cylinder', { radius: 4, height: 10 });
+    const placed = feature('placed', 'transform', { x: 18, y: 12, z: 8 }, ['post']);
+    const ordinary = [post, placed, feature('joined', 'union', {}, ['stock', 'placed'])];
+    const scripted = [feature('joined', 'jsWorkbenchSolid', {
+      workbenchId: 'wb', outputKey: 'joined', program: await makeProgram(4.5),
+    }, ['stock'])];
+    for (const construction of [ordinary, scripted]) {
+      const features = [stock(36, 24), ...construction];
+      const initial = setUp(documentFor(features), 36);
+      await commit(kernel, initial);
+      const plane = top(kernel, 'joined');
+      const hole = feature('hole', 'faceHole', { faceId: plane.id, point: [30, 12, 12], radius: 1.6, through: true }, ['joined']);
+      const doc = await commit(kernel, { ...initial, features: [...initial.features, hole] });
+      const before = measureExact(kernel, kernel.activeShape('hole'));
+      const enlarged = change(doc, 44);
+      assertHistoryEditSafe(doc, enlarged);
+      const accepted = await commit(kernel, enlarged);
+      const after = measureExact(kernel, kernel.activeShape('hole'));
+      assert.ok(after.valid && after.solidCount === 1);
+      near(after.volume - before.volume, 8 * 24 * 12);
+      if (construction === scripted) {
+        const candidate = structuredClone(accepted);
+        candidate.features[1].params.program = await makeProgram(5.5);
+        assertHistoryEditSafe(accepted, candidate);
+        await commit(kernel, candidate);
+        const updated = measureExact(kernel, kernel.activeShape('hole'));
+        near(updated.volume - after.volume, 2 * Math.PI / 3 * (5.5 ** 3 - 4.5 ** 3));
+      }
+      const narrow = change(accepted, 26);
+      await assert.rejects(kernel.rebuild(narrow, { captureReferences: true }));
+      assert.ok(measureExact(kernel, kernel.activeShape('hole')).valid);
+    }
+  } finally { kernel.dispose(); }
+});
+
+test('an exact older editable checkpoint gains a persistent drilling plane before the next edit', async () => {
+  const kernel = await createKernel();
+  try {
+    const post = feature('post', 'cylinder', { radius: 4, height: 10 });
+    const placed = feature('placed', 'transform', { x: 18, y: 12, z: 8 }, ['post']);
+    const initial = setUp(documentFor([stock(36, 24), post, placed, feature('joined', 'union', {}, ['stock', 'placed'])]), 36);
+    await commit(kernel, initial);
+    const hole = feature('hole', 'faceHole', { faceId: top(kernel, 'joined').id, point: [30, 12, 12],
+      radius: 1.6, through: true }, ['joined']);
+    const accepted = await commit(kernel, { ...initial, features: [...initial.features, hole] });
+    const legacy = structuredClone(accepted);
+    legacy.features.at(-1).topologyReferences.bindings[0].selection.anchors[0].role = null;
+    kernel.adoptHistorySignature(legacy);
+    const baked = kernel.bakeProject(legacy, { thresholdMs: 0 });
+    assert.equal(baked.baked.length, 5);
+    const loaded = await decodeProject(encodeProjectV4(baked.document));
+    const cold = new CadKernel(kernel.oc);
+    try {
+      const recovered = await commit(cold, loaded);
+      const [anchor] = recovered.features.at(-1).topologyReferences.bindings[0].selection.anchors;
+      assert.match(anchor.role, /drill-plane/);
+      const edited = change(recovered, 44);
+      assertHistoryEditSafe(recovered, edited);
+      await commit(cold, edited);
+      assert.ok(measureExact(cold, cold.activeShape('hole')).valid);
+    } finally { cold.dispose(); }
+  } finally { kernel.dispose(); }
+});
+
+function fill(left, right, x, rise) {
+  return { boundary: { kind: 'points', curve: 'segments', points: [[left, -8, 0], [right, -8, 0], [right, 8, 0], [left, 8, 0]] },
+    points: [[x, 0, rise]], output: { kind: 'surface' } };
+}
+
+test('G1 bridge follows an edited open side of a rectangular filled surface', async () => {
+  const kernel = await createKernel();
+  try {
+    const doc = documentFor([feature('left', 'surfaceFill', fill(-8, 8, 0, 1.5)),
+      feature('right', 'surfaceFill', fill(20, 36, 28, 2))]);
+    await commit(kernel, doc);
+    async function side(id, refIndex, x) {
+      const result = await kernel.queryGeometry(id, 'edge', { bounds: { min: [x, -8.001, -.001], max: [x, 8.001, .001] } });
+      assert.equal(result.items.length, 1);
+      return { refIndex, edgeId: result.items[0].topologyId, faceId: 0, continuity: 'G1' };
+    }
+    const bridge = feature('bridge', 'surfaceBridge', {
+      a: await side('left', 0, 8), b: await side('right', 1, 20), pairing: 'reverse',
+    }, ['left', 'right']);
+    const starting = await commit(kernel, { ...doc, features: [...doc.features, bridge] });
+    const before = measureExact(kernel, kernel.activeShape('bridge'));
+    const candidate = structuredClone(starting);
+    candidate.features[0].params = fill(-8, 10, 0, 1.5);
+    assertHistoryEditSafe(starting, candidate);
+    await commit(kernel, candidate);
+    const after = measureExact(kernel, kernel.activeShape('bridge'));
+    assert.ok(after.valid && after.faceCount === 1 && after.solidCount === 0);
+    assert.ok(after.area < before.area);
+    const unrelated = structuredClone(starting);
+    unrelated.features[0].params.boundary.points[2][0] = 10;
+    await assert.rejects(kernel.rebuild(unrelated, { captureReferences: true }), { code: 'STALE_REFERENCE' });
+  } finally { kernel.dispose(); }
+});

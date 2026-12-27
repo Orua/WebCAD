@@ -2,15 +2,19 @@
   "featureTopologyReferences20261227": {
     "sourcePaths": [
       "src/modeling/feature-references/contract.js",
+      "src/modeling/feature-references/geometry.js",
+      "src/modeling/feature-references/bridge.js",
+      "src/rebuild-references.js",
       "src/apply-reference-updates.js",
       "src/history-edit-safety.js",
+      "src/main.js",
       "src/cad-kernel.js"
     ],
-    "localImpact": "Resolve saved edge, face, nested target and protected-face selections for boundedFillet, splitSurface, curveOnSurface and badge during normal history rebuild.",
+    "localImpact": "Rebind explicit topology selections during history rebuild, including round, shell, extraction, single-face tools, planar drilling after Boolean union and rectangular sheet bridge supports. With an unchanged topology guard, a split can retain the sole spline face and a constant fillet or chamfer can retain the complete explicit edge set.",
     "servicesImpact": "Fixed local WASM execution.",
     "nativeImpact": "Uses existing browser OCCT bindings.",
     "logoImpact": "None.",
-    "contractImpact": "Named parameter edits use the saved exact or unique topology match. Unproven correspondence still requires reselection.",
+    "contractImpact": "Named parameter edits use a saved exact or unique topology match, or an unchanged topology guard when the selected set has one possible result. Unproven correspondence still requires reselection.",
     "documentImpact": "Stores source-bound reference records in editable history and restores records from reproducible legacy geometry.",
     "cacheImpact": "Reference evidence remains part of the existing recipe fingerprint.",
     "requiredTests": [
@@ -4523,6 +4527,7 @@
         "src/command-service.js",
         "src/ui.js",
         "src/ui/freeform/reference-selection.js",
+        "src/modeling/feature-references/bridge.js",
         "src/modeling/feature-references/contract.js",
         "src/modeling/feature-references/feature.js",
         "src/modeling/feature-references/geometry.js",
@@ -4542,6 +4547,7 @@
         "tests/freeform-editor-references.test.mjs",
         "tests/freeform-editor-follow-face.test.mjs",
         "tests/freeform-editor-references-selection.test.mjs",
+        "tests/acceptance/topology-rebuild-regression.test.mjs",
         "tests/history-edit-safety.test.mjs"
       ]
     },

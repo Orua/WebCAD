@@ -2,6 +2,11 @@ const scalarKinds = new Map([['edgeId', 'edge'], ['faceId', 'face'], ['neutralFa
 const listKinds = new Map([['edgeIds', 'edge'], ['faceIds', 'face'], ['protectedFaceIds', 'face']]);
 const chosenId = value => Number.isInteger(value) && value >= 0;
 const pathKey = path => JSON.stringify(path);
+export const signedFaceOperations = new Set(['logo', 'faceGroove', 'innerTurn', 'outerTurn']);
+const singleFaceOperations = new Set(['badge', 'thickenFace', 'offsetSurface', 'relief', 'curvedLogo',
+  'surfaceTrim', 'faceBoundary', 'faceExtrude', 'tap', 'thread', 'surfaceSculpt']);
+const faceListOperations = new Set(['shell', 'extractFaces', 'draftByPlane', 'smoothTransition']);
+const nestedFaceOperations = new Set(['splitSurface', 'curveOnSurface', 'isoCurve', 'flattenFace', 'reflectLines', 'waterlines']);
 
 export function readReferenceSelectors(params) {
   const found = [];
@@ -25,7 +30,7 @@ export function readReferenceSelectors(params) {
 
 function supportedFeature(feature) {
   const { op, refs, params } = feature || {};
-  if (!Array.isArray(refs) || refs.length !== 1 || typeof refs[0] !== 'string' || !refs[0] ||
+  if (!Array.isArray(refs) || refs.length !== (op === 'surfaceTrim' ? 2 : 1) || typeof refs[0] !== 'string' || !refs[0] ||
       !params || Array.isArray(params) || typeof params !== 'object') return null;
 
   const selected = readReferenceSelectors(params);
@@ -35,10 +40,46 @@ function supportedFeature(feature) {
         !Array.isArray(params.point) || params.point.length !== 3 || !params.point.every(Number.isFinite)) return null;
     return selected;
   }
-  if (op === 'badge') return selected.length === 1 && pathKey(selected[0].path) === '["faceId"]' ? selected : null;
-  if (op === 'splitSurface' || op === 'curveOnSurface') {
+  const signedFace = signedFaceOperations.has(op) && (op !== 'logo' ||
+    (params.placementVersion === 2 && params.projectionMode !== 'connectedFaces'));
+  if (singleFaceOperations.has(op) || signedFace) {
+    return selected.length === 1 && pathKey(selected[0].path) === '["faceId"]' ? selected : null;
+  }
+  if (faceListOperations.has(op)) {
+    return selected.every(({path}) => path.length === 2 && path[0] === 'faceIds') ? selected : null;
+  }
+  if (op === 'draftFaces') {
+    return selected.every(({path}) => path.length === 2 && path[0] === 'faceIds' ||
+      path.length === 1 && path[0] === 'neutralFaceId') ? selected : null;
+  }
+  if (op === 'round' || op === 'roundEnd') {
+    if (params.allEdges === true || params.directionEdgeId != null) return null;
+    const key = selected[0].path[0];
+    return ['edgeIds', 'faceIds'].includes(key) &&
+      selected.every(({path}) => path.length === 2 && path[0] === key) ? selected : null;
+  }
+  if (op === 'rounding' && params.mode === 'constant' && params.scope?.excludeEdgeIds === undefined) {
+    const key = { edges: 'edgeIds', 'face-boundaries': 'faceIds' }[params.scope?.kind];
+    return key && selected.every(({path}) => path.length === 3 && path[0] === 'scope' && path[1] === key) ? selected : null;
+  }
+  if (nestedFaceOperations.has(op)) {
     return params.target?.refIndex === 0 && selected.length === 1 &&
       pathKey(selected[0].path) === '["target","faceId"]' ? selected : null;
+  }
+  if (op === 'splitCurve' || op === 'extendCurve') {
+    return params.source?.refIndex === 0 && selected.length === 1 &&
+      pathKey(selected[0].path) === '["source","edgeId"]' ? selected : null;
+  }
+  if (op === 'joinCurves') {
+    const {curves} = params;
+    return Array.isArray(curves) && curves.length === selected.length && curves.every(curve => curve?.refIndex === 0) &&
+      selected.every(({path}) => path.length === 3 && path[0] === 'curves' && path[2] === 'edgeId') ? selected : null;
+  }
+  if (op === 'surfaceFill' && params.boundary?.kind === 'edges') {
+    const {edges} = params.boundary;
+    return Array.isArray(edges) && edges.length === selected.length && edges.every(edge => edge?.kind === 'G0' && edge.refIndex === 0) &&
+      selected.every(({path}) => path.length === 4 && path[0] === 'boundary' && path[1] === 'edges' && path[3] === 'edgeId')
+      ? selected : null;
   }
   if (op === 'boundedFillet') {
     return params.edgeIds?.length && selected.every(({path}) =>
@@ -133,5 +174,6 @@ export function validFeatureReferenceRecord(params, record, sourceFeatureId) {
 
 export function featureReferencesCover(feature, record) {
   if (feature?.op === 'surfaceBridge') return surfaceBridgeReferencesCover(feature, record);
+  if (record?.roundMode !== undefined && (feature?.op !== 'round' || !['edge', 'end'].includes(record.roundMode))) return false;
   return supportedFeature(feature) !== null && validFeatureReferenceRecord(feature.params, record, feature.refs[0]);
 }

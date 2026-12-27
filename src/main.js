@@ -30,7 +30,7 @@ import {mountFrameComparison} from './viewport-experience/comparison/comparison-
 let eBookmarks;
 import {createViewportSelectionIntent,applyViewportSelectionRecovery} from './ui/freeform/reference-selection.js';
 import {applyReferenceUpdates} from './apply-reference-updates.js';
-import {featureReferencesCover} from './modeling/feature-references/contract.js';
+import {featureReferencesCover,signedFaceOperations} from './modeling/feature-references/contract.js';
 import {suppressionPlan,setFeatureSuppression} from './feature-suppression.js';
 import {resolveCage} from './subd-templates.js';
 import {cageFrame} from './modeling/freeform-editor/cage-frame.js';
@@ -827,9 +827,14 @@ async function stampMachiningFace(op,params,refs,options={}){
 }
 function resetReselectedReferences(feature,previous){
   if(!feature.topologyReferences)return;
+  const signed=signedFaceOperations.has(feature.op);
+  const changed=key=>JSON.stringify(feature.params[key])!==JSON.stringify(previous?.params[key]);
   if(!featureReferencesCover(feature,feature.topologyReferences)||
-    (feature.op==='faceHole'&&(JSON.stringify(feature.params.point)!==JSON.stringify(previous?.params.point)||
-      JSON.stringify(feature.placement)!==JSON.stringify(previous?.placement))))delete feature.topologyReferences;
+    (feature.op==='round'&&changed('mode'))||
+    ((feature.op==='faceHole'||signed)&&(changed('point')||
+      JSON.stringify(feature.placement)!==JSON.stringify(previous?.placement)))||
+    (signed&&['targetFaceSignature','targetFaceArea','targetFaceCenter','targetSurfaceType','targetGeometryFingerprint'].some(changed)))
+    delete feature.topologyReferences;
 }
 async function editFeature(id,params,name,options={}){
   if(busy)return;

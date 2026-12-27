@@ -1,8 +1,37 @@
 import {captureSurfaceBridgeReferences,inspectSurfaceBridgeReferences,rebindSurfaceBridgeReferences} from './modeling/feature-references/bridge.js';
-import {inspectReferenceGeometry,staleTopology} from './modeling/feature-references/geometry.js';
+import {inspectReferenceGeometry,staleTopology,withDrillPlaneRoles} from './modeling/feature-references/geometry.js';
 import {captureFeatureReferences,featureReferencesCover,rebindFeatureReferences,supportedReferencePaths} from './modeling/feature-references/feature.js';
+import {signedFaceOperations} from './modeling/feature-references/contract.js';
 import {captureHolePointSupport,followHolePoint} from './modeling/feature-references/follow-face.js';
 import {isWasmMemoryError} from './modeling/io/display-budget.js';
+
+export function rememberRoundMode(feature, shape, updates) {
+  if (feature.op !== 'round' || (feature.params.mode ?? 'auto') !== 'auto') return;
+  const report = shape?.roundReport;
+  if (!['edge', 'end'].includes(report?.mode)) return;
+  if (report.requestedMode !== 'auto') shape.roundReport = {...report,requestedMode:'auto'};
+  const update = updates.at(-1);
+  if (update?.featureId === feature.id) update.topologyReferences.roundMode = report.mode;
+}
+
+export function refreshCheckpointReferences(feature, inputs, cad, updates) {
+  const saved = feature.topologyReferences;
+  if (saved === undefined) {
+    resolveRebuildFeature(feature, inputs, cad, updates, true);
+    return;
+  }
+  const refreshable = (feature.op === 'faceHole' && feature.params.followFace !== true) || feature.op === 'surfaceBridge';
+  if (!refreshable || !saved.bindings.some(({selection}) =>
+    selection.anchors[0].role == null && selection.kind === (feature.op === 'faceHole' ? 'face' : 'edge'))) return;
+  // An already restored result only needs stronger evidence from its exact
+  // sources. A role match is for rebuilding, not for upgrading a checkpoint.
+  const candidate = [];
+  try { resolveRebuildFeature(feature, inputs, cad, candidate, true); }
+  catch (error) { if (error.code !== 'STALE_REFERENCE') throw error; }
+  for (const row of candidate) {
+    if (row.bindings.every(item => item.method === 'exact')) updates.push(row);
+  }
+}
 
 // Capture is optional on new operations. Recorded selections must always
 // resolve on the actual detached BRep that the operation will modify.
@@ -39,12 +68,25 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture){
   }
   try{
     // A failed optional capture must leave the original history guard in force.
-    const geometry=inspectReferenceGeometry(shape,cad);
-    const {params,bindings}=record?rebindFeatureReferences(geometry,record,{sourceFeatureId,params:feature.params}):
+    let geometry=inspectReferenceGeometry(shape,cad);
+    if(feature.op==='faceHole'&&!follow)geometry=withDrillPlaneRoles(geometry);
+    if((feature.op==='waterlines'||feature.op==='surfaceSculpt')&&geometry.faces.length===1){
+      const [face]=geometry.faces;
+      if(face.type==='BSPLINE_SURFACE'&&face.wireCount===1){
+        // These tools select the single trimmed sheet from the same feature.
+        // The topology guard still rejects splits and changed boundary kinds.
+        geometry.faces=[{...face,role:`single-spline-sheet:${face.orientation}`}];
+      }
+    }
+    const {params,bindings}=record?rebindFeatureReferences(geometry,record,{sourceFeatureId,params:feature.params,operation:feature.op}):
       {params:feature.params,bindings:[]};
     const holePoint=follow&&record?followHolePoint(feature,params,geometry):null;
     if(holePoint)params.point=holePoint;
     const topologyReferences=captureFeatureReferences(geometry,{sourceFeatureId,params,paths});
+    if(feature.op==='round'&&record?.roundMode&&(params.mode??'auto')==='auto'){
+      topologyReferences.roundMode=record.roundMode;
+      params.mode=record.roundMode;
+    }
     if(follow){
       const support=captureHolePointSupport({...feature,params},geometry,topologyReferences);
       if(!support)throw Object.assign(staleTopology('unsupported',{sourceFeatureId,faceId:params.faceId}),{
@@ -53,6 +95,18 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture){
     }
     if(!record||JSON.stringify(record)!==JSON.stringify(topologyReferences)){
       updates.push({featureId:feature.id,topologyReferences,bindings,...(holePoint?{holePoint}:{})});
+    }
+    if(record&&signedFaceOperations.has(feature.op)&&params.targetFaceSignature){
+      // Creation audit fields stay in history. Run this operation with the
+      // signature and metrics of the face proved by the persistent binding.
+      const face=geometry.faces.find(item=>item.id===params.faceId);
+      params.targetFaceSignature=face.signature;
+      if(params.targetFaceCenter!==undefined)params.targetFaceCenter=face.center;
+      if(params.targetFaceArea!==undefined){
+        const faces=shape.faces;
+        try{params.targetFaceArea=cad.measureArea(faces[params.faceId]);}
+        finally{faces.forEach(item=>item.delete());}
+      }
     }
     return record?{...feature,params}:feature;
   }catch(error){

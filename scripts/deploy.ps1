@@ -12,6 +12,7 @@ param(
  [string]$BuildRoot,
  [switch]$Apply,
  [switch]$LocalOnly,
+ [string]$LocalWebRoot,
  [string[]]$SourcePaths=@(),
  [string]$CommitMessage='发布已验证的 WebCAD 更新',
  [string]$WorkspaceCheckScript,
@@ -41,9 +42,69 @@ function Transfer([string]$path,[string]$file,[bool]$upload,[bool]$allowMissing=
  if($LASTEXITCODE -ne 0){throw "FTP failed: $path (exit $LASTEXITCODE)"}
 }
 function Mapping([string]$name) {
- $path=(& "$env:windir/System32/inetsrv/appcmd.exe" list vdir $name /text:physicalPath).Trim()
+ $lines=& "$env:windir/System32/inetsrv/appcmd.exe" list vdir $name /text:physicalPath
+ $path=($lines -join "`n").Trim()
  if($LASTEXITCODE -ne 0 -or !$path){throw "Cannot resolve IIS mapping: $name"}
  return [Environment]::ExpandEnvironmentVariables($path)
+}
+function AssertLocalMirror([string]$path) {
+ foreach($relative in @('index.html','automation/manifest.json')){
+  $local=Join-Path $path $relative
+  if(!(Test-Path -LiteralPath $local -PathType Leaf)){throw "WebCAD file missing: $local"}
+  $received=Join-Path $run ('mirror-'+[IO.Path]::GetFileName($relative))
+  Invoke-WebRequest -Uri ('http://localhost/webcad/'+$relative) -NoProxy -MaximumRedirection 0 -TimeoutSec 10 -Headers @{'Cache-Control'='no-cache'} -OutFile $received
+  if((Hash $received) -ne (Hash $local)){throw "IIS response does not match $local"}
+ }
+}
+function ResolveLocalMirror {
+ if($LocalWebRoot){
+  if(![IO.Path]::IsPathFullyQualified($LocalWebRoot)){throw 'LocalWebRoot must be an absolute path'}
+  $path=(Resolve-Path -LiteralPath $LocalWebRoot).Path
+  AssertLocalMirror $path
+  return @{path=$path; proof='explicit-path'}
+ }
+ try {
+  $lines=& "$env:windir/System32/inetsrv/appcmd.exe" list vdir /xml
+  if($LASTEXITCODE -ne 0){throw 'IIS management metadata unavailable'}
+  [xml]$vdirs=$lines -join "`n"
+  $mapped=@($vdirs.appcmd.VDIR|Where-Object {$_.'VDIR.NAME' -in @('Default Web Site/webcad/','Default Web Site/webcad')})
+  if($mapped.Count){return @{path=Mapping $mapped[0].'VDIR.NAME'; proof='appcmd'}}
+  return @{path=Join-Path (Mapping 'Default Web Site/') 'webcad'; proof='appcmd'}
+ } catch {
+  $mappingError=$_.Exception.Message
+ }
+ foreach($folder in (Get-ChildItem -LiteralPath (Join-Path $DataRoot 'reports') -Filter 'deploy-*' -Directory | Sort-Object Name -Descending)){
+  $file=Join-Path $folder.FullName 'RELEASE.json'
+  if(!(Test-Path -LiteralPath $file -PathType Leaf)){continue}
+  try {$previous=Get-Content -LiteralPath $file -Raw|ConvertFrom-Json} catch {continue}
+  if($previous.phase -notin @('completed-local-only','completed-deployed-and-pushed') -or
+    $previous.localUrl -ne 'http://localhost/webcad/' -or !$previous.mappings.local -or
+    ![IO.Path]::IsPathFullyQualified([string]$previous.mappings.local) -or
+    !($previous.endpoints | Where-Object { $_.url -eq $previous.localUrl -and $_.entrySha256 })){continue}
+  $path=(Resolve-Path -LiteralPath $previous.mappings.local).Path
+  AssertLocalMirror $path
+  return @{path=$path; proof='verified-deployment-receipt'}
+ }
+ throw "$mappingError. No successful localhost deployment receipt was found. Pass -LocalWebRoot with the existing IIS physical path."
+}
+function ConfirmMirrorForInstall([hashtable]$mapping) {
+ if($mapping.proof -eq 'appcmd'){return}
+ AssertLocalMirror $mapping.path
+ # The live bytes can also exist in a backup. A unique temporary resource
+ # proves that IIS actually serves this directory before we replace files.
+ $id=[guid]::NewGuid().ToString('N')
+ $name="webcad-deploy-$id.txt"
+ $file=Join-Path $mapping.path $name
+ $created=$false
+ try {
+  New-Item -Path $file -ItemType File -Value $id -ErrorAction Stop | Out-Null
+  $created=$true
+  $reply=Invoke-WebRequest -Uri ('http://localhost/webcad/'+$name) -NoProxy -MaximumRedirection 0 -TimeoutSec 10 -Headers @{'Cache-Control'='no-cache'} -ErrorAction Stop
+  if($reply.Content -cne $id){throw "IIS did not serve the probe from $($mapping.path)"}
+ } finally {
+  if($created){Remove-Item -LiteralPath $file -ErrorAction Stop}
+ }
+ $receipt.localMappingProbe='served-and-removed'
 }
 function InstallFiles($files,[string]$target,[string]$label) {
  $count=0
@@ -79,12 +140,10 @@ try {
  Set-Location $repo
  if((Git @('branch','--show-current')) -ne 'main'){throw 'Release requires canonical main checkout'}
  # localhost/webcad is the only maintained local frontend. Resolve current IIS mapping.
- $web=Mapping 'Default Web Site/'
- $mirror=Join-Path $web 'webcad'
- [xml]$vdirs=& "$env:windir/System32/inetsrv/appcmd.exe" list vdir /xml
- $mapped=@($vdirs.appcmd.VDIR|Where-Object {$_.'VDIR.NAME' -in @('Default Web Site/webcad/','Default Web Site/webcad')})
- if($mapped.Count){$mirror=Mapping $mapped[0].'VDIR.NAME'}
+ $localMapping=ResolveLocalMirror
+ $mirror=$localMapping.path
  $receipt.mappings=@{local=$mirror;production='https://goldenfu.cn/webcad/'}
+ $receipt.localMappingSource=$localMapping.proof
  $receipt.localUrl='http://localhost/webcad/'
  if($Apply -and !$LocalOnly){
   if($WorkspaceCheckScript){
@@ -146,6 +205,7 @@ try {
   & node scripts/accepted-capabilities.mjs --committed
   if($LASTEXITCODE -ne 0){throw 'Local deployment requires committed application and test inputs'}
   $receipt.endpoints=@()
+  ConfirmMirrorForInstall $localMapping
   InstallFiles $plan.files $mirror 'localhost'
   VerifyEndpoint 'http://localhost/webcad/'
   $receipt.phase='completed-local-only';SaveReceipt
@@ -169,6 +229,7 @@ try {
    Copy-Item -LiteralPath $mirrorFile -Destination $save
   }else{Transfer $f.path $save $false (!$known.ContainsKey($f.path))}
  }
+ ConfirmMirrorForInstall $localMapping
  InstallFiles $plan.files $mirror 'localhost'
  VerifyEndpoint 'http://localhost/webcad/'
  # Freeze source and candidate bytes before publishing any production files.

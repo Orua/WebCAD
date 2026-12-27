@@ -47,7 +47,8 @@ import {rangedBlend} from './blend-radius-range.js';
 import {finishBooleanBlend} from './modeling/boolean-blend.js';
 import {buildBumpSet} from './bump-set.js';
 import {failureContext} from './feature-dependencies.js';
-import {resolveRebuildFeature} from './rebuild-references.js';
+import {refreshCheckpointReferences,rememberRoundMode,resolveRebuildFeature} from './rebuild-references.js';
+import {supportedReferencePaths} from './modeling/feature-references/contract.js';
 import {effectiveDocument} from './feature-suppression.js';
 import {resolveCage} from './subd-templates.js';
 import {buildSubdBRep} from './subd-brep.js';
@@ -297,7 +298,6 @@ import {planBodyAlignment} from './modeling/interaction/align-bodies.js';
 import {AssemblyShape,isAssembly,frameMatrix,isIdentityLocation,unionBounds} from './assembly.js';
 const isCheckpointBrep=shape=>!!shape&&shape.geometryType!=='mesh'&&!isAssembly(shape);
 const hasExactCheckpointInputs=(feature,shapes)=>(feature.refs||[]).every(id=>isCheckpointBrep(shapes.get(id)));
-const legacyIndexedOperations=new Set(['boundedFillet','splitSurface','curveOnSurface','badge']);
 export class CadKernel {
   // Keep volume separate: a Boolean or headless rebuild has not measured area.
   #rebuildVolumes = new WeakMap();
@@ -1556,9 +1556,9 @@ export class CadKernel {
             if(checkpoint){
               // An old numeric selection can be signed against the same exact
               // source checkpoint. A newly rebuilt source may have different IDs.
-              if(captureReferences&&feature.topologyReferences===undefined&&legacyIndexedOperations.has(feature.op)&&
-                feature.refs?.length===1&&compiledReuse.includes(feature.refs[0])){
-                resolveRebuildFeature(feature,inputs,cad,referenceUpdates,true);
+              if(captureReferences&&supportedReferencePaths(feature)&&
+                feature.refs.every(id=>compiledReuse.includes(id))){
+                refreshCheckpointReferences(feature,inputs,cad,referenceUpdates);
               }
               shape=cad.deserializeShape(new TextDecoder().decode(checkpoint));
               restoreCheckpointReports(shape,feature.compiledCheckpoint.reports);
@@ -1598,6 +1598,7 @@ export class CadKernel {
               shape=await this.operation(resolved,inputs,document.imports||{},document.features,{sourceFingerprint,
                 workbenchCheckpoint,reliefDesigns:document.reliefDesigns,rebuildVolumes:this.#rebuildVolumes});
             }
+            rememberRoundMode(feature,shape,referenceUpdates);
             if(checkpoint&&feature.op==='subdBody'&&shape.subdApproximation&&!shape.subdApproximation.cageToWorld){
               // Legacy checkpoint witnesses were in the original cage frame.
               const frame=cageFrame(feature.placement);
