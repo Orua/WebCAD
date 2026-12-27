@@ -80,7 +80,7 @@ export function validateProfile(params) {
   if (params.output === 'face' && chains.length) fail('开放路径不能直接生成面', 'params.chains');
   if (params.output === 'wire' && entities.length > 1 && !loops.length && !chains.length) fail('多段开放轮廓须显式给出有序路径', 'params.chains');
   if(params.output==='face'){
-    const issues=inspectProfileModel(params).issues,invalid=issues.find(item=>item.kind==='holeOutside')||issues.find(item=>['selfIntersection','duplicateLine','duplicateCurve','invalidCurve'].includes(item.kind));
+    const issues=inspectProfileModel(params).issues,invalid=issues.find(item=>item.kind==='holeOutside')||issues.find(item=>['selfIntersection','lineOverlap','arcOverlap','tJunction','endpointTouch','duplicateLine','duplicateCurve','invalidCurve'].includes(item.kind));
     if(invalid)fail(`${invalid.message}：${invalid.entityIds.join(', ')}`,invalid.kind==='holeOutside'?`params.regions[${Number(invalid.issueId.split(':')[1])}].holeLoopIds`:'params.entities');
   }
   return { entities, byId, loops, chains, byLoop, regions, output: params.output };

@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.1.14 · sha256:e4286e14d99eef3cfaf55265fdb29963433a64f6384ba2ecbe261a6928797252
+API 2.1.14 · sha256:c4c3472cdbe7e6d488d4413df744c391bb22a969f204383e88614af2c767c919
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -220422,7 +220422,7 @@ workbench.invokeExtension: contextPolicy=revision
     "自交"
   ],
   "inputContract": "inspectProfile({context,bodyId})；bodyId 指向当前 sketchProfile 解析来源，不接收过期 ID。界面检查选项按需展开；API 不依赖界面展开状态。",
-  "outputContract": "status=read、当前 context、每项 issueId/实体引用/位置/间隙 mm 与可修复方式；不修改 revision。",
+  "outputContract": "status 为 clear 或 issues，返回当前 context、summary.canMakeFace 和 issues 中的 issueId、entityIds、position、间隙或重叠长度（mm）及可用修复方式。闭环检查包括共线重叠、同圆弧重叠、T 形接触、非相邻共享端点和孔环越界。检查不修改 revision。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -220607,7 +220607,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e69c0f92f945cd0d77c8ad974ffef09f23ccbc381c1fe578a650ed9e07ba338d"
+  "docsHash": "sha256:3a1b831bc54fbc25db7a7c8fe023a852a70019ead29749cdc92b02157b20818d"
 }
 ```
 
@@ -221392,7 +221392,7 @@ workbench.invokeExtension: contextPolicy=revision
     "交点候选"
   ],
   "inputContract": "prepareProfileEdit({context,bodyId,mode:\"intersections\"|\"trim\"|\"extend\"|\"trimCircle\"|\"fillet\",entityId?,targetId?,edgeIds?,endpoint?,candidateId?,startCandidateId?,endCandidateId?,keepSide?,radiusMm?,arcId?,output?})。二维圆角可用 edgeIds:[两条当前边索引] 替代 entityId/targetId，支持解析轮廓及其未缩放的移动/旋转副本，选择先后不限；须显式 radiusMm 与新 arcId。",
-  "outputContract": "只读返回完整 profile 和 sourceFeatureId。edgeIds 按当前精确几何端点唯一匹配原始直线，不依赖边数组顺序；非相邻直线、缩放来源或歧义会拒绝。经 feature.edit 编辑 sourceFeatureId 并提交 profile，一次历史事务，所有依赖此来源的副本/后续特征一起重建。其它模式缺少交点选择时 selectionRequired=true；人工草稿锁继续适用。",
+  "outputContract": "只读返回完整 profile 和 sourceFeatureId。edgeIds 按当前精确几何端点唯一匹配原始直线，不依赖边数组顺序；非相邻直线、缩放来源或歧义会拒绝。经 feature.edit 编辑 sourceFeatureId 并提交 profile，一次历史事务，所有依赖此来源的副本/后续特征一起重建。修剪或延伸请指定有限目标上的 candidateId 和源端点，三点圆弧保留原圆和方向。约束会移动修剪结果时拒绝。其它模式缺少交点选择时 selectionRequired=true，人工草稿锁继续适用。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -221622,7 +221622,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2618d49c13fd3c0f95121e23b0bbf65b279da11b15bb4954fed438fb9ba4fe3c"
+  "docsHash": "sha256:0273aa34a93141acc93723c7e952793aa88b21c765eed9389e09fe7f3c623ced"
 }
 ```
 

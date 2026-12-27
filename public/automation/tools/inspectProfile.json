@@ -22,7 +22,7 @@
     "自交"
   ],
   "inputContract": "inspectProfile({context,bodyId})；bodyId 指向当前 sketchProfile 解析来源，不接收过期 ID。界面检查选项按需展开；API 不依赖界面展开状态。",
-  "outputContract": "status=read、当前 context、每项 issueId/实体引用/位置/间隙 mm 与可修复方式；不修改 revision。",
+  "outputContract": "status 为 clear 或 issues，返回当前 context、summary.canMakeFace 和 issues 中的 issueId、entityIds、position、间隙或重叠长度（mm）及可用修复方式。闭环检查包括共线重叠、同圆弧重叠、T 形接触、非相邻共享端点和孔环越界。检查不修改 revision。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -207,5 +207,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e69c0f92f945cd0d77c8ad974ffef09f23ccbc381c1fe578a650ed9e07ba338d"
+  "docsHash": "sha256:3a1b831bc54fbc25db7a7c8fe023a852a70019ead29749cdc92b02157b20818d"
 }

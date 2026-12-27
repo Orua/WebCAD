@@ -106,7 +106,7 @@ try{
     const before=await cold.api.getState();
     const receipt=await add(cold.page,params,op,refs);
     console.log('rejected',op,JSON.stringify(receipt).slice(0,450));
-    assert.notEqual(receipt.status,'committed');
+    assert.equal(receipt.status,'failed');
     assert.match(JSON.stringify(receipt),reason);
     const after=await cold.api.getState();
     assert.equal(after.context.revision,before.context.revision);
@@ -121,4 +121,34 @@ try{
   console.log('joint',joint);
   assert.equal(joint.angleDeg,90);
   assert.equal(joint.continuity,'G0');
+  function polygon(points){
+    const entities=points.map((startMm,i)=>({id:'e'+i,type:'line',startMm,endMm:points[(i+1)%points.length]}));
+    return {profileVersion:1,output:'face',entities,chains:[],
+      loops:[{id:'outer',edges:entities.map(({id})=>({entityId:id,reversed:false}))}],
+      regions:[{id:'r',outerLoopId:'outer',holeLoopIds:[]}]};
+  }
+  await reject('sketchProfile',polygon([[0,0],[20,0],[10,0],[10,10],[0,10]]),[],/共线区间重叠/);
+  await reject('sketchProfile',polygon([[0,0],[10,0],[5,5],[10,10],[0,10],[5,5]]),[],/非相邻/);
+  const neck=polygon([[0,0],[10,0],[10,4],[16,4],[16,0],[26,0],[26,10],[16,10],[16,6],[10,6],[10,10],[0,10]]);
+  const source=await add(cold.page,neck);
+  assert.equal(source.status,'committed',JSON.stringify(source));
+  const refs=source.createdBodyIds;
+  const inspection=await cold.page.evaluate(bodyId=>{
+    const api=window.webcad.api;
+    return api.inspectProfile({context:api.createRequestContext(),bodyId});
+  },refs[0]);
+  console.log('inspection',JSON.stringify(inspection).slice(0,500));
+  assert.equal(inspection.status,'clear');
+  assert.equal(inspection.summary.canMakeFace,true);
+  const inset={side:'inside',join:'intersection',output:'face',distanceMm:.5};
+  for(const output of ['wire','face','band']){
+    await reject('profileOffset',{...inset,output,distanceMm:1},refs,/窄颈坍缩/);
+    await reject('profileOffset',{...inset,output,distanceMm:1.2},refs,/多片/);
+  }
+  const valid=await add(cold.page,inset,'profileOffset',refs);
+  assert.equal(valid.status,'committed',JSON.stringify(valid));
+  const faces=await cold.api.queryGeometry({context:(await cold.api.getState()).requestContext,bodyId:valid.createdBodyIds[0],kind:'face'});
+  console.log('area',faces.items[0].areaMm2);
+  assert.ok(Math.abs(faces.items[0].areaMm2-169)<1e-6);
+  console.log('PASS',browser.version(),(await cold.api.info()).buildId);
 }finally{await browser.close();}
