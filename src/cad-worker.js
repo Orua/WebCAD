@@ -91,11 +91,7 @@ export function handleKernelRequest({data}) {
       else if(type==='inspectDraft')result=engine.inspectDraft(data.input);
       else if(type==='inspectRound')result=engine.inspectRound(data.input);
       else if(type==='serializeFeature')result=engine.serializeFeatureShape(data.featureId);
-      else if(type==='sourceComplexity')result=engine.sourceComplexity(data.featureId,data.faceId);
       else if(type==='reliefDesignSupport')result=engine.reliefDesignSupport(data.featureId,data.faceId);
-      else if(type==='prepareReliefPlan')result=engine.prepareReliefPlan(data.sourceFeatureId,data.params);
-      else if(type==='shoulderPlan')result=engine.shoulderPlan(data.sourceFeatureId,data.params);
-      else if(type==='faceRoundPlan')result=engine.faceRoundPlan(data.sourceFeatureId,data.params,data.prepare);
       else if(type==='measureRelation')result=engine.measureRelation(data.input);
       else if(type==='planAlignment')result={plan:engine.planAlignment(data.input,data.referenceSystem)};
       else if(type==='measure'){
@@ -112,7 +108,7 @@ export function handleKernelRequest({data}) {
       const transfers=type==='export'&&result.data instanceof Uint8Array&&!result.meshReport?.sourceBytesUnchanged?[result.data.buffer]
         :type==='refineDisplay'?result.patches.flatMap(p=>p.limited?[]:[p.positions.buffer,p.normals.buffer,p.indices.buffer])
         :type==='encodeProject'?[result.bytes.buffer]:['decodeProject','freezeProjectSource'].includes(type)?decodedProjectTransfers(result.document):[];
-      self.postMessage({ requestId, ok: true, ...result,registeredAssets:[...assetCache.keys()] },transfers);
+      self.postMessage({ requestId, ok: true, ...result,wasmHeapBytes:engine.oc.wasmMemory?.buffer.byteLength,registeredAssets:[...assetCache.keys()] },transfers);
     } catch (error) { const report=boundedDiagnosticReport(error?.report),details=boundedDiagnosticReport(error?.details);self.postMessage({ requestId, ok: false, error: error?.message || String(error), featureId: error?.featureId, featureFailure:boundedDiagnosticReport(error?.featureFailure), code: error?.code, path: error?.path, recoveryAction: error?.recoveryAction,report,details }); }
   }).catch(()=>{});
 }

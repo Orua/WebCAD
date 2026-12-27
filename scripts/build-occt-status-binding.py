@@ -124,7 +124,10 @@ def build(cache, emsdk, output, image, baseline, json_header):
             if not target.exists() or digest(source) != digest(target):
                 shutil.copyfile(source, target)
     # The precompiled bindings use this exact upstream embind runtime patch.
-    shutil.copyfile(image.parent / "emsdk/upstream/emscripten/src/lib/libembind.js", emsdk / "upstream/emscripten/src/lib/libembind.js")
+    runtime = image.parent / "emsdk/upstream/emscripten/src/lib/libembind.js"
+    target = emsdk / "upstream/emscripten/src/lib/libembind.js"
+    if digest(runtime) != digest(target):
+        shutil.copyfile(runtime, target)
     baseline_types = (baseline / "dist/replicad_single.d.ts").read_text(encoding="utf-8")
     config = (cache / "replicad-build-config/custom_build_single.yml").read_text(encoding="utf-8")
     symbols = set(re.findall(r"^  - symbol: (\S+)", config, re.M))
@@ -172,7 +175,10 @@ def build(cache, emsdk, output, image, baseline, json_header):
     geometry = cache / "browser.o"
     run(["-std=c++17", "-fwasm-exceptions", "-msimd128", "-O2", "-DOCCT_NO_DUMP", "-UOCC_CONVERT_SIGNALS",
          "-DOCCT_NO_PLUGINS", "-DIGNORE_NO_ATOMICS=1", "-frtti", "-I" + str(include),
-         "-I" + str(json_header.resolve().parents[1]), "-c", str(browser_source), "-o", str(geometry)], "geometry.log")
+         "-I" + str(json_header.resolve().parents[1]),
+         "-ffile-prefix-map=" + str(json_header.resolve().parents[1]) + "=include",
+         "-ffile-prefix-map=" + str(browser_source.parent) + "=geometry",
+         "-ffile-prefix-map=" + str(include) + "=occt", "-c", str(browser_source), "-o", str(geometry)], "geometry.log")
     output.mkdir(parents=True, exist_ok=True)
     arguments = ["-lembind", str(custom), str(geometry), *map(str, objects), *[str(f) for f in sorted((image / "build/occt-libraries").glob("*.a"))], "-o", str(output / "replicad_single.js"), "-fwasm-exceptions", "-sEXPORT_EXCEPTION_HANDLING_HELPERS", "-sEXPORT_ES6=1", "-sMODULARIZE", "-sALLOW_MEMORY_GROWTH=1", "-sINITIAL_MEMORY=100MB", "-sMAXIMUM_MEMORY=4GB", '-sEXPORTED_RUNTIME_METHODS=["FS","wasmMemory"]', "-sENVIRONMENT=web,worker,node", "--no-entry", "-sERROR_ON_UNDEFINED_SYMBOLS=0", "-sSTACK_SIZE=8388608", "-sWASM_BIGINT", "-msimd128", "-O3", "-sEVAL_CTORS=2", "-sMALLOC=mimalloc"]
     response = cache / "link.rsp"

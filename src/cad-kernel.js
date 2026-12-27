@@ -317,7 +317,7 @@ export class CadKernel {
     const progress=label=>this.reportRebuildProgress('feature',label,{featureId:feature.id});
     // A stale imported checkpoint must re-run its original exact algorithm.
     // Native and ordinary local operations share the same heap and transaction.
-    const legacy=feature.compiledCheckpoint&&feature.compiledCheckpoint.kind!=='local-rebuild';
+    const legacy=feature.exactRecipe||feature.compiledCheckpoint&&feature.compiledCheckpoint.kind!=='local-rebuild';
     const spatial=['fillet','smoothTransition'].includes(feature.op)&&p.selector?.edgesNear&&
       p.selector.edgesNear.sharpOnly!==false&&Object.keys(p).every(k=>k==='radius'||k==='selector');
     const boundary=feature.op==='round'&&p.faceIds?.length===1&&['auto','edge'].includes(p.mode??'auto')&&

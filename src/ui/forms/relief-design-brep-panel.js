@@ -28,7 +28,7 @@ export function brepExecutionSummary(report,{elapsedMs,done=false}={}){
    lines.push('控制网 '+fit.columns+' × '+fit.rows);
    for(const [label,value] of [['最大偏差',metrics?.training?.maxMm],['均方根误差',metrics?.training?.rmsMm],['独立采样最大偏差',metrics?.independent?.maxMm]])
      if(Number.isFinite(value))lines.push(label+' '+value.toFixed(5)+' mm');
-   if(metrics?.training?.maxMm>report.quality?.machiningPrecisionMm)lines.push('偏差超过目标，请检查曲面后调整控制网。');
+   if(metrics?.training?.maxMm>report.quality?.machiningPrecisionMm)lines.push('偏差超过目标精度，请检查曲面后调整控制网。');
    if(report.quality?.consistent===false)lines.push('体积复核未通过，请检查支撑面与轮廓。');
  }
  return lines.join(' · ');
