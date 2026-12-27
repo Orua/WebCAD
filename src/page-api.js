@@ -227,7 +227,7 @@ export function createPageAPI(host){
       check(input,keys);
       return {status:'read',...plan,context:current().context};
     }),
-    selectRectangle:guarded(async input=>{check(input,['context','rect','mode','additive']);if(input.additive!==undefined&&typeof input.additive!=='boolean')fail('PARAM_SCHEMA_INVALID','additive must be boolean');return host.selectRectangle(input);}),
+    selectRectangle:guarded(async input=>{check(input,['context','rect','mode','additive','view']);if(input.view!==undefined&&!['front','top','right','perspective'].includes(input.view))fail('PARAM_SCHEMA_INVALID','请选择有效的子视图。','view');if(input.additive!==undefined&&typeof input.additive!=='boolean')fail('PARAM_SCHEMA_INVALID','additive must be boolean');return host.selectRectangle(input);}),
     createDrawing:guarded(async input=>{
       const s=check(input,['context','bodyIds','projection','sections','hiddenLines']);
       if(!Array.isArray(input.bodyIds)||!input.bodyIds.length||input.bodyIds.length>40||new Set(input.bodyIds).size!==input.bodyIds.length||input.bodyIds.some(id=>!s.bodies.some(b=>b.id===id)))fail('STALE_REFERENCE','Select 1–40 current bodies');

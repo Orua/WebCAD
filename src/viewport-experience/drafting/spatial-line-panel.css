@@ -1,7 +1,7 @@
 .viewport-e-spatial {
   position: absolute;
   inset: 0;
-  z-index: 11;
+  z-index: 41;
   pointer-events: none;
   font: 12px system-ui, sans-serif;
 }
@@ -25,3 +25,12 @@
 .viewport-e-spatial-fields input { flex: 1 1 0; width: 0; min-width: 0; }
 .viewport-e-spatial output { display: block; padding: 4px 0; min-height: 1.1em; }
 .viewport-e-spatial section button { margin-right: 4px; }
+@media (max-width: 520px) {
+  .viewport-e-spatial section {
+    inset: auto auto 8px 8px;
+    max-height: 42dvh;
+    overflow: auto;
+  }
+  .viewport-e-spatial section :is(input,select,button) { min-height: 34px; }
+  .viewport-e-spatial section :is(input,select) { font-size: 16px; }
+}

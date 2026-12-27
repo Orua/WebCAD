@@ -1,5 +1,5 @@
-import {BufferAttribute, BufferGeometry, Group, Line, LineBasicMaterial, Plane, Points, PointsMaterial, Vector3} from 'three';
-import {confirmSpatialSnap, resolveSpatialPoint, spatialFrame, spatialLineMetrics, spatialLineSpec} from './spatial-line.js';
+import {BufferAttribute, BufferGeometry, Group, Line, LineBasicMaterial, Points, PointsMaterial, Vector3} from 'three';
+import {confirmSpatialSnap, resolveSpatialPoint, resolveSpatialPointer, spatialFrame, spatialLineMetrics, spatialLineSpec} from './spatial-line.js';
 import './spatial-line-panel.css';
 
 const formats = [
@@ -90,7 +90,7 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
   let committing = false;
 
   function positionPanel() {
-    if (!draft?.cursor) {
+    if (!draft?.cursor || window.matchMedia('(max-width: 520px)').matches) {
       panel.style.left = '';
       panel.style.top = '';
       return;
@@ -122,13 +122,20 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
     apply.textContent = draft?.start ? '提交线段' : '确认起点';
   }
 
+  function releasePointer() {
+    const id = pointerDown?.pointerId;
+    pointerDown = undefined;
+    if (id !== undefined && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+  }
+
   function close(focus = false) {
     if (committing) return;
     serial++;
-    pointerDown = undefined;
+    releasePointer();
     pending = false;
     draft?.preview.dispose();
     draft = undefined;
+    delete viewport.spatialLineActive;
     root.hidden = true;
     apply.disabled = done.disabled = false;
     status.textContent = '';
@@ -144,11 +151,12 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
 
   function open() {
     if (draft) return close(true);
-    if (!canStart()) throw Object.assign(new Error('请先结束当前操作并切回单视图。'),{code:'UI_TASK_ACTIVE'});
+    if (!canStart()) throw Object.assign(new Error('请先结束当前操作。'),{code:'UI_TASK_ACTIVE'});
     launcher = document.activeElement;
     const frame = structuredClone(getFrame());
-    spatialFrame(frame);
-    draft = {frame, context: getContext(), preview: linePreview(scene), candidates: [], candidate: 0};
+    const basis = spatialFrame(frame);
+    draft = {frame, basis, context: getContext(), preview: linePreview(scene), candidates: [], candidate: 0};
+    viewport.spatialLineActive = true;
     root.hidden = false;
     status.textContent = '';
     configureFields();
@@ -175,8 +183,11 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
       const {point, snap} = solution();
       const coordinates = `XYZ ${point.map(print).join(' / ')} mm`;
       const metrics = draft.start && spatialLineMetrics(draft.start, point, draft.frame);
-      draft.readout={point,metrics,snap:snap?{type:snap.type,world:snap.world}:null};
-      status.textContent = [snap && labels[snap.type], coordinates,
+      const local = draft.basis.local(point);
+      draft.readout = {point, local, plane: snap ? 'snap' : draft.pointerPlane, view: draft.view, metrics,
+        snap: snap ? {type: snap.type, world: snap.world} : null};
+      const work = mode.value.startsWith('local') && '工作 XYZ ' + local.map(print).join(' / ') + ' mm';
+      status.textContent = [snap ? labels[snap.type] : draft.pointerPlane === 'view' && '视图平面', coordinates, work,
         metrics && `${print(metrics.lengthMm)} mm · ${print(metrics.azimuthDeg)}° / ${print(metrics.elevationDeg)}°`]
         .filter(Boolean).join(' · ');
       draft.preview.set(draft.start, point);
@@ -188,14 +199,24 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
     viewport.lastFrameKey = null;
   }
 
-  function readPointer(event) {
-    const basis = spatialFrame(draft.frame);
-    const plane = new Plane().setFromNormalAndCoplanarPoint(basis.normal,
-      draft.start ? new Vector3(...draft.start) : basis.origin);
-    draft.raw = viewport.ray(event).ray.intersectPlane(plane, new Vector3())?.toArray();
-    const moved = !draft.pointer || Math.hypot(event.clientX - draft.pointer.clientX, event.clientY - draft.pointer.clientY) > 3;
-    draft.pointer = event;
-    draft.candidates = event.ctrlKey ? [] : viewport.findSnapCandidates(event)
+  function pointerPane(event) {
+    return viewport.multiView?.active() ? viewport.multiView.viewAt(event) : {
+      rect: canvas.getBoundingClientRect(), camera: viewport.camera,
+    };
+  }
+
+  function readPointer(event, pane) {
+    const pointer = {clientX: event.clientX, clientY: event.clientY, pointerType: event.pointerType,
+      viewportExperienceRect: pane.rect, viewportExperienceCamera: pane.camera};
+    const direction = pane.view ? pane.camera.getWorldDirection(new Vector3()) : undefined;
+    const projected = resolveSpatialPointer(viewport.ray(pointer).ray, draft.basis, draft.start, direction);
+    draft.raw = projected?.point;
+    draft.pointerPlane = projected?.plane;
+    const moved = draft.view !== pane.view || !draft.pointer
+      || Math.hypot(event.clientX - draft.pointer.clientX, event.clientY - draft.pointer.clientY) > 3;
+    draft.pointer = pointer;
+    draft.view = pane.view;
+    draft.candidates = event.ctrlKey ? [] : viewport.findSnapCandidates(pointer)
       .filter(candidate => labels[candidate.type] && candidate.bodyId && Number.isInteger(candidate.edgeId))
       .map(candidate => ({...candidate, world: candidate.point.toArray()}));
     if (moved || draft.candidate >= draft.candidates.length) draft.candidate = 0;
@@ -216,6 +237,7 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
       if (!draft.start) {
         draft.start = point;
         draft.raw = undefined;
+        draft.pointerPlane = undefined;
         draft.candidates = [];
         configureFields(mode.value);
       } else {
@@ -238,6 +260,7 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
         draft.previous = metrics;
         draft.start = point;
         draft.raw = undefined;
+        draft.pointerPlane = undefined;
         draft.candidates = [];
         configureFields(mode.value);
       }
@@ -280,23 +303,33 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
   canvas.addEventListener('keydown', keydown, {signal, capture: true});
   canvas.addEventListener('pointermove', event => {
     if (!draft || pending) return;
-    readPointer(event);
+    const pane = pointerPane(event);
+    if (!pane || pointerDown && pane.view !== pointerDown.view) return;
+    readPointer(event, pane);
     draw();
   }, {signal});
   canvas.addEventListener('pointerdown', event => {
     if (!draft || event.button !== 0) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    pointerDown = [event.clientX, event.clientY, event.pointerId];
+    if (pending || pointerDown) return;
+    const pane = pointerPane(event);
+    if (!pane) return;
+    if (pane.view) viewport.multiView.setActive(pane.view);
+    pointerDown = {...pane, clientX: event.clientX, clientY: event.clientY, pointerId: event.pointerId};
+    canvas.setPointerCapture(event.pointerId);
   }, {signal, capture: true});
   canvas.addEventListener('pointerup', event => {
     if (!draft || event.button !== 0) return;
     event.stopImmediatePropagation();
-    const clicked = pointerDown?.[2] === event.pointerId
-      && Math.hypot(event.clientX - pointerDown[0], event.clientY - pointerDown[1]) <= 5;
-    pointerDown = undefined;
+    if (event.pointerId !== pointerDown?.pointerId) return;
+    const pane = pointerPane(event);
+    const clicked = pane && pane.view === pointerDown.view && pane.epoch === pointerDown.epoch
+      && ['left', 'top', 'width', 'height'].every(key => pane.rect[key] === pointerDown.rect[key])
+      && Math.hypot(event.clientX - pointerDown.clientX, event.clientY - pointerDown.clientY) <= 5;
+    releasePointer();
     if (!clicked || pending) return;
-    readPointer(event);
+    readPointer(event, pane);
     draft.cursor = [event.clientX, event.clientY];
     positionPanel();
     void accept({fromPointer: true});
@@ -304,7 +337,9 @@ export function mountSpatialLine(viewport, {getContext, getFrame, canStart, api}
   canvas.addEventListener('dblclick', event => {
     if (draft) event.stopImmediatePropagation();
   }, {signal, capture: true});
-  canvas.addEventListener('pointercancel', () => { pointerDown = undefined; }, {signal});
+  for (const event of ['pointercancel', 'lostpointercapture']) {
+    canvas.addEventListener(event, e => { if (pointerDown?.pointerId === e.pointerId) releasePointer(); }, {signal});
+  }
   return {
     open, check, active: () => Boolean(draft),
     read: () => ({active:!!draft,start:draft?.start,previous:draft?.previous,pending:Boolean(pending),

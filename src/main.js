@@ -453,8 +453,7 @@ eSpatialLine = mountSpatialLine(viewport, {
   getFrame: () => documentModel.referenceSystem.workFrame,
   canStart: () => !hostControl.get().locked && kernelReady && !busy && !previewNext && !previewComputing && !ui.hasActiveTask()
     && !viewport.sketch && !viewport.measuring && !viewport.locationMarking && !viewport.anchorDragEnabled
-    && !viewport.interactionLocked && viewport.gizmoMode === 'off'
-    && !eMultiView?.active(),
+    && !viewport.interactionLocked && viewport.gizmoMode === 'off',
   api: {
     queryGeometry: input => pageAPI.queryGeometry(input),
     run: input => { assertHumanEditing(); return pageAPI.run(input); },
@@ -1969,7 +1968,7 @@ const pageAPI=createPageAPI({
   history:()=>timelineList(documentModel),materialSettings:()=>validateMaterialSettings(documentModel.materialSettings),
   locationMarker:async input=>{if(input.screen||input.active)requireSingleViewport();if(input.screen)return deliverLocationMarker(viewport.pickLocation(input.screen));if(input.active!==undefined){if(input.active){if(!hostControl.get().connected)throw Object.assign(new Error('请先连接原生 Agent，再标记位置。'),{code:'AGENT_COMPOSER_UNAVAILABLE'});if(busy||previewNext||viewport.sketch||viewport.measuring||ui.hasActiveTask())throw Object.assign(new Error('请先完成当前操作再标记位置。'),{code:'UI_TASK_ACTIVE'});viewport.setSelectionMode('view');viewport.startLocationMarking();refresh();}else if(viewport.locationMarking)viewport.cancelTask();}const last=lastLocationMarker?.marker.context;return {status:'read',active:!!viewport.locationMarking,last:last?.documentInstanceId===documentInstanceId?lastLocationMarker:null};},
   planAlignment:planCurrentAlignment,
-  selectRectangle:input=>{requireSingleViewport();if(ui.hasActiveTask())throw Object.assign(new Error('请先完成当前人工任务'),{code:'UI_TASK_ACTIVE'});return selectRectangle(input);},
+  selectRectangle:input=>{if(input.view===undefined)requireSingleViewport();if(ui.hasActiveTask())throw Object.assign(new Error('请先完成当前人工任务'),{code:'UI_TASK_ACTIVE'});return selectRectangle(input);},
   createDrawing:async input=>{const expected=revision;if(input.bodyIds.reduce((sum,id)=>sum+(bodies.find(b=>b.id===id)?.faceGroups.length||0),0)>1500)throw Object.assign(new Error('选择的面超过1500个，请分批出图'),{code:'RESOURCE_LIMIT'});setBusy(true,'生成三视图与截面…');try{const result=await request('technicalDrawing',{input});checkTransaction(undefined,expected);return result.drawing;}finally{setBusy(false);}},
   quickModelUsage:getQuickModelUsage,
   refreshLibrary:()=>ui.refreshLibrary(),

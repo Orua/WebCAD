@@ -75,7 +75,7 @@ export class CADViewport {
     this.renderer.domElement.addEventListener('pointerdown',e=>{this.down=[e.clientX,e.clientY,e.button];});
     this.renderer.domElement.addEventListener('pointerup',e=>{if(this.gizmo.axis||Date.now()<(this.suppressPickUntil||0)||!this.down||this.down[2]!==0||Math.hypot(e.clientX-this.down[0],e.clientY-this.down[1])>5)return;this.pick(e);});
     this.renderer.domElement.addEventListener('pointermove',e=>this.onMove(e));
-    this.renderer.domElement.addEventListener('dblclick',e=>{if(e.button!==0||this.selectionMode!=='body'||this.gizmoMode!=='off'||this.busy||this.sketch||this.measuring||this.locationMarking||performance.now()-(this.lastLocationClick??-1000)<500)return;const r=this.renderer.domElement.getBoundingClientRect();try{this.callbacks.onLocationMark?.(this.pickLocation([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]));}catch(error){if(error.code!=='LOCATION_NO_HIT')this.callbacks.onRenderError?.(error);}});
+    this.renderer.domElement.addEventListener('dblclick',e=>{if(e.button!==0||this.selectionMode!=='body'||this.gizmoMode!=='off'||this.busy||this.sketch||this.measuring||this.spatialLineActive||this.multiView?.active()||this.locationMarking||performance.now()-(this.lastLocationClick??-1000)<500)return;const r=this.renderer.domElement.getBoundingClientRect();try{this.callbacks.onLocationMark?.(this.pickLocation([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]));}catch(error){if(error.code!=='LOCATION_NO_HIT')this.callbacks.onRenderError?.(error);}});
     window.addEventListener('keydown',e=>{if(e.key!=='Tab'||!(this.measuring||this.anchorDragEnabled)||!this.snapCandidates?.length||e.target instanceof HTMLElement&&(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable))return;e.preventDefault();this.snapCandidateIndex=((this.snapCandidateIndex||0)+1)%this.snapCandidates.length;this.showSnapCandidate();});
     this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(host);
     this.frameSequence=0;this.renderer.setAnimationLoop(timestampMs=>{try{this.renderFrame(false,{timestampMs,frameSource:'animation-frame'});}catch(error){this.displayError=error.message;this.callbacks.onRenderError?.(error);}});this.resize();this.updateHud();
@@ -89,7 +89,11 @@ export class CADViewport {
     for(const point of this.errorPoints){const marker=new THREE.Mesh(new THREE.SphereGeometry(Math.max(.03,this.span*.006),12,8),new THREE.MeshBasicMaterial({color:0xdc2626,depthTest:false}));marker.position.set(...point);marker.renderOrder=1000;this.errorRoot.add(marker);}
     if(this.errorPoints.length)this.renderFrame();
   }
-  rectangleCandidates(input){return rectangleCandidates(this,input);}
+  rectangleCandidates(input){
+    const ids=rectangleCandidates(this,input);
+    if(input.view)this.multiView?.setActive(input.view);
+    return ids;
+  }
   clearRoundGuide(){this.roundGuide?.dispose();this.roundGuide=null;}
   setRoundGuide(report,handlers){this.clearRoundGuide();if(report)this.roundGuide=new RoundRangeGuide(this,report,handlers);}
   setSurfaceSculptGuide(guide){
@@ -322,11 +326,12 @@ export class CADViewport {
   isVisiblePoint(point){return this.clipPlanes.every(plane=>plane.distanceToPoint(point)>=-1e-7);}
   findSnapCandidates(event,{constraint=null,start=null,verticesOnly=false}={}){
     if(!this.snapEnabled&&!verticesOnly)return [];
+    const camera=event.viewportExperienceCamera??this.camera;
     const rect=event.viewportExperienceRect??this.renderer.domElement.getBoundingClientRect(),radius=event.pointerType==='touch'?22:10,all=[];
     for(const entry of this.drawEntries()){if(!entry.root.visible)continue;
       for(const item of entry.body.snapPoints||[]){if(verticesOnly&&(item.type!=='endpoint'||entry.body.geometryType==='mesh'))continue;const point=new THREE.Vector3(...item.point);if(!this.isVisiblePoint(point))continue;
         if(start&&constraint&&['X','Y','Z','XY','XZ','YZ'].includes(constraint)&&[0,1,2].some(i=>!constraint.includes('XYZ'[i])&&Math.abs(point.getComponent(i)-start.getComponent(i))>1e-5))continue;
-        const projected=point.clone().project(this.camera);if(projected.z<-1||projected.z>1)continue;
+        const projected=point.clone().project(camera);if(projected.z<-1||projected.z>1)continue;
         const distancePx=Math.hypot((projected.x+1)*rect.width/2+rect.left-event.clientX,(1-projected.y)*rect.height/2+rect.top-event.clientY);
         if(distancePx<=radius)all.push({point,type:item.type,bodyId:entry.body.id,edgeId:item.edgeId,distancePx,projected});
       }
@@ -334,7 +339,7 @@ export class CADViewport {
     all.sort((a,b)=>a.distancePx-b.distancePx||({endpoint:0,midpoint:1,center:2}[a.type]??3)-({endpoint:0,midpoint:1,center:2}[b.type]??3));
     const visible=[],meshes=[...this.drawEntries()].filter(entry=>entry.root.visible).map(entry=>entry.mesh),ray=new THREE.Raycaster(),epsilon=Math.max(.02,this.span*1e-4);
     for(const candidate of all.slice(0,40)){
-      ray.setFromCamera(new THREE.Vector2(candidate.projected.x,candidate.projected.y),this.camera);
+      ray.setFromCamera(new THREE.Vector2(candidate.projected.x,candidate.projected.y),camera);
       const hit=ray.intersectObjects(meshes,false).find(item=>this.isVisiblePoint(item.point));
       if(hit&&hit.distance+epsilon<ray.ray.origin.distanceTo(candidate.point))continue;
       if(!visible.some(other=>other.point.distanceTo(candidate.point)<1e-7&&other.type===candidate.type))visible.push(candidate);
@@ -348,10 +353,11 @@ export class CADViewport {
     this.snapCandidates=candidates;if(!same)this.snapCandidateIndex=0;
     return candidates[this.snapCandidateIndex||0]?.point||fallback;
   }
-  ray(e){const r=e.viewportExperienceRect??this.renderer.domElement.getBoundingClientRect();this.pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);this.raycaster.setFromCamera(this.pointer,this.camera);
-    const box=this.bounds(),center=box.getCenter(new THREE.Vector3()),away=this.camera.getWorldDirection(new THREE.Vector3());
+  ray(e){const camera=e.viewportExperienceCamera??this.camera;
+    const r=e.viewportExperienceRect??this.renderer.domElement.getBoundingClientRect();this.pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);this.raycaster.setFromCamera(this.pointer,camera);
+    const box=this.bounds(),center=box.getCenter(new THREE.Vector3()),away=camera.getWorldDirection(new THREE.Vector3());
     center.addScaledVector(away,box.getSize(new THREE.Vector3()).length()/2);
-    this.raycaster.params.Line.threshold=8*worldUnitsPerPixel(this.camera,center,r.height);return this.raycaster;}
+    this.raycaster.params.Line.threshold=8*worldUnitsPerPixel(camera,center,r.height);return this.raycaster;}
   sketchCoordinates(ray){const frame=this.sketch.frameSnapshot,q=new THREE.Quaternion(...frame.quaternion),origin=new THREE.Vector3(...frame.origin),normal=new THREE.Vector3(0,0,1).applyQuaternion(q),world=ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(normal,origin),new THREE.Vector3());if(!world)return null;const local=world.sub(origin).applyQuaternion(q.invert());return [local.x,local.y];}
   sketchWorldPoint(point){const frame=this.sketch.frameSnapshot;return new THREE.Vector3(point[0],point[1],0.04).applyQuaternion(new THREE.Quaternion(...frame.quaternion)).add(new THREE.Vector3(...frame.origin));}
   pick(e){if(!e.viewportExperienceRect&&this.callbacks.onExperiencePick?.(e))return;
@@ -574,7 +580,7 @@ this.roundGuide?.render();this.controls.update();this.scene.updateMatrixWorld();
     const cssWidth=this.host?.clientWidth||w,cssHeight=this.host?.clientHeight||h;
     return {mime:format,dataUrl:off.toDataURL(format,quality),width:w,height:h,scope:'modeling-viewport',viewportCss:{width:cssWidth,height:cssHeight},pixelRatio:this.renderer.getPixelRatio(),renderMs,detailSource:settled?'settled-full-display-detail':'current-display-state'};
   }
-  destroy(){this.disposeRectangleSelection?.();this.resizeObserver.disconnect();this.renderer.setAnimationLoop(null);this.controls.dispose();this.gizmo.dispose();for(const entry of this.drawEntries()){this.exactDisplayDetail.release(entry);if(!entry.edges.parent)this.disposeObject(entry.edges);entry.selectedEdgeMaterial?.dispose();}this.disposeObject(this.scene);this.metalOcclusion.dispose();this.metals.dispose();this.renderer.dispose();}
+  destroy(){this.disposeRectangleSelection?.();this.multiView?.dispose();this.resizeObserver.disconnect();this.renderer.setAnimationLoop(null);this.controls.dispose();this.gizmo.dispose();for(const entry of this.drawEntries()){this.exactDisplayDetail.release(entry);if(!entry.edges.parent)this.disposeObject(entry.edges);entry.selectedEdgeMaterial?.dispose();}this.disposeObject(this.scene);this.metalOcclusion.dispose();this.metals.dispose();this.renderer.dispose();}
 }
 
 

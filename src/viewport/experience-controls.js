@@ -130,7 +130,9 @@ export function createExperienceControls({
         ({active,playing,direction,azimuth,elevation,environmentRotation,width,strength})),
       layout:read(multiView, value => ['single','dual','quad'].includes(value.layout)
         ? {layout:value.layout, active:value.active === true, count:count(value.count),
-          ...(Number.isSafeInteger(value.meshes) && {meshes:count(value.meshes)})} : null),
+          ...(Number.isSafeInteger(value.meshes) && {meshes:count(value.meshes)}),
+          ...((value.activeView === null || ['front','top','right','perspective'].includes(value.activeView))
+            && {activeView:value.activeView})} : null),
       transparency:read(transparency, transparencyState),
       idle:read(framePerformance, value => ({enabled:value.enabled === true})),
       navigation:read(navigation, value => ({cursor:Number.isSafeInteger(value.cursor) ? value.cursor : -1,

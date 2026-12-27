@@ -1,4 +1,4 @@
-import {Matrix4, Quaternion, Vector3} from 'three';
+import {Matrix4, Plane, Quaternion, Vector3} from 'three';
 
 const radians = Math.PI / 180;
 const numeric = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
@@ -25,6 +25,17 @@ export function spatialFrame(frame) {
     world: local => vector(local).applyQuaternion(rotation).add(origin).toArray(),
     local: world => vector(world).sub(origin).applyQuaternion(inverse).toArray(),
   };
+}
+
+export function resolveSpatialPointer(ray, basis, start, viewDirection) {
+  const origin = start ? vector(start) : basis.origin;
+  const plane = new Plane();
+  const hit = normal => ray.intersectPlane(plane.setFromNormalAndCoplanarPoint(normal, origin), new Vector3());
+  const onWorkPlane = !viewDirection || Math.abs(viewDirection.dot(basis.normal)) >= .035;
+  const workPoint = onWorkPlane ? hit(basis.normal) : null;
+  if (workPoint) return {point: workPoint.toArray(), plane: 'work'};
+  const viewPoint = viewDirection && hit(viewDirection);
+  return viewPoint ? {point: viewPoint.toArray(), plane: 'view'} : null;
 }
 
 export function spatialLineMetrics(start, end, frame) {

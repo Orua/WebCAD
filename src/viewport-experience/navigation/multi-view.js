@@ -24,9 +24,26 @@ export function findViewCell(cells, x, y) {
     && y >= cell.top && y < cell.top + cell.height);
 }
 
+// Derive pointer rectangles from the same integer device-pixel boundaries as GL.
+export function screenViewCells(rect, size, layout) {
+  return multiViewCells({width: size.x, height: size.y}, layout).map(cell => ({
+    view: cell.view,
+    left: rect.left + rect.width * cell.left / size.x,
+    top: rect.top + rect.height * cell.top / size.y,
+    width: rect.width * cell.width / size.x,
+    height: rect.height * cell.height / size.y,
+    aspect: cell.width / cell.height,
+  }));
+}
+
 export function createMultiView(viewport, report = () => {}) {
   let layout = 'single';
+  let activeView = null;
+  let epoch = 0;
   const cameras = new Map();
+  const magnification = new Map();
+  const drawingSize = new Vector2();
+  const canvas = viewport.renderer.domElement;
   const labels = document.createElement('div');
   labels.className = 'viewport-e-multiview';
   labels.hidden = true;
@@ -39,13 +56,14 @@ export function createMultiView(viewport, report = () => {}) {
     const center = bounds.getCenter(new Vector3());
     const span = Math.max(.5, bounds.getSize(new Vector3()).length());
     for (const cell of cells) {
-      const aspect = cell.width / Math.max(1, cell.height);
+      const aspect = cell.aspect ?? cell.width / Math.max(1, cell.height);
       const perspective = cell.view === 'perspective';
       let camera = cameras.get(cell.view);
       if (!camera) {
         camera = perspective ? new PerspectiveCamera(35) : new OrthographicCamera();
         cameras.set(cell.view, camera);
       }
+      camera.zoom = magnification.get(cell.view) ?? 1;
       const up = cell.view === 'top' ? [0, 1, 0] : [0, 0, 1];
       let target = center;
       if (perspective && viewport.camera.isPerspectiveCamera) {
@@ -75,6 +93,7 @@ export function createMultiView(viewport, report = () => {}) {
 
   function set(value) {
     if (!Object.hasOwn(layouts, value)) throw new Error('无效的多视口布局');
+    if (layout !== value) epoch++;
     layout = value;
     labels.dataset.layout = value;
     labels.replaceChildren(...layouts[value].map(id => {
@@ -83,11 +102,53 @@ export function createMultiView(viewport, report = () => {}) {
       label.dataset.view = id;
       return label;
     }));
+    setActive(layouts[value].includes(activeView) ? activeView : layouts[value].at(-1) ?? null);
     labels.hidden = !active();
     viewport.host.dataset.eMultiActive = String(active());
     viewport.lastFrameKey = null;
     report(value);
   }
+
+  function setActive(value) {
+    activeView = value;
+    for (const label of labels.children) {
+      if (label.dataset.view === value) label.setAttribute('aria-current', 'true');
+      else label.removeAttribute('aria-current');
+    }
+  }
+
+  function readSize() {
+    return viewport.renderer.getDrawingBufferSize(drawingSize);
+  }
+
+  function resolveCell(view, point) {
+    if (!active()) return null;
+    const size = readSize();
+    const rect = canvas.getBoundingClientRect();
+    if (size.x < 4 || size.y < 4 || !rect.width || !rect.height) return null;
+    const cells = screenViewCells(rect, size, layout);
+    const cell = view ? cells.find(item => item.view === view) : findViewCell(cells, point.clientX, point.clientY);
+    if (!cell) return null;
+    loadCameras([cell]);
+    return {view: cell.view, rect: cell, camera: cameras.get(cell.view), epoch};
+  }
+
+  const viewAt = point => resolveCell(undefined, point);
+  const viewByName = view => resolveCell(view);
+
+  function wheel(event) {
+    if (!viewport.controls.enabled || viewport.busy || event.ctrlKey) return;
+    const view = viewAt(event);
+    if (!view) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    setActive(view.view);
+    const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view.rect.height : 1;
+    const zoom = view.camera.zoom * Math.exp(-event.deltaY * scale * .0015);
+    magnification.set(view.view, Math.max(.35, Math.min(8, zoom)));
+    viewport.lastFrameKey = null;
+  }
+  canvas.addEventListener('wheel', wheel, {passive: false, capture: true});
 
   function draw() {
     const enabled = active();
@@ -95,10 +156,13 @@ export function createMultiView(viewport, report = () => {}) {
     viewport.host.dataset.eMultiActive = String(enabled);
     if (!enabled) return false;
     const {renderer, scene} = viewport;
-    const size = renderer.getSize(new Vector2());
+    const size = readSize();
     if (size.x < 4 || size.y < 4) return false;
     const cells = multiViewCells({width: size.x, height: size.y}, layout);
     loadCameras(cells);
+    const pixelRatio = renderer.getPixelRatio();
+    // Three scales viewport/scissor coordinates back to device pixels and floors.
+    const asRendererUnits = value => (value + 1e-7) / pixelRatio;
     const saved = {viewport: renderer.getViewport(new Vector4()), scissor: renderer.getScissor(new Vector4()),
       test: renderer.getScissorTest()};
     const surfaces = [];
@@ -118,8 +182,9 @@ export function createMultiView(viewport, report = () => {}) {
       renderer.setScissorTest(true);
       for (const cell of cells) {
         const bottom = size.y - cell.top - cell.height;
-        renderer.setViewport(cell.left, bottom, cell.width, cell.height);
-        renderer.setScissor(cell.left, bottom, cell.width, cell.height);
+        const bounds = [cell.left, bottom, cell.width, cell.height].map(asRendererUnits);
+        renderer.setViewport(...bounds);
+        renderer.setScissor(...bounds);
         renderer.render(scene, cameras.get(cell.view));
       }
       return true;
@@ -136,19 +201,17 @@ export function createMultiView(viewport, report = () => {}) {
 
   function pick(event) {
     if (!active() || event.viewportExperienceRect || viewport.selectionMode === 'view') return false;
-    const rect = viewport.renderer.domElement.getBoundingClientRect();
-    const cells = multiViewCells(rect, layout);
-    const cell = findViewCell(cells, event.clientX, event.clientY);
-    if (!cell) return true;
-    loadCameras(cells);
+    const view = viewAt(event);
+    if (!view) return true;
+    setActive(view.view);
     const original = viewport.camera;
     const localEvent = {
-      viewportExperienceRect: cell, clientX: event.clientX, clientY: event.clientY,
+      viewportExperienceRect: view.rect, clientX: event.clientX, clientY: event.clientY,
       pointerType: event.pointerType, altKey: event.altKey, shiftKey: event.shiftKey,
       ctrlKey: event.ctrlKey, metaKey: event.metaKey,
     };
     try {
-      viewport.camera = cameras.get(cell.view);
+      viewport.camera = view.camera;
       viewport.pick(localEvent);
     } finally {
       viewport.camera = original;
@@ -156,18 +219,22 @@ export function createMultiView(viewport, report = () => {}) {
     return true;
   }
 
-  return {
-    active, set, draw, pick,
+  const multi = {
+    active, set, draw, pick, viewAt, viewByName, setActive,
     read: () => ({
-      layout, active: active(), count: layouts[layout].length || 1,
+      layout, active: active(), activeView: active() ? activeView : null, count: layouts[layout].length || 1,
       meshes: new Set([...viewport.drawEntries()].map(entry => entry.mesh.geometry.id)).size,
     }),
     dispose() {
       set('single');
+      canvas.removeEventListener('wheel', wheel, true);
       labels.remove();
       delete viewport.host.dataset.eMultiActive;
+      delete viewport.multiView;
     },
   };
+  viewport.multiView = multi;
+  return multi;
 }
 
 export function addViewLayoutChoice(panel, multi, viewport) {
