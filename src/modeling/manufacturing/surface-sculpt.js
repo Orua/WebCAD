@@ -1,6 +1,7 @@
 import {fairingAudit,fairingVolume,protectedBoundaryAudit,readFairingOptions} from '../freeform/quality/fairing-audit.js';
 
 import {fairingCorrections} from '../freeform/quality/fairing-corrections.js';
+import {refineSculptPick} from './surface-sculpt-pick.js';
 
 const AREA_TOLERANCE=1e-9;
 const EDGE_PADDING=0.00035;
@@ -356,13 +357,17 @@ export function buildSurfaceSculpt(isolated,params,oc){
       }
       checkBoundaries(segments,before,after,chart);
     }
-    const inputs=params.scope.kind==='point'?[params.scope.pointMm]:params.scope.pointsMm;
+    const pick=params.scope.kind==='point'&&params.scope.pickRay?
+      refineSculptPick(face,params.scope.pointMm,params.scope.pickRay,oc,hold):null;
+    const inputs=params.scope.kind==='point'?[pick?.position??params.scope.pointMm]:params.scope.pointsMm;
     const points=project(inputs,original,chart,inverse,segments,oc,params.scope.kind==='point'?face:undefined);
     const pointOrigin=params.scope.kind==='point'?before.point(chart.real(points[0])):null;
     const scope=pointOrigin?{center:points[0],distance:(_,p)=>options?.wholeFace?0:norm(sub(p,pointOrigin))}:
       polygonScope(points,segments,before,chart);
     const uv=chart.real(scope.center),anchor=before.point(uv),frame=before.frame(uv);
     if(norm(frame.normal)<1e-8||norm(frame.u)<1e-8)fail('SCULPT_OUTSIDE_FACE','所选位置的切平面不稳定');
+    if(pick&&!(norm(sub(anchor,pick.position))<1e-6&&Math.abs(dot(unit(frame.normal),pick.direction))>1e-6))
+      fail('SCULPT_OUTSIDE_FACE','射线与选面相切或交点偏离精确支撑面，请换个视角重新点选。');
     const orientation=face.wrapped.Orientation()===oc.TopAbs_Orientation.TopAbs_REVERSED?-1:1;
     const vector=directionFor(params.direction,frame,orientation);
     const local=hold(new oc.gp_Vec(...vector));local.Transform(inverse);
@@ -391,6 +396,7 @@ export function buildSurfaceSculpt(isolated,params,oc){
       }
       const result=isolated.clone();
       result.surfaceSculptReport={sourceFaceId:params.faceId,scope:params.scope.kind,strategy:'fair',direction:vector,
+        ...(pick?{pick:pick.report}:{}),
         influenceMm:params.influenceMm,sourcePointMm:anchor,resultPointMm:after.point(uv),
         lockedPointCount:lockedPoints.length,lockedBoundaryEdgeCount:edges,minSampledOrientationJacobian:minJacobian,...boundary,...fairing};
       return result;
@@ -411,6 +417,7 @@ export function buildSurfaceSculpt(isolated,params,oc){
     oc.BRepTools.Clean(isolated.wrapped);
     const result=isolated.clone();
     result.surfaceSculptReport={sourceFaceId:params.faceId,scope:params.scope.kind,direction:vector,
+      ...(pick?{pick:pick.report}:{}),
       requestedDisplacementMm:params.amountMm,actualDisplacementMm:displacement,influenceMm:params.influenceMm,
       sourcePointMm:anchor,resultPointMm:movedPoint,sourceUV:uv,changedControlPoints:poles.length,
       lockedBoundaryEdgeCount:edges,sampledBoundaryPoints:segments.length,minSampledOrientationJacobian:minJacobian,...boundary};

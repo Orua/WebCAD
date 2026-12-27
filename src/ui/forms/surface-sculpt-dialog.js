@@ -99,6 +99,14 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
     if(mode.value==='region'&&points.length>=32){refresh('一个区域最多 32 个边界点。');return 'ignored';}
     if(source&&(source.bodyId!==hit.id||source.faceId!==hit.topologyId))locks=[];
     source={bodyId:hit.id,faceId:hit.topologyId};
+    // Capture the ray while the actual picking camera is active, including
+    // in a split view. Preselected points may have no matching current ray.
+    const ray=viewport?.raycaster?.ray;
+    if(mode.value==='point'&&ray){
+      const point=ray.origin.clone().fromArray(hit.point);
+      if(ray.distanceToPoint(point)<1e-6)
+        source.pickRay={originMm:ray.origin.toArray(),direction:ray.direction.toArray()};
+    }
     points=mode.value==='point'?[[...hit.point]]:[...points,[...hit.point]];
     changed();
     return true;
@@ -143,7 +151,8 @@ export function showSurfaceSculpt({getState,openDialog,element,button,emit,bindP
     if(dragSnapshot)throw Error('结束拖动后再预览或应用。');
     if(!source||(mode.value==='region'&&points.length<3))throw Error('先点选中心或圈出有效区域。');
     const motion=motionDirection();
-    const scope=mode.value==='point'?{kind:'point',pointMm:points[0]}:{kind:'region',pointsMm:points};
+    const scope=mode.value==='point'?{kind:'point',pointMm:points[0],...(source.pickRay?{pickRay:source.pickRay}:{})}:
+      {kind:'region',pointsMm:points};
     dragView?.clear();
     setGuide(null);
     const fairing=strategy.value==='fair'&&enableFairing.checked?{

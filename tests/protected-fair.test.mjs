@@ -193,3 +193,47 @@ test('a flat perforated reference with nothing to smooth refuses a fictitious ed
     assert.equal(kernel.activeShape('base').serialize(),saved);
   }finally{close();kernel.dispose();}
 });
+
+test('an explicit camera ray corrects a coarse display hit only on the original trimmed face',async t=>{
+  const kernel=await createKernel(),{hold,close}=scope();
+  try{
+    const source=fixture(kernel.oc,hold),doc=project(source,true);
+    await kernel.rebuild(doc);
+    const faceId=kernel.activeShape('split').faces.map(hold).findIndex(f=>hold(f.center).x<10);
+    const display=[6,10,.00515256],expected=hold(source.pointOnSurface(.3,.5)).toTuple();
+    function recipe(pointMm,originMm,direction=[0,0,-1]){
+      const feature=fair(faceId,pointMm,true);
+      if(originMm)feature.params.scope.pickRay={originMm,direction};
+      feature.params=normalizeOperationParams('surfaceSculpt',feature.params);
+      return {...doc,features:[...doc.features,feature]};
+    }
+    const candidate=recipe(display,[6,10,70]);
+    const initial=await kernel.rebuild(candidate);
+    const r=initial.bodies.find(body=>body.id==='fair').surfaceSculptReport;
+    assert.equal(r.pick.method,'trimmed-face-ray');
+    assert.ok(r.pick.rayResidualMm<1e-7&&r.pick.correctionMm>.4&&r.pick.correctionMm<.5);
+    assert.ok(distance(r.sourcePointMm,expected)<1e-7&&r.quality.improved);
+    const cold=new CadKernel(kernel.oc);
+    try{
+      const reopened=await decodeProject(encodeProjectV4(candidate));
+      validateProject(reopened);
+      const rebuilt=await cold.rebuild(reopened);
+      assert.deepEqual(rebuilt.bodies.find(body=>body.id==='fair').surfaceSculptReport.pick,r.pick);
+    }finally{cold.dispose();}
+    const before=kernel.activeShape('fair').serialize(),revision=kernel.renderVersion;
+    // No ray retains the original tolerance. Other invalid picks cannot
+    // silently project onto a nearby support, hole, or the other subface.
+    for(const args of [[display], [display,[6,10,70],[0,0,1]], [display,[6.1,10,70]],
+      [display,[6,10,.25]], [[6,10,-2],[6,10,70]], [[4,4.8,0],[4,4.8,70]],
+      [[14,8,0],[14,8,70]], [[6,10,.415],[0,10,.415],[1,0,0]]]){
+      await assert.rejects(kernel.rebuild(recipe(...args)),{code:'SCULPT_OUTSIDE_FACE'});
+      assert.equal(kernel.renderVersion,revision);
+      assert.equal(kernel.activeShape('fair').serialize(),before);
+    }
+    await assert.rejects(kernel.rebuild(recipe(display,[6,10,70],[0,0,0])),{code:'PARAM_RANGE_INVALID'});
+    const oblique=recipe([6.2,10,expected[2]-.2],[1,10,expected[2]+5],[1,0,-1]);
+    const angled=await kernel.rebuild(oblique);
+    assert.ok(distance(angled.bodies.find(b=>b.id==='fair').surfaceSculptReport.sourcePointMm,expected)<1e-7);
+    t.diagnostic(JSON.stringify({pick:r.pick,correctedPoint:r.sourcePointMm}));
+  }finally{close();kernel.dispose();}
+});
