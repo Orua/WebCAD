@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import init from 'replicad-opencascadejs';
+import * as cad from 'replicad';
+import {signedVolume} from '../src/modeling/precise-volume.js';
+import {reopenStepProcess} from './freeform-exchange.mjs';
 import {CadKernel} from '../src/cad-kernel.js';
 import {createReferenceSystem,resolvePlacement,worldPoint,validateReferenceSystem,validateResolvedPlacement} from '../src/work-frame.js';
 import {applyReferenceAction} from '../src/reference-contracts.js';
@@ -66,6 +69,17 @@ for(const [op,params,expected] of [
   const placement=resolvePlacement(toolFrame,referenceSystem,op,params);
   result=await kernel.rebuild({...document,features:[{...box,placement:slanted},{id:op,name:op,op,params,refs:['plate'],placement}]});
   close(result.bodies.find(b=>b.id===op).volume,expected);
+  if(op==='slot'){
+    const shape=kernel.activeShape(op),copy=cad.deserializeShape(kernel.geometrySourceSnapshot(shape));
+    try{
+      copy.wrapped.Reverse();
+      close(signedVolume(copy,kernel.oc),-expected);
+      const bytes=new Uint8Array(await cad.exportSTEP([{shape}]).arrayBuffer());
+      const back=await reopenStepProcess(bytes);
+      assert.ok(back.closed&&back.valid&&back.solidCount===1);
+      close(back.volume,expected);
+    }finally{copy.delete();}
+  }
 }
 const cylinder={id:'cylinder',name:'cylinder',op:'cylinder',params:{radius:5,height:12},refs:[],placement:resolvePlacement({version:1,frame:{kind:'snapshot',origin:[25,-10,3],quaternion:[0,0,0,1]},sourceAnchor:{kind:'bottom-center'}},referenceSystem,'cylinder',{radius:5,height:12})};
 result=await kernel.rebuild({...document,features:[cylinder]});
