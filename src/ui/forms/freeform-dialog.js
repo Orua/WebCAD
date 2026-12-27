@@ -259,7 +259,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
   const continuity=(name,label)=>field(label,select(name,[['G1','G1 相切'],['G2','G2 曲率'],['G0','G0 贴边']]));
   if(action==='surfaceBridge'){
     const shared=field('接合类型',select('bridgeMode',[['separate','分离边过渡面'],['chain','多段边链过渡'],['section','卷面到主面 · 单向圆收'],['shared','共边退让并闭合平背'],['match','匹配第一面至第二面']]));
-    const chainNote=element('p',{class:'wide'},'每侧沿同一邻面依次选 1–16 条开放边。两侧可分段不同，自动按弧长配对。每段核验 51 点，间隙不超过 0.001 mm。');
+    const chainNote=element('p',{class:'wide'},'每侧沿同一邻面依次选 1–16 条边。两侧都开放或都闭合，可分段不同。闭环自动对齐起点。每段核验 51 点，间隙 ≤0.001 mm、G1 ≤0.1°、G2 曲率差 ≤0.001 mm⁻¹。');
     form.append(chainNote);
     const edgeA=picks('edgeA','选第一条边','edge',1,1),edgeB=picks('edgeB','选第二条边','edge',1,1);
     controls(edgeA,picks('faceA','选第一侧邻面','face',1,1));
@@ -339,7 +339,6 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
         control.disabled=!sharedEdge;
       }
       for(const control of [continuityA,continuityB]){
-        control.querySelector('[value="G2"]').disabled=chain;
         control.disabled=blend||sharedEdge||(match&&control===continuityB);
         if(blend)control.value='G2';
         if(sharedEdge)control.value='G1';

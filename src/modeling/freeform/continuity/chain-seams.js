@@ -23,7 +23,7 @@ export function checkChainLimits(edges,limits){
     return values.length?Math.max(...values):null;
   };
   const sum=key=>edges.reduce((n,e)=>n+e[key],0);
-  const reached=edges.length>0&&edges.every(e=>e.measurementComplete&&e.validSamples===51&&e.missingSamples===0&&
+  const reached=edges.length>0&&edges.every(e=>e.measurementComplete&&e.requestedSamples===51&&e.validSamples===51&&e.missingSamples===0&&
     Number.isFinite(e.maxGapMm)&&e.maxGapMm<=limits.gapMm&&
     (e.continuity==='G0'||Number.isFinite(e.maxAngleDeg)&&e.maxAngleDeg<=limits.angleDeg)&&
     (e.continuity!=='G2'||Number.isFinite(e.maxCurvatureDeltaPerMm)&&e.maxCurvatureDeltaPerMm<=limits.curvatureDeltaPerMm));
@@ -49,6 +49,7 @@ export function chainSeamQuality(plan,panels,toleranceMm,ctx){
   const expected=new Map(),sides=[plan.a,plan.b];
   const key=(i,j)=>Math.min(i,j)+'/'+Math.max(i,j);
   const innerLevel=sides.map(s=>s.continuity).sort().at(-1);
+  if(plan.a.closed)expected.set(key(2,panels.length+1),{continuity:innerLevel,segment:0,role:'internal'});
   for(const [i,segment] of plan.segments.entries()){
     for(const [side,{continuity}] of sides.entries()){
       expected.set(key(side,i+2),{continuity,source:segment.sources[side],segment:i,role:side?'sideB':'sideA'});

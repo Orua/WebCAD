@@ -60,8 +60,10 @@ function chain(sources,item,label,cache,ctx){
   const edgeIds=item.edgeIds??[item.edgeId];
   need(Array.isArray(edgeIds)&&edgeIds.length>0&&edgeIds.length<=16&&edgeIds.every(Number.isSafeInteger)&&
     !(item.edgeIds!==undefined&&item.edgeId!==undefined),label+'侧请选择 1–16 条边，单边号与边号数组不可混用。');
-  need(['G0','G1'].includes(continuity),label+'侧开放边链当前需要 G0 或 G1。');
+  need(['G0','G1','G2'].includes(continuity),label+'侧请选择 G0、G1 或 G2。');
   const face=readShape(sources,item,'faces',hold,cache),boundary=face.edges.map(hold);
+  need(continuity!=='G2'||['PLANE','CYLINDRE','BSPLINE_SURFACE'].includes(face.geomType),
+    label+'侧 G2 边链需要平面、圆柱面或 B 样条支撑面。');
   const nodes=[],edges=[];
   function node(p){
     const near=nodes.filter(n=>distance(n.p,p)<=joinMm);
@@ -101,8 +103,8 @@ function chain(sources,item,label,cache,ctx){
     return {part,t,point:part.reader.at(t)};
   }
   const joints=edges.slice(1).map(e=>e.offset/total);
-  const corners=joints.filter((s,i)=>{
-    const a=edges[i],b=edges[i+1];
+  const corners=(closed?[...joints,1]:joints).filter((s,i)=>{
+    const a=edges[i],b=edges[(i+1)%edges.length];
     const cosine=dot(a.arc.tangent(a.flip?0:1),b.arc.tangent(b.flip?1:0))*(a.flip===b.flip?1:-1);
     need(cosine>-.999,label+'侧边链在接头折返。');
     return cosine<1-1e-9;
@@ -115,12 +117,51 @@ function mapStations(a,b,x){
   return b[k-1]+(x-a[k-1])*(b[k]-b[k-1])/(a[k]-a[k-1]);
 }
 
-function pair(a,b,reverse){
+const wrap=s=>s-Math.floor(s);
+
+// Circular correlation establishes a phase bracket; refine its stationary
+// point in continuous arc length. B's origin can lie inside any A segment.
+function phases(a,b,reverse){
+  if(!a.closed)return [0];
+  const n=64,sign=reverse?-1:1;
+  const A=Array.from({length:n},(_,i)=>a.at(i/n).point);
+  const B=Array.from({length:n},(_,i)=>b.at(i/n).point);
+  const costs=B.map((_,k)=>A.reduce((v,p,i)=>v+distance(p,B[(n+k+sign*i)%n])**2,0));
+  const low=Math.min(...costs),high=Math.max(...costs);
+  if(high-low<=1e-12*(1+high))return [];
+  function derivative(start){
+    return A.reduce((sum,p,i)=>{
+      const {point,part,t}=b.at(wrap(start+sign*i/n));
+      return sum+dot(sub(point,p),part.arc.tangent(t))*(part.flip?-1:1);
+    },0);
+  }
+  const minima=costs.flatMap((x,i)=>x<=costs[(n+i-1)%n]&&x<costs[(i+1)%n]?[i]:[]);
+  need(minima.length<=8,'闭环起点存在过多可能的对应位置。');
+  return minima.map(i=>{
+    let lo=(i-1)/n,hi=(i+1)/n;
+    for(let k=0;k<40;k++){
+      const mid=(lo+hi)/2;
+      if(derivative(mid)<0)lo=mid;else hi=mid;
+    }
+    const phase=wrap((lo+hi)/2);
+    return Math.min(phase,1-phase)<1e-11?0:phase;
+  });
+}
+
+function pair(a,b,reverse,phase){
   const A=[0,...a.corners,1],B=[0,...b.corners,1];
   if(reverse)B.reverse();
-  const toB=x=>mapStations(A,B,x);
-  const toA=y=>reverse?mapStations([...B].reverse(),[...A].reverse(),y):mapStations(B,A,y);
-  const stations=[0,...a.joints,...b.joints.map(toA),1].sort((x,y)=>x-y).filter((x,i,r)=>!i||x-r[i-1]>1e-10);
+  const sign=reverse?-1:1;
+  const toB=a.closed?x=>wrap(phase+sign*x):x=>mapStations(A,B,x);
+  const toA=a.closed?y=>wrap((y-phase)*sign):y=>reverse?mapStations([...B].reverse(),[...A].reverse(),y):mapStations(B,A,y);
+  const joints=[0,...a.joints,...b.joints.map(toA),...(a.closed?[toA(0)]:[]),1]
+    .sort((x,y)=>x-y).filter((x,i,r)=>!i||x-r[i-1]>1e-10);
+  joints[joints.length-1]=1;
+  const stations=[0];
+  for(const [i,end] of joints.slice(1).entries()){
+    const width=end-joints[i],count=a.closed?Math.max(1,Math.ceil(4*width-1e-9)):1;
+    for(let j=1;j<=count;j++)stations.push(j===count?end:joints[i]+width*j/count);
+  }
   const at=s=>[a.at(s),b.at(toB(s))];
   let cost=0,previous;
   for(let i=0;i<=32;i++){
@@ -138,13 +179,13 @@ function pair(a,b,reverse){
     const feature=a.corners.includes(start);
     return {start,end,feature,at:t=>at(start+t*(end-start)),sources:at(mid).map(({part})=>part.source)};
   });
-  return {cost,segments,pairing:reverse?'reverse':'direct',phase:0};
+  return {cost,segments,pairing:reverse?'reverse':'direct',phase};
 }
 
 export function prepareBridgeChains(sources,params,ctx){
   const cache=new Map(),a=chain(sources,params.a,'A',cache,ctx),b=chain(sources,params.b,'B',cache,ctx);
   need(a.closed===b.closed,'不能把闭环与开放边链配对。');
-  need(!a.closed,'请选择两条开放边链。');
+  need(!a.closed||!a.corners.length&&!b.corners.length,'闭环接头须光顺，检测到折角。');
   need(a.corners.length===b.corners.length,'两侧折角特征数不匹配。');
   need(!a.corners.length||[a,b].every(side=>side.continuity==='G0'),'折角处不能保证光顺，请分段处理或明确指定 G0。');
   for(const e of a.edges){
@@ -155,9 +196,9 @@ export function prepareBridgeChains(sources,params,ctx){
     }
   }
   const candidates=[false,true].filter(r=>params.pairing==='auto'||params.pairing===(r?'reverse':'direct'))
-    .map(r=>pair(a,b,r)).filter(Boolean).sort((x,y)=>x.cost-y.cost);
+    .flatMap(r=>phases(a,b,r).map(phase=>pair(a,b,r,phase))).filter(Boolean).sort((x,y)=>x.cost-y.cost);
   const [best,other]=candidates;
-  if(!best&&params.pairing==='auto'){
+  if(!best&&params.pairing==='auto'&&!a.closed){
     const left=sub(a.at(1).point,a.at(0).point),right=sub(b.at(1).point,b.at(0).point);
     need(Math.abs(dot(left,right))>1e-10*norm(left)*norm(right),'两侧端点对应有歧义或扭转。');
   }

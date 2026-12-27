@@ -1,13 +1,42 @@
 import {makeSurface} from '../../workbench/bspline-solid.js';
 import {interpolateStations} from '../../uniform-surface-grid.js';
-import {cross,dot,fail,norm,scope,sub,tuple,unit} from './exact-input.js';
+import {cross,distance,dot,fail,norm,scope,sub,tuple,unit,validShape} from './exact-input.js';
 import {faceOf,samples} from './construction.js';
 import {quintic} from './variable-bridge.js';
 import {prepareBridgeChains} from './chain-prepare.js';
 import {chainSeamQuality,sewBridge} from './continuity/chain-seams.js';
 
+// Keep the analytic support for a pure axial continuation. The arc may
+// start midway along a source edge when the two rings have different cuts.
+function axialPatch(segment,{oc,cad,hold}){
+  const middle=segment.at(.5);
+  if(!middle.every(({part})=>part.edge.geomType==='CIRCLE'&&part.face.geomType==='CYLINDRE'))return;
+  const delta=sub(middle[1].point,middle[0].point);
+  for(const {part} of middle){
+    const support=hold(new oc.BRepAdaptor_Surface(part.face.wrapped,false));
+    const axis=hold(hold(support.Cylinder()).Axis());
+    if(norm(cross(delta,tuple(hold(axis.Direction()))))>1e-8)return;
+  }
+  const points=[];
+  for(const t of [0,.25,.5,.75,1]){
+    const [a,b]=segment.at(t);
+    if(distance(sub(b.point,a.point),delta)>1e-8)return;
+    points.push(a.point);
+  }
+  const edge=hold(cad.makeThreePointArc(points[0],points[2],points[4]));
+  const prism=hold(new oc.BRepPrimAPI_MakePrism(edge.wrapped,hold(new oc.gp_Vec(...delta)),true,true));
+  if(!prism.IsDone())fail('FREEFORM_BRIDGE','无法延拓柱面分段。');
+  const face=hold(cad.cast(prism.Shape()));
+  if(!(face instanceof cad.Face)||!validShape(face,oc))fail('FREEFORM_BRIDGE','柱面分段无效。');
+  return face;
+}
+
 function patch(segment,tension,jet,ctx){
   const {oc,cad,hold}=ctx;
+  if(tension===1){
+    const cylinder=axialPatch(segment,ctx);
+    if(cylinder)return cylinder;
+  }
   const rows=samples(33,i=>{
     const [a,b]=segment.at(i/32),chord=sub(b.point,a.point);
     const local=scope();
