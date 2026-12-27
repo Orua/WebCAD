@@ -945,6 +945,18 @@ export class CadKernel {
     }
     return snapshot;
   }
+  legacyDisplaySnapshot(source,id){
+    // v1 captured mesh data. Match standard tessellation independently of
+    // retry coarsening or the user's view. The precise bytes are already
+    // frozen. Re-reading their text would round circular edge parameters.
+    let local=source;
+    while(this.rigidInstances?.has(local))local=this.rigidInstances.get(local).source;
+    const isolated=new CadKernel(this.oc);
+    try{
+      isolated.describe(local,{id,op:'legacy-source'});
+      return new TextEncoder().encode(source.serialize());
+    }finally{isolated.dispose();}
+  }
   serializeFeatureShape(featureId){
     const shape=this.shapes.get(featureId);if(!shape)throw Object.assign(new Error('来源特征几何已失效'),{code:'STALE_REFERENCE'});
     return {data:new TextEncoder().encode(this.geometrySourceSnapshot(shape))};
@@ -1511,8 +1523,8 @@ export class CadKernel {
             const saved=feature.compiledCheckpoint;
             const rigidV1=saved?.sourceSnapshotVersion===1&&(feature.op==='transform'||this.rigidInstances?.has(next.get(feature.refs?.[0])));
             if(!checkpoint&&saved&&(!saved.sourceSnapshotVersion||rigidV1)&&feature.refs?.length===1&&saved.recipeFingerprint===geometryRecipeFingerprint(document,feature.id)){
-              const legacySource=next.get(feature.refs[0]);this.describe(legacySource,{id:feature.refs[0],op:'legacy-source'});
-              checkpoint=compiledCheckpointBytes(document,feature,new TextEncoder().encode(legacySource.serialize()));
+              const id=feature.refs[0],legacySource=next.get(id);
+              checkpoint=compiledCheckpointBytes(document,feature,this.legacyDisplaySnapshot(legacySource,id));
             }
             if(!checkpoint&&feature.compiledCheckpoint)compiledInvalidated.push(current);
             if(checkpoint){
