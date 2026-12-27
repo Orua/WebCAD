@@ -24,4 +24,3 @@ test('product lighting keeps legacy defaults and accepts bounded partial view se
   modes.dispose();
   assert.equal(modes.read().studio, undefined);
 });
-

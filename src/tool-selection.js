@@ -96,7 +96,7 @@ const groups = [
     'template.groundChain':'扭链上下平磨，保留圆线侧面；磨后总厚不是原线径，也不是压扁。',
   }],
   ['profiles','轮廓创建、提取与修复',{
-    sketchProfile:'保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。',
+    sketchProfile:'保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。',
     vectorProfile:'从闭合矢量区域及孔环直接生成面或实体，不创建图元约束。',
     arcProfile:'由明确的 XY 直线/圆弧闭边界及孔拉伸；不是自由曲面或像素追踪。',
     faceBoundary:'提取已有面的外环或全部边界线框；选 outer 会排除内孔。',
@@ -150,7 +150,7 @@ const groups = [
     surfaceBridge:'在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。',
     projectCurveOnFace:'用给定方向将空间边投影到指定面，得到实际面上线或拆分后的精确面。',
     replaceSurfacePatch:'核对待替换面的边和孔圈，用新面缝回有效的单一实体。',
-    subdBody:'用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。',
+    subdBody:'用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。',
     extractFaces:'复制明确选定面，保留孔及来源；不自动缝合或补洞。',
     extractShell:'按当前 shellIndex 复制一个壳；闭壳也不自动填为实体。',
     sewFaces:'按公差缝合已有面；makeSolid 要求闭合有效，不补缺面。',

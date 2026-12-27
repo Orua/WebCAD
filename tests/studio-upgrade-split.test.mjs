@@ -40,4 +40,3 @@ test('an edge-on tile uses its view plane while preserving the working coordinat
   assert.deepEqual(resolveSpatialPointer(fromAbove, basis, start, top), {point: [8, 4, 5], plane: 'work'});
   assert.equal(resolveSpatialPointer(ray, basis, start), null);
 });
-

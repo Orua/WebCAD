@@ -60,4 +60,3 @@ export function mountSeamLocation(parent, viewport, {setMode, stopSweep, mode}) 
     },
   };
 }
-

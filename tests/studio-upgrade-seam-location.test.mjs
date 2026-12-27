@@ -18,4 +18,3 @@ test('worst seam uses the measured diagnostic station and preserves missing read
   assert.equal(worstSeamLocation({mode: 'zebra', continuity: {worst: measured}}), null);
   assert.equal(worstSeamLocation({mode: 'seams', diagnostics: {worst: {edgeId: 0}}}), null);
 });
-

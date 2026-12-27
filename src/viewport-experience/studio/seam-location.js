@@ -119,4 +119,3 @@ export function createSeamLocation({viewport, setMode, stopSweep}) {
 
   return {run, read, beforeFrame, clear};
 }
-
