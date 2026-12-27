@@ -32,6 +32,13 @@
         "minItems": 2,
         "maxItems": 16,
         "description": "按顺序选边"
+      },
+      "check": {
+        "enum": [
+          "strict",
+          "report"
+        ],
+        "description": "接点检查"
       }
     },
     "required": [
@@ -68,7 +75,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。",
   "title": "拼接空间曲线 / join curves",
   "category": "reference",
   "synonyms": [
@@ -79,7 +86,7 @@
     "合并曲线"
   ],
   "description": "拼接空间曲线 / join curves",
-  "schemaHash": "sha256:4704a29de94280ca723191a32d0857e5a41a9a1f9e78602f61a8eb3b87373010",
+  "schemaHash": "sha256:38039da9fc7c77d9e9e3261d3ceb0d918f211e43efe6a6f3edc45d389396821b",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -139,7 +146,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+    "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -157,7 +164,8 @@
           "refIndex": 1,
           "edgeId": 0
         }
-      ]
+      ],
+      "check": "strict"
     },
     "refs": [
       "<current-bodyId-1>",
@@ -176,7 +184,8 @@
           "refIndex": 1,
           "edgeId": 0
         }
-      ]
+      ],
+      "check": "strict"
     },
     "refs": [
       "<current-bodyId-1>",
@@ -196,6 +205,7 @@
             "edgeId": 0
           }
         ],
+        "check": "strict",
         "__unknownField": true
       },
       "errorCode": "PARAM_SCHEMA_INVALID",
@@ -243,7 +253,7 @@
   "contract": {
     "purpose": "拼接空间曲线 / join curves",
     "whenToUse": [
-      "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+      "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
     ],
     "whenNotToUse": [
       {
@@ -259,6 +269,17 @@
           2,
           16
         ]
+      },
+      "check": {
+        "meaning": "接点检查",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       }
     },
     "refs": {
@@ -385,7 +406,8 @@
               "refIndex": 1,
               "edgeId": 0
             }
-          ]
+          ],
+          "check": "strict"
         },
         "refs": [
           "<current-bodyId-1>",
@@ -404,7 +426,8 @@
               "refIndex": 1,
               "edgeId": 0
             }
-          ]
+          ],
+          "check": "strict"
         },
         "refs": [
           "<current-bodyId-1>",
@@ -424,6 +447,7 @@
                 "edgeId": 0
               }
             ],
+            "check": "strict",
             "__unknownField": true
           },
           "errorCode": "PARAM_SCHEMA_INVALID",
@@ -459,7 +483,7 @@
   },
   "purpose": "拼接空间曲线 / join curves",
   "whenToUse": [
-    "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+    "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
   ],
   "whenNotToUse": [
     {
@@ -821,7 +845,7 @@
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。",
+    "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -913,7 +937,7 @@
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -987,5 +1011,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a08356e1b760240246aab0abf0ca15df1f7bed00f2847d473010ec3f85c024de"
+  "docsHash": "sha256:95ac946c02f977077e6b09673e0d408c9e25255a09bbefde297c83a8d02ea992"
 }

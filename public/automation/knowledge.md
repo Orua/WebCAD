@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.1.14 · sha256:37f78544174a968e2cd68107926cb12073c7c4ab23e5c488b399a9f82a15a530
+API 2.1.14 · sha256:e4286e14d99eef3cfaf55265fdb29963433a64f6384ba2ecbe261a6928797252
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -3382,9 +3382,9 @@ workbench.invokeExtension: contextPolicy=revision
 | 等高线组 | waterlines | 按世界坐标原点、截面法向与各层有符号距离（mm）求交。读取各层段数，未命中层为 0。 |
 | 柱锥面展开 | flattenFace | 完整无孔的圆柱或圆锥参数面展开到 XY 平面，核对母线长、边弧长与面积，保留来源面。 |
 | 空间曲线接顺 | blendCurve | 选择两条开放边及各自接点，按底层参数区分起终点。两侧可独立指定 G0/G1/G2 与张力。生成独立过渡线，核对两侧切向角与曲率差。 |
-| 拼接空间曲线 | joinCurves | 依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。 |
+| 拼接空间曲线 | joinCurves | 依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。 |
 | 延伸空间曲线 | extendCurve | 选一条开放边，按参数首端或末端沿切线或密切圆延伸。G2 模式零曲率处沿直线。可保留整条或仅取新增段。 |
-| 分割空间曲线 | splitCurve | 沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。 |
+| 分割空间曲线 | splitCurve | 沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。 |
 | 画瓣脊、截面与空间边界 | spatialSpline | points 按曲线行进顺序输入 XYZ 或 {refIndex,edgeId,nearMm}。顶点吸附到一条精确边的端点。开放曲线可选择 interpolate 或 fit，闭合曲线使用 interpolate，首点只输入一次。controlled 模式支持 pointTangents、linearSegments 及 weights，序号从 0 起。点可绑定边参数 parameter 或裁剪面 uv 位置。开放插值可指定 endpointTangents，两向量都沿行进方向。回读 tangentAnglesDeg。编辑时传 [] 解除切向。 |
 | 俯视和正视合成一条空间线 | mixedCurve | a、b 分别是各视图中同一个部位的精确边。directionA=[0,0,1]、directionB=[0,1,0] 为示例。branch=0 先取全部，按 branches 的 midMm 核对交线，从 1 选单条，读取 projectionDeviationMm。来源变化时重新预览。 |
 | 提取曲面参数线 | isoCurve | target 选精确面，axis=U 或 V 表示固定的参数。positions=[0.25,0.5,0.75] 按裁剪面参数范围取线，实际距离可能不等。segments 按输入顺序给出各位置的分段数。 |
@@ -12819,9 +12819,9 @@ workbench.invokeExtension: contextPolicy=revision
 - waterlines：按世界坐标原点、截面法向与各层有符号距离（mm）求交。读取各层段数，未命中层为 0。
 - flattenFace：完整无孔的圆柱或圆锥参数面展开到 XY 平面，核对母线长、边弧长与面积，保留来源面。
 - blendCurve：选择两条开放边及各自接点，按底层参数区分起终点。两侧可独立指定 G0/G1/G2 与张力。生成独立过渡线，核对两侧切向角与曲率差。
-- joinCurves：依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。
+- joinCurves：依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。
 - extendCurve：选一条开放边，按参数首端或末端沿切线或密切圆延伸。G2 模式零曲率处沿直线。可保留整条或仅取新增段。
-- splitCurve：沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。
+- splitCurve：沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。
 - mixedCurve：将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。
 - isoCurve：在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。
 - wrapCurveOnFace：将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。
@@ -13661,7 +13661,7 @@ workbench.invokeExtension: contextPolicy=revision
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+    "usage": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
   },
   "joinSurfaces": {
     "tools": [
@@ -14147,7 +14147,7 @@ workbench.invokeExtension: contextPolicy=revision
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+    "usage": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
   },
   "splitSurface": {
     "tools": [
@@ -32724,7 +32724,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -32732,7 +32732,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -32806,7 +32806,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6f86d7d47346b93f2d425f88ec30fbff5aaf8d3e2e994295fa11474461e09fd7"
+  "docsHash": "sha256:8a67a5a487b26019229c57bc12d5a350299a81214bb47cfb5a678fb41eeb9da4"
 }
 ```
 
@@ -33783,7 +33783,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -33791,7 +33791,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -33865,7 +33865,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fa6a09b29a608530389f9bd7ec83dcd8b0190a3e47c27568cf686421bdf9548f"
+  "docsHash": "sha256:05b9dc6689dd83c673f7d3a5e73822dc624298a54f10711ba619a6f1bde1adca"
 }
 ```
 
@@ -35696,7 +35696,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -35704,7 +35704,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -35778,7 +35778,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7372f502a855e8ea84bf2cea10ac5567b9de6022b3d900cc2d8ca4983b0a0749"
+  "docsHash": "sha256:7d82a14a87f5d6159860f8af0a9ee0d08179131ff935799d14cee255eed5fb44"
 }
 ```
 
@@ -43110,7 +43110,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -43118,7 +43118,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -43192,7 +43192,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:31b0e5de7b77d86169c878b1ae9275a687a7d4e23104bfdefca9b1ad1c6a2390"
+  "docsHash": "sha256:504a799b7716b5ace860931cd961104de7bb9d5ed6fb8d021f98395667eb577f"
 }
 ```
 
@@ -51592,11 +51592,11 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -51670,7 +51670,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2d4cd591b6f9499aa7e49f2958eaeb16d90e82e0d2bec5127d740b9dc68ca39f"
+  "docsHash": "sha256:937581d9c7a668fabd7b8eb29e47e9a3a7847f4cee0c823bd752dd2205b8c237"
 }
 ```
 
@@ -52444,7 +52444,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -52452,7 +52452,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -52522,7 +52522,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:49118cf0c5ea17f067372e9b17ab509df0200d698cbd0bcd7d8b9e1570fc59c1"
+  "docsHash": "sha256:6e684689489eaf59a220fa353b870fd111bb57439a2cbe05f295f31ef28bd0c8"
 }
 ```
 
@@ -53275,7 +53275,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -53283,7 +53283,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -53353,7 +53353,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:86a4731d733b69dcf97e1b1ab4e0ef8e4fb138e253f918ca79d770c972bc3620"
+  "docsHash": "sha256:9662b22607e87117345c69d6edd93971b3d182aaca6cdb9d4657afe222455865"
 }
 ```
 
@@ -60561,7 +60561,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -60569,7 +60569,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -60643,7 +60643,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0bc4d78f788ecaa09ee841cad19c0a3b7f38235513d2e51c0be494e40eb36ee6"
+  "docsHash": "sha256:ae534ed54f2f28eb693eb8966cb946eff5fd65e9d1d26deb266991498f1e46b1"
 }
 ```
 
@@ -61515,7 +61515,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -61523,7 +61523,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -61597,7 +61597,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6081ebd9111372441707d179fa460767524c829e3df9691dbd837decf699d725"
+  "docsHash": "sha256:4ee407540c0a065c379b67e9c3cb236917cfd3b133e0630cf1f28cd778d15037"
 }
 ```
 
@@ -62681,7 +62681,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -62689,7 +62689,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -62763,7 +62763,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d1543db41ba2d917a9ab82253f05c7b47bd2072ecbc46e6f67aac27767420d6d"
+  "docsHash": "sha256:f39eb0406b5f146ae84912abaed34a06538bb934f1e73bac9a17793148fa414d"
 }
 ```
 
@@ -64305,7 +64305,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -64313,7 +64313,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -64387,7 +64387,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bf19e463f78c1b62e63efcb7ea931b81f4e9fddb9d311d4ae9fded53e2032787"
+  "docsHash": "sha256:9720056355c34bbad931d65d09aeec37feaeba4463b13fdc6f9a3b715fc2681d"
 }
 ```
 
@@ -71776,7 +71776,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -71784,7 +71784,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -71854,7 +71854,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:83ecb573cb00d6d150a5e35e398e6873b354ea40286928dbde559dac2dd718f2"
+  "docsHash": "sha256:67674ec8c840db7d62e65e5ffaf1bb4b97cc1f0ac42a5a5e7fb4d1d4fbe3c400"
 }
 ```
 
@@ -71895,6 +71895,13 @@ workbench.invokeExtension: contextPolicy=revision
         "minItems": 2,
         "maxItems": 16,
         "description": "按顺序选边"
+      },
+      "check": {
+        "enum": [
+          "strict",
+          "report"
+        ],
+        "description": "接点检查"
       }
     },
     "required": [
@@ -71931,7 +71938,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。",
   "title": "拼接空间曲线 / join curves",
   "category": "reference",
   "synonyms": [
@@ -71942,7 +71949,7 @@ workbench.invokeExtension: contextPolicy=revision
     "合并曲线"
   ],
   "description": "拼接空间曲线 / join curves",
-  "schemaHash": "sha256:4704a29de94280ca723191a32d0857e5a41a9a1f9e78602f61a8eb3b87373010",
+  "schemaHash": "sha256:38039da9fc7c77d9e9e3261d3ceb0d918f211e43efe6a6f3edc45d389396821b",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -72002,7 +72009,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+    "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -72020,7 +72027,8 @@ workbench.invokeExtension: contextPolicy=revision
           "refIndex": 1,
           "edgeId": 0
         }
-      ]
+      ],
+      "check": "strict"
     },
     "refs": [
       "<current-bodyId-1>",
@@ -72039,7 +72047,8 @@ workbench.invokeExtension: contextPolicy=revision
           "refIndex": 1,
           "edgeId": 0
         }
-      ]
+      ],
+      "check": "strict"
     },
     "refs": [
       "<current-bodyId-1>",
@@ -72059,6 +72068,7 @@ workbench.invokeExtension: contextPolicy=revision
             "edgeId": 0
           }
         ],
+        "check": "strict",
         "__unknownField": true
       },
       "errorCode": "PARAM_SCHEMA_INVALID",
@@ -72106,7 +72116,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "拼接空间曲线 / join curves",
     "whenToUse": [
-      "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+      "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
     ],
     "whenNotToUse": [
       {
@@ -72122,6 +72132,17 @@ workbench.invokeExtension: contextPolicy=revision
           2,
           16
         ]
+      },
+      "check": {
+        "meaning": "接点检查",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       }
     },
     "refs": {
@@ -72248,7 +72269,8 @@ workbench.invokeExtension: contextPolicy=revision
               "refIndex": 1,
               "edgeId": 0
             }
-          ]
+          ],
+          "check": "strict"
         },
         "refs": [
           "<current-bodyId-1>",
@@ -72267,7 +72289,8 @@ workbench.invokeExtension: contextPolicy=revision
               "refIndex": 1,
               "edgeId": 0
             }
-          ]
+          ],
+          "check": "strict"
         },
         "refs": [
           "<current-bodyId-1>",
@@ -72287,6 +72310,7 @@ workbench.invokeExtension: contextPolicy=revision
                 "edgeId": 0
               }
             ],
+            "check": "strict",
             "__unknownField": true
           },
           "errorCode": "PARAM_SCHEMA_INVALID",
@@ -72322,7 +72346,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "拼接空间曲线 / join curves",
   "whenToUse": [
-    "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+    "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
   ],
   "whenNotToUse": [
     {
@@ -72684,7 +72708,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。",
+    "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -72776,7 +72800,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -72850,7 +72874,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a08356e1b760240246aab0abf0ca15df1f7bed00f2847d473010ec3f85c024de"
+  "docsHash": "sha256:95ac946c02f977077e6b09673e0d408c9e25255a09bbefde297c83a8d02ea992"
 }
 ```
 
@@ -73766,7 +73790,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -73774,7 +73798,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -73848,7 +73872,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:601f4618255ef694afd004312b04d63f427edf2f779e87a8210996c3516e2e42"
+  "docsHash": "sha256:f4a7df0ad4e079bcee404cf41c1537e8cafe31d2bf4cab194f0688fde43b069d"
 }
 ```
 
@@ -81406,7 +81430,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -81414,7 +81438,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -81488,7 +81512,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a16138eecf5acf021805384f9ab8b08ad2a3b7c64d0ad71941216904a79d83ad"
+  "docsHash": "sha256:cc7ff29356e31eee690c94030bb564ce0d2253da9bf507d539165dd75dd2380f"
 }
 ```
 
@@ -86747,7 +86771,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -86755,7 +86779,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "isoCurve",
@@ -86825,7 +86849,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:40d48a0d94d4f5ce97ab3b921edfde1fc3c3c39e9df38ad655aa62419dc2b26c"
+  "docsHash": "sha256:8a91b952bd18787bd51ed7c75a070df1e8047b9cb45ee33ba4c28f2fc7e50ebe"
 }
 ```
 
@@ -90759,7 +90783,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -90767,7 +90791,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -90837,7 +90861,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0cf4a253c938703f720d46ec7ea906dc449aa75cced6d9e8c9416131a72da473"
+  "docsHash": "sha256:c766a02bb186039e4d0722851cfca60d567d9189fa9adfbe99b8adf2091c33a5"
 }
 ```
 
@@ -91617,7 +91641,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -91625,7 +91649,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -91695,7 +91719,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:54f344bae720873a5ae4d7103b491bce82e42868214df4a4f03e5e72372de5f6"
+  "docsHash": "sha256:652d782beaec4fff89150f13533c3342dc3a69fc6871882fe55c1c2e9809ca54"
 }
 ```
 
@@ -92475,7 +92499,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -92483,7 +92507,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -92553,7 +92577,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9ffa9bf1d05baf6bbe814def889e43e457edfc9e325c1460c664ad28686c4331"
+  "docsHash": "sha256:9aa1e30ccdaebfb8a3ac49da15940f2816fa0abbef55c5b89d3ae6b97ebef312"
 }
 ```
 
@@ -95623,7 +95647,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -95631,7 +95655,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -95705,7 +95729,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:21989846481c23a0c495d6733d60ac88364a4e1599225b335b61c577022349fa"
+  "docsHash": "sha256:b54a7db63ac88f81e55dfb2d5e55c8ea3d27026cddab6d5151d3a54458badb91"
 }
 ```
 
@@ -103981,7 +104005,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -103989,7 +104013,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -104059,7 +104083,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e69c1124ff5092400c69672b4c5ae960974b82570f4cc56fdca1204230fbf2f1"
+  "docsHash": "sha256:7c9e108570fa9c575606d44d6a829d8a9034752fdf4f5240db0784bcd3aafa9f"
 }
 ```
 
@@ -118392,7 +118416,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -118400,7 +118424,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -118474,7 +118498,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e81948a7deb44d56009318c0a15635173f72d9cb2305f7fe3c8413428dbf32e5"
+  "docsHash": "sha256:2b4c7e32e932bea9f963067105de30243dbd046e922037f55f4791c9f68dbc30"
 }
 ```
 
@@ -121591,7 +121615,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -121599,7 +121623,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -121673,7 +121697,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a95efc720cb8a2f59130181e5e0776ea91a0e3432860459c60cd1cdb936ff722"
+  "docsHash": "sha256:cc7b6e61d103170cc31db5f1f0b96dc4b6793ff7021c17c67ac33fcb08d6aa6c"
 }
 ```
 
@@ -126994,7 +127018,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -127002,7 +127026,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -127072,7 +127096,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7cea6f88d23a69f53c1c838d21b4e624693a1bde7887ec6c4ed993eb86a9cb0e"
+  "docsHash": "sha256:189e2c2e4cfeed3219292d631abfd3ed010d3f81d984ef9930c934a1a484084c"
 }
 ```
 
@@ -129843,7 +129867,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -129851,7 +129875,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -129925,7 +129949,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b8d13aa1cde48a776baa9a30664976e3877cca147d1d81f436446595128fa3a7"
+  "docsHash": "sha256:444380577c952a21d9044a034fc557bb3c105290b1ffc41b78f5e6a74969cb5f"
 }
 ```
 
@@ -133857,7 +133881,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -133865,7 +133889,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -133939,7 +133963,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:24f249efbbb4ec72ba78bbc5e01ce44719690fc1831a6ae37a828b9101350e62"
+  "docsHash": "sha256:2dd00bd472a338e5839baf28a0e07fb50f8e10cb3af393cc621bd63856fb849e"
 }
 ```
 
@@ -134709,7 +134733,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -134717,7 +134741,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -134787,7 +134811,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b74842d18e9f10cdea7f77a475e75505226b083dd7cd80ec187d20174dbaa7e2"
+  "docsHash": "sha256:211462895e70751ae80b5ae71094f9a4a6247f2ed878535c0716922f22010f94"
 }
 ```
 
@@ -135626,7 +135650,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -135634,7 +135658,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -135712,7 +135736,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:90f8733f58f8e6b787e8380499c70f1ff0b4139b982e4efa7378ebc9415a45bb"
+  "docsHash": "sha256:1e2de614e9e82fb582bdd9a0ba8a9aa6c7eafb544ee3f225fab2ccf982457032"
 }
 ```
 
@@ -142053,7 +142077,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -142061,7 +142085,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -142131,7 +142155,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5380817b96f53f7c1d8dbf42620672a7fb29e07c014a4e5b705d904963f915cd"
+  "docsHash": "sha256:81802d887b6dcf938de9f5dfa29950256aa2f1b00bd746921fc72c6fbfd65e10"
 }
 ```
 
@@ -143632,6 +143656,13 @@ workbench.invokeExtension: contextPolicy=revision
         "minItems": 0,
         "maxItems": 32,
         "description": "分割位置，逗号分隔"
+      },
+      "check": {
+        "enum": [
+          "strict",
+          "legacy"
+        ],
+        "description": "交点检查"
       }
     },
     "required": [
@@ -143670,7 +143701,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。",
   "title": "分割空间曲线 / split curve",
   "category": "reference",
   "synonyms": [
@@ -143682,7 +143713,7 @@ workbench.invokeExtension: contextPolicy=revision
     "曲线打断"
   ],
   "description": "分割空间曲线 / split curve",
-  "schemaHash": "sha256:bf7ee262c61962a836747e6573bcde9acfed413201ddf4feecefd36cf1a68361",
+  "schemaHash": "sha256:d6b9f75d9ef2afd84f56c755b6d736191ddd10939315aad5c6bbb6a996bb4f92",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -143742,7 +143773,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+    "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -143759,7 +143790,8 @@ workbench.invokeExtension: contextPolicy=revision
       "unit": "fraction",
       "positions": [
         0.5
-      ]
+      ],
+      "check": "strict"
     },
     "refs": [
       "<current-bodyId-1>"
@@ -143776,7 +143808,8 @@ workbench.invokeExtension: contextPolicy=revision
       "unit": "fraction",
       "positions": [
         0.5
-      ]
+      ],
+      "check": "strict"
     },
     "refs": [
       "<current-bodyId-1>"
@@ -143794,6 +143827,7 @@ workbench.invokeExtension: contextPolicy=revision
         "positions": [
           0.5
         ],
+        "check": "strict",
         "__unknownField": true
       },
       "errorCode": "PARAM_SCHEMA_INVALID",
@@ -143841,7 +143875,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "分割空间曲线 / split curve",
     "whenToUse": [
-      "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+      "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
     ],
     "whenNotToUse": [
       {
@@ -143884,6 +143918,17 @@ workbench.invokeExtension: contextPolicy=revision
           0,
           32
         ]
+      },
+      "check": {
+        "meaning": "交点检查",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       }
     },
     "refs": {
@@ -144009,7 +144054,8 @@ workbench.invokeExtension: contextPolicy=revision
           "unit": "fraction",
           "positions": [
             0.5
-          ]
+          ],
+          "check": "strict"
         },
         "refs": [
           "<current-bodyId-1>"
@@ -144026,7 +144072,8 @@ workbench.invokeExtension: contextPolicy=revision
           "unit": "fraction",
           "positions": [
             0.5
-          ]
+          ],
+          "check": "strict"
         },
         "refs": [
           "<current-bodyId-1>"
@@ -144044,6 +144091,7 @@ workbench.invokeExtension: contextPolicy=revision
             "positions": [
               0.5
             ],
+            "check": "strict",
             "__unknownField": true
           },
           "errorCode": "PARAM_SCHEMA_INVALID",
@@ -144079,7 +144127,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "分割空间曲线 / split curve",
   "whenToUse": [
-    "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+    "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
   ],
   "whenNotToUse": [
     {
@@ -144441,7 +144489,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。",
+    "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -144529,7 +144577,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -144607,7 +144655,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:97781e71bae4ab5e0ae2f342158cf25e192825fde384f5e8b1fe2f1d48785b84"
+  "docsHash": "sha256:80f131efaa7bdb219d516bfc6b9aceecf6194e24f47d14fd1e8af0e59d8feaf1"
 }
 ```
 
@@ -145538,7 +145586,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -145546,7 +145594,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -145620,7 +145668,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:427f93dfbced1f9b7c242ba32e6179d0dd4907aa3428570d00273a45c0d447d3"
+  "docsHash": "sha256:04aa25121590fe5b97b6a2d5686d2a560e53ed18fb3c66c4767c09d241d421ae"
 }
 ```
 
@@ -148031,7 +148079,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -148039,7 +148087,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -148109,7 +148157,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4886459e31625bd923d2d441ef5730b42219d7fe4cb074899e8f1a8e5e3bd94c"
+  "docsHash": "sha256:a46377bd7608bd8414c5ed1b35459e30aa2ce432c8eb240a710cda89f94fa763"
 }
 ```
 
@@ -149478,7 +149526,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -149486,7 +149534,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -149556,7 +149604,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9bafa3d727d9c5ffe138d7a7a9ebc6074003da532bddc92101b41dd78b154938"
+  "docsHash": "sha256:a52f1a0180870e546784b55482eaedfad511a83a5b237778a1bf96af87ffe90a"
 }
 ```
 
@@ -150644,7 +150692,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -150652,7 +150700,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -150726,7 +150774,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0f6d670ebc9a60caafe79c164a73a6dd9e22dc9f3d4440aa2405f03729d4ad77"
+  "docsHash": "sha256:6f114e846c49e5920bc7478ea64992862121b486e9c3d033939a297b8298bfb7"
 }
 ```
 
@@ -152258,7 +152306,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -152266,7 +152314,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -152340,7 +152388,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:30db3e3676021c62d230ffb827f38e1b7e578a0590dbd46c484a17f798eb659d"
+  "docsHash": "sha256:1a4d74e92907ae686369fa224f57af36dea10ab67e5c738b39d65360c2f83ee5"
 }
 ```
 
@@ -153644,7 +153692,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -153652,7 +153700,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -153726,7 +153774,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dda953d2c73dc55b9c9cbdebe33806427e09c1c41b938a663c8baec489a8053d"
+  "docsHash": "sha256:db9a3934995570d0eb867acef9b81b571831429b3740e65b45d31e19e47dab23"
 }
 ```
 
@@ -154504,7 +154552,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -154512,7 +154560,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -154582,7 +154630,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7dcf0191edd95289a079527c52405bb90f694b6404a9b106379f0ce825c78c66"
+  "docsHash": "sha256:606cfc528b5fe3bdfb6de9c58af9274353a69fbcea740eadd02a6d3bc8a16881"
 }
 ```
 
@@ -157202,7 +157250,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -157210,7 +157258,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -157288,7 +157336,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a1289acd9430ad0c226f138058c375d730fc7e79b969ba3ad84353abaa6b4f0f"
+  "docsHash": "sha256:8b753a00f97b738b78a6c0b3b9e1d1ba4e41dfbb997442f3e9d00c3c54927f7d"
 }
 ```
 
@@ -162434,7 +162482,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -162442,7 +162490,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -162516,7 +162564,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:798f8253087ae46c5efe27b04b166cb1ef42139b2f658a89b37e6b841e020599"
+  "docsHash": "sha256:2b209ff364a0e7454bb0a3aac069323f79c891270ff5210d07545af2dd3e3b3e"
 }
 ```
 
@@ -164587,7 +164635,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -164595,7 +164643,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -164669,7 +164717,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5998e1ff3eb572a434642374e9ac781e995e232543771888eb54ff84d6ef08b0"
+  "docsHash": "sha256:0fa8e8b0f3215b95c5c2f7face03b4606da82d0f2815f69e9c3c37dd8e194529"
 }
 ```
 
@@ -165720,7 +165768,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -165728,7 +165776,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "splitCurve",
-        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。"
+        "chooseWhen": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。"
       },
       {
         "id": "mixedCurve",
@@ -165798,7 +165846,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:67c7225086144f761b45a73a20fd8bf9cbd06074b67d9433e1dc04a6ebafeff2"
+  "docsHash": "sha256:1465c4ed845f49e38b4bca26d0ef75c644391a31a2ce5c0a66dac60cce048901"
 }
 ```
 

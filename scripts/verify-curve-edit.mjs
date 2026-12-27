@@ -94,4 +94,31 @@ try{
     console.log(mode,JSON.stringify(edges.items));
     assert.ok(Math.abs(edges.items[0].lengthMm-expected)<1e-6);
   }
+  const makeLine=async (startMm,endMm)=>{
+    const result=await add(cold.page,wire({...line,startMm,endMm},circle));
+    assert.equal(result.status,'committed',JSON.stringify(result));
+    return result.createdBodyIds[0];
+  };
+  const rail=await makeLine([0,0],[20,0]),cut=await makeLine([5,0],[15,0]);
+  const back=await makeLine([20,0],[3,0]),right=await makeLine([20,10],[20,0]);
+  const e=refIndex=>({refIndex,edgeId:0});
+  async function reject(op,params,refs,reason){
+    const before=await cold.api.getState();
+    const receipt=await add(cold.page,params,op,refs);
+    console.log('rejected',op,JSON.stringify(receipt).slice(0,450));
+    assert.notEqual(receipt.status,'committed');
+    assert.match(JSON.stringify(receipt),reason);
+    const after=await cold.api.getState();
+    assert.equal(after.context.revision,before.context.revision);
+    assert.deepEqual(after.features,before.features);
+  }
+  await reject('splitCurve',{source:e(0),cutters:[e(1)],positions:[],unit:'mm',check:'strict'},[rail,cut],/重叠/);
+  const params={curves:[e(0),e(1)],check:'strict'};
+  await reject('joinCurves',params,[rail,back],/重叠/);
+  const joined=await add(cold.page,params,'joinCurves',[rail,right]);
+  assert.equal(joined.status,'committed',JSON.stringify(joined));
+  const joint=(await cold.api.getState()).bodies.find(b=>b.id===joined.createdBodyIds[0]).freeformReport.junctions[0];
+  console.log('joint',joint);
+  assert.equal(joint.angleDeg,90);
+  assert.equal(joint.continuity,'G0');
 }finally{await browser.close();}
