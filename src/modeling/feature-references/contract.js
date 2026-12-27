@@ -58,12 +58,24 @@ export function surfaceBridgeReferenceSlots(feature) {
   const { a, b } = params;
   if (![a, b].every(item => [0, 1].includes(item?.refIndex) && ['G0', 'G1', 'G2'].includes(item.continuity)) ||
       a.refIndex === b.refIndex) return null;
-  const expected = ['a', 'b'].flatMap(side => ['faceId', 'edgeId'].map(key => [side, key]));
   const selected = readReferenceSelectors(params);
-  if (selected?.length !== expected.length || expected.some(path => !selected.some(item => pathKey(item.path) === pathKey(path)))) return null;
-  return expected.map(path => ({
-    path, id: params[path[0]][path[1]], kind: scalarKinds.get(path[1]), sourceFeatureId: refs[params[path[0]].refIndex],
-  }));
+  if (!selected) return null;
+  const slots = [];
+  for (const key of ['a', 'b']) {
+    const side = params[key], sourceFeatureId = refs[side.refIndex];
+    if (!chosenId(side.faceId)) return null;
+    slots.push({path:[key,'faceId'], kind:'face', id:side.faceId, sourceFeatureId});
+    if (Object.hasOwn(side,'edgeIds')) {
+      if (Object.hasOwn(side,'edgeId') || !Array.isArray(side.edgeIds) || !side.edgeIds.length ||
+          side.edgeIds.length > 16 || !Array.from(side.edgeIds).every(chosenId)) return null;
+      side.edgeIds.forEach((id,index) => slots.push({path:[key,'edgeIds',index], kind:'edge', id, sourceFeatureId}));
+    } else {
+      if (!chosenId(side.edgeId)) return null;
+      slots.push({path:[key,'edgeId'], kind:'edge', id:side.edgeId, sourceFeatureId});
+    }
+  }
+  // Reject selectors outside the two known supports. Never bind a partial chain.
+  return selected.length === slots.length ? slots : null;
 }
 
 function points(value, count) {

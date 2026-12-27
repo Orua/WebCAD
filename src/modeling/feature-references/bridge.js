@@ -10,10 +10,10 @@ function bridgeGeometry(geometry) {
   };
 }
 
-function resolveSide(geometry, side, sourceFeatureId) {
-  const edge = geometry.edges.find(candidate => candidate.id === side.edgeId);
+function resolveSide(geometry, side, sourceFeatureId, edgeId) {
+  const edge = geometry.edges.find(candidate => candidate.id === edgeId);
   if ((!edge?.parameterDirection && !edge?.bridgeCurve) || !edge.adjacentFaceIds.includes(side.faceId)) {
-    throw staleTopology('unsupported', { sourceFeatureId, edgeId: side.edgeId, faceId: side.faceId });
+    throw staleTopology('unsupported', { sourceFeatureId, edgeId, faceId: side.faceId });
   }
   return edge;
 }
@@ -37,10 +37,10 @@ export function captureSurfaceBridgeReferences(feature, geometries) {
   const slots = surfaceBridgeReferenceSlots(feature);
   const bindings = slots.map(slot => {
     const geometry = geometries.get(slot.sourceFeatureId), side = feature.params[slot.path[0]];
-    const edge = resolveSide(geometry, side, slot.sourceFeatureId);
     const selection = captureTopologySelection(geometry, { sourceFeatureId: slot.sourceFeatureId, kind: slot.kind, ids: [slot.id] });
     const item = { path: slot.path, selection };
     if (slot.kind === 'edge') {
+      const edge = resolveSide(geometry, side, slot.sourceFeatureId, slot.id);
       item.direction = chord(edge);
       if (edge.bridgeCurve) {
         const face = geometry.faces.find(row => row.id === side.faceId);
@@ -104,12 +104,15 @@ export function rebindSurfaceBridgeReferences(feature, geometries) {
     const geometry = geometries.get(sourceFeatureId);
     const binding = kind === 'face' ? faceBinding(geometry, selection, curveEdges.get(path[0])) :
       item.curve ? matchCurve(geometry, item) : resolveTopologySelection(geometry, selection, { sourceFeatureId }).bindings[0];
-    params[path[0]][path[1]] = binding.id;
+    const side = params[path[0]];
+    if (path[1] === 'edgeIds') side.edgeIds[path[2]] = binding.id;
+    else side[path[1]] = binding.id;
     return { ...binding, path, kind, sourceFeatureId };
   });
   for (const { path, selection, direction, curve } of record.bindings.filter(item => item.selection.kind === 'edge')) {
     const geometry = geometries.get(selection.sourceFeatureId), side = params[path[0]];
-    const edge = resolveSide(geometry, side, selection.sourceFeatureId);
+    const edgeId = path[1] === 'edgeIds' ? side.edgeIds[path[2]] : side.edgeId;
+    const edge = resolveSide(geometry, side, selection.sourceFeatureId, edgeId);
     const actual = chord(edge), alignment = direction.reduce((sum, value, i) => sum + value * actual[i], 0);
     if (alignment < 1 - 1e-9) throw staleTopology('unsupported', {
       sourceFeatureId: selection.sourceFeatureId, edgeId: edge.id, cause: 'bridge-parameter-direction-changed',
@@ -118,5 +121,6 @@ export function rebindSurfaceBridgeReferences(feature, geometries) {
       throw staleTopology('unsupported', { sourceFeatureId: selection.sourceFeatureId, edgeId: edge.id, cause: 'bridge-support-changed' });
     }
   }
+  if (!surfaceBridgeReferenceSlots({...feature, params})) throw staleTopology('ambiguous', {featureId:feature.id});
   return { params, bindings };
 }
