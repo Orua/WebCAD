@@ -38,18 +38,25 @@ class Events{
 test('rectangle gesture cancellation preserves other controls, tracks its pointer and releases listeners',()=>{
  const oldWindow=globalThis.window,oldDocument=globalThis.document,keys=new Events(),canvas=new Events(),calls=[],boxes=[];
  globalThis.window=keys;globalThis.document={createElement:()=>({style:{},remove(){this.removed=true;}})};
- const viewport={renderer:{domElement:canvas},controls:{enabled:false},selectionMode:'body',gizmoMode:'off',host:{append:box=>boxes.push(box)},callbacks:{onRectangleSelect:input=>calls.push(input)}};
+ const viewport={camera:new THREE.OrthographicCamera(-2,2,2,-2,1,10),renderer:{domElement:canvas},controls:{enabled:false},selectionMode:'body',gizmoMode:'off',host:{getBoundingClientRect:()=>canvas.getBoundingClientRect(),append:box=>boxes.push(box)},callbacks:{onRectangleSelect:input=>calls.push(input)}};
  const pointer=(pointerId,clientX=10,clientY=10,extra={})=>({pointerId,clientX,clientY,button:0,...extra});
+ let escapes=0;
+ const cancel=()=>keys.fire('keydown',{key:'Escape',preventDefault(){escapes++;},stopImmediatePropagation(){}});
  const dispose=installRectangleSelection(viewport);
  try{
   keys.fire('keydown',{key:'Escape'});assert.equal(viewport.controls.enabled,false,'unrelated Escape must not enable another tool controls');
-  canvas.fire('pointerdown',pointer(1));keys.fire('keydown',{key:'Escape'});assert.equal(viewport.controls.enabled,false);assert.equal(canvas.captured.size,0);
+  canvas.fire('pointerdown',pointer(1));cancel();assert.equal(escapes,1);assert.equal(viewport.controls.enabled,false);assert.equal(canvas.captured.size,0);
   viewport.controls.enabled=true;canvas.fire('pointerdown',pointer(2));canvas.releasePointerCapture(2);assert.equal(viewport.controls.enabled,true);assert.equal(calls.length,0);
   canvas.fire('pointerdown',pointer(3,80,20,{ctrlKey:true}));canvas.fire('pointermove',pointer(4,10,80));assert.equal(boxes.length,0);
   canvas.fire('pointercancel',pointer(4));canvas.fire('pointerup',pointer(4,10,80));assert.equal(viewport.controls.enabled,false);
   canvas.fire('pointermove',pointer(3,20,80));assert.equal(boxes.length,1);canvas.fire('pointerup',pointer(3,20,80));
   assert.deepEqual(calls,[{rect:[.2,.2,.8,.8],mode:'crossing',additive:true}]);assert.equal(viewport.controls.enabled,true);assert.equal(canvas.captured.size,0);assert.equal(boxes[0].removed,true);
-  canvas.fire('pointerdown',pointer(5));canvas.fire('pointermove',pointer(5,90,90));keys.fire('keydown',{key:'Escape'});assert.equal(calls.length,1);assert.equal(boxes[1].removed,true);
+  canvas.fire('pointerdown',pointer(5));canvas.fire('pointermove',pointer(5,90,90));cancel();assert.equal(escapes,2);assert.equal(calls.length,1);assert.equal(boxes[1].removed,true);
+  canvas.fire('pointerdown',pointer(7));canvas.fire('pointermove',pointer(7,90,90));
+  viewport.camera.position.x+=1;
+  canvas.fire('pointerup',pointer(7,90,90));
+  assert.equal(calls.length,1,'a changed camera must invalidate the previous rectangle');
+  assert.equal(boxes[2].removed,true);assert.equal(canvas.captured.size,0);assert.equal(viewport.controls.enabled,true);
   canvas.fire('pointerdown',pointer(6));dispose();assert.equal(viewport.controls.enabled,true);assert.equal(canvas.count(),0);assert.equal(keys.count(),0);assert.equal(canvas.captured.size,0);
  }finally{dispose();globalThis.window=oldWindow;globalThis.document=oldDocument;}
 });
