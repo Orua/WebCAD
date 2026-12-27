@@ -16,6 +16,7 @@ ${entries.map(([id,s])=>'| '+s.name+' | '+id+' | '+s.notes+' |').join('\n')}
 | 按外圈和导向建面 | surfaceFill | 单闭环由空间坐标、顶点或精确边确定。points 控制内点，guideEdges 可直接选 spatialSpline 结果。G1/G2 边绑定所属邻面。输出独立曲面或带符号厚度的实体。 |
 | 局部调整已生成的面 | surfaceSculpt | 在当前 B 样条面按住拖动预估局部起伏，或指定一个点或闭合区域、方向、位移和影响范围。预览和应用时核对精确位移。锁定完整剪裁边界及孔圈。读取位移回执并检查合用的后续面。 |
 | 在面上敷线和分区 | projectCurveOnFace | target 指定当前精确面，curves 指定 1–8 条精确边。direction 给世界方向，reach=forward 或 both，output=curves 或 faces。分面结果覆盖原目标面，源保留；可用 extractFaces 提取所需面片。 |
+| 接顺边链 | surfaceBridge | 每侧同一邻面上依次取边，a/b 给 refIndex、faceId、edgeIds 和 continuity。开链 1–16 段可不等长分段，按弧长对齐。pairing=auto 自动配对，reverse 反转第二侧。G0 仅验位置，G1 加验法向；每段在支撑面副本和过渡面的试缝上实测 51 点。核对 freeformReport.seamQuality 和各段 source，试缝边号不能作工程选边号。 |
 | 接顺两张面 | surfaceBridge | a/b 指定开放边及其同对象邻面，给定 G0、G1 或 G2。单向圆收用 sectionBlend，先卷面后主面，设厚度轴和两端接入比例。两侧均为 G2 目标，不传 tension。采样出现反弯则拒绝。pairing=direct 连接同参数端点，reverse 连接相反端点。tension 控制侧边接入尺度。回读最终接缝的法向和曲率采样误差。普通双来源桥按原对象、邻面和方向恢复边引用，支持直边、开放圆弧和非周期 B 样条边。曲线重编号或来源平移后须唯一匹配，方向改变或存在多个对应边时停止重建。match 可匹配带孔单跨四边面上的一条单调参数裁剪弧，保留影响带外的内环，其余三边须为等参边，复合次数最多 12。平背直壁件可选 sharedTrim，在同一体的同一共边处绑定两张完整等参 B 样条面并指定 G1。beforeMm/afterMm 以实面中站弧长标定，回执含沿轨范围及实际接界误差。共边方式输出独立闭合体，保留来源。穿越孔、周期面、超宽或不完整边界明确拒绝。 |
 | 单独修回旧件 | replaceSurfacePatch | refs[0] 是要换面的单一实体，其余 refs 是已做好的新面来源。removeFaceIds 与 patches 分别指定旧面和新面，核对外缘和全部自由边界后缝合为一个闭合 BRep。结果单独生成，原实体可用于比较。 |
 | 修顺原 STEP 的高频起伏 | surfaceFairing | 使用原坐标导入且身份匹配的 STEP 和绑定的高度位移场。保留外轮廓、共边、孔圈与来源的附属结构。 |

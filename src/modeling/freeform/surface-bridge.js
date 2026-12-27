@@ -1,4 +1,5 @@
 import {buildSectionBlend} from './section-blend.js';
+import {buildChainBridge} from './chain-bridge.js';
 import {buildSharedEdgeBridge} from './shared-edge-bridge.js';
 import {matchSurface} from './continuity/surface-match.js';
 import {bridgeSeamQuality} from './continuity/bridge-seams.js';
@@ -64,6 +65,9 @@ function cylindricalBridge(inputs,reverse,toleranceMm,ctx){
 }
 
 export function buildSurfaceBridge(sources,params,cad) {
+  if(params.a?.edgeIds!==undefined||params.b?.edgeIds!==undefined)
+    return buildChainBridge(sources,params,cad,connectorJet);
+  if(params.pairing==='auto')fail('FREEFORM_BRIDGE','自动配对仅用于边链，请将边号放入 edgeIds。');
   if(params.sectionBlend&&(params.match!==undefined||params.sharedTrim!==undefined))
     fail('FREEFORM_BRIDGE','单向圆收不能同时匹配或退让。');
   if(params.match!==undefined)return matchSurface(sources,params,cad);

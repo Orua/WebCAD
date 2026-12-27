@@ -9,7 +9,7 @@ const descriptions={
   spatialSpline:'按顺序输入 XYZ 或点选顶点，生成可供其他工具引用的样条。',
   networkSurface:'选两组相交的边，每组 2–6 条，自动模式按交点排序。',
   projectCurveOnFace:'选目标面和来源边，按指定方向投影，或沿交线分面。',
-  surfaceBridge:'选两条开放边，或在同一精确平背件上选一条共边及两侧邻面。',
+  surfaceBridge:'可选两条开放边、两侧边链，或平背件上的一条共边及两侧邻面。',
   replaceSurfacePatch:'选原实体上的待换面，再选独立的新曲面。确认原剪裁边界后缝回实体。',
 };
 
@@ -37,6 +37,14 @@ export function freeformPreviewSummary(report) {
   if(report.kind==='wrapCurveOnFace'){
     const ratios=report.lengths.map(r=>r.ratio);
     return '包覆 '+report.edgeCount+' 条边，长度变化至原来的 '+Math.min(...ratios).toFixed(3)+'–'+Math.max(...ratios).toFixed(3)+' 倍。';
+  }
+  if(report.kind==='chain-bridge'){
+    const q=report.seamQuality;
+    const result=[report.closed?'闭环':'开放边链',report.segmentCount+' 段',report.pairing==='reverse'?'反向':'同向',
+      '缝合采样 '+q.validSamples+'/'+q.requestedSamples,'最大间隙 '+q.maxGapMm.toPrecision(4)+' mm'];
+    if(q.maxAngleDeg!==null)result.push('法向差 '+q.maxAngleDeg.toPrecision(4)+'°');
+    if(q.maxCurvatureDeltaPerMm!==null)result.push('曲率差 '+q.maxCurvatureDeltaPerMm.toPrecision(4)+' mm⁻¹');
+    return result.join(' · ')+'。';
   }
   if(report.kind==='surface-match'){
     const {maxGapMm,maxAngleDeg,maxCurvatureDeltaPerMm}=report.after;
@@ -250,13 +258,17 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
   }
   const continuity=(name,label)=>field(label,select(name,[['G1','G1 相切'],['G2','G2 曲率'],['G0','G0 贴边']]));
   if(action==='surfaceBridge'){
-    const shared=field('接合类型',select('bridgeMode',[['separate','分离边过渡面'],['section','卷面到主面 · 单向圆收'],['shared','共边退让并闭合平背'],['match','匹配第一面至第二面']]));
+    const shared=field('接合类型',select('bridgeMode',[['separate','分离边过渡面'],['chain','多段边链过渡'],['section','卷面到主面 · 单向圆收'],['shared','共边退让并闭合平背'],['match','匹配第一面至第二面']]));
+    const chainNote=element('p',{class:'wide'},'每侧沿同一邻面依次选 1–16 条开放边。两侧可分段不同，自动按弧长配对。每段核验 51 点，间隙不超过 0.001 mm。');
+    form.append(chainNote);
     const edgeA=picks('edgeA','选第一条边','edge',1,1),edgeB=picks('edgeB','选第二条边','edge',1,1);
     controls(edgeA,picks('faceA','选第一侧邻面','face',1,1));
     const continuityA=continuity('continuityA','第一侧接续');
     controls(edgeB,picks('faceB','选第二侧邻面','face',1,1));
     const continuityB=continuity('continuityB','第二侧接续');
-    const pairing=field('端点对应',select('pairing',[['direct','同向'],['reverse','反向']]));
+    const pairing=field('端点对应',select('pairing',[['direct','同向'],['reverse','反向'],['auto','自动判断方向']]));
+    const automatic=pairing.querySelector('[value="auto"]');
+    let wasChain=false;
     const tension=field('接入张力',input('tension','number','.6',{min:.25,max:1.5,step:'any',required:''}));
     const tol=tolerance();
     const blendAxis=field('厚度轴',select('blendAxis',[['Y','Y'],['X','X'],['Z','Z']]));
@@ -279,7 +291,18 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     both.addEventListener('change',sharedFields);
     form.append(matchNote);
     function sharedFields(){
-      const sharedEdge=shared.value==='shared',match=shared.value==='match';
+      const sharedEdge=shared.value==='shared',match=shared.value==='match',chain=shared.value==='chain';
+      chainNote.hidden=!chain;
+      automatic.hidden=automatic.disabled=!chain;
+      if(chain!==wasChain){
+        pairing.value=chain?'auto':'direct';
+        if(!chain&&['edgeA','edgeB'].some(key=>groups.get(key).items.length>1)){
+          for(const key of ['edgeA','edgeB'])groups.get(key).items=[];
+          history.length=0;stop();
+        }
+        wasChain=chain;
+      }
+      for(const key of ['edgeA','edgeB'])groups.get(key).max=chain?16:1;
       matchNote.hidden=!match;
       both.parentElement.hidden=!match;
       both.disabled=!match;
@@ -301,13 +324,14 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
         control.disabled=!blend;
         control.parentElement.hidden=!blend;
       }
-      tol.parentElement.hidden=blend;
-      tol.disabled=blend;
+      tol.parentElement.hidden=blend||chain;
+      tol.disabled=blend||chain;
       tension.parentElement.hidden=match||blend;
       tension.disabled=match||blend;
       continuityB.parentElement.hidden=match;
-      const nextLabel=sharedEdge?'选取共边':'选第一条边';
+      const nextLabel=sharedEdge?'选取共边':chain?'选第一侧边链':'选第一条边';
       edgeA.textContent=nextLabel;groups.get('edgeA').label=nextLabel;
+      edgeB.textContent=groups.get('edgeB').label=chain?'选第二侧边链':'选第二条边';
       edgeB.hidden=sharedEdge;groups.get('edgeB').min=sharedEdge?0:1;
       if(sharedEdge&&active===groups.get('edgeB'))stop();
       for(const control of [setbackA,setbackB]){
@@ -315,6 +339,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
         control.disabled=!sharedEdge;
       }
       for(const control of [continuityA,continuityB]){
+        control.querySelector('[value="G2"]').disabled=chain;
         control.disabled=blend||sharedEdge||(match&&control===continuityB);
         if(blend)control.value='G2';
         if(sharedEdge)control.value='G1';
@@ -324,6 +349,11 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     shared.addEventListener('change',sharedFields);sharedFields();
     function seam(side,condition){
       const edgeItem=groups.get(shared.value==='shared'?'edgeA':'edge'+side).items[0], faceItem=groups.get('face'+side).items[0];
+      if(shared.value==='chain'){
+        const selected=groups.get('edge'+side).items;
+        if(selected.some(item=>item.id!==faceItem.id))throw new Error('一侧边链和邻面须属于同一个对象。');
+        return {...pack(faceItem),edgeIds:selected.map(item=>item.edgeId),continuity:condition.value};
+      }
       if(edgeItem.id!==faceItem.id)throw new Error('一侧的边和邻面须选自同一对象。');
       return {...pack(edgeItem),faceId:faceItem.faceId,continuity:condition.value};
     }
@@ -339,7 +369,7 @@ export function showFreeformDialog(action,{getState,openDialog,element,button,em
     read=()=>({a:seam('A',continuityA),b:seam('B',shared.value==='match'?continuityA:continuityB),pairing:pairing.value,
       ...(shared.value==='section'?{sectionBlend:{axis:blendAxis.value,entry:Number(entry.value),
         exit:Number(exit.value),carry:Number(carry.value)}}:shared.value==='match'?{match:matchOptions()}:{tension:Number(tension.value)}),
-      ...(shared.value==='section'?{}:{toleranceMm:Number(tol.value)}),...(shared.value==='shared'?{sharedTrim:{beforeMm:Number(setbackA.value),afterMm:Number(setbackB.value)}}:{})});
+      ...(shared.value==='section'?{}:{toleranceMm:shared.value==='chain'?.001:Number(tol.value)}),...(shared.value==='shared'?{sharedTrim:{beforeMm:Number(setbackA.value),afterMm:Number(setbackB.value)}}:{})});
   }
   if(action==='replaceSurfacePatch'){
     controls(picks('old','选待换的原面','face',1,12,true),picks('new','选独立替换面','face',1,12));
