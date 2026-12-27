@@ -45,3 +45,25 @@ for(const g of golden)test('browser fit, trim and validate '+g.name+' against re
    assert.ok(Math.abs(cad.measureVolume(output.shape)-report.validation.volumeMm3)<1e-6);
  }finally{output?.shape.delete();if(disc)input.delete();tool?.delete();blank.delete();}
 });
+
+test('deformation contracts preserve the requested shape class and reject incompatible sources',()=>{
+ const stock=cad.makeBox([0,0,0],[40,10,4]),sphere=cad.makeSphere(1);
+ const run=(source,params)=>exactProcessing(oc,cad,[source],{op:'deform',params});
+ const common={axis:'x',rangeMm:[0,40],center:[20,5,2]};
+ try{
+   for(const kind of ['bend','twist']){
+     const shape=run(stock,{kind,...common,angleDeg:15});
+     try{assert.ok(Math.abs(cad.measureVolume(shape)/1600-1)<.01);}finally{shape.delete();}
+   }
+   const taper=run(stock,{kind:'taper',...common,scaleStart:1,scaleEnd:.9});
+   try{assert.ok(Math.abs(cad.measureVolume(taper)-1600*(1+.9+.81)/3)<1e-5);}finally{taper.delete();}
+   const lattice={dims:[2,2,2],boundsMm:[[0,0,0],[40,10,4]]};
+   const ffd=run(stock,{kind:'ffd',lattice,displacements:[{i:1,j:1,k:1,dMm:[0,0,1]}]});
+   try{assert.ok(Math.abs(cad.measureVolume(ffd)-1700)<1e-6);}finally{ffd.delete();}
+   const params={kind:'ellipsoid',radiiMm:[8,9,11]};
+   const ellipsoid=run(sphere,params);
+   // OCCT's default quadrature on a rational surface is approximate.
+   try{assert.ok(Math.abs(cad.measureVolume(ellipsoid)/(4*Math.PI*8*9*11/3)-1)<.01);}finally{ellipsoid.delete();}
+   assert.throws(()=>run(stock,params));
+ }finally{stock.delete();sphere.delete();}
+});

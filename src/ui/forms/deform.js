@@ -1,7 +1,7 @@
 // One form for the six deformation contracts. Inactive fields are discarded.
 export function deformDialog({openDialog,element,bindParameterForm,state}){
  const id=state.selectedIds[0],body=state.bodies.find(b=>b.id===id);
- if(!body||state.selectedIds.length!==1)throw new Error('请先选择一个精确实体。');
+ if(body?.solidCount!==1||state.selectedIds.length!==1)throw new Error('请先选择一个精确实体。');
  const dialog=openDialog('实体变形','采用当前模型坐标，长度单位为毫米。应用前请预览并核对保护区域。');
  const form=element('form',{class:'parameter-form'});
  const inputs=element('div',{class:'wide'});
@@ -34,6 +34,8 @@ export function deformDialog({openDialog,element,bindParameterForm,state}){
    }
    if(mode==='ellipsoid'||mode==='scaleXYZ'){
      const radius=mode==='ellipsoid';
+     if(radius)inputs.append(element('p',{class:'property-footnote'},'请选择以世界原点为球心、半径为 1 mm 的原始球体。'));
+     else inputs.append(element('p',{class:'property-footnote'},'缩放中心为世界原点。'));
      const fields=['X','Y','Z'].map((axis,i)=>number(axis+(radius?' 半径':' 倍率'),radius?(max[i]-min[i])/2:1));
      read=()=>({kind:mode,[radius?'radiiMm':'scaleXYZ']:fields.map(f=>f.valueAsNumber)});return;
    }

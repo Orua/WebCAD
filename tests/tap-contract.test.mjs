@@ -8,11 +8,11 @@ import routing from '../contracts/services/v1/execution-routing.json' with {type
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
-test('page execution gate admits tap and badge through the actual label registry',()=>{
+test('page execution gate admits tap, badge and deform through the actual label registry',()=>{
  const source=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
  const declarations=[source.match(/const labels = .*;/)[0],...source.matchAll(/Object\.assign\(labels,\{[^\n]+\}\);/g)].map(item=>typeof item==='string'?item:item[0]).join('\n');
  const labels=vm.runInNewContext(declarations+';labels');
- for(const op of ['tap','badge'])assert.ok(Object.hasOwn(labels,op),`${op} must pass add_feature/add_features`);
+ for(const op of ['tap','badge','deform'])assert.ok(Object.hasOwn(labels,op),`${op} must pass add_feature/add_features`);
 });
 
 test('tap is a strict machining tool with local-only routing and explicit AI equivalent',()=>{
