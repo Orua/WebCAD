@@ -641,11 +641,13 @@
   },
   "profileConstraints": {
     "tools": [
+      "sketchProfile",
+      "feature.edit",
       "profileConstraints",
       "inspectConstraints"
     ],
     "method": "execute",
-    "usage": "inspectConstraints({context,bodyId})读真实局部图元、约束图及自由度；profileConstraints新建派生轮廓，继承来源关系。feature.edit修改原constraints数组驱动下游。"
+    "usage": "inspectConstraints({context,bodyId})读真实局部图元、约束图及自由度；手绘中接受的约束使用 sketchProfile.constraints，feature.edit 修改驱动尺寸；profileConstraints新建派生轮廓，继承来源关系。feature.edit修改原constraints数组驱动下游。"
   },
   "profileExtrude": {
     "tools": [
@@ -937,7 +939,7 @@
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sectionBlend 用指定厚度轴和两端比例连接卷面与主面，复核横向反弯。普通双来源桥按原对象恢复可确认的直边、开放圆弧或非周期 B 样条边。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立 B 样条面可沿等参边单边匹配，带孔单跨四边面还支持一条单调修剪弧，孔圈须完全在影响带外，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。双边增加 match.opposite={edgeId,target,pairing}，两侧不重叠。非等参域先选裁剪弧再选固定对边，第三面边须能按相同参数平移对应。检查 boundaries 与 trim。"
+    "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。多段边链给 a/b 的 edgeIds、faceId、refIndex、continuity，按边链行进顺序每侧 1–16 段，pairing=auto 或明确 direct/reverse，闭环要求光顺。读 freeformReport.seamQuality 核对覆盖率和所请求等级。sectionBlend 用指定厚度轴和两端比例连接卷面与主面，复核横向反弯。普通双来源桥按原对象恢复可确认的直边、开放圆弧或非周期 B 样条边。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立 B 样条面可沿等参边单边匹配，带孔单跨四边面还支持一条单调修剪弧，孔圈须完全在影响带外，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。双边增加 match.opposite={edgeId,target,pairing}，两侧不重叠。非等参域先选裁剪弧再选固定对边，第三面边须能按相同参数平移对应。检查 boundaries 与 trim。"
   },
   "surfaceFairing": {
     "tools": [
@@ -978,7 +980,7 @@
       "files.export"
     ],
     "method": "execute",
-    "usage": "在精确 B 样条面上拖动推压，也可点选或圈区，feature.add op=surfaceSculpt，refs:[bodyId]，params 包含 faceId、scope 世界坐标、方向及影响范围。推压需要非零带符号位移。strategy=fair 可省略 amountMm 或传 0 以使用光顺强度，正值用于限幅。预览后应用，读 surfaceSculptReport 核对实际变化和锁边。"
+    "usage": "在精确 B 样条面上拖动推压，也可点选或圈区，feature.add op=surfaceSculpt，refs:[bodyId]，params 包含 faceId、scope 世界坐标、方向及影响范围。推压需要非零带符号位移。strategy=fair 可省略 amountMm 或传 0 以使用光顺强度，正值用于限幅。预览后应用，读 surfaceSculptReport 核对实际变化和锁边。点选可附 scope.pickRay 的世界 originMm、direction，用真实面求交，核对 pick、quality.improved、protectedBoundary 和缺样数。"
   },
   "surfaceTrim": {
     "tools": [
@@ -1135,7 +1137,7 @@
       "preview.cancel"
     ],
     "method": "setView",
-    "usage": "实体模式左键拖框选，左向右全包含、右向左相交，Shift/Ctrl追加，Escape取消；Alt+左键保留旋转。selectRectangle显式指定当前视口0..1矩形。相交模式处理近远裁剪面，仍按对象投影包围框判定。"
+    "usage": "实体模式左键拖框选，左向右全包含、右向左相交，Shift/Ctrl追加，Escape取消；Alt+左键保留旋转。selectRectangle 显式指定当前视口 0..1 矩形，分屏须用 view 指定可见的 front、top、right 或 perspective。相交模式处理近远裁剪面，仍按对象投影包围框判定。"
   },
   "quickDrawing": {
     "tools": [
@@ -1363,13 +1365,15 @@
       "setView",
       "capture",
       "getState",
+      "surfaceAnalysis",
+      "selectRectangle",
       "queryGeometry",
       "measure",
       "measureRelation",
       "run"
     ],
     "method": "setView",
-    "usage": "扫光 lightSweep、分屏、书签、产品展示、同机位对照（capture 传 comparisonSlot 读历史画面）和空闲绘制使用 setView({context,experience:{action,...}})，getState().view.experience 回读。直线用 sketchProfile，量测使用 measure 和 measureRelation。"
+    "usage": "扫光 lightSweep、分屏、书签、产品柔光 render.studio、接缝实测后定位和返回 seamLocation、同机位对照（capture 传 comparisonSlot 读历史画面）和空闲绘制使用 setView({context,experience:{action,...}})，getState().view.experience 回读。直线用 sketchProfile，量测使用 measure 和 measureRelation。"
   },
   "temporaryDisplay": {
     "tools": [
@@ -1483,7 +1487,7 @@
       "getDebugReport"
     ],
     "method": "execute",
-    "usage": "subdBody 可选 conversionMode=adaptive，按 fittingTolerance 检查最终采样偏差，读取 conversion.adaptive。prepareCageEdit 读取控制笼或试算软选、拓扑和笔刷，用返回的 featureEdit 预览后提交。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getState({fields:[\"inspection\"]}) 的 inspection.cage 读取局部草稿、软权重、笔刷预览和世界显示点。getState 回读实体 subdApproximation 与最终偏差的世界坐标。"
+    "usage": "subdBody 新建光滑笼优先 exactRegular。通过 detailLayer.petals 分瓣调整，offsets 按父面记录局部位移，enabled 开关细节，protect 选择保护带；读 subdApproximation.detailLayer.protection 的实际偏移。adaptiveSmooth 增加每边 51 点法向检查，adaptiveStrict 超过目标会拒绝。读取 conversion.seams.dense 的 maxAngleDeg、missingSamples 与最差世界坐标点，未达标时检查 conversion.adaptive.warning。原 conversionMode=adaptive 按 fittingTolerance 检查最终采样偏差，读取 conversion.adaptive。prepareCageEdit 读取控制笼或试算软选、拓扑和笔刷，用返回的 featureEdit 预览后提交。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getState({fields:[\"inspection\"]}) 的 inspection.cage 读取局部草稿、软权重、笔刷预览和世界显示点。getState 回读实体 subdApproximation 与最终偏差的世界坐标。"
   },
   "spatialLine": {
     "tools": [
@@ -1494,7 +1498,7 @@
       "history.undo"
     ],
     "method": "run",
-    "usage": "路径 → 导入与绘制 → 空间直线。点选或用世界/工作坐标定义线段；每段通过 sketchProfile 提交。AI 按世界端点构造放置平面和局部直线，走 run add sketchProfile。getState.fields:[\"inspection\"].spatialLine 回读人工草稿和读数，geometry 用 queryGeometry 验证端点。"
+    "usage": "路径 → 导入与绘制 → 空间直线。分屏时在同一子视口内取点，跨窗点击取消本段。点选或用世界/工作坐标定义线段；每段通过 sketchProfile 提交。AI 按世界端点构造放置平面和局部直线，走 run add sketchProfile。getState.fields:[\"inspection\"].spatialLine 回读人工草稿和读数，geometry 用 queryGeometry 验证端点。"
   },
   "inspectSurfaceQuality": {
     "tools": [
@@ -1940,7 +1944,7 @@
       "inspectDraft"
     ],
     "method": "inspectDraft",
-    "usage": "显式实体、拉出方向、用户阈值；解析平面精确法向倾角，曲面明确未支持，不判定完整脱模。"
+    "usage": "显式实体、拉出方向、用户阈值；解析平面精确倾角；curveSamples 按每轴 3–15 取样曲面，读取 curved.points、counts 和缺测数，不判定完整脱模。"
   },
   "measureRelation": {
     "tools": [

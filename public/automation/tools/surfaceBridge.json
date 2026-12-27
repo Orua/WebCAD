@@ -6,85 +6,186 @@
     "additionalProperties": false,
     "properties": {
       "a": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "refIndex": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 15
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "refIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15
+              },
+              "edgeId": {
+                "type": "integer",
+                "minimum": 0,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "faceId": {
+                "type": "integer",
+                "minimum": 0,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "continuity": {
+                "enum": [
+                  "G0",
+                  "G1",
+                  "G2"
+                ]
+              }
+            },
+            "required": [
+              "refIndex",
+              "edgeId",
+              "faceId",
+              "continuity"
+            ]
           },
-          "edgeId": {
-            "type": "integer",
-            "minimum": 0,
-            "unit": "1",
-            "quantityKind": "index",
-            "quantizationPolicy": "none"
-          },
-          "faceId": {
-            "type": "integer",
-            "minimum": 0,
-            "unit": "1",
-            "quantityKind": "index",
-            "quantizationPolicy": "none"
-          },
-          "continuity": {
-            "enum": [
-              "G0",
-              "G1",
-              "G2"
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "refIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15
+              },
+              "faceId": {
+                "type": "integer",
+                "minimum": 0,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "edgeIds": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "unit": "1",
+                  "quantityKind": "index",
+                  "quantizationPolicy": "none"
+                },
+                "minItems": 1,
+                "maxItems": 16,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "continuity": {
+                "enum": [
+                  "G0",
+                  "G1",
+                  "G2"
+                ]
+              }
+            },
+            "required": [
+              "refIndex",
+              "faceId",
+              "edgeIds",
+              "continuity"
             ]
           }
-        },
-        "required": [
-          "refIndex",
-          "edgeId",
-          "faceId",
-          "continuity"
         ]
       },
       "b": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "refIndex": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 15
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "refIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15
+              },
+              "edgeId": {
+                "type": "integer",
+                "minimum": 0,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "faceId": {
+                "type": "integer",
+                "minimum": 0,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "continuity": {
+                "enum": [
+                  "G0",
+                  "G1",
+                  "G2"
+                ]
+              }
+            },
+            "required": [
+              "refIndex",
+              "edgeId",
+              "faceId",
+              "continuity"
+            ]
           },
-          "edgeId": {
-            "type": "integer",
-            "minimum": 0,
-            "unit": "1",
-            "quantityKind": "index",
-            "quantizationPolicy": "none"
-          },
-          "faceId": {
-            "type": "integer",
-            "minimum": 0,
-            "unit": "1",
-            "quantityKind": "index",
-            "quantizationPolicy": "none"
-          },
-          "continuity": {
-            "enum": [
-              "G0",
-              "G1",
-              "G2"
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "refIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15
+              },
+              "faceId": {
+                "type": "integer",
+                "minimum": 0,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "edgeIds": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "unit": "1",
+                  "quantityKind": "index",
+                  "quantizationPolicy": "none"
+                },
+                "minItems": 1,
+                "maxItems": 16,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "continuity": {
+                "enum": [
+                  "G0",
+                  "G1",
+                  "G2"
+                ]
+              }
+            },
+            "required": [
+              "refIndex",
+              "faceId",
+              "edgeIds",
+              "continuity"
             ]
           }
-        },
-        "required": [
-          "refIndex",
-          "edgeId",
-          "faceId",
-          "continuity"
         ]
       },
       "pairing": {
         "enum": [
           "direct",
-          "reverse"
+          "reverse",
+          "auto"
         ]
       },
       "tension": {
@@ -280,14 +381,20 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。",
-  "title": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 多段过渡用 a、b 各自的 refIndex、faceId、continuity 和按走向排列的 edgeIds，每侧 1–16 条同面边，允许一侧仍用 edgeId。两侧都开放或都为光顺闭环。闭环以第一侧为锚自动对齐起点。可指定 G0/G1/G2，pairing=auto 自动选方向，direct 沿所列方向，reverse 反转第二侧；单条和两段闭环的首边按曲线参数递增。按折角与弧长配对，断链、歧义、扭转、缺测和超差拒绝。折角仅支持两侧均 G0，不可与 match、sharedTrim 或 sectionBlend 混用。输出独立面或壳，保护源面。freeformReport.kind=chain-bridge 的 seamQuality 按原邻面副本与过渡面的试缝结果逐段测 51 点，edgeId、faceIds 为试缝编号，source 为原引用。间隙上限 0.001 mm，G1 夹角上限 0.1°，G2 另限跨缝曲率差 0.001/mm。G2 边链支持平面、圆柱面、B 样条面，张力 1 的等径同轴圆弧优先用解析柱面。仅限单边的旧调用在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。",
+  "title": "双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
   "category": "surface",
   "synonyms": [
     "surfaceBridge",
     "双边光顺过渡面",
-    "Bridge two separate supported edges with positional, tangent or curvature constraints",
+    "Bridge two supported edges or ordered boundary chains",
     "surface Bridge operation",
+    "多段桥接",
+    "边链桥接",
+    "闭环桥接",
+    "不等段桥接",
+    "开放边链",
+    "曲面桥接",
     "指定边匹配",
     "单边匹配",
     "局部圆收",
@@ -304,8 +411,8 @@
     "双边曲面过渡",
     "blend surface"
   ],
-  "description": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
-  "schemaHash": "sha256:08be8f517f1d5b8c5456519ef80b31df65f516e1e0eb3a3ffa70a5586c536adf",
+  "description": "双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
+  "schemaHash": "sha256:b4bb0c21bf2e9695450be05b3749ec40b2d2d8b89db55729d1592f12c953ebec",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -338,6 +445,7 @@
   ],
   "resultShapeTypes": [
     "face",
+    "shell",
     "solid"
   ],
   "consumesInputs": false,
@@ -366,7 +474,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
+    "多段过渡用 a、b 各自的 refIndex、faceId、continuity 和按走向排列的 edgeIds，每侧 1–16 条同面边，允许一侧仍用 edgeId。两侧都开放或都为光顺闭环。闭环以第一侧为锚自动对齐起点。可指定 G0/G1/G2，pairing=auto 自动选方向，direct 沿所列方向，reverse 反转第二侧；单条和两段闭环的首边按曲线参数递增。按折角与弧长配对，断链、歧义、扭转、缺测和超差拒绝。折角仅支持两侧均 G0，不可与 match、sharedTrim 或 sectionBlend 混用。输出独立面或壳，保护源面。freeformReport.kind=chain-bridge 的 seamQuality 按原邻面副本与过渡面的试缝结果逐段测 51 点，edgeId、faceIds 为试缝编号，source 为原引用。间隙上限 0.001 mm，G1 夹角上限 0.1°，G2 另限跨缝曲率差 0.001/mm。G2 边链支持平面、圆柱面、B 样条面，张力 1 的等径同轴圆弧优先用解析柱面。仅限单边的旧调用在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -480,9 +588,9 @@
     "kernel": "See test run report; card generation is not proof of kernel execution."
   },
   "contract": {
-    "purpose": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+    "purpose": "双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
     "whenToUse": [
-      "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
+      "多段过渡用 a、b 各自的 refIndex、faceId、continuity 和按走向排列的 edgeIds，每侧 1–16 条同面边，允许一侧仍用 edgeId。两侧都开放或都为光顺闭环。闭环以第一侧为锚自动对齐起点。可指定 G0/G1/G2，pairing=auto 自动选方向，direct 沿所列方向，reverse 反转第二侧；单条和两段闭环的首边按曲线参数递增。按折角与弧长配对，断链、歧义、扭转、缺测和超差拒绝。折角仅支持两侧均 G0，不可与 match、sharedTrim 或 sectionBlend 混用。输出独立面或壳，保护源面。freeformReport.kind=chain-bridge 的 seamQuality 按原邻面副本与过渡面的试缝结果逐段测 51 点，edgeId、faceIds 为试缝编号，source 为原引用。间隙上限 0.001 mm，G1 夹角上限 0.1°，G2 另限跨缝曲率差 0.001/mm。G2 边链支持平面、圆柱面、B 样条面，张力 1 的等径同轴圆弧优先用解析柱面。仅限单边的旧调用在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
     ],
     "whenNotToUse": [
       {
@@ -492,7 +600,7 @@
     ],
     "params": {
       "a": {
-        "meaning": "a: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "a: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "none",
         "range": [
           null,
@@ -500,7 +608,7 @@
         ]
       },
       "b": {
-        "meaning": "b: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "b: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "none",
         "range": [
           null,
@@ -508,7 +616,7 @@
         ]
       },
       "pairing": {
-        "meaning": "pairing: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "pairing: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "none",
         "range": [
           null,
@@ -516,7 +624,7 @@
         ]
       },
       "tension": {
-        "meaning": "tension: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "tension: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "dimensionless",
         "range": [
           0.25,
@@ -525,7 +633,7 @@
         "default": 0.6
       },
       "toleranceMm": {
-        "meaning": "toleranceMm: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "toleranceMm: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "mm",
         "range": [
           0.001,
@@ -534,7 +642,7 @@
         "default": 0.01
       },
       "sectionBlend": {
-        "meaning": "sectionBlend: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "sectionBlend: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "none",
         "range": [
           null,
@@ -545,7 +653,7 @@
         }
       },
       "match": {
-        "meaning": "match: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "match: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "none",
         "range": [
           null,
@@ -556,7 +664,7 @@
         }
       },
       "sharedTrim": {
-        "meaning": "sharedTrim: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "sharedTrim: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "none",
         "range": [
           null,
@@ -601,6 +709,7 @@
       ],
       "resultShapeTypes": [
         "face",
+        "shell",
         "solid"
       ],
       "evidence": {
@@ -771,7 +880,7 @@
     "synonyms": [
       "surfaceBridge",
       "双边光顺过渡面",
-      "Bridge two separate supported edges with positional, tangent or curvature constraints",
+      "Bridge two supported edges or ordered boundary chains",
       "surface Bridge operation"
     ],
     "status": "experimental",
@@ -786,9 +895,9 @@
       "src/modeling/freeform/exact-input.js"
     ]
   },
-  "purpose": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+  "purpose": "双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
   "whenToUse": [
-    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
+    "多段过渡用 a、b 各自的 refIndex、faceId、continuity 和按走向排列的 edgeIds，每侧 1–16 条同面边，允许一侧仍用 edgeId。两侧都开放或都为光顺闭环。闭环以第一侧为锚自动对齐起点。可指定 G0/G1/G2，pairing=auto 自动选方向，direct 沿所列方向，reverse 反转第二侧；单条和两段闭环的首边按曲线参数递增。按折角与弧长配对，断链、歧义、扭转、缺测和超差拒绝。折角仅支持两侧均 G0，不可与 match、sharedTrim 或 sectionBlend 混用。输出独立面或壳，保护源面。freeformReport.kind=chain-bridge 的 seamQuality 按原邻面副本与过渡面的试缝结果逐段测 51 点，edgeId、faceIds 为试缝编号，source 为原引用。间隙上限 0.001 mm，G1 夹角上限 0.1°，G2 另限跨缝曲率差 0.001/mm。G2 边链支持平面、圆柱面、B 样条面，张力 1 的等径同轴圆弧优先用解析柱面。仅限单边的旧调用在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
   ],
   "whenNotToUse": [
     {
@@ -811,6 +920,7 @@
     ],
     "resultShapeTypes": [
       "face",
+      "shell",
       "solid"
     ],
     "evidence": {
@@ -1162,7 +1272,7 @@
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。",
+    "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -1290,7 +1400,7 @@
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -1328,5 +1438,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c40db5bf7de2a22bdab11bf5977c2eff90c506523da8529a3d4a139f7083e2c1"
+  "docsHash": "sha256:9bafa3d727d9c5ffe138d7a7a9ebc6074003da532bddc92101b41dd78b154938"
 }

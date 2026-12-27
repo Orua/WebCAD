@@ -28,8 +28,9 @@
 | 图案包覆 | wrapCurveOnFace | curves 为共面精确边，plane 选 XY、XZ 或 YZ。整体外框按 uvBox=[0.1,0.1,0.9,0.9] 映射到 target。先 swapUV 后 reverseU、reverseV，长度比例看 lengths[].ratio。只输出面上曲线。碰到孔洞或边界缺失，请调整范围。 |
 | 按纵横多条线建面 | networkSurface | 各组 2–6 条开放精确边，strategy=adaptive 时自动排 uEdges 和 vEdges，排序后各边对应的原始下标见 uOrder、vOrder。省略或 ordered 时保持输入顺序，需要按位置排列。跨组各有一个交点，首尾交点到达所选边端点。计算双向插值和交点修正，回读 uDeviationMm、vDeviationMm。 |
 | 按外圈和导向建面 | surfaceFill | 单闭环由空间坐标、顶点或精确边确定。points 控制内点，guideEdges 可直接选 spatialSpline 结果。G1/G2 边绑定所属邻面。输出独立曲面或带符号厚度的实体。 |
-| 局部调整已生成的面 | surfaceSculpt | 在当前 B 样条面按住拖动预估局部起伏，或指定一个点或闭合区域、方向、位移和影响范围。预览和应用时核对精确位移。锁定完整剪裁边界及孔圈。读取位移回执并检查合用的后续面。 |
+| 局部调整已生成的面 | surfaceSculpt | 在当前 B 样条面按住拖动预估局部起伏，或指定一个点或闭合区域、方向、位移和影响范围。预览和应用时核对精确位移。锁定完整剪裁边界及孔圈。scope.kind=point 可在 pointMm 外传 pickRay={originMm,direction} 精确求选定裁剪面与相机射线的唯一正向交点，距显示点不超过 0.5 mm。核对 sourcePointMm 与 pick.correctionMm。修顺用 strategy=fair 和 fairing 选项，amountMm 正值限定毫米位移。复核 surfaceSculptReport.quality 的 improved、before/after.meanSquaredCurvaturePerMm2、maxDeviationMm 与 protectedBoundary 各孔漂移。 |
 | 在面上敷线和分区 | projectCurveOnFace | target 指定当前精确面，curves 指定 1–8 条精确边。direction 给世界方向，reach=forward 或 both，output=curves 或 faces。分面结果覆盖原目标面，源保留；可用 extractFaces 提取所需面片。 |
+| 接顺边链 | surfaceBridge | 每侧同一邻面上依次取边，a/b 给 refIndex、faceId、edgeIds 和 continuity。每侧 1–16 段，按弧长对齐。两侧都开放或都为光顺闭环，闭环自动找起点。pairing=auto 自动配对，reverse 反转第二侧。G0 仅验位置，G1 加验法向，G2 另验跨缝曲率差，支持平面、圆柱面和 B 样条面。每段在支撑面副本和过渡面的试缝上实测 51 点。核对 freeformReport.seamQuality 和各段 source，试缝边号不能作工程选边号。 |
 | 接顺两张面 | surfaceBridge | a/b 指定开放边及其同对象邻面，给定 G0、G1 或 G2。单向圆收用 sectionBlend，先卷面后主面，设厚度轴和两端接入比例。两侧均为 G2 目标，不传 tension。采样出现反弯则拒绝。pairing=direct 连接同参数端点，reverse 连接相反端点。tension 控制侧边接入尺度。回读最终接缝的法向和曲率采样误差。普通双来源桥按原对象、邻面和方向恢复边引用，支持直边、开放圆弧和非周期 B 样条边。曲线重编号或来源平移后须唯一匹配，方向改变或存在多个对应边时停止重建。match 可匹配带孔单跨四边面上的一条单调参数裁剪弧，保留影响带外的内环，其余三边须为等参边，复合次数最多 12。平背直壁件可选 sharedTrim，在同一体的同一共边处绑定两张完整等参 B 样条面并指定 G1。beforeMm/afterMm 以实面中站弧长标定，回执含沿轨范围及实际接界误差。共边方式输出独立闭合体，保留来源。穿越孔、周期面、超宽或不完整边界明确拒绝。 |
 | 单独修回旧件 | replaceSurfacePatch | refs[0] 是要换面的单一实体，其余 refs 是已做好的新面来源。removeFaceIds 与 patches 分别指定旧面和新面，核对外缘和全部自由边界后缝合为一个闭合 BRep。结果单独生成，原实体可用于比较。 |
 | 修顺原 STEP 的高频起伏 | surfaceFairing | 使用原坐标导入且身份匹配的 STEP 和绑定的高度位移场。保留外轮廓、共边、孔圈与来源的附属结构。 |
@@ -57,6 +58,11 @@ analyzeSlopeContinue({context,bodyId,seamAnchorMm,maxAnchorDistanceMm?,...}) 用
 
 例如先用 spatialSpline 画瓣脊，在 surfaceFill.guideEdges 指向该边，生成瓣面并预览，再用 surfaceSculpt 在瓣腹推抬，查询新的周边与孔圈。已有花瓣轮廓时，可用两组曲线做 networkSurface，再用 projectCurveOnFace 把叶脉投影到瓣面。旧件需要换面时先核对原剪裁环，新面在这些边界验收通过后缝回。最后用斑马纹看光顺，增厚后用壁厚色图查瓣尖及孔柱附近。
 
+
+细分曲面体 subdBody。新建光滑控制笼建议 conversionMode="exactRegular"、sampleDepth=4。需要兼顾偏差和接缝法向时用 adaptiveSmooth，按每条缝合边 51 点检查，超出目标时检查 conversion.adaptive.warning。adaptiveStrict 要求加密达标。设计折痕只检查位置，读取 subdApproximation.conversion.seams.dense 与 designCreases。检查最大偏差用 finalSurfaceDeviation，缺样不能判定为通过。
+单瓣卷起示例参数 {cage:{template:"naturalFlower",shapeVersion:2,widthMm:25,lengthMm:25,thicknessMm:5.8},conversionMode:"exactRegular",sampleDepth:4,detailLayer:{enabled:true,petals:[{index:2,liftMm:0.5,curlMm:0.18,deflectMm:0.12,falloff:1}],protect:{centerHole:true,bottom:true,outline:true}}}。0–3 按 +X、+Y、−X、−Y 选瓣。自由细节用 detailLayer.offsets，父面按有序顶点编号定位，局部 u、v 取 0、0.5 或 1，共享点只移动一次。先预览再提交。修改宽度时保留原笼参数及局部记录；关闭只改 detailLayer.enabled，feature.edit 时传完整层对象。保护区量测基准为笔刷后的基形，孔沿和底面比 XYZ，外廓比 XY，读 subdApproximation.detailLayer.protection 的 samples、regions 和 maxOffsetMm。保护控制点的固定状态与成品曲面测量分别核对。
+
+交付前先用 inspectDraft 的 curveSamples 读取拉出方向下的局部倾角及坐标，负角只标疑似倒扣，缺样和未测面需复核。不要把离散法向当作整件脱模验证。surfaceSculpt 的 quality.before / after 中 meanSquaredCurvaturePerMm2 表示按原面面积加权的两主曲率平方和均值。核对 improved、maxDeviationMm 与 protectedBoundary.holeCount、maxDriftMm；无变化和未验证单列。
 
 固定半径与分段立壁。用 fillet 的 edgeIds、radius 和 radiusFallback="none"。对自由曲面滚动圆角，在实际接触线两端和中段检查法截面半径及相切情况。平背无孔件的凹立壁可用 wallRadiiMm 逐边给半径，按 edgeIds 顺序一一对应，首项等于 radius。仅适用 Z=0 平背、竖直内角及支持的样条上缘。核对 blendReport.wallSegments，复查立壁与顶部补口的法向差和邻近保护位。固定 R 不足时保留基准，勿自行减小半径。多部位分阶段验收见 api.stage-evidence。
 

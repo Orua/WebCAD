@@ -4,6 +4,819 @@
   "inputSchema": {
     "type": "object",
     "properties": {
+      "constraints": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 128,
+        "description": "Line/circle constraints in saved local 2D mm coordinates. IDs refer to existing entities, never topology indices. An empty array only diagnoses remaining degrees of freedom.",
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "point",
+                "positionMm"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "fixPoint"
+                },
+                "point": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entityId",
+                    "point"
+                  ],
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "point": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "end",
+                        "center"
+                      ],
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    }
+                  },
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                },
+                "positionMm": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "number",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  }
+                }
+              },
+              "description": "Fix one endpoint or circle center to explicit local coordinates."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "entityId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "fixEntity"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Freeze the complete line or circle at its source coordinates and source radius."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "first",
+                "second"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "coincident"
+                },
+                "first": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entityId",
+                    "point"
+                  ],
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "point": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "end",
+                        "center"
+                      ],
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    }
+                  }
+                },
+                "second": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entityId",
+                    "point"
+                  ],
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "point": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "end",
+                        "center"
+                      ],
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    }
+                  }
+                }
+              },
+              "description": "Coincide two line endpoints or circle centers."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "point",
+                "entityId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "pointOnLine"
+                },
+                "point": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entityId",
+                    "point"
+                  ],
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "point": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "end",
+                        "center"
+                      ],
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    }
+                  },
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Place an endpoint or circle center on the supporting infinite line, including its extension."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "point",
+                "entityId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "pointOnCircle"
+                },
+                "point": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entityId",
+                    "point"
+                  ],
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "point": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "end",
+                        "center"
+                      ],
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    }
+                  },
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Place an endpoint or another circle center on a circle circumference."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "entityId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "horizontal"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Set a line parallel to the local X axis; never collapse its endpoints."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "entityId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "vertical"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Set a line parallel to the local Y axis; never collapse its endpoints."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "firstId",
+                "secondId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "parallel"
+                },
+                "firstId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "secondId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Two nonzero lines parallel in either direction."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "firstId",
+                "secondId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "perpendicular"
+                },
+                "firstId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "secondId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Two nonzero lines perpendicular."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "firstId",
+                "secondId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "equalLength"
+                },
+                "firstId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "secondId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Two lines have equal endpoint-to-endpoint lengths."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "entityId",
+                "lengthMm"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "length"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "lengthMm": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 2000000,
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                }
+              },
+              "description": "Positive line length in mm."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "first",
+                "second",
+                "distanceMm"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "distance"
+                },
+                "first": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entityId",
+                    "point"
+                  ],
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "point": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "end",
+                        "center"
+                      ],
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    }
+                  }
+                },
+                "second": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entityId",
+                    "point"
+                  ],
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "point": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "end",
+                        "center"
+                      ],
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    }
+                  }
+                },
+                "distanceMm": {
+                  "type": "number",
+                  "minimum": -2000000,
+                  "maximum": 2000000,
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                },
+                "axis": {
+                  "type": "string",
+                  "enum": [
+                    "euclidean",
+                    "x",
+                    "y"
+                  ],
+                  "default": "euclidean"
+                }
+              },
+              "description": "Euclidean point distance must be nonnegative; x/y are signed second-minus-first coordinate differences, not absolute distances. Zero Euclidean distance coincides the points."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "entityId",
+                "radiusMm"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "radius"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "radiusMm": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000,
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                }
+              },
+              "description": "Positive circle radius."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "entityId",
+                "diameterMm"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "diameter"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "diameterMm": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 2000000,
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                }
+              },
+              "description": "Positive circle diameter."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "firstId",
+                "secondId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "equalRadius"
+                },
+                "firstId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "secondId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Two circles have equal radii."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "firstId",
+                "secondId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "concentric"
+                },
+                "firstId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "secondId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Two distinct circles share a center; radii remain independent."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "firstId",
+                "secondId",
+                "angleDeg"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "angle"
+                },
+                "firstId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "secondId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "angleDeg": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 180,
+                  "unit": "deg",
+                  "quantityKind": "angle",
+                  "quantizationPolicy": "none"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "ccw",
+                    "cw"
+                  ],
+                  "default": "ccw",
+                  "unit": "1",
+                  "quantityKind": "direction",
+                  "quantizationPolicy": "none"
+                }
+              },
+              "description": "Directed angle between line start-to-end vectors. ccw is positive, cw negative; 0–180 degrees. Endpoints define direction."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "lineId",
+                "circleId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "tangent"
+                },
+                "lineId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "circleId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "side": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right"
+                  ],
+                  "default": "left"
+                }
+              },
+              "description": "Circle tangent to the supporting infinite line. Side is relative to line start-to-end; contact may lie outside the finite segment."
+            }
+          ]
+        }
+      },
       "profileVersion": {
         "type": "integer",
         "const": 1
@@ -312,17 +1125,25 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Single planar sketch. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Single planar sketch. Only persist explicitly accepted constraints by stable entity IDs in the saved local plane. Omit constraints to keep geometry free. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected.",
   "title": "Create an editable exact 2D wire or planar face from stable analytic entities",
   "category": "reference",
   "synonyms": [
     "sketchProfile",
     "Create an editable exact 2D wire or planar face from stable analytic entities",
     "sketch Profile operation",
-    "绘制轮廓"
+    "绘制轮廓",
+    "手绘约束",
+    "草图捕捉",
+    "捕捉约束",
+    "驱动长度",
+    "端点重合",
+    "线圆相切",
+    "空间直线",
+    "sketch intent"
   ],
   "description": "Create an editable exact 2D wire or planar face from stable analytic entities",
-  "schemaHash": "sha256:e859610a705fa7d61edcdfe2f0526e5cfc59168ef3d595241324f05baa244b4d",
+  "schemaHash": "sha256:508cd5dadb41d2f4964744d9b7c936a3fe49f5409aec139de7830dbea6388bc5",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -383,7 +1204,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "Single planar sketch. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected."
+    "Single planar sketch. Only persist explicitly accepted constraints by stable entity IDs in the saved local plane. Omit constraints to keep geometry free. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -541,7 +1362,7 @@
   "contract": {
     "purpose": "Create an editable exact 2D wire or planar face from stable analytic entities",
     "whenToUse": [
-      "Single planar sketch. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected."
+      "Single planar sketch. Only persist explicitly accepted constraints by stable entity IDs in the saved local plane. Omit constraints to keep geometry free. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected."
     ],
     "whenNotToUse": [
       {
@@ -550,6 +1371,17 @@
       }
     ],
     "params": {
+      "constraints": {
+        "meaning": "Line/circle constraints in saved local 2D mm coordinates. IDs refer to existing entities, never topology indices. An empty array only diagnoses remaining degrees of freedom.",
+        "unit": "none",
+        "range": [
+          0,
+          128
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
       "profileVersion": {
         "meaning": "profileVersion: Create an editable exact 2D wire or planar face from stable analytic entities",
         "unit": "none",
@@ -826,7 +1658,7 @@
   },
   "purpose": "Create an editable exact 2D wire or planar face from stable analytic entities",
   "whenToUse": [
-    "Single planar sketch. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected."
+    "Single planar sketch. Only persist explicitly accepted constraints by stable entity IDs in the saved local plane. Omit constraints to keep geometry free. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected."
   ],
   "whenNotToUse": [
     {
@@ -1162,7 +1994,7 @@
   "selectionGuide": {
     "groupId": "profiles",
     "groupTitle": "轮廓创建、提取与修复",
-    "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。",
+    "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。",
     "alternatives": [
       {
         "id": "vectorProfile",
@@ -1232,5 +2064,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:351e016430ab6b8eae6ecf18a029d1236b2a6f152567b21bfe29465fea7fbea3"
+  "docsHash": "sha256:c02a6dfef81e8dc2664379484a7dc72f389a9fa788988dceabc5ce46d78e0c8a"
 }

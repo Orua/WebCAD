@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:14beb0abaf14e23547cbdd95567daeecf0cba274dc037755db90f7a9d51adb0c",
-  "docsHash": "sha256:35e2e12fb7cd14b4a72c69870afa9296adbb271b2bb65e0a044f42bf3a20e3a6",
+  "catalogHash": "sha256:37f78544174a968e2cd68107926cb12073c7c4ab23e5c488b399a9f82a15a530",
+  "docsHash": "sha256:f35d90790205bff7bcc85587ca10529ebf7e4794855d14ba29f96b642384a0e9",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -286,6 +286,11 @@
       "id": "viewport-inspection",
       "title": "扫光、同机位对比和画面读取",
       "keywords": [
+        "四视图框选",
+        "接缝定位",
+        "柔光",
+        "曝光",
+        "高光过渡",
         "扫光",
         "同机位对比",
         "灯条",
@@ -305,7 +310,9 @@
         "getState",
         "setView",
         "capture",
-        "measureRelation"
+        "measureRelation",
+        "selectRectangle",
+        "surfaceAnalysis"
       ],
       "note": "getState 按需取 inspection。capture 指定 comparisonSlot 时核对图像自身的修订号。",
       "readFirst": "api.views",
@@ -315,6 +322,11 @@
       "id": "cage-edits",
       "title": "细分控制笼查询、试算与提交",
       "keywords": [
+        "四瓣花",
+        "分瓣",
+        "卷起一瓣",
+        "局部细节层",
+        "光顺加密",
         "控制笼草稿",
         "控制笼试算",
         "控制点变形",
@@ -435,6 +447,11 @@
       "id": "freeform-modeling",
       "title": "异形件曲线、曲面与验收",
       "keywords": [
+        "多段桥接",
+        "闭环桥接",
+        "双孔修顺",
+        "曲面拔模",
+        "疑似倒扣",
         "异形件",
         "花瓣",
         "曲面",
@@ -473,6 +490,8 @@
         "joinCurves",
         "extendCurve",
         "splitCurve",
+        "inspectDraft",
+        "subdBody",
         "spatialSpline",
         "mixedCurve",
         "isoCurve",
@@ -971,6 +990,10 @@
       "id": "profiles",
       "title": "轮廓与截面",
       "keywords": [
+        "手绘约束",
+        "驱动长度",
+        "线圆相切",
+        "端点重合",
         "轮廓",
         "截面",
         "扫掠",
@@ -983,6 +1006,7 @@
       ],
       "docs": [
         "api.guide.sweep-loft",
+        "api.interaction",
         "api.vector-import",
         "api.mechanical",
         "api.references",
@@ -990,6 +1014,7 @@
       ],
       "tools": [
         "sketchProfile",
+        "profileConstraints",
         "profileSweep",
         "profileLoft",
         "curveSweep",

@@ -13,15 +13,20 @@
     "method": "selectRectangle",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "selectRectangle({context,rect:[left,top,right,bottom],mode?:window|crossing,additive?:false})。坐标相对于当前视口宽高归一化0..1；setView.camera可先明确相机。",
+  "description": "selectRectangle({context,rect:[left,top,right,bottom],mode?:window|crossing,additive?:false,view?:front|top|right|perspective})。坐标按当前单视口或指定子视口宽高归一化0..1，分屏必须指定当前布局中存在的 view；setView.camera可先明确相机。",
   "synonyms": [
     "selectRectangle",
     "框选",
     "多选",
     "实体",
-    "选择"
+    "选择",
+    "四视图框选",
+    "子视口框选",
+    "活动视口框选",
+    "分屏框选",
+    "box selection"
   ],
-  "inputContract": "selectRectangle({context,rect:[left,top,right,bottom],mode?:window|crossing,additive?:false})。坐标相对于当前视口宽高归一化0..1；setView.camera可先明确相机。",
+  "inputContract": "selectRectangle({context,rect:[left,top,right,bottom],mode?:window|crossing,additive?:false,view?:front|top|right|perspective})。坐标按当前单视口或指定子视口宽高归一化0..1，分屏必须指定当前布局中存在的 view；setView.camera可先明确相机。",
   "outputContract": "status=read、selectedIds、context。按当前相机的对象投影包围框选择，隐藏件排除；window须完整包围且整个对象在相机近远深度范围内，crossing对包围盒与近远裁剪面的交点投影后判相交。按包围框而非真实轮廓/孔洞，不做对象间遮挡剔除。左向右拖为window，右向左为crossing，Shift/Ctrl追加，Escape取消鼠标拖框；丢失指针捕获会取消并恢复此前视角控制状态。不修改模型revision。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
@@ -65,6 +70,14 @@
           "sessionId",
           "documentId",
           "documentInstanceId"
+        ]
+      },
+      "view": {
+        "enum": [
+          "front",
+          "top",
+          "right",
+          "perspective"
         ]
       },
       "rect": {
@@ -125,6 +138,14 @@
           "sessionId",
           "documentId",
           "documentInstanceId"
+        ]
+      },
+      "view": {
+        "enum": [
+          "front",
+          "top",
+          "right",
+          "perspective"
         ]
       },
       "rect": {
@@ -247,5 +268,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1868d7ce1e6b11233dfb4aa108c6152f26eb662bf8015252c76c8796e0f981eb"
+  "docsHash": "sha256:26b6ef10358d61d278c2714af2cb114067f595dcd8957103b257fc137c743ea4"
 }

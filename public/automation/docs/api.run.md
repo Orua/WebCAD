@@ -1,5 +1,6 @@
 # api.run
 
+本地宿主可从 src/agent/delivery-preflight.js 导入 preflightDelivery(api,{requiredTools,context})，从 src/agent/delivery-session.js 导入 createDeliverySession(api,{context}) 和 finishDelivery。使用同一会话 preview、finishPreview、run，未知结果只用 reconcile(原幂等键) 对账，部分成功只用 resume 提交未完成步骤。示例见 scripts/agent-delivery-recovery.mjs。浏览器直接调用现有 Page API。
 AI 应通过宿主已授权的页面脚本通道在后台调用 window.webcad.api。不要为查工具或执行建模打开 JSON 调试面板、填输入框或点击执行按钮。没有可用脚本通道时，明确报告通道不可用；不要自动退回界面操作。 调用 await window.webcad.api.run(request)。失败时 error.commitState 仅指失败步骤，批次已提交部分见 facts.commitState 和各步回执。兼容 MCP 宿主 调用 webcad_submit：method、requestKey、args 在外层；完整 run 请求放在 args 内。外层 requestKey 不会代替 args.idempotencyKey，run 不接受 key 字段；不要把 method、requestKey 或第二层 args 放进 run 请求。页面直接调用 api.run 时只传 args 的内容。替换示例 context 为当前 requestContext，保留两个层次，不自动改写 revision 或重试未知结果。参数拒绝先读 error.details.path/missingFields/allowedFields/commitState，按已读契约修正；不要把报错的简称当成字段，也不要输出全量 index。
 宿主完整示例：webcad_submit({method:"run",requestKey:"host-request-unique",args:{context:当前requestContext,idempotencyKey:"cad-batch-unique",steps:[{id:"rename",method:"execute",args:{action:"document.rename",args:{name:"示例工程"}}}]}})。页面直接调用：api.run(上述args)。
 一次提交最多 40 步。禁止 JS/eval、路径读写和隐式选择。

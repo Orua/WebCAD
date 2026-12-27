@@ -91,6 +91,49 @@
                 },
                 "minItems": 3,
                 "maxItems": 3
+              },
+              "pickRay": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Optional world-space camera ray through the display pick. Requires a unique forward hit within 0.5 mm on this trimmed face.",
+                "required": [
+                  "originMm",
+                  "direction"
+                ],
+                "properties": {
+                  "originMm": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -10000000,
+                      "maximum": 10000000,
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "unit": "mm",
+                    "quantityKind": "length",
+                    "quantizationPolicy": "none"
+                  },
+                  "direction": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -10000,
+                      "maximum": 10000,
+                      "unit": "1",
+                      "quantityKind": "direction",
+                      "quantizationPolicy": "none"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "unit": "1",
+                    "quantityKind": "direction",
+                    "quantizationPolicy": "none"
+                  }
+                }
               }
             },
             "required": [
@@ -280,7 +323,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。视口单点可附 scope.pickRay={originMm,direction}，均为世界坐标。射线须正向穿过 pointMm，在该点前后各 0.5 mm 内与指定面有唯一交点，重叠、相切、穿孔或歧义均拒绝。surfaceSculptReport.pick 回读修正量，sourcePointMm 为实际精确点。不传射线保留原 0.08 mm 点选公差。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。before/after.meanSquaredCurvaturePerMm2 为同一批采样点的两主曲率平方和均值，按原面面积元加权。improved 表示该指标下降，缺样时为 null。protectedBoundary 给出内环数和各环按每边 51 点实测的位置与法向漂移。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。",
   "title": "局部曲面变形 / Local soft deformation of a B-spline face",
   "category": "surface",
   "synonyms": [
@@ -288,6 +331,12 @@
     "局部曲面变形",
     "Local soft deformation of a B-spline face",
     "surface Sculpt operation",
+    "带孔修顺",
+    "双孔修顺",
+    "双孔曲面修顺",
+    "保护孔边",
+    "局部修顺",
+    "保孔修顺",
     "软编辑",
     "定向推拉",
     "STEP 曲面局部抬高",
@@ -296,7 +345,7 @@
     "soft edit"
   ],
   "description": "局部曲面变形 / Local soft deformation of a B-spline face",
-  "schemaHash": "sha256:056fa243846a31ccfe63f04a68dc742a9840276f7e56114066d38ec0fce5ba06",
+  "schemaHash": "sha256:725f4c9d3a3c1c30540a89dc53dd0efd4478d3656661401628a8e5d1a68b908d",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -357,7 +406,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。"
+    "编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。视口单点可附 scope.pickRay={originMm,direction}，均为世界坐标。射线须正向穿过 pointMm，在该点前后各 0.5 mm 内与指定面有唯一交点，重叠、相切、穿孔或歧义均拒绝。surfaceSculptReport.pick 回读修正量，sourcePointMm 为实际精确点。不传射线保留原 0.08 mm 点选公差。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。before/after.meanSquaredCurvaturePerMm2 为同一批采样点的两主曲率平方和均值，按原面面积元加权。improved 表示该指标下降，缺样时为 null。protectedBoundary 给出内环数和各环按每边 51 点实测的位置与法向漂移。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -482,7 +531,7 @@
   "contract": {
     "purpose": "局部曲面变形 / Local soft deformation of a B-spline face",
     "whenToUse": [
-      "编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。"
+      "编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。视口单点可附 scope.pickRay={originMm,direction}，均为世界坐标。射线须正向穿过 pointMm，在该点前后各 0.5 mm 内与指定面有唯一交点，重叠、相切、穿孔或歧义均拒绝。surfaceSculptReport.pick 回读修正量，sourcePointMm 为实际精确点。不传射线保留原 0.08 mm 点选公差。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。before/after.meanSquaredCurvaturePerMm2 为同一批采样点的两主曲率平方和均值，按原面面积元加权。improved 表示该指标下降，缺样时为 null。protectedBoundary 给出内环数和各环按每边 51 点实测的位置与法向漂移。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。"
     ],
     "whenNotToUse": [
       {
@@ -791,7 +840,7 @@
   },
   "purpose": "局部曲面变形 / Local soft deformation of a B-spline face",
   "whenToUse": [
-    "编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。"
+    "编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。视口单点可附 scope.pickRay={originMm,direction}，均为世界坐标。射线须正向穿过 pointMm，在该点前后各 0.5 mm 内与指定面有唯一交点，重叠、相切、穿孔或歧义均拒绝。surfaceSculptReport.pick 回读修正量，sourcePointMm 为实际精确点。不传射线保留原 0.08 mm 点选公差。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。before/after.meanSquaredCurvaturePerMm2 为同一批采样点的两主曲率平方和均值，按原面面积元加权。improved 表示该指标下降，缺样时为 null。protectedBoundary 给出内环数和各环按每边 51 点实测的位置与法向漂移。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。"
   ],
   "whenNotToUse": [
     {
@@ -1278,7 +1327,7 @@
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -1290,7 +1339,7 @@
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -1328,5 +1377,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f6999a19595af3743516272258e013437510831df090b51dcbe49425b9e6075a"
+  "docsHash": "sha256:dda953d2c73dc55b9c9cbdebe33806427e09c1c41b938a663c8baec489a8053d"
 }

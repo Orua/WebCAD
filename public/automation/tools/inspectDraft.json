@@ -12,20 +12,29 @@
     "method": "inspectDraft",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "inspectDraft({context,bodyId,pullDirection:[0,0,1],thresholdDeg:2})；用户决定阈值。",
+  "description": "inspectDraft({context,bodyId,pullDirection:[0,0,1],thresholdDeg:2,curveSamples:11})。阈值按要求提供。可选 curveSamples 为每轴 3–15 点，非平面采样总数上限 16384，省略时仅检查解析平面。",
   "synonyms": [
     "inspectDraft",
     "拔模检查",
     "拉出方向",
-    "平面倾角"
+    "平面倾角",
+    "曲面疑似倒扣",
+    "疑似倒扣",
+    "拉模方向",
+    "脱模方向",
+    "检查拔模",
+    "曲面拔模",
+    "拔模采样",
+    "draft inspection"
   ],
-  "inputContract": "inspectDraft({context,bodyId,pullDirection:[0,0,1],thresholdDeg:2})；用户决定阈值。",
-  "outputContract": "返回每个解析平面的精确有符号倾角与封口面分类；非平面返回 unsupported。负倾角不等于已证明倒扣。",
+  "inputContract": "inspectDraft({context,bodyId,pullDirection:[0,0,1],thresholdDeg:2,curveSamples:11})。阈值按要求提供。可选 curveSamples 为每轴 3–15 点，非平面采样总数上限 16384，省略时仅检查解析平面。",
+  "outputContract": "返回平面倾角与封口面分类。指定曲面采样时 curved.points 给出面号、世界坐标 pointMm、signedAngleDeg 和分类。核对 validSamples、outsideTrim、missingSamples 和 unverifiedFaceIds。fullReleaseVerified 为 false。负倾角不等于已证明倒扣。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [
+    "SIZE_LIMIT",
     "PARAM_SCHEMA_INVALID",
     "PARAM_RANGE_INVALID",
     "STALE_REFERENCE",
@@ -70,6 +79,11 @@
       "bodyId": {
         "type": "string",
         "minLength": 1
+      },
+      "curveSamples": {
+        "type": "integer",
+        "minimum": 3,
+        "maximum": 15
       },
       "pullDirection": {
         "type": "array",
@@ -131,6 +145,11 @@
         "type": "string",
         "minLength": 1
       },
+      "curveSamples": {
+        "type": "integer",
+        "minimum": 3,
+        "maximum": 15
+      },
       "pullDirection": {
         "type": "array",
         "minItems": 3,
@@ -169,7 +188,7 @@
   "selectionGuide": {
     "groupId": "inspection",
     "groupTitle": "测量、拓扑与质量检查",
-    "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。",
+    "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。",
     "alternatives": [
       {
         "id": "measure",
@@ -235,5 +254,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c4bb075686f6b591bc6fc75e778afc14dc9b49ffd60b05a144e5b3c86c065c8c"
+  "docsHash": "sha256:b1dce89276562d260ff9ccdf019566df51e4832e9d318bbab26a44cde6a796eb"
 }

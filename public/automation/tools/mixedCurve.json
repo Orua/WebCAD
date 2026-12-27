@@ -1070,7 +1070,7 @@
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -1082,7 +1082,7 @@
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -1120,5 +1120,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a085b3aba179b3841709aa1214ad15402d2a6c94f3f611918dbffd4590ccebaa"
+  "docsHash": "sha256:40d48a0d94d4f5ce97ab3b921edfde1fc3c3c39e9df38ad655aa62419dc2b26c"
 }

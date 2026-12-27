@@ -96,7 +96,7 @@
 - template.groundChain：扭链上下平磨，保留圆线侧面；磨后总厚不是原线径，也不是压扁。
 
 ## 轮廓创建、提取与修复
-- sketchProfile：保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。
+- sketchProfile：保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。
 - vectorProfile：从闭合矢量区域及孔环直接生成面或实体，不创建图元约束。
 - arcProfile：由明确的 XY 直线/圆弧闭边界及孔拉伸；不是自由曲面或像素追踪。
 - faceBoundary：提取已有面的外环或全部边界线框；选 outer 会排除内孔。
@@ -160,10 +160,10 @@
 - wrapCurveOnFace：将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。
 - networkSurface：用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。
 - spatialSpline：从按序给出的世界坐标或精确边端点构造独立三维样条。
-- surfaceBridge：在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。
+- surfaceBridge：单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。
 - projectCurveOnFace：用给定方向将空间边投影到指定面，得到实际面上线或拆分后的精确面。
 - replaceSurfacePatch：核对待替换面的边和孔圈，用新面缝回有效的单一实体。
-- subdBody：用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。
+- subdBody：用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。
 - extractFaces：复制明确选定面，保留孔及来源；不自动缝合或补洞。
 - extractShell：按当前 shellIndex 复制一个壳；闭壳也不自动填为实体。
 - sewFaces：按公差缝合已有面；makeSolid 要求闭合有效，不补缺面。
@@ -267,7 +267,7 @@
 - surfaceAnalysis：用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。
 - analyzeSlopeContinue：按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。
 - slopeContinue：沿共边两侧原边界续面，验证下降截面和孔区贯通，预览或提交唯一闭合实体。
-- inspectDraft：按指定脱模方向检查拔模；不是修改斜度。
+- inspectDraft：按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。
 - inspectPrintability：按过程合同检查打印相关几何；不能替代一般产品验收。
 - inspectProfile：只读解析轮廓的闭合、交点等情况，不修复图元。
 - inspectConstraints：只读已有轮廓约束及自由度；求解修改用 profileConstraints。

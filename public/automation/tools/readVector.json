@@ -164,7 +164,7 @@
     "alternatives": [
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       },
       {
         "id": "vectorProfile",
@@ -222,5 +222,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e35135f0ecdd3eeb72725888fbdd24378397aa924389dc77b6a8340ea6b8c871"
+  "docsHash": "sha256:f4bca615303577cd789d94bf38a920ee276aa1d830210034a6d03facab4abcad"
 }

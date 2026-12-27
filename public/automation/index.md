@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 2.1.14 · 操作目录 sha256:14beb0abaf14e23547cbdd95567daeecf0cba274dc037755db90f7a9d51adb0c
+API 2.1.14 · 操作目录 sha256:37f78544174a968e2cd68107926cb12073c7c4ab23e5c488b399a9f82a15a530
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -263,7 +263,7 @@ API 2.1.14 · 操作目录 sha256:14beb0abaf14e23547cbdd95567daeecf0cba274dc0377
 - `splitCurve` · migrated · 分割空间曲线 / split curve
 - `splitSurface` · migrated · 等参分面 / split surface
 - `subdBody` · migrated · 细分曲面体 / Catmull–Clark cage to sewn B-spline solid
-- `surfaceBridge` · migrated · 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints
+- `surfaceBridge` · migrated · 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains
 - `surfaceFairing` · migrated · 曲面保形修顺 / Fair a source-bound Z displacement field and refit STEP faces and seams
 - `surfaceFill` · migrated · 约束填充曲面 / Fill a closed boundary with a smooth constrained surface
 - `surfaceSculpt` · migrated · 局部曲面变形 / Local soft deformation of a B-spline face
@@ -374,7 +374,7 @@ API 2.1.14 · 操作目录 sha256:14beb0abaf14e23547cbdd95567daeecf0cba274dc0377
 - `readRelief` · page-method · readRelief({context,reliefId,includeData?:false})回读本页同一不可变原件；与文件参数互斥，不重新转换。首次读取readRelief({context,resourceId,name,includeData?:false,samples?:33,whiteHigh?:false,style?:grayscale|rounded|flat,threshold?:0.5,sourceInterpretation:authoredHeightMap|rasterArtwork|reviewedVectors|shadedReference})。先 files.register；只读，本地解码。
 - `getHistory` · page-method · getHistory()。会话最多20状态/512KiB，默认保存只保留最终几何。files.save 的 mode=editable 同时保留配方和现有的受限时间线。
 - `planAlignment` · page-method · planAlignment({context,bodyIds,target,axes?,sourceSide?,targetSide?,group?,gapMm?})。target={kind:body,bodyId}|{kind:origin}|{kind:anchor}|{kind:point,point:[x,y,z]}；axes为X/Y/Z数组，位置min/center/max，默认center；group默认true：true=整体按联合包围盒移动并保持相对位置，false=每个实体各自对齐。
-- `selectRectangle` · page-method · selectRectangle({context,rect:[left,top,right,bottom],mode?:window|crossing,additive?:false})。坐标相对于当前视口宽高归一化0..1；setView.camera可先明确相机。
+- `selectRectangle` · page-method · selectRectangle({context,rect:[left,top,right,bottom],mode?:window|crossing,additive?:false,view?:front|top|right|perspective})。坐标按当前单视口或指定子视口宽高归一化0..1，分屏必须指定当前布局中存在的 view；setView.camera可先明确相机。
 - `createDrawing` · page-method · createDrawing({context,bodyIds,projection?:first|third,sections?:[{plane:XY|XZ|YZ,offset:mm}],hiddenLines?:true})。1–40当前实体，最多3截面、1500面。带螺纹或大量隐藏线的零件可能需要数分钟；请等待同一请求返回，不要当作挂起。
 - `exportDrawing` · page-method · 工程图：exportDrawing({context,drawingId,format:pdf|jpg|dxf|svg,paper?:A4|A3,title?,name?,disabledDimensions?:[id]})，drawingId必须匹配当前revision。LOGO原轮廓：exportDrawing({context,logoId,format:"dxf"|"json",name?})，logoId来自本页readLogo或logoWizard.attach/artifacts，最近4份有效；无需创建实体或写脚本。drawingId与logoId二选一，LOGO不接收纸张/标注选项，name以.dxf或.logo.json结尾。需要cad.export；DWG不可用。
 - `getQuickModelUsage` · page-method · getQuickModelUsage({}={})；只读本浏览器累计成功创建次数，不要求几何上下文，预览期间也可读取。
@@ -413,7 +413,7 @@ API 2.1.14 · 操作目录 sha256:14beb0abaf14e23547cbdd95567daeecf0cba274dc0377
 - `surfaceAnalysis` · page-method · surfaceAnalysis({context,mode,bodyId,edgeId?,edgeIds?,sideAt?,zLevelsMm?,intentionalEdgeIds?,faceRoles?,faceIds?,pathMm?,grid?,direction?,thresholdMm?,samples?,zebraDirection?,stripes?,thresholdDeg?,probe?,showInView?})；draft/rainbow/isophote 需要世界方向 direction，可用 probe={faceId,pointMm} 点读实面角度。色图按显示法向，不能判定整体脱模。edgeAudit 整件严格检查，默认定位失败面或显式指定 edgeId，samples 为 33–4097（默认 1201）。mode=clear 仅发 context 与 mode。
 - `analyzeSlopeContinue` · page-method · analyzeSlopeContinue({context,bodyId,seamAnchorMm,descentOriginMm?,descentDirectionMm?,sectionLengthMm?,maxAnchorDistanceMm?,neighborAnchorMm?,reservedHoleCentersMm?,reservedHoleRadiusMm?})
 - `inspectThickness` · page-method · inspectThickness({context,bodyId,mode:"ray",point:[x,y,z],direction:[dx,dy,dz]})；或 mode:"faces",faceAId,faceBId,point；两面须平行且射线穿过连续材料。
-- `inspectDraft` · page-method · inspectDraft({context,bodyId,pullDirection:[0,0,1],thresholdDeg:2})；用户决定阈值。
+- `inspectDraft` · page-method · inspectDraft({context,bodyId,pullDirection:[0,0,1],thresholdDeg:2,curveSamples:11})。阈值按要求提供。可选 curveSamples 为每轴 3–15 点，非平面采样总数上限 16384，省略时仅检查解析平面。
 - `inspectRound` · page-method · inspectRound({context,bodyId,params:{edgeIds:[0],mode:"edge",radiusMm:0.3}})；params 同 round 工具卡，亦可 faceIds 解析平面边界。
 - `readVector` · page-method · readVector({context,name,resourceId|text,scaleMm?:1,targetWidthMm?,entityIds?,bounds?:[minX,minY,maxX,maxY],layers?,offset?:0,limit?:500}); limit<=10000。文件先 files.register。
 - `connectVector` · page-method · connectVector({context,entities,toleranceMm?:0.000001,origin?:[0,0],flipY?:false}); 1..500 条解析线。

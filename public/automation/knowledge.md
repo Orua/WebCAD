@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.1.14 · sha256:14beb0abaf14e23547cbdd95567daeecf0cba274dc037755db90f7a9d51adb0c
+API 2.1.14 · sha256:37f78544174a968e2cd68107926cb12073c7c4ab23e5c488b399a9f82a15a530
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -3391,8 +3391,9 @@ workbench.invokeExtension: contextPolicy=revision
 | 图案包覆 | wrapCurveOnFace | curves 为共面精确边，plane 选 XY、XZ 或 YZ。整体外框按 uvBox=[0.1,0.1,0.9,0.9] 映射到 target。先 swapUV 后 reverseU、reverseV，长度比例看 lengths[].ratio。只输出面上曲线。碰到孔洞或边界缺失，请调整范围。 |
 | 按纵横多条线建面 | networkSurface | 各组 2–6 条开放精确边，strategy=adaptive 时自动排 uEdges 和 vEdges，排序后各边对应的原始下标见 uOrder、vOrder。省略或 ordered 时保持输入顺序，需要按位置排列。跨组各有一个交点，首尾交点到达所选边端点。计算双向插值和交点修正，回读 uDeviationMm、vDeviationMm。 |
 | 按外圈和导向建面 | surfaceFill | 单闭环由空间坐标、顶点或精确边确定。points 控制内点，guideEdges 可直接选 spatialSpline 结果。G1/G2 边绑定所属邻面。输出独立曲面或带符号厚度的实体。 |
-| 局部调整已生成的面 | surfaceSculpt | 在当前 B 样条面按住拖动预估局部起伏，或指定一个点或闭合区域、方向、位移和影响范围。预览和应用时核对精确位移。锁定完整剪裁边界及孔圈。读取位移回执并检查合用的后续面。 |
+| 局部调整已生成的面 | surfaceSculpt | 在当前 B 样条面按住拖动预估局部起伏，或指定一个点或闭合区域、方向、位移和影响范围。预览和应用时核对精确位移。锁定完整剪裁边界及孔圈。scope.kind=point 可在 pointMm 外传 pickRay={originMm,direction} 精确求选定裁剪面与相机射线的唯一正向交点，距显示点不超过 0.5 mm。核对 sourcePointMm 与 pick.correctionMm。修顺用 strategy=fair 和 fairing 选项，amountMm 正值限定毫米位移。复核 surfaceSculptReport.quality 的 improved、before/after.meanSquaredCurvaturePerMm2、maxDeviationMm 与 protectedBoundary 各孔漂移。 |
 | 在面上敷线和分区 | projectCurveOnFace | target 指定当前精确面，curves 指定 1–8 条精确边。direction 给世界方向，reach=forward 或 both，output=curves 或 faces。分面结果覆盖原目标面，源保留；可用 extractFaces 提取所需面片。 |
+| 接顺边链 | surfaceBridge | 每侧同一邻面上依次取边，a/b 给 refIndex、faceId、edgeIds 和 continuity。每侧 1–16 段，按弧长对齐。两侧都开放或都为光顺闭环，闭环自动找起点。pairing=auto 自动配对，reverse 反转第二侧。G0 仅验位置，G1 加验法向，G2 另验跨缝曲率差，支持平面、圆柱面和 B 样条面。每段在支撑面副本和过渡面的试缝上实测 51 点。核对 freeformReport.seamQuality 和各段 source，试缝边号不能作工程选边号。 |
 | 接顺两张面 | surfaceBridge | a/b 指定开放边及其同对象邻面，给定 G0、G1 或 G2。单向圆收用 sectionBlend，先卷面后主面，设厚度轴和两端接入比例。两侧均为 G2 目标，不传 tension。采样出现反弯则拒绝。pairing=direct 连接同参数端点，reverse 连接相反端点。tension 控制侧边接入尺度。回读最终接缝的法向和曲率采样误差。普通双来源桥按原对象、邻面和方向恢复边引用，支持直边、开放圆弧和非周期 B 样条边。曲线重编号或来源平移后须唯一匹配，方向改变或存在多个对应边时停止重建。match 可匹配带孔单跨四边面上的一条单调参数裁剪弧，保留影响带外的内环，其余三边须为等参边，复合次数最多 12。平背直壁件可选 sharedTrim，在同一体的同一共边处绑定两张完整等参 B 样条面并指定 G1。beforeMm/afterMm 以实面中站弧长标定，回执含沿轨范围及实际接界误差。共边方式输出独立闭合体，保留来源。穿越孔、周期面、超宽或不完整边界明确拒绝。 |
 | 单独修回旧件 | replaceSurfacePatch | refs[0] 是要换面的单一实体，其余 refs 是已做好的新面来源。removeFaceIds 与 patches 分别指定旧面和新面，核对外缘和全部自由边界后缝合为一个闭合 BRep。结果单独生成，原实体可用于比较。 |
 | 修顺原 STEP 的高频起伏 | surfaceFairing | 使用原坐标导入且身份匹配的 STEP 和绑定的高度位移场。保留外轮廓、共边、孔圈与来源的附属结构。 |
@@ -3420,6 +3421,11 @@ analyzeSlopeContinue({context,bodyId,seamAnchorMm,maxAnchorDistanceMm?,...}) 用
 
 例如先用 spatialSpline 画瓣脊，在 surfaceFill.guideEdges 指向该边，生成瓣面并预览，再用 surfaceSculpt 在瓣腹推抬，查询新的周边与孔圈。已有花瓣轮廓时，可用两组曲线做 networkSurface，再用 projectCurveOnFace 把叶脉投影到瓣面。旧件需要换面时先核对原剪裁环，新面在这些边界验收通过后缝回。最后用斑马纹看光顺，增厚后用壁厚色图查瓣尖及孔柱附近。
 
+
+细分曲面体 subdBody。新建光滑控制笼建议 conversionMode="exactRegular"、sampleDepth=4。需要兼顾偏差和接缝法向时用 adaptiveSmooth，按每条缝合边 51 点检查，超出目标时检查 conversion.adaptive.warning。adaptiveStrict 要求加密达标。设计折痕只检查位置，读取 subdApproximation.conversion.seams.dense 与 designCreases。检查最大偏差用 finalSurfaceDeviation，缺样不能判定为通过。
+单瓣卷起示例参数 {cage:{template:"naturalFlower",shapeVersion:2,widthMm:25,lengthMm:25,thicknessMm:5.8},conversionMode:"exactRegular",sampleDepth:4,detailLayer:{enabled:true,petals:[{index:2,liftMm:0.5,curlMm:0.18,deflectMm:0.12,falloff:1}],protect:{centerHole:true,bottom:true,outline:true}}}。0–3 按 +X、+Y、−X、−Y 选瓣。自由细节用 detailLayer.offsets，父面按有序顶点编号定位，局部 u、v 取 0、0.5 或 1，共享点只移动一次。先预览再提交。修改宽度时保留原笼参数及局部记录；关闭只改 detailLayer.enabled，feature.edit 时传完整层对象。保护区量测基准为笔刷后的基形，孔沿和底面比 XYZ，外廓比 XY，读 subdApproximation.detailLayer.protection 的 samples、regions 和 maxOffsetMm。保护控制点的固定状态与成品曲面测量分别核对。
+
+交付前先用 inspectDraft 的 curveSamples 读取拉出方向下的局部倾角及坐标，负角只标疑似倒扣，缺样和未测面需复核。不要把离散法向当作整件脱模验证。surfaceSculpt 的 quality.before / after 中 meanSquaredCurvaturePerMm2 表示按原面面积加权的两主曲率平方和均值。核对 improved、maxDeviationMm 与 protectedBoundary.holeCount、maxDriftMm；无变化和未验证单列。
 
 固定半径与分段立壁。用 fillet 的 edgeIds、radius 和 radiusFallback="none"。对自由曲面滚动圆角，在实际接触线两端和中段检查法截面半径及相切情况。平背无孔件的凹立壁可用 wallRadiiMm 逐边给半径，按 edgeIds 顺序一一对应，首项等于 radius。仅适用 Z=0 平背、竖直内角及支持的样条上缘。核对 blendReport.wallSegments，复查立壁与顶部补口的法向差和邻近保护位。固定 R 不足时保留基准，勿自行减小半径。多部位分阶段验收见 api.stage-evidence。
 
@@ -4783,7 +4789,7 @@ workbench.invokeExtension: contextPolicy=revision
 ## api.interaction
 
 新插入的独立对象、导入和复制/阵列提交后清除选择（含通过预览应用及批量创建）；已有特征的参数编辑保留选择。body.appearance/document.appearance成功后清除实体与面边选择。setDisplayPreferences渲染字段、setRenderQuality和setView.display成功应用后同样取消选中，直接查看最终渲染。精度、主题、吸附设置不触发此规则。getState().selection读回空bodyIds/topology；需要后续加工时显式setView.selectedIds。鼠标与数值入口操作同一份工程。启动默认编辑页签、查看模式和透视投影；同源宿主控制见 api.host-control，锁定期间仅鼠标旋转/缩放/平移，page API 可继续建模；选择按钮或 V 进入实体选择，查看按钮或 Esc 返回查看。编辑页移动/旋转默认启用实体手柄，API 用 setView({context,gizmo:"translate"|"rotate",selectedIds?})；省略 selectionMode 自动转为 body，显式指定 face/edge 与该 gizmo 冲突返回 SELECTION_CONFLICT，host 未被调用。可以先启用模式再选实体；getState().view.transform 返回 {mode,bodyIds,attached,canDrag,blocker,translationAxes}。blocker 为 MODE_OFF、NO_SELECTION、MULTIPLE_SELECTION、HIDDEN_SELECTION、STALE_SELECTION、BUSY 或 null；attached/canDrag 表明当前单个可见对象是否已挂接、是否可拖。启用/取消手柄或更换选择不增加工程 revision，鼠标拖动松手通过 transform 提交一个历史步骤。精确数值变换先读 getTool({id:"transform"})；移动可用 params:{x:10,y:0,z:0}。绕指定中心旋转用 params:{mode:"rotate",pivot:[0,0,0],axisVector:[0,0,1],angleDeg:90}，并显式传 placement:{version:1,frame:{kind:"world"},sourceAnchor:{kind:"model-origin"}}；refs 必须是一个当前对象 ID。多个对象分别以 run 的 transform 步骤处理，atomic=false，遇失败前面的成功步骤保留。读回新 body/feature/revision 和 display.rendered。
-绘制轮廓默认按图元点击，不要求用户配置全部选项；API 使用现有严格 sketchProfile 契约，显式传 entities 和 chains/loops/regions，output 为 wire 或 face，工作平面用 placement。先读 getTool({id:"sketchProfile"})；minimalExample 是完整可执行参数示例。线、圆、三点圆弧、矩形、折线等图元均保存为解析来源；参数矩形、圆角矩形、长圆的外环可直接引用其原始图元 ID 一次（entityId 为该 id，reversed 为 false），内部会自动展开有序边；不自动生成 loops/regions，也不要求猜派生边 ID。sketchProfile.normalExample 提供完整40×30矩形闭面；详见 recipes.rectangle-profile。二维 heightMm 不表示拉伸厚度，profileExtrude.distanceMm 必须来自用户要求。人工参数和高级编辑按当前任务显示；菜单页签、分组和展开策略保持用户原设计。inspectProfile({context,bodyId}) 只读诊断。prepareProfileEdit 为高级修剪/延伸/圆角提供明确 entityId/targetId 与交点候选，selectionRequired=true 时必须选择候选；不猜测交点。轮廓成体另用 profileExtrude，保持轮廓来源可编辑。
+绘制直线时可接受或跳过捕捉关系，Esc 取消当前操作。仅将明确接受的关系存入 sketchProfile.params.constraints，省略时保留自由几何。独立线和整圆按当前工作平面及稳定实体 ID 求解，如 [{type:'horizontal',entityId:'base'},{type:'length',entityId:'base',lengthMm:46}]。用 feature.edit 传完整约束数组来更新驱动尺寸，执行前先读原数组并保留其他关系。冲突不能提交，核对报错的对象和尺寸后再改。参数图形应先转独立线，圆弧和样条暂不支持直接约束。inspectConstraints({context,bodyId}) 回读当前约束及自由度。绘制轮廓默认按图元点击，不要求用户配置全部选项；API 使用现有严格 sketchProfile 契约，显式传 entities 和 chains/loops/regions，output 为 wire 或 face，工作平面用 placement。先读 getTool({id:"sketchProfile"})；minimalExample 是完整可执行参数示例。线、圆、三点圆弧、矩形、折线等图元均保存为解析来源；参数矩形、圆角矩形、长圆的外环可直接引用其原始图元 ID 一次（entityId 为该 id，reversed 为 false），内部会自动展开有序边；不自动生成 loops/regions，也不要求猜派生边 ID。sketchProfile.normalExample 提供完整40×30矩形闭面；详见 recipes.rectangle-profile。二维 heightMm 不表示拉伸厚度，profileExtrude.distanceMm 必须来自用户要求。人工参数和高级编辑按当前任务显示；菜单页签、分组和展开策略保持用户原设计。inspectProfile({context,bodyId}) 只读诊断。prepareProfileEdit 为高级修剪/延伸/圆角提供明确 entityId/targetId 与交点候选，selectionRequired=true 时必须选择候选；不猜测交点。轮廓成体另用 profileExtrude，保持轮廓来源可编辑。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -11285,6 +11291,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.run
 
+本地宿主可从 src/agent/delivery-preflight.js 导入 preflightDelivery(api,{requiredTools,context})，从 src/agent/delivery-session.js 导入 createDeliverySession(api,{context}) 和 finishDelivery。使用同一会话 preview、finishPreview、run，未知结果只用 reconcile(原幂等键) 对账，部分成功只用 resume 提交未完成步骤。示例见 scripts/agent-delivery-recovery.mjs。浏览器直接调用现有 Page API。
 AI 应通过宿主已授权的页面脚本通道在后台调用 window.webcad.api。不要为查工具或执行建模打开 JSON 调试面板、填输入框或点击执行按钮。没有可用脚本通道时，明确报告通道不可用；不要自动退回界面操作。 调用 await window.webcad.api.run(request)。失败时 error.commitState 仅指失败步骤，批次已提交部分见 facts.commitState 和各步回执。兼容 MCP 宿主 调用 webcad_submit：method、requestKey、args 在外层；完整 run 请求放在 args 内。外层 requestKey 不会代替 args.idempotencyKey，run 不接受 key 字段；不要把 method、requestKey 或第二层 args 放进 run 请求。页面直接调用 api.run 时只传 args 的内容。替换示例 context 为当前 requestContext，保留两个层次，不自动改写 revision 或重试未知结果。参数拒绝先读 error.details.path/missingFields/allowedFields/commitState，按已读契约修正；不要把报错的简称当成字段，也不要输出全量 index。
 宿主完整示例：webcad_submit({method:"run",requestKey:"host-request-unique",args:{context:当前requestContext,idempotencyKey:"cad-batch-unique",steps:[{id:"rename",method:"execute",args:{action:"document.rename",args:{name:"示例工程"}}}]}})。页面直接调用：api.run(上述args)。
 一次提交最多 40 步。禁止 JS/eval、路径读写和隐式选择。
@@ -12756,7 +12763,7 @@ workbench.invokeExtension: contextPolicy=revision
 - template.groundChain：扭链上下平磨，保留圆线侧面；磨后总厚不是原线径，也不是压扁。
 
 ## 轮廓创建、提取与修复
-- sketchProfile：保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。
+- sketchProfile：保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。
 - vectorProfile：从闭合矢量区域及孔环直接生成面或实体，不创建图元约束。
 - arcProfile：由明确的 XY 直线/圆弧闭边界及孔拉伸；不是自由曲面或像素追踪。
 - faceBoundary：提取已有面的外环或全部边界线框；选 outer 会排除内孔。
@@ -12820,10 +12827,10 @@ workbench.invokeExtension: contextPolicy=revision
 - wrapCurveOnFace：将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。
 - networkSurface：用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。
 - spatialSpline：从按序给出的世界坐标或精确边端点构造独立三维样条。
-- surfaceBridge：在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。
+- surfaceBridge：单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。
 - projectCurveOnFace：用给定方向将空间边投影到指定面，得到实际面上线或拆分后的精确面。
 - replaceSurfacePatch：核对待替换面的边和孔圈，用新面缝回有效的单一实体。
-- subdBody：用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。
+- subdBody：用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。
 - extractFaces：复制明确选定面，保留孔及来源；不自动缝合或补洞。
 - extractShell：按当前 shellIndex 复制一个壳；闭壳也不自动填为实体。
 - sewFaces：按公差缝合已有面；makeSolid 要求闭合有效，不补缺面。
@@ -12927,7 +12934,7 @@ workbench.invokeExtension: contextPolicy=revision
 - surfaceAnalysis：用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。
 - analyzeSlopeContinue：按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。
 - slopeContinue：沿共边两侧原边界续面，验证下降截面和孔区贯通，预览或提交唯一闭合实体。
-- inspectDraft：按指定脱模方向检查拔模；不是修改斜度。
+- inspectDraft：按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。
 - inspectPrintability：按过程合同检查打印相关几何；不能替代一般产品验收。
 - inspectProfile：只读解析轮廓的闭合、交点等情况，不修复图元。
 - inspectConstraints：只读已有轮廓约束及自由度；求解修改用 profileConstraints。
@@ -13869,11 +13876,13 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "profileConstraints": {
     "tools": [
+      "sketchProfile",
+      "feature.edit",
       "profileConstraints",
       "inspectConstraints"
     ],
     "method": "execute",
-    "usage": "inspectConstraints({context,bodyId})读真实局部图元、约束图及自由度；profileConstraints新建派生轮廓，继承来源关系。feature.edit修改原constraints数组驱动下游。"
+    "usage": "inspectConstraints({context,bodyId})读真实局部图元、约束图及自由度；手绘中接受的约束使用 sketchProfile.constraints，feature.edit 修改驱动尺寸；profileConstraints新建派生轮廓，继承来源关系。feature.edit修改原constraints数组驱动下游。"
   },
   "profileExtrude": {
     "tools": [
@@ -14165,7 +14174,7 @@ workbench.invokeExtension: contextPolicy=revision
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。sectionBlend 用指定厚度轴和两端比例连接卷面与主面，复核横向反弯。普通双来源桥按原对象恢复可确认的直边、开放圆弧或非周期 B 样条边。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立 B 样条面可沿等参边单边匹配，带孔单跨四边面还支持一条单调修剪弧，孔圈须完全在影响带外，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。双边增加 match.opposite={edgeId,target,pairing}，两侧不重叠。非等参域先选裁剪弧再选固定对边，第三面边须能按相同参数平移对应。检查 boundaries 与 trim。"
+    "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。多段边链给 a/b 的 edgeIds、faceId、refIndex、continuity，按边链行进顺序每侧 1–16 段，pairing=auto 或明确 direct/reverse，闭环要求光顺。读 freeformReport.seamQuality 核对覆盖率和所请求等级。sectionBlend 用指定厚度轴和两端比例连接卷面与主面，复核横向反弯。普通双来源桥按原对象恢复可确认的直边、开放圆弧或非周期 B 样条边。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立 B 样条面可沿等参边单边匹配，带孔单跨四边面还支持一条单调修剪弧，孔圈须完全在影响带外，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。双边增加 match.opposite={edgeId,target,pairing}，两侧不重叠。非等参域先选裁剪弧再选固定对边，第三面边须能按相同参数平移对应。检查 boundaries 与 trim。"
   },
   "surfaceFairing": {
     "tools": [
@@ -14206,7 +14215,7 @@ workbench.invokeExtension: contextPolicy=revision
       "files.export"
     ],
     "method": "execute",
-    "usage": "在精确 B 样条面上拖动推压，也可点选或圈区，feature.add op=surfaceSculpt，refs:[bodyId]，params 包含 faceId、scope 世界坐标、方向及影响范围。推压需要非零带符号位移。strategy=fair 可省略 amountMm 或传 0 以使用光顺强度，正值用于限幅。预览后应用，读 surfaceSculptReport 核对实际变化和锁边。"
+    "usage": "在精确 B 样条面上拖动推压，也可点选或圈区，feature.add op=surfaceSculpt，refs:[bodyId]，params 包含 faceId、scope 世界坐标、方向及影响范围。推压需要非零带符号位移。strategy=fair 可省略 amountMm 或传 0 以使用光顺强度，正值用于限幅。预览后应用，读 surfaceSculptReport 核对实际变化和锁边。点选可附 scope.pickRay 的世界 originMm、direction，用真实面求交，核对 pick、quality.improved、protectedBoundary 和缺样数。"
   },
   "surfaceTrim": {
     "tools": [
@@ -14363,7 +14372,7 @@ workbench.invokeExtension: contextPolicy=revision
       "preview.cancel"
     ],
     "method": "setView",
-    "usage": "实体模式左键拖框选，左向右全包含、右向左相交，Shift/Ctrl追加，Escape取消；Alt+左键保留旋转。selectRectangle显式指定当前视口0..1矩形。相交模式处理近远裁剪面，仍按对象投影包围框判定。"
+    "usage": "实体模式左键拖框选，左向右全包含、右向左相交，Shift/Ctrl追加，Escape取消；Alt+左键保留旋转。selectRectangle 显式指定当前视口 0..1 矩形，分屏须用 view 指定可见的 front、top、right 或 perspective。相交模式处理近远裁剪面，仍按对象投影包围框判定。"
   },
   "quickDrawing": {
     "tools": [
@@ -14591,13 +14600,15 @@ workbench.invokeExtension: contextPolicy=revision
       "setView",
       "capture",
       "getState",
+      "surfaceAnalysis",
+      "selectRectangle",
       "queryGeometry",
       "measure",
       "measureRelation",
       "run"
     ],
     "method": "setView",
-    "usage": "扫光 lightSweep、分屏、书签、产品展示、同机位对照（capture 传 comparisonSlot 读历史画面）和空闲绘制使用 setView({context,experience:{action,...}})，getState().view.experience 回读。直线用 sketchProfile，量测使用 measure 和 measureRelation。"
+    "usage": "扫光 lightSweep、分屏、书签、产品柔光 render.studio、接缝实测后定位和返回 seamLocation、同机位对照（capture 传 comparisonSlot 读历史画面）和空闲绘制使用 setView({context,experience:{action,...}})，getState().view.experience 回读。直线用 sketchProfile，量测使用 measure 和 measureRelation。"
   },
   "temporaryDisplay": {
     "tools": [
@@ -14711,7 +14722,7 @@ workbench.invokeExtension: contextPolicy=revision
       "getDebugReport"
     ],
     "method": "execute",
-    "usage": "subdBody 可选 conversionMode=adaptive，按 fittingTolerance 检查最终采样偏差，读取 conversion.adaptive。prepareCageEdit 读取控制笼或试算软选、拓扑和笔刷，用返回的 featureEdit 预览后提交。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getState({fields:[\"inspection\"]}) 的 inspection.cage 读取局部草稿、软权重、笔刷预览和世界显示点。getState 回读实体 subdApproximation 与最终偏差的世界坐标。"
+    "usage": "subdBody 新建光滑笼优先 exactRegular。通过 detailLayer.petals 分瓣调整，offsets 按父面记录局部位移，enabled 开关细节，protect 选择保护带；读 subdApproximation.detailLayer.protection 的实际偏移。adaptiveSmooth 增加每边 51 点法向检查，adaptiveStrict 超过目标会拒绝。读取 conversion.seams.dense 的 maxAngleDeg、missingSamples 与最差世界坐标点，未达标时检查 conversion.adaptive.warning。原 conversionMode=adaptive 按 fittingTolerance 检查最终采样偏差，读取 conversion.adaptive。prepareCageEdit 读取控制笼或试算软选、拓扑和笔刷，用返回的 featureEdit 预览后提交。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getState({fields:[\"inspection\"]}) 的 inspection.cage 读取局部草稿、软权重、笔刷预览和世界显示点。getState 回读实体 subdApproximation 与最终偏差的世界坐标。"
   },
   "spatialLine": {
     "tools": [
@@ -14722,7 +14733,7 @@ workbench.invokeExtension: contextPolicy=revision
       "history.undo"
     ],
     "method": "run",
-    "usage": "路径 → 导入与绘制 → 空间直线。点选或用世界/工作坐标定义线段；每段通过 sketchProfile 提交。AI 按世界端点构造放置平面和局部直线，走 run add sketchProfile。getState.fields:[\"inspection\"].spatialLine 回读人工草稿和读数，geometry 用 queryGeometry 验证端点。"
+    "usage": "路径 → 导入与绘制 → 空间直线。分屏时在同一子视口内取点，跨窗点击取消本段。点选或用世界/工作坐标定义线段；每段通过 sketchProfile 提交。AI 按世界端点构造放置平面和局部直线，走 run add sketchProfile。getState.fields:[\"inspection\"].spatialLine 回读人工草稿和读数，geometry 用 queryGeometry 验证端点。"
   },
   "inspectSurfaceQuality": {
     "tools": [
@@ -15168,7 +15179,7 @@ workbench.invokeExtension: contextPolicy=revision
       "inspectDraft"
     ],
     "method": "inspectDraft",
-    "usage": "显式实体、拉出方向、用户阈值；解析平面精确法向倾角，曲面明确未支持，不判定完整脱模。"
+    "usage": "显式实体、拉出方向、用户阈值；解析平面精确倾角；curveSamples 按每轴 3–15 取样曲面，读取 curved.points、counts 和缺测数，不判定完整脱模。"
   },
   "measureRelation": {
     "tools": [
@@ -15669,7 +15680,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.views
 
-setView({context,experience:{action:"layout",layout:"quad"}}) 单独调用，结果见 getState().view.experience。layout 支持 single/dual/quad，分屏点选使用子视图相机，屏幕框选、空间线、拖动曲面前先切回 single。render 可指定 mode (modeling/inspect/product)、background (#RRGGBB)、showGuides、contactShadow、calibrateMetal。transparency、idle、zoomToCursor 传 enabled，透明排序以 active 和 reason 为准。focus 可带 zoom (1–4)，pivot 传 point 三维坐标，previous/next 切换机位。bookmarkSave 传 name 和可选 overwrite，bookmarkRestore/bookmarkRemove 传 name，仅 modifiable 的书签可经此接口覆盖或删除。compareCapture 传 slot A/B，compareRestore 恢复机位，compareClear 清空。capture({context,comparisonSlot:'A'}) 可读回原对比画面，比较时检查 comparison.revision。getState({fields:['inspection']}).inspection.comparison 读取对照方式、分界、当前画面、缩放和两次拍摄的机位与灯光。扫光用 experience:{action:'lightSweep',operation:'set',settings:{azimuth:35,elevation:25,width:0.1,strength:1.5,environmentRotation:0}}，单独发 operation:start/play/pause/reverse/reset/stop 时不带 settings。结束时 stop 释放机位。空间线草稿读 spatialLine.active/pending/start，建模用 run 添加 sketchProfile 线框，精确尺寸用 measure 或 measureRelation。
+setView({context,experience:{action:"layout",layout:"quad"}}) 单独调用，结果见 getState().view.experience。layout 支持 single/dual/quad，分屏点选、框选、空间线使用子视图相机。分屏框选须传 view，拖动曲面前切回 single。render 可指定 mode (modeling/inspect/product)、background (#RRGGBB)、showGuides、contactShadow、calibrateMetal。产品柔光示例 setView({context,experience:{action:'render',mode:'product',studio:{softboxWidth:0.34,highlightSoftness:0.75,exposure:1}}})。studio 可单独更新宽度 0.12–0.6、柔和度 0–1 或曝光 0.5–1.5，读 view.experience.render.studio。接缝先用 surfaceAnalysis({context,bodyId,mode:'seams',edgeId,samples:51,showInView:true})，再调用 setView({context,experience:{action:'seamLocation',operation:'locate'}})，读取 view.experience.seamLocation 的位置及缺样数。用 operation:'return' 恢复原机位并回到产品视图。机位读 view.experience.camera。transparency、idle、zoomToCursor 传 enabled，透明排序以 active 和 reason 为准。focus 可带 zoom (1–4)，pivot 传 point 三维坐标，previous/next 切换机位。bookmarkSave 传 name 和可选 overwrite，bookmarkRestore/bookmarkRemove 传 name，仅 modifiable 的书签可经此接口覆盖或删除。compareCapture 传 slot A/B，compareRestore 恢复机位，compareClear 清空。capture({context,comparisonSlot:'A'}) 可读回原对比画面，比较时检查 comparison.revision。getState({fields:['inspection']}).inspection.comparison 读取对照方式、分界、当前画面、缩放和两次拍摄的机位与灯光。扫光用 experience:{action:'lightSweep',operation:'set',settings:{azimuth:35,elevation:25,width:0.1,strength:1.5,environmentRotation:0}}，单独发 operation:start/play/pause/reverse/reset/stop 时不带 settings。结束时 stop 释放机位。空间线草稿读 spatialLine.active/pending/start，建模用 run 添加 sketchProfile 线框，精确尺寸用 measure 或 measureRelation。
 setView({context,interactionPhase?,direction?,projection?,fit?,selectedIds?,section?,display?,grid?,snap?,gizmo?,translationAxes?,selectionMode?,camera?,language?,temporaryDisplay?,anchorVisible?,panels?}) 控制当前视口。interactionPhase 为 start/update/end，显式开始/更新网格快速显示预览，end后网格恢复完整显示；复杂BRep则按当前可见范围渐进细化，显示缓存不作为精确几何。鼠标操作使用同一生命周期，停止运动后恢复精细帧。display.detail报告是否approximate、正式/预览面数、像素误差预算和空间块视锥裁剪；近似显示不能作几何验收。缓存复用静止帧，旋转使用独立显示网格而非单图透视伪造。display 为 solid/edges/wire/transparentEdges（半透明实体、边线与显示曲面三角网格）；grid/snap 为布尔值；gizmo 为 off/translate/rotate。translationAxes 为 xyz（默认）或 xy（仅世界 XY 平移），锁定 Z 时隐藏 Z 手柄，拖动和提交保持 Z；getState().view.transform.translationAxes 回读。selectionMode 为 view/body/face/edge；默认 view 查看模式不点选、不框选，左键旋转、右键平移、滚轮缩放；主动选择 body/face/edge 后进入选择模式；language 为 zh/en；camera 为 {position:[x,y,z],target:[x,y,z],up?:[x,y,z]|"inherit",orthographicHeightMm?:number}，可替代旋转、平移、缩放手势；未传 up 时自定义相机一律用世界 Z 向上 [0,0,1]（1.65.0 起；以前会继承 top/bottom 视图留下的 [0,1,0] 滚转），up:"inherit" 保留当前滚转。正交模式下 orthographicHeightMm 指视口可见的世界高度，要求有限正数，宽度随视口宽高比变化。省略时有新取景距离则按 35° 视角换算高度，同距离换方向或平移保留滚轮缩放。getState().view.camera 返回 position、target、up 和正交有效高度，包含滚轮后的缩放，可直接用于重现取景。方向名是世界轴、Z 向上，不是模型自己的前后：front 从 -Y 侧沿 +Y 看，back 沿 -Y 看，left 从 -X 侧沿 +X 看，right 沿 -X 看，top 沿 -Z 往下看，bottom 沿 +Z 往上看，side 等于 right。机头朝 +X 的飞机，front/back 是侧视，left 看向机头，right 看向机尾。focus/toolbar/panels 不隐藏顶栏（品牌、工程名、顶栏按钮）；需要无顶栏的整页截图时显式传 header:false（不持久化，header:true 或刷新恢复），只要三维画面时用原生 capture。同时传入 camera 与 projection 时保留该相机的位置和目标，切换投影不再隐式 fit；只有显式 fit:true 或 direction 才会重新取景。capture 截取三维视口画布而不是整个浏览器窗口，回执含 width/height、viewportCss、displayWaitMs、frameMs、renderMs 与 detailSource。capture 的 10 秒 CAPTURE_TIMEOUT 只覆盖取帧；之后的出图渲染是同步的，不能被定时器打断：默认 detail:"settled" 做静止全细节渲染，复杂场景可传 detail:"current" 直接用当前显示状态出图（不强制全细节），renderMs 超过 10 秒时回执带 CAPTURE_SLOW 警告。temporaryDisplay 为 normal/selectedOnly/transparentOthers，只改变临时显示并保留工程中原有隐藏状态；getState().view 读回设置。direction 可为 top/bottom/front/back/left/right/side/iso；projection 可为 orthographic/perspective；fit 是布尔值；selectedIds 是当前实体 ID 数组，最多 200 个且不得重复。section 为 {axis:"X"|"Y"|"Z",position:有限数字,enabled:布尔值}，仅做显示裁剪，不切割精确 B-Rep。相机与裁剪变化不增加建模 revision。redraw({context}) 重绘当前提交版本；capture({context}) 等待匹配当前模型的渲染帧，返回 image/png dataUrl、context 和 display，失败时可能为 DISPLAY_FAILED。调用前从 getState().context 取完整当前身份与 expectedRevision。
 同次请求先应用display、selectedIds和temporaryDisplay，再按camera→projection→direction→fit顺序取景；后项优先。display未带selectedIds仍沿用清空选择的旧行为，显式selectedIds（含空数组）优先。selectedOnly空选择显示空场景，fit使用默认空场景范围。默认 fit 不含地坪网格，只框当前可见实体；远处还有对象时近处零件会显得很小，此时用 selectedIds 加 temporaryDisplay:"selectedOnly"。不改变几何revision。
 
@@ -29977,7 +29988,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       },
       {
         "id": "vectorProfile",
@@ -30043,7 +30054,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b7f36314079f7cfbdf2ee12253f0b954d4120a48701b53e29847c001c15984c2"
+  "docsHash": "sha256:ff84635d17154cf4a28d22c851040500aa0726b92560409bb77fe1b3437de301"
 }
 ```
 
@@ -32745,7 +32756,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -32757,7 +32768,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -32795,7 +32806,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c9b72065b051fbb81b2d58c3f00d4e92b7d3175e9c66164f647f1bb727c06882"
+  "docsHash": "sha256:6f86d7d47346b93f2d425f88ec30fbff5aaf8d3e2e994295fa11474461e09fd7"
 }
 ```
 
@@ -33804,7 +33815,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -33816,7 +33827,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -33854,7 +33865,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d533c144be5d47726c1637d9aa5be82fedddf3706e3024cc995c97ffde1ee8d6"
+  "docsHash": "sha256:fa6a09b29a608530389f9bd7ec83dcd8b0190a3e47c27568cf686421bdf9548f"
 }
 ```
 
@@ -35717,7 +35728,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -35729,7 +35740,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -35767,7 +35778,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:936eb612239515d69ad8c190a2b3a58260987ecabebd98424db36549f4c75a6b"
+  "docsHash": "sha256:7372f502a855e8ea84bf2cea10ac5567b9de6022b3d900cc2d8ca4983b0a0749"
 }
 ```
 
@@ -43131,7 +43142,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -43143,7 +43154,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -43181,7 +43192,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:74f56e1f2351a561e2703f31465da1fb9dd8ac4d5b7806bf855bf8e0f6c22a85"
+  "docsHash": "sha256:31b0e5de7b77d86169c878b1ae9275a687a7d4e23104bfdefca9b1ad1c6a2390"
 }
 ```
 
@@ -49003,13 +49014,13 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c34f3448effac54c4b78fd17d55357f3534e78900d26242806b79043b0aea115"
+  "docsHash": "sha256:1fb2fb148251992a3c0d875839076f407bcf0274e2fe585f0ea1d5ab33c67945"
 }
 ```
 
@@ -49876,13 +49887,13 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:aaed91f677c61780ac67e7dffcd9c167b2cf452f640298cc009083872530c6b4"
+  "docsHash": "sha256:4047de1abfcdbb769f85d7d9badbe655e3b9ada0596cfebdc7a679aee3bb0da4"
 }
 ```
 
@@ -51609,7 +51620,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -51621,7 +51632,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -51659,7 +51670,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:929b86b5e2b9f2f9c2f9be01e326ec4e7f7d3c4e80c35d3465128933448ffbf2"
+  "docsHash": "sha256:2d4cd591b6f9499aa7e49f2958eaeb16d90e82e0d2bec5127d740b9dc68ca39f"
 }
 ```
 
@@ -52465,7 +52476,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -52477,7 +52488,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractShell",
@@ -52511,7 +52522,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3b41067082c0e42b340fd98272d5e054a0a8487c0f61635ccccef3a6ba81906e"
+  "docsHash": "sha256:49118cf0c5ea17f067372e9b17ab509df0200d698cbd0bcd7d8b9e1570fc59c1"
 }
 ```
 
@@ -53296,7 +53307,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -53308,7 +53319,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -53342,7 +53353,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9978fdc9b656fdc7720826533c3c3076d98233a666dfe5fe82cf82217c162bcd"
+  "docsHash": "sha256:86a4731d733b69dcf97e1b1ab4e0ef8e4fb138e253f918ca79d770c972bc3620"
 }
 ```
 
@@ -55066,13 +55077,13 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a1158db328fa4330d77d4dfde59688522c433b307d49fa834280df1dd310425d"
+  "docsHash": "sha256:9bc787fde18ba444664466136e86095e376b42352ddf86414395b422ed10f1c1"
 }
 ```
 
@@ -55753,7 +55764,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       },
       {
         "id": "vectorProfile",
@@ -55811,7 +55822,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5128818d2c4c8067b711db7086a377ae4ba438233c70a41b43cd83fd1fa01054"
+  "docsHash": "sha256:b0b4451b6c0ff60439960181c776c7cbb123da0e9607f4557ada29ec279f433a"
 }
 ```
 
@@ -60582,7 +60593,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -60594,7 +60605,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -60632,7 +60643,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f38fd75d5e703419093c9616348284d8332f6370898a055f2fe50e45678951d7"
+  "docsHash": "sha256:0bc4d78f788ecaa09ee841cad19c0a3b7f38235513d2e51c0be494e40eb36ee6"
 }
 ```
 
@@ -61536,7 +61547,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -61548,7 +61559,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -61586,7 +61597,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e17c65b89071ed273ffb37eb4d759a41fd6ff2fea40270036a2d1a60b9fd18a3"
+  "docsHash": "sha256:6081ebd9111372441707d179fa460767524c829e3df9691dbd837decf699d725"
 }
 ```
 
@@ -62702,7 +62713,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -62714,7 +62725,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -62752,7 +62763,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:64b6684d301059dc9f6a1b3ba7ca1800df550882e1ea902fdadb6e54a2e477bf"
+  "docsHash": "sha256:d1543db41ba2d917a9ab82253f05c7b47bd2072ecbc46e6f67aac27767420d6d"
 }
 ```
 
@@ -64326,7 +64337,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -64338,7 +64349,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -64376,7 +64387,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:42ca4fabdd60d4951d78e062e74d7a2c901595e9dd84010b5020f0b4875a1412"
+  "docsHash": "sha256:bf19e463f78c1b62e63efcb7ea931b81f4e9fddb9d311d4ae9fded53e2032787"
 }
 ```
 
@@ -71793,7 +71804,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -71805,7 +71816,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -71843,7 +71854,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:42f4ef3f2b0b520c1a5671eed999ed8ccf4d20528cc02bf82e554549708d1a66"
+  "docsHash": "sha256:83ecb573cb00d6d150a5e35e398e6873b354ea40286928dbde559dac2dd718f2"
 }
 ```
 
@@ -72789,7 +72800,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -72801,7 +72812,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -72839,7 +72850,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f627cd3fe4f40835897e24b9aef868471d83e1740f002992421867b2ac18234c"
+  "docsHash": "sha256:a08356e1b760240246aab0abf0ca15df1f7bed00f2847d473010ec3f85c024de"
 }
 ```
 
@@ -73787,7 +73798,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -73799,7 +73810,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -73837,7 +73848,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c93f4c2c433e129820692bd8ab0f66c577231d71eb0e7d42a44f5a6ba9be469a"
+  "docsHash": "sha256:601f4618255ef694afd004312b04d63f427edf2f779e87a8210996c3516e2e42"
 }
 ```
 
@@ -81427,7 +81438,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -81439,7 +81450,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -81477,7 +81488,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8ae5897f4bc07f2d69bcf3361df0476b6c2d55a62263c21edab86f09e4f9edba"
+  "docsHash": "sha256:a16138eecf5acf021805384f9ab8b08ad2a3b7c64d0ad71941216904a79d83ad"
 }
 ```
 
@@ -86764,7 +86775,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -86776,7 +86787,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -86814,7 +86825,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a085b3aba179b3841709aa1214ad15402d2a6c94f3f611918dbffd4590ccebaa"
+  "docsHash": "sha256:40d48a0d94d4f5ce97ab3b921edfde1fc3c3c39e9df38ad655aa62419dc2b26c"
 }
 ```
 
@@ -90776,7 +90787,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -90788,7 +90799,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -90826,7 +90837,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e34b0a0bb810d56ef0d59e1d484a20ee93e81e797cb02b1af52458ddfc5d83b3"
+  "docsHash": "sha256:0cf4a253c938703f720d46ec7ea906dc449aa75cced6d9e8c9416131a72da473"
 }
 ```
 
@@ -91638,7 +91649,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -91650,7 +91661,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -91684,7 +91695,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b338d1379fd21f2b6e66c564ac4dba9c40fed5e920708f467dea4b58c986a760"
+  "docsHash": "sha256:54f344bae720873a5ae4d7103b491bce82e42868214df4a4f03e5e72372de5f6"
 }
 ```
 
@@ -92496,7 +92507,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -92508,7 +92519,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -92542,7 +92553,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fb98a5bb173ac1ecd0b408aaa867cd073a278cd8ebb8c50341e4c8aff910ff05"
+  "docsHash": "sha256:9ffa9bf1d05baf6bbe814def889e43e457edfc9e325c1460c664ad28686c4331"
 }
 ```
 
@@ -95644,7 +95655,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -95656,7 +95667,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -95694,7 +95705,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:598079807e979fce7f98c6dc8dbf1fa9ff00dd636d280f0533bb794ed35e8dd8"
+  "docsHash": "sha256:21989846481c23a0c495d6733d60ac88364a4e1599225b335b61c577022349fa"
 }
 ```
 
@@ -96413,7 +96424,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       },
       {
         "id": "vectorProfile",
@@ -96471,7 +96482,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d983af33939f0c08368b00066736ae124117a6a676d733031924272cc9c3b36c"
+  "docsHash": "sha256:3c0777bf54fc92463631b9f2d5aeaf4878f598866c2883b0032b71603348f301"
 }
 ```
 
@@ -98077,7 +98088,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       },
       {
         "id": "vectorProfile",
@@ -98143,7 +98154,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ffecdb7af926acda21b6ef0bad3d6b033d70d8df87157f105c09c05f604c3212"
+  "docsHash": "sha256:2400be2b6253aad853af327a2f1da49152fc151d40510f9a312d70b05c27f3e3"
 }
 ```
 
@@ -98991,13 +99002,13 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:659609354bb46d583b64d944f8a0506396580f5026682136e33993aa7b09127a"
+  "docsHash": "sha256:cb56089261a95ef4a6842014797f9bf6d9c13e4c783bfddc5400385f78087be0"
 }
 ```
 
@@ -100493,7 +100504,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       },
       {
         "id": "vectorProfile",
@@ -100551,7 +100562,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5fbcd030ebe24bef7a99ccff139ed27770f158fd914b6e79f4471f358400bca1"
+  "docsHash": "sha256:5d00805ad31677ec484d5108b8e86f36ba7af6920d84a41e4197a55fd3eaac88"
 }
 ```
 
@@ -101244,7 +101255,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       },
       {
         "id": "vectorProfile",
@@ -101306,7 +101317,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2ac72cd8ebdb75e7e3abc4f83feb75f61ed163176e92562bade5603cd4f28e97"
+  "docsHash": "sha256:7658dce67d7bcf27ed9edefc218971aeeb5902f6014231f315a2f9170b3f9544"
 }
 ```
 
@@ -104002,7 +104013,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "replaceSurfacePatch",
@@ -104010,7 +104021,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -104048,7 +104059,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a966f3346e17f992e7f609b22ce05bcce94e38c11a910ab02794b29c4bbb6775"
+  "docsHash": "sha256:e69c1124ff5092400c69672b4c5ae960974b82570f4cc56fdca1204230fbf2f1"
 }
 ```
 
@@ -118413,7 +118424,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -118425,7 +118436,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -118463,7 +118474,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2a8e344985fb340ae1d7e13c984b483d426b304c2f27b7a9b98b3b727fbeb16f"
+  "docsHash": "sha256:e81948a7deb44d56009318c0a15635173f72d9cb2305f7fe3c8413428dbf32e5"
 }
 ```
 
@@ -121612,7 +121623,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -121624,7 +121635,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -121662,7 +121673,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b05fd6ea2fcbfc3e4d4eb635d149bfa80ee4fcc38d65a37e0f49a6c728f90adb"
+  "docsHash": "sha256:a95efc720cb8a2f59130181e5e0776ea91a0e3432860459c60cd1cdb936ff722"
 }
 ```
 
@@ -127015,7 +127026,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -127023,7 +127034,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -127061,7 +127072,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3cb2384fd69af2d83de883f0e256a0db517510ce6723db302fd5dedf9e56bae5"
+  "docsHash": "sha256:7cea6f88d23a69f53c1c838d21b4e624693a1bde7887ec6c4ed993eb86a9cb0e"
 }
 ```
 
@@ -129864,7 +129875,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -129876,7 +129887,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -129914,7 +129925,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:edbe01e6ea13c8c9addd9a099fa2d198d7764be30b67433d0b788439e0d75cd5"
+  "docsHash": "sha256:b8d13aa1cde48a776baa9a30664976e3877cca147d1d81f436446595128fa3a7"
 }
 ```
 
@@ -133878,7 +133889,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -133890,7 +133901,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -133928,7 +133939,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7c830d5a71cb7f0bb6bea3d8fe8b284abaca635f3dd99b8d716e77da73894ad8"
+  "docsHash": "sha256:24f249efbbb4ec72ba78bbc5e01ce44719690fc1831a6ae37a828b9101350e62"
 }
 ```
 
@@ -134730,7 +134741,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -134742,7 +134753,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -134776,7 +134787,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8b3251c840dd16c1696ba17d5119ed053114dd94e07ffd3485cfe97ae4fc01c7"
+  "docsHash": "sha256:b74842d18e9f10cdea7f77a475e75505226b083dd7cd80ec187d20174dbaa7e2"
 }
 ```
 
@@ -135647,7 +135658,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -135659,7 +135670,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -135701,7 +135712,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a02d16878952c41159741f275c2058ccc939f7b90b48d7350ff76288c86c5355"
+  "docsHash": "sha256:90f8733f58f8e6b787e8380499c70f1ff0b4139b982e4efa7378ebc9415a45bb"
 }
 ```
 
@@ -135714,6 +135725,819 @@ workbench.invokeExtension: contextPolicy=revision
   "inputSchema": {
     "type": "object",
     "properties": {
+      "constraints": {
+        "type": "array",
+        "minItems": 0,
+        "maxItems": 128,
+        "description": "Line/circle constraints in saved local 2D mm coordinates. IDs refer to existing entities, never topology indices. An empty array only diagnoses remaining degrees of freedom.",
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "point",
+                "positionMm"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "fixPoint"
+                },
+                "point": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entityId",
+                    "point"
+                  ],
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "point": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "end",
+                        "center"
+                      ],
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    }
+                  },
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                },
+                "positionMm": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "number",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  }
+                }
+              },
+              "description": "Fix one endpoint or circle center to explicit local coordinates."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "entityId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "fixEntity"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Freeze the complete line or circle at its source coordinates and source radius."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "first",
+                "second"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "coincident"
+                },
+                "first": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entityId",
+                    "point"
+                  ],
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "point": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "end",
+                        "center"
+                      ],
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    }
+                  }
+                },
+                "second": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entityId",
+                    "point"
+                  ],
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "point": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "end",
+                        "center"
+                      ],
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    }
+                  }
+                }
+              },
+              "description": "Coincide two line endpoints or circle centers."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "point",
+                "entityId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "pointOnLine"
+                },
+                "point": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entityId",
+                    "point"
+                  ],
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "point": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "end",
+                        "center"
+                      ],
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    }
+                  },
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Place an endpoint or circle center on the supporting infinite line, including its extension."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "point",
+                "entityId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "pointOnCircle"
+                },
+                "point": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entityId",
+                    "point"
+                  ],
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "point": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "end",
+                        "center"
+                      ],
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    }
+                  },
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Place an endpoint or another circle center on a circle circumference."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "entityId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "horizontal"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Set a line parallel to the local X axis; never collapse its endpoints."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "entityId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "vertical"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Set a line parallel to the local Y axis; never collapse its endpoints."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "firstId",
+                "secondId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "parallel"
+                },
+                "firstId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "secondId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Two nonzero lines parallel in either direction."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "firstId",
+                "secondId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "perpendicular"
+                },
+                "firstId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "secondId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Two nonzero lines perpendicular."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "firstId",
+                "secondId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "equalLength"
+                },
+                "firstId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "secondId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Two lines have equal endpoint-to-endpoint lengths."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "entityId",
+                "lengthMm"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "length"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "lengthMm": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 2000000,
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                }
+              },
+              "description": "Positive line length in mm."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "first",
+                "second",
+                "distanceMm"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "distance"
+                },
+                "first": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entityId",
+                    "point"
+                  ],
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "point": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "end",
+                        "center"
+                      ],
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    }
+                  }
+                },
+                "second": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "entityId",
+                    "point"
+                  ],
+                  "properties": {
+                    "entityId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "point": {
+                      "type": "string",
+                      "enum": [
+                        "start",
+                        "end",
+                        "center"
+                      ],
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    }
+                  }
+                },
+                "distanceMm": {
+                  "type": "number",
+                  "minimum": -2000000,
+                  "maximum": 2000000,
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                },
+                "axis": {
+                  "type": "string",
+                  "enum": [
+                    "euclidean",
+                    "x",
+                    "y"
+                  ],
+                  "default": "euclidean"
+                }
+              },
+              "description": "Euclidean point distance must be nonnegative; x/y are signed second-minus-first coordinate differences, not absolute distances. Zero Euclidean distance coincides the points."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "entityId",
+                "radiusMm"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "radius"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "radiusMm": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000,
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                }
+              },
+              "description": "Positive circle radius."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "entityId",
+                "diameterMm"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "diameter"
+                },
+                "entityId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "diameterMm": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 2000000,
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                }
+              },
+              "description": "Positive circle diameter."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "firstId",
+                "secondId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "equalRadius"
+                },
+                "firstId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "secondId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Two circles have equal radii."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "firstId",
+                "secondId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "concentric"
+                },
+                "firstId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "secondId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "description": "Two distinct circles share a center; radii remain independent."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "firstId",
+                "secondId",
+                "angleDeg"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "angle"
+                },
+                "firstId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "secondId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "angleDeg": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 180,
+                  "unit": "deg",
+                  "quantityKind": "angle",
+                  "quantizationPolicy": "none"
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "ccw",
+                    "cw"
+                  ],
+                  "default": "ccw",
+                  "unit": "1",
+                  "quantityKind": "direction",
+                  "quantizationPolicy": "none"
+                }
+              },
+              "description": "Directed angle between line start-to-end vectors. ccw is positive, cw negative; 0–180 degrees. Endpoints define direction."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "lineId",
+                "circleId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "const": "tangent"
+                },
+                "lineId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "circleId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "side": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right"
+                  ],
+                  "default": "left"
+                }
+              },
+              "description": "Circle tangent to the supporting infinite line. Side is relative to line start-to-end; contact may lie outside the finite segment."
+            }
+          ]
+        }
+      },
       "profileVersion": {
         "type": "integer",
         "const": 1
@@ -136022,17 +136846,25 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Single planar sketch. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Single planar sketch. Only persist explicitly accepted constraints by stable entity IDs in the saved local plane. Omit constraints to keep geometry free. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected.",
   "title": "Create an editable exact 2D wire or planar face from stable analytic entities",
   "category": "reference",
   "synonyms": [
     "sketchProfile",
     "Create an editable exact 2D wire or planar face from stable analytic entities",
     "sketch Profile operation",
-    "绘制轮廓"
+    "绘制轮廓",
+    "手绘约束",
+    "草图捕捉",
+    "捕捉约束",
+    "驱动长度",
+    "端点重合",
+    "线圆相切",
+    "空间直线",
+    "sketch intent"
   ],
   "description": "Create an editable exact 2D wire or planar face from stable analytic entities",
-  "schemaHash": "sha256:e859610a705fa7d61edcdfe2f0526e5cfc59168ef3d595241324f05baa244b4d",
+  "schemaHash": "sha256:508cd5dadb41d2f4964744d9b7c936a3fe49f5409aec139de7830dbea6388bc5",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -136093,7 +136925,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "Single planar sketch. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected."
+    "Single planar sketch. Only persist explicitly accepted constraints by stable entity IDs in the saved local plane. Omit constraints to keep geometry free. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -136251,7 +137083,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "Create an editable exact 2D wire or planar face from stable analytic entities",
     "whenToUse": [
-      "Single planar sketch. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected."
+      "Single planar sketch. Only persist explicitly accepted constraints by stable entity IDs in the saved local plane. Omit constraints to keep geometry free. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected."
     ],
     "whenNotToUse": [
       {
@@ -136260,6 +137092,17 @@ workbench.invokeExtension: contextPolicy=revision
       }
     ],
     "params": {
+      "constraints": {
+        "meaning": "Line/circle constraints in saved local 2D mm coordinates. IDs refer to existing entities, never topology indices. An empty array only diagnoses remaining degrees of freedom.",
+        "unit": "none",
+        "range": [
+          0,
+          128
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
       "profileVersion": {
         "meaning": "profileVersion: Create an editable exact 2D wire or planar face from stable analytic entities",
         "unit": "none",
@@ -136536,7 +137379,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "Create an editable exact 2D wire or planar face from stable analytic entities",
   "whenToUse": [
-    "Single planar sketch. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected."
+    "Single planar sketch. Only persist explicitly accepted constraints by stable entity IDs in the saved local plane. Omit constraints to keep geometry free. Top-level placement freezes the current insertion frame; later anchor moves do not move this profile. Analytic line, three-point arc and circle remain exact. Rectangle, roundedRectangle and capsule store one parameter definition (originMm,widthMm,heightMm,cornerRadiusMm); stable analytic edges are derived, not separately edited until explicit conversion. Closed face requires explicit ordered loops and up to 16 disjoint regions; open wire uses ordered chains. Unsupported spline editing is rejected."
   ],
   "whenNotToUse": [
     {
@@ -136872,7 +137715,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "profiles",
     "groupTitle": "轮廓创建、提取与修复",
-    "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。",
+    "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。",
     "alternatives": [
       {
         "id": "vectorProfile",
@@ -136942,7 +137785,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:351e016430ab6b8eae6ecf18a029d1236b2a6f152567b21bfe29465fea7fbea3"
+  "docsHash": "sha256:c02a6dfef81e8dc2664379484a7dc72f389a9fa788988dceabc5ce46d78e0c8a"
 }
 ```
 
@@ -138029,7 +138872,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -138047,7 +138890,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2edbf9f4cfd03935f8c3f6a25acb5c6eb41e329852aa2aa2921576d4310a1652"
+  "docsHash": "sha256:8f42e3f1a08a34c34f0c9f3ab86feb9d047838295360668e9ffc29334c8b169a"
 }
 ```
 
@@ -141238,7 +142081,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -141250,7 +142093,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -141288,7 +142131,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8ad72bee81f79ae7045dbdb0d8a932890372acd882cf13b2787241591cff7118"
+  "docsHash": "sha256:5380817b96f53f7c1d8dbf42620672a7fb29e07c014a4e5b705d904963f915cd"
 }
 ```
 
@@ -143714,7 +144557,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -143726,7 +144569,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -143764,7 +144607,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:08bfb5dfea3e8bf9bcbe837eb2f9f930a08631a7faf175238f61ff7f81367457"
+  "docsHash": "sha256:97781e71bae4ab5e0ae2f342158cf25e192825fde384f5e8b1fe2f1d48785b84"
 }
 ```
 
@@ -144727,7 +145570,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -144739,7 +145582,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -144777,7 +145620,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6e85892a6d5d7dfe67eb6682a9b1aa7e4604fa95b6685947774ea6284963b9cc"
+  "docsHash": "sha256:427f93dfbced1f9b7c242ba32e6179d0dd4907aa3428570d00273a45c0d447d3"
 }
 ```
 
@@ -145671,14 +146514,150 @@ workbench.invokeExtension: contextPolicy=revision
           ]
         }
       },
+      "detailLayer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enabled"
+        ],
+        "description": "One optional reversible level after base edits and brushes. Disable with enabled:false while retaining offsets. Inspect subdApproximation.detailLayer for movedCount. Stale references must be corrected before replay.",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "petals": {
+            "type": "array",
+            "maxItems": 4,
+            "description": "naturalFlower. Use exactRegular. Select each petal once; disabling retains its settings.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "index"
+              ],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3,
+                  "description": "0 +X, 1 +Y, 2 -X, 3 -Y in the cage frame."
+                },
+                "liftMm": {
+                  "type": "number",
+                  "minimum": -5,
+                  "maximum": 5,
+                  "description": "Signed rise of the outer petal."
+                },
+                "curlMm": {
+                  "type": "number",
+                  "minimum": -5,
+                  "maximum": 5,
+                  "description": "Signed upturn at the rim relative to the inner crown."
+                },
+                "deflectMm": {
+                  "type": "number",
+                  "minimum": -5,
+                  "maximum": 5,
+                  "description": "Lateral bend and twist; protected outlines deflect the crown only."
+                },
+                "falloff": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "maximum": 4,
+                  "description": "Angular smooth-weight exponent. Default 1; larger values narrow the bend."
+                }
+              }
+            }
+          },
+          "protect": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "For smooth four-ring flowers and frames. Check the sewn surface against the brushed base in cage coordinates. Reject over 0.02 mm at sampled bands and protected extrema. Read detailLayer.protection.",
+            "properties": {
+              "centerHole": {
+                "type": "boolean",
+                "description": "Inner rim XYZ band."
+              },
+              "bottom": {
+                "type": "boolean",
+                "description": "Underside XYZ band and minimum Z."
+              },
+              "outline": {
+                "type": "boolean",
+                "description": "Outer rim XY band; all sectors also checks XY envelope. Z may rise."
+              },
+              "outlineSectors": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 15
+                },
+                "description": "Optional angular sectors of the projected rim to check, starting from +X."
+              }
+            }
+          },
+          "offsets": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "parent",
+                "u",
+                "v",
+                "deltaMm"
+              ],
+              "properties": {
+                "parent": {
+                  "type": "string",
+                  "maxLength": 15,
+                  "description": "Ordered zero-based cage face vertex IDs joined with colons, e.g. 0:16:17:1. U follows the first edge, V the last edge in reverse."
+                },
+                "u": {
+                  "type": "number",
+                  "enum": [
+                    0,
+                    0.5,
+                    1
+                  ]
+                },
+                "v": {
+                  "type": "number",
+                  "enum": [
+                    0,
+                    0.5,
+                    1
+                  ]
+                },
+                "deltaMm": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "Displace a shared first-level handle once in cage-local XYZ millimeters. Duplicate aliases are rejected."
+                }
+              }
+            }
+          }
+        }
+      },
       "conversionMode": {
         "type": "string",
         "enum": [
           "fitted",
           "exactRegular",
-          "adaptive"
+          "adaptive",
+          "adaptiveSmooth",
+          "adaptiveStrict"
         ],
-        "description": "fitted (default) fits limit samples independently and refits shared boundaries if the first sewing leaves free or nonmanifold edges on a smooth cage. Read conversion.initialSewing and conversion.seams if refitting occurs. adaptive refines high-error spans once (up to 17 stations per axis) before applying the final volume gate. The accepted result, including any fallback, must meet fittingTolerance and have less than 2% relative volume error. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason."
+        "description": "For new smooth cages specify exactRegular and sampleDepth:4, as in the creation form. Omitting the mode preserves legacy behavior (explicit cage: fitted, template: exactRegular). fitted fits limit samples independently and refits shared boundaries if the first sewing leaves free or nonmanifold edges on a smooth cage. Read conversion.initialSewing and conversion.seams if refitting occurs. adaptive refines high-error spans once (up to 17 stations per axis) before applying the final volume gate. adaptiveSmooth also checks 51 stations per sewn edge, refining irregular spans with a normal jump over 0.30 degrees. Design creases are position-only. Read conversion.adaptive.normalTriggers, positionTriggered, warning, before.dense, after.dense and conversion.seams.dense. If refinement fails, only a valid initial result can be retained with a warning. adaptiveStrict rejects missed angle targets or failed refinements. The accepted result, including any fallback, must meet fittingTolerance and have less than 2% relative volume error. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Read subdApproximation.conversionSummary for actualMode (exactRegular, mixed or fitted), exactPatchCount and fittedPatchCount. conversion describes requested mode and fallbackReason when present. A direct fitted result has no conversion."
       },
       "sampleDepth": {
         "type": "integer",
@@ -145745,6 +146724,19 @@ workbench.invokeExtension: contextPolicy=revision
     "细分曲面体",
     "Catmull–Clark cage to sewn B-spline solid",
     "subd Body operation",
+    "四瓣花",
+    "自由花瓣",
+    "单瓣卷起",
+    "卷起一瓣",
+    "分瓣",
+    "外翻",
+    "局部细节层",
+    "细节层",
+    "光顺加密",
+    "严格光顺加密",
+    "自然花瓣",
+    "异形框扣",
+    "月亮",
     "误差加密",
     "自适应拟合",
     "特殊顶点",
@@ -145760,7 +146752,7 @@ workbench.invokeExtension: contextPolicy=revision
     "organic sculpt"
   ],
   "description": "细分曲面体 / Catmull–Clark cage to sewn B-spline solid",
-  "schemaHash": "sha256:40385b53b8c960ad151b4d3db54c99cc5ab07c47c11a9cc3c6d3ccdc90bd3560",
+  "schemaHash": "sha256:684cd6bc8477d085f5c3321508cd9d386d69897dde7c007aca09bec7ae52e1c9",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -145915,7 +146907,8 @@ workbench.invokeExtension: contextPolicy=revision
       "sampleDepth": 4,
       "fitGrid": 9,
       "fittingTolerance": 0.03,
-      "sewingTolerance": 0.05
+      "sewingTolerance": 0.05,
+      "conversionMode": "exactRegular"
     },
     "refs": []
   },
@@ -146007,7 +147000,8 @@ workbench.invokeExtension: contextPolicy=revision
       "sampleDepth": 4,
       "fitGrid": 9,
       "fittingTolerance": 0.03,
-      "sewingTolerance": 0.05
+      "sewingTolerance": 0.05,
+      "conversionMode": "exactRegular"
     },
     "refs": []
   },
@@ -146100,6 +147094,7 @@ workbench.invokeExtension: contextPolicy=revision
         "fitGrid": 9,
         "fittingTolerance": 0.03,
         "sewingTolerance": 0.05,
+        "conversionMode": "exactRegular",
         "__unknownField": true
       },
       "errorCode": "PARAM_SCHEMA_INVALID",
@@ -146167,8 +147162,19 @@ workbench.invokeExtension: contextPolicy=revision
           "behavior": "omitted; retain the operation source default"
         }
       },
+      "detailLayer": {
+        "meaning": "One optional reversible level after base edits and brushes. Disable with enabled:false while retaining offsets. Inspect subdApproximation.detailLayer for movedCount. Stale references must be corrected before replay.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
       "conversionMode": {
-        "meaning": "fitted (default) fits limit samples independently and refits shared boundaries if the first sewing leaves free or nonmanifold edges on a smooth cage. Read conversion.initialSewing and conversion.seams if refitting occurs. adaptive refines high-error spans once (up to 17 stations per axis) before applying the final volume gate. The accepted result, including any fallback, must meet fittingTolerance and have less than 2% relative volume error. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason.",
+        "meaning": "For new smooth cages specify exactRegular and sampleDepth:4, as in the creation form. Omitting the mode preserves legacy behavior (explicit cage: fitted, template: exactRegular). fitted fits limit samples independently and refits shared boundaries if the first sewing leaves free or nonmanifold edges on a smooth cage. Read conversion.initialSewing and conversion.seams if refitting occurs. adaptive refines high-error spans once (up to 17 stations per axis) before applying the final volume gate. adaptiveSmooth also checks 51 stations per sewn edge, refining irregular spans with a normal jump over 0.30 degrees. Design creases are position-only. Read conversion.adaptive.normalTriggers, positionTriggered, warning, before.dense, after.dense and conversion.seams.dense. If refinement fails, only a valid initial result can be retained with a warning. adaptiveStrict rejects missed angle targets or failed refinements. The accepted result, including any fallback, must meet fittingTolerance and have less than 2% relative volume error. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Read subdApproximation.conversionSummary for actualMode (exactRegular, mixed or fitted), exactPatchCount and fittedPatchCount. conversion describes requested mode and fallbackReason when present. A direct fitted result has no conversion.",
         "unit": "none",
         "range": [
           null,
@@ -146398,7 +147404,8 @@ workbench.invokeExtension: contextPolicy=revision
           "sampleDepth": 4,
           "fitGrid": 9,
           "fittingTolerance": 0.03,
-          "sewingTolerance": 0.05
+          "sewingTolerance": 0.05,
+          "conversionMode": "exactRegular"
         },
         "refs": []
       },
@@ -146490,7 +147497,8 @@ workbench.invokeExtension: contextPolicy=revision
           "sampleDepth": 4,
           "fitGrid": 9,
           "fittingTolerance": 0.03,
-          "sewingTolerance": 0.05
+          "sewingTolerance": 0.05,
+          "conversionMode": "exactRegular"
         },
         "refs": []
       },
@@ -146583,6 +147591,7 @@ workbench.invokeExtension: contextPolicy=revision
             "fitGrid": 9,
             "fittingTolerance": 0.03,
             "sewingTolerance": 0.05,
+            "conversionMode": "exactRegular",
             "__unknownField": true
           },
           "errorCode": "PARAM_SCHEMA_INVALID",
@@ -146910,6 +147919,7 @@ workbench.invokeExtension: contextPolicy=revision
       "args": "Use callSchema; opVersion/schemaHash filled by run"
     }
   },
+  "docs": "api.freeform-modeling",
   "runtimeAvailability": "requires_ready_page",
   "additionalDocs": [
     "api.modeling-pitfalls",
@@ -146933,7 +147943,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。",
+    "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -147053,7 +148063,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -147099,11 +148109,11 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cc390b536702446d047d6a6b6376c5229127d20a7f61b47fa9f295083f59aff2"
+  "docsHash": "sha256:4886459e31625bd923d2d441ef5730b42219d7fe4cb074899e8f1a8e5e3bd94c"
 }
 ```
 
-## 工具 surfaceBridge · 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints
+## 工具 surfaceBridge · 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains
 
 ```json
 {
@@ -147114,85 +148124,186 @@ workbench.invokeExtension: contextPolicy=revision
     "additionalProperties": false,
     "properties": {
       "a": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "refIndex": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 15
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "refIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15
+              },
+              "edgeId": {
+                "type": "integer",
+                "minimum": 0,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "faceId": {
+                "type": "integer",
+                "minimum": 0,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "continuity": {
+                "enum": [
+                  "G0",
+                  "G1",
+                  "G2"
+                ]
+              }
+            },
+            "required": [
+              "refIndex",
+              "edgeId",
+              "faceId",
+              "continuity"
+            ]
           },
-          "edgeId": {
-            "type": "integer",
-            "minimum": 0,
-            "unit": "1",
-            "quantityKind": "index",
-            "quantizationPolicy": "none"
-          },
-          "faceId": {
-            "type": "integer",
-            "minimum": 0,
-            "unit": "1",
-            "quantityKind": "index",
-            "quantizationPolicy": "none"
-          },
-          "continuity": {
-            "enum": [
-              "G0",
-              "G1",
-              "G2"
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "refIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15
+              },
+              "faceId": {
+                "type": "integer",
+                "minimum": 0,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "edgeIds": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "unit": "1",
+                  "quantityKind": "index",
+                  "quantizationPolicy": "none"
+                },
+                "minItems": 1,
+                "maxItems": 16,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "continuity": {
+                "enum": [
+                  "G0",
+                  "G1",
+                  "G2"
+                ]
+              }
+            },
+            "required": [
+              "refIndex",
+              "faceId",
+              "edgeIds",
+              "continuity"
             ]
           }
-        },
-        "required": [
-          "refIndex",
-          "edgeId",
-          "faceId",
-          "continuity"
         ]
       },
       "b": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "refIndex": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 15
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "refIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15
+              },
+              "edgeId": {
+                "type": "integer",
+                "minimum": 0,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "faceId": {
+                "type": "integer",
+                "minimum": 0,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "continuity": {
+                "enum": [
+                  "G0",
+                  "G1",
+                  "G2"
+                ]
+              }
+            },
+            "required": [
+              "refIndex",
+              "edgeId",
+              "faceId",
+              "continuity"
+            ]
           },
-          "edgeId": {
-            "type": "integer",
-            "minimum": 0,
-            "unit": "1",
-            "quantityKind": "index",
-            "quantizationPolicy": "none"
-          },
-          "faceId": {
-            "type": "integer",
-            "minimum": 0,
-            "unit": "1",
-            "quantityKind": "index",
-            "quantizationPolicy": "none"
-          },
-          "continuity": {
-            "enum": [
-              "G0",
-              "G1",
-              "G2"
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "refIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15
+              },
+              "faceId": {
+                "type": "integer",
+                "minimum": 0,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "edgeIds": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "unit": "1",
+                  "quantityKind": "index",
+                  "quantizationPolicy": "none"
+                },
+                "minItems": 1,
+                "maxItems": 16,
+                "unit": "1",
+                "quantityKind": "index",
+                "quantizationPolicy": "none"
+              },
+              "continuity": {
+                "enum": [
+                  "G0",
+                  "G1",
+                  "G2"
+                ]
+              }
+            },
+            "required": [
+              "refIndex",
+              "faceId",
+              "edgeIds",
+              "continuity"
             ]
           }
-        },
-        "required": [
-          "refIndex",
-          "edgeId",
-          "faceId",
-          "continuity"
         ]
       },
       "pairing": {
         "enum": [
           "direct",
-          "reverse"
+          "reverse",
+          "auto"
         ]
       },
       "tension": {
@@ -147388,14 +148499,20 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。",
-  "title": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 多段过渡用 a、b 各自的 refIndex、faceId、continuity 和按走向排列的 edgeIds，每侧 1–16 条同面边，允许一侧仍用 edgeId。两侧都开放或都为光顺闭环。闭环以第一侧为锚自动对齐起点。可指定 G0/G1/G2，pairing=auto 自动选方向，direct 沿所列方向，reverse 反转第二侧；单条和两段闭环的首边按曲线参数递增。按折角与弧长配对，断链、歧义、扭转、缺测和超差拒绝。折角仅支持两侧均 G0，不可与 match、sharedTrim 或 sectionBlend 混用。输出独立面或壳，保护源面。freeformReport.kind=chain-bridge 的 seamQuality 按原邻面副本与过渡面的试缝结果逐段测 51 点，edgeId、faceIds 为试缝编号，source 为原引用。间隙上限 0.001 mm，G1 夹角上限 0.1°，G2 另限跨缝曲率差 0.001/mm。G2 边链支持平面、圆柱面、B 样条面，张力 1 的等径同轴圆弧优先用解析柱面。仅限单边的旧调用在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。",
+  "title": "双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
   "category": "surface",
   "synonyms": [
     "surfaceBridge",
     "双边光顺过渡面",
-    "Bridge two separate supported edges with positional, tangent or curvature constraints",
+    "Bridge two supported edges or ordered boundary chains",
     "surface Bridge operation",
+    "多段桥接",
+    "边链桥接",
+    "闭环桥接",
+    "不等段桥接",
+    "开放边链",
+    "曲面桥接",
     "指定边匹配",
     "单边匹配",
     "局部圆收",
@@ -147412,8 +148529,8 @@ workbench.invokeExtension: contextPolicy=revision
     "双边曲面过渡",
     "blend surface"
   ],
-  "description": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
-  "schemaHash": "sha256:08be8f517f1d5b8c5456519ef80b31df65f516e1e0eb3a3ffa70a5586c536adf",
+  "description": "双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
+  "schemaHash": "sha256:b4bb0c21bf2e9695450be05b3749ec40b2d2d8b89db55729d1592f12c953ebec",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -147446,6 +148563,7 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "resultShapeTypes": [
     "face",
+    "shell",
     "solid"
   ],
   "consumesInputs": false,
@@ -147474,7 +148592,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
+    "多段过渡用 a、b 各自的 refIndex、faceId、continuity 和按走向排列的 edgeIds，每侧 1–16 条同面边，允许一侧仍用 edgeId。两侧都开放或都为光顺闭环。闭环以第一侧为锚自动对齐起点。可指定 G0/G1/G2，pairing=auto 自动选方向，direct 沿所列方向，reverse 反转第二侧；单条和两段闭环的首边按曲线参数递增。按折角与弧长配对，断链、歧义、扭转、缺测和超差拒绝。折角仅支持两侧均 G0，不可与 match、sharedTrim 或 sectionBlend 混用。输出独立面或壳，保护源面。freeformReport.kind=chain-bridge 的 seamQuality 按原邻面副本与过渡面的试缝结果逐段测 51 点，edgeId、faceIds 为试缝编号，source 为原引用。间隙上限 0.001 mm，G1 夹角上限 0.1°，G2 另限跨缝曲率差 0.001/mm。G2 边链支持平面、圆柱面、B 样条面，张力 1 的等径同轴圆弧优先用解析柱面。仅限单边的旧调用在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -147588,9 +148706,9 @@ workbench.invokeExtension: contextPolicy=revision
     "kernel": "See test run report; card generation is not proof of kernel execution."
   },
   "contract": {
-    "purpose": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+    "purpose": "双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
     "whenToUse": [
-      "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
+      "多段过渡用 a、b 各自的 refIndex、faceId、continuity 和按走向排列的 edgeIds，每侧 1–16 条同面边，允许一侧仍用 edgeId。两侧都开放或都为光顺闭环。闭环以第一侧为锚自动对齐起点。可指定 G0/G1/G2，pairing=auto 自动选方向，direct 沿所列方向，reverse 反转第二侧；单条和两段闭环的首边按曲线参数递增。按折角与弧长配对，断链、歧义、扭转、缺测和超差拒绝。折角仅支持两侧均 G0，不可与 match、sharedTrim 或 sectionBlend 混用。输出独立面或壳，保护源面。freeformReport.kind=chain-bridge 的 seamQuality 按原邻面副本与过渡面的试缝结果逐段测 51 点，edgeId、faceIds 为试缝编号，source 为原引用。间隙上限 0.001 mm，G1 夹角上限 0.1°，G2 另限跨缝曲率差 0.001/mm。G2 边链支持平面、圆柱面、B 样条面，张力 1 的等径同轴圆弧优先用解析柱面。仅限单边的旧调用在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
     ],
     "whenNotToUse": [
       {
@@ -147600,7 +148718,7 @@ workbench.invokeExtension: contextPolicy=revision
     ],
     "params": {
       "a": {
-        "meaning": "a: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "a: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "none",
         "range": [
           null,
@@ -147608,7 +148726,7 @@ workbench.invokeExtension: contextPolicy=revision
         ]
       },
       "b": {
-        "meaning": "b: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "b: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "none",
         "range": [
           null,
@@ -147616,7 +148734,7 @@ workbench.invokeExtension: contextPolicy=revision
         ]
       },
       "pairing": {
-        "meaning": "pairing: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "pairing: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "none",
         "range": [
           null,
@@ -147624,7 +148742,7 @@ workbench.invokeExtension: contextPolicy=revision
         ]
       },
       "tension": {
-        "meaning": "tension: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "tension: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "dimensionless",
         "range": [
           0.25,
@@ -147633,7 +148751,7 @@ workbench.invokeExtension: contextPolicy=revision
         "default": 0.6
       },
       "toleranceMm": {
-        "meaning": "toleranceMm: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "toleranceMm: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "mm",
         "range": [
           0.001,
@@ -147642,7 +148760,7 @@ workbench.invokeExtension: contextPolicy=revision
         "default": 0.01
       },
       "sectionBlend": {
-        "meaning": "sectionBlend: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "sectionBlend: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "none",
         "range": [
           null,
@@ -147653,7 +148771,7 @@ workbench.invokeExtension: contextPolicy=revision
         }
       },
       "match": {
-        "meaning": "match: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "match: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "none",
         "range": [
           null,
@@ -147664,7 +148782,7 @@ workbench.invokeExtension: contextPolicy=revision
         }
       },
       "sharedTrim": {
-        "meaning": "sharedTrim: 双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+        "meaning": "sharedTrim: 双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
         "unit": "none",
         "range": [
           null,
@@ -147709,6 +148827,7 @@ workbench.invokeExtension: contextPolicy=revision
       ],
       "resultShapeTypes": [
         "face",
+        "shell",
         "solid"
       ],
       "evidence": {
@@ -147879,7 +148998,7 @@ workbench.invokeExtension: contextPolicy=revision
     "synonyms": [
       "surfaceBridge",
       "双边光顺过渡面",
-      "Bridge two separate supported edges with positional, tangent or curvature constraints",
+      "Bridge two supported edges or ordered boundary chains",
       "surface Bridge operation"
     ],
     "status": "experimental",
@@ -147894,9 +149013,9 @@ workbench.invokeExtension: contextPolicy=revision
       "src/modeling/freeform/exact-input.js"
     ]
   },
-  "purpose": "双边光顺过渡面 / Bridge two separate supported edges with positional, tangent or curvature constraints",
+  "purpose": "双边光顺过渡面 / Bridge two supported edges or ordered boundary chains",
   "whenToUse": [
-    "在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
+    "多段过渡用 a、b 各自的 refIndex、faceId、continuity 和按走向排列的 edgeIds，每侧 1–16 条同面边，允许一侧仍用 edgeId。两侧都开放或都为光顺闭环。闭环以第一侧为锚自动对齐起点。可指定 G0/G1/G2，pairing=auto 自动选方向，direct 沿所列方向，reverse 反转第二侧；单条和两段闭环的首边按曲线参数递增。按折角与弧长配对，断链、歧义、扭转、缺测和超差拒绝。折角仅支持两侧均 G0，不可与 match、sharedTrim 或 sectionBlend 混用。输出独立面或壳，保护源面。freeformReport.kind=chain-bridge 的 seamQuality 按原邻面副本与过渡面的试缝结果逐段测 51 点，edgeId、faceIds 为试缝编号，source 为原引用。间隙上限 0.001 mm，G1 夹角上限 0.1°，G2 另限跨缝曲率差 0.001/mm。G2 边链支持平面、圆柱面、B 样条面，张力 1 的等径同轴圆弧优先用解析柱面。仅限单边的旧调用在两条分开的开放边之间新建曲面，每条边选择所属的邻面和连续性。direct 连接同参数方向的两端，reverse 交叉指定对应端。张力控制两端接入侧曲线的尺度。张力为1且两侧均为G1或G2时，沿柱轴平移配对的等半径圆弧优先精确延拓圆柱面，仍核对成品双侧裁边。对最后生成的面核对接缝偏差、法向和曲率。sectionBlend 用于卷面到主面的单向圆收，指定厚度轴 axis、入口比例 entry、出口比例 exit 和入口延伸系数 carry。两侧均用 G2 目标，只接受完整非周期非有理 B 样条等参边，不与普通张力、匹配或退让混用。freeformReport 给出横截面弯曲与两侧接缝抽样，不承诺全域连续。分离边过渡的 seamQuality 另按成品修剪边采样，edges 给出四个端部与各侧位置/法向、曲率覆盖率。以 seamQuality.reached 判断此次采样是否达到请求等级。为 false 时独立面仍可留作修整，需复核超差或缺测的接界。顶层填面误差用于求解诊断，成品预览以 seamQuality 为准。sharedTrim 在同一平背直壁件的两张完整等参 B 样条面间裁出 G1 过渡，退让按支撑面中站弧长标定并回读全带范围，输出独立闭合体。match 模式只调整第一张面，保留参考面与影响带外的原面。在独立非周期 B 样条面上各选一条完整外环边，连续性等级相同。等参匹配允许裁剪参考面，修改面须保留矩形参数外环，最多 16 个内孔，内孔控制范围须完全避开影响带。第一条匹配边还支持单跨四边面的一条非等参裁剪弧，另三边须为等参边。修改面最多 16 个内孔、64 条孔边，孔圈必须位于影响带外。回映孔圈后沿原边和结果边双向采样核验，误差超过 0.000001 mm 则拒绝。trim.loops 回读各孔偏差。裁剪弧的参数曲线须为单跨且沿对边方向严格单调，复合次数最多 12。参数转换偏差与孔圈漂移见 trim。允许有理样条，匹配后控制点权重必须仍为正。指定 influenceMm 为第一面中站影响宽度，strength 为匹配修正比例，完全匹配用 1。可选 match.opposite 追加第一张面的对边 edgeId、第三张参考面及边 target 和方向 pairing。两侧使用同一宽度、强度和连续性，影响带不能重叠，分别回读 boundaries。非等参修改面须先选择裁剪弧，再选其等参对边。第二侧单跨参考边须可按同参数平移对应，偏差上界见 trim.oppositeChart.parameterBoundMm。不可同时指定 sharedTrim 或 tension。按 toleranceMm、0.1° 和 0.001/mm 分级复核，未达到指定等级返回实测数据并拒绝结果。"
   ],
   "whenNotToUse": [
     {
@@ -147919,6 +149038,7 @@ workbench.invokeExtension: contextPolicy=revision
     ],
     "resultShapeTypes": [
       "face",
+      "shell",
       "solid"
     ],
     "evidence": {
@@ -148270,7 +149390,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。",
+    "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -148398,7 +149518,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -148436,7 +149556,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c40db5bf7de2a22bdab11bf5977c2eff90c506523da8529a3d4a139f7083e2c1"
+  "docsHash": "sha256:9bafa3d727d9c5ffe138d7a7a9ebc6074003da532bddc92101b41dd78b154938"
 }
 ```
 
@@ -149556,7 +150676,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -149568,7 +150688,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -149606,7 +150726,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ce676ab7578a3f5c9b4ea666429eb5e88232b9d5e2bf6bc197876a7b636bbd48"
+  "docsHash": "sha256:0f6d670ebc9a60caafe79c164a73a6dd9e22dc9f3d4440aa2405f03729d4ad77"
 }
 ```
 
@@ -151170,7 +152290,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -151182,7 +152302,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -151220,7 +152340,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:563bd2ab2de994f1a104c9f01ab9ad9782c534873d32dc721a38a4727050e011"
+  "docsHash": "sha256:30db3e3676021c62d230ffb827f38e1b7e578a0590dbd46c484a17f798eb659d"
 }
 ```
 
@@ -151320,6 +152440,49 @@ workbench.invokeExtension: contextPolicy=revision
                 },
                 "minItems": 3,
                 "maxItems": 3
+              },
+              "pickRay": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Optional world-space camera ray through the display pick. Requires a unique forward hit within 0.5 mm on this trimmed face.",
+                "required": [
+                  "originMm",
+                  "direction"
+                ],
+                "properties": {
+                  "originMm": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -10000000,
+                      "maximum": 10000000,
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "unit": "mm",
+                    "quantityKind": "length",
+                    "quantizationPolicy": "none"
+                  },
+                  "direction": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -10000,
+                      "maximum": 10000,
+                      "unit": "1",
+                      "quantityKind": "direction",
+                      "quantizationPolicy": "none"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "unit": "1",
+                    "quantityKind": "direction",
+                    "quantizationPolicy": "none"
+                  }
+                }
               }
             },
             "required": [
@@ -151509,7 +152672,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。视口单点可附 scope.pickRay={originMm,direction}，均为世界坐标。射线须正向穿过 pointMm，在该点前后各 0.5 mm 内与指定面有唯一交点，重叠、相切、穿孔或歧义均拒绝。surfaceSculptReport.pick 回读修正量，sourcePointMm 为实际精确点。不传射线保留原 0.08 mm 点选公差。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。before/after.meanSquaredCurvaturePerMm2 为同一批采样点的两主曲率平方和均值，按原面面积元加权。improved 表示该指标下降，缺样时为 null。protectedBoundary 给出内环数和各环按每边 51 点实测的位置与法向漂移。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。",
   "title": "局部曲面变形 / Local soft deformation of a B-spline face",
   "category": "surface",
   "synonyms": [
@@ -151517,6 +152680,12 @@ workbench.invokeExtension: contextPolicy=revision
     "局部曲面变形",
     "Local soft deformation of a B-spline face",
     "surface Sculpt operation",
+    "带孔修顺",
+    "双孔修顺",
+    "双孔曲面修顺",
+    "保护孔边",
+    "局部修顺",
+    "保孔修顺",
     "软编辑",
     "定向推拉",
     "STEP 曲面局部抬高",
@@ -151525,7 +152694,7 @@ workbench.invokeExtension: contextPolicy=revision
     "soft edit"
   ],
   "description": "局部曲面变形 / Local soft deformation of a B-spline face",
-  "schemaHash": "sha256:056fa243846a31ccfe63f04a68dc742a9840276f7e56114066d38ec0fce5ba06",
+  "schemaHash": "sha256:725f4c9d3a3c1c30540a89dc53dd0efd4478d3656661401628a8e5d1a68b908d",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -151586,7 +152755,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。"
+    "编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。视口单点可附 scope.pickRay={originMm,direction}，均为世界坐标。射线须正向穿过 pointMm，在该点前后各 0.5 mm 内与指定面有唯一交点，重叠、相切、穿孔或歧义均拒绝。surfaceSculptReport.pick 回读修正量，sourcePointMm 为实际精确点。不传射线保留原 0.08 mm 点选公差。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。before/after.meanSquaredCurvaturePerMm2 为同一批采样点的两主曲率平方和均值，按原面面积元加权。improved 表示该指标下降，缺样时为 null。protectedBoundary 给出内环数和各环按每边 51 点实测的位置与法向漂移。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -151711,7 +152880,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "局部曲面变形 / Local soft deformation of a B-spline face",
     "whenToUse": [
-      "编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。"
+      "编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。视口单点可附 scope.pickRay={originMm,direction}，均为世界坐标。射线须正向穿过 pointMm，在该点前后各 0.5 mm 内与指定面有唯一交点，重叠、相切、穿孔或歧义均拒绝。surfaceSculptReport.pick 回读修正量，sourcePointMm 为实际精确点。不传射线保留原 0.08 mm 点选公差。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。before/after.meanSquaredCurvaturePerMm2 为同一批采样点的两主曲率平方和均值，按原面面积元加权。improved 表示该指标下降，缺样时为 null。protectedBoundary 给出内环数和各环按每边 51 点实测的位置与法向漂移。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。"
     ],
     "whenNotToUse": [
       {
@@ -152020,7 +153189,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "局部曲面变形 / Local soft deformation of a B-spline face",
   "whenToUse": [
-    "编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。"
+    "编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。视口单点可附 scope.pickRay={originMm,direction}，均为世界坐标。射线须正向穿过 pointMm，在该点前后各 0.5 mm 内与指定面有唯一交点，重叠、相切、穿孔或歧义均拒绝。surfaceSculptReport.pick 回读修正量，sourcePointMm 为实际精确点。不传射线保留原 0.08 mm 点选公差。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。before/after.meanSquaredCurvaturePerMm2 为同一批采样点的两主曲率平方和均值，按原面面积元加权。improved 表示该指标下降，缺样时为 null。protectedBoundary 给出内环数和各环按每边 51 点实测的位置与法向漂移。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。"
   ],
   "whenNotToUse": [
     {
@@ -152507,7 +153676,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -152519,7 +153688,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -152557,7 +153726,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f6999a19595af3743516272258e013437510831df090b51dcbe49425b9e6075a"
+  "docsHash": "sha256:dda953d2c73dc55b9c9cbdebe33806427e09c1c41b938a663c8baec489a8053d"
 }
 ```
 
@@ -153367,7 +154536,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -153379,7 +154548,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -153413,7 +154582,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:64963698d3709035db9ea754fb0f096ee7e7cad87b2f1978d18b96b53e6cb9bb"
+  "docsHash": "sha256:7dcf0191edd95289a079527c52405bb90f694b6404a9b106379f0ce825c78c66"
 }
 ```
 
@@ -156065,7 +157234,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -156077,7 +157246,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -156119,7 +157288,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:66a90d0c405e5c90c870d8b7044a9696c7a4f891ebb60f2a1adb537ebe194590"
+  "docsHash": "sha256:a1289acd9430ad0c226f138058c375d730fc7e79b969ba3ad84353abaa6b4f0f"
 }
 ```
 
@@ -161297,7 +162466,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -161309,7 +162478,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -161347,7 +162516,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:44e654e99e42c1389a2614cabb8e6179195631e228d5d5b9d0a77e37b7a3a090"
+  "docsHash": "sha256:798f8253087ae46c5efe27b04b166cb1ef42139b2f658a89b37e6b841e020599"
 }
 ```
 
@@ -162317,7 +163486,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       },
       {
         "id": "arcProfile",
@@ -162383,7 +163552,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ff7789ce7df058031d4c325eebad199370d845d5f2da170869146a34636d49c8"
+  "docsHash": "sha256:22421e37ccd9567d73cecc0a186f104e91eac6fe757b4f2e5bdaba439fd59372"
 }
 ```
 
@@ -163450,7 +164619,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -163462,7 +164631,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -163500,7 +164669,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:db55d6d3a900f32286993eee726b842138b43d6b641785af0a891700c2a99f95"
+  "docsHash": "sha256:5998e1ff3eb572a434642374e9ac781e995e232543771888eb54ff84d6ef08b0"
 }
 ```
 
@@ -164579,7 +165748,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -164591,7 +165760,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "subdBody",
-        "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
+        "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。"
       },
       {
         "id": "extractFaces",
@@ -164629,7 +165798,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:709d60e259a8dc17278ed001b9d6c9c1710ff0f18bf9b562cd74f3c48d436306"
+  "docsHash": "sha256:67c7225086144f761b45a73a20fd8bf9cbd06074b67d9433e1dc04a6ebafeff2"
 }
 ```
 
@@ -213180,15 +214349,20 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "selectRectangle",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "selectRectangle({context,rect:[left,top,right,bottom],mode?:window|crossing,additive?:false})。坐标相对于当前视口宽高归一化0..1；setView.camera可先明确相机。",
+  "description": "selectRectangle({context,rect:[left,top,right,bottom],mode?:window|crossing,additive?:false,view?:front|top|right|perspective})。坐标按当前单视口或指定子视口宽高归一化0..1，分屏必须指定当前布局中存在的 view；setView.camera可先明确相机。",
   "synonyms": [
     "selectRectangle",
     "框选",
     "多选",
     "实体",
-    "选择"
+    "选择",
+    "四视图框选",
+    "子视口框选",
+    "活动视口框选",
+    "分屏框选",
+    "box selection"
   ],
-  "inputContract": "selectRectangle({context,rect:[left,top,right,bottom],mode?:window|crossing,additive?:false})。坐标相对于当前视口宽高归一化0..1；setView.camera可先明确相机。",
+  "inputContract": "selectRectangle({context,rect:[left,top,right,bottom],mode?:window|crossing,additive?:false,view?:front|top|right|perspective})。坐标按当前单视口或指定子视口宽高归一化0..1，分屏必须指定当前布局中存在的 view；setView.camera可先明确相机。",
   "outputContract": "status=read、selectedIds、context。按当前相机的对象投影包围框选择，隐藏件排除；window须完整包围且整个对象在相机近远深度范围内，crossing对包围盒与近远裁剪面的交点投影后判相交。按包围框而非真实轮廓/孔洞，不做对象间遮挡剔除。左向右拖为window，右向左为crossing，Shift/Ctrl追加，Escape取消鼠标拖框；丢失指针捕获会取消并恢复此前视角控制状态。不修改模型revision。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
@@ -213232,6 +214406,14 @@ workbench.invokeExtension: contextPolicy=revision
           "sessionId",
           "documentId",
           "documentInstanceId"
+        ]
+      },
+      "view": {
+        "enum": [
+          "front",
+          "top",
+          "right",
+          "perspective"
         ]
       },
       "rect": {
@@ -213292,6 +214474,14 @@ workbench.invokeExtension: contextPolicy=revision
           "sessionId",
           "documentId",
           "documentInstanceId"
+        ]
+      },
+      "view": {
+        "enum": [
+          "front",
+          "top",
+          "right",
+          "perspective"
         ]
       },
       "rect": {
@@ -213414,7 +214604,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1868d7ce1e6b11233dfb4aa108c6152f26eb662bf8015252c76c8796e0f981eb"
+  "docsHash": "sha256:26b6ef10358d61d278c2714af2cb114067f595dcd8957103b257fc137c743ea4"
 }
 ```
 
@@ -215779,7 +216969,7 @@ workbench.invokeExtension: contextPolicy=revision
     "缓存"
   ],
   "inputContract": "connect({queries?:string[],toolIds?:string[],limit?:1..10,includeContracts?:boolean,knownCatalogHash?,knownDocsHash?,knownHashes?,compact?}={}); compact:true 且目录和文档哈希同时匹配才返回精简重连，compactApplied 标识是否生效。onboarding.localCad 指向本机 Python 直传。 queries 最多 4 项，limit 是每项返回条数 1..10（默认 5），不是查询条数。toolIds 最多 20 个且自动附带契约。不修改工程，内核启动期间可用。外部AI首次成功连接自动进入专注画布；用户退出后不因重复查询再次收起。原生AI沿用已有布局。layout与getUILayout回读实际布局。",
-  "outputContract": "当前 context/requestContext、canExecute/blockers/nextAction、版本与迁移说明、实体引用和完整工具契约。搜索自动附带卡最多64000字符，contractIdsOmitted 和 contractReadPolicy 明示省略项；显式 toolIds 与按需 getTools 不受字符预算限制。ready 仅为内核状态；canExecute 也计入忙碌、预览与属性草稿。kernelStartup 依次报告 Worker 程序加载、内核下载和初始化。程序加载、下载停滞和启动总时限独立计时。KERNEL_LOADING 时等待页面就绪，不提交建模。KERNEL_START_FAILED 且 nextAction=RECOVER_KERNEL 时先核对有无原任务或未确认写入，再用 recoverKernel 恢复已提交工程；核对新修订后执行尚未尝试的步骤。UI_TASK_ACTIVE 配合 manualTask.kind=propertyDraft、featureId 和 nextAction=FINISH_UI_TASK 指示当前人工草稿阻止写入。仍可发现和读取；由设计人员应用或取消，先核对新状态再提交。详见 api.workflow。",
+  "outputContract": "当前 context/requestContext、canExecute/blockers/nextAction、版本与迁移说明、实体引用和完整工具契约。搜索并请求契约时完整工具卡优先，协议的 methodSchemas 表由 info().agentProtocol.methodSchemas 或无查询的 connect() 读取。搜索自动附带卡最多64000字符，contractIdsOmitted 和 contractReadPolicy 明示省略项；显式 toolIds 与按需 getTools 不受字符预算限制。ready 仅为内核状态；canExecute 也计入忙碌、预览与属性草稿。kernelStartup 依次报告 Worker 程序加载、内核下载和初始化。程序加载、下载停滞和启动总时限独立计时。KERNEL_LOADING 时等待页面就绪，不提交建模。KERNEL_START_FAILED 且 nextAction=RECOVER_KERNEL 时先核对有无原任务或未确认写入，再用 recoverKernel 恢复已提交工程；核对新修订后执行尚未尝试的步骤。UI_TASK_ACTIVE 配合 manualTask.kind=propertyDraft、featureId 和 nextAction=FINISH_UI_TASK 指示当前人工草稿阻止写入。仍可发现和读取；由设计人员应用或取消，先核对新状态再提交。详见 api.workflow。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -215890,7 +217080,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a7b8437adac23072ba8301cae0b03031b1b40ad6d5c9e3ac3402e4d1ffccb704"
+  "docsHash": "sha256:135ece780c70a811528ee4a1688e202fcb6c2886400166e0ff395b233ae1fa18"
 }
 ```
 
@@ -217033,7 +218223,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -217063,7 +218253,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:51392e44f786d696f3d4f5e75dc60627ebbc8caacba692872c0b0bb4651fbd1c"
+  "docsHash": "sha256:83d75c5a142e7ddf8efb4f3f9c6b5c40fd749418becd281e600864a1207fea1c"
 }
 ```
 
@@ -217251,7 +218441,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -217269,7 +218459,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6691c9ee912aac94cd6372374ffd3a1956d68df89d0cfe246687e48ca0dcb21c"
+  "docsHash": "sha256:b35ac6a4783980856f1d8c4d1b3ef0c8528b8dbf8085f2df7789d9afdf5a4d74"
 }
 ```
 
@@ -218121,7 +219311,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -218139,7 +219329,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2b51f54ac98de503be1b589f4ccba30dceba6eded38d25b4dd383528086b5f6b"
+  "docsHash": "sha256:afd24f59d58eaf53879d3c26e4b75ea9bd5d585044bc38297e965cb13e88e60c"
 }
 ```
 
@@ -218514,7 +219704,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -218532,7 +219722,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bf82e9784d3d38ca0c83ea16c45e8923dd5e07b7f066bc31df6cd00d50c69d3c"
+  "docsHash": "sha256:9eac3a3bb847767764af7ed915ab89b02cceda1d3cc72632a0360483f3264676"
 }
 ```
 
@@ -218917,7 +220107,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -218935,7 +220125,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e6f5ad4dd575114ecae46c59dfeff1d36698d6368d6c9541524e0eba2d09939b"
+  "docsHash": "sha256:c6508a76784dea53ecfc655200fc08a9ae399d050f4f5b2cc6d9a611aa66107a"
 }
 ```
 
@@ -219139,7 +220329,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectProfile",
@@ -219153,7 +220343,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d1f55432bdfe7f0df04a16ec3b9c93c15144dc15cf1d65d49015dc9024daaca2"
+  "docsHash": "sha256:e185c6004950af9471a208f58d2a764c7314768f6dae4071832e59fe223fa7da"
 }
 ```
 
@@ -219347,7 +220537,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -219369,7 +220559,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:413fdb6c63171d1673245b36cf7b92656808579314af79ba9e11e1826a690b8d"
+  "docsHash": "sha256:e69c0f92f945cd0d77c8ad974ffef09f23ccbc381c1fe578a650ed9e07ba338d"
 }
 ```
 
@@ -220066,7 +221256,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       },
       {
         "id": "vectorProfile",
@@ -220124,7 +221314,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:bdf6a3579b09e8db6c215aef132e69f940d9a8994c67cc538c3edd78f18dde68"
+  "docsHash": "sha256:64fa6473dc8a3d96f86a283bab8d3ad2f212f9344618304aa87745d4a365e4fb"
 }
 ```
 
@@ -220322,7 +221512,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       },
       {
         "id": "vectorProfile",
@@ -220384,7 +221574,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4a9381f55db925e04cbb9809538a5717b426c95ae166d962cc512d8e4038fbee"
+  "docsHash": "sha256:2618d49c13fd3c0f95121e23b0bbf65b279da11b15bb4954fed438fb9ba4fe3c"
 }
 ```
 
@@ -220588,7 +221778,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -220610,7 +221800,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d595c14035387092b2bedc71446cd12a88d85f63c96666b48d9b22febc200661"
+  "docsHash": "sha256:a42affc8f8d2530f6f3a4eb3ca8be664854f7f403ecc0c50688619d4094b48fe"
 }
 ```
 
@@ -220803,7 +221993,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       },
       {
         "id": "vectorProfile",
@@ -220861,7 +222051,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2477b7aaffb6035b5cfe90527eaac93026e07132819a483e454d7e706a36fb3a"
+  "docsHash": "sha256:22df6e8239b6ef123464ec7d4b77d94bb58ecc367481676824659be2287bb029"
 }
 ```
 
@@ -221119,7 +222309,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -221137,7 +222327,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d37371d2d80a16acd7ca97fa8377d181e764392e6ecf650d95dad0bb2e44f060"
+  "docsHash": "sha256:f08937bb26a0ab703a33cb04b166d02aa4677d480c75a13eccfd4080595c5939"
 }
 ```
 
@@ -222268,7 +223458,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -222286,7 +223476,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:13ab3d40a24552cb53a675f4ebd07a2224c42b4c357eba16ed996bd3402dc29b"
+  "docsHash": "sha256:e9f5ceefdf508f342ee734e5c0ad4fa6e2d713c767224afeca5bfbaf675fa176"
 }
 ```
 
@@ -222496,7 +223686,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -222514,7 +223704,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ab38064c2818c54dbfe47df3d811a29357b16561377e168028f5008ceac31bd4"
+  "docsHash": "sha256:7ac8dfe8c9853e20cf5153d7041e5d113575539380483e55ee922d7565f50f2c"
 }
 ```
 
@@ -222770,7 +223960,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -222788,7 +223978,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1d040587bf55c843d03d013b55b167397270b5cdf2e6ae82fefee50c7a611e5b"
+  "docsHash": "sha256:4df30ea04f48058620aef023c0bc264cd543f1eb29577da2df558e51f2077708"
 }
 ```
 
@@ -222809,20 +223999,29 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "inspectDraft",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "inspectDraft({context,bodyId,pullDirection:[0,0,1],thresholdDeg:2})；用户决定阈值。",
+  "description": "inspectDraft({context,bodyId,pullDirection:[0,0,1],thresholdDeg:2,curveSamples:11})。阈值按要求提供。可选 curveSamples 为每轴 3–15 点，非平面采样总数上限 16384，省略时仅检查解析平面。",
   "synonyms": [
     "inspectDraft",
     "拔模检查",
     "拉出方向",
-    "平面倾角"
+    "平面倾角",
+    "曲面疑似倒扣",
+    "疑似倒扣",
+    "拉模方向",
+    "脱模方向",
+    "检查拔模",
+    "曲面拔模",
+    "拔模采样",
+    "draft inspection"
   ],
-  "inputContract": "inspectDraft({context,bodyId,pullDirection:[0,0,1],thresholdDeg:2})；用户决定阈值。",
-  "outputContract": "返回每个解析平面的精确有符号倾角与封口面分类；非平面返回 unsupported。负倾角不等于已证明倒扣。",
+  "inputContract": "inspectDraft({context,bodyId,pullDirection:[0,0,1],thresholdDeg:2,curveSamples:11})。阈值按要求提供。可选 curveSamples 为每轴 3–15 点，非平面采样总数上限 16384，省略时仅检查解析平面。",
+  "outputContract": "返回平面倾角与封口面分类。指定曲面采样时 curved.points 给出面号、世界坐标 pointMm、signedAngleDeg 和分类。核对 validSamples、outsideTrim、missingSamples 和 unverifiedFaceIds。fullReleaseVerified 为 false。负倾角不等于已证明倒扣。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [
+    "SIZE_LIMIT",
     "PARAM_SCHEMA_INVALID",
     "PARAM_RANGE_INVALID",
     "STALE_REFERENCE",
@@ -222867,6 +224066,11 @@ workbench.invokeExtension: contextPolicy=revision
       "bodyId": {
         "type": "string",
         "minLength": 1
+      },
+      "curveSamples": {
+        "type": "integer",
+        "minimum": 3,
+        "maximum": 15
       },
       "pullDirection": {
         "type": "array",
@@ -222928,6 +224132,11 @@ workbench.invokeExtension: contextPolicy=revision
         "type": "string",
         "minLength": 1
       },
+      "curveSamples": {
+        "type": "integer",
+        "minimum": 3,
+        "maximum": 15
+      },
       "pullDirection": {
         "type": "array",
         "minItems": 3,
@@ -222966,7 +224175,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "inspection",
     "groupTitle": "测量、拓扑与质量检查",
-    "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。",
+    "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。",
     "alternatives": [
       {
         "id": "measure",
@@ -223032,7 +224241,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c4bb075686f6b591bc6fc75e778afc14dc9b49ffd60b05a144e5b3c86c065c8c"
+  "docsHash": "sha256:b1dce89276562d260ff9ccdf019566df51e4832e9d318bbab26a44cde6a796eb"
 }
 ```
 
@@ -223422,7 +224631,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       },
       {
         "id": "vectorProfile",
@@ -223480,7 +224689,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e35135f0ecdd3eeb72725888fbdd24378397aa924389dc77b6a8340ea6b8c871"
+  "docsHash": "sha256:f4bca615303577cd789d94bf38a920ee276aa1d830210034a6d03facab4abcad"
 }
 ```
 
@@ -223661,7 +224870,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       },
       {
         "id": "vectorProfile",
@@ -223719,7 +224928,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:c4700b427566f0bb7b1c84019d2897606b6b0dfd6b09a9a721a3fa82b3011d06"
+  "docsHash": "sha256:841a5f21a4c372432d627e9814fb8f38d7f813765b05dc617a69bc5f3a220429"
 }
 ```
 
@@ -223906,7 +225115,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       },
       {
         "id": "vectorProfile",
@@ -223964,7 +225173,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:112845b14260b469aa196853feba8a1f191c18adc67c20780919e9a987ddd516"
+  "docsHash": "sha256:4bdc23a248c930d8038598830cc381577f29f65ac17135d6eec7e91a4c77cde5"
 }
 ```
 
@@ -224134,7 +225343,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "sketchProfile",
-        "chooseWhen": "保存可编辑解析图元与稳定 entity ID 的二维线框/平面面。"
+        "chooseWhen": "保存稳定 entity ID 的二维线框或平面。独立直线和整圆用 constraints 记录已接受的关系，省略时不锁定。"
       },
       {
         "id": "vectorProfile",
@@ -224192,7 +225401,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d17cc75b89d40c87a80dfe94db4dcd14aab14d464cebfa857d312c8df43a36b7"
+  "docsHash": "sha256:96473c530abac515ca6b899d2c901e3b89e5940248afb750532a11fa51a90b41"
 }
 ```
 
@@ -226706,6 +227915,44 @@ workbench.invokeExtension: contextPolicy=revision
               },
               "calibrateMetal": {
                 "type": "boolean"
+              },
+              "studio": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "softboxWidth": {
+                    "type": "number",
+                    "minimum": 0.12,
+                    "maximum": 0.6
+                  },
+                  "highlightSoftness": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "exposure": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 1.5
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "softboxWidth"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "highlightSoftness"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "exposure"
+                    ]
+                  }
+                ]
               }
             },
             "required": [
@@ -226735,6 +227982,11 @@ workbench.invokeExtension: contextPolicy=revision
               {
                 "required": [
                   "calibrateMetal"
+                ]
+              },
+              {
+                "required": [
+                  "studio"
                 ]
               }
             ]
@@ -227032,6 +228284,25 @@ workbench.invokeExtension: contextPolicy=revision
             "additionalProperties": false,
             "properties": {
               "action": {
+                "const": "seamLocation"
+              },
+              "operation": {
+                "enum": [
+                  "locate",
+                  "return"
+                ]
+              }
+            },
+            "required": [
+              "action",
+              "operation"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
                 "const": "compareCapture"
               },
               "slot": {
@@ -227299,6 +228570,13 @@ workbench.invokeExtension: contextPolicy=revision
     "鼠标移动",
     "鼠标旋转",
     "手柄",
+    "摄影棚柔光",
+    "柔光",
+    "曝光",
+    "高光过渡",
+    "接缝定位",
+    "定位最差接缝",
+    "返回产品视图",
     "同机位对比",
     "保存画面A",
     "采集画面B",
@@ -227443,7 +228721,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ced66173bf81da18af9eccb3bf2eed7990758fb91bd7c411e7e471dc04a631a9"
+  "docsHash": "sha256:aaa98778d5cd346686a31b46e9309b70625a06549cda651ebd6065e820fb7fdd"
 }
 ```
 

@@ -201,7 +201,7 @@
       },
       {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -219,5 +219,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ab38064c2818c54dbfe47df3d811a29357b16561377e168028f5008ceac31bd4"
+  "docsHash": "sha256:7ac8dfe8c9853e20cf5153d7041e5d113575539380483e55ee922d7565f50f2c"
 }

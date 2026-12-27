@@ -71,6 +71,44 @@
               },
               "calibrateMetal": {
                 "type": "boolean"
+              },
+              "studio": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "softboxWidth": {
+                    "type": "number",
+                    "minimum": 0.12,
+                    "maximum": 0.6
+                  },
+                  "highlightSoftness": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "exposure": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 1.5
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "softboxWidth"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "highlightSoftness"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "exposure"
+                    ]
+                  }
+                ]
               }
             },
             "required": [
@@ -100,6 +138,11 @@
               {
                 "required": [
                   "calibrateMetal"
+                ]
+              },
+              {
+                "required": [
+                  "studio"
                 ]
               }
             ]
@@ -397,6 +440,25 @@
             "additionalProperties": false,
             "properties": {
               "action": {
+                "const": "seamLocation"
+              },
+              "operation": {
+                "enum": [
+                  "locate",
+                  "return"
+                ]
+              }
+            },
+            "required": [
+              "action",
+              "operation"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
                 "const": "compareCapture"
               },
               "slot": {
@@ -664,6 +726,13 @@
     "鼠标移动",
     "鼠标旋转",
     "手柄",
+    "摄影棚柔光",
+    "柔光",
+    "曝光",
+    "高光过渡",
+    "接缝定位",
+    "定位最差接缝",
+    "返回产品视图",
     "同机位对比",
     "保存画面A",
     "采集画面B",
@@ -808,5 +877,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ced66173bf81da18af9eccb3bf2eed7990758fb91bd7c411e7e471dc04a631a9"
+  "docsHash": "sha256:aaa98778d5cd346686a31b46e9309b70625a06549cda651ebd6065e820fb7fdd"
 }

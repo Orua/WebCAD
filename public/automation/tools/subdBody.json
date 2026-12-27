@@ -885,14 +885,150 @@
           ]
         }
       },
+      "detailLayer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enabled"
+        ],
+        "description": "One optional reversible level after base edits and brushes. Disable with enabled:false while retaining offsets. Inspect subdApproximation.detailLayer for movedCount. Stale references must be corrected before replay.",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "petals": {
+            "type": "array",
+            "maxItems": 4,
+            "description": "naturalFlower. Use exactRegular. Select each petal once; disabling retains its settings.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "index"
+              ],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3,
+                  "description": "0 +X, 1 +Y, 2 -X, 3 -Y in the cage frame."
+                },
+                "liftMm": {
+                  "type": "number",
+                  "minimum": -5,
+                  "maximum": 5,
+                  "description": "Signed rise of the outer petal."
+                },
+                "curlMm": {
+                  "type": "number",
+                  "minimum": -5,
+                  "maximum": 5,
+                  "description": "Signed upturn at the rim relative to the inner crown."
+                },
+                "deflectMm": {
+                  "type": "number",
+                  "minimum": -5,
+                  "maximum": 5,
+                  "description": "Lateral bend and twist; protected outlines deflect the crown only."
+                },
+                "falloff": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "maximum": 4,
+                  "description": "Angular smooth-weight exponent. Default 1; larger values narrow the bend."
+                }
+              }
+            }
+          },
+          "protect": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "For smooth four-ring flowers and frames. Check the sewn surface against the brushed base in cage coordinates. Reject over 0.02 mm at sampled bands and protected extrema. Read detailLayer.protection.",
+            "properties": {
+              "centerHole": {
+                "type": "boolean",
+                "description": "Inner rim XYZ band."
+              },
+              "bottom": {
+                "type": "boolean",
+                "description": "Underside XYZ band and minimum Z."
+              },
+              "outline": {
+                "type": "boolean",
+                "description": "Outer rim XY band; all sectors also checks XY envelope. Z may rise."
+              },
+              "outlineSectors": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 15
+                },
+                "description": "Optional angular sectors of the projected rim to check, starting from +X."
+              }
+            }
+          },
+          "offsets": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "parent",
+                "u",
+                "v",
+                "deltaMm"
+              ],
+              "properties": {
+                "parent": {
+                  "type": "string",
+                  "maxLength": 15,
+                  "description": "Ordered zero-based cage face vertex IDs joined with colons, e.g. 0:16:17:1. U follows the first edge, V the last edge in reverse."
+                },
+                "u": {
+                  "type": "number",
+                  "enum": [
+                    0,
+                    0.5,
+                    1
+                  ]
+                },
+                "v": {
+                  "type": "number",
+                  "enum": [
+                    0,
+                    0.5,
+                    1
+                  ]
+                },
+                "deltaMm": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "Displace a shared first-level handle once in cage-local XYZ millimeters. Duplicate aliases are rejected."
+                }
+              }
+            }
+          }
+        }
+      },
       "conversionMode": {
         "type": "string",
         "enum": [
           "fitted",
           "exactRegular",
-          "adaptive"
+          "adaptive",
+          "adaptiveSmooth",
+          "adaptiveStrict"
         ],
-        "description": "fitted (default) fits limit samples independently and refits shared boundaries if the first sewing leaves free or nonmanifold edges on a smooth cage. Read conversion.initialSewing and conversion.seams if refitting occurs. adaptive refines high-error spans once (up to 17 stations per axis) before applying the final volume gate. The accepted result, including any fallback, must meet fittingTolerance and have less than 2% relative volume error. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason."
+        "description": "For new smooth cages specify exactRegular and sampleDepth:4, as in the creation form. Omitting the mode preserves legacy behavior (explicit cage: fitted, template: exactRegular). fitted fits limit samples independently and refits shared boundaries if the first sewing leaves free or nonmanifold edges on a smooth cage. Read conversion.initialSewing and conversion.seams if refitting occurs. adaptive refines high-error spans once (up to 17 stations per axis) before applying the final volume gate. adaptiveSmooth also checks 51 stations per sewn edge, refining irregular spans with a normal jump over 0.30 degrees. Design creases are position-only. Read conversion.adaptive.normalTriggers, positionTriggered, warning, before.dense, after.dense and conversion.seams.dense. If refinement fails, only a valid initial result can be retained with a warning. adaptiveStrict rejects missed angle targets or failed refinements. The accepted result, including any fallback, must meet fittingTolerance and have less than 2% relative volume error. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Read subdApproximation.conversionSummary for actualMode (exactRegular, mixed or fitted), exactPatchCount and fittedPatchCount. conversion describes requested mode and fallbackReason when present. A direct fitted result has no conversion."
       },
       "sampleDepth": {
         "type": "integer",
@@ -959,6 +1095,19 @@
     "细分曲面体",
     "Catmull–Clark cage to sewn B-spline solid",
     "subd Body operation",
+    "四瓣花",
+    "自由花瓣",
+    "单瓣卷起",
+    "卷起一瓣",
+    "分瓣",
+    "外翻",
+    "局部细节层",
+    "细节层",
+    "光顺加密",
+    "严格光顺加密",
+    "自然花瓣",
+    "异形框扣",
+    "月亮",
     "误差加密",
     "自适应拟合",
     "特殊顶点",
@@ -974,7 +1123,7 @@
     "organic sculpt"
   ],
   "description": "细分曲面体 / Catmull–Clark cage to sewn B-spline solid",
-  "schemaHash": "sha256:40385b53b8c960ad151b4d3db54c99cc5ab07c47c11a9cc3c6d3ccdc90bd3560",
+  "schemaHash": "sha256:684cd6bc8477d085f5c3321508cd9d386d69897dde7c007aca09bec7ae52e1c9",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -1129,7 +1278,8 @@
       "sampleDepth": 4,
       "fitGrid": 9,
       "fittingTolerance": 0.03,
-      "sewingTolerance": 0.05
+      "sewingTolerance": 0.05,
+      "conversionMode": "exactRegular"
     },
     "refs": []
   },
@@ -1221,7 +1371,8 @@
       "sampleDepth": 4,
       "fitGrid": 9,
       "fittingTolerance": 0.03,
-      "sewingTolerance": 0.05
+      "sewingTolerance": 0.05,
+      "conversionMode": "exactRegular"
     },
     "refs": []
   },
@@ -1314,6 +1465,7 @@
         "fitGrid": 9,
         "fittingTolerance": 0.03,
         "sewingTolerance": 0.05,
+        "conversionMode": "exactRegular",
         "__unknownField": true
       },
       "errorCode": "PARAM_SCHEMA_INVALID",
@@ -1381,8 +1533,19 @@
           "behavior": "omitted; retain the operation source default"
         }
       },
+      "detailLayer": {
+        "meaning": "One optional reversible level after base edits and brushes. Disable with enabled:false while retaining offsets. Inspect subdApproximation.detailLayer for movedCount. Stale references must be corrected before replay.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
       "conversionMode": {
-        "meaning": "fitted (default) fits limit samples independently and refits shared boundaries if the first sewing leaves free or nonmanifold edges on a smooth cage. Read conversion.initialSewing and conversion.seams if refitting occurs. adaptive refines high-error spans once (up to 17 stations per axis) before applying the final volume gate. The accepted result, including any fallback, must meet fittingTolerance and have less than 2% relative volume error. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Inspect conversion.exactPatchCount, fittedPatchCount and fallbackReason.",
+        "meaning": "For new smooth cages specify exactRegular and sampleDepth:4, as in the creation form. Omitting the mode preserves legacy behavior (explicit cage: fitted, template: exactRegular). fitted fits limit samples independently and refits shared boundaries if the first sewing leaves free or nonmanifold edges on a smooth cage. Read conversion.initialSewing and conversion.seams if refitting occurs. adaptive refines high-error spans once (up to 17 stations per axis) before applying the final volume gate. adaptiveSmooth also checks 51 stations per sewn edge, refining irregular spans with a normal jump over 0.30 degrees. Design creases are position-only. Read conversion.adaptive.normalTriggers, positionTriggered, warning, before.dense, after.dense and conversion.seams.dense. If refinement fails, only a valid initial result can be retained with a warning. adaptiveStrict rejects missed angle targets or failed refinements. The accepted result, including any fallback, must meet fittingTolerance and have less than 2% relative volume error. See conversion.adaptive before and after. exactRegular attempts direct bicubic conversion in smooth valence-four neighborhoods. Read subdApproximation.conversionSummary for actualMode (exactRegular, mixed or fitted), exactPatchCount and fittedPatchCount. conversion describes requested mode and fallbackReason when present. A direct fitted result has no conversion.",
         "unit": "none",
         "range": [
           null,
@@ -1612,7 +1775,8 @@
           "sampleDepth": 4,
           "fitGrid": 9,
           "fittingTolerance": 0.03,
-          "sewingTolerance": 0.05
+          "sewingTolerance": 0.05,
+          "conversionMode": "exactRegular"
         },
         "refs": []
       },
@@ -1704,7 +1868,8 @@
           "sampleDepth": 4,
           "fitGrid": 9,
           "fittingTolerance": 0.03,
-          "sewingTolerance": 0.05
+          "sewingTolerance": 0.05,
+          "conversionMode": "exactRegular"
         },
         "refs": []
       },
@@ -1797,6 +1962,7 @@
             "fitGrid": 9,
             "fittingTolerance": 0.03,
             "sewingTolerance": 0.05,
+            "conversionMode": "exactRegular",
             "__unknownField": true
           },
           "errorCode": "PARAM_SCHEMA_INVALID",
@@ -2124,6 +2290,7 @@
       "args": "Use callSchema; opVersion/schemaHash filled by run"
     }
   },
+  "docs": "api.freeform-modeling",
   "runtimeAvailability": "requires_ready_page",
   "additionalDocs": [
     "api.modeling-pitfalls",
@@ -2147,7 +2314,7 @@
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "用封闭四边控制笼塑造不对称体块并生成缝合 B 样条实体。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。",
+    "chooseWhen": "用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -2267,7 +2434,7 @@
       },
       {
         "id": "surfaceBridge",
-        "chooseWhen": "在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。"
+        "chooseWhen": "单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。"
       },
       {
         "id": "projectCurveOnFace",
@@ -2313,5 +2480,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cc390b536702446d047d6a6b6376c5229127d20a7f61b47fa9f295083f59aff2"
+  "docsHash": "sha256:4886459e31625bd923d2d441ef5730b42219d7fe4cb074899e8f1a8e5e3bd94c"
 }
