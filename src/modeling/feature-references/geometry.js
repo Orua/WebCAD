@@ -305,6 +305,76 @@ export function inspectReferenceGeometry(shape, cad, { bridgeCurves = false, ext
   } finally { [...nativeFaces, ...nativeEdges].forEach(dispose); }
 }
 
+// Rectangular revolutions have two coaxial cylinders and two annular
+// ends. Classify each rim by *both* supports. When a half turn grows,
+// the radial planes stop being extrema and must not invalidate the ends.
+export function revolutionRoles(geometry,shape,cad){
+  const {faces,edges}=geometry;
+  const walls=faces.filter(f=>f.type==='CYLINDRE');
+  if(walls.length!==2||![4,6].includes(faces.length)||edges.filter(e=>e.type==='CIRCLE').length!==4||
+     faces.some(f=>f.type!=='CYLINDRE'&&!f.normal))return geometry;
+  const native=shape.faces;
+  try{
+    const sides=walls.map(f=>({...cylinderAxisEvidence(native[f.id],cad),id:f.id})).sort((a,b)=>a.radius-b.radius);
+    const [inner,outer]=sides;
+    if(outer.radius-inner.radius<1e-6||inner.vector.some((x,i)=>x!==outer.vector[i]||inner.offset[i]!==outer.offset[i]))return geometry;
+    const caps=faces.filter(f=>f.extreme&&Math.abs(dot(f.normal,inner.vector))>1-1e-9);
+    if(caps.length!==2||caps[0].role===caps[1].role||caps.some(f=>f.wireCount!==(faces.length===4?2:1)))return geometry;
+    const mapped=edges.map(e=>{
+      if(e.type!=='CIRCLE')return e;
+      const cap=caps.find(f=>e.adjacentFaceIds.includes(f.id)),wall=sides.findIndex(f=>e.adjacentFaceIds.includes(f.id));
+      if(!cap||wall<0)return e;
+      return {...e,role:JSON.stringify(['turned-rim',cap.role,wall])};
+    });
+    const roles=mapped.filter(e=>e.type==='CIRCLE').map(e=>e.role);
+    if(roles.some(r=>!r?.startsWith('["turned-rim",'))||new Set(roles).size!==4)return geometry;
+    const topologyGuard=contractHash(['annular-section',inner.vector,inner.offset,faces.length,edges.length,roles.sort()]);
+    return {...geometry,edges:mapped,topologyGuard};
+  }finally{native.forEach(dispose);}
+}
+
+// Profile circles are split into arcs. Preserve the selected half using
+// its radial midpoint and bore axis, independent of the hole diameter.
+export function extrudedRimRoles(geometry,shape,cad){
+  const native=shape.edges;
+  try{
+    return {...geometry,edges:geometry.edges.map(e=>{
+      if(e.type!=='CIRCLE'||e.role||e.adjacentFaceIds?.length!==2)return e;
+      const adjacent=e.adjacentFaceIds.map(id=>geometry.faces[id]);
+      const end=adjacent.find(f=>f.extreme&&f.wireCount>1),wall=adjacent.find(f=>f.type==='CYLINDRE');
+      if(!end||!wall?.role)return e;
+      const edge=native[e.id],circle=circleEvidence(edge,cad);
+      if(Math.abs(dot(circle.normal,end.normal))<1-1e-9||
+         Math.abs(cad.measureLength(edge)/circle.radius-Math.PI)>1e-6)return e;
+      const radial=unit(subtract(tuple(edge.pointAt(.5)),circle.center));
+      if(!radial)return e;
+      return {...e,role:JSON.stringify(['profile-half-rim',end.role,wall.role,radial.map(quantize)])};
+    })};
+  }finally{native.forEach(dispose);}
+}
+
+// All four drafted walls change their normals together. Require exactly
+// the six signed sides and twelve distinct adjacencies of a tapered box.
+export function draftedStockRoles(geometry,source){
+  const {faces,edges}=geometry;
+  if(source.params.faceIds?.length!==4||faces.length!==6||edges.length!==12||
+    faces.some(f=>!f.normal||f.wireCount!==1||!f.extreme))return geometry;
+  const sides=faces.map(f=>{
+    const i=f.normal.findIndex(x=>Math.abs(x)>Math.SQRT1_2);
+    return i<0?null:Math.sign(f.normal[i])*(i+1);
+  });
+  if(sides.includes(null)||new Set(sides).size!==6)return geometry;
+  const roles=edges.map(e=>{
+    if(e.type!=='LINE'||e.adjacentFaceIds?.length!==2)return null;
+    const pair=e.adjacentFaceIds.map(i=>sides[i]).sort((a,b)=>a-b);
+    if(Math.abs(pair[0])===Math.abs(pair[1]))return null;
+    return JSON.stringify(['draft-edge',pair]);
+  });
+  if(roles.includes(null)||new Set(roles).size!==12)return geometry;
+  const topologyGuard=contractHash(['draft-stock',source.op,source.refs[0],source.params.pullDirection,[...roles].sort()]);
+  return {...geometry,topologyGuard,edges:edges.map((e,i)=>({...e,role:roles[i]}))};
+}
+
 // A constraint can tilt a side wall, or a union can change the opposite
 // surface, without changing the selected end of a four-sided extrusion.
 // Require a unique outer plane with a single four-line loop and four distinct

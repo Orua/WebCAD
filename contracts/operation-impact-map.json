@@ -1,4 +1,28 @@
 {
+  "turnedAndDraftedSupports": {
+    "sourcePaths": [
+      "services/WebCADServices/native/occt-worker/deform.hxx",
+      "src/surface-thickness.js",
+      "src/modeling/feature-references/geometry.js",
+      "src/rebuild-references.js"
+    ],
+    "localImpact": "Keep annular end planes and inner versus outer rims distinct on revolutions. Identify split bore arcs and all four drafted sides by local supports. Build a concentric shell only for an entire sphere.",
+    "servicesImpact": "No changes to the service protocol or routing. Shared native code is rebuilt for browser use.",
+    "nativeImpact": "Retry twist trim mismatches with axial refinement and the existing pole limits.",
+    "logoImpact": "No new logo behavior.",
+    "contractImpact": "Keep the trim tolerance at 0.0001 mm. Reject collapsed spherical walls and ambiguous topology.",
+    "documentImpact": "Reuse guarded selections on exact replay. Partial and full revolution histories have distinct guards.",
+    "cacheImpact": "Existing feature signatures record refreshed geometric roles.",
+    "requiredTests": [
+      "tests/turned-stock-regression.test.mjs",
+      "tests/parametric-support-regression.test.mjs",
+      "tests/resize-and-history-regression.test.mjs",
+      "tests/browser-geometry.test.mjs",
+      "tests/loft-and-bend-regression.test.mjs",
+      "tests/dependent-geometry-regression.test.mjs",
+      "tests/history-selector-coverage.test.mjs"
+    ]
+  },
   "parametricSupportUpdates": {
     "sourcePaths": [
       "src/modeling/feature-references/profile-support.js",

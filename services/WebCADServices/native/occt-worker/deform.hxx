@@ -550,8 +550,12 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
   // Independently mapped surfaces and 3D trimming curves must meet the same
   // edge tolerance. Curves sweeping across both face parameters need tighter
   // subdivision, and strong twist needs bounded angular increments.
+  // A sloping trim on a drafted wall can cross the surface knot grid even
+  // for a small twist. Retry a measured miss with finer axial spans. At a
+  // fixed station a twist is rigid, so transverse spans need no subdivision.
+  const bool refineTwist = refineTrim && field.kind == "twist";
   const int divisions = curvedBendingTrim ? (refineTrim ? 144 : 32) : field.kind == "twist" ?
-    std::max(4, static_cast<int>(std::ceil(std::abs(field.angle) / (pi / 20)))) : 4;
+    std::max(refineTwist ? 64 : 4, static_cast<int>(std::ceil(std::abs(field.angle) / (pi / 20)))) : 4;
   const int fitSegments = refineTrim ? 192 : 64;
   const int axialSpans = cylinderSpans(source, field);
   const bool transverse = transverseCylinder(source,field);
@@ -575,7 +579,7 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
       continue;
     }
     int uCount = divisions, vCount = divisions;
-    if (curvedBendingTrim) {
+    if (curvedBendingTrim || refineTwist) {
       BendSpan alongU, alongV;
       auto pole = [&](int u, int v) { return surface->Pole(u,v).Transformed(location.Transformation()); };
       for (int u=1; u<=surface->NbUPoles(); ++u) for (int v=1; v<=surface->NbVPoles(); ++v) {
@@ -606,7 +610,7 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
       continue;
     }
     int count = divisions;
-    if (curvedBendingTrim) {
+    if (curvedBendingTrim || refineTwist) {
       BendSpan span;
       for (int i=2; i<=curve->NbPoles(); ++i)
         span.include(curve->Pole(i-1).Transformed(location.Transformation()),curve->Pole(i).Transformed(location.Transformation()),field.axis);
@@ -674,7 +678,7 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
         try {
           rebuilt[branch] = rebuildMappedPcurve(inFaceFrame, sourceBranch.curve, Handle(Geom_BSplineSurface)::DownCast(surface), first, last, branchResidual, reusedSource, fitSegments, context,affineCaps.count(n)!=0);
         } catch (const TrimResidual& error) {
-          if (curvedBendingTrim) throw;
+          if (curvedBendingTrim || field.kind == "twist") throw;
           throw std::runtime_error(error.what());
         }
         if (reusedSource) ++trimsReused;

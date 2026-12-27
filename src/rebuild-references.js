@@ -1,5 +1,6 @@
 import {captureSurfaceBridgeReferences,inspectSurfaceBridgeReferences,rebindSurfaceBridgeReferences} from './modeling/feature-references/bridge.js';
 import {legacyChamferEdges} from './modeling/feature-references/contract.js';
+import {revolutionRoles,extrudedRimRoles,draftedStockRoles} from './modeling/feature-references/geometry.js';
 import {inspectReferenceGeometry,staleTopology,withDrillPlaneRoles,withEndPlaneGuards} from './modeling/feature-references/geometry.js';
 import {captureExtendedReferences,captureFeatureReferences,featureReferencesCover,rebindExtendedReferences,rebindFeatureReferences,supportedReferencePaths} from './modeling/feature-references/feature.js';
 import {multiSourceReferenceSlots,signedFaceOperations} from './modeling/feature-references/contract.js';
@@ -98,6 +99,12 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
       geometry=draftPlaneRoles(geometry,source);
     if(feature.op==='curvedLogo'||feature.op==='flattenFace')geometry=curvedRoles(geometry,source);
     if(endPlaneOperations.has(feature.op)&&paths.length===1)geometry=withEndPlaneGuards(geometry);
+    if(finishing||feature.op==='shell'){
+      if(source?.op==='revolve'||(source?.op==='profileRevolve'&&source.refs.length===1))
+        geometry=revolutionRoles(geometry,shape,cad);
+      if(['draftFaces','draftByPlane'].includes(source?.op))geometry=draftedStockRoles(geometry,source);
+      if(finishing&&source?.op==='profileExtrude')geometry=extrudedRimRoles(geometry,shape,cad);
+    }
     if(feature.op==='faceHole'&&!follow)geometry=withDrillPlaneRoles(geometry);
     if(feature.op==='extendCurve'&&source?.op==='helix'&&!geometry.faces.length&&geometry.edges.length===1){
       const [edge]=geometry.edges;
