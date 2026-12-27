@@ -295,6 +295,13 @@ export function createPageAPI(host){
         cache:{catalogChanged:input.knownCatalogHash!==metadata.catalogHash,docsChanged:input.knownDocsHash!==metadata.docsHash},
         limits:{transport:{...LIMITS.transport},batch:{...LIMITS.batch}},results};
       if((input.includeContracts||toolIds.length)&&ids.length){
+        // Search handshakes need space for the complete matching cards.
+        // The full method schema table remains discoverable via info() and
+        // unfiltered connect(). Never mutate the shared protocol snapshot.
+        if(queries.length&&response.agentProtocol?.methodSchemas){
+          const {methodSchemas,...protocol}=response.agentProtocol;
+          response.agentProtocol={...protocol,methodSchemasSource:'info().agentProtocol.methodSchemas'};
+        }
         const contracts=getTools({ids:ids.slice(0,20),knownHashes:input.knownHashes});
         const omissions=ids.slice(20).map(id=>({id,reason:'ITEM_LIMIT'}));let automaticChars=0;
         // Protocol/schema metadata also consumes the handshake. Reserve room

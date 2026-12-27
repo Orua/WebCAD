@@ -133,6 +133,19 @@ test('search handshake bounds automatic contracts while named and cached reads s
   assert.equal(writes(),0);
 });
 
+test('search contracts leave the full protocol discoverable without mutating other handshakes',()=>{
+  const {api}=fixture();
+  const original=api.connect().agentProtocol;
+  const query=api.connect({queries:['体积','螺丝'],includeContracts:true,limit:3});
+  assert.equal(query.agentProtocol.methodSchemasSource,'info().agentProtocol.methodSchemas');
+  assert.ok(query.contracts.items.every(item=>item.status==='read'&&item.card.id===item.id));
+  for(const id of ['measure','template.screw'])assert.ok(query.contracts.items.some(item=>item.id===id));
+  assert.ok(JSON.stringify(query).length<90000);
+  assert.equal(query.agentProtocol.contractHash,original.contractHash);
+  assert.deepEqual(infoMetadata().agentProtocol.methodSchemas,original.methodSchemas);
+  assert.ok(api.connect().agentProtocol.methodSchemas.setView);
+});
+
 test('connect bounds state and never silently omits contract results',()=>{
   const {api,state}=fixture();
   state.bodies=Array.from({length:30},(_,i)=>({id:'body'+i,mesh:'large payload',sourceBytes:'private'}));
