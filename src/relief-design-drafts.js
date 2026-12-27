@@ -46,7 +46,7 @@ export function validateReliefDesign(input,path='draft'){
   if(v.edits!==undefined){if(!Array.isArray(v.edits)||v.edits.length>256)fail(p+'.edits','最多256笔');fieldSettings.edits=v.edits.map((e,i)=>{const q=p+'.edits['+i+']';object(e,['mode','centerMm','radiusMm','strength','amountMm','targetMm'],q);if(!['raise','lower','flatten','smooth'].includes(e.mode))fail(q+'.mode','不支持的笔刷');const r={mode:e.mode,centerMm:xy(e.centerMm,q+'.centerMm'),radiusMm:number(e.radiusMm,q+'.radiusMm',.001,10000)};for(const [k,a,b]of [['strength',0,1],['amountMm',0,100],['targetMm',-100,100]])if(e[k]!==undefined)r[k]=number(e[k],q+'.'+k,a,b);return r;});}
  }
  if(input.fieldSettings?.servicesQuality!==undefined){const q=input.fieldSettings.servicesQuality,p=path+'.fieldSettings.servicesQuality';object(q,['mode','maxControlSide'],p);
-  if(q.mode!==undefined&&!['adaptive','off'].includes(q.mode))fail(p+'.mode','服务器高精度拟合模式需要 adaptive 或 off');
+  if(q.mode!==undefined&&!['adaptive','off'].includes(q.mode))fail(p+'.mode','高精度拟合模式应选择自适应或关闭');
   if(q.maxControlSide!==undefined&&(!Number.isInteger(q.maxControlSide)||q.maxControlSide<16||q.maxControlSide>1025))fail(p+'.maxControlSide','最大控制网边长需要 16–1025 的整数');
   fieldSettings.servicesQuality={...(q.mode!==undefined?{mode:q.mode}:{}),...(q.maxControlSide!==undefined?{maxControlSide:q.maxControlSide}:{})};}
  // Optional imported height map: covers the support bounding box, maps 0..1 to baseline..baseline+depthMm.

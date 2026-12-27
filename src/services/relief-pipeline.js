@@ -173,7 +173,7 @@ export function verifyLocalQualityFit(params,report){
  const stride=Math.max(1,Math.floor(Math.sqrt(t.C*t.R/40000))),ci=[],ri=[];for(let i=0;i<t.C;i+=stride)ci.push(i);for(let j=0;j<t.R;j+=stride)ri.push(j);
  const z=evaluateQualitySurface(deltas,r.columns,r.rows,W,H,ci.map(i=>i*t.pitchX-W/2),ri.map(j=>j*t.pitchY-H/2));let maxMm=0;
  ri.forEach((j,b)=>ci.forEach((i,a)=>{const k=j*t.C+i;if(t.active[k])maxMm=Math.max(maxMm,Math.abs(params.baselineMm+z[b*ci.length+a]-t.h[k]));}));
- const reported=r.report?.metrics?.training?.maxMm;if(!Number.isFinite(reported)||maxMm>reported+1e-6)fail('RELIEF_RESULT_INVALID',`质量拟合复核偏差 ${maxMm.toFixed(4)} mm 大于服务器报告值`);
+ const reported=r.report?.metrics?.training?.maxMm;if(!Number.isFinite(reported)||maxMm>reported+1e-6)fail('RELIEF_RESULT_INVALID',`质量拟合复核偏差 ${maxMm.toFixed(4)} mm 超过拟合报告记录的误差`);
  const p=q.machiningPrecisionMm,accept=params.fit?.acceptanceToleranceMm??p;
  if(params.fit.deviationPolicy==='strict'&&maxMm>accept+1e-9)fail('RELIEF_RESULT_INVALID',`拟合复核偏差 ${maxMm.toFixed(4)} mm 超过容差`);
  // Independent quality readback is advisory for candidate output; explicit strict callers still reject above.
