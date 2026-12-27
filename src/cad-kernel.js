@@ -27,6 +27,7 @@ import {inspectDesignRequirements} from './design-inspection.js';
 import {findExactDragSnap} from './modeling/interaction/drag-snap.js';
 import * as cad from 'replicad';
 import {exportColoredSTEP, stabilizeSphereLoops} from './modeling/io/step-export.js';
+import {readStepBytes} from './modeling/io/step-reader.js';
 import {build as raisedSpan} from './modeling/details/raisedSpan.js';
 import {build as groupedCut} from './modeling/details/groupedCut.js';
 import {build as boundedFillet} from './modeling/details/boundedFillet.js';
@@ -1003,7 +1004,7 @@ export class CadKernel {
     }else if(['stl','mesh'].includes(item.format))shape=MeshShape.fromAsset(item,this.binaryAssets?.[item.assetHash]);
     else if(item.format==='step'){
       const bytes=exactSourceBytes(item,this.binaryAssets);
-      shape=await cad.importSTEP(new Blob([stabilizeSphereLoops(bytes)]));
+      shape=readStepBytes(stabilizeSphereLoops(bytes));
       shape.sourceBytes=bytes.length;
     }
     else if(['brep','brep-instance'].includes(item.format)){

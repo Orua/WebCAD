@@ -6,6 +6,30 @@ import {CadKernel} from '../src/cad-kernel.js';
 import * as cad from 'replicad';
 import {exportColoredSTEP,stabilizeSphereLoops} from '../src/modeling/io/step-export.js';
 import {upgradeSphereSelections} from '../src/modeling/io/step-history.js';
+import {readStepBytes} from '../src/modeling/io/step-reader.js';
+
+test('STEP cleanup survives failed reads and retained shapes stay independent of later transfers', async()=>{
+  const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
+  cad.setOC(oc);
+  const original=cad.makeBox([0,0,0],[20,10,5]);
+  let first;
+  try{
+    const config={shape:original,name:'验收零件',color:'#347abc'};
+    const bytes=exportColoredSTEP([config],oc);
+    const baseline=bytes.slice();
+    assert.equal(stabilizeSphereLoops(bytes),bytes);
+    first=readStepBytes(bytes);
+    assert.throws(()=>readStepBytes(new TextEncoder().encode('invalid STEP')),/STEP/);
+    for(let i=0;i<8;i++){
+      const next=readStepBytes(exportColoredSTEP([{...config,shape:first}],oc));
+      try{assert.ok(Math.abs(cad.measureVolume(next)-1000)<1e-7);}
+      finally{next.delete();}
+      for(const path of ['/webcad-read.step','/webcad-export.step'])assert.ok(!oc.FS.analyzePath(path).exists);
+    }
+    assert.deepEqual(bytes,baseline);
+    assert.ok(Math.abs(cad.measureVolume(first)-1000)<1e-7);
+  }finally{first?.delete();original.delete();}
+});
 
 const colorsIn = bytes => [...new TextDecoder().decode(bytes).matchAll(/COLOUR_RGB\('[^']*',([^)]*)\)/g)]
   .map(match => match[1].split(',').map(Number).map(value => Math.round(value * 255)));

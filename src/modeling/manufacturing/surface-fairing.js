@@ -1,4 +1,5 @@
 import {binaryHash} from '../../contracts/operation-schema.js';
+import {readStepBytes} from '../io/step-reader.js';
 import {makeSurfaceFairingField} from './surface-fairing-field.js';
 import {remapStepZ} from './surface-fairing-step.js';
 
@@ -63,7 +64,7 @@ export async function buildSurfaceFairing(source,bytes,params,cad,oc,progress=()
   let shape;
   try{
     progress('回读闭合曲面实体');
-    shape=await cad.importSTEP(new Blob([revised.text]));
+    shape=readStepBytes(new TextEncoder().encode(revised.text));
     const after=topology(shape,cad,oc);
     if(!after.closed||after.solidCount!==1||after.faceCount!==before.faceCount)fail('FAIRING_INVALID_SOLID','重拟合后的曲面未形成与源件对应的闭合单实体');
     const cylindersBefore=cylinders(source,cad,oc);

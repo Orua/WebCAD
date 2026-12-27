@@ -4592,10 +4592,12 @@
       "semanticVersion": "step.sphere-loop-1",
       "sourcePaths": [
         "src/modeling/io/step-export.js",
+        "src/modeling/io/step-reader.js",
         "src/modeling/io/step-history.js",
+        "src/modeling/manufacturing/surface-fairing.js",
         "src/exact-source.js"
       ],
-      "localImpact": "Rotate double pole seam loops on STEP read and write in the local OCCT worker.",
+      "localImpact": "Transfer STEP bytes directly in the local OCCT worker, keep double pole seam fixes and release temporary transfer sessions and XCAF attributes.",
       "servicesImpact": "None",
       "nativeImpact": "None",
       "logoImpact": "None",

@@ -1,4 +1,4 @@
-import * as cad from 'replicad';
+import {readStepBytes} from './step-reader.js';
 import {exactSourceBytes} from '../../exact-source.js';
 import {stabilizeSphereLoops} from './step-export.js';
 
@@ -58,8 +58,8 @@ export async function upgradeSphereSelections(doc) {
     }
     let before, after, oldEdges, newEdges;
     try {
-      before = await cad.importSTEP(new Blob([original]));
-      after = await cad.importSTEP(new Blob([corrected]));
+      before = readStepBytes(original);
+      after = readStepBytes(corrected);
       oldEdges = before.edges;
       newEdges = after.edges;
       for (const {params} of children)
