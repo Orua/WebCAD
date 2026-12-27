@@ -40,10 +40,8 @@ READ_METHODS.add('probeBlendRadius');
 READ_METHODS.add('files.inspectInsert');
 JOB_METHODS.add('files.inspectInsert');
 
-const workbenchSchemas={};
-for (const [name, spec] of Object.entries(WORKBENCH_METHOD_CONTRACTS)) {
+for (const name of Object.keys(WORKBENCH_METHOD_CONTRACTS)) {
   const id = `workbench.${name}`;
-  workbenchSchemas[id]=spec.inputSchema;
   if (WORKBENCH_IDENTITY_METHODS.includes(name)) READ_METHODS.add(id);
   else {
     EDIT_METHODS.add(id);
@@ -81,7 +79,7 @@ const contract={schemaVersion:1,adapterVersion:2,protocol:PROTOCOL,hostImportVer
     hostOnly:'该方法由宿主管理，不通过 invoke/submit 包装绕过。若工具卡给出 alternative，使用该公开入口；convertLogoPdf 的 PDF 转换由 webcad_read readLogo({context,sessionFileId,page,allowUpload:true})公开支持，不得把旧适配器 host-only 误报为 PDF 不可用。无公开替代时报告具体方法未开放。',
     notExposed:'当前绑定契约没有开放此方法；有页面文档不等于 MCP 可执行。核对 methodTools 和工具卡 mcpCall；同一版本无新证据时停止换入口/重连/反复查卡。'
   },
-  methodSchemas:{...PAGE_METHOD_SCHEMAS,...workbenchSchemas},contextPolicies:Object.fromEntries([...READ_METHODS,...VIEW_METHODS,...EDIT_METHODS,...EXPORT_METHODS,'run','add','addMany'].map(name=>[name,contextPolicy(name)])),
+  methodSchemas:{...PAGE_METHOD_SCHEMAS},contextPolicies:Object.fromEntries([...READ_METHODS,...VIEW_METHODS,...EDIT_METHODS,...EXPORT_METHODS,'run','add','addMany'].map(name=>[name,contextPolicy(name)])),
   methodTools:Object.fromEntries([...READ_METHODS,...VIEW_METHODS,...EXPORT_METHODS,...JOB_METHODS].map(name=>[name,VIEW_METHODS.has(name)?'webcad_view':EXPORT_METHODS.has(name)?'webcad_artifact':READ_METHODS.has(name)?'webcad_read':'webcad_submit']))};
 export const AGENT_CONTRACT=Object.freeze({...contract,contractHash:contractHash(contract)});
 // A task may think/read for minutes; only a command that changes the document

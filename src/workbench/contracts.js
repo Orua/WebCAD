@@ -1,4 +1,4 @@
-import {IDENTITY_CONTEXT_SCHEMA} from '../page-input-contracts.js';
+import {IDENTITY_CONTEXT_SCHEMA} from '../contracts/identity-context.js';
 
 /**
  * Single registration source for workbench.* page API cards and the versioned

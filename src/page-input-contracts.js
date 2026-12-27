@@ -1,3 +1,5 @@
+import {IDENTITY_CONTEXT_SCHEMA} from './contracts/identity-context.js';
+import {WORKBENCH_METHOD_CONTRACTS} from './workbench/contracts.js';
 import {EXPERIENCE_SCHEMA} from './viewport/experience-schema.js';
 import {LIMITS} from './limits.js';
 import {RECONSTRUCTION_COMPONENT_LIMIT, RECONSTRUCTION_TRIANGLE_LIMIT} from './mesh/reconstruction/limits.js';
@@ -18,7 +20,7 @@ export function pageInput(value,path='args',seen=new Set()){
 }
 const str={type:'string',minLength:1};
 const object=(properties,required=[])=>({type:'object',additionalProperties:false,properties,required});
-export const IDENTITY_CONTEXT_SCHEMA=object({sessionId:str,documentId:str,documentInstanceId:str,revision:{type:'integer',minimum:0},expectedRevision:{type:'integer',minimum:0}},['sessionId','documentId','documentInstanceId']);
+export {IDENTITY_CONTEXT_SCHEMA};
 const revisionContext={...IDENTITY_CONTEXT_SCHEMA,required:['sessionId','documentId','documentInstanceId','expectedRevision']};
 const featureFields={op:str,params:{type:'object'},refs:{type:'array',items:str},name:{type:'string',minLength:1,maxLength:120},placement:PLACEMENT_SCHEMA};
 // Only a single add resolves a live topology token against the current revision.
@@ -32,6 +34,7 @@ const surfaceAnalysisMode=(mode,fields,required=[])=>object({
 const topologyIndices=maxItems=>({type:'array',items:{type:'integer',minimum:0},minItems:1,maxItems,uniqueItems:true});
 const seamScope={sideAt:{type:'number',exclusiveMinimum:0,exclusiveMaximum:1},faceIds:topologyIndices(32),intentionalEdgeIds:topologyIndices(12),faceRoles:{type:'array',maxItems:32,items:object({faceId:{type:'integer',minimum:0},role:{enum:['front','side','back','detail']}},['faceId','role'])},samples:{type:'integer',minimum:8,maximum:121}};
 export const PAGE_METHOD_SCHEMAS={
+ ...Object.fromEntries(Object.entries(WORKBENCH_METHOD_CONTRACTS).map(([name,spec])=>['workbench.'+name,spec.inputSchema])),
  inspectStages:object({context:IDENTITY_CONTEXT_SCHEMA,resourceId:{...str,maxLength:100},expectedChainHash:{type:'string',pattern:'^[0-9a-f]{64}$'},
    decision:{enum:['pending','accept','reject']},note:{type:'string',maxLength:1600}},['context','resourceId']),
  inspectMeshReconstruction:{oneOf:[
