@@ -1,5 +1,6 @@
 import { createRebuildSamplerCache, makeCatmullClarkSampler, validateSubdCage } from './subd-catmark.js';
 import { prepareSubdDetail } from './subd-detail.js';
+import { checkDetailProtection } from './geometry/freeform-core/detail-protection.js';
 import { measureFinalDeviation } from './geometry/freeform-core/final-deviation.js';
 import { screenSingleCharts } from './geometry/freeform-core/single-chart.js';
 import { screenPatchIntersections } from './geometry/freeform-core/intersections.js';
@@ -83,7 +84,7 @@ export function buildSubdBRep(params, cad) {
   if (!Number.isInteger(sampleDepth) || sampleDepth < 3 || sampleDepth > 6) throw new Error('sampleDepth must be an integer in [3,6]');
   if (!Number.isInteger(fitGrid) || fitGrid < 5 || fitGrid > 17) throw new Error('fitGrid must be an integer in [5,17]');
   if (!(sewingTolerance > 0 && sewingTolerance <= .5) || !(fittingTolerance > 0 && fittingTolerance <= .5)) throw new Error('BRep tolerances must be in (0,0.5] mm');
-  const detail = prepareSubdDetail(cage, params.detailLayer);
+  const detail = prepareSubdDetail(cage, params.detailLayer, params.sourceTemplate, params.conversionMode);
   const sampler = detail?.grid ? makeCatmullClarkSampler(cage, sampleDepth, detail.grid) : rebuildSampler(cage, sampleDepth);
   const reference = referenceIntegrals(sampler, cage.faces.length, referenceGrid);
   let maxLimitSampleError = 0;
@@ -146,7 +147,11 @@ export function buildSubdBRep(params, cad) {
         patchCount: faces.length, creaseCount: cage.sharpness.size, representation: 'sewn-occt-bspline-faces'
       };
       if (conversion) report.conversion = conversion;
-      if (detail) report.detailLayer = detail.report;
+      if (detail) {
+        report.detailLayer = {...detail.report};
+        if (detail.grid && detail.protect)
+          report.detailLayer.protection = checkDetailProtection(cage,detail,faces,solid,cad);
+      }
       Object.defineProperty(solid, 'subdApproximation', { value: report, enumerable: true });
       const result = solid; solid = null;
       return result;

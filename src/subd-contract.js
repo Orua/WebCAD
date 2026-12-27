@@ -20,10 +20,23 @@ const templates=Object.values(cageTemplates).map(({id,label,defaults,ranges,fiel
 });
 const cage={oneOf:[explicitCage,...templates]};
 const coordinate={type:'number',enum:[0,.5,1]};
+const bend={type:'number',minimum:-5,maximum:5};
 const detailLayer={type:'object',additionalProperties:false,required:['enabled'],
   description:'One optional reversible level after base edits and brushes. Disable with enabled:false while retaining offsets. Inspect subdApproximation.detailLayer for movedCount. Stale references must be corrected before replay.',
   properties:{
     enabled:{type:'boolean'},
+    petals:{type:'array',maxItems:4,description:'naturalFlower. Use exactRegular. Select each petal once; disabling retains its settings.',
+      items:{type:'object',additionalProperties:false,required:['index'],properties:{
+        index:{type:'integer',minimum:0,maximum:3,description:'0 +X, 1 +Y, 2 -X, 3 -Y in the cage frame.'},
+        liftMm:{...bend,description:'Signed rise of the outer petal.'},
+        curlMm:{...bend,description:'Signed upturn at the rim relative to the inner crown.'},
+        deflectMm:{...bend,description:'Lateral bend and twist; protected outlines deflect the crown only.'},
+        falloff:{type:'number',minimum:.25,maximum:4,description:'Angular smooth-weight exponent. Default 1; larger values narrow the bend.'}
+      }}},
+    protect:{type:'object',additionalProperties:false,description:'For smooth four-ring flowers and frames. Check the sewn surface against the brushed base in cage coordinates. Reject over 0.02 mm at sampled bands and protected extrema. Read detailLayer.protection.',
+      properties:{centerHole:{type:'boolean',description:'Inner rim XYZ band.'},bottom:{type:'boolean',description:'Underside XYZ band and minimum Z.'},
+        outline:{type:'boolean',description:'Outer rim XY band; all sectors also checks XY envelope. Z may rise.'},
+        outlineSectors:{type:'array',minItems:1,maxItems:16,uniqueItems:true,items:{type:'integer',minimum:0,maximum:15},description:'Optional angular sectors of the projected rim to check, starting from +X.'}}},
     offsets:{type:'array',maxItems:256,items:{type:'object',additionalProperties:false,required:['parent','u','v','deltaMm'],properties:{
       parent:{type:'string',maxLength:15,description:'Ordered zero-based cage face vertex IDs joined with colons, e.g. 0:16:17:1. U follows the first edge, V the last edge in reverse.'},
       u:coordinate,v:coordinate,deltaMm:{...p3,description:'Displace a shared first-level handle once in cage-local XYZ millimeters. Duplicate aliases are rejected.'}

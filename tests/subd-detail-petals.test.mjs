@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeOperationParams} from '../src/operation-registry.js';
+import {prepareCageEdit} from '../src/modeling/freeform-editor/prepare-cage.js';
+import {resolveCage} from '../src/subd-templates.js';
+import {makeCatmullClarkSampler,validateSubdCage} from '../src/subd-catmark.js';
+import {prepareSubdDetail} from '../src/subd-detail.js';
+import {createKernel,measureExact} from './freeform-exchange.mjs';
+
+const cage={template:'naturalFlower'};
+const petal={index:2,liftMm:.5,curlMm:.18,deflectMm:.12,falloff:1};
+const protect={centerHole:true,bottom:true,outline:true};
+const layer={enabled:true,petals:[petal],protect};
+const params=detailLayer=>normalizeOperationParams('subdBody',{cage,detailLayer});
+const document=params=>({version:2,imports:{},features:[{id:'f',op:'subdBody',params,refs:[]}]});
+
+test('petal adjustment is ordered, local, reversible, and uses separate rise, curl, deflection and falloff',()=>{
+  const base=validateSubdCage(resolveCage(cage));
+  const apply=petals=>prepareSubdDetail(base,{...layer,petals},'naturalFlower','exactRegular');
+  const second={index:1,liftMm:-.2};
+  assert.deepEqual(apply([second,petal]).grid.vertices,apply([petal,second]).grid.vertices);
+  const sample=petals=>{
+    const sampler=makeCatmullClarkSampler(base,3,apply(petals).grid);
+    return (sector,u=1)=>sampler.limitVertex(sector,u,0);
+  };
+  const original=sample([]),curved=sample([petal]);
+  assert.ok(curved(8)[2]-original(8)[2]>.3);
+  for(const other of [0,4,12])assert.deepEqual(curved(other),original(other));
+  const curl=sample([{index:2,curlMm:.4}]);
+  assert.ok(curl(8,.5)[2]<original(8,.5)[2]&&curl(8)[2]>original(8)[2]);
+  const deflect=sample([{index:2,deflectMm:.4}]);
+  assert.ok(deflect(8,0)[1]<original(8,0)[1]-.2);
+  const focused=sample([{...petal,falloff:3}]);
+  assert.ok(focused(9)[2]<curved(9)[2]);
+  assert.throws(()=>params({...layer,petals:[petal,petal]}),/不同的花瓣/);
+  assert.throws(()=>params({...layer,petals:[{index:4}]}));
+  assert.throws(()=>params({...layer,protect:{outlineSectors:[1]}}),/外轮廓/);
+  assert.throws(()=>normalizeOperationParams('subdBody',{cage:{template:'irregularFrame'},detailLayer:layer}),{code:'STALE_REFERENCE'});
+  assert.throws(()=>normalizeOperationParams('subdBody',{cage,detailLayer:layer,conversionMode:'fitted'}));
+});
+
+test('brushed base and soft move replay petal edits, protected surface violations roll back',async()=>{
+  const kernel=await createKernel();
+  try {
+    const initial=params(layer);
+    const edit=(current,input)=>prepareCageEdit({...document(current),bodies:[]},{featureId:'f',pinnedVertexIds:[1],...input});
+    const soft=edit(initial,{selection:{vertexIds:[0]},edit:{kind:'move',deltaMm:[0,0,.01],soft:{radiusMm:5}}});
+    const moved={...initial,...soft.patch};
+    const brush=edit(moved,{edit:{kind:'brush',stroke:{mode:'move',deltaMm:[0,0,.01],centerMm:[0,0,0],radiusMm:35}}});
+    const combined={...moved,...brush.patch};
+    const result=await kernel.rebuild(document(combined));
+    const {detailLayer:receipt,brushReport}=result.bodies[0].subdApproximation;
+    assert.equal(brushReport[0].protectedInRange,1);
+    assert.equal(receipt.protection.samples,8432);
+    assert.ok(receipt.protection.maxOffsetMm<=.02);
+    assert.deepEqual(receipt.selectedPetals,[2]);
+    const prior=kernel.activeShape('f'),before=measureExact(kernel,prior);
+    assert.ok(before.valid&&before.closed&&before.solidCount===1);
+    const violations=[];
+    for(const [parent,deltaMm,key] of [
+      // A bottom offset also reaches the inner guard with weight 1/9.
+      // Isolate the bottom failure while keeping all three guards active.
+      ['48:0:1:49',[0,0,.4],'中心孔'],['32:48:49:33',[0,0,.15],'底面'],['16:32:33:17',[.4,0,0],'外轮廓']]){
+      const detailLayer={enabled:true,protect:{...protect,outlineSectors:[0]},offsets:[{parent,u:0,v:0,deltaMm}]};
+      await assert.rejects(kernel.rebuild(document(params(detailLayer))),error=>{
+        violations.push(error.message);
+        return error.message.includes(key)&&error.message.includes('0.02');
+      });
+      assert.equal(kernel.activeShape('f'),prior);
+    }
+    await assert.rejects(kernel.rebuild(document({...combined,cage:{template:'irregularFrame'}})),/花瓣引用已失效/);
+    assert.equal(kernel.activeShape('f'),prior);
+    assert.deepEqual(measureExact(kernel,prior),before);
+    console.log(JSON.stringify({violations,protection:receipt.protection,brushReport}));
+  }finally{kernel.dispose();}
+});

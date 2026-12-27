@@ -349,7 +349,7 @@ export class CadKernel {
       case 'ellipsoid': return buildEllipsoid(p,cad);
       case 'guidedLoft': return buildBoundGuidedLoft(feature,shapes,historyFeatures,cad);
       case 'subdBody': {
-        const brushed=applySubdBrushes(resolveCage(p.cage),p.brushes),shape=buildSubdBRep({...p,cage:brushed},cad);
+        const brushed=applySubdBrushes(resolveCage(p.cage),p.brushes),shape=buildSubdBRep({...p,cage:brushed,sourceTemplate:p.cage?.template},cad);
         shape.subdApproximation.brushReport=brushed.brushReport;
         if(!feature.placement)Object.assign(shape.subdApproximation,placeSubdivisionReport(shape.subdApproximation,cageFrame()));
         shape.warnings=brushed.brushReport.flatMap(item=>item.warning?[item.warning]:[]);

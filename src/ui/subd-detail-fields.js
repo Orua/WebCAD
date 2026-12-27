@@ -25,8 +25,12 @@ export function mountSubdDetail(form,input,element) {
     controls.replaceChildren();
     controls.hidden = !layer.enabled;
     if (!layer.enabled) return;
-    let cage;
-    try { cage = resolveCage(JSON.parse(source.value)); } catch {}
+    let cage,template;
+    try {
+      const spec=JSON.parse(source.value);
+      template=spec.template;
+      cage=resolveCage(spec);
+    } catch {}
     const field = (label,control) => {
       const wrap = element('label',{class:'form-field'});
       wrap.append(element('span',{},label),control);
@@ -40,6 +44,69 @@ export function mountSubdDetail(form,input,element) {
       return control;
     };
     const parents = cage?.faces?.map(detailParent) ?? [];
+    if (template==='naturalFlower' || layer.petals?.length) {
+      const labels=['第 1 瓣 · +X','第 2 瓣 · +Y','第 3 瓣 · −X','第 4 瓣 · −Y'];
+      if (template && template!=='naturalFlower') controls.append(element('small',{class:'wide form-error'},
+        '花瓣引用已失效，请恢复四瓣花模板或移除分瓣记录。'));
+      for (const [i,petal] of (layer.petals??[]).entries()) {
+        const select=element('select',{name:'petalIndex'+i});
+        labels.forEach((text,index)=>{
+          const item=element('option',{value:String(index)},text);
+          item.disabled=layer.petals.some(other=>other!==petal&&other.index===index);
+          select.append(item);
+        });
+        select.value=String(petal.index);
+        select.addEventListener('change',()=>{petal.index=Number(select.value);sync();draw();});
+        field('选瓣',select);
+        for(const [key,label] of [['liftMm','高低 mm'],['curlMm','外翻 mm'],['deflectMm','偏转 mm'],['falloff','衰减']]) {
+          const weight=key==='falloff';
+          const control=element('input',{name:key+i,type:'number',step:'any',required:'',
+            min:weight?.25:-5,max:weight?4:5,value:petal[key]??(weight?1:0)});
+          control.addEventListener('input',()=>{petal[key]=control.valueAsNumber;sync();});
+          field(label,control);
+        }
+        const remove=element('button',{type:'button',class:'secondary'},'移除此瓣');
+        remove.addEventListener('click',()=>{layer.petals.splice(i,1);sync();draw();});
+        controls.append(remove);
+      }
+      const addPetal=element('button',{type:'button',class:'secondary wide'},'添加花瓣调整');
+      addPetal.disabled=layer.petals?.length>=4;
+      addPetal.addEventListener('click',()=>{
+        layer.petals??=[];
+        const index=[0,1,2,3].find(key=>!layer.petals.some(p=>p.index===key));
+        layer.petals.push({index,liftMm:0,curlMm:0,deflectMm:0,falloff:1});
+        sync();draw();
+      });
+      controls.append(addPetal);
+    }
+    if (['naturalFlower','irregularFrame'].includes(template) || layer.protect || layer.petals?.length) {
+      controls.append(element('small',{class:'wide'},'曲面保护 · 相对笔刷后的基形，抽检偏移上限为 0.02 mm。外轮廓保护保留 XY，允许升降。'));
+      for(const [key,label] of [['centerHole','中心孔'],['bottom','底面'],['outline','外轮廓 XY']]) {
+        const wrap=element('label',{class:'wide'});
+        const control=element('input',{name:'protect_'+key,type:'checkbox'});
+        control.checked=!!layer.protect?.[key];
+        control.addEventListener('change',()=>{
+          layer.protect??={};
+          layer.protect[key]=control.checked;
+          if (key==='outline'&&!control.checked) delete layer.protect.outlineSectors;
+          sync();
+          if (key==='outline') draw();
+        });
+        wrap.append(control,element('span',{},' '+label));
+        controls.append(wrap);
+      }
+      if (layer.protect?.outline) {
+        const sectors=element('input',{name:'outlineSectors',type:'text',placeholder:'全部扇区',
+          value:layer.protect.outlineSectors?.join(',')??''});
+        sectors.addEventListener('input',()=>{
+          const values=sectors.value.trim().split(/[,，\s]+/).filter(Boolean);
+          if (values.length) layer.protect.outlineSectors=values.map(Number);
+          else delete layer.protect.outlineSectors;
+          sync();
+        });
+        field('保护扇区 0–15（逗号分隔）',sectors);
+      }
+    }
     for (const [i,offset] of (layer.offsets ?? []).entries()) {
       const missing = !parents.includes(offset.parent);
       field(missing?'父面引用失效':'父面（有序顶点）',option(missing?[offset.parent,...parents]:parents,
