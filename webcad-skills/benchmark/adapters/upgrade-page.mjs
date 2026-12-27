@@ -112,6 +112,8 @@ export async function modelUpgradeCase({fixture,caseInput,decision,source,output
     await saveCapture('moon-diagnostic-location');
     const returned=await api.setView({context,experience:{action:'seamLocation',operation:'return'}});
     assert.equal(returned.status,'read');
+    const inspectMode=await api.setView({context,experience:{action:'render',mode:'inspect'}});
+    assert.equal(inspectMode.status,'read');
     const {view}=await api.getState({compact:true,fields:['view']});
     const pose=view.camera;
     const target=worst.pointMm;
@@ -123,6 +125,7 @@ export async function modelUpgradeCase({fixture,caseInput,decision,source,output
     assert.ok(centered.every((value,i)=>Math.abs(value-target[i])<1e-8));
     await saveCapture('moon-normal-angle-center');
     await api.setView({context,camera:pose});
+    await api.setView({context,experience:{action:'render',mode:'product'}});
     async function saveCapture(name) {
       const capture=await api.capture({context,format:'png',detail:'current',maxWidth:1280});
       assert.equal(capture.status,'read');
