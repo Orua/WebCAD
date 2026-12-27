@@ -167,3 +167,5 @@ const validCutHashes=(value,feature)=>Array.isArray(value.inputSha256)&&value.in
 
 // Explicit point-selected Cut and adaptive material bounds: Native/client and Runtime gates passed.
 VERIFIED_NATIVE_KERNELS.add('native-occt@7.8.1:sha256:062d78d2b6190a02a52dce7c3da44f0440c988bb9f20d2a50ab434a722c64559');
+// OCCT 7.8.1 exact relief trim and STEP build. Keep earlier identities for offline checkpoints.
+VERIFIED_NATIVE_KERNELS.add('native-occt@7.8.1:sha256:b2fcf068c378d844013a7832d7eaa5ad8f83f0b1a75cc583d1d4c94a48dc312c');
