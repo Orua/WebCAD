@@ -598,12 +598,14 @@ export function createPageAPI(host){
       return {...result,status:'read',feasibility:result.status,source:'exact-brep-radius-samples',context:current().context,units:{length:'mm'}};
     }),
     inspectDraft:guarded(async input=>{
-      check(input,['context','bodyId','pullDirection','thresholdDeg']);
+      check(input,['context','bodyId','pullDirection','thresholdDeg','curveSamples']);
       if(typeof input.bodyId!=='string'||!current().bodies.some(body=>body.id===input.bodyId&&body.solidCount===1))fail('STALE_REFERENCE','选择一个当前单一封闭实体');
       if(!Array.isArray(input.pullDirection)||input.pullDirection.length!==3||input.pullDirection.some(v=>!Number.isFinite(v))||Math.hypot(...input.pullDirection)<1e-9)fail('PARAM_SCHEMA_INVALID','须提供非零拉出方向');
       if(!Number.isFinite(input.thresholdDeg)||input.thresholdDeg<0||input.thresholdDeg>=90)fail('PARAM_RANGE_INVALID','拔模检查阈值须在 0–90° 之间');
-      const result=await host.inspectDraft(input);check(input,['context','bodyId','pullDirection','thresholdDeg']);
-      return {status:'read',source:'exact-planar-normal',units:{angle:'degrees'},context:current().context,bodyId:input.bodyId,...result};
+      if(input.curveSamples!==undefined&&(!Number.isInteger(input.curveSamples)||input.curveSamples<3||input.curveSamples>15))
+        fail('PARAM_RANGE_INVALID','曲面每轴采样点数应为 3 至 15 的整数。','curveSamples');
+      const result=await host.inspectDraft(input);check(input,['context','bodyId','pullDirection','thresholdDeg','curveSamples']);
+      return {status:'read',source:result.curved?'sampled-brep-normals':'exact-planar-normal',units:{angle:'degrees',...(result.curved?{length:'mm'}:{})},context:current().context,bodyId:input.bodyId,...result};
     }),
     measureRelation:guarded(async input=>{
       const keys=['context','mode','first','second','face','pointWorld','plane','offset','samples','includePoints','direction','startMm','endMm','side','peakRangeMm','valleyRangeMm','minReliefMm','maxLossMm'];

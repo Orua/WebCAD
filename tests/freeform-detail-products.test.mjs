@@ -116,6 +116,8 @@ test('moon identifies one-sided pull risks by location and does not claim full r
     assert.deepEqual(pullDirection,[0,0,1]);
     assert.equal(fullReleaseVerified,false);
     assert.equal(points.length,40*121);
+    assert.ok(points.some(p=>p.status==='critical'),'the moon has nearly vertical sampled walls');
+    assert.ok(points.some(p=>p.signedDeg>10&&p.signedDeg<80),'normals must be normalized before asin');
     if(out)save('moon-pull.svg',pullMap(result.step));
   }finally{kernel.dispose();}
 });

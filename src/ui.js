@@ -1,3 +1,4 @@
+import {renderDraftReport} from './ui/draft-report.js';
 import {showParameterEditor} from './ui/freeform/parameter-editor.js';
 import {showBodyResizeDialog,renderBodyResizeProperties} from './ui/body-resize.js';
 import {renderBodySurfaceProperties} from './ui/body-surface-properties.js';
@@ -914,11 +915,16 @@ export function createUI(root,callbacks={}) {
  const toolHelp={selectTool:'左键拖框：左→右全包，右→左相交；Shift 加选；Alt＋左键旋转',group:'将选中实体组合为复合体，保持各实体独立，不做布尔合并',explode:'将复合体中的实体拆成可独立选择和编辑的对象；单一实体请先分割',logo:'选面定位；可选择单面等深或跨相连面投影凹刻',cut:'明确选择保留主体和切除工具，并可保留工具原件',shell:'选面后移除开口面并生成壁厚',fillet:'先选边或面边界；整件全部边须明确勾选；R 值过大会失败',chamfer:'先选边或面边界；整件全部边须明确勾选',sketch:'绘制闭合轮廓，随后拉伸成实体',faceHole:'在选定平面上向实体内部打孔',faceExtrude:'沿选定平面的法向增加或切除材料'};
  function group(label){const g=element('div',{class:'ribbon-group',title:label}),row=element('div',{class:'ribbon-tools'});g.append(row);q('.ribbon').append(g);return row;}
  function inspectDraftDialog(){
-  const openedRevision=state.revision,d=openDialog('拔模检查','只读解析平面外法向倾角。负倾角不等于已证明倒扣；不判断完整脱模路径。'),form=element('form',{class:'parameter-form'}),body=element('select',{'aria-label':'检查实体'}),axis=element('select',{'aria-label':'拉出方向'}),threshold=element('input',{type:'number',step:'any',min:'0',max:'89.999',value:'2','aria-label':'阈值 °'}),result=element('pre',{class:'property-callout wide fit-result','aria-live':'polite'});
+  const openedRevision=state.revision,d=openDialog('拔模检查','平面取精确法向，曲面按裁剪域采样。负角提示单向拉出风险，不能证明全局倒扣。'),form=element('form',{class:'parameter-form'}),body=element('select',{'aria-label':'检查实体'}),axis=element('select',{'aria-label':'拉出方向'}),threshold=element('input',{type:'number',step:'any',min:'0',max:'89.999',value:'2','aria-label':'阈值 °'}),result=element('div',{class:'property-callout wide fit-result','aria-live':'polite'});
   for(const item of state.bodies.filter(item=>item.solidCount===1))body.append(element('option',{value:item.id},item.name||item.id));body.value=state.selectedIds.find(id=>state.bodies.some(item=>item.id===id&&item.solidCount===1))||body.value;
   for(const [value,label] of [['0,0,1','+Z'],['0,0,-1','-Z'],['1,0,0','+X'],['-1,0,0','-X'],['0,1,0','+Y'],['0,-1,0','-Y']])axis.append(element('option',{value},label));
   const labelled=(label,input)=>{const wrap=element('label',{class:'form-field'});wrap.append(element('span',{},label),input);form.append(wrap);};labelled('检查实体',body);labelled('拉出方向',axis);labelled('用户阈值 °',threshold);
-  const submit=element('button',{type:'submit',class:'primary'},'检查拔模');form.append(submit,result);form.addEventListener('submit',async event=>{event.preventDefault();submit.disabled=true;try{if(openedRevision!==state.revision)throw new Error('模型已变化，请重新打开拔模检查。');const report=await emit('inspectDraft',{bodyId:body.value,pullDirection:axis.value.split(',').map(Number),thresholdDeg:Number(threshold.value)});if(report?.status!=='read')return;result.dataset.revision=String(report.context.revision);result.textContent=`来源修订：r${report.context.revision}\n${report.scope}\n${report.faces.map(face=>`面 ${face.faceId}：${face.status==='unsupported'?'未支持 · '+face.reason:`${face.classification} · ${face.signedAngleDeg.toFixed(4)}°`}`).join('\n')}`;}catch(error){result.textContent=humanError(error);}finally{submit.disabled=false;}});d.append(form);
+  const grid=element('select',{'aria-label':'曲面采样'});
+  for(const [value,label] of [['11','11 × 11'],['5','5 × 5'],['15','15 × 15'],['','仅解析平面']])
+    grid.append(element('option',{value},label));
+  labelled('曲面采样',grid);
+  form.addEventListener('input',()=>result.replaceChildren());
+  const submit=element('button',{type:'submit',class:'primary'},'检查拔模');form.append(submit,result);form.addEventListener('submit',async event=>{event.preventDefault();submit.disabled=true;try{if(openedRevision!==state.revision)throw new Error('模型已变化，请重新打开拔模检查。');const report=await emit('inspectDraft',{bodyId:body.value,pullDirection:axis.value.split(',').map(Number),thresholdDeg:Number(threshold.value),...(grid.value?{curveSamples:Number(grid.value)}:{})});if(report?.status!=='read')return;renderDraftReport(result,report,element);}catch(error){result.textContent=humanError(error);}finally{submit.disabled=false;}});d.append(form);
  }
  function measureRelationDialog(){return showmeasureRelationDialog({state,openDialog,element,emit,publish:callbacks.publishRelation});}
 

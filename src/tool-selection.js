@@ -254,7 +254,7 @@ const groups = [
     surfaceAnalysis:'用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。',
     analyzeSlopeContinue:'按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。',
     slopeContinue:'沿共边两侧原边界续面，验证下降截面和孔区贯通，预览或提交唯一闭合实体。',
-    inspectDraft:'按指定脱模方向检查拔模；不是修改斜度。',
+    inspectDraft:'按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。',
     inspectPrintability:'按过程合同检查打印相关几何；不能替代一般产品验收。',
     inspectProfile:'只读解析轮廓的闭合、交点等情况，不修复图元。',
     inspectConstraints:'只读已有轮廓约束及自由度；求解修改用 profileConstraints。',

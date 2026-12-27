@@ -96,7 +96,8 @@ function pullReport(shape,bounds) {
       let normal;
       try{
         normal=face.normalAt(p);
-        const pointMm=p.toTuple(),nz=normal.toTuple()[2];
+        // Replicad supplies the derivative cross product; its magnitude depends on the UV chart.
+        const pointMm=p.toTuple(),vector=normal.toTuple(),nz=vector[2]/Math.hypot(...vector);
         assert.ok(Number.isFinite(nz));
         const signedDeg=Math.asin(Math.max(-1,Math.min(1,nz)))*180/Math.PI;
         const status=Math.abs(signedDeg)<2?'critical':nz<0?'negative':'positive';

@@ -1,12 +1,33 @@
+import {sampleCurvedDraft} from './curved-draft.js';
+
 const dispose=value=>{try{value?.delete?.();}catch{}};
 const dot=(a,b)=>a.reduce((sum,value,i)=>sum+value*b[i],0);
 const normalized=value=>{if(!Array.isArray(value)||value.length!==3||value.some(v=>!Number.isFinite(v)))throw new Error('拉出方向须为三个有限数字');const length=Math.hypot(...value);if(length<1e-9)throw new Error('拉出方向不可为零');return value.map(v=>v/length);};
 
-export function inspectDraftExact(shape,input){
+export function inspectDraftExact(shape,input,oc){
   const direction=normalized(input.pullDirection),threshold=input.thresholdDeg;
   if(!Number.isFinite(threshold)||threshold<0||threshold>=90)throw new Error('拔模阈值须在 0–90° 之间');
   const faces=shape.faces;
-  try{return {method:'exactPlanarNormal',scope:'仅解析平面；封口面与侧壁分开报告，不判断完整脱模可达性',pullDirection:direction,thresholdDeg:threshold,faces:faces.map((face,faceId)=>{if(face.geomType!=='PLANE')return {faceId,geomType:face.geomType,status:'unsupported',reason:'非平面需要曲面采样，本次未提供整面证明'};const normal=face.normalAt();try{const signed=dot(normal.toTuple(),direction),angleDeg=Math.asin(Math.max(-1,Math.min(1,signed)))*180/Math.PI;return {faceId,geomType:'PLANE',signedAngleDeg:angleDeg,classification:Math.abs(signed)>1-1e-6?'cap':angleDeg>=threshold?'positive':angleDeg<=-threshold?'negative':'belowThreshold',note:'负倾角不是已证明倒扣'};}finally{dispose(normal);}})};}
+  try{
+    const sampled=input.curveSamples===undefined?null:sampleCurvedDraft(faces,oc,direction,threshold,input.curveSamples);
+    return {
+      method:sampled?'planarAndSampledNormals':'exactPlanarNormal',
+      scope:sampled?'解析平面与修剪曲面法向采样。负角为单向疑似倒扣，未验证全局脱模路径。':'仅解析平面；封口面与侧壁分开报告，不判断完整脱模可达性',
+      pullDirection:direction,thresholdDeg:threshold,
+      ...(sampled?{fullReleaseVerified:false,curved:sampled.report}:{}),
+      faces:faces.map((face,faceId)=>{
+        if(face.geomType!=='PLANE')return sampled?.summaries.get(faceId)??{faceId,geomType:face.geomType,status:'unsupported',reason:'非平面需要曲面采样，本次未提供整面证明'};
+        const normal=face.normalAt();
+        try{
+          const signed=dot(normal.toTuple(),direction);
+          const angleDeg=Math.asin(Math.max(-1,Math.min(1,signed)))*180/Math.PI;
+          return {faceId,geomType:'PLANE',signedAngleDeg:angleDeg,
+            classification:Math.abs(signed)>1-1e-6?'cap':angleDeg>=threshold?'positive':angleDeg<=-threshold?'negative':'belowThreshold',
+            note:'负倾角不是已证明倒扣'};
+        }finally{dispose(normal);}
+      })
+    };
+  }
   finally{faces.forEach(dispose);}
 }
 

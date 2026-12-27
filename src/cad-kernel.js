@@ -1871,7 +1871,7 @@ export class CadKernel {
     return analyzeSlopeContinueExact(this.activeShape(bodyId),cad,this.oc,input);
   }
   measureRelation(input){return measureRelationExact(input,id=>this.activeShape(id),this.oc,cad,this.sectionCache??=new SectionCache());}
-  inspectDraft(input){return inspectDraftExact(this.activeShape(input.bodyId),input);}
+  inspectDraft(input){return inspectDraftExact(this.activeShape(input.bodyId),input,this.oc);}
   inspectRound(input){return {bodyId:input.bodyId,...inspectRoundTool(this.activeShape(input.bodyId),input.params)};}
   probeBlendRadius(input){
     const source=this.activeShape(input.bodyId),copy=cad.deserializeShape(this.geometrySourceSnapshot(source));copyFaceOrigins(source,copy);
