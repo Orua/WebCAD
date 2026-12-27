@@ -932,7 +932,7 @@ export class CadKernel {
       // Located imports share their source's TShape. After display, serializing
       // that shared topology would bind a checkpoint to display triangles.
       const instance=this.rigidInstances?.get(shape);
-      const frozen=instance&&this.geometrySourceSnapshots.get(instance.source);
+      const frozen=instance&&this.geometrySourceSnapshot(instance.source);
       if(frozen===undefined)snapshot=shape.serialize();
       else if(isIdentityLocation(instance.matrix))snapshot=frozen;
       else{
@@ -1506,7 +1506,11 @@ export class CadKernel {
             // Pre-snapshot v3 artifacts could include display triangulations.
             // Recreate that source representation once and require its exact
             // original hash. This is source mesh work, never relief recompute.
-            if(!checkpoint&&feature.compiledCheckpoint&&!feature.compiledCheckpoint.sourceSnapshotVersion&&feature.refs?.length===1&&feature.compiledCheckpoint.recipeFingerprint===geometryRecipeFingerprint(document,feature.id)){
+            // Earlier v1 uploads also captured display data when a rigid
+            // transform hid the source, or shared the source topology.
+            const saved=feature.compiledCheckpoint;
+            const rigidV1=saved?.sourceSnapshotVersion===1&&(feature.op==='transform'||this.rigidInstances?.has(next.get(feature.refs?.[0])));
+            if(!checkpoint&&saved&&(!saved.sourceSnapshotVersion||rigidV1)&&feature.refs?.length===1&&saved.recipeFingerprint===geometryRecipeFingerprint(document,feature.id)){
               const legacySource=next.get(feature.refs[0]);this.describe(legacySource,{id:feature.refs[0],op:'legacy-source'});
               checkpoint=compiledCheckpointBytes(document,feature,new TextEncoder().encode(legacySource.serialize()));
             }
@@ -1605,7 +1609,11 @@ export class CadKernel {
         // precise source before display work; uploads and cold checkpoint gates
         // then bind the same bytes without normalizing or weakening the hash.
         this.reportRebuildProgress('source-snapshot','保留精确源快照',{featureId:id});
-        if(!isAssembly(next.get(id))&&next.get(id).geometryType!=='mesh'&&!this.rigidInstances?.has(next.get(id)))this.geometrySourceSnapshot(next.get(id));
+        // A transform can hide its source, yet describe() still meshes the
+        // shared TShape. Freeze the root once, keeping each location lazy.
+        let displaySource=next.get(id);
+        while(this.rigidInstances?.has(displaySource))displaySource=this.rigidInstances.get(displaySource).source;
+        if(!isAssembly(displaySource)&&displaySource.geometryType!=='mesh')this.geometrySourceSnapshot(displaySource);
         let body;
         if(cached)body={...cached.body,name:feature.name||feature.id};
         else if((headless||deferred.has(id))&&!isAssembly(next.get(id))&&next.get(id).geometryType!=='mesh'){

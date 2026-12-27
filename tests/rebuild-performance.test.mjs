@@ -31,6 +31,24 @@ test('editing an independent early branch does not recompute or reencode the hid
  const result=await kernel.rebuild({...doc,features:[{...box,params:{...box.params,width:11}},doc.features[1]],imports:{...doc.imports,unused:{format:'brep',data:'unused'}}});
  assert.equal(result.perFeatureMs.find(f=>f.featureId==='mesh').reused,true);assert.equal(kernel.finalShapeSources().find(s=>s.id==='mesh').data,before.data);assert.equal(kernel.snapshotEncodeCount,encoded+1);
 });
+test('transform chains bind the same precise source before display, after display and on cold replay',async()=>{
+ const moved={id:'moved',op:'transform',params:{rx:-90,y:-5,z:-20},refs:['block']};
+ const again={id:'again',op:'transform',params:{x:2},refs:['moved']};
+ const doc={version:4,features:[box,moved,again],imports:{}};
+ const initial=new CadKernel(kernel.oc),hot=new CadKernel(kernel.oc),cold=new CadKernel(kernel.oc);
+ try{
+  await initial.rebuild({...doc,features:[box]});
+  await hot.rebuild(doc);
+  await cold.rebuild(doc,{headless:true});
+  assert.equal(binaryHash(hot.serializeFeatureShape('block').data),binaryHash(initial.serializeFeatureShape('block').data));
+  const hashes=doc.features.map(f=>binaryHash(hot.serializeFeatureShape(f.id).data));
+  assert.equal(new Set(hashes).size,3);
+  assert.deepEqual(hashes,doc.features.map(f=>binaryHash(cold.serializeFeatureShape(f.id).data)));
+  const changed={...moved,params:{...moved.params,y:1}};
+  await cold.rebuild({...doc,features:[box,changed,again]});
+  assert.notEqual(binaryHash(cold.serializeFeatureShape('again').data),hashes[2]);
+ }finally{initial.dispose();hot.dispose();cold.dispose();}
+});
 test('rigid copies retain exact bodies, share frozen save source and cold reopen at the same position',async()=>{
  const doc={version:4,features:[box],imports:{},binaryAssets:{},hidden:[]};await kernel.rebuild(doc);
  const before=kernel.serializeFeatureShape('block').data;
