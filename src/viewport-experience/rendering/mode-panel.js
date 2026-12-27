@@ -1,4 +1,5 @@
 import {createRenderModes} from './render-modes.js';
+import {mountProductStudioPanel, syncProductStudioPanel} from '../studio/product-studio-panel.js';
 import {mountSweepPanel} from '../studio/sweep-panel.js';
 import './mode-panel.css';
 
@@ -38,6 +39,7 @@ export function mountRenderModes(viewport, {getContext, comparison} = {}) {
   const status = document.createElement('output');
   colorLabel.hidden = visibility.hidden = shadowLabel.hidden = calibratedLabel.hidden = true;
   panel.append(mode, colorLabel, visibility, shadowLabel, calibratedLabel, status);
+  mountProductStudioPanel(panel, modes, () => viewport.renderFrame());
   const sweepPanel = getContext && comparison ? mountSweepPanel(panel, {viewport, modes, getContext, comparison}) : null;
   root.append(panel);
   viewport.host.append(root);
@@ -46,6 +48,7 @@ export function mountRenderModes(viewport, {getContext, comparison} = {}) {
     modes.set({mode: mode.value, background: background.value, showGuides: guides.checked, contactShadow: shadow.checked, calibrateMetal: calibration.checked});
     colorLabel.hidden = shadowLabel.hidden = calibratedLabel.hidden = mode.value !== 'product';
     visibility.hidden = mode.value === 'modeling';
+    syncProductStudioPanel(panel, modes.read());
     viewport.renderFrame();
     status.textContent = mode.value === 'inspect' ? '反射检查' : '';
   }

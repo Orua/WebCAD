@@ -1,7 +1,8 @@
 import {ACESFilmicToneMapping, Color} from 'three';
 import {createContactShadow} from './contact-shadow.js';
 import {applyProductCalibration, productLighting} from './metal-calibration.js';
-import {applyLightStrip, installLightStrip} from '../studio/light-strip.js';
+import {applyLightStrip} from '../studio/light-strip.js';
+import {productStudioSettings} from '../../viewport/product-studio.js';
 
 const inspection = {
   environmentMode: 'studio', exposure: .95, environmentIntensity: .82, lightAzimuth: -45, lightElevation: 22,
@@ -38,6 +39,7 @@ export function createRenderModes(viewport) {
 
   function set(patch) {
     const next = {...state, ...patch};
+    if (Object.hasOwn(patch, 'studio')) next.studio = productStudioSettings(patch.studio, state.studio);
     if (!['modeling', 'inspect', 'product'].includes(next.mode) || !/^#[a-f\d]{6}$/i.test(next.background)
       || typeof next.showGuides !== 'boolean' || typeof next.contactShadow !== 'boolean'
       || typeof next.calibrateMetal !== 'boolean') {
@@ -52,7 +54,12 @@ export function createRenderModes(viewport) {
     updateHost();
     colors.product.set(state.background);
     viewport.lastFrameKey = null;
-    return {...state};
+    return read();
+  }
+
+  function read() {
+    return {...state, ...(state.studio && {studio: {...state.studio}}),
+      temporaryMaterials: materials.size, shadow: Boolean(shadow)};
   }
 
   function prepareMaterial(entry, original) {
@@ -87,8 +94,9 @@ export function createRenderModes(viewport) {
     }
     material.wireframe = false;
     material.clippingPlanes = viewport.clipPlanes;
-    applyProductCalibration(material, viewport.metals.materials?.get(material)?.uniforms, calibrated.profile);
-    const ready = {token, material, width: focused ? installLightStrip(material) : null};
+    const uniforms = viewport.metals.materials?.get(material)?.uniforms;
+    applyProductCalibration(material, uniforms, calibrated.profile);
+    const ready = {token, material, uniforms, exposure: uniforms?.webcadExposure.value};
     materials.set(original, ready);
     return ready;
   }
@@ -120,8 +128,13 @@ export function createRenderModes(viewport) {
         if (!entry.root.visible || !entry.body.indices?.length) continue;
         const original = entry.mesh.material;
         used.add(original);
-        const {material: temporary, width} = prepareMaterial(entry, original);
-        if (width) applyLightStrip(temporary, width, viewport.metals.materials?.get(temporary)?.uniforms, sweep ?? undefined);
+        const {material: temporary, uniforms, exposure} = prepareMaterial(entry, original);
+        if (mode === 'inspect') applyLightStrip(temporary, uniforms, sweep ?? undefined);
+        if (mode === 'product' && uniforms && state.studio) {
+          uniforms.webcadStudioSoftboxWidth.value = state.studio.softboxWidth;
+          uniforms.webcadStudioSoftness.value = state.studio.highlightSoftness;
+          uniforms.webcadExposure.value = exposure * state.studio.exposure;
+        }
         temporary.clippingPlanes = viewport.clipPlanes;
         set(entry.mesh, 'material', temporary);
         for (const patch of [...(entry.displayPatches ?? []), ...(entry.exactDisplay?.patches ?? [])]) {
@@ -164,10 +177,11 @@ export function createRenderModes(viewport) {
   }
 
   return {
-    set, setSweep, beforeFrame, read: () => ({...state, temporaryMaterials: materials.size, shadow: Boolean(shadow)}),
+    set, setSweep, beforeFrame, read,
     dispose() {
       sweep = null;
-      set(defaults);
+      state = {...defaults};
+      updateHost();
       resetTemporary();
       delete viewport.host.dataset.eRenderMode;
       delete viewport.host.dataset.eGuides;

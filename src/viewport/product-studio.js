@@ -7,6 +7,26 @@
 // cards, no stair-stepped highlight edges on tessellated bends), lower key peak,
 // overhead strip, sweep/horizon room gradient, optional screen-space anisotropy.
 export const PRODUCT_STUDIO = Object.freeze({azimuth:-65,elevation:25,key:1.3,fill:0.45,ambient:0.4,version:4,minBlur:0.018,keyPeak:2.4,topPeak:1.2,model:'light-tent'});
+export const PRODUCT_STUDIO_CONTROLS = Object.freeze({
+  softboxWidth: Object.freeze({minimum: .12, maximum: .6, default: .24}),
+  highlightSoftness: Object.freeze({minimum: 0, maximum: 1, default: 0}),
+  exposure: Object.freeze({minimum: .5, maximum: 1.5, default: 1}),
+});
+
+export function productStudioSettings(patch = {}, current = {}) {
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch)
+    || Object.keys(patch).some(key => !Object.hasOwn(PRODUCT_STUDIO_CONTROLS, key))) {
+    throw new Error('无效的摄影棚灯光参数');
+  }
+  return Object.fromEntries(Object.entries(PRODUCT_STUDIO_CONTROLS).map(([key, spec]) => {
+    const value = Object.hasOwn(patch, key) ? patch[key] : current[key] ?? spec.default;
+    if (!Number.isFinite(value) || value < spec.minimum || value > spec.maximum) {
+      throw new Error('摄影棚灯光参数超出可用范围');
+    }
+    return [key, value];
+  }));
+}
+
 export const PRODUCT_STUDIO_SHADER = /* glsl */`
 float productSoftbox(vec3 ray,vec3 center,vec2 size,vec2 blur){
   center=normalize(center);
@@ -25,7 +45,8 @@ float productSoftbox(vec3 ray,vec3 center,vec2 size,vec2 blur){
 vec3 productStudioRadiance(vec3 ray,float roughness,float anisotropy,vec3 keyDirection,vec3 levels){
   // Polished plating needs crisp reflection-card boundaries. Rough finishes
   // still broaden the source according to their own material roughness.
-  float blur=0.018+roughness*roughness*1.8;
+  float softness=webcadStudioSoftness;
+  float blur=0.018+roughness*roughness*1.8+0.25*softness;
   // Brushed finishes stretch reflections across the brushing direction.
   vec2 blur2=vec2(blur*(1.0+anisotropy*2.2),blur*(1.0-anisotropy*0.35));
   // v3 light tent: catalogue photos of plated hardware reflect a mostly white
@@ -38,14 +59,16 @@ vec3 productStudioRadiance(vec3 ray,float roughness,float anisotropy,vec3 keyDir
   float seamSide=exp(-((abs(ray.x)-0.58)*(abs(ray.x)-0.58))/(lineSoft*lineSoft*0.8))*smoothstep(-0.3,0.2,ray.y);
   float cameraOpening=smoothstep(0.55,0.95,ray.z);
   float dark=clamp(0.96*horizon+0.7*seamTop+0.65*seamSide,0.0,0.97);
-  float room=tent*(1.0-dark)*(1.0-0.55*cameraOpening);
-  float key=productSoftbox(ray,keyDirection,vec2(0.24,0.80),blur2);
+  // A diffusing wall fills the dark center while retaining reflected contours.
+  float room=tent*(1.0-dark*(1.0-0.72*softness))*(1.0-(0.55-0.35*softness)*cameraOpening);
+  room+=0.13*softness;
+  float key=productSoftbox(ray,keyDirection,vec2(webcadStudioSoftboxWidth,0.80),blur2);
   float rim=productSoftbox(ray,vec3(0.88,0.14,-0.30),vec2(0.12,0.95),blur2);
   float top=productSoftbox(ray,vec3(0.0,0.97,0.24),vec2(0.85,0.20),blur2);
   float flag=productSoftbox(ray,vec3(0.15,-0.62,0.77),vec2(0.38,0.10),blur2+0.06);
-  vec3 light=vec3(room)*levels.z*(1.0-0.85*flag);
+  vec3 light=vec3(room)*levels.z*(1.0-(0.85-0.5*softness)*flag);
   // Broader rough reflections carry the same finite source energy.
-  float spread=1.0/(1.0+blur*2.0);
+  float spread=1.0/(1.0+blur*2.0+0.85*softness);
   light+=vec3(1.0,0.98,0.95)*key*2.4*levels.x*spread;
   light+=vec3(0.95,0.97,1.0)*rim*2.0*levels.y*spread;
   light+=vec3(0.98,0.99,1.0)*top*1.2*levels.y*spread;

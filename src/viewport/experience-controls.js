@@ -1,5 +1,7 @@
 import {validateSchema} from '../contracts/operation-schema.js';
 import {EXPERIENCE_SCHEMA} from './experience-schema.js';
+import {productStudioSettings} from './product-studio.js';
+import {syncProductStudioPanel} from '../viewport-experience/studio/product-studio-panel.js';
 
 const blocked = 'UI_TASK_ACTIVE';
 const unavailable = 'CAPABILITY_UNAVAILABLE';
@@ -39,7 +41,8 @@ function renderState(value) {
   if (!['modeling','inspect','product'].includes(value.mode)
     || typeof value.background !== 'string' || !/^#[0-9a-f]{6}$/i.test(value.background)) return null;
   return {mode:value.mode, background:value.background, showGuides:value.showGuides === true,
-    contactShadow:value.contactShadow === true, calibrateMetal:value.calibrateMetal === true};
+    contactShadow:value.contactShadow === true, calibrateMetal:value.calibrateMetal === true,
+    ...(value.studio && {studio:productStudioSettings(value.studio)})};
 }
 
 function transparencyState(value) {
@@ -85,6 +88,7 @@ function syncRender(panel, value) {
   }
   const output = panel.querySelector(':scope > output');
   if (output) output.textContent = value.mode === 'inspect' ? '反射检查' : '';
+  syncProductStudioPanel(panel, value);
 }
 
 export function createExperienceControls({

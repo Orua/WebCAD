@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {createMetalOcclusionUniforms,metalOcclusionShader} from './viewport/metal-occlusion.js';
-import {PRODUCT_STUDIO_SHADER} from './viewport/product-studio.js';
+import {PRODUCT_STUDIO_CONTROLS,PRODUCT_STUDIO_SHADER} from './viewport/product-studio.js';
 import {createProceduralAntiqueAtlas} from './procedural-antique-atlas.js';
 
 // CadViewer's reference uses linear RGB, unit exposure, and a +0.15 turn
@@ -46,6 +46,8 @@ uniform float webcadHueKeep;
 uniform float webcadDepth;
 uniform vec3 webcadStudioKey;
 uniform vec3 webcadStudioLevels;
+uniform float webcadStudioSoftboxWidth;
+uniform float webcadStudioSoftness;
 ${PRODUCT_STUDIO_SHADER}
 ${metalOcclusionShader}
 vec3 webcadReferenceToneMap(vec3 color) {
@@ -156,6 +158,7 @@ export class MetalMaterials {
         webcadAtlasOffset:{value:0},webcadTextureScale:{value:1.35},webcadPitStrength:{value:0.82},
         webcadRadius:{value:1},webcadCenter:{value:new THREE.Vector3()},webcadPatina:{value:new THREE.Color()},webcadSatin:{value:0},
         webcadFinishMetal:{value:0},webcadMetalBodyTint:{value:0},webcadExposure:{value:1},webcadSuppressDirect:{value:0},webcadSelection:{value:0},webcadProductStudio:{value:0},webcadReflectionStrength:{value:1},webcadCoat:{value:0},webcadAnisotropy:{value:0},webcadHueKeep:{value:0},webcadDepth:{value:0},webcadStudioKey:{value:new THREE.Vector3()},webcadStudioLevels:{value:new THREE.Vector3()},
+        webcadStudioSoftboxWidth:{value:PRODUCT_STUDIO_CONTROLS.softboxWidth.default},webcadStudioSoftness:{value:0},
       };
       state={uniforms,key,options:{bounds,baseColor}};this.materials.set(material,state);
       state.onDispose=()=>this.materials.delete(material);material.addEventListener('dispose',state.onDispose);
@@ -175,7 +178,7 @@ export class MetalMaterials {
           .replace('#include <tonemapping_fragment>','if(webcadFinishMetal>0.5){vec3 webcadHdr=gl_FragColor.rgb*webcadExposure;float webcadPeak=max(max(webcadHdr.r,webcadHdr.g),max(webcadHdr.b,1e-4));vec3 webcadHueTone=webcadHdr*(webcadReferenceToneMap(vec3(webcadPeak)).r/webcadPeak);gl_FragColor.rgb=webcadReferenceToneMap(gl_FragColor.rgb*webcadExposure);gl_FragColor.rgb=mix(gl_FragColor.rgb,webcadHueTone,webcadHueKeep);gl_FragColor.rgb*=mix(1.0,webcadCavityFactor,0.65);}else{\n#include <tonemapping_fragment>\n}')
           .replace('#include <colorspace_fragment>','if(webcadFinishMetal>0.5){gl_FragColor=sRGBTransferOETF(gl_FragColor);}else{\n#include <colorspace_fragment>\n}\ngl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(0.12,0.48,0.95),webcadSelection*0.7);');
       };
-      material.customProgramCacheKey=()=> 'webcad-metal-product-studio-v11-mirror-plating';
+      material.customProgramCacheKey=()=> 'webcad-metal-product-studio-v12-softbox';
       material.needsUpdate=true;
     }
     state.key=key;state.options={bounds,baseColor,displayPreferences};

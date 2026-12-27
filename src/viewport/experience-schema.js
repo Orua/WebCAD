@@ -1,3 +1,5 @@
+import {PRODUCT_STUDIO_CONTROLS} from './product-studio.js';
+
 // Only view data belongs here. The Agent view route also accepts read-only sessions.
 const flag = {type:'boolean'};
 const name = {type:'string', minLength:1, maxLength:60, pattern:'^(?!\\s*$)[^\\u0000-\\u001f\\u007f]+$'};
@@ -5,10 +7,14 @@ const action = (id, properties = {}, required = Object.keys(properties)) => ({
   type:'object', additionalProperties:false,
   properties:{action:{const:id}, ...properties}, required:['action', ...required]
 });
+const studioProperties = Object.fromEntries(Object.entries(PRODUCT_STUDIO_CONTROLS)
+  .map(([key, {minimum, maximum}]) => [key, {type:'number', minimum, maximum}]));
 const render = {
   mode:{enum:['modeling','inspect','product']},
   background:{type:'string', pattern:'^#[0-9a-fA-F]{6}$', maxLength:7},
-  showGuides:flag, contactShadow:flag, calibrateMetal:flag
+  showGuides:flag, contactShadow:flag, calibrateMetal:flag,
+  studio:{type:'object', additionalProperties:false, properties:studioProperties,
+    anyOf:Object.keys(studioProperties).map(key => ({required:[key]}))}
 };
 
 export const EXPERIENCE_SCHEMA = {
