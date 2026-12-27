@@ -1,4 +1,4 @@
-import {fairingAudit,fairingVolume,readFairingOptions} from '../freeform/quality/fairing-audit.js';
+import {fairingAudit,fairingVolume,protectedBoundaryAudit,readFairingOptions} from '../freeform/quality/fairing-audit.js';
 
 import {fairingCorrections} from '../freeform/quality/fairing-corrections.js';
 
@@ -385,6 +385,7 @@ export function buildSurfaceSculpt(isolated,params,oc){
         fairing.fairing=options;
         fairing.quality=fairingAudit({original,surface,transform,direction:vector,stations,beforeVolume,
           afterVolume:fairingVolume(isolated,oc),oc,hold});
+        fairing.quality.protectedBoundary=protectedBoundaryAudit(face,before,after,oc,hold);
         if(fairing.quality.maxDeviationMm>limit+1e-6)
           fail('SCULPT_DISPLACEMENT_UNMET','曲面采样偏差超过修顺限幅。');
       }

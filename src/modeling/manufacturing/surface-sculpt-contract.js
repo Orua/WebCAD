@@ -27,7 +27,7 @@ export const surfaceSculptOperation={
     {required:['strategy'],properties:{strategy:{const:'fair'},amountMm:{minimum:0}}},
     {required:['amountMm'],properties:{strategy:{const:'displace'},amountMm:{not:{const:0}}}}
   ]},
-  notes:'编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。'
+  notes:'编辑单个实体或曲面件中的 B 样条面，支持等参分面后对其中一张面独立变形。可在视口拖动预估位移，预览后按实测结果应用。历史属性可继续修改位移和影响半径。点或有序闭合区域用世界坐标毫米输入。取点优先使用 queryGeometry 的 pointOnFace；单点输入也可传同一面返回的 center，由工具投影到选面。沿法线、带倾角与方位角或显式世界向量推压，位移在影响范围内向外平滑衰减。面外轮廓、所有内环、共边及邻面锁定。使用孤立样条控制点局部形变，保留真曲面与 STEP 导出。strategy=fair 沿给定方向修顺局部控制网。省略 amountMm 或传 0 时按光顺设置修顺，正值用于限制最大改变量。可用 lockPointsMm 固定实际保护位置。可选 fairing 指定强度 strength 和次数 iterations。wholeFace=true 以单点定位方向，按 influenceMm 细化整个选面。lockRings 以控制网圈数扩大锁点保护区。启用后 surfaceSculptReport.quality 回读同参数采样偏差、主曲率、法向与指定方向的反射变化，以及实体有向体积变化。before/after.meanSquaredCurvaturePerMm2 为同一批采样点的两主曲率平方和均值，按原面面积元加权。improved 表示该指标下降，缺样时为 null。protectedBoundary 给出内环数和各环按每边 51 点实测的位置与法向漂移。解析面、无法保留原参数位置的周期面、含共享支撑的周期接缝和超出容量的范围会明确拒绝。'
 };
 export const surfaceSculptExample={faceId:0,scope:{kind:'point',pointMm:[12,5,3]},
   direction:{kind:'angled',tiltDeg:30,azimuthDeg:0},amountMm:0.8,influenceMm:4};
