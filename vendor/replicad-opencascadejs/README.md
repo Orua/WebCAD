@@ -1,7 +1,12 @@
 # Matched OCCT status binding
 
 This local package preserves Replicad 1.1.0's single-threaded API and adds the
-complete `BRepFill_ThruSectionErrorStatus` registration. It does not change the
+complete `BRepFill_ThruSectionErrorStatus` registration. The same single-threaded module links the geometry entry point in
+`services/WebCADServices/native/occt-worker/browser.cpp`. The geometry call
+accepts a TopoDS_Shape in the current heap, a JSON recipe and a progress callback.
+It returns a new owned shape and a report, or a structured error. Use an isolated
+SDK and build cache. Supply `--json-header /path/to/nlohmann/json.hpp` for an
+offline rebuild with the pinned 3.11.3 header. This addition preserves the
 OCCT numerical algorithm, profile geometry, degree, tolerances or cap semantics.
 
 Build before installing this file dependency in a fresh checkout:

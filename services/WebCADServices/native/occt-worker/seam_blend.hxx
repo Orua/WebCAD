@@ -10,7 +10,7 @@
 #include <Geom2d_Curve.hxx>
 #include <TopTools_IndexedDataMapOfShapeListOfShape.hxx>
 #include <TopTools_IndexedMapOfShape.hxx>
-#include <TopTools_ListIteratorOfListOfShape.hxx>
+#include <TopTools_ListOfShape.hxx>
 #include <set>
 
 // All indices are transient in this process. Only geometric intent or the

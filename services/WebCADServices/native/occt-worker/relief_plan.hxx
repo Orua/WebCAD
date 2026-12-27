@@ -134,7 +134,11 @@ static TopoDS_Shape runReliefPlan(const TopoDS_Shape& source,const json& params,
   if(layer.contains("checkpointPath")){
    const auto path=layer.at("checkpointPath").get<std::string>(),partial=path+".partial";
    {std::ofstream output(partial,std::ios::binary);BRepTools::Write(current,output,false,false,TopTools_FormatVersion_VERSION_3);output.flush();if(!output)throw std::runtime_error("Layer checkpoint write failed");}
+#ifdef _WIN32
    if(!MoveFileExA(partial.c_str(),path.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))throw std::runtime_error("Layer checkpoint publication failed");
+#else
+   if(std::rename(partial.c_str(),path.c_str())!=0)throw std::runtime_error("Layer checkpoint publication failed");
+#endif
   }
   stages.push_back({{"layer",i+1},{"cacheHit",false},{"maskStrategy",strategy},{"regions",regions.size()},{"maskMs",maskMs},{"fuseMs",std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-fuseBegan).count()},{"validation",validation},{"memberLayerIds",layer.at("memberLayerIds")}});
  }
