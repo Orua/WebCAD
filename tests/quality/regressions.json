@@ -1,0 +1,6 @@
+[
+  {
+    "name": "Top bore stays at fixed XY after width edit and linear replication",
+    "case": { "op": "faceHole", "output": "linearPattern", "axis": "width", "pitch": 42, "width": 30, "depth": 20, "height": 12, "delta": 4, "x": 8, "y": 9, "size": 2, "count": 3 }
+  }
+]

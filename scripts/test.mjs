@@ -42,6 +42,8 @@ const groups = {
     'button-quick-models','freeform-tools','space-curves','curve-contacts','surface-construction','advanced-curves','transition-analysis','curve-construction','surface-fill','workbench-api-catalog','workbench-isolation-boundary','workbench-isolation','workbench-provenance',
   ],
   kernel: [
+    'dependent-geometry-regression','history-selector-coverage','loft-and-bend-regression','solid-finishing-regression',
+    'geometry-quality',
     'project-insertion','rebuild-performance','core-tools-regressions','d-buckle-boundary','history-compatibility','keyring-history','rod-junction','source-free-junction',
     'blend-radius-page', 'blend-radius-search', 'blend-radius', 'bounds-alignment',
     'bump-set', 'ellipsoid', 'precise-volume-cache', 'face-origin-copy', 'face-origin-restore', 'guided-loft-dispatch',
@@ -100,7 +102,7 @@ function stop(status, message, code) {
 
 const browserGroups={'page-browser':'page-api-browser','parameters-browser':'page-parameters-browser','products-browser':'page-products-browser','page-boundaries':'page-boundaries-browser','page-ui':'page-ui-browser','trial-browser':'trial-browser','reference-browser':'reference-profiles-browser'};
 const group = process.argv[2] || 'portable';
-if (process.argv.length > 3 || !['portable', 'e2e', 'e2e-m2a', 'e2e-m2a-portable', 'ui-m2a', ...Object.keys(browserGroups), ...Object.keys(groups)].includes(group)) {
+if (process.argv.length > 3 || !['manifest', 'portable', 'e2e', 'e2e-m2a', 'e2e-m2a-portable', 'ui-m2a', ...Object.keys(browserGroups), ...Object.keys(groups)].includes(group)) {
   stop('FAIL', 'Usage: node scripts/test.mjs [portable|contracts|kernel|mcp|e2e|e2e-m2a|ui-m2a|local-fixtures|trial-browser]', 1);
 }
 const expected = Object.values(groups).flat().map(name => `${name}.test.mjs`);
@@ -109,6 +111,10 @@ const unclassified = found.filter(name => !expected.includes(name));
 const missing = expected.filter(name => !found.includes(name));
 if (new Set(expected).size !== expected.length || unclassified.length || missing.length) {
   stop('FAIL', `Test manifest mismatch; unclassified=${unclassified.join(',') || 'none'}; missing=${missing.join(',') || 'none'}. Update scripts/test.mjs explicitly.`, 1);
+}
+if(group==='manifest'){
+  console.log('[PASS] '+found.length+' classified test files');
+  process.exit(0);
 }
 if(group==='browser-dom-modules')stop('BLOCKED','These DOM modules must run inside an isolated browser against the source server. Import each suite and call its exported run*DomTests() function; Node import is not a DOM test.',2);
 if (group === 'local-fixtures') {
