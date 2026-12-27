@@ -203,7 +203,7 @@ function finishingEdgeRole(edgeType, supports, start, end, circle, length, direc
   return JSON.stringify(['shoulder-rim',step.normal.map(quantize),wall.role]);
 }
 
-function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalBounds, cad, bridgeCurves, extendedSelection, finishing) {
+function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalBounds, cad, bridgeCurves, extendedSelection, finishing, legacyBox) {
   const edgeType = edge.geomType;
   const supports = adjacentFaceIds.map(index => faces[index]);
   const start = tuple(edge.startPoint), end = tuple(edge.endPoint);
@@ -230,6 +230,8 @@ function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalB
     parameterDirection: edgeType === 'LINE' ? unit(subtract(end, start)) : null,
     ...extent,
     exact: contractHash({ edgeType, length: quantize(length), geom, supportKinds }),
+    ...(legacyBox&&edgeType==='LINE'?{priorSpline:contractHash({edgeType:'BSPLINE_CURVE',
+      length:quantize(length),geom,supportKinds:['BSPLINE_SURFACE','BSPLINE_SURFACE']})}:{}),
     ...(bridgeCurves ? { bridgeCurve: readBridgeCurve(edge, cad),
       ...(edgeType === 'LINE' ? {lineEndpoints: [start, end]} : {}) } : {}) };
 }
@@ -270,7 +272,7 @@ function rectangularBridgeRoles(edges, face) {
 }
 
 /** Read current OpenCascade topology in the same face/edge index convention as kernel operations. */
-export function inspectReferenceGeometry(shape, cad, { bridgeCurves = false, extendedSelection = false, stableSheetRoles = false, stableRodRoles = false, finishing = false } = {}) {
+export function inspectReferenceGeometry(shape, cad, { bridgeCurves = false, extendedSelection = false, stableSheetRoles = false, stableRodRoles = false, finishing = false, resizedStock = false } = {}) {
   const nativeFaces = shape.faces, nativeEdges = shape.edges;
   try {
     // Viewport recovery and persistent history share the same inspection cap.
@@ -280,8 +282,10 @@ export function inspectReferenceGeometry(shape, cad, { bridgeCurves = false, ext
     const bounds = optimalBounds(shape.wrapped, cad.getOC());
     const directionalBounds = directionalBoundsReader(shape, cad, bounds);
     const faces = nativeFaces.map((face, id) => faceEvidence(face, id, directionalBounds, cad, stableRodRoles));
+    const legacyBox=resizedStock&&faces.length===6&&nativeEdges.length===12&&
+      faces.every(f=>f.type==='PLANE'&&f.extreme&&f.wireCount===1)&&new Set(faces.map(f=>f.role)).size===6;
     let edges = topologyDetails(shape, { connectivityOnly: true })
-      .map(entry => edgeEvidence(nativeEdges[entry.edgeId], entry, faces, directionalBounds, cad, bridgeCurves, extendedSelection, finishing));
+      .map(entry => edgeEvidence(nativeEdges[entry.edgeId], entry, faces, directionalBounds, cad, bridgeCurves, extendedSelection, finishing,legacyBox));
     if (bridgeCurves && faces.length === 1 && faces[0].type !== 'PLANE') {
       edges = rectangularBridgeRoles(edges, faces[0]);
     }
@@ -290,7 +294,14 @@ export function inspectReferenceGeometry(shape, cad, { bridgeCurves = false, ext
       faces: faces.map(face => JSON.stringify([face.type, face.extreme ? face.role : null, face.wireCount])).sort(),
       edges: edges.map(edge => JSON.stringify([edge.type, edge.role, edge.supportKinds])).sort(),
     });
-    return { faces, edges, topologyGuard, ...(bridgeCurves ? { bounds } : {}) };
+    // Older GTransform boxes stored identical line samples as spline edges.
+    // Require the old six-face guard and all five world-space samples. Never
+    // fall back to an edge number when migrating a saved treatment.
+    const priorGuard=legacyBox&&edges.every(e=>e.priorSpline&&e.role)?contractHash({
+      faces:faces.map(()=>JSON.stringify(['BSPLINE_SURFACE',null,1])),
+      edges:edges.map(()=>JSON.stringify(['BSPLINE_CURVE',null,['BSPLINE_SURFACE','BSPLINE_SURFACE']])),
+    }):null;
+    return { faces, edges, topologyGuard, ...(priorGuard?{priorGuard}:{}), ...(bridgeCurves ? { bounds } : {}) };
   } finally { [...nativeFaces, ...nativeEdges].forEach(dispose); }
 }
 
@@ -358,7 +369,12 @@ export function resolveTopologySelection(geometry, snapshot, { sourceFeatureId }
     if (!Number.isInteger(anchor?.id) || typeof anchor.exact !== 'string' || !anchor.exact) throw staleTopology('unsupported');
     const details = { kind: snapshot.kind, id: anchor.id, sourceFeatureId };
     let method = 'exact';
-    let matches = rows.filter(row => row.exact === anchor.exact);
+    // A quarter turn can put a different material edge on exactly the old
+    // line. Enforce corner identity when both versions proved a rigid box.
+    let matches = rows.filter(row => row.exact === anchor.exact &&
+      (!row.materialEdge || typeof anchor.role!=='string'||!anchor.role.startsWith('["rigid-box",') || row.role===anchor.role));
+    if(!matches.length&&snapshot.kind==='edge'&&geometry.priorGuard&&snapshot.topologyGuard===geometry.priorGuard)
+      matches=rows.filter(row=>row.priorSpline===anchor.exact);
     if (!matches.length && anchor.role) {
       const roleMatches = rows.filter(row => row.role === anchor.role);
       if (roleMatches.length > 1) throw staleTopology('ambiguous', { ...details, candidateIds: roleMatches.map(row => row.id) });

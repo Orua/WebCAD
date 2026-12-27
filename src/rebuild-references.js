@@ -1,4 +1,5 @@
 import {captureSurfaceBridgeReferences,inspectSurfaceBridgeReferences,rebindSurfaceBridgeReferences} from './modeling/feature-references/bridge.js';
+import {legacyChamferEdges} from './modeling/feature-references/contract.js';
 import {inspectReferenceGeometry,staleTopology,withDrillPlaneRoles,withEndPlaneGuards} from './modeling/feature-references/geometry.js';
 import {captureExtendedReferences,captureFeatureReferences,featureReferencesCover,rebindExtendedReferences,rebindFeatureReferences,supportedReferencePaths} from './modeling/feature-references/feature.js';
 import {multiSourceReferenceSlots,signedFaceOperations} from './modeling/feature-references/contract.js';
@@ -26,10 +27,10 @@ export function refreshCheckpointReferences(feature, inputs, cad, updates, histo
     return;
   }
   const refreshable = (feature.op === 'faceHole' && feature.params.followFace !== true) ||
-    feature.op === 'surfaceBridge' || feature.op === 'blendCurve';
+    feature.op === 'surfaceBridge' || feature.op === 'blendCurve' || feature.op==='extendCurve'||feature.op==='thickenFace';
   if (!endPlaneOperations.has(feature.op) && !finishingOperations.has(feature.op) && !isSingleFaceLogo(feature) && feature.op!=='flattenFace' &&
       (!refreshable || !saved.bindings.some(({selection}) =>
-        selection.anchors[0].role == null && selection.kind === (feature.op === 'faceHole' ? 'face' : 'edge')))) return;
+        selection.anchors[0].role == null && selection.kind === (['faceHole','thickenFace'].includes(feature.op) ? 'face' : 'edge')))) return;
   // An already restored result only needs stronger evidence from its exact
   // sources. A role match is for rebuilding, not for upgrading a checkpoint.
   const candidate = [];
@@ -47,7 +48,8 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
   const follow=feature.op==='faceHole'&&feature.params?.followFace===true;
   if(record===undefined&&!capture&&!follow)return feature;
   const paths=supportedReferencePaths(feature);
-  if(record!==undefined&&!featureReferencesCover(feature,record))throw staleTopology('unsupported',{featureId:feature.id});
+  const legacy=record&&legacyChamferEdges(feature,record);
+  if(record!==undefined&&!legacy&&!featureReferencesCover(feature,record))throw staleTopology('unsupported',{featureId:feature.id});
   if(!paths){
     if(follow)throw staleTopology('unsupported',{featureId:feature.id});
     return feature;
@@ -82,14 +84,20 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
   }
   try{
     // A failed optional capture must leave the original history guard in force.
-    let geometry=inspectReferenceGeometry(shape,cad,{finishing:finishingOperations.has(feature.op)});
     const source=history?.get(sourceFeatureId);
+    const finishing=finishingOperations.has(feature.op);
+    let geometry=inspectReferenceGeometry(shape,cad,{finishing,
+      resizedStock:finishing&&source?.op==='transform'&&!!source.params.sizeMm&&!!record});
     if(finishingOperations.has(feature.op))geometry=source?.op==='advancedLoft'?
       loftRimRoles(geometry,shape):deformedBoxRoles(geometry,shape,inputs,source);
     if(feature.op==='curvedLogo'||feature.op==='flattenFace')geometry=curvedRoles(geometry,source);
     if(endPlaneOperations.has(feature.op)&&paths.length===1)geometry=withEndPlaneGuards(geometry);
     if(feature.op==='faceHole'&&!follow)geometry=withDrillPlaneRoles(geometry);
-    if((feature.op==='waterlines'||feature.op==='surfaceSculpt')&&geometry.faces.length===1){
+    if(feature.op==='extendCurve'&&source?.op==='helix'&&!geometry.faces.length&&geometry.edges.length===1){
+      const [edge]=geometry.edges;
+      geometry.edges=[{...edge,role:JSON.stringify(['helix',edge.type,source.params.leftHanded??false])}];
+    }
+    if(['waterlines','surfaceSculpt','thickenFace'].includes(feature.op)&&geometry.faces.length===1){
       const [face]=geometry.faces;
       if(face.type==='BSPLINE_SURFACE'&&face.wireCount===1){
         // These tools select the single trimmed sheet from the same feature.
@@ -97,8 +105,14 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
         geometry.faces=[{...face,role:`single-spline-sheet:${face.orientation}`}];
       }
     }
-    const {params,bindings}=record?rebindFeatureReferences(geometry,record,{sourceFeatureId,params:feature.params,operation:feature.op}):
+    const {params,bindings}=record?rebindFeatureReferences(geometry,record,{sourceFeatureId,params:legacy||feature.params,operation:feature.op}):
       {params:feature.params,bindings:[]};
+    if(legacy){
+      const faceId=feature.params.referenceFaceId;
+      if(!bindings.every(b=>b.method==='exact'&&b.id===b.oldId&&geometry.edges[b.id]?.adjacentFaceIds.includes(faceId)))
+        throw staleTopology('missing',{sourceFeatureId});
+      params.referenceFaceId=faceId;
+    }
     const holePoint=follow&&record?followHolePoint(feature,params,geometry):null;
     if(holePoint)params.point=holePoint;
     const logoPoint=record&&isSingleFaceLogo(feature)?

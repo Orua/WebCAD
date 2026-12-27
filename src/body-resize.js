@@ -12,16 +12,68 @@ export function bodyResizePlan(bounds,params){
  const anchor=params.resizeAnchor??'center',pivot=anchor==='min'?[...min]:anchor==='max'?[...max]:min.map((v,i)=>(v+max[i])/2);
  return {sourceSizeMm:size,requestedSizeMm:[...params.sizeMm],factors,pivotMm:pivot,anchor,coordinateSystem:'world'};
 }
-export function applyBodyResize(source,params,oc,cast){
+// A general GTransform replaces even planar supports with splines. Only
+// reconstruct complete, axis-aligned primitives with no additional topology.
+function analyticResize(source,plan,cad,hold){
+ if(!cad||!(source instanceof cad.Solid))return null;
+ const faces=source.faces.map(hold);
+ if(![3,6].includes(faces.length)||faces.some(f=>f.wires.map(hold).length!==1))return null;
+ const {pivotMm,anchor,requestedSizeMm:size,sourceSizeMm:original}=plan;
+ const lo=pivotMm.map((v,i)=>v-size[i]*({min:0,center:.5,max:1})[anchor]);
+ const hi=lo.map((v,i)=>v+size[i]);
+ const planes=faces.filter(f=>f.geomType==='PLANE');
+ const directions=planes.map(f=>{
+  const n=hold(f.normalAt()).toTuple(),i=n.findIndex(x=>Math.abs(x)>.999999);
+  return i<0||n.some((v,j)=>i!==j&&Math.abs(v)>1e-10)?0:Math.sign(n[i])*(i+1);
+ });
+ if(directions.includes(0)||new Set(directions).size!==planes.length)return null;
+ const fullVolume=original.reduce((v,x)=>v*x,1);
+ const matches=volume=>Math.abs(cad.measureVolume(source)-volume)<=1e-8*volume;
+ if(planes.length===6&&source.edges.map(hold).length===12&&matches(fullVolume))return cad.makeBox(lo,hi);
+ if(faces.length!==3||planes.length!==2||directions[0]!==-directions[1]||
+    !faces.some(f=>f.geomType==='CYLINDRE')||!matches(fullVolume*Math.PI/4))return null;
+ for(const face of planes){
+  const edges=face.edges.map(hold);
+  if(edges.length!==1||edges[0].geomType!=='CIRCLE')return null;
+ }
+ const axis=Math.abs(directions[0])-1,unit=i=>[0,1,2].map(j=>Number(i===j));
+ const [a,b]=[0,1,2].filter(i=>i!==axis).sort((i,j)=>size[j]-size[i]);
+ const base=lo.map((v,i)=>i===axis?v:v+size[i]/2);
+ if(size[a]===size[b])return cad.makeCylinder(size[a]/2,size[axis],base,unit(axis));
+ const rim=hold(cad.makeEllipse(size[a]/2,size[b]/2,base,unit(axis),unit(a)));
+ const section=hold(cad.makeFace(hold(cad.assembleWire([rim]))));
+ return cad.basicFaceExtrusion(section,hold(new cad.Vector(unit(axis).map(x=>x*size[axis]))));
+}
+
+// On a full torus the seam can be moved without moving any material.
+// Keep it off the extrema which OCCT can miss on a converted periodic spline.
+function affineSupport(source,cad,hold){
+ if(!cad||!(source instanceof cad.Solid))return source;
+ const faces=source.faces.map(hold),f=faces[0];
+ if(faces.length!==1||f.geomType!=='TORUS'||f.wires.map(hold).length!==1)return source;
+ const {uMin,uMax,vMin,vMax}=f.UVBounds;
+ if([uMax-uMin,vMax-vMin].some(d=>Math.abs(d-2*Math.PI)>1e-7))return source;
+ const [a,b,c]=[0,.25,.5].map(u=>hold(f.pointOnSurface(u,0)).toTuple());
+ const center=a.map((v,i)=>(v+c[i])/2),delta=p=>p.map((v,i)=>v-center[i]);
+ const x=delta(a),y=delta(b);
+ const axis=x.map((_,i)=>x[(i+1)%3]*y[(i+2)%3]-x[(i+2)%3]*y[(i+1)%3]);
+ return hold(source.clone().rotate(45,center,axis));
+}
+export function applyBodyResize(source,params,oc,cast,cad){
  const bbox=source.boundingBox;let plan;try{plan=bodyResizePlan(bbox.bounds,params);}finally{bbox.delete();}
  let result,matrix,builder;
+ const owned=[],hold=x=>{owned.push(x);return x;};
  try{
   if(source.geometryType==='mesh')result=source.clone().scaleXYZ(plan.factors,plan.pivotMm);
-  else{
+  else if(plan.factors.every((v,i)=>Math.abs(v-plan.factors[0])*plan.sourceSizeMm[i]<1e-6))
+   result=source.clone().scale(plan.factors[0],plan.pivotMm);
+  else result=analyticResize(source,plan,cad,hold);
+  if(!result){
    if(!oc.BRepBuilderAPI_GTransform)fail('CAPABILITY_UNAVAILABLE','当前内核尚未载入精确实体分轴变换能力。');
    matrix=new oc.gp_GTrsf();
    for(let row=1;row<=3;row++)for(let col=1;col<=4;col++)matrix.SetValue(row,col,col===4?(1-plan.factors[row-1])*plan.pivotMm[row-1]:row===col?plan.factors[row-1]:0);
-   matrix.SetForm();builder=new oc.BRepBuilderAPI_GTransform(source.wrapped,matrix,true);
+   const support=affineSupport(source,cad,hold);
+   matrix.SetForm();builder=new oc.BRepBuilderAPI_GTransform(support.wrapped,matrix,true);
    if(!builder.IsDone())fail('GEOMETRY_INVALID','内核未能完成实体分轴变形，原实体保留。');
    result=cast(builder.Shape());
   }
@@ -29,5 +81,5 @@ export function applyBodyResize(source,params,oc,cast){
   if(actual.some((v,i)=>!Number.isFinite(v)||Math.abs(v-plan.requestedSizeMm[i])>Math.max(.0001,plan.requestedSizeMm[i]*.000001)))fail('GEOMETRY_INVALID','变形后的实体范围不符合目标尺寸，原实体保留。');
   result.resizeReport={...plan,actualSizeMm:actual,method:source.geometryType==='mesh'?'affine-float64-mesh':'occt-affine-brep',holesAndRadii:'scaled-with-the-body',sourcePreserved:true};
   const out=result;result=null;return out;
- }finally{result?.delete();builder?.delete();matrix?.delete();}
+ }finally{result?.delete();builder?.delete();matrix?.delete();for(const item of owned.reverse())item.delete();}
 }

@@ -20,6 +20,13 @@ export function buildShell(shape,params,oc,cad,finish){
     catch(error){
       if(params?.faceIds?.length!==1||!Number.isFinite(params.thickness)||!params.thickness||
           error instanceof WebAssembly.RuntimeError||error instanceof RangeError)throw error;
+      if(params.thickness<0){
+        const faces=shape.faces;
+        try{
+          if(faces.length&&faces.every(face=>face.geomType==='PLANE'))
+            return shellOnSupport(shape,params,oc,cad,true);
+        }finally{faces.forEach(dispose);}
+      }
       const fallback=(finish&&shellBeforeFinish(shape,params,finish,oc,cad))??roundedShell(shape,params,oc,cad);
       if(!fallback){
         if(error.message?.includes('shape has not type'))invalid('抽壳未生成有效实体，原件已保留。请检查壁厚、开口与相邻圆角。');
@@ -179,7 +186,21 @@ function roundedShell(shape,{faceIds,thickness:t},oc,cad){
     return result.clone();
   }finally{held.reverse().forEach(dispose);}
 }
-function shellOnSupport(shape,params,oc,cad){
+// Arc joins can intersect at re-entrant corners. Offset the same planes
+// with intersecting joins, then apply the very same shell validation.
+function intersectingWall(shape,opening,thickness,oc,cad){
+  const solids=shape.solids,removed=new oc.NCollection_List_TopoDS_Shape();
+  const builder=new oc.BRepOffsetAPI_MakeThickSolid();
+  try{
+    if(solids.length!==1||!opening)invalid('向外抽壳需要单实体和有效开口。');
+    removed.Append(opening.wrapped);
+    builder.MakeThickSolidByJoin(solids[0].wrapped,removed,-thickness,1e-7,
+      oc.BRepOffset_Mode.BRepOffset_Skin,false,false,oc.GeomAbs_JoinType.GeomAbs_Intersection,false);
+    if(!builder.IsDone())invalid('相交偏移面未能形成有效外壳。');
+    return cad.cast(builder.Shape());
+  }finally{dispose(builder);dispose(removed);solids.forEach(dispose);}
+}
+function shellOnSupport(shape,params,oc,cad,intersect=false){
   const thickness=Number(params?.thickness);
   if(!Number.isFinite(thickness))invalid('thickness 必须是有限数值');
   if(!thickness)invalid('抽壳厚度不能为 0');
@@ -197,9 +218,9 @@ function shellOnSupport(shape,params,oc,cad){
   if(!Array.isArray(params.faceIds)||params.faceIds.some(id=>!Number.isInteger(id)||id<0||id>=faces.length)){faces.forEach(dispose);invalid('请选择有效的面');}
   const selected=new Set(params.faceIds),keep=[];
   faces.forEach((face,index)=>selected.has(index)?keep.push(face):dispose(face));
-  const finder=new cad.FaceFinder().inList(keep);
+  const finder=intersect?null:new cad.FaceFinder().inList(keep);
   let result;
-  try{result=shape.shell({thickness,filter:finder});}
+  try{result=intersect?intersectingWall(shape,keep[0],thickness,oc,cad):shape.shell({thickness,filter:finder});}
   finally{dispose(finder);keep.forEach(dispose);}
   let check,solids=[];
   try{

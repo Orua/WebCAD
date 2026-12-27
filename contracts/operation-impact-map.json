@@ -1,4 +1,31 @@
 {
+  "resizeAndHistorySupports": {
+    "sourcePaths": [
+      "src/body-resize.js",
+      "src/cad-kernel.js",
+      "src/document-validation.js",
+      "src/modeling/feature-references/contract.js",
+      "src/modeling/feature-references/deformed-box.js",
+      "src/modeling/feature-references/geometry.js",
+      "src/modeling/shell-solid.js",
+      "src/named-parameters.js",
+      "src/rebuild-references.js"
+    ],
+    "localImpact": "Keep analytic supports for complete stock during resizing and move a full torus seam off spline extrema. Retry failed planar outward shells with intersecting offsets.",
+    "servicesImpact": "No service or protocol change.",
+    "nativeImpact": "Reuse the installed kernel and check final extents, validity and volume.",
+    "logoImpact": "Existing placement evidence is unchanged.",
+    "contractImpact": "Bind numeric fillet radius using its length schema. Track chamfer support faces and joined curve sources.",
+    "documentImpact": "Read exact legacy chamfer edges while retaining the upstream edit guard. Track box corners, single helix and single sheet identities.",
+    "cacheImpact": "Refresh exact source bindings at checkpoint restore.",
+    "requiredTests": [
+      "tests/resize-and-history-regression.test.mjs",
+      "tests/history-selector-coverage.test.mjs",
+      "tests/body-resize.test.mjs",
+      "tests/dependent-geometry-regression.test.mjs",
+      "tests/named-parameters.test.mjs"
+    ]
+  },
   "loftAndBendSupports": {
     "sourcePaths": [
       "src/cad-kernel.js",

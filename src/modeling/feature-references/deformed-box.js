@@ -1,3 +1,5 @@
+import {contractHash} from '../../contracts/operation-schema.js';
+
 // Only match the twelve edges when every mapped endpoint can be traced to
 // exactly one corner of the original axis-aligned box. Never use edge order.
 function mapCorner(p, {kind,axis,center,rangeMm,angleDeg,scaleStart,scaleEnd}) {
@@ -22,8 +24,23 @@ function mapCorner(p, {kind,axis,center,rangeMm,angleDeg,scaleStart,scaleEnd}) {
   return out;
 }
 
+function rigidCorners(corners,mapped,params){
+  const mean=points=>[0,1,2].map(i=>points.reduce((sum,p)=>sum+p[i],0)/points.length);
+  const from=mean(corners),to=mean(mapped);
+  return corners.map(p=>{
+    const out=p.map((x,i)=>(x-from[i])*(params.scale??1));
+    for(const [i,key] of ['rx','ry','rz'].entries()){
+      const a=(params[key]??0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+      const j=(i+1)%3,k=(i+2)%3;
+      [out[j],out[k]]=[out[j]*c-out[k]*s,out[j]*s+out[k]*c];
+    }
+    return out.map((x,i)=>x+to[i]);
+  });
+}
+
 export function deformedBoxRoles(geometry,shape,inputs,source) {
-  if(source?.op!=='deform'||!['bend','twist','taper'].includes(source.params.kind)||
+  const rigid=source?.op==='transform'&&!source.params.mode&&!source.params.sizeMm&&!source.placement;
+  if((!rigid&&(source?.op!=='deform'||!['bend','twist','taper'].includes(source.params.kind)))||
     geometry.faces.length!==6||geometry.edges.length!==12)return geometry;
   const original=inputs.get(source.refs[0]);
   if(!original?.wrapped)return geometry;
@@ -47,6 +64,14 @@ export function deformedBoxRoles(geometry,shape,inputs,source) {
       return keys.every(Boolean)&&new Set(keys).size===12?keys:null;
     }
     if(!labels(edges,corners))return geometry;
+    if(rigid){
+      if(mapped.some(e=>e.geomType!=='LINE'))return geometry;
+      const roles=labels(mapped,rigidCorners(corners,mapped.flatMap(ends),source.params));
+      if(!roles)return geometry;
+      const topologyGuard=contractHash(['rigid-box',source.refs[0],[...roles].sort()]);
+      return {...geometry,topologyGuard,edges:geometry.edges.map(e=>({...e,
+        role:JSON.stringify(['rigid-box',source.refs[0],roles[e.id]]),materialEdge:true}))};
+    }
     const field={...source.params};
     field.center??=bounds.map(([lo,hi])=>(lo+hi)/2);
     field.rangeMm??=bounds['xyz'.indexOf(field.axis)];

@@ -716,7 +716,7 @@ export class CadKernel {
       }
       case 'import': return this.loadImport(imports,p.key,feature.id);
       case 'transform': case 'copy':
-        if(p.sizeMm){if(feature.placement)throw Object.assign(new Error('实体尺寸使用世界轴，请省略 placement。'),{code:'COORDINATE_MODE_CONFLICT'});return applyBodyResize(source(),p,this.oc,cad.cast);}
+        if(p.sizeMm){if(feature.placement)throw Object.assign(new Error('实体尺寸使用世界轴，请省略 placement。'),{code:'COORDINATE_MODE_CONFLICT'});return applyBodyResize(source(),p,this.oc,cad.cast,cad);}
         assertBoundsAlignment(p);
         if(p.align&&feature.placement)throw Object.assign(new Error('包围盒对齐使用世界轴，请省略 placement。'),{code:'COORDINATE_MODE_CONFLICT',path:'placement'});
         return p.mode?applySpatialTransform(source(),p,feature.placement):applyTransform(source(),p);

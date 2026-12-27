@@ -42,6 +42,7 @@ const groups = {
     'button-quick-models','freeform-tools','space-curves','curve-contacts','surface-construction','advanced-curves','transition-analysis','curve-construction','surface-fill','workbench-api-catalog','workbench-isolation-boundary','workbench-isolation','workbench-provenance',
   ],
   kernel: [
+    'resize-and-history-regression',
     'dependent-geometry-regression','history-selector-coverage','loft-and-bend-regression','solid-finishing-regression',
     'geometry-quality',
     'project-insertion','rebuild-performance','core-tools-regressions','d-buckle-boundary','history-compatibility','keyring-history','rod-junction','source-free-junction',

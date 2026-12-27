@@ -130,6 +130,12 @@ function pathTarget(feature, expressionPath, path) {
     schema = Array.isArray(parent) ? schema?.items : schema?.properties?.[key];
     if (!schema) fail('PARAM_PATH_INVALID', path, 'This parameter path has no registered numeric contract.');
     if (i === parts.length - 1) {
+      // Fillet radius also admits a variable law. Only its scalar length
+      // alternative can be driven by a dimension expression.
+      if(feature.op==='fillet'&&expressionPath==='radius'&&schema.oneOf&&Number.isFinite(parent[key])){
+        const lengths=schema.oneOf.filter(s=>s.type==='number'&&s.unit==='mm');
+        if(lengths.length===1)schema=lengths[0];
+      }
       if (!['number', 'integer'].includes(schema.type) || typeof parent[key] !== 'number' || !Number.isFinite(parent[key])) fail('PARAM_PATH_INVALID', path, 'Expression target must be an existing finite numeric leaf.');
       const templateRatio=feature.op==='subdBody'&&parts[0]==='cage'&&feature.params.cage.template&&!key.endsWith('Mm');
       return { parent, key, schema, unit: scalarFields.has(parts[0])||templateRatio ? 'scalar' : 'mm' };

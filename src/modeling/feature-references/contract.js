@@ -1,4 +1,4 @@
-const scalarKinds = new Map([['edgeId', 'edge'], ['faceId', 'face'], ['neutralFaceId', 'face']]);
+const scalarKinds = new Map([['edgeId', 'edge'], ['faceId', 'face'], ['neutralFaceId', 'face'], ['referenceFaceId','face']]);
 const listKinds = new Map([['edgeIds', 'edge'], ['faceIds', 'face'], ['protectedFaceIds', 'face'], ['removeFaceIds', 'face']]);
 const chosenId = value => Number.isInteger(value) && value >= 0;
 const pathKey = path => JSON.stringify(path);
@@ -90,6 +90,8 @@ function supportedFeature(feature) {
   const amount = params[op === 'fillet' ? 'radius' : 'distance'];
   if (!['fillet', 'chamfer'].includes(op) || params.allEdges === true || params.selector != null || params.blendLaw != null ||
       !Number.isFinite(amount) || amount <= 0) return null;
+  if(op==='chamfer'&&['twoDistances','distanceAngle'].includes(params.mode)&&params.edgeIds?.length&&chosenId(params.referenceFaceId))
+    return selected.every(({path})=>path.length===2&&path[0]==='edgeIds'||path.length===1&&path[0]==='referenceFaceId')?selected:null;
   return selected.every(item => item.path.length === 2 && item.path[0] === 'edgeIds') ? selected : null;
 }
 
@@ -156,6 +158,7 @@ export function surfaceBridgeReferencesCover(feature, record) {
 // paths individually so a new numeric parameter never becomes a selector by
 // accident and unknown recipe variants retain the history guard.
 const extendedGroups = {
+  joinCurves: { curves:'edgeId' },
   blendCurve: { a:'edgeId', b:'edgeId' },
   blendSolid: { a:'faceId', b:'faceId' },
   gordonSurface: { uEdges:'edgeId', vEdges:'edgeId' },
@@ -176,6 +179,7 @@ export function extendedReferenceSlots(feature) {
   if (!Object.hasOwn(extendedGroups, op) || !Array.isArray(refs) || !refs.length ||
       refs.some(id => typeof id !== 'string' || !id) || (op === 'patchOpening' && params?.mode !== 'polygon')) return null;
   const selected = readReferenceSelectors(params), groups = extendedGroups[op];
+  if(op==='joinCurves'&&(refs.length===1||!Array.isArray(params.curves)||params.curves.length!==selected?.length))return null;
   if (!selected?.length || selected.length > 128) return null;
   const slots = [];
   for (const item of selected) {
@@ -241,7 +245,15 @@ export function validFeatureReferenceRecord(params, record, sourceFeatureId) {
 
 export function featureReferencesCover(feature, record) {
   if (feature?.op === 'surfaceBridge') return surfaceBridgeReferencesCover(feature, record);
-  if (Object.hasOwn(extendedGroups, feature?.op)) return extendedReferencesCover(feature, record);
+  if (Object.hasOwn(extendedGroups, feature?.op) && !(feature.op==='joinCurves'&&feature.refs?.length===1)) return extendedReferencesCover(feature, record);
   if (record?.roundMode !== undefined && (feature?.op !== 'round' || !['edge', 'end'].includes(record.roundMode))) return false;
   return supportedFeature(feature) !== null && validFeatureReferenceRecord(feature.params, record, feature.refs[0]);
+}
+
+// Old asymmetric chamfers recorded edges only. Permit exact replay, never
+// authorize an upstream edit with this incomplete record.
+export function legacyChamferEdges(feature,record){
+  if(feature?.op!=='chamfer'||!supportedFeature(feature)||!chosenId(feature.params.referenceFaceId))return null;
+  const {referenceFaceId,...edges}=feature.params;
+  return validFeatureReferenceRecord(edges,record,feature.refs[0])?edges:null;
 }
