@@ -140,8 +140,10 @@ if(group==='reference-browser') {
   args = ['tests/m1-e2e.mjs'];
 } else {
   const names = group === 'portable' ? [...groups.contracts, ...groups.kernel, ...groups.mcp] : groups[group];
-  console.log(`[${group}] ${names.length} test files; serial execution. Local fixtures and browser E2E are separate explicit targets.`);
-  args = ['--test', '--test-concurrency=1', ...names.map(name => `tests/${name}.test.mjs`)];
+  const gates = ['portable','contracts'].includes(group)
+    ? ['scripts/verify-release.test.mjs','tests/acceptance/audit.test.mjs'] : [];
+  console.log('[' + group + '] ' + (names.length + gates.length) + ' test files; serial execution. Local fixtures and browser E2E are separate explicit targets.');
+  args = ['--test', '--test-concurrency=1', ...gates, ...names.map(name => `tests/${name}.test.mjs`)];
 }
 const result = spawnSync(process.execPath, args, { cwd: root, env: process.env, stdio: 'inherit', windowsHide: true });
 if (result.error) stop('FAIL', result.error.message, 1);

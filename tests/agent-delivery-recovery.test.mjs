@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {readDocs} from '../src/page-api-docs.js';
 import {createDeliverySession,finishDelivery} from '../src/agent/delivery-session.js';
 import {createPageBatch} from '../src/page-batch.js';
 import {createPageJobs} from '../src/page-jobs.js';
@@ -221,4 +222,12 @@ test('failed independent measurement prevents generating deliverables',async()=>
     writeArtifact:async()=>assert.fail('unexpected write'),reopen:async()=>assert.fail('unexpected reopen')});
   assert.equal(result.status,'unverified');
   assert.deepEqual(result.artifacts,[]);
+});
+
+test('public run guide distinguishes reconciliation from a confirmed safe resume', () => {
+  const {text} = readDocs({docId:'api.run'});
+  assert.match(text,/reconcile.*禁止换键重放/);
+  assert.match(text,/partial.*failed.*同一修订.*resume.*priorKey.*新幂等键/);
+  assert.match(text,/原计划顺序.*未尝试.*not_committed.*不重复已完成/);
+  assert.match(text,/args.refs.*STALE_REFERENCE.*实体列表完整.*PREVIOUS_ATTEMPT_UNKNOWN/);
 });

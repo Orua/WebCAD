@@ -60,7 +60,7 @@ try{
   await body.click();
   const protection=page.locator('[data-detail-report]:visible').last();
   await protection.waitFor();
-  assert.match(await protection.innerText(),/孔沿.*底面.*外轮廓 XY.*最大偏移/);
+  assert.match(await protection.innerText(),/孔沿.*底面接触带.*外轮廓 XY.*最大偏移.*1.75–2.25.*最低 Z.*其余下侧.*未验证整底/);
   await shot('protection-report');
   await field('template_widthMm').fill('28');
   await btn('应用参数').click();

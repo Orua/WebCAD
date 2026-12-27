@@ -35,6 +35,8 @@ tests retain the strict canvas equality, resource, drawing and CPU comparisons.
 node scripts/acceptance/verify.mjs BUILD_ID VERIFIED_DIRECTORY LEGACY_DIRECTORY [RETRY_DIRECTORY]
 ```
 
+The package entry point is `npm run --silent test:acceptance -- BUILD_ID VERIFIED_DIRECTORY LEGACY_DIRECTORY [RETRY_DIRECTORY]`. Run `npm run test:release` for the release and evidence verifier unit tests.
+
 Use this exit code as the overall browser gate. Save stdout to a new JSON report
 and stderr separately. A nonzero exit blocks acceptance even if a wrapper script
 exited successfully. A diagnostic for the original 24 checks alone is available

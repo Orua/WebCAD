@@ -81,7 +81,7 @@ import { inspectProfileModel } from './profile-inspection.js';
 import { usesDiameter, displayDimension, geometryDimensions } from './dimension-adapter.js';
 import {featureImpact} from './feature-dependencies.js';
 import {suppressionPlan} from './feature-suppression.js';
-import {mountSubdDetail} from './ui/subd-detail-fields.js';
+import {formatSubdDetailReport,mountSubdDetail} from './ui/subd-detail-fields.js';
 import {mountCageTemplates,subdEditValue} from './ui/subd-template-fields.js';
 import { advancedFields, advancedNotes } from './advanced-tool-fields.js';
 import { referenceFields, referenceNotes } from './reference-tool-fields.js';
@@ -1146,13 +1146,7 @@ export function createUI(root,callbacks={}) {
    const detail=approximation?.detailLayer;
    if(detail){
      const report=element('p',{class:'property-callout','data-detail-report':'true'});
-     const protection=detail.protection;
-     report.textContent=detail.enabled?'局部细节已启用，移动 '+detail.movedCount+' 个控制点。':'局部细节已关闭，保留编辑记录。';
-     if(detail.enabled&&protection?.samples&&Number.isFinite(protection.maxOffsetMm)){
-       const labels={centerHole:'孔沿',bottom:'底面',outline:'外轮廓 XY'};
-       const regions=Object.keys(protection.regions).map(key=>labels[key]??key).join('、');
-       report.textContent+=regions+' 共采样 '+protection.samples+' 点，最大偏移 '+Number(protection.maxOffsetMm.toPrecision(5))+' mm。';
-     }
+     report.textContent=formatSubdDetailReport(detail);
      area.append(report);
    }
    const conversion=approximation?.conversion??approximation?.conversionSummary;
