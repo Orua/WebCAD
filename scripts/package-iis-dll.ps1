@@ -1,9 +1,10 @@
-param([Parameter(Mandatory=$true)][string]$OutputRoot,[string]$ReleaseId=('iis-dll-'+(Get-Date -Format 'yyyyMMdd-HHmmss')),[Parameter(Mandatory=$true)][string]$BuildRoot,[Parameter(Mandatory=$true)][string]$FrontendRoot,[Parameter(Mandatory=$true)][string]$NativeWorker,[Parameter(Mandatory=$true)][string]$NativeAcceptance,[string]$LogoWorkerRoot,[switch]$ParentApplication)
+param([Parameter(Mandatory=$true)][string]$OutputRoot,[string]$ReleaseId=('iis-dll-'+(Get-Date -Format 'yyyyMMdd-HHmmss')),[Parameter(Mandatory=$true)][string]$BuildRoot,[Parameter(Mandatory=$true)][string]$FrontendRoot,[Parameter(Mandatory=$true)][string]$NativeWorker,[Parameter(Mandatory=$true)][string]$NativeAcceptance,[string]$LogoWorkerRoot,[switch]$ParentApplication,[switch]$VersionedNative)
 $ErrorActionPreference='Stop'
 if([IO.Path]::GetFullPath($OutputRoot) -notmatch '^G:[\\/]' -or $ReleaseId -notmatch '^[A-Za-z0-9_-]{1,80}$'){throw 'Use G: output and a valid release name'}
 $root=Join-Path $OutputRoot $ReleaseId
 if(Test-Path -LiteralPath $root){throw 'Choose a fresh immutable package name'}
 if(!$LogoWorkerRoot){$LogoWorkerRoot=if($ParentApplication){Join-Path $BuildRoot 'worker/bin/LogoVector.Worker/Release/net48'}else{Join-Path $BuildRoot 'bin/LogoVector.Worker/Release/net48'}}
+$proofHash=(Get-FileHash -LiteralPath $NativeAcceptance -Algorithm SHA256).Hash.ToLowerInvariant()
 $proof=Get-Content -LiteralPath $NativeAcceptance -Encoding UTF8 -Raw|ConvertFrom-Json
 $nativeHash=(Get-FileHash -LiteralPath $NativeWorker -Algorithm SHA256).Hash.ToLowerInvariant()
 if($proof.status -ne 'passed' -or $proof.producerKernelBuildId -ne ('native-occt@7.8.1:sha256:'+$nativeHash)){throw 'Native binary lacks matching accepted evidence'}
@@ -62,8 +63,18 @@ if($ParentApplication){
  Copy-Item -LiteralPath "$PSScriptRoot/../services/WebCADServices/deploy/PARENT-APPLICATION-INSTALL.md" -Destination "$root/PARENT-APPLICATION-INSTALL.md"
 }else{Copy-Programs $gatewayRoot "$root/cadservices/bin"}
 Copy-Programs $LogoWorkerRoot "$root/cadservices/runtime/logo"
-Copy-Programs (Split-Path ([IO.Path]::GetFullPath($NativeWorker))) "$root/cadservices/runtime/occt"
-Copy-Item -LiteralPath $NativeAcceptance -Destination "$root/cadservices/runtime/kernel-pair.json"
+# For upgrades, stage the program and its evidence outside the live site.
+# The two appSettings paths must be changed together after verification.
+$nativeRoot=if($VersionedNative){"native-releases/$ReleaseId"}else{'cadservices/runtime'}
+$program=Split-Path $NativeWorker -Leaf
+$nativeExe="$nativeRoot/occt/$program"
+$nativeProof="$nativeRoot/kernel-pair.json"
+Copy-Programs (Split-Path ([IO.Path]::GetFullPath($NativeWorker))) "$root/$nativeRoot/occt"
+Copy-Item -LiteralPath $NativeAcceptance -Destination "$root/$nativeProof"
+if((Get-FileHash -LiteralPath "$root/$nativeExe").Hash -ne $nativeHash -or
+   (Get-FileHash -LiteralPath "$root/$nativeProof").Hash -ne $proofHash){
+ throw 'Native files changed during packaging. Discard this package.'
+}
 Copy-Item -LiteralPath "$PSScriptRoot/../services/WebCADServices/deploy/api.ashx" -Destination "$root/cadservices/api.ashx"
 New-Item -ItemType Directory -Path "$root/host/AI/WebCAD" -Force|Out-Null
 Copy-Item -LiteralPath "$PSScriptRoot/../services/WebCADServices/deploy/workspace-compute.ashx" -Destination "$root/host/AI/WebCAD/WebCADCompute.ashx"
@@ -71,7 +82,11 @@ if(!$ParentApplication){Copy-Item -LiteralPath "$PSScriptRoot/../services/WebCAD
 $runtimeDll=if($ParentApplication){"$root/bin/WebCADServices.Runtime.dll"}else{"$root/cadservices/bin/WebCADServices.Runtime.dll"}
 if((Get-Content "$root/cadservices/api.ashx" -Encoding UTF8 -Raw) -notmatch 'Gateway.IisHandler' -or !(Test-Path $runtimeDll)){throw 'ASHX/DLL entry is missing'}
 $index=Get-Content "$FrontendRoot/automation/index.json" -Encoding UTF8 -Raw|ConvertFrom-Json
-@{format='webcad-ashx-dll-v1';releaseId=$ReleaseId;frontendBuildId=$index.metadata.buildId;pageApiVersion=$index.metadata.pageApiVersion;transport='iis-ashx-dll-v1';hostServiceRequired=$false;parentApplication=[bool]$ParentApplication;sharedDependencyReviewRequired=[bool]$ParentApplication;nativeBinarySha256=$nativeHash;dataIncluded=$false;credentialsIncluded=$false}|ConvertTo-Json|Set-Content "$root/release-manifest.json" -Encoding UTF8
+$release=@{format='webcad-ashx-dll-v1';releaseId=$ReleaseId;frontendBuildId=$index.metadata.buildId;pageApiVersion=$index.metadata.pageApiVersion;transport='iis-ashx-dll-v1';hostServiceRequired=$false;parentApplication=[bool]$ParentApplication;sharedDependencyReviewRequired=[bool]$ParentApplication;nativeBinarySha256=$nativeHash;dataIncluded=$false;credentialsIncluded=$false}
+if($VersionedNative){
+ $release.nativeSlot=@{worker=$nativeExe;acceptance=$nativeProof;acceptanceSha256=$proofHash}
+}
+$release|ConvertTo-Json -Depth 4|Set-Content "$root/release-manifest.json" -Encoding UTF8
 $entries=@(Get-ChildItem -LiteralPath $root -Recurse -File|ForEach-Object {@{path=$_.FullName.Substring($root.Length+1).Replace('\','/');bytes=$_.Length;sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}})
 @{format='webcad-package-hashes-v1';releaseId=$ReleaseId;files=$entries}|ConvertTo-Json -Depth 5|Set-Content "$root/package-hashes.json" -Encoding UTF8
 Write-Output "ASHX + DLL package: $root; no Host service executable or installation is included"
