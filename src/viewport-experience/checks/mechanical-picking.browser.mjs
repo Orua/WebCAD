@@ -1,3 +1,4 @@
+import {waitForViewport} from '../../../scripts/acceptance/viewport-ui.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir, writeFile} from 'node:fs/promises';
@@ -14,7 +15,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(process.env.E_APP_URL || 'http://127.0.0.1:16768/');
-  await page.waitForFunction(() => window.webcad?.api?.getState()?.summary.kernelReady);
+  await waitForViewport(page);
   const geometry = await page.evaluate(async () => {
     const api = window.webcad.api;
     async function add(op, params, refs = [], extra = {}) {
@@ -71,7 +72,7 @@ try {
   await aim(geometry.round.lengthMidpoint, [Math.sign(geometry.round.lengthMidpoint[0]) * 30, 0, 0], 'edge', 3);
   await altClick();
   await choose('边', geometry.round.edgeId);
-  await page.waitForFunction(() => Math.abs(window.webcadViewportExperience.instantMeasure.read()?.radius - .35) < 1e-6);
+  await page.waitForFunction(() => Math.abs(window.webcad.api.getState({fields: ['inspection']}).inspection.instant?.radius - .35) < 1e-6);
 
   const cylinderPoint = geometry.wall.pointOnFace;
   await aim(cylinderPoint, [8 - cylinderPoint[0], 4 - cylinderPoint[1], 22], 'face', 12, [0, 1, 0]);
@@ -118,7 +119,7 @@ try {
   await aim(roundedPoint, [Math.sign(roundedPoint[0]) * 30, 0, 0], 'edge', 3);
   await altClick();
   await choose('边', rebuilt.round.edgeId, rebuilt.body);
-  await page.waitForFunction(() => Math.abs(window.webcadViewportExperience.instantMeasure.read()?.radius - .35) < 1e-6);
+  await page.waitForFunction(() => Math.abs(window.webcad.api.getState({fields: ['inspection']}).inspection.instant?.radius - .35) < 1e-6);
   const wallPoint = rebuilt.wall.pointOnFace;
   await aim(wallPoint, [8 - wallPoint[0], 4 - wallPoint[1], 22], 'face', 12, [0, 1, 0]);
   await altClick();

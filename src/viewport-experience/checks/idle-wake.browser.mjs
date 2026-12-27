@@ -1,3 +1,5 @@
+import {framePhases} from '../../../scripts/acceptance/frame-samples.mjs';
+import {togglePanel, waitForViewport} from '../../../scripts/acceptance/viewport-ui.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir, writeFile} from 'node:fs/promises';
@@ -16,7 +18,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(process.env.E_APP_URL || 'http://127.0.0.1:16768/');
-  await page.waitForFunction(() => window.webcad?.api?.getState()?.summary.kernelReady);
+  await waitForViewport(page);
   const baseline = await page.evaluate(async () => {
     const api = window.webcad.api;
     const context = () => api.createRequestContext();
@@ -40,34 +42,32 @@ try {
     const extension = gl.getExtension('WEBGL_debug_renderer_info');
     return {count: state.bodies.length, revision: state.context.revision, readyMs: performance.now() - began,
       renderer: extension ? gl.getParameter(extension.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
-      geometry: window.webcadViewportExperience.framePerformance.read()};
+      geometry: window.webcad.api.getState({fields: ['inspection']}).inspection.framePerformance};
   });
   assert.equal(baseline.count, 64);
   const canvas = page.locator('#viewport canvas');
   const signature = () => canvas.evaluate(node => node.toDataURL());
   const snapshot = () => page.evaluate(() => {
     const state = window.webcad.api.getState();
-    return {frame: state.display.frame, camera: window.webcadViewportExperience.bookmarks.read(), detail: state.display.detail,
+    return {frame: state.display.frame, camera: window.webcad.api.getState().view.experience.camera, detail: state.display.detail,
       clip: [state.display.camera.near, state.display.camera.far],
       revision: state.context.revision, rendered: state.display.rendered, count: state.bodies.length,
-      resources: window.webcadViewportExperience.framePerformance.read()};
+      resources: window.webcad.api.getState({fields: ['inspection']}).inspection.framePerformance};
   });
   const waitMs = duration => page.evaluate(duration => new Promise(resolve => setTimeout(resolve, duration)), duration);
-  const begin = name => page.evaluate(name => window.webcadViewportExperience.framePerformance.measurePhase(name), name);
-  const report = () => page.evaluate(() => window.webcadViewportExperience.framePerformance.report());
+  const {begin, finish: report} = framePhases(page);
   async function idle(name) {
     await waitMs(450);
     await begin(name);
     await waitMs(1100);
     return report();
   }
-  const control = page.locator('.viewport-e-render-modes > summary');
   const idleOff = await idle('64 rings, idle policy off');
   const baselineImage = await signature();
   const baselineDisplay = await snapshot();
-  await control.click();
+  await togglePanel(page);
   await page.getByLabel('空闲时按需绘制').check();
-  await control.click();
+  await togglePanel(page);
   const idleOn = await idle('64 rings, idle policy on');
   assert.ok(idleOn.skipped > 0, JSON.stringify(idleOn));
   assert.ok(idleOn.cpuTotalMs < idleOff.cpuTotalMs, JSON.stringify({idleOff, idleOn}));

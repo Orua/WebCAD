@@ -1,3 +1,4 @@
+import {togglePanel, waitForViewport} from '../../../scripts/acceptance/viewport-ui.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir, writeFile} from 'node:fs/promises';
@@ -25,7 +26,7 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(process.env.E_APP_URL || 'http://127.0.0.1:16768/');
-    await page.waitForFunction(() => window.webcad?.api?.getState()?.summary.kernelReady);
+    await waitForViewport(page);
     const model = await page.evaluate(async ({args, finish}) => {
       const api = window.webcad.api;
       const made = await api.run({context: api.createRequestContext(), idempotencyKey: crypto.randomUUID(),
@@ -61,24 +62,29 @@ try {
       }
     }
     const modes = page.locator('.viewport-e-render-modes');
-    await modes.locator(':scope > summary').click();
+    await togglePanel(page);
     await modes.getByRole('combobox', {name: '当前显示模式'}).selectOption('product');
     const box = modes.getByLabel('金属调校');
     await box.uncheck();
-    const baseline = await page.evaluate(() => window.webcadViewportExperience.comparison.capture('A'));
+    const capture = slot => page.evaluate(async slot => {
+      const api = window.webcad.api;
+      await api.setView({context: api.createRequestContext(), experience: {action: 'compareCapture', slot}});
+      const saved = await api.capture({context: api.createRequestContext(), comparisonSlot: slot});
+      const {documentId, documentInstanceId} = saved.context;
+      return {...saved.comparison, documentId, documentInstanceId, dataUrl: saved.dataUrl};
+    }, slot);
+    const baseline = await capture('A');
     await box.check();
-    const tuned = await page.evaluate(() => window.webcadViewportExperience.comparison.capture('B'));
+    const tuned = await capture('B');
     assert.deepEqual(frameDifferences(baseline, tuned), []);
     const evidenceResult = await page.evaluate(async bodyId => {
       const api = window.webcad.api;
       const state = api.getState();
-      const panel = window.webcadViewportExperience;
-      const {A, B} = panel.comparison.read();
-      const capture = async frame => [...new Uint8Array(await (await fetch(frame.url)).arrayBuffer())];
       return {appearance: state.appearance, revision: state.context.revision, cookie: document.cookie,
-        measure: await api.measure({context: api.createRequestContext(), bodyId}),
-        files: await Promise.all([A, B].map(capture))};
+        measure: await api.measure({context: api.createRequestContext(), bodyId})};
     }, model.measure.bodyId);
+    evidenceResult.files = [baseline, tuned].map(frame => Buffer.from(frame.dataUrl.split(',')[1], 'base64'));
+    assert.ok(evidenceResult.files.every(file => file.length > 0));
     assert.equal(evidenceResult.revision, model.revision);
     assert.deepEqual(evidenceResult.appearance, model.appearance);
     assert.deepEqual(evidenceResult.measure.bounds, model.measure.bounds);

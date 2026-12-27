@@ -1,3 +1,4 @@
+import {waitForViewport} from '../../../scripts/acceptance/viewport-ui.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir, writeFile} from 'node:fs/promises';
@@ -16,7 +17,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(process.env.E_APP_URL || 'http://127.0.0.1:16768/');
-  await page.waitForFunction(() => window.webcad?.api?.getState()?.summary.kernelReady);
+  await waitForViewport(page);
   assert.equal(await page.locator('#viewport .viewport-e-spatial > button').count(),0);
   assert.equal(await page.getByRole('button',{name:'空间直线',exact:true}).count(),0);
   const shortcuts=await page.locator('.viewport-topbar .view-actions > button').evaluateAll(buttons=>buttons.map(button=>({
@@ -68,7 +69,7 @@ try {
     await panel.locator('output').getByText(/端点/).waitFor();
     await page.mouse.click(x, y);
   };
-  const readDraft = () => page.evaluate(() => (window.webcad.api.getState().view.experience?.spatialLine ?? window.webcadViewportExperience.spatialLine.read()));
+  const readDraft = () => page.evaluate(() => window.webcad.api.getState().view.experience.spatialLine);
 
   await toggle.click();
   assert.equal(await page.evaluate(()=>window.webcad.api.getState({fields:['inspection']}).inspection.spatialLine.active),true);
@@ -95,14 +96,14 @@ try {
   }
   await z.press('Enter');
   await page.waitForFunction(previous => window.webcad.api.getState().context.revision === previous + 1, setup.revision);
-  await page.waitForFunction(() => !(window.webcad.api.getState().view.experience?.spatialLine ?? window.webcadViewportExperience.spatialLine.read()).pending);
+  await page.waitForFunction(() => !window.webcad.api.getState().view.experience.spatialLine.pending);
   const offPlane = [9, -7, 9];
   near((await readDraft()).start, offPlane);
 
   await view(setup.last, [20, -35, -25]);
   await picker();
   await page.waitForFunction(previous => window.webcad.api.getState().context.revision === previous + 2, setup.revision);
-  await page.waitForFunction(() => !(window.webcad.api.getState().view.experience?.spatialLine ?? window.webcadViewportExperience.spatialLine.read()).pending);
+  await page.waitForFunction(() => !window.webcad.api.getState().view.experience.spatialLine.pending);
   near((await readDraft()).start, setup.last);
   await panel.getByRole('button', {name: '结束', exact: true}).click();
 

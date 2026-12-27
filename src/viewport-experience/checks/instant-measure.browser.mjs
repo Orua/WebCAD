@@ -1,3 +1,5 @@
+import {waitForViewport} from '../../../scripts/acceptance/viewport-ui.mjs';
+import {Quaternion, Vector3} from 'three';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir, writeFile} from 'node:fs/promises';
@@ -16,7 +18,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(process.env.E_APP_URL || 'http://127.0.0.1:16768/');
-  await page.waitForFunction(() => window.webcad?.api?.getState()?.summary.kernelReady);
+  await waitForViewport(page);
   const setup = await page.evaluate(async () => {
     const api = window.webcad.api;
     const add = args => api.run({context: api.createRequestContext(), idempotencyKey: crypto.randomUUID(),
@@ -31,8 +33,8 @@ try {
     return {hole, revision: api.getState().context.revision};
   });
   const awaitMeasure = async kind => {
-    await page.waitForFunction(expected => window.webcadViewportExperience.instantMeasure.read()?.kind === expected, kind);
-    return page.evaluate(() => window.webcadViewportExperience.instantMeasure.read());
+    await page.waitForFunction(expected => window.webcad.api.getState({fields: ['inspection']}).inspection.instant?.kind === expected, kind);
+    return page.evaluate(() => window.webcad.api.getState({fields: ['inspection']}).inspection.instant);
   };
   const body = await awaitMeasure('body');
   assert.equal(body.source, 'exact-brep');
@@ -40,16 +42,12 @@ try {
   near(body.volume, 3500 - 16 * Math.PI);
   const {min, max} = body.bounds;
   const projectAndClick = async point => {
-    const target = await page.evaluate(async point => {
-      const {Quaternion, Vector3} = await import('/node_modules/.vite-viewport-e/deps/three.js');
-      const pose = window.webcadViewportExperience.bookmarks.read();
-      const relative = new Vector3(...point).sub(new Vector3(...pose.position))
-        .applyQuaternion(new Quaternion(...pose.orientation).invert());
-      const rect = document.querySelector('#viewport canvas').getBoundingClientRect();
-      const scale = rect.height / pose.orthographicHeightMm;
-      return [rect.left + rect.width / 2 + relative.x * scale, rect.top + rect.height / 2 - relative.y * scale];
-    }, point);
-    await page.mouse.click(...target);
+    const pose = await page.evaluate(() => window.webcad.api.getState().view.experience.camera);
+    const relative = new Vector3(...point).sub(new Vector3(...pose.position))
+      .applyQuaternion(new Quaternion(...pose.orientation).invert());
+    const rect = await page.locator('#viewport canvas').boundingBox();
+    const scale = rect.height / pose.orthographicHeightMm;
+    await page.mouse.click(rect.x + rect.width / 2 + relative.x * scale, rect.y + rect.height / 2 - relative.y * scale);
   };
   const click = (mx, my) => projectAndClick([mx, my, max[2]]);
   await click((min[0] + max[0]) / 2, min[1]);
@@ -63,8 +61,8 @@ try {
   near(pair.distance, 0);
 
   await click(12, 10);
-  await page.waitForFunction(() => ['circle', 'arc'].includes(window.webcadViewportExperience.instantMeasure.read()?.kind));
-  const round = await page.evaluate(() => window.webcadViewportExperience.instantMeasure.read());
+  await page.waitForFunction(() => ['circle', 'arc'].includes(window.webcad.api.getState({fields: ['inspection']}).inspection.instant?.kind));
+  const round = await page.evaluate(() => window.webcad.api.getState({fields: ['inspection']}).inspection.instant);
   near(round.radius, 2);
   near(round.center[0], 10);
   near(round.center[1], 10);

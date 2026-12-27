@@ -1,3 +1,5 @@
+import {cameraDifferences} from '../navigation/camera-state.js';
+import {togglePanel, waitForViewport} from '../../../scripts/acceptance/viewport-ui.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir, writeFile} from 'node:fs/promises';
@@ -25,7 +27,7 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(url);
-    await page.waitForFunction(() => window.webcad?.api?.getState()?.summary.kernelReady);
+    await waitForViewport(page);
     const prepared = await page.evaluate(async pose => {
       const api = window.webcad.api;
       const context = api.createRequestContext();
@@ -33,7 +35,7 @@ try {
         steps: [{id: 'box', method: 'add', args: {op: 'box', params: {width: 35, depth: 25, height: 4}, refs: []}}]});
       const result = await api.setView({context: api.createRequestContext(), projection: 'orthographic', fit: false,
         camera: pose, section: {axis: 'Y', position: 6, enabled: true}});
-      return {box, result, pose: window.webcadViewportExperience.bookmarks.read(), revision: api.getState().context.revision};
+      return {box, result, pose: window.webcad.api.getState().view.experience.camera, revision: api.getState().context.revision};
     }, firstPose);
     assert.equal(prepared.pose.projection, 'orthographic', JSON.stringify(prepared.result));
     assert.equal(prepared.pose.orthographicHeightMm, 62.75);
@@ -41,7 +43,7 @@ try {
     assert.equal(await page.evaluate(() => window.webcad.api.getState().bodies.length), 1, JSON.stringify(prepared.box));
 
     const details = page.locator('.viewport-e-bookmarks');
-    await details.locator('summary').click();
+    await togglePanel(page, 'bookmarks');
     const panel = details.getByRole('region', {name: '观察机位'});
     await panel.getByRole('textbox', {name: '机位名称'}).fill('切面检查');
     await panel.getByRole('button', {name: '保存', exact: true}).click();
@@ -50,7 +52,7 @@ try {
       await api.setView({context: api.createRequestContext(), projection: 'perspective', fit: false, camera: pose,
         section: {axis: 'X', position: 5, enabled: false}});
     }, secondPose);
-    assert.equal(await page.evaluate(() => window.webcadViewportExperience.bookmarks.read().projection), 'perspective');
+    assert.equal(await page.evaluate(() => window.webcad.api.getState().view.experience.camera.projection), 'perspective');
     const bounds = await panel.boundingBox();
     assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= dimensions.viewport.width);
     assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= dimensions.viewport.height);
@@ -59,11 +61,11 @@ try {
 
     await panel.getByRole('button', {name: '恢复', exact: true}).click();
     await panel.getByText('机位已恢复', {exact: true}).waitFor();
-    const restored = await page.evaluate(async expected => {
-      const {cameraDifferences} = await import('/src/viewport-experience/navigation/camera-state.js');
-      const pose = window.webcadViewportExperience.bookmarks.read();
-      return {pose, differences: cameraDifferences(expected, pose), revision: window.webcad.api.getState().context.revision};
-    }, prepared.pose);
+    const restored = await page.evaluate(() => {
+      const state = window.webcad.api.getState();
+      return {pose: state.view.experience.camera, revision: state.context.revision};
+    });
+    restored.differences = cameraDifferences(prepared.pose, restored.pose);
     assert.deepEqual(restored.differences, []);
     assert.equal(restored.revision, prepared.revision);
     assert.deepEqual(errors, []);
