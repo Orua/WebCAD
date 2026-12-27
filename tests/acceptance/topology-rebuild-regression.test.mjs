@@ -48,6 +48,32 @@ test('splitting the sole filled spline face survives a change to its boundary', 
   } finally { kernel.dispose(); }
 });
 
+test('polygon patch boundaries remain bound when an upstream sheet changes width', async () => {
+  const kernel = await createKernel();
+  try {
+    const fill = width => ({boundary:{kind:'points',curve:'segments',
+      points:[[-8,-8,0],[width,-8,0],[width,8,0],[-8,8,0]]},output:{kind:'surface'}});
+    const stock = feature('sheet','surfaceFill',fill(8));
+    await commit(kernel, documentFor([stock]));
+    const boundary = geometry(kernel,'sheet').edges.map(({id})=>({sourceIndex:0,edgeId:id}));
+    const patched = await commit(kernel, documentFor([stock,
+      feature('patch','patchOpening',{mode:'polygon',layout:'single',boundary},['sheet']),
+    ]));
+    const stored = patched.features[1].topologyReferences;
+    assert.deepEqual(stored.sourceFeatureIds,['sheet']);
+    assert.equal(stored.bindings.length,4);
+    near(measureExact(kernel,kernel.activeShape('patch')).area,256);
+    const next=structuredClone(patched);
+    next.features[0].params=fill(10);
+    assertHistoryEditSafe(patched,next);
+    await commit(kernel,next);
+    const result=measureExact(kernel,kernel.activeShape('patch'));
+    assert.equal(result.valid,true);
+    assert.equal(result.faceCount,1);
+    near(result.area,288);
+  } finally { kernel.dispose(); }
+});
+
 test('explicit full edge blends on a tapered box survive upstream sizing', async () => {
   const kernel = await createKernel();
   try {

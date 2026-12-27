@@ -65,7 +65,7 @@ function directionalBoundsReader(shape, cad) {
 function close(a, b, range) {
   return Math.abs(a - b) <= Math.max(2e-6, (range[1] - range[0]) * 1e-9);
 }
-function cylinderRole(face, cad, wireCount) {
+function cylinderAxisEvidence(face, cad) {
   const oc = cad.getOC();
   let adaptor, cylinder, axis, origin, direction;
   try {
@@ -78,10 +78,10 @@ function cylinderRole(face, cad, wireCount) {
     const point = [origin.X(), origin.Y(), origin.Z()];
     const axial = dot(point, vector);
     const offset = point.map((value, i) => quantize(value - axial * vector[i]));
-    return JSON.stringify(['cylinder-axis', vector.map(quantize), offset, face.orientation, wireCount]);
+    return {vector:vector.map(quantize),offset};
   } finally { [direction, origin, axis, cylinder, adaptor].forEach(dispose); }
 }
-function faceEvidence(face, id, directionalBounds, cad) {
+function faceEvidence(face, id, directionalBounds, cad, stableRodRoles) {
   const center = tuple(face.center);
   const type = face.geomType;
   const normal = type === 'PLANE' ? tuple(face.normalAt()) : null;
@@ -90,14 +90,47 @@ function faceEvidence(face, id, directionalBounds, cad) {
   const extreme = range && close(dot(center, direction.vector), range[direction.side === 'min' ? 0 : 1], range) ? direction : null;
   const wires = face.wires;
   try {
-    const role = extreme ? `plane:${extreme.key}:${extreme.side}` :
-      type === 'CYLINDRE' ? cylinderRole(face, cad, wires.length) : null;
+    const cylinder = type === 'CYLINDRE' ? cylinderAxisEvidence(face,cad) : null;
+    const role = extreme ? `plane:${extreme.key}:${extreme.side}` : cylinder ?
+      JSON.stringify(['cylinder-axis',cylinder.vector,cylinder.offset,face.orientation,wires.length]) : null;
+    const mainAxis = cylinder?.vector.findIndex(value => Math.abs(value) >= 1 - 1e-12);
+    let rodRole;
+    if (stableRodRoles && mainAxis >= 0) {
+      const position = [], sector = [];
+      for (let axis=0;axis<3;++axis) if (axis!==mainAxis) {
+        const [min,max] = directionalBounds({axis});
+        const side = value => Math.abs(value) <= 2e-5 ? 0 : Math.sign(value);
+        position.push(side(cylinder.offset[axis]-(min+max)/2));
+        sector.push(side(center[axis]-cylinder.offset[axis]));
+      }
+      rodRole = JSON.stringify(['rod-cylinder',mainAxis,position,sector,face.orientation,wires.length]);
+    }
     const signature = logoFaceSignature(face, cad);
     return {
-      id, type, center, normal, extreme, role, signature, wireCount: wires.length, orientation: face.orientation,
+      id, type, center, normal, extreme, role, rodRole, signature, wireCount: wires.length, orientation: face.orientation,
       exact: contractHash({ geometry: signature, orientation: face.orientation, normal: normal?.map(quantize) ?? null }),
     };
   } finally { wires.forEach(dispose); }
+}
+
+function projectedSheetRoles(edges, nativeEdges, face, world, oc) {
+  if (edges.length !== 4 || face.wireCount !== 1 || edges.some(edge=>edge.adjacentFaceIds.length!==1)) return edges;
+  const bounds=edges.map(edge=>optimalBounds(nativeEdges[edge.id].wrapped,oc));
+  for (const [a,b] of [[0,1],[0,2],[1,2]]) {
+    if ([a,b].some(axis=>world[1][axis]-world[0][axis]<=4e-6)) continue;
+    const roles=bounds.map(([min,max])=>{
+      const matches=[];
+      for (const [axis,along] of [[a,b],[b,a]]) {
+        const range=world.map(p=>p[axis]), span=world.map(p=>p[along]);
+        if (!close(min[along],span[0],span)||!close(max[along],span[1],span)) continue;
+        for (const [i,value] of range.entries()) if (close(min[axis],value,range)&&close(max[axis],value,range)) matches.push(`${axis}:${i}`);
+      }
+      return matches.length===1?matches[0]:null;
+    });
+    if (roles.every(Boolean)&&new Set(roles).size===4)
+      return edges.map((edge,i)=>({...edge,projectedSheetRole:`sheet-extreme:${a}:${b}:${roles[i]}`}));
+  }
+  return edges;
 }
 
 function circleEvidence(edge, cad) {
@@ -148,7 +181,7 @@ function sheetBoundaryRole(edgeType, supports, start, end, directionalBounds) {
   return JSON.stringify(['sheet-boundary', support.role, along.key, lateral.key, sides[0]]);
 }
 
-function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalBounds, cad, bridgeCurves) {
+function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalBounds, cad, bridgeCurves, extendedSelection) {
   const edgeType = edge.geomType;
   const supports = adjacentFaceIds.map(index => faces[index]);
   const start = tuple(edge.startPoint), end = tuple(edge.endPoint);
@@ -164,9 +197,15 @@ function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalB
   } : { samples: [start, tuple(edge.pointAt(0.2)), tuple(edge.pointAt(0.5)), tuple(edge.pointAt(0.8)), end]
     .map(item => JSON.stringify(item.map(quantize))).sort() };
   const role = edgeRole({ edgeType, supports, start, end, circle, length, directionalBounds });
+  let extent;
+  if (extendedSelection) {
+    const closed = Math.hypot(...subtract(end, start)) <= 2e-6;
+    extent = {closed, parameterChord:unit(subtract(closed ? tuple(edge.pointAt(0.25)) : end, start))};
+  }
   return { id, type: edgeType, role, supportKinds, adjacentFaceIds,
     bridgeRole: faces.length === 1 ? sheetBoundaryRole(edgeType, supports, start, end, directionalBounds) : null,
     parameterDirection: edgeType === 'LINE' ? unit(subtract(end, start)) : null,
+    ...extent,
     exact: contractHash({ edgeType, length: quantize(length), geom, supportKinds }),
     ...(bridgeCurves ? { bridgeCurve: readBridgeCurve(edge, cad),
       ...(edgeType === 'LINE' ? {lineEndpoints: [start, end]} : {}) } : {}) };
@@ -208,7 +247,7 @@ function rectangularBridgeRoles(edges, face) {
 }
 
 /** Read current OpenCascade topology in the same face/edge index convention as kernel operations. */
-export function inspectReferenceGeometry(shape, cad, { bridgeCurves = false } = {}) {
+export function inspectReferenceGeometry(shape, cad, { bridgeCurves = false, extendedSelection = false, stableSheetRoles = false, stableRodRoles = false } = {}) {
   const nativeFaces = shape.faces, nativeEdges = shape.edges;
   try {
     // Viewport recovery and persistent history share the same inspection cap.
@@ -217,12 +256,13 @@ export function inspectReferenceGeometry(shape, cad, { bridgeCurves = false } = 
     });
     const bounds = optimalBounds(shape.wrapped, cad.getOC());
     const directionalBounds = directionalBoundsReader(shape, cad, bounds);
-    const faces = nativeFaces.map((face, id) => faceEvidence(face, id, directionalBounds, cad));
+    const faces = nativeFaces.map((face, id) => faceEvidence(face, id, directionalBounds, cad, stableRodRoles));
     let edges = topologyDetails(shape, { connectivityOnly: true })
-      .map(entry => edgeEvidence(nativeEdges[entry.edgeId], entry, faces, directionalBounds, cad, bridgeCurves));
+      .map(entry => edgeEvidence(nativeEdges[entry.edgeId], entry, faces, directionalBounds, cad, bridgeCurves, extendedSelection));
     if (bridgeCurves && faces.length === 1 && faces[0].type !== 'PLANE') {
       edges = rectangularBridgeRoles(edges, faces[0]);
     }
+    if (stableSheetRoles && faces.length===1) edges=projectedSheetRoles(edges,nativeEdges,faces[0],bounds,cad.getOC());
     const topologyGuard = contractHash({
       faces: faces.map(face => JSON.stringify([face.type, face.extreme ? face.role : null, face.wireCount])).sort(),
       edges: edges.map(edge => JSON.stringify([edge.type, edge.role, edge.supportKinds])).sort(),

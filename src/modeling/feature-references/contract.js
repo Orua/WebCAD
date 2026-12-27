@@ -1,5 +1,5 @@
 const scalarKinds = new Map([['edgeId', 'edge'], ['faceId', 'face'], ['neutralFaceId', 'face']]);
-const listKinds = new Map([['edgeIds', 'edge'], ['faceIds', 'face'], ['protectedFaceIds', 'face']]);
+const listKinds = new Map([['edgeIds', 'edge'], ['faceIds', 'face'], ['protectedFaceIds', 'face'], ['removeFaceIds', 'face']]);
 const chosenId = value => Number.isInteger(value) && value >= 0;
 const pathKey = path => JSON.stringify(path);
 export const signedFaceOperations = new Set(['logo', 'faceGroove', 'innerTurn', 'outerTurn']);
@@ -150,9 +150,74 @@ export function surfaceBridgeReferencesCover(feature, record) {
   });
 }
 
+// These operations use explicit per-input selectors. Describe their allowed
+// paths individually so a new numeric parameter never becomes a selector by
+// accident and unknown recipe variants retain the history guard.
+const extendedGroups = {
+  blendCurve: { a:'edgeId', b:'edgeId' },
+  blendSolid: { a:'faceId', b:'faceId' },
+  gordonSurface: { uEdges:'edgeId', vEdges:'edgeId' },
+  joinSurfaces: { faces:'faceId' },
+  mixedCurve: { a:'edgeId', b:'edgeId' },
+  networkSurface: { uEdges:'edgeId', vEdges:'edgeId' },
+  patchOpening: { boundary:'edgeId' },
+  projectCurveOnFace: { target:'faceId', curves:'edgeId' },
+  replaceSurfacePatch: { removeFaceIds:'face', patches:'faceId' },
+  rodJunction: { faceIds:'face' },
+  rotationSweep: { path:'edgeId', profiles:'edgeId' },
+  variableBridge: { edgeA:'edgeId', edgeB:'edgeId', faceA:'faceId', faceB:'faceId' },
+  wrapCurveOnFace: { target:'faceId', curves:'edgeId' },
+};
+
+export function extendedReferenceSlots(feature) {
+  const { op, params, refs } = feature ?? {};
+  if (!Object.hasOwn(extendedGroups, op) || !Array.isArray(refs) || !refs.length ||
+      refs.some(id => typeof id !== 'string' || !id) || (op === 'patchOpening' && params?.mode !== 'polygon')) return null;
+  const selected = readReferenceSelectors(params), groups = extendedGroups[op];
+  if (!selected?.length || selected.length > 128) return null;
+  const slots = [];
+  for (const item of selected) {
+    const {path, kind} = item, [root, ...tail] = path;
+    if (!Object.hasOwn(groups, root)) return null;
+    let index;
+    if (groups[root] === 'face') {
+      if (kind !== 'face' || tail.length !== 1 || !Number.isInteger(tail[0])) return null;
+      index = 0;
+    } else {
+      const group = params[root], list = Array.isArray(group);
+      if (tail.length !== (list ? 2 : 1) || tail.at(-1) !== groups[root]) return null;
+      const owner = list ? group[tail[0]] : group;
+      index = op === 'patchOpening' ? owner?.sourceIndex : owner?.refIndex;
+    }
+    if (!Number.isInteger(index) || index < 0 || index >= refs.length) return null;
+    slots.push({...item, sourceFeatureId:refs[index]});
+  }
+  return slots.sort((a,b) => pathKey(a.path).localeCompare(pathKey(b.path), 'en'));
+}
+
+export function multiSourceReferenceSlots(feature) {
+  return feature?.op === 'surfaceBridge' ? surfaceBridgeReferenceSlots(feature) : extendedReferenceSlots(feature);
+}
+
+function extendedReferencesCover(feature, record) {
+  const slots = extendedReferenceSlots(feature);
+  if (!slots || record?.version !== 2 || !Array.isArray(record.sourceFeatureIds) ||
+      feature.refs.length !== record.sourceFeatureIds.length || !feature.refs.every((id,i) => id === record.sourceFeatureIds[i]) ||
+      !Array.isArray(record.bindings) || slots.length !== record.bindings.length) return false;
+  return slots.every(({path, id, kind, sourceFeatureId}, i) => {
+    const item = record.bindings[i], sel = item?.selection, anchor = sel?.anchors?.[0];
+    const direction = item?.direction;
+    return pathKey(item?.path) === pathKey(path) && sel?.version === 1 && sel.sourceFeatureId === sourceFeatureId &&
+      sel.kind === kind && Array.isArray(sel.anchors) && sel.anchors.length === 1 && anchor?.id === id &&
+      typeof anchor.exact === 'string' && !!anchor.exact &&
+      (direction === undefined || (kind === 'edge' && Array.isArray(direction) && direction.length === 3 &&
+        direction.every(Number.isFinite) && Math.abs(Math.hypot(...direction)-1) <= 1e-7));
+  });
+}
+
 /** Null keeps the legacy topology guard active for every unsupported feature. */
 export function supportedReferencePaths(feature) {
-  return (surfaceBridgeReferenceSlots(feature) ?? supportedFeature(feature))?.map(item => item.path) ?? null;
+  return (multiSourceReferenceSlots(feature) ?? supportedFeature(feature))?.map(item => item.path) ?? null;
 }
 
 export function validFeatureReferenceRecord(params, record, sourceFeatureId) {
@@ -174,6 +239,7 @@ export function validFeatureReferenceRecord(params, record, sourceFeatureId) {
 
 export function featureReferencesCover(feature, record) {
   if (feature?.op === 'surfaceBridge') return surfaceBridgeReferencesCover(feature, record);
+  if (Object.hasOwn(extendedGroups, feature?.op)) return extendedReferencesCover(feature, record);
   if (record?.roundMode !== undefined && (feature?.op !== 'round' || !['edge', 'end'].includes(record.roundMode))) return false;
   return supportedFeature(feature) !== null && validFeatureReferenceRecord(feature.params, record, feature.refs[0]);
 }

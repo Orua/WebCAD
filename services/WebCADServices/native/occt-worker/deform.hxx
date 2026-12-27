@@ -208,18 +208,23 @@ inline TopoDS_Shape scaleXYZ(const TopoDS_Shape& source, const std::array<double
   return maker.Shape();
 }
 
-inline void refine(Geom_BSplineCurve& curve) {
+inline void refine(Geom_BSplineCurve& curve, int divisions) {
   std::vector<std::pair<double, double>> spans;
   for (int i = 1; i < curve.NbKnots(); ++i) { const double a = curve.Knot(i), b = curve.Knot(i + 1); if (b - a > 1e-12) spans.emplace_back(a, b); }
-  for (const auto& span : spans) for (int part = 1; part < 4; ++part) curve.InsertKnot(span.first + (span.second - span.first) * part / 4.0, 1, 1e-12, Standard_True);
+  if (curve.NbPoles() + spans.size() * (divisions - 1) > 50000)
+    throw std::runtime_error("NURBS refinement exceeds the bounded trim-curve control-point budget; source was preserved");
+  for (const auto& span : spans) for (int part = 1; part < divisions; ++part) curve.InsertKnot(span.first + (span.second - span.first) * part / divisions, 1, 1e-12, Standard_True);
 }
 
-inline void refine(Geom_BSplineSurface& surface) {
+inline void refine(Geom_BSplineSurface& surface, int divisions) {
   std::vector<std::pair<double, double>> uSpans, vSpans;
   for (int i = 1; i < surface.NbUKnots(); ++i) { const double a = surface.UKnot(i), b = surface.UKnot(i + 1); if (b - a > 1e-12) uSpans.emplace_back(a, b); }
   for (int i = 1; i < surface.NbVKnots(); ++i) { const double a = surface.VKnot(i), b = surface.VKnot(i + 1); if (b - a > 1e-12) vSpans.emplace_back(a, b); }
-  for (const auto& span : uSpans) for (int part = 1; part < 4; ++part) surface.InsertUKnot(span.first + (span.second - span.first) * part / 4.0, 1, 1e-12, Standard_True);
-  for (const auto& span : vSpans) for (int part = 1; part < 4; ++part) surface.InsertVKnot(span.first + (span.second - span.first) * part / 4.0, 1, 1e-12, Standard_True);
+  if (surface.NbUPoles() + uSpans.size() * (divisions - 1) > 500 ||
+      surface.NbVPoles() + vSpans.size() * (divisions - 1) > 500)
+    throw std::runtime_error("NURBS refinement exceeds the bounded per-face control-point budget; source was preserved");
+  for (const auto& span : uSpans) for (int part = 1; part < divisions; ++part) surface.InsertUKnot(span.first + (span.second - span.first) * part / divisions, 1, 1e-12, Standard_True);
+  for (const auto& span : vSpans) for (int part = 1; part < divisions; ++part) surface.InsertVKnot(span.first + (span.second - span.first) * part / divisions, 1, 1e-12, Standard_True);
 }
 
 inline TopoDS_Shape ellipsoidFromUnitSphere(const TopoDS_Shape& source, const std::array<double, 3>& radii) {
@@ -233,17 +238,19 @@ inline TopoDS_Shape ellipsoidFromUnitSphere(const TopoDS_Shape& source, const st
   return scaleXYZ(source, radii);
 }
 
+struct TrimResidual : std::runtime_error { using std::runtime_error::runtime_error; };
+
 inline Handle(Geom2d_Curve) rebuildMappedPcurve(const Handle(Geom_Curve)& edgeCurve,
                                                 const Handle(Geom2d_Curve)& sourcePcurve,
                                                 const Handle(Geom_BSplineSurface)& surface,
                                                 double first, double last,
                                                 double& maxResidual,
                                                 bool& reusedSource,
+                                                int fitSegments,
                                                 const std::string& context) {
   if (edgeCurve.IsNull() || sourcePcurve.IsNull() || surface.IsNull() || !(last > first))
     throw std::runtime_error("Cannot rebuild a mapped trim without bounded source curves; source was preserved");
-  constexpr int fitSegments = 64;
-  constexpr int verifySegments = fitSegments * 4;
+  const int verifySegments = fitSegments * 4;
   auto measureResidual = [&](const Handle(Geom2d_Curve)& pcurve) {
     double residual = 0;
     for (int i = 0; i <= verifySegments; ++i) {
@@ -307,9 +314,11 @@ inline Handle(Geom2d_Curve) rebuildMappedPcurve(const Handle(Geom_Curve)& edgeCu
     if (!std::isfinite(maxResidual) || maxResidual > 1e-4) {
       std::ostringstream residual;
       residual << std::setprecision(17) << maxResidual << " sourceResidualMm=" << sourceResidual;
-      throw std::runtime_error("Unified mapped trim residual exceeds 0.0001 mm; maxResidualMm=" + residual.str());
+      throw TrimResidual(context + " stage=" + stage + " mapped trim exceeds 0.0001 mm; maxResidualMm=" + residual.str());
     }
     return pcurve;
+  } catch (const TrimResidual&) {
+    throw;
   } catch (const Standard_Failure& error) {
     const char* message = error.GetMessageString();
     throw std::runtime_error(context + " stage=" + stage + " first=" + std::to_string(first) +
@@ -324,7 +333,7 @@ inline Handle(Geom2d_Curve) rebuildMappedPcurve(const Handle(Geom_Curve)& edgeCu
   }
 }
 
-inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, json& detail) {
+inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, json& detail, bool refineTrim = false) {
   BRepBuilderAPI_NurbsConvert convert(source, Standard_True);
   if (!convert.IsDone() || convert.Shape().IsNull()) throw std::runtime_error("OCCT could not convert the source to NURBS");
   BRepBuilderAPI_Copy copy(convert.Shape(), Standard_True, Standard_False);
@@ -334,6 +343,7 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
   TopExp::MapShapes(result, TopAbs_FACE, faces); TopExp::MapShapes(result, TopAbs_EDGE, edges); TopExp::MapShapes(result, TopAbs_VERTEX, vertices);
   struct SourcePcurve { Handle(Geom2d_Curve) curve; double first = 0, last = 0; int representation = 0; };
   std::map<std::pair<int, int>, std::vector<SourcePcurve>> sourcePcurves;
+  bool curvedBendingTrim = false;
   for (int faceIndex = 1; faceIndex <= faces.Extent(); ++faceIndex) {
     const auto face = TopoDS::Face(faces(faceIndex)); TopLoc_Location faceLocation;
     const auto faceSurface = BRep_Tool::Surface(face, faceLocation);
@@ -355,8 +365,22 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
             " Standard_Failure=" + (message ? message : "<empty>"));
         }
         if (curve.IsNull() || surface.IsNull()) break;
-        if (surface == faceSurface && location.IsEqual(faceLocation))
+        if (surface == faceSurface && location.IsEqual(faceLocation)) {
           branches.push_back({curve, first, last, representation});
+          if (field.kind == "bend" && !curvedBendingTrim && !BRep_Tool::Degenerated(edge)) {
+            const auto start = curve->Value(first);
+            double uSpan = 0, vSpan = 0, axialSpan = 0;
+            const double axial = toArray(surface->Value(start.X(), start.Y()).Transformed(location.Transformation()))[field.axis];
+            for (int i = 1; i <= 8; ++i) {
+              const auto uv = curve->Value(first + (last - first) * i / 8.0);
+              uSpan = std::max(uSpan, std::abs(uv.X() - start.X()));
+              vSpan = std::max(vSpan, std::abs(uv.Y() - start.Y()));
+              const auto world = surface->Value(uv.X(), uv.Y()).Transformed(location.Transformation());
+              axialSpan = std::max(axialSpan, std::abs(toArray(world)[field.axis] - axial));
+            }
+            curvedBendingTrim = uSpan > 1e-7 && vSpan > 1e-7 && axialSpan > 1e-7;
+          }
+        }
       }
       const int expected = BRep_Tool::IsClosed(edge, face) ? 2 : 1;
       if (static_cast<int>(branches.size()) != expected)
@@ -364,13 +388,19 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
           " matchedFaceRepresentations=" + std::to_string(branches.size()));
     }
   }
+  // Independently mapped surfaces and 3D trimming curves must meet the same
+  // edge tolerance. Curves sweeping across both face parameters need tighter
+  // subdivision, and strong twist needs bounded angular increments.
+  const int divisions = curvedBendingTrim ? (refineTrim ? 96 : 32) : field.kind == "twist" ?
+    std::max(4, static_cast<int>(std::ceil(std::abs(field.angle) / (pi / 20)))) : 4;
+  const int fitSegments = refineTrim ? 192 : 64;
   int faceCount = 0, edgeCount = 0, poleCount = 0;
   for (int n = 1; n <= faces.Extent(); ++n) {
     const auto face = TopoDS::Face(faces(n)); TopLoc_Location location; const auto base = BRep_Tool::Surface(face, location);
     auto surface = Handle(Geom_BSplineSurface)::DownCast(base);
     if (surface.IsNull()) throw std::runtime_error("NURBS conversion left a non-B-spline trimmed face; source was preserved");
     surface = Handle(Geom_BSplineSurface)::DownCast(surface->Copy()); const auto inverse = location.Transformation().Inverted();
-    refine(*surface);
+    refine(*surface, divisions);
     if (surface->NbUPoles() > 500 || surface->NbVPoles() > 500 || surface->NbUPoles() * surface->NbVPoles() > 250000)
       throw std::runtime_error("NURBS refinement exceeds the bounded per-face control-point budget; source was preserved");
     for (int u = 1; u <= surface->NbUPoles(); ++u) for (int v = 1; v <= surface->NbVPoles(); ++v) {
@@ -384,7 +414,7 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
     auto curve = Handle(Geom_BSplineCurve)::DownCast(base);
     if (curve.IsNull()) throw std::runtime_error("NURBS conversion left a non-B-spline trim edge; source was preserved");
     curve = Handle(Geom_BSplineCurve)::DownCast(curve->Copy()); const auto inverse = location.Transformation().Inverted();
-    refine(*curve);
+    refine(*curve, divisions);
     if (curve->NbPoles() > 50000) throw std::runtime_error("NURBS refinement exceeds the bounded trim-curve control-point budget; source was preserved");
     for (int i = 1; i <= curve->NbPoles(); ++i) { gp_Pnt world = curve->Pole(i).Transformed(location.Transformation()); world = from(field.map(toArray(world))); curve->SetPole(i, world.Transformed(inverse)); ++poleCount; }
     builder.UpdateEdge(edge, curve, location, BRep_Tool::Tolerance(edge)); ++edgeCount;
@@ -393,7 +423,7 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
     const auto vertex = TopoDS::Vertex(vertices(n)); const TopLoc_Location location = vertex.Location(); const auto inverse = location.Transformation().Inverted();
     gp_Pnt world = BRep_Tool::Pnt(vertex); world = from(field.map(toArray(world))); builder.UpdateVertex(vertex, world.Transformed(inverse), BRep_Tool::Tolerance(vertex));
   }
-  int trimsReprojected = 0, trimsReused = 0;
+  int trimsReprojected = 0, trimsReused = 0, degenerateTrims = 0;
   double maxTrimResidual = 0;
   for (int n = 1; n <= faces.Extent(); ++n) {
     const auto face = TopoDS::Face(faces(n)); TopLoc_Location faceLocation; const auto surface = BRep_Tool::Surface(face, faceLocation);
@@ -410,11 +440,30 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
       // have not been attached yet, so query the seam topology saved above.
       const int branchCount = static_cast<int>(sourceBranches->second.size());
       TopLoc_Location edgeLocation; double first = 0, last = 0; const auto curve = BRep_Tool::Curve(edge, edgeLocation, first, last);
+      if (BRep_Tool::Degenerated(edge)) {
+        // A sphere's pole or a cone's apex is a point in 3D but has a real
+        // boundary in UV. Reattach its UV branch after verifying collapse.
+        const auto vertex = TopExp::FirstVertex(edge);
+        if (vertex.IsNull() || branchCount != 1) throw std::runtime_error("Invalid degenerate trim topology; source was preserved");
+        const auto& branch = sourceBranches->second[0];
+        const auto pole = BRep_Tool::Pnt(vertex).Transformed(faceLocation.Transformation().Inverted());
+        for (int i = 0; i <= 256; ++i) {
+          const auto uv = branch.curve->Value(branch.first + (branch.last - branch.first) * i / 256.0);
+          const double residual = surface->Value(uv.X(), uv.Y()).Distance(pole);
+          if (!std::isfinite(residual) || residual > 1e-7) throw std::runtime_error("Deformed pole trim did not collapse to its mapped vertex; source was preserved");
+          maxTrimResidual = std::max(maxTrimResidual, residual);
+        }
+        builder.UpdateEdge(edge, branch.curve, face, BRep_Tool::Tolerance(edge));
+        builder.Range(edge, face, branch.first, branch.last);
+        ++degenerateTrims;
+        continue;
+      }
       if (curve.IsNull()) throw std::runtime_error("A trimmed boundary has no 3D curve for pcurve reconstruction; source was preserved");
       Handle(Geom_Curve) inFaceFrame = Handle(Geom_Curve)::DownCast(curve->Transformed(edgeLocation.Transformation()));
       inFaceFrame = Handle(Geom_Curve)::DownCast(inFaceFrame->Transformed(faceLocation.Transformation().Inverted()));
       if (inFaceFrame.IsNull()) throw std::runtime_error("Could not express a deformed trim in its face coordinate system; source was preserved");
       Handle(Geom2d_Curve) rebuilt[2];
+      double pairResidual = 0;
       for (int branch = 0; branch < branchCount; ++branch) {
         const auto& sourceBranch = sourceBranches->second[branch];
         const std::string context = "face=" + std::to_string(n) + " edge=" +
@@ -424,17 +473,31 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
           throw std::runtime_error(context + " parameter range differs from the mapped edge");
         double branchResidual = 0;
         bool reusedSource = false;
-        rebuilt[branch] = rebuildMappedPcurve(inFaceFrame, sourceBranch.curve, Handle(Geom_BSplineSurface)::DownCast(surface), first, last, branchResidual, reusedSource, context);
+        try {
+          rebuilt[branch] = rebuildMappedPcurve(inFaceFrame, sourceBranch.curve, Handle(Geom_BSplineSurface)::DownCast(surface), first, last, branchResidual, reusedSource, fitSegments, context);
+        } catch (const TrimResidual& error) {
+          if (curvedBendingTrim) throw;
+          throw std::runtime_error(error.what());
+        }
         if (reusedSource) ++trimsReused;
         else ++trimsReprojected;
-        maxTrimResidual = std::max(maxTrimResidual, branchResidual);
+        pairResidual = std::max(pairResidual, branchResidual);
       }
-      const double trimTolerance = std::max(1e-7, BRep_Tool::Tolerance(edge));
+      maxTrimResidual = std::max(maxTrimResidual, pairResidual);
+      // Record the measured error on the copied BRep. OCCT checks trim
+      // consistency against these entity tolerances, independently of our
+      // 0.0001 mm geometric gate. Preserve the vertex >= edge invariant.
+      const double certifiedTolerance = std::min(1e-4, pairResidual * 1.001 + 1e-8);
+      const double trimTolerance = std::max({1e-7, BRep_Tool::Tolerance(edge), certifiedTolerance});
       if (branchCount == 2) builder.UpdateEdge(edge, rebuilt[0], rebuilt[1], face, trimTolerance);
       else builder.UpdateEdge(edge, rebuilt[0], face, trimTolerance);
+      if (certifiedTolerance > 1e-7) for (TopExp_Explorer ends(edge, TopAbs_VERTEX); ends.More(); ends.Next()) {
+        const auto vertex = TopoDS::Vertex(ends.Current());
+        if (BRep_Tool::Tolerance(vertex) < trimTolerance) builder.UpdateVertex(vertex, trimTolerance);
+      }
     }
   }
-  detail = {{"conversion", "BRepBuilderAPI_NurbsConvert"}, {"facesMapped", faceCount}, {"edgesMapped", edgeCount}, {"controlPointsMapped", poleCount}, {"trimCurvesReprojected", trimsReprojected}, {"trimCurvesReused", trimsReused}, {"trimToleranceMm", 0.0001}, {"maxTrimResidualMm", maxTrimResidual}, {"trimTopology", "all-associated-pcurves-rebuilt"}};
+  detail = {{"conversion", "BRepBuilderAPI_NurbsConvert"}, {"facesMapped", faceCount}, {"edgesMapped", edgeCount}, {"controlPointsMapped", poleCount}, {"refinementDivisions", divisions}, {"trimCurvesReprojected", trimsReprojected}, {"trimCurvesReused", trimsReused}, {"degenerateTrimsRetained", degenerateTrims}, {"trimToleranceMm", 0.0001}, {"maxTrimResidualMm", maxTrimResidual}, {"trimTopology", "all-associated-pcurves-rebuilt"}};
   return result;
 }
 
@@ -485,9 +548,13 @@ inline TopoDS_Shape run(const TopoDS_Shape& source, const json& params, const js
   if ((mode == "taper" || mode == "twist" || mode == "bend") && !normalized.contains("center"))
     normalized["center"] = {(box[0][0] + box[1][0]) / 2, (box[0][1] + box[1][1]) / 2, (box[0][2] + box[1][2]) / 2};
   const Field field = parse(normalized); json mapping;
-  const auto result = mapNurbs(source, field, mapping); const bool valid = BRepCheck_Analyzer(result, true).IsValid();
+  TopoDS_Shape result;
+  try { result = mapNurbs(source, field, mapping); }
+  catch (const TrimResidual&) { result = mapNurbs(source, field, mapping, true); }
+  const bool valid = BRepCheck_Analyzer(result, true).IsValid();
   const double after = volume(result), ratio = after / before;
-  if (!valid) throw std::runtime_error("NURBS mapping did not preserve trimmed BRep validity; source was preserved");
+  if (!valid) throw std::runtime_error("NURBS mapping did not preserve trimmed BRep validity; maxTrimResidualMm=" +
+    mapping.at("maxTrimResidualMm").dump() + "; source was preserved");
   if (!std::isfinite(after) || after <= 0) throw std::runtime_error("Deformation produced no positive material volume (measured " + std::to_string(after) + "); source was preserved");
   if ((mode == "bend" || mode == "twist") && std::abs(ratio - 1.0) > 0.01)
     throw std::runtime_error("Bend/twist measured volume ratio " + std::to_string(ratio) + " exceeds the 1% volume-preservation gate; source was preserved");

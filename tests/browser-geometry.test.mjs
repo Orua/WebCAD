@@ -98,3 +98,44 @@ test('exact deformation preserves cylinder trims and reports analytic scale volu
     assert.ok(Math.abs(preciseVolume(cylinder, oc) / (1000*Math.PI) - 1) < 1e-8);
   } finally { cylinder.delete(); sphere.delete(); }
 });
+
+test('exact deformation retains degenerate poles and keeps strong twist within the trim and volume gates', () => {
+  const sphere = cad.makeSphere(5);
+  const cylinder = cad.makeCylinder(5,40);
+  const cases = [
+    [sphere,{kind:'bend',axis:'z',rangeMm:[-5,5],angleDeg:30},true],
+    [cylinder,{kind:'twist',axis:'z',rangeMm:[0,40],angleDeg:170},false],
+  ];
+  try {
+    for (const [source,params,hasPole] of cases) {
+      const {shape,report}=computeExact(oc,cad,source,{
+        operation:'deform',semanticVersion:'deform.nurbs-1.0',strategy:'nurbs-control-point-map',params,
+      });
+      try {
+        assert.equal(report.validation.solidCount,1);
+        assert.ok(Math.abs(report.deformation.volumeRatio-1)<=0.01);
+        assert.ok(report.deformation.mapping.maxTrimResidualMm<=1e-4);
+        if (hasPole) assert.equal(report.deformation.mapping.degenerateTrimsRetained,2);
+      } finally { shape.delete(); }
+    }
+  } finally { sphere.delete(); cylinder.delete(); }
+});
+
+test('bending a drilled solid retains a valid circular trim within the existing tolerance', () => {
+  const blank = cad.makeBox([-20,-10,0],[20,10,10]);
+  const cutter = cad.makeCylinder(3,12,[0,0,-1]);
+  const source = blank.cut(cutter);
+  try {
+    const {shape,report} = computeExact(oc,cad,source,{
+      operation:'deform',semanticVersion:'deform.nurbs-1.0',strategy:'nurbs-control-point-map',
+      params:{kind:'bend',axis:'x',rangeMm:[-20,20],angleDeg:20},
+    });
+    try {
+      assert.equal(report.validation.solidCount,1);
+      assert.equal(report.deformation.mapping.facesMapped,7);
+      assert.ok(report.deformation.mapping.maxTrimResidualMm<=1e-4);
+      assert.ok(Math.abs(report.deformation.volumeRatio-1)<=0.01);
+      assert.ok(Math.abs(preciseVolume(source,oc)-(8000-90*Math.PI))<=1e-6);
+    } finally { shape.delete(); }
+  } finally { source.delete(); cutter.delete(); blank.delete(); }
+});

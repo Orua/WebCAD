@@ -1,4 +1,4 @@
-import {featureReferencesCover,supportedReferencePaths,surfaceBridgeReferenceSlots} from './modeling/feature-references/contract.js';
+import {featureReferencesCover,multiSourceReferenceSlots,supportedReferencePaths} from './modeling/feature-references/contract.js';
 
 // Only accept explicit numeric selector changes from the local kernel. No
 // arbitrary property traversal or replacement of unrelated user parameters.
@@ -10,7 +10,7 @@ export function applyReferenceUpdates(document,updates){
     if(!update)return feature;
     const {topologyReferences,bindings,holePoint}=update;
     const multi=topologyReferences.version===2;
-    const slots=multi?surfaceBridgeReferenceSlots(feature):null;
+    const slots=multi?multiSourceReferenceSlots(feature):null;
     const paths=multi?slots?.map(slot=>slot.path):supportedReferencePaths(feature);
     if(!paths||(multi?!feature.refs.every((id,i)=>topologyReferences.sourceFeatureIds?.[i]===id):
       topologyReferences.sourceFeatureId!==feature.refs[0]))throw new Error('引用来源已变化。');

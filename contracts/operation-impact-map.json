@@ -2,6 +2,7 @@
   "featureTopologyReferences20261227": {
     "sourcePaths": [
       "src/modeling/feature-references/contract.js",
+      "src/modeling/feature-references/feature.js",
       "src/modeling/feature-references/geometry.js",
       "src/modeling/feature-references/bridge.js",
       "src/rebuild-references.js",
@@ -10,18 +11,19 @@
       "src/main.js",
       "src/cad-kernel.js"
     ],
-    "localImpact": "Rebind explicit topology selections during history rebuild, including round, shell, extraction, single-face tools, planar drilling after Boolean union and rectangular sheet bridge supports. With an unchanged topology guard, a split can retain the sole spline face and a constant fillet or chamfer can retain the complete explicit edge set.",
+    "localImpact": "Rebind explicit topology selections during history rebuild, including per-input curves and faces for curve blending, network construction, surface joining, patching, projection, wrapping, rotation sweep and variable bridge, and cylinder faces at rod junctions. With an unchanged topology guard, a split can retain the sole spline face and a constant fillet or chamfer can retain the complete explicit edge set.",
     "servicesImpact": "Fixed local WASM execution.",
     "nativeImpact": "Uses existing browser OCCT bindings.",
     "logoImpact": "None.",
     "contractImpact": "Named parameter edits use a saved exact or unique topology match, or an unchanged topology guard when the selected set has one possible result. Unproven correspondence still requires reselection.",
-    "documentImpact": "Stores source-bound reference records in editable history and restores records from reproducible legacy geometry.",
+    "documentImpact": "Stores source-bound reference records in editable history. Explicit per-input selectors carry their source ID, selector path and edge direction where measurable. Reproducible legacy geometry can restore missing records.",
     "cacheImpact": "Reference evidence remains part of the existing recipe fingerprint.",
     "requiredTests": [
       "tests/freeform-editor-references.test.mjs",
       "tests/freeform-editor-references-curves.test.mjs",
       "tests/named-parameters.test.mjs",
-      "tests/history-edit-safety.test.mjs"
+      "tests/history-edit-safety.test.mjs",
+      "tests/acceptance/topology-rebuild-regression.test.mjs"
     ]
   },
   "workbenchAndSurfaceRegression20261226": {
@@ -4254,7 +4256,7 @@
         "services/WebCADServices/native/occt-worker/deform.hxx",
         "services/WebCADServices/native/occt-worker/geometry.hxx"
       ],
-      "localImpact": "Build NURBS deformations in the browser. Retain verified UV trims and integrate deformed solid volume adaptively.",
+      "localImpact": "Build NURBS deformations in the browser. Preserve certified pole trims, refine strong twist and curved bending trims, and integrate deformed solid volume adaptively.",
       "servicesImpact": "None for the registered local-only operation",
       "nativeImpact": "Shared C++ trim reconstruction and deformation volume reporting",
       "logoImpact": "None",

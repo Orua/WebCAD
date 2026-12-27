@@ -1,6 +1,6 @@
 import { captureTopologySelection, resolveTopologySelection, staleTopology } from './geometry.js';
 
-import { readReferenceSelectors, validFeatureReferenceRecord } from './contract.js';
+import { extendedReferenceSlots, featureReferencesCover, readReferenceSelectors, validFeatureReferenceRecord } from './contract.js';
 export { featureReferencesCover, supportedReferencePaths } from './contract.js';
 
 const pathKey = path => JSON.stringify(path);
@@ -65,4 +65,47 @@ export function rebindFeatureReferences(geometry, record, { sourceFeatureId, par
     parent[binding.path.at(-1)] = binding.id;
   }
   return { params: rebound, bindings };
+}
+
+function extendedGeometry(geometry) {
+  const singleCurve = geometry.faces.length === 0 && geometry.edges.length === 1;
+  return { ...geometry,
+    faces: geometry.faces.map(face => ({ ...face, role:face.rodRole ?? face.role ?? (geometry.faces.length===1 && face.wireCount===1 ?
+      `single-sheet:${face.type}:${face.orientation}` : null) })),
+    edges: geometry.edges.map(edge => ({ ...edge, role: edge.projectedSheetRole ?? edge.role ?? edge.bridgeRole ??
+      (singleCurve ? `single-curve:${edge.type}:${edge.closed}` : null) })),
+  };
+}
+
+export function captureExtendedReferences(feature, geometries) {
+  const bindings = extendedReferenceSlots(feature).map(({path, kind, id, sourceFeatureId}) => {
+    const geometry = extendedGeometry(geometries.get(sourceFeatureId));
+    const selection = captureTopologySelection(geometry,{sourceFeatureId,kind,ids:[id]});
+    const direction = kind === 'edge' ? geometry.edges.find(edge => edge.id === id)?.parameterChord : null;
+    return {path, selection, ...(direction ? {direction} : {})};
+  });
+  return {version:2,sourceFeatureIds:[...feature.refs],bindings};
+}
+
+export function rebindExtendedReferences(feature, geometries) {
+  const record = feature.topologyReferences;
+  if (!featureReferencesCover(feature, record)) throw staleTopology('unsupported', {featureId:feature.id});
+  const params = structuredClone(feature.params), used = new Map();
+  const bindings = record.bindings.map(({path, selection, direction}) => {
+    const { kind, sourceFeatureId } = selection, geometry = extendedGeometry(geometries.get(sourceFeatureId));
+    const [result] = resolveTopologySelection(geometry, selection, {sourceFeatureId}).bindings;
+    if (direction) {
+      const next = geometry.edges.find(edge => edge.id === result.id)?.parameterChord;
+      if (!next || direction.reduce((sum,n,i) => sum + n*next[i],0) <= 0) throw staleTopology('unsupported', {
+        sourceFeatureId, edgeId:result.id, cause:'parameter-direction-changed',
+      });
+    }
+    const slot = JSON.stringify([sourceFeatureId,kind,result.id]);
+    if (used.has(slot) && used.get(slot) !== result.oldId) throw staleTopology('ambiguous', {sourceFeatureId,candidateIds:[result.id]});
+    used.set(slot,result.oldId);
+    const parent = path.slice(0,-1).reduce((value,key) => value[key],params);
+    parent[path.at(-1)] = result.id;
+    return {...result,path,kind,sourceFeatureId};
+  });
+  return {params,bindings};
 }

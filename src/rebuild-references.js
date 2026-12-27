@@ -1,7 +1,7 @@
 import {captureSurfaceBridgeReferences,inspectSurfaceBridgeReferences,rebindSurfaceBridgeReferences} from './modeling/feature-references/bridge.js';
 import {inspectReferenceGeometry,staleTopology,withDrillPlaneRoles} from './modeling/feature-references/geometry.js';
-import {captureFeatureReferences,featureReferencesCover,rebindFeatureReferences,supportedReferencePaths} from './modeling/feature-references/feature.js';
-import {signedFaceOperations} from './modeling/feature-references/contract.js';
+import {captureExtendedReferences,captureFeatureReferences,featureReferencesCover,rebindExtendedReferences,rebindFeatureReferences,supportedReferencePaths} from './modeling/feature-references/feature.js';
+import {multiSourceReferenceSlots,signedFaceOperations} from './modeling/feature-references/contract.js';
 import {captureHolePointSupport,followHolePoint} from './modeling/feature-references/follow-face.js';
 import {isWasmMemoryError} from './modeling/io/display-budget.js';
 
@@ -45,15 +45,22 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture){
     if(follow)throw staleTopology('unsupported',{featureId:feature.id});
     return feature;
   }
-  if(feature.op==='surfaceBridge'){
+  const slots=multiSourceReferenceSlots(feature);
+  if(slots){
     try{
-      const geometries=inspectSurfaceBridgeReferences(feature,id=>{
+      const bridge=feature.op==='surfaceBridge';
+      const read=id=>{
         const shape=inputs.get(id);
         if(!shape?.wrapped)throw staleTopology('unsupported',{sourceFeatureId:id});
-        return inspectReferenceGeometry(shape,cad,{bridgeCurves:true});
-      });
-      const {params,bindings}=record?rebindSurfaceBridgeReferences(feature,geometries):{params:feature.params,bindings:[]};
-      const topologyReferences=captureSurfaceBridgeReferences({...feature,params},geometries);
+        return inspectReferenceGeometry(shape,cad,{bridgeCurves:bridge,extendedSelection:!bridge,
+          stableSheetRoles:['patchOpening','variableBridge'].includes(feature.op),stableRodRoles:feature.op==='rodJunction'});
+      };
+      const geometries=bridge?inspectSurfaceBridgeReferences(feature,read):
+        new Map([...new Set(slots.map(slot=>slot.sourceFeatureId))].map(id=>[id,read(id)]));
+      const rebind=bridge?rebindSurfaceBridgeReferences:rebindExtendedReferences;
+      const captureReferences=bridge?captureSurfaceBridgeReferences:captureExtendedReferences;
+      const {params,bindings}=record?rebind(feature,geometries):{params:feature.params,bindings:[]};
+      const topologyReferences=captureReferences({...feature,params},geometries);
       if(!record||JSON.stringify(record)!==JSON.stringify(topologyReferences))updates.push({featureId:feature.id,topologyReferences,bindings});
       return record?{...feature,params}:feature;
     }catch(error){
