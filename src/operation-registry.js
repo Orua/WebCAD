@@ -25,7 +25,7 @@ import {migrateReliefParams,legacyReliefParams,reliefParamOperations} from './re
 
 export const apiVersion = '2.0';
 import {solveSketchIntent} from './modeling/profiles/profile-sketch-intent.js';
-export const migratedOperationIds = Object.freeze(['raisedSpan','groupedCut','boundedFillet','patchOpening','meshReconstruct','scultaPart','ellipsoid','guidedLoft','subdBody','bumpSet','badge','meshHeightfieldRelief','meshBoolean','logo','union','cut','intersect','transform','copy','reliefShoulder','meshReliefPlate','meshReliefEdit','box', 'cylinder', 'sphere', 'cone', 'torus', 'mirror', 'linearPattern', 'circularPattern', 'hole', 'holeWizard', 'draftFaces', 'multiHole', 'multiPocket', 'multiBoss', 'tap', 'faceHole', 'round', 'roundEnd', 'rounding', 'fillet', 'chamfer', 'shell', 'smoothTransition', 'autoRound', 'extractFaces','extractShell','sketchProfile','profileOffset','profileRepair','profileExtrude',...mechanicalIds]);
+export const migratedOperationIds = Object.freeze(['deform','raisedSpan','groupedCut','boundedFillet','patchOpening','meshReconstruct','scultaPart','ellipsoid','guidedLoft','subdBody','bumpSet','badge','meshHeightfieldRelief','meshBoolean','logo','union','cut','intersect','transform','copy','reliefShoulder','meshReliefPlate','meshReliefEdit','box', 'cylinder', 'sphere', 'cone', 'torus', 'mirror', 'linearPattern', 'circularPattern', 'hole', 'holeWizard', 'draftFaces', 'multiHole', 'multiPocket', 'multiBoss', 'tap', 'faceHole', 'round', 'roundEnd', 'rounding', 'fillet', 'chamfer', 'shell', 'smoothTransition', 'autoRound', 'extractFaces','extractShell','sketchProfile','profileOffset','profileRepair','profileExtrude',...mechanicalIds]);
 const migrated = new Set(migratedOperationIds);
 const clone = value => JSON.parse(JSON.stringify(value));
 const topology = new Set(['badge','tap','faceHole', 'rounding', 'fillet', 'chamfer', 'shell', 'smoothTransition']);
@@ -171,7 +171,7 @@ function buildCard(id, source) {
       : ['advancedLoft', 'vectorProfile', 'sewFaces', 'surfaceTrim'].includes(id) ? ['solid', 'shell', 'face (operation-dependent)'] : special ? [] : ['solid', 'compound (operation-dependent)']),
     ...(mechanicalRefCounts[id]?{conditionalRefs:clone(mechanicalRefCounts[id])}:{}),
     consumesInputs: minRefs > 0 && preserves !== true, preservesInputs: preserves, createsResults: id !== 'remove',
-    sideEffects: ['Updates active document history and derived view on commit.'], permissions: id==='reliefShoulder'?['Configured Services authorization; sends the selected source BRep to that endpoint.']:['Authorized local modeling session; no external upload.'],
+    sideEffects: ['Updates active document history and derived view on commit.'], permissions: ['Authorized local modeling session; no external upload.'],
     undoBehavior: 'One successful feature operation is one undo step. Legacy refresh is separately documented.',
     idempotency: strict ? 'v2 same documentInstanceId, at most 1000 in-memory receipts; refuses new commands at capacity without evicting old receipts. No durable or cross-reload guarantee.' : 'Legacy calls do not guarantee idempotency.',
     limits: strict ? ['Finite JSON values; no numeric strings, unknown fields, or implicit UI selection.'] : ['Schema advisory only; existing operation/kernel restrictions apply.'],
@@ -184,7 +184,7 @@ function buildCard(id, source) {
       ...(id==='meshReliefPlate'?['RELIEF_PLATE_INVALID','RELIEF_EDIT_CAPACITY','RELIEF_THICKNESS']:[]),
       ...(id==='meshReliefEdit'?['RELIEF_FIELD_INVALID','RELIEF_PROFILE_INVALID','RELIEF_DEFORMATION_INVALID','RELIEF_SAMPLE_OUTSIDE','RELIEF_RESOLUTION_INSUFFICIENT','RELIEF_TARGET_OUTSIDE','RELIEF_CONSTRAINT_CONFLICT','RELIEF_LAYERS_INVALID']:[]),
       ...(id==='meshReliefEdit'?['RELIEF_SOURCE_UNSUPPORTED','RELIEF_EDIT_CAPACITY','RELIEF_EDIT_VERSION','RELIEF_SUPPORT_INVALID','RELIEF_REGION_INVALID','RELIEF_CONSTRAINT_INVALID','RELIEF_GEOMETRY_INVALID','RELIEF_NOT_CLOSED','RELIEF_SELECTION_AMBIGUOUS','RELIEF_BOUNDARY_CONFLICT','RELIEF_MULTIVALUED','RELIEF_THICKNESS_UNKNOWN','RELIEF_INTERSECTION','RELIEF_THICKNESS','STALE_REFERENCE','NO_CHANGE']:[]),
-      ...(id==='reliefShoulder'?['SERVICES_CONFIG_REQUIRED','SERVICES_CAPABILITY_UNAVAILABLE','RELIEF_SHOULDER_UNSUPPORTED','SOURCE_HASH_MISMATCH','NATIVE_BRIDGE_FAILED']:[]),
+      ...(id==='reliefShoulder'?['SELECTION_UNSUPPORTED','GEOMETRY_INVALID','OCCT_FAILURE']:[]),
       ...(id==='round'?['ROUND_SELECTION_AMBIGUOUS','END_ROUNDING_UNSUPPORTED','KERNEL_BUILD_FAILED','NO_CHANGE','STALE_REFERENCE']:[]),
       ...(['fillet','autoRound','smoothTransition'].includes(id)?['NO_CHANGE']:[]),
       ...(id==='roundEnd'?['END_ROUNDING_UNSUPPORTED','KERNEL_BUILD_FAILED','NO_CHANGE']:[]),

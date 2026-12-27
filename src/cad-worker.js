@@ -1,3 +1,4 @@
+import {convertImage} from './modeling/exact-geometry.js';
 import {loadKernelWasm} from './kernel-wasm.js';
 import {encodeProjectV4,decodeProject,decodedProjectTransfers} from './project-container.js';
 import { CadKernel } from './cad-kernel.js';
@@ -33,6 +34,7 @@ export function handleKernelRequest({data}) {
       engine.onProgress=progress=>{const p=progress.partial;self.postMessage({requestId,kind:'progress',progress},p?[p.positions.buffer,p.normals.buffer,p.indices.buffer]:[]);};
       let result;
       if(type==='ready')result={ready:true};
+      else if(type==='convertImage')result=convertImage(engine.oc,data.rgba,data.params);
       else if(type==='encodeProject')result={bytes:encodeProjectV4(data.document)};
       else if(type==='bakeProject')result=engine.bakeProject(data.document,data.options);
       else if(type==='adoptHistorySignature')result=engine.adoptHistorySignature(data.document);

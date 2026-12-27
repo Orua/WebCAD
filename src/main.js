@@ -610,6 +610,7 @@ async function routeChangedFeature(next,{signal,expectedRevision,featureId,expli
  const plan=suppressionPlan(next.features);
  if(featureId&&plan.disabled.has(featureId))throw Object.assign(new Error('请先恢复特征及其上游步骤。'),{code:'STALE_REFERENCE',featureId});
  const changed=plan.active.filter(feature=>affected.has(feature.id));
+ if(changed.length&&changed.every(row=>row.op==='reliefShoulder'))return {next};
  const authoritative=servicesAvailable?await collectRoutingSources(changed,{hasSource:id=>records.has(id),changedSourceIds:affected,readSource:async id=>{const source=await request('sourceComplexity',{featureId:id});checkTransaction(signal,expectedRevision);return source;}}):new Map();
  const sourceSummary=feature=>authoritative.get(feature?.id)??aggregateSourceComplexity((feature?.refs??[]).map(id=>{const body=bodies.find(row=>row.id===id);return {faces:body?.faceGroups?.length,edges:body?.edges?.length,solids:body?.solidCount};}));
  const feature=featureId?next.features.find(row=>row.id===featureId):changed.length===1?changed[0]:null;

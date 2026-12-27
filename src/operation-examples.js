@@ -6,12 +6,13 @@ import {SUBD_EXAMPLE} from './subd-contract.js';
 import {guidedLoftFiniteExample} from './guided-loft-contract.js';
 const {matchTo:unusedGuidedMatch,...guidedExample}=guidedLoftFiniteExample;guidedExample.startCondition='G0';
 import {mechanicalDefaults,mechanicalExamples} from './mechanical-tool-contracts.js';
-export const operationDefaults = {jsWorkbenchSolid:{},badge:{side:'single',direction:1,radiusMm:0},reliefShoulder:{}, meshReliefEdit:{},meshReliefPlate:{}, cylinder:{},sphere:{},cone:{radius1:10,radius2:0},torus:{},round:{mode:'auto',strength:.5}, roundEnd:{axis:'Y',direction:1,profileAxis:'Z'}, rounding:{strength:1}, autoRound:{}, smoothTransition: {}, box: {}, hole: { x: 0, y: 0, z: 0, axis: 'Z', direction: 1 },holeWizard:{kind:'plain',axis:'Z',direction:1,through:false},
+export const operationDefaults = {deform:{},jsWorkbenchSolid:{},badge:{side:'single',direction:1,radiusMm:0},reliefShoulder:{}, meshReliefEdit:{},meshReliefPlate:{}, cylinder:{},sphere:{},cone:{radius1:10,radius2:0},torus:{},round:{mode:'auto',strength:.5}, roundEnd:{axis:'Y',direction:1,profileAxis:'Z'}, rounding:{strength:1}, autoRound:{}, smoothTransition: {}, box: {}, hole: { x: 0, y: 0, z: 0, axis: 'Z', direction: 1 },holeWizard:{kind:'plain',axis:'Z',direction:1,through:false},
   mirror:{plane:'XY',offsetMm:0,keepOriginal:false},linearPattern:{count:3,dx:0,dy:0,dz:0,outputMode:'compound'},circularPattern:{count:3,angle:360,axis:'Z',cx:0,cy:0,cz:0,outputMode:'compound'},
   multiHole: { axis: 'Z', direction: 1 }, multiPocket:{axis:'Z',direction:-1}, multiBoss:{axis:'Z',direction:1}, faceHole: { through: false }, fillet: {}, chamfer: {}, shell: {}, draftFaces:{}, extractFaces:{}, extractShell:{}, sketchProfile:{}, profileOffset:{}, profileRepair:{}, profileExtrude:{},...mechanicalDefaults };
 const triangle = [[-1, -1], [1, -1], [0, 1]];
 const regions = [{ outer: triangle }];
 export const operationExamples = {
+ deform:{kind:'bend',axis:'x',rangeMm:[0,40],angleDeg:15,center:[0,0,0]},
  raisedSpan:{stations:[[0,0,2],[3,0,4],[6,0,4]].map(centerMm=>({centerMm,widthMm:2,thicknessMm:1})),rootLengthMm:1,tipLengthMm:1,root:{sourceIndex:0,zone:{minMm:[-2,-2,0],maxMm:[2,2,3]},minOverlapMm3:.01,maxOverlapMm3:5},coverage:[{sourceIndex:0,xyMm:[5,0],minGapMm:.1,maxGapMm:3}]},
  groupedCut:{sweepSpansPerPatch:10},boundedFillet:{edgeIds:[0],radius:.5},
  patchOpening:{mode:'rim',baseZ:0,topFace:0,wallFace:1,centerXY:[0,0],startU:.5,patches:[{fromV:.1,toV:.2,liftMm:.5,outwardMm:1}],preserveMm:[[0,0,4]]},

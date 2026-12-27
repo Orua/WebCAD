@@ -13,13 +13,13 @@
 |smoothTransition|blend.spatial-edges-1.1|seam_blend.hxx|空间选锐边|全选边平顺性检查|交叉圆柱|待验证|
 |cut|boolean.cut-1.0|boolean_plan.hxx|多刀、保留点与弃料上限|核对批量与逐刀切除|多孔框扣|待验证|
 |cut|boolean.cut-1.1|boolean_plan.hxx|多刀、保留点与弃料上限|核对批量与逐刀切除|多孔框扣|待验证|
-|reliefShoulder|relief.central-shoulder-1.0|relief_shoulder.hxx|只能读取旧结果|复用圆柱肩部替面与材料校验|带通孔圆柱浮雕|待验证|
+|reliefShoulder|relief.central-shoulder-1.0|relief_shoulder.hxx|只能读取旧结果|复用圆柱肩部替面与材料校验|带通孔圆柱浮雕|首件 UI、STEP 回读通过|
 |round|round.planar-boundary-1.0|face_boundary_round.hxx|已有邻边圆角处平面收角|裁剪体与角片|等半径预圆角板|待验证|
 |relief|relief.compiled-contours-1.0|relief_plan.hxx|局部补片、分层及刻线语义|复用轮廓布尔与支撑绑定|多层矢量标牌|待验证|
 |relief|relief.compiled-contours-local-patch-1.1|relief_plan.hxx|局部补片、分层及刻线语义|复用轮廓布尔与支撑绑定|多层矢量标牌|待验证|
 |reliefDesign|relief.design-fit-brep-1|relief_design.hxx|首次精确高密拟合与孔边裁剪|锁边拟合、替面缝合及误差检查|带孔虎头浮雕|待验证|
-|reliefSourceConvert|relief.source-convert-1|relief_design_numeric.hxx|高分辨率面积采样|RGBA 到 U16 高度场|图片浮雕|待验证|
-|deform|deform.nurbs-1.0|deform.hxx|仅有参数契约|NURBS 控制点映射|弯曲与扭转板|待验证|
+|reliefSourceConvert|relief.source-convert-1|relief_design_numeric.hxx|高分辨率面积采样|RGBA 到 U16 高度场|图片浮雕|RGBA 小样哈希一致|
+|deform|deform.nurbs-1.0|deform.hxx|仅有参数契约|NURBS 控制点映射|弯曲与扭转板|单独缩放已验，其他待验|
 |relief|relief.compiled-contours-strokes-1.2|relief_plan.hxx|局部补片、分层及刻线语义|复用轮廓布尔与支撑绑定|多层矢量标牌|待验证|
 |mesh.inspect|mesh.source-preservation-1.0|../mesh-worker/worker.cpp|网格诊断|对照本地网格检查|闭合 STL|待验证|
 |mesh.translate|mesh.translation-1.0|../mesh-worker/worker.cpp|网格位移|核对 Float64 原始网格|平移 STL|待验证|
