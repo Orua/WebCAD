@@ -19,7 +19,7 @@ const groups = {
     'remote-agent-adapter', 'agent-recovery-save', 'assistant-panel', 'runtime-uuid', 'model-script', 'page-context-policy', 'operation-contract',
     'agent-knowledge', 'modeling-knowledge', 'services-settings', 'services-routing', 'services-wait-policy', 'services-boolean-contract', 'services-seam-contract', 'project-container', 'project-final-state', 'material-density', 'geometry-cache',
     'design-inspection-contract',
-    'agent-delivery-preflight','agent-delivery-recovery','agent-interface-coverage', 'relief-layers', 'relief-profile', 'relief-edit', 'mesh-assets', 'heightfield-relief', 'exact-source-assets', 'display-patches', 'display-budget', 'section-slim', 'kernel-timeout', 'pattern-machining', 'relief-contract', 'relief-sculpt',
+    'agent-delivery-benchmark','agent-delivery-preflight','agent-delivery-recovery','agent-interface-coverage', 'relief-layers', 'relief-profile', 'relief-edit', 'mesh-assets', 'heightfield-relief', 'exact-source-assets', 'display-patches', 'display-budget', 'section-slim', 'kernel-timeout', 'pattern-machining', 'relief-contract', 'relief-sculpt',
     'headless-trimmed-bounds', 'document-validation-import', 'document-capacity', 'limits', 'chunked-upload', 'page-wait', 'speed-round3', 'loading-ui', 'open-import', 'i18n-incremental',
     'generated-file-write',
     'rectangle-selection',
