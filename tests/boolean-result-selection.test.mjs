@@ -1,3 +1,4 @@
+import {exactProcessing} from '../src/modeling/exact-geometry.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,7 +22,20 @@ test('explicit interior point keeps the smaller solid and enforces discarded vol
   assert.throws(()=>selectBooleanSolid(split,{...p,maxDiscardedVolumeMm3:1399},cad),{code:'BOOLEAN_DISCARD_LIMIT'});
   for(const point of [[5,5,5],[0,5,5],[30,5,5]])assert.throws(()=>selectBooleanSolid(split,{...p,keepSolidAt:point},cad),{code:'BOOLEAN_RESULT_POINT_INVALID'});
   const worker=process.env.WEBCAD_NATIVE_WORKER,base=process.env.WEBCAD_NATIVE_TEST_ROOT;
-  assert.ok(worker&&base,'Native worker and external acceptance root required');fs.mkdirSync(base,{recursive:true});const root=fs.mkdtempSync(path.join(base,'run-'));
+  const local=params=>exactProcessing(oc,cad,[source,tool],{op:'cut',params});
+  for(const options of [p,{...p,toolExecution:'sequential'}]){
+   const shape=local(options);
+   try{
+    assert.ok(Math.abs(cad.measureVolume(shape)-400)<1e-7);
+    assert.ok(Math.abs(shape.booleanReport.selection.discardedVolumeMm3-1400)<1e-7);
+   }finally{shape.delete();}
+  }
+  assert.throws(()=>local({...p,maxDiscardedVolumeMm3:1399}),{code:'BOOLEAN_DISCARD_LIMIT'});
+  assert.throws(()=>local({...p,keepSolidAt:[0,5,5]}),{code:'BOOLEAN_RESULT_POINT_INVALID'});
+  assert.throws(()=>local({...p,keepSolidAt:[5,5,5]}),{code:'BOOLEAN_RESULT_POINT_INVALID'});
+  assert.throws(()=>local({}),{code:'BOOLEAN_MULTIPLE_SOLIDS'});
+  if(!worker&&!base)return;
+  assert.ok(worker&&base,'Native comparison needs worker and output root');fs.mkdirSync(base,{recursive:true});const root=fs.mkdtempSync(path.join(base,'run-'));
   const execute=(name,params)=>{
    const dir=path.join(root,name);fs.mkdirSync(dir,{recursive:true});const sourcePath=path.join(dir,'source.brep'),toolPath=path.join(dir,'tool.brep'),outputPath=path.join(dir,'result.brep'),reportPath=path.join(dir,'report.json'),request=path.join(dir,'request.json');
    fs.writeFileSync(sourcePath,source.serialize());fs.writeFileSync(toolPath,tool.serialize());fs.writeFileSync(request,JSON.stringify({operation:'cut',semanticVersion:'boolean.cut-1.1',strategy:'multi-source-boolean',params:{toolPaths:[toolPath],...params},sourcePath,outputPath,reportPath,inputFingerprint:name,featureId:name,expectedRevision:1}));

@@ -1,3 +1,4 @@
+import {exactProcessing} from '../src/modeling/exact-geometry.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,10 +13,25 @@ import {encodeProjectV3,decodeProject} from '../src/project-container.js';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 test('native union and spatial seam blend preserve inputs, exact radius and atomic failure',async()=>{
  const worker=process.env.WEBCAD_NATIVE_WORKER,baseRoot=process.env.WEBCAD_NATIVE_TEST_ROOT;
- assert(worker&&baseRoot,'Actual worker and external evidence root required');fs.mkdirSync(baseRoot,{recursive:true});const root=fs.mkdtempSync(path.join(baseRoot,'seam-'));
  const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});cad.setOC(oc);
  const a=cad.makeCylinder(3,12,[0,0,-6]),b=cad.makeCylinder(2,12,[0,-6,0],[0,1,0]);
  const sources=[a.serialize(),b.serialize()];const cases=[];
+ const join=params=>exactProcessing(oc,cad,[a,b],{op:'union',params});
+ for(const blendRadiusMm of [.2,{maxMm:1000,minMm:.2,maxAttempts:2}]){
+   const shape=join({blendRadiusMm});
+   try{
+     assert.equal(shape.blendReport.radiusUsedMm,.2);
+     assert.ok(shape.blendReport.processedEdgeCount>0);
+     const check=new oc.BRepCheck_Analyzer(shape.wrapped,true);
+     try{assert.ok(check.IsValid());}finally{check.delete();}
+   }finally{shape.delete();}
+ }
+ assert.throws(()=>join({blendRadiusMm:1000}));
+ assert.deepEqual([a.serialize(),b.serialize()],sources);
+ if(!worker&&!baseRoot){a.delete();b.delete();return;}
+ assert(worker&&baseRoot,'Native comparison needs worker and output root');
+ fs.mkdirSync(baseRoot,{recursive:true});const root=fs.mkdtempSync(path.join(baseRoot,'seam-'));
+
  const run=(name,op,params,texts=sources)=>{
   const dir=path.join(root,name);fs.mkdirSync(dir,{recursive:true});
   const files=texts.map((text,i)=>{const file=path.join(dir,`source-${i}.brep`);fs.writeFileSync(file,text);return file;});

@@ -80,7 +80,7 @@ test('integrated review reads actual output bytes and reports all missing or cha
   assert.equal(contract.actual, null);
   assert.ok(report.inventoryMismatches.includes(contract.path));
   writeFileSync(resolve(dir, 'edition.json'), JSON.stringify({...identity, schemaVersion: 1,
-    localPageApi: true, agentWorkspace: true, hostChannels: true, services: 'explicit-configuration'}));
+    localPageApi: true, agentWorkspace: true, hostChannels: true, services: 'logo-conversion-only',geometry:'browser-worker'}));
   writeFileSync(resolve(dir, 'build-modules.json'), JSON.stringify({edition: 'integrated', modules: [], emittedFiles: []}));
   rejected('verify-public-release.mjs', [dir, 'integrated-web'], /Integrated helper review blocked.*host-adapter\.js.*runtime-contract\.json/);
   writeFileSync(resolve(dir, path), 'test\n');
