@@ -4,12 +4,12 @@
 
 ## 浏览器执行
 
-由本机 ego-browser 的 Node 环境导入 run.mjs，传入新任务空间的初始空白页、仅限 localhost 的 WebCAD 静态入口、尚不存在的绝对输出路径。仅使用本机部署或经确认的本机静态挂载。注册表与页面必须来自同一构建。示例代码在仓库外另存为一次性模块运行。
+由本机 ego-browser 的 Node 环境导入 run.mjs，传入新任务空间的初始空白页、仅限 localhost 的 WebCAD 静态入口、尚不存在的绝对输出路径。仅使用本机部署或经确认的本机静态挂载。注册表与页面必须来自同一构建。示例中的模块路径相对运行脚本。请将路径替换为本机仓库和输出目录的绝对路径。
 
 ~~~js
 const task = await createTaskSpace("geometry-validation");
-const {runGeometryMatrix} = await import("file:///F:/Project/WebCAD/tests/acceptance122/run.mjs");
-console.log(await runGeometryMatrix(task.page("p1"),"http://localhost/webcad/","G:/CAD-Workspace/WebCAD/reports/geometry-validation-run"));
+const {runGeometryMatrix} = await import("./tests/acceptance122/run.mjs");
+console.log(await runGeometryMatrix(task.page("p1"),"http://localhost/webcad/","C:/Temp/geometry-validation-run"));
 ~~~
 
 输出的 matrix.json 保留每项执行的实际参数来源、工程中的特征序列、实体身份、内存、耗时、精确测量、撤销重做和重开状态。inputs.json 保留样件配方。生成 122 份可编辑工程，117 份 STEP 和 4 份 STL。删除操作检查撤销、重做和重开后的空工程。没有用其他几何占位。结束时在独立一轮完成该浏览器任务空间。
@@ -21,7 +21,7 @@ console.log(await runGeometryMatrix(task.page("p1"),"http://localhost/webcad/","
 使用 Python 3.12、cadquery-ocp 7.9.3.1 和 trimesh 5.1.0。将 matrix.json 的实际路径传给 verify.py。脚本默认重新读取所有交换件，必须开启 Python 断言。对弹簧和圆杆交接的自交检查可能耗时数分钟。仅在核对同一批本地结果时可加 --reuse，要求已通过的独立记录和当前文件 SHA-256 一致。
 
 ~~~text
-python tests/acceptance122/verify.py G:/CAD-Workspace/WebCAD/reports/geometry-validation-run/matrix.json
+python tests/acceptance122/verify.py geometry-validation-run/matrix.json
 ~~~
 
 检查实体数量、BRep 有效性、包围盒、体积及自交。开放曲面检查面积，曲线检查长度。面边界、截面和三种分割分别核对子件、共端点、接触长度或面积、无同维重叠。保留 OCCT 对整个组合的原始接触计数。网格核对闭合、绕向、体积、连通分量及三角形数量。独立包围盒使用按需精确测量值，避免将带网格余量的显示框当作加工尺寸。
