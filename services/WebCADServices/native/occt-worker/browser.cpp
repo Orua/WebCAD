@@ -35,7 +35,7 @@ static val computeGeometry(const TopoDS_Shape& input, const std::string& payload
     }
     if(!unionBlend&&!localBlend&&!translation&&!relief&&!booleanCut&&!faceRound&&!shoulder&&!deformation&&!reliefDesign)
       return fail("OPERATION_VERSION_UNSUPPORTED","Unsupported geometry operation");
-    const auto before=measure(input);
+    const auto before=measure(input,deformation);
     TopoDS_Shape result;json stages=json::array();
     if(translation){
      keys(params,{"x","y","z"});double shift[3];for(int i=0;i<3;i++){shift[i]=params.at(std::string(1,"xyz"[i])).get<double>();if(!std::isfinite(shift[i])||std::abs(shift[i])>100000)throw std::runtime_error("Invalid translation parameter");}
@@ -74,7 +74,7 @@ static val computeGeometry(const TopoDS_Shape& input, const std::string& payload
      shoulderReport={{"kind","central-cylindrical-shoulder"},{"mechanism",replacement.mechanism},{"fixedRadius",false},{"centralContinuity","G1"},{"endCapContinuity","G0"},{"endPolicy",params.at("endPolicy")},{"widthMm",width},{"widthDirection",replacement.widthDirection},{"endProtectionMm",protection},{"radiusMm",spec.radiusMm},{"layerHeightMm",spec.layerHeightMm},{"retainedSourceFaces",replacement.retainedFaces},{"frameNormalized",replacement.frameNormalized},{"retentionMeaning","unchanged geometry under rigid world pose"},{"removedVolumeMm3",removed},{"expectedRemovedVolumeMm3",expected}};
     }
     else result=runReliefPlan(input,params,request.at("strategy"),stages,stage,progress,request.at("semanticVersion")=="relief.compiled-contours-strokes-1.2",supportBinding);
-    stage="validate-result";const auto after=measure(result);
+    stage="validate-result";const auto after=measure(result,deformation);
     if(!after.at("boundedMaterial").get<bool>())return fail("GEOMETRY_INVALID","Unbounded material");
     json report={{"kernelVersion",OCC_VERSION_COMPLETE},{"stages",stages},{"before",before},{"validation",after}};
     if(unionBlend){report["unionReport"]=unionReport;report["blendReport"]=blendReport;report["topologyBinding"]={{"kind","whole-sources"},{"matchCount",params.at("toolPaths").size()+1},{"numericIndicesTransferred",false}};}

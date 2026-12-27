@@ -28,29 +28,32 @@
 #include <stdexcept>
 #include <string>
 #include <set>
+#include "deform.hxx"
 
 using json = nlohmann::json;
 static void keys(const json& value, const std::set<std::string>& allowed) {
   if (!value.is_object()) throw std::runtime_error("Expected a strict request object");
   for (auto it=value.begin(); it!=value.end(); ++it) if (!allowed.count(it.key())) throw std::runtime_error("Unknown internal request field");
 }
-static json measure(const TopoDS_Shape& shape) {
+static json measure(const TopoDS_Shape& shape, bool deformation = false) {
   BRepCheck_Analyzer analyzer(shape, true);
   if (shape.IsNull() || !analyzer.IsValid()) throw std::runtime_error("Invalid precise BRep");
   int solids=0; for(TopExp_Explorer ex(shape,TopAbs_SOLID);ex.More();ex.Next()) ++solids;
   if (solids!=1) throw std::runtime_error("Native bridge requires one valid solid per operand and result");
-  GProp_GProps props; BRepGProp::VolumeProperties(shape,props); const double volume=std::abs(props.Mass());
+  GProp_GProps props;
+  if(!deformation) BRepGProp::VolumeProperties(shape,props);
+  const double signedVolume=deformation?webcad::deform::signedVolume(shape):props.Mass();
+  const double volume=std::abs(signedVolume);
   if(!std::isfinite(volume)||volume<=0) throw std::runtime_error("Invalid material volume");
   Bnd_Box bounds; BRepBndLib::AddOptimal(shape,bounds,false,false); double x0,y0,z0,x1,y1,z1; bounds.Get(x0,y0,z0,x1,y1,z1);
   BRepClass3d_SolidClassifier classifier(shape);classifier.PerformInfinitePoint(1e-7);
-  return {{"valid",true},{"solidCount",solids},{"boundedMaterial",classifier.State()==TopAbs_OUT},{"signedVolumeMm3",props.Mass()},{"volumeMm3",volume},{"bounds",{{"min",{x0,y0,z0}},{"max",{x1,y1,z1}}}}};
+  return {{"valid",true},{"solidCount",solids},{"boundedMaterial",classifier.State()==TopAbs_OUT},{"signedVolumeMm3",signedVolume},{"volumeMm3",volume},{"bounds",{{"min",{x0,y0,z0}},{"max",{x1,y1,z1}}}}};
 }
 #include "relief_plan.hxx"
 #include "boolean_plan.hxx"
 #include "seam_blend.hxx"
 #include "face_boundary_round.hxx"
 #include "relief_shoulder.hxx"
-#include "deform.hxx"
 #include "relief_design.hxx"
 static TopoDS_Face bindPlanarRoundFace(const TopoDS_Shape& source,const json& intent,double radius) {
  keys(intent,{"kind","point","normal"});

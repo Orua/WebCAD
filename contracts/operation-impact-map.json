@@ -4250,11 +4250,13 @@
       "semanticVersion": "deform.nurbs-1.0",
       "sourcePaths": [
         "src/modeling/exact-geometry.js",
-        "services/WebCADServices/native/occt-worker/browser.cpp"
+        "services/WebCADServices/native/occt-worker/browser.cpp",
+        "services/WebCADServices/native/occt-worker/deform.hxx",
+        "services/WebCADServices/native/occt-worker/geometry.hxx"
       ],
-      "localImpact": "Build NURBS deformations in the current worker.",
-      "servicesImpact": "None",
-      "nativeImpact": "Shared C++ deformation methods",
+      "localImpact": "Build NURBS deformations in the browser. Retain verified UV trims and integrate deformed solid volume adaptively.",
+      "servicesImpact": "None for the registered local-only operation",
+      "nativeImpact": "Shared C++ trim reconstruction and deformation volume reporting",
       "logoImpact": "None",
       "contractImpact": "Expose the six explicit deformation recipes.",
       "documentImpact": "Editable feature with a source reference.",

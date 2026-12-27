@@ -238,10 +238,23 @@ inline Handle(Geom2d_Curve) rebuildMappedPcurve(const Handle(Geom_Curve)& edgeCu
                                                 const Handle(Geom_BSplineSurface)& surface,
                                                 double first, double last,
                                                 double& maxResidual,
+                                                bool& reusedSource,
                                                 const std::string& context) {
   if (edgeCurve.IsNull() || sourcePcurve.IsNull() || surface.IsNull() || !(last > first))
     throw std::runtime_error("Cannot rebuild a mapped trim without bounded source curves; source was preserved");
   constexpr int fitSegments = 64;
+  constexpr int verifySegments = fitSegments * 4;
+  auto measureResidual = [&](const Handle(Geom2d_Curve)& pcurve) {
+    double residual = 0;
+    for (int i = 0; i <= verifySegments; ++i) {
+      const double parameter = first + (last - first) * i / verifySegments;
+      const gp_Pnt2d uv = pcurve->Value(parameter);
+      const double distance = surface->Value(uv.X(), uv.Y()).Distance(edgeCurve->Value(parameter));
+      if (!std::isfinite(distance)) return std::numeric_limits<double>::infinity();
+      residual = std::max(residual, distance);
+    }
+    return residual;
+  };
   const int pointCount = fitSegments + 1;
   auto points = new TColgp_HArray1OfPnt2d(1, pointCount);
   auto parameters = new TColStd_HArray1OfReal(1, pointCount);
@@ -263,8 +276,18 @@ inline Handle(Geom2d_Curve) rebuildMappedPcurve(const Handle(Geom_Curve)& edgeCu
     return gp_Pnt2d(selectedU, selectedV);
   };
   bool repeatedUv = false; int repeatedPairs = 0;
-  std::string stage = "project-samples";
+  std::string stage = "verify-source-pcurve";
+  double sourceResidual = std::numeric_limits<double>::infinity();
   try {
+    // Affine sections can retain the original UV curve, including a complete
+    // rational circle. Re-fitting it can introduce a boundary gap.
+    sourceResidual = measureResidual(sourcePcurve);
+    if (sourceResidual <= 1e-7) {
+      maxResidual = sourceResidual;
+      reusedSource = true;
+      return sourcePcurve;
+    }
+    stage = "project-samples";
     for (int i = 0; i < pointCount; ++i) {
       const double parameter = first + (last - first) * i / fitSegments;
       parameters->SetValue(i + 1, parameter);
@@ -280,16 +303,10 @@ inline Handle(Geom2d_Curve) rebuildMappedPcurve(const Handle(Geom_Curve)& edgeCu
     if (!fit.IsDone()) throw std::runtime_error("Mapped trim interpolation did not converge");
     const Handle(Geom2d_Curve) pcurve = fit.Curve();
     stage = "verify-residual";
-    maxResidual = 0;
-    constexpr int verifySegments = fitSegments * 4;
-    for (int i = 0; i <= verifySegments; ++i) {
-      const double parameter = first + (last - first) * i / verifySegments;
-      const gp_Pnt actual = surface->Value(pcurve->Value(parameter).X(), pcurve->Value(parameter).Y());
-      maxResidual = std::max(maxResidual, actual.Distance(edgeCurve->Value(parameter)));
-    }
+    maxResidual = measureResidual(pcurve);
     if (!std::isfinite(maxResidual) || maxResidual > 1e-4) {
       std::ostringstream residual;
-      residual << std::setprecision(17) << maxResidual;
+      residual << std::setprecision(17) << maxResidual << " sourceResidualMm=" << sourceResidual;
       throw std::runtime_error("Unified mapped trim residual exceeds 0.0001 mm; maxResidualMm=" + residual.str());
     }
     return pcurve;
@@ -324,7 +341,11 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
       const auto edge = TopoDS::Edge(ex.Current()); const int edgeIndex = edges.FindIndex(edge);
       const std::string context = "face=" + std::to_string(faceIndex) + " edge=" + std::to_string(edgeIndex) + " stage=bind-source-pcurve";
       if (edgeIndex <= 0) throw std::runtime_error(context + " edge is absent from the mapped edge index");
-      auto& branches = sourcePcurves[{faceIndex, edgeIndex}];
+      // A seam occurs twice in its face's wire. Its two pcurves belong to
+      // the same edge/face pair and must be collected just once.
+      const auto [entry, inserted] = sourcePcurves.try_emplace({faceIndex, edgeIndex});
+      if (!inserted) continue;
+      auto& branches = entry->second;
       for (int representation = 1; representation <= 256; ++representation) {
         Handle(Geom2d_Curve) curve; Handle(Geom_Surface) surface; TopLoc_Location location; double first = 0, last = 0;
         try { BRep_Tool::CurveOnSurface(edge, curve, surface, location, first, last, representation); }
@@ -372,24 +393,28 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
     const auto vertex = TopoDS::Vertex(vertices(n)); const TopLoc_Location location = vertex.Location(); const auto inverse = location.Transformation().Inverted();
     gp_Pnt world = BRep_Tool::Pnt(vertex); world = from(field.map(toArray(world))); builder.UpdateVertex(vertex, world.Transformed(inverse), BRep_Tool::Tolerance(vertex));
   }
-  int trimsRebuilt = 0;
+  int trimsReprojected = 0, trimsReused = 0;
   double maxTrimResidual = 0;
   for (int n = 1; n <= faces.Extent(); ++n) {
     const auto face = TopoDS::Face(faces(n)); TopLoc_Location faceLocation; const auto surface = BRep_Tool::Surface(face, faceLocation);
-      for (TopExp_Explorer ex(face, TopAbs_EDGE); ex.More(); ex.Next()) {
+    std::set<int> processedEdges;
+    for (TopExp_Explorer ex(face, TopAbs_EDGE); ex.More(); ex.Next()) {
       const auto edge = TopoDS::Edge(ex.Current());
+      const int edgeIndex = edges.FindIndex(edge);
+      if (!processedEdges.insert(edgeIndex).second) continue;
+      const auto sourceBranches = sourcePcurves.find({n, edgeIndex});
+      if (sourceBranches == sourcePcurves.end())
+        throw std::runtime_error("face=" + std::to_string(n) + " edge=" + std::to_string(edgeIndex) +
+          " stage=bind-source-pcurve missing cached source branches");
+      // The face now owns a different support surface. Its pcurve branches
+      // have not been attached yet, so query the seam topology saved above.
+      const int branchCount = static_cast<int>(sourceBranches->second.size());
       TopLoc_Location edgeLocation; double first = 0, last = 0; const auto curve = BRep_Tool::Curve(edge, edgeLocation, first, last);
       if (curve.IsNull()) throw std::runtime_error("A trimmed boundary has no 3D curve for pcurve reconstruction; source was preserved");
       Handle(Geom_Curve) inFaceFrame = Handle(Geom_Curve)::DownCast(curve->Transformed(edgeLocation.Transformation()));
       inFaceFrame = Handle(Geom_Curve)::DownCast(inFaceFrame->Transformed(faceLocation.Transformation().Inverted()));
       if (inFaceFrame.IsNull()) throw std::runtime_error("Could not express a deformed trim in its face coordinate system; source was preserved");
-      const int branchCount = BRep_Tool::IsClosed(edge, face) ? 2 : 1;
       Handle(Geom2d_Curve) rebuilt[2];
-      const int edgeIndex = edges.FindIndex(edge);
-      const auto sourceBranches = sourcePcurves.find({n, edgeIndex});
-      if (sourceBranches == sourcePcurves.end() || static_cast<int>(sourceBranches->second.size()) != branchCount)
-        throw std::runtime_error("face=" + std::to_string(n) + " edge=" + std::to_string(edgeIndex) +
-          " stage=bind-source-pcurve cached branch count does not match the face seam topology");
       for (int branch = 0; branch < branchCount; ++branch) {
         const auto& sourceBranch = sourceBranches->second[branch];
         const std::string context = "face=" + std::to_string(n) + " edge=" +
@@ -398,22 +423,30 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
         if (std::abs(sourceBranch.first - first) > 1e-9 || std::abs(sourceBranch.last - last) > 1e-9)
           throw std::runtime_error(context + " parameter range differs from the mapped edge");
         double branchResidual = 0;
-        rebuilt[branch] = rebuildMappedPcurve(inFaceFrame, sourceBranch.curve, Handle(Geom_BSplineSurface)::DownCast(surface), first, last, branchResidual, context);
+        bool reusedSource = false;
+        rebuilt[branch] = rebuildMappedPcurve(inFaceFrame, sourceBranch.curve, Handle(Geom_BSplineSurface)::DownCast(surface), first, last, branchResidual, reusedSource, context);
+        if (reusedSource) ++trimsReused;
+        else ++trimsReprojected;
         maxTrimResidual = std::max(maxTrimResidual, branchResidual);
       }
       const double trimTolerance = std::max(1e-7, BRep_Tool::Tolerance(edge));
       if (branchCount == 2) builder.UpdateEdge(edge, rebuilt[0], rebuilt[1], face, trimTolerance);
       else builder.UpdateEdge(edge, rebuilt[0], face, trimTolerance);
-      trimsRebuilt += branchCount;
     }
   }
-  detail = {{"conversion", "BRepBuilderAPI_NurbsConvert"}, {"facesMapped", faceCount}, {"edgesMapped", edgeCount}, {"controlPointsMapped", poleCount}, {"trimCurvesReprojected", trimsRebuilt}, {"trimToleranceMm", 0.0001}, {"maxTrimResidualMm", maxTrimResidual}, {"trimTopology", "all-associated-pcurves-rebuilt"}};
+  detail = {{"conversion", "BRepBuilderAPI_NurbsConvert"}, {"facesMapped", faceCount}, {"edgesMapped", edgeCount}, {"controlPointsMapped", poleCount}, {"trimCurvesReprojected", trimsReprojected}, {"trimCurvesReused", trimsReused}, {"trimToleranceMm", 0.0001}, {"maxTrimResidualMm", maxTrimResidual}, {"trimTopology", "all-associated-pcurves-rebuilt"}};
   return result;
 }
 
-inline double volume(const TopoDS_Shape& shape) {
-  GProp_GProps properties; BRepGProp::VolumeProperties(shape, properties); return std::abs(properties.Mass());
+inline double signedVolume(const TopoDS_Shape& shape) {
+  GProp_GProps properties;
+  const double error = BRepGProp::VolumePropertiesGK(shape, properties, 1e-9, true, true, false, false, false);
+  if (!std::isfinite(error) || error < 0 || !std::isfinite(properties.Mass()))
+    throw std::runtime_error("Could not integrate deformed BRep volume; source was preserved");
+  return properties.Mass();
 }
+
+inline double volume(const TopoDS_Shape& shape) { return std::abs(signedVolume(shape)); }
 
 inline std::array<std::array<double, 3>, 2> bounds(const TopoDS_Shape& shape) {
   Bnd_Box box; BRepBndLib::AddOptimal(shape, box, Standard_False, Standard_False);
@@ -427,7 +460,10 @@ inline TopoDS_Shape run(const TopoDS_Shape& source, const json& params, const js
   if (mode == "scaleXYZ") {
     keys(params, {"kind", "scaleXYZ"}); const auto scale = vector3(params.at("scaleXYZ"), 1000, "scaleXYZ");
     for (double factor : scale) if (factor <= 0) throw std::runtime_error("scaleXYZ factors must be positive to preserve solid orientation");
-    const auto result = scaleXYZ(source, scale); const double expected = before * scale[0] * scale[1] * scale[2];
+    const auto result = scaleXYZ(source, scale);
+    // Compare adaptive measurements on both sides. The default quadrature
+    // can differ after analytic surfaces become rational splines.
+    const double expected = before * scale[0] * scale[1] * scale[2];
     const double measured = volume(result), error = std::abs(measured - expected) / expected;
     if (!std::isfinite(measured) || measured <= 0 || error > 1e-6) throw std::runtime_error("scaleXYZ volume differs from its affine determinant by more than 1 ppm; source was preserved");
     detail = {{"kind", mode}, {"method", "gp_GTrsf+BRepBuilderAPI_GTransform"}, {"expectedVolumeMm3", expected}, {"measuredVolumeMm3", measured}, {"relativeVolumeError", error}, {"analyticFacesMayBecomeBSplines", true}};

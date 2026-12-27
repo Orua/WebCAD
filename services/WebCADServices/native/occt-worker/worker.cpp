@@ -43,7 +43,7 @@ int main(int argc,char** argv) {
     const auto& params=request.at("params");
     stage="read-brep";std::ifstream source(request.at("sourcePath").get<std::string>(),std::ios::binary|std::ios::ate);
     if(!source||source.tellg()>20*1024*1024)throw std::runtime_error("Source BRep exceeds bridge budget");source.seekg(0);
-    TopoDS_Shape input;BRep_Builder builder;BRepTools::Read(input,source,builder);const auto before=measure(input);
+    TopoDS_Shape input;BRep_Builder builder;BRepTools::Read(input,source,builder);const auto before=measure(input,deformation);
     TopoDS_Shape result;json stages=json::array();
     if(translation){
      keys(params,{"x","y","z"});double shift[3];for(int i=0;i<3;i++){shift[i]=params.at(std::string(1,"xyz"[i])).get<double>();if(!std::isfinite(shift[i])||std::abs(shift[i])>100000)throw std::runtime_error("Invalid translation parameter");}
@@ -90,7 +90,7 @@ int main(int argc,char** argv) {
      shoulderReport={{"kind","central-cylindrical-shoulder"},{"mechanism",replacement.mechanism},{"fixedRadius",false},{"centralContinuity","G1"},{"endCapContinuity","G0"},{"endPolicy",params.at("endPolicy")},{"widthMm",width},{"widthDirection",replacement.widthDirection},{"endProtectionMm",protection},{"radiusMm",spec.radiusMm},{"layerHeightMm",spec.layerHeightMm},{"retainedSourceFaces",replacement.retainedFaces},{"frameNormalized",replacement.frameNormalized},{"retentionMeaning","unchanged geometry under rigid world pose"},{"removedVolumeMm3",removed},{"expectedRemovedVolumeMm3",expected}};
     }
     else result=runReliefPlan(input,params,request.at("strategy"),stages,stage,progress,request.at("semanticVersion")=="relief.compiled-contours-strokes-1.2",supportBinding);
-    stage="validate-result";const auto after=measure(result);
+    stage="validate-result";const auto after=measure(result,deformation);
     stage="write-brep";const auto path=request.at("outputPath").get<std::string>(),partial=path+".partial";
     {std::ofstream output(partial,std::ios::binary);BRepTools::Write(result,output,false,false,TopTools_FormatVersion_VERSION_3);output.flush();if(!output)throw std::runtime_error("Precise result write failed");if((unionBlend||localBlend||booleanCut||faceRound||shoulder||deformation)&&output.tellp()>20*1024*1024)throw BooleanFailure("RESULT_TOO_LARGE_FOR_CLIENT","Native result exceeds the accepted 20 MiB client import budget");}
     if(std::rename(partial.c_str(),path.c_str())!=0)throw std::runtime_error("Precise result atomic publication failed");

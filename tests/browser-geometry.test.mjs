@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import {computeExact,convertImage,exactProcessing} from '../src/modeling/exact-geometry.js';
+import {preciseVolume} from '../src/modeling/precise-volume.js';
 import {verifyLocalFit,sourceConvertLocal,sourceConvertWorkerParams} from '../src/services/relief-pipeline.js';
 import {designCase} from './fixtures/relief-services/cases.mjs';
 
@@ -66,4 +67,34 @@ test('deformation contracts preserve the requested shape class and reject incomp
    try{assert.ok(Math.abs(cad.measureVolume(ellipsoid)/(4*Math.PI*8*9*11/3)-1)<.01);}finally{ellipsoid.delete();}
    assert.throws(()=>run(stock,params));
  }finally{stock.delete();sphere.delete();}
+});
+
+test('exact deformation preserves cylinder trims and reports analytic scale volumes', () => {
+  const cylinder = cad.makeCylinder(5, 40);
+  const sphere = cad.makeSphere(1);
+  const cases = [
+    [cylinder, {kind:'bend', axis:'z', rangeMm:[0,40], angleDeg:30}, 1000*Math.PI, 0.01],
+    [cylinder, {kind:'scaleXYZ', scaleXYZ:[2,1,1]}, 2000*Math.PI, 1e-6],
+    [sphere, {kind:'scaleXYZ', scaleXYZ:[10,6,4]}, 320*Math.PI, 1e-6],
+  ];
+  try {
+    for (const [source, params, expected, relativeTolerance] of cases) {
+      const {shape, report} = computeExact(oc, cad, source, {
+        operation:'deform', semanticVersion:'deform.nurbs-1.0', strategy:'nurbs-control-point-map', params,
+      });
+      try {
+        assert.equal(report.validation.valid, true);
+        assert.equal(report.validation.solidCount, 1);
+        const volume = preciseVolume(shape, oc);
+        assert.ok(Math.abs(volume / expected - 1) <= relativeTolerance, params.kind);
+        assert.ok(Math.abs(report.validation.volumeMm3 / volume - 1) <= 1e-8, params.kind);
+        assert.ok(Math.abs(report.deformation.measuredVolumeMm3 / volume - 1) <= 1e-8, params.kind);
+        if (params.kind === 'bend') {
+          assert.ok(report.deformation.mapping.trimCurvesReused > 0);
+          assert.ok(report.deformation.mapping.maxTrimResidualMm <= 1e-4);
+        }
+      } finally { shape.delete(); }
+    }
+    assert.ok(Math.abs(preciseVolume(cylinder, oc) / (1000*Math.PI) - 1) < 1e-8);
+  } finally { cylinder.delete(); sphere.delete(); }
 });
