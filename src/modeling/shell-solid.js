@@ -13,7 +13,7 @@ function preciseVolume(shape,oc){
     return volume;
   }finally{dispose(properties);}
 }
-export function buildShell(shape,params,oc,cad,finish){
+export function buildShell(shape,params,oc,cad,finish,profileLoft=false){
   const stock=Array.isArray(params?.faceIds)&&circularStock(shape,params.faceIds,'cap',cad);
   if(!stock){
     try{return shellOnSupport(shape,params,oc,cad);}
@@ -27,7 +27,7 @@ export function buildShell(shape,params,oc,cad,finish){
             return shellOnSupport(shape,params,oc,cad,true);
         }finally{faces.forEach(dispose);}
       }
-      const fallback=(finish&&shellBeforeFinish(shape,params,finish,oc,cad))??roundedShell(shape,params,oc,cad);
+      const fallback=(finish&&shellBeforeFinish(shape,params,finish,oc,cad))??roundedShell(shape,params,oc,cad,profileLoft);
       if(!fallback){
         if(error.message?.includes('shape has not type'))invalid('抽壳未生成有效实体，原件已保留。请检查壁厚、开口与相邻圆角。');
         throw error;
@@ -139,11 +139,12 @@ function insetRoundedCylinder(faces,shape,t,oc,cad,hold){
 // OCCT may return the untouched solid for a tangent opening. Offset the
 // complete closed boundary, then extend just the selected offset cap through
 // its parallel support. Validate the exact cavity and rim volume separately.
-function roundedShell(shape,{faceIds,thickness:t},oc,cad){
+function roundedShell(shape,{faceIds,thickness:t},oc,cad,profileLoft){
   const held=[],hold=x=>{held.push(x);return x;};
   try{
     const faces=shape.faces.map(hold),opener=faces[faceIds[0]];
-    const loft=t>0&&faces.length===7&&faces.filter(f=>f.geomType==='BSPLINE_SURFACE').length===5&&
+    const loft=t>0&&(faces.length===7||profileLoft&&faces.length===8)&&
+      faces.filter(f=>f.geomType==='BSPLINE_SURFACE').length===faces.length-2&&
       faces.filter(f=>f.geomType==='PLANE').length===2;
     if(!Number.isInteger(faceIds[0])||opener?.geomType!=='PLANE'||opener.wires.map(hold).length!==1||
         !(loft||faces.some(f=>['CYLINDRE','TORUS'].includes(f.geomType))))return null;

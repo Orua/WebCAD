@@ -594,7 +594,8 @@ export class CadKernel {
           const point=p.point;
           if(!Array.isArray(point)||point.length!==3||point.some(v=>!Number.isFinite(v)))throw new Error('面钻孔起点必须是有效三维坐标');
           vertex=cad.makeVertex(point);
-          if(cad.measureDistanceBetween(info.face,vertex)>1e-4)throw new Error('孔中心不在所选平面有效区域内，请在实体面上选择孔中心');
+          if(cad.measureDistanceBetween(info.face,vertex)>1e-4)throw new Error(
+            '孔中心不在所选平面有效区域内，请在实体面上选择孔中心。'+(p.followFace?'':'孔心默认固定在世界坐标。需要随外平面移动时，请在改尺寸前开启“孔心跟随外平面”（followFace=true）。'));
           const radius=positive(p,'radius');let depth;
           if(p.through){bbox=shape.boundingBox;const [min,max]=bbox.bounds;depth=Math.hypot(...max.map((v,i)=>v-min[i]))+1;}
           else depth=positive(p,'depth');
@@ -953,7 +954,8 @@ export class CadKernel {
       case 'shell': {
         const parent=historyFeatures.find(f=>f.id===refs[0]);
         const loft=parent?.op==='fillet'&&historyFeatures.find(f=>f.id===parent.refs?.[0]&&f.op==='advancedLoft');
-        return buildShell(source(),p,this.oc,cad,loft?{stock:shapes.get(loft.id),blend:parent.params}:null);
+        return buildShell(source(),p,this.oc,cad,loft?{stock:shapes.get(loft.id),blend:parent.params}:null,
+          parent?.op==='profileLoft'&&parent.refs?.length===2&&parent.params.operation==='newBody');
       }
       case 'remove': if (!sources.length) throw new Error('请选择要删除的实体'); return null;
       default: throw new Error(`不支持的操作：${feature.op}`);

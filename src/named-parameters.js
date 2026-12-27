@@ -118,6 +118,8 @@ function pathTarget(feature, expressionPath, path) {
   if (parts.some(key => angularFields.has(key) || key === 'areaMm2')) fail('PARAM_UNIT_MISMATCH', path, 'Angular and area expression fields are outside the mm/scalar milestone.');
   let schema = getOperation(feature.op).inputSchema;
   if (feature.op === 'quickModel') schema = schema.oneOf.find(candidate => candidate.properties.kind.const === feature.params.kind);
+  if(feature.op==='deform'&&expressionPath==='angleDeg'&&['twist','bend'].includes(feature.params.kind))
+    schema=schema.oneOf.find(option=>option.properties.kind.const===feature.params.kind);
   let parent = feature.params;
   for (let i = 0; i < parts.length; i++) {
     const key = parts[i];
@@ -138,7 +140,11 @@ function pathTarget(feature, expressionPath, path) {
       }
       if (!['number', 'integer'].includes(schema.type) || typeof parent[key] !== 'number' || !Number.isFinite(parent[key])) fail('PARAM_PATH_INVALID', path, 'Expression target must be an existing finite numeric leaf.');
       const templateRatio=feature.op==='subdBody'&&parts[0]==='cage'&&feature.params.cage.template&&!key.endsWith('Mm');
-      return { parent, key, schema, unit: scalarFields.has(parts[0])||templateRatio ? 'scalar' : 'mm' };
+      const ratio=feature.op==='rounding'&&expressionPath==='strength'&&schema.unit==='1';
+      const degrees=expressionPath==='angleDeg'&&schema.unit==='deg'&&
+        ['draftByPlane','draftFaces','profileRevolve','deform'].includes(feature.op);
+      return { parent, key, schema, unit: scalarFields.has(parts[0])||templateRatio||ratio||degrees ? 'scalar' : 'mm',
+        legacyLength:ratio||(degrees&&feature.op!=='deform') };
     }
     parent = parent[key];
   }
@@ -176,6 +182,7 @@ export function evaluateDocumentParameters(document, { previousDocument, onWarni
   if (!Array.isArray(prior.features)) fail('PARAM_SCHEMA_INVALID', 'previousDocument.features', 'Previous document features must be an array.');
   const output = cloneAssetDocument(document);
   const values = evaluateNamedParameters(document.parameters === undefined ? {} : document.parameters);
+  let priorValues;
   const warnings = [];
   let expressionCount = 0;
   for (let index = 0; index < output.features.length; index++) {
@@ -193,6 +200,13 @@ export function evaluateDocumentParameters(document, { previousDocument, onWarni
       if (typeof text !== 'string') fail('PARAM_SCHEMA_INVALID', path, 'Feature expression must be a string.');
       const target = pathTarget(feature, expressionPath, path);
       const protectedIndex = protectedSubdIndex(previousDocument, feature, expressionPath, text, path);
+      // Former releases validated these ratios and degree values as mm.
+      // Replay only a pre-existing formula with its original parameter units.
+      const old=target.legacyLength&&prior.features.find(f=>f.id===feature.id&&f.op===feature.op);
+      if(old?.expressions?.[expressionPath]===text){
+        priorValues??=prior===document?values:evaluateNamedParameters(prior.parameters??{});
+        if(calculate(text,name=>priorValues[name],path).unit==='mm')target.unit='mm';
+      }
       const result = evaluateBinding(text, target, values, path);
       if (protectedIndex) {
         const message = `旧工程的细分曲面绑定 ${expressionPath} 已锁定为顶点 ${protectedIndex.index}。修改尺寸不能更换顶点，请保留原参数值或重新选择控制点。`;

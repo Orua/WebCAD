@@ -1,4 +1,28 @@
 {
+  "parametricSupportUpdates": {
+    "sourcePaths": [
+      "src/modeling/feature-references/profile-support.js",
+      "src/rebuild-references.js",
+      "src/named-parameters.js",
+      "src/modeling/shell-solid.js",
+      "src/cad-kernel.js"
+    ],
+    "localImpact": "Recognize two-section loft connectors and selected union edges. Check a closed inset for a loft with six spline patches when direct shelling fails.",
+    "servicesImpact": "No service changes.",
+    "nativeImpact": "Reuse the existing offset builder and signed volume checks.",
+    "logoImpact": "Keep the axial station for a cylinder and trace a single drafted wall with the same support planes.",
+    "contractImpact": "Use scalar expressions for the grinding ratio and degree values in draft, profile revolution and bend or twist. Keep fixed hole points unless followFace is enabled.",
+    "documentImpact": "Keep original mm-bound expressions readable. Do not remap ambiguous or disconnected selections.",
+    "cacheImpact": "Refresh missing spline selections on exact checkpoint replay.",
+    "requiredTests": [
+      "tests/parametric-support-regression.test.mjs",
+      "tests/resize-and-history-regression.test.mjs",
+      "tests/parametric-feature-chain.test.mjs",
+      "tests/freeform-editor-follow-face.test.mjs",
+      "tests/history-selector-coverage.test.mjs",
+      "tests/named-parameters.test.mjs"
+    ]
+  },
   "resizeAndHistorySupports": {
     "sourcePaths": [
       "src/body-resize.js",

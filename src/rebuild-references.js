@@ -6,7 +6,7 @@ import {multiSourceReferenceSlots,signedFaceOperations} from './modeling/feature
 import {captureHolePointSupport,capturePlanePointSupport,followHolePoint,followLogoPoint,isSingleFaceLogo} from './modeling/feature-references/follow-face.js';
 import {isWasmMemoryError} from './modeling/io/display-budget.js';
 import {deformedBoxRoles} from './modeling/feature-references/deformed-box.js';
-import {loftRimRoles,curvedRoles,captureCurvePoint,followCurvePoint} from './modeling/feature-references/profile-support.js';
+import {loftRimRoles,curvedRoles,captureCurvePoint,followCurvePoint,unionEdgeRoles,draftPlaneRoles} from './modeling/feature-references/profile-support.js';
 
 export function rememberRoundMode(feature, shape, updates) {
   if (feature.op !== 'round' || (feature.params.mode ?? 'auto') !== 'auto') return;
@@ -27,7 +27,7 @@ export function refreshCheckpointReferences(feature, inputs, cad, updates, histo
     return;
   }
   const refreshable = (feature.op === 'faceHole' && feature.params.followFace !== true) ||
-    feature.op === 'surfaceBridge' || feature.op === 'blendCurve' || feature.op==='extendCurve'||feature.op==='thickenFace';
+    feature.op === 'surfaceBridge' || feature.op === 'blendCurve' || feature.op==='extendCurve'||feature.op==='splitCurve'||feature.op==='thickenFace';
   if (!endPlaneOperations.has(feature.op) && !finishingOperations.has(feature.op) && !isSingleFaceLogo(feature) && feature.op!=='flattenFace' &&
       (!refreshable || !saved.bindings.some(({selection}) =>
         selection.anchors[0].role == null && selection.kind === (['faceHole','thickenFace'].includes(feature.op) ? 'face' : 'edge')))) return;
@@ -88,14 +88,24 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
     const finishing=finishingOperations.has(feature.op);
     let geometry=inspectReferenceGeometry(shape,cad,{finishing,
       resizedStock:finishing&&source?.op==='transform'&&!!source.params.sizeMm&&!!record});
-    if(finishingOperations.has(feature.op))geometry=source?.op==='advancedLoft'?
-      loftRimRoles(geometry,shape):deformedBoxRoles(geometry,shape,inputs,source);
+    if(finishing){
+      if(source?.op==='advancedLoft'||source?.op==='profileLoft')
+        geometry=loftRimRoles(geometry,shape,source.op==='profileLoft'&&source.refs.length===2);
+      else if(source?.op==='union')geometry=unionEdgeRoles(withEndPlaneGuards(geometry),shape);
+      else geometry=deformedBoxRoles(geometry,shape,inputs,source);
+    }
+    if(feature.op==='logo'&&isSingleFaceLogo(feature)&&source?.op==='draftByPlane')
+      geometry=draftPlaneRoles(geometry,source);
     if(feature.op==='curvedLogo'||feature.op==='flattenFace')geometry=curvedRoles(geometry,source);
     if(endPlaneOperations.has(feature.op)&&paths.length===1)geometry=withEndPlaneGuards(geometry);
     if(feature.op==='faceHole'&&!follow)geometry=withDrillPlaneRoles(geometry);
     if(feature.op==='extendCurve'&&source?.op==='helix'&&!geometry.faces.length&&geometry.edges.length===1){
       const [edge]=geometry.edges;
       geometry.edges=[{...edge,role:JSON.stringify(['helix',edge.type,source.params.leftHanded??false])}];
+    }
+    if(feature.op==='splitCurve'&&source?.op==='spatialSpline'&&!geometry.faces.length&&geometry.edges.length===1){
+      const [edge]=geometry.edges;
+      geometry.edges=[{...edge,role:JSON.stringify(['spline',edge.type,source.params.closed??false,source.params.method])}];
     }
     if(['waterlines','surfaceSculpt','thickenFace'].includes(feature.op)&&geometry.faces.length===1){
       const [face]=geometry.faces;
@@ -137,11 +147,12 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
     if(!record||JSON.stringify(record)!==JSON.stringify(topologyReferences)){
       updates.push({featureId:feature.id,topologyReferences,bindings,...(holePoint?{holePoint}:{}),...(logoPoint?{logoPoint}:{})});
     }
-    if(record&&signedFaceOperations.has(feature.op)&&params.targetFaceSignature){
+    if(record&&signedFaceOperations.has(feature.op)&&(params.targetFaceSignature||
+       (logoPoint&&feature.op==='logo'&&params.targetFaceCenter))){
       // Creation audit fields stay in history. Run this operation with the
       // signature and metrics of the face proved by the persistent binding.
       const face=geometry.faces.find(item=>item.id===params.faceId);
-      params.targetFaceSignature=face.signature;
+      if(params.targetFaceSignature)params.targetFaceSignature=face.signature;
       if(params.targetFaceCenter!==undefined)params.targetFaceCenter=face.center;
       if(params.targetFaceArea!==undefined){
         const faces=shape.faces;
