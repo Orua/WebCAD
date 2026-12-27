@@ -41,7 +41,7 @@ export function inspectPatchSeams(cage, faces, regular, cad, tolerance) {
 // A watertight shell with the right number of faces can still have the wrong
 // seams. Identify each chart by its support, then each side by its p-curve.
 // Shared topology is checked by OCCT identity, never by proximity or hash.
-export function verifySewnTopology(cage, solid, patches, cad, inspectContacts = false) {
+export function verifySewnTopology(cage, solid, patches, cad, inspectContacts = false, onEdges) {
   const oc = cad.getOC(), { hold, close } = scope();
   try {
     const sewn = solid.faces.map(hold);
@@ -69,11 +69,18 @@ export function verifySewnTopology(cage, solid, patches, cad, inspectContacts = 
         else if (!edge.isSame(previous)) throw new Error(`Mismatched sewn SubD adjacency at edge ${key}`);
       }
     }
-    if (seams.size !== cage.edgeFaces.size || solid.edges.map(hold).length !== seams.size) {
+    const sewnEdges=solid.edges.map(hold);
+    if (seams.size !== cage.edgeFaces.size || sewnEdges.length !== seams.size) {
       throw new Error('Sewing changed SubD edge count');
     }
     const result = { faceCount: sewn.length, vertexCount: vertices.length, matchedEdges: seams.size };
     if (inspectContacts) result.incidentContacts = inspectIncidentContacts(cage, ordered, seams, cad);
+    if(onEdges){
+      const entries=[...seams];
+      const keys=sewnEdges.map(edge=>entries.find(([,source])=>source.isSame(edge))?.[0]);
+      if(keys.includes(undefined)||new Set(keys).size!==entries.length)throw new Error('Unresolved sewn SubD seam mapping');
+      onEdges(keys);
+    }
     return result;
   } finally { close(); }
 }

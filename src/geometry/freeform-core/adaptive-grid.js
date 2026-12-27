@@ -3,7 +3,7 @@ import { edgeKey } from '../../subd-catmark.js';
 // A station on one side of a tensor product also runs to the opposite side.
 // Follow only those ribbons, stopping at an exactly cubic boundary. A common
 // symmetric station set works for both orientations and exchanged U/V axes.
-export function refinementPlan(cage, regular, initialGrid, tolerance) {
+export function refinementPlan(cage, regular, initialGrid, tolerance, refineEnds = false) {
   const divisions = initialGrid - 1;
   const groups = Array.from({ length: regular.length * 2 }, (_, i) => i);
   function root(i) {
@@ -15,25 +15,58 @@ export function refinementPlan(cage, regular, initialGrid, tolerance) {
     if (!regular[a] && !regular[b]) groups[root(axis(a, edge))] = root(axis(b, edge));
   }
   const marked = new Map();
+  let positionTriggered=false;
+  function insert(fi,direction,span,offset=.5) {
+    const id = root(2 * fi + direction);
+    const midpoint = (span + offset) / divisions;
+    if (!marked.has(id)) marked.set(id, new Set());
+    marked.get(id).add(midpoint).add(1 - midpoint);
+  }
   function mark(fi, u, v, distance) {
-    if (regular[fi] || initialGrid >= 17 || distance <= tolerance / 2) return;
-    for (const [direction, t] of [u, v].entries()) {
-      const id = root(2 * fi + direction);
-      const midpoint = (Math.floor(t * divisions) + .5) / divisions;
-      if (!marked.has(id)) marked.set(id, new Set());
-      marked.get(id).add(midpoint).add(1 - midpoint);
+    if (regular[fi] || distance <= tolerance / 2) return;
+    positionTriggered=true;
+    if(initialGrid>=17)return;
+    for (const [direction, t] of [u, v].entries())insert(fi,direction,Math.floor(t*divisions));
+  }
+  // A cubic boundary derivative uses a neighborhood of the failing span.
+  // Refine the same span on both sides, plus the transverse end spans
+  // that control D1. Reflection makes the plan independent of seam direction.
+  function markNormal(edge,t) {
+    if(initialGrid>=17)return;
+    for(const fi of cage.edgeFaces.get(edge)){
+      if(regular[fi])continue;
+      const tangent=axis(fi,edge)%2;
+      const first=Math.max(0,Math.min(divisions-3,Math.floor(t*divisions)-1));
+      for(let i=0;i<3;i++){
+        insert(fi,tangent,first+i);
+        insert(fi,1-tangent,i);
+      }
+      // Near a star the peak can fall between arc-length witnesses.
+      // Reserve two slots for the quarter-span pair by the corner.
+      if(refineEnds){
+        if(first===0||first===divisions-3)insert(fi,tangent,0,.25);
+        insert(fi,1-tangent,0,.25);
+      }
     }
   }
   function stations() {
     const ticks = Array.from({ length: initialGrid }, (_, i) => i / divisions);
-    const sets = new Map([...marked].map(([key, extra]) => [key, [...ticks, ...extra].sort((a,b) => a-b)]));
+    const sets = new Map([...marked].map(([key, extra]) => {
+      // Position marks can also request the central spans. Keep those in
+      // preference to the optional quarter spans if the budget is full.
+      if(ticks.length+extra.size>17){
+        extra.delete(.25/divisions);
+        extra.delete(1-.25/divisions);
+      }
+      return [key,[...ticks, ...extra].sort((a,b) => a-b)];
+    }));
     return regular.map((patch, fi) => {
       if (patch) return null;
       const u = sets.get(root(fi * 2)), v = sets.get(root(fi * 2 + 1));
       return u || v ? [u ?? ticks, v ?? ticks] : null;
     });
   }
-  return { mark, stations };
+  return { mark, markNormal, stations, refineEnds, get positionTriggered(){return positionTriggered;} };
 }
 
 // Clamped cubic interpolation in the updated local parameters. Cache the

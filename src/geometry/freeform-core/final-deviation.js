@@ -25,8 +25,11 @@ export function measureFinalDeviation(cad, solid, patches, sampler, fitGrid, ada
   const oc = cad.getOC();
   const depth = sampler.levels + 1;
   const useCenters = (adaptive || fitGrid === 17) && depth === 4;
-  // Both adaptive passes share the same witnesses. Odd 32nds are excluded
-  // from the entire admissible dyadic interpolation grid, including inserts.
+  // Both adaptive passes share the same witnesses. Quarter-span inserts
+  // at 1/32 and 31/32 can only hit the four corners of the witness grid.
+  // Replace those four probes with independent regular cell centers on
+  // BOTH passes, before a normal trigger or station selection is known.
+  const cornerInset=adaptive?.refineEnds?3/64:null;
   const steps = adaptive ? (useCenters ? [3,7,13,19,25,29] : [1,3,7,13,19,25,29,31]).map(i => i / 32)
     : fitGrid === 17 ? [3, 11, 21, 29].map(i => i / 32) : [1, 5, 11, 15].map(i => i / 16);
   const planned = patches.length * steps.length ** 2;
@@ -48,10 +51,13 @@ export function measureFinalDeviation(cad, solid, patches, sampler, fitGrid, ada
         if (faceIndex < 0) { fail('unmatchedPatch', steps.length ** 2); continue; }
         query = new oc.BRepExtrema_DistShapeShape();
         query.LoadS2(faces[faceIndex].wrapped);
-        for (const u of steps) for (const v of steps) {
+        for (const x of steps) for (const y of steps) {
+          const corner=cornerInset&&Math.min(x,1-x)===1/32&&Math.min(y,1-y)===1/32;
+          const u=corner?(x<.5?cornerInset:1-cornerInset):x;
+          const v=corner?(y<.5?cornerInset:1-cornerInset):y;
           let vertex, point;
           try {
-            const reference = useCenters ? limitCellCenter(sampler, fi, u, v) : sampler.limitVertex(fi, u, v);
+            const reference = useCenters || (corner&&depth===5) ? limitCellCenter(sampler, fi, u, v) : sampler.limitVertex(fi, u, v);
             vertex = cad.makeVertex(reference);
             query.LoadS1(vertex.wrapped);
             query.Perform();
@@ -78,6 +84,7 @@ export function measureFinalDeviation(cad, solid, patches, sampler, fitGrid, ada
   return {
     version: 1, method: useCenters ? 'regular-cell-center-to-sewn-face' : 'smooth-limit-vertex-to-sewn-face', unit: 'mm', referenceDepth: depth,
     gridCoordinates: steps, fitGridOverlap: fitOverlap,
+    ...(cornerInset?{cornerInset}:{}),
     sampleCount, failedSamples: planned - sampleCount, failures,
     maxDeviation: worstPoint?.distance ?? null, meanDeviation: sampleCount ? sum / sampleCount : null,
     rmsDeviation: sampleCount ? Math.sqrt(squares / sampleCount) : null, worstPoint

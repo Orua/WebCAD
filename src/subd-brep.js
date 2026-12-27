@@ -4,6 +4,7 @@ import { screenSingleCharts } from './geometry/freeform-core/single-chart.js';
 import { screenPatchIntersections } from './geometry/freeform-core/intersections.js';
 import { inspectPatchSeams, verifySewnTopology } from './geometry/freeform-core/patch-seams.js';
 import { buildAdaptive } from './geometry/freeform-core/adaptive.js';
+import { measureNormalTrigger } from './geometry/freeform-core/normal-refinement.js';
 import { fitExtraordinary } from './geometry/freeform-core/extraordinary.js';
 import { regularPatch, makePatchFace } from './geometry/freeform-core/regular.js';
 import { isWasmMemoryError } from './modeling/io/display-budget.js';
@@ -127,7 +128,8 @@ export function buildSubdBRep(params, cad) {
       }
       if (patches || checkContacts) {
         conversion.seams ??= {};
-        conversion.seams.sewnTopology = verifySewnTopology(cage, solid, faces, cad, checkContacts);
+        conversion.seams.sewnTopology = verifySewnTopology(cage, solid, faces, cad, checkContacts,
+          smoothMode ? keys=>measureNormalTrigger({solid,cad,cage,keys,conversion,inspection,sewingTolerance}) : undefined);
       }
       // A successful legacy fit intentionally has no conversion object.
       // Expose the surface composition independently of the requested mode.
@@ -148,7 +150,8 @@ export function buildSubdBRep(params, cad) {
     } finally { dispose(solid); faces.forEach(dispose); }
   }
 
-  const adaptiveMode = params?.conversionMode === 'adaptive';
+  const smoothMode = ['adaptiveSmooth','adaptiveStrict'].includes(params?.conversionMode);
+  const adaptiveMode = smoothMode || params?.conversionMode === 'adaptive';
   if (!adaptiveMode && params?.conversionMode !== 'exactRegular') {
     try { return build(); }
     catch (error) {
@@ -175,6 +178,7 @@ export function buildSubdBRep(params, cad) {
     const initialGrid = 2 ** Math.floor(Math.log2(fitGrid - 1)) + 1;
     conversion.adaptive = {
       status: 'not-applicable', initialGrid, maxGrid: initialGrid, refinedPatchCount: 0, addedStations: 0,
+      ...(smoothMode?{targetAngleDeg:.3,strict:params.conversionMode==='adaptiveStrict',normalTriggers:[]}:{}),
       triggerMm: fittingTolerance / 2, before: null, after: null
     };
   }
@@ -195,6 +199,8 @@ export function buildSubdBRep(params, cad) {
       if (error?.singleCharts && adaptiveMode) conversion.adaptive.rejectedSingleCharts = error.singleCharts;
       if (error?.overlap && adaptiveMode) conversion.adaptive.rejectedOverlap = error.overlap;
       conversion.fallbackReason = String(error?.message ?? error);
+      if(smoothMode)throw Object.assign(new Error('光顺加密失败，已保留原模型。'+conversion.fallbackReason),
+        {code:'GEOMETRY_INVALID',report:{conversion}});
     }
   }
   conversion.fallbackPatchCount = patches.length;

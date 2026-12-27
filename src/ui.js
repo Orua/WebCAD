@@ -1135,19 +1135,22 @@ export function createUI(root,callbacks={}) {
    editCage.disabled=state.busy;
    area.append(editCage);
    const approximation=body?.id===f.id?body.subdApproximation:null;
-   const conversion=approximation?.conversion;
+   const conversion=approximation?.conversion??approximation?.conversionSummary;
    if(conversion)area.append(element('p',{class:'property-callout'},
      '精确 '+conversion.exactPatchCount+' 面，拟合 '+conversion.fittedPatchCount+' 面'+
      (conversion.fallbackReason?'。回退原因 '+conversion.fallbackReason:'')));
    if(conversion?.adaptive){
      const a=conversion.adaptive;
-     const status={accepted:'已加密','within-tolerance':'初次拟合满足公差',fallback:'已回退','not-applicable':'不需要加密'};
+     const dense=conversion.seams?.dense;
+     const status={'budget-exhausted':'已达采样上限',accepted:'已加密','within-tolerance':'初次拟合满足公差',fallback:'已回退','not-applicable':'不需要加密'};
      const mm=value=>Number.isFinite(value)?Number(value.toPrecision(5))+' mm':'未测';
      area.append(element('p',{class:'property-callout'},[
        status[a.status]??a.status,
        '加密 '+a.refinedPatchCount+' 面，单轴最多 '+a.maxGrid+' 站',
        a.before?'初次最大偏差 '+mm(a.before.maxDeviation):'',
        a.after?'加密候选 '+mm(a.after.maxDeviation):'',
+       dense?'光顺边每边 51 点，最大夹角 '+(Number.isFinite(dense.maxAngleDeg)?Number(dense.maxAngleDeg.toPrecision(5))+'°':'未测')+'，缺样 '+dense.missingSamples:'',
+       a.warning,
      ].filter(Boolean).join('。')));
    }
    const d=approximation?.finalSurfaceDeviation;
