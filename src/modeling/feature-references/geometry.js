@@ -182,7 +182,28 @@ function sheetBoundaryRole(edgeType, supports, start, end, directionalBounds) {
   return JSON.stringify(['sheet-boundary', support.role, along.key, lateral.key, sides[0]]);
 }
 
-function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalBounds, cad, bridgeCurves, extendedSelection) {
+function finishingEdgeRole(edgeType, supports, start, end, circle, length, directionalBounds) {
+  if (supports.length !== 2) return null;
+  if (edgeType === 'LINE' && supports.every(face => face.extreme)) {
+    const direction = directionRole(subtract(end, start));
+    if (!direction || supports[0].extreme.key === supports[1].extreme.key) return null;
+    const range = directionalBounds(direction);
+    const [a,b] = [start,end].map(p => dot(p,direction.vector)).sort((x,y)=>x-y);
+    const low = close(a,range[0],range), high = close(b,range[1],range);
+    // A corner cut shortened just one end of the planes' intersection.
+    if (low !== high) return JSON.stringify(['partial-line', direction.key, low ? 'min' : 'max',
+      supports.map(face => face.role).sort()]);
+  }
+  const step = supports.find(face => face.normal && !face.extreme && face.wireCount === 2);
+  const wall = supports.find(face => face.type === 'CYLINDRE' && face.wireCount === 1);
+  if (!step || !wall || !circle || Math.abs(length - 2*Math.PI*circle.radius) > 1e-5 ||
+      Math.abs(dot(step.normal,circle.normal)) < 1-1e-10 ||
+      dot(subtract(circle.center,wall.center),step.normal) <= 1e-6) return null;
+  // The outward step and the cylindrical wall below it identify the rim.
+  return JSON.stringify(['shoulder-rim',step.normal.map(quantize),wall.role]);
+}
+
+function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalBounds, cad, bridgeCurves, extendedSelection, finishing) {
   const edgeType = edge.geomType;
   const supports = adjacentFaceIds.map(index => faces[index]);
   const start = tuple(edge.startPoint), end = tuple(edge.endPoint);
@@ -197,7 +218,8 @@ function edgeEvidence(edge, { edgeId: id, adjacentFaceIds }, faces, directionalB
       {trim: [start, tuple(edge.pointAt(0.5)), end].map(item => JSON.stringify(item.map(quantize))).sort()}),
   } : { samples: [start, tuple(edge.pointAt(0.2)), tuple(edge.pointAt(0.5)), tuple(edge.pointAt(0.8)), end]
     .map(item => JSON.stringify(item.map(quantize))).sort() };
-  const role = edgeRole({ edgeType, supports, start, end, circle, length, directionalBounds });
+  const role = edgeRole({ edgeType, supports, start, end, circle, length, directionalBounds }) ??
+    (finishing ? finishingEdgeRole(edgeType,supports,start,end,circle,length,directionalBounds) : null);
   let extent;
   if (extendedSelection) {
     const closed = Math.hypot(...subtract(end, start)) <= 2e-6;
@@ -248,7 +270,7 @@ function rectangularBridgeRoles(edges, face) {
 }
 
 /** Read current OpenCascade topology in the same face/edge index convention as kernel operations. */
-export function inspectReferenceGeometry(shape, cad, { bridgeCurves = false, extendedSelection = false, stableSheetRoles = false, stableRodRoles = false } = {}) {
+export function inspectReferenceGeometry(shape, cad, { bridgeCurves = false, extendedSelection = false, stableSheetRoles = false, stableRodRoles = false, finishing = false } = {}) {
   const nativeFaces = shape.faces, nativeEdges = shape.edges;
   try {
     // Viewport recovery and persistent history share the same inspection cap.
@@ -259,7 +281,7 @@ export function inspectReferenceGeometry(shape, cad, { bridgeCurves = false, ext
     const directionalBounds = directionalBoundsReader(shape, cad, bounds);
     const faces = nativeFaces.map((face, id) => faceEvidence(face, id, directionalBounds, cad, stableRodRoles));
     let edges = topologyDetails(shape, { connectivityOnly: true })
-      .map(entry => edgeEvidence(nativeEdges[entry.edgeId], entry, faces, directionalBounds, cad, bridgeCurves, extendedSelection));
+      .map(entry => edgeEvidence(nativeEdges[entry.edgeId], entry, faces, directionalBounds, cad, bridgeCurves, extendedSelection, finishing));
     if (bridgeCurves && faces.length === 1 && faces[0].type !== 'PLANE') {
       edges = rectangularBridgeRoles(edges, faces[0]);
     }
@@ -270,6 +292,24 @@ export function inspectReferenceGeometry(shape, cad, { bridgeCurves = false, ext
     });
     return { faces, edges, topologyGuard, ...(bridgeCurves ? { bounds } : {}) };
   } finally { [...nativeFaces, ...nativeEdges].forEach(dispose); }
+}
+
+// A constraint can tilt a side wall, or a union can change the opposite
+// surface, without changing the selected end of a four-sided extrusion.
+// Require a unique outer plane with a single four-line loop and four distinct
+// perpendicular planar neighbours. Splits, inner loops and steps disqualify it.
+export function withEndPlaneGuards(geometry) {
+  const {faces, edges} = geometry;
+  const borders = faces.map(()=>[]);
+  for (const edge of edges) for (const id of edge.adjacentFaceIds ?? []) borders[id].push(edge);
+  return {...geometry, faces:faces.map(face => {
+    const boundary = borders[face.id];
+    if (!face.extreme || face.wireCount !== 1 || boundary.length !== 4 ||
+        boundary.some(edge => edge.type !== 'LINE' || edge.adjacentFaceIds.length !== 2)) return face;
+    const sides = boundary.map(edge => faces[edge.adjacentFaceIds.find(id => id !== face.id)]);
+    if (new Set(sides).size !== 4 || sides.some(side => !side?.normal || Math.abs(dot(side.normal,face.normal)) > 1e-8)) return face;
+    return {...face, selectionGuard:contractHash(['quadrilateral-end',face.role,face.orientation])};
+  })};
 }
 
 export function staleTopology(reason, details = {}) {
@@ -304,7 +344,8 @@ export function captureTopologySelection(geometry, { sourceFeatureId, kind, ids,
     const role = item.role && rows.filter(row => row.role === item.role).length === 1 ? item.role : null;
     return { id, exact: item.exact, role };
   });
-  return { version: 1, sourceFeatureId, kind, anchors, topologyGuard: geometry.topologyGuard,
+  const localGuard = anchors.length === 1 && anchors[0].role ? rows.find(row => row.id === ids[0]).selectionGuard : null;
+  return { version: 1, sourceFeatureId, kind, anchors, topologyGuard: localGuard ?? geometry.topologyGuard,
     ...(hitPoint !== undefined ? { point: [...hitPoint] } : {}) };
 }
 
@@ -321,7 +362,8 @@ export function resolveTopologySelection(geometry, snapshot, { sourceFeatureId }
     if (!matches.length && anchor.role) {
       const roleMatches = rows.filter(row => row.role === anchor.role);
       if (roleMatches.length > 1) throw staleTopology('ambiguous', { ...details, candidateIds: roleMatches.map(row => row.id) });
-      if (snapshot.topologyGuard === geometry.topologyGuard) {
+      if (snapshot.topologyGuard === geometry.topologyGuard ||
+          (snapshot.anchors.length === 1 && roleMatches[0]?.selectionGuard && snapshot.topologyGuard === roleMatches[0].selectionGuard)) {
         method = 'unique-role';
         matches = roleMatches;
       }

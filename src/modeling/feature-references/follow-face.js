@@ -32,7 +32,8 @@ function pointInWorld(frame, point) {
 
 function faceBinding(feature, record) {
   const sourceFeatureId = feature.refs?.length === 1 ? feature.refs[0] : null;
-  if (feature.op !== 'faceHole' || feature.params?.followFace !== true || !sourceFeatureId ||
+  const followHole = feature.op === 'faceHole' && feature.params?.followFace === true;
+  if (!(followHole || isSingleFaceLogo(feature)) || !sourceFeatureId ||
       !validFeatureReferenceRecord(feature.params, record, sourceFeatureId)) return null;
   const [binding] = record.bindings;
   const [anchor] = binding.selection.anchors;
@@ -62,7 +63,7 @@ function boundCoordinate(feature, axis) {
 }
 
 /** Register an original face/point witness against the original, unedited source geometry. */
-export function captureHolePointSupport(feature, geometry, record) {
+export function capturePlanePointSupport(feature, geometry, record) {
   const binding = faceBinding(feature, record);
   const frame = frameOf(feature), point = feature.params?.point;
   if (!binding || frame === undefined || !coordinates(point) || geometry?.topologyGuard !== binding.selection.topologyGuard) return null;
@@ -73,11 +74,11 @@ export function captureHolePointSupport(feature, geometry, record) {
 }
 
 /** Resolve a candidate only. The caller installs the new point and its witness together after a successful rebuild. */
-export function followHolePoint(feature, resolvedParams, geometry) {
-  const record = feature.topologyReferences, support = record?.holePointSupport;
+function followPlanePoint(feature, resolvedParams, geometry, support) {
+  const record = feature.topologyReferences;
   const binding = faceBinding(feature, record), frame = frameOf(feature), point = resolvedParams?.point;
   if (!binding || support?.version !== 1 || support.role !== binding.anchor.role ||
-      resolvedParams?.followFace !== true || frame === undefined || !sameFrame(support.frame, frame) ||
+      frame === undefined || !sameFrame(support.frame, frame) ||
       !coordinates(point) || !coordinates(feature.params?.point) || !same(point, feature.params.point) ||
       !coordinates(support.point) || !coordinates(support.normal) || !coordinates(support.planePoint)) return null;
   if (point.some((value, axis) => value !== support.point[axis] && !boundCoordinate(feature, axis))) return null;
@@ -102,4 +103,24 @@ export function followHolePoint(feature, resolvedParams, geometry) {
   if (!coordinates(moved) ||
       Math.abs(dot(minus(pointInWorld(frame, moved), plane.center), plane.direction)) > planeToleranceMm) return null;
   return moved;
+}
+
+export function isSingleFaceLogo(feature) {
+  const p=feature.params;
+  return feature.op==='curvedLogo' || (feature.op==='logo' && p?.placementVersion===2 &&
+    p.schemaVersion===2 && p.projectionMode==='singleFace');
+}
+
+export function captureHolePointSupport(feature, geometry, record) {
+  return feature.op==='faceHole' ? capturePlanePointSupport(feature,geometry,record) : null;
+}
+
+export function followHolePoint(feature, resolvedParams, geometry) {
+  if(feature.op!=='faceHole'||resolvedParams?.followFace!==true)return null;
+  return followPlanePoint(feature,resolvedParams,geometry,feature.topologyReferences?.holePointSupport);
+}
+
+export function followLogoPoint(feature, resolvedParams, geometry) {
+  if(!isSingleFaceLogo(feature))return null;
+  return followPlanePoint(feature,resolvedParams,geometry,feature.topologyReferences?.logoPointSupport);
 }

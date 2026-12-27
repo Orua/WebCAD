@@ -27,6 +27,111 @@ async function commit(kernel, doc) {
   return accepted;
 }
 
+
+// Compare edits against an independently built final solid, including the
+// operation on its intended face/edge. A valid but misplaced cut is a failure.
+async function checkRebuild(recipe, from, to) {
+  const kernel = await createKernel();
+  try {
+    const initial = await commit(kernel, documentFor(recipe(from)));
+    const edited = structuredClone(initial);
+    const goal = recipe(to);
+    for (const [i, feature] of goal.slice(0,-1).entries()) edited.features[i].params = feature.params;
+    assertHistoryEditSafe(initial, edited);
+    await commit(kernel, edited);
+    const result = measureExact(kernel, kernel.activeShape('finish'));
+    assert.ok(result.valid && result.closed && result.solidCount === 1);
+    const fresh = await createKernel();
+    try {
+      await commit(fresh, documentFor(goal));
+      const expected = measureExact(fresh, fresh.activeShape('finish'));
+      near(result.volume, expected.volume);
+      assert.equal(result.faceCount, expected.faceCount);
+    } finally { fresh.dispose(); }
+  } finally { kernel.dispose(); }
+}
+
+for (const operation of ['shell', 'faceGroove']) test('constrained prism top follows radius for ' + operation, async () => {
+  const ids = ['bottom','right','top','left'], vertices = [[0,0],[30,0],[30,20],[0,20]];
+  const profile = {profileVersion:1,output:'face',
+    entities:[...ids.map((id,i)=>({id,type:'line',startMm:vertices[i],endMm:vertices[(i+1)%4]})),
+      {id:'guide',type:'circle',centerMm:[0,0],diameterMm:72.1110255,construction:true}],
+    loops:[{id:'outer',edges:ids.map(entityId=>({entityId,reversed:false}))}],
+    regions:[{id:'r1',outerLoopId:'outer',holeLoopIds:[]}]};
+  await checkRebuild(radiusMm=>[
+    feature('sketch','sketchProfile',profile),
+    feature('constraints','profileConstraints',{constraints:[
+      {type:'fixEntity',entityId:'bottom'},{type:'fixEntity',entityId:'left'},
+      {type:'fixPoint',point:{entityId:'guide',point:'center'},positionMm:[0,0]},
+      {type:'vertical',entityId:'right'},{type:'pointOnCircle',point:{entityId:'right',point:'end'},entityId:'guide'},
+      {type:'radius',entityId:'guide',radiusMm}]},['sketch']),
+    feature('extrusion','profileExtrude',{operation:'newBody',extent:'distance',distanceMm:18,direction:1},['constraints']),
+    feature('finish',operation,operation==='shell'?{thickness:2.5,faceIds:[5]}:
+      {faceId:5,lengthMm:8,widthMm:3,depthMm:1.5},['extrusion'])
+  ],36.05551275,40);
+});
+
+const edgeCut = (id,op,edge,source,size=1)=>feature(id,op,
+  {...(op==='fillet'?{radius:size}:{distance:size}),edgeIds:[edge]},[source]);
+
+for (const first of ['chamfer','fillet']) for (const second of ['chamfer','fillet']) {
+  test('shortened top edge after ' + first + ' retains ' + second, async () => {
+    await checkRebuild(height=>[stock(30,20,height),edgeCut('corner',first,2,'stock'),
+      edgeCut('finish',second,0,'corner')],12,16);
+  });
+}
+
+for (const operation of ['faceGroove','relief']) test('mixed union base remains selected for ' + operation, async () => {
+  const params = operation==='faceGroove'?{lengthMm:10,widthMm:3,depthMm:1}:{
+    sizeXMm:10,sizeYMm:10,reliefHeightMm:1,
+    values:[[0,0,0,0,0],[0,.4,.8,.4,0],[0,.8,1,.8,0],[0,.4,.8,.4,0],[0,0,0,0,0]],
+    machiningIntent:{version:1,requestedGeometry:'continuousRelief',sourceInterpretation:'authoredHeightMap',userIntentEvidence:'height map test'}};
+  await checkRebuild(width=>[
+    feature('surface','surfaceFill',{boundary:{kind:'points',curve:'smooth',points:[[-11,-11,8],[11,-11,8],[11,11,8],[-11,11,8]]},
+      points:[[0,0,12]],output:{kind:'surface'}}),
+    feature('raised','thickenFace',{faceId:0,thickness:3},['surface']),
+    feature('block','box',{width,depth:28,height:9.5}),feature('stock','transform',{x:-14,y:-14},['block']),
+    feature('joined','union',{},['stock','raised']),
+    feature('finish',operation,{faceId:width===28?7:5,...params},['joined'])
+  ],28,34);
+});
+
+for(const operation of ['chamfer','fillet']) test('loft flange rim retains ' + operation,async()=>{
+  const disc = (id,diameterMm)=>feature(id,'sketchProfile',{profileVersion:1,output:'face',
+    entities:[{id:'c',type:'circle',centerMm:[0,0],diameterMm}],
+    loops:[{id:'outer',edges:[{entityId:'c',reversed:false}]}],regions:[{id:'r1',outerLoopId:'outer',holeLoopIds:[]}]});
+  await checkRebuild(radius=>[
+    disc('base',30),disc('middle',22),disc('end',16),
+    feature('middleZ','transform',{z:18},['middle']),feature('endZ','transform',{z:32},['end']),
+    feature('loft','profileLoft',{operation:'newBody',ruled:false},['base','middleZ','endZ']),
+    feature('flange','cylinder',{radius,height:4}),feature('joined','union',{},['loft','flange']),
+    edgeCut('finish',operation,1,'joined',.5)
+  ],22,24);
+});
+
+for (const op of ['curvedLogo','logo']) test('plane-bound ' + op + ' follows only the normal displacement', async()=>{
+  const kernel=await createKernel();
+  try{
+    const settings = op==='logo'?{schemaVersion:2,placementVersion:2,projectionMode:'singleFace',
+      source:{kind:'reviewed-contours',reviewed:true},depthMm:.4}:{depth:.4,scale:1,angle:0};
+    const doc=await commit(kernel,documentFor([stock(26,26,10),feature('stamp',op,{
+      faceId:5,point:[12,14,10],mode:'engrave',draftAngle:0,
+      regions:[{outer:[[-3,-2],[3,-2],[3,2],[-3,2]]}],
+      machiningIntent:{version:1,requestedGeometry:'constantDepthContours',sourceInterpretation:'reviewedVectors',
+        userIntentEvidence:'rectangle engraving'},...settings},['stock'])]));
+    const edit=structuredClone(doc);
+    edit.features[0].params.height=14;
+    edit.features[0].params.width=32;
+    const updated=await commit(kernel,edit);
+    assert.deepEqual(updated.features[1].params.point,[12,14,14]);
+    near(measureExact(kernel,kernel.activeShape('stamp')).volume,32*26*14-9.6);
+    assert.deepEqual(doc.features[1].params.point,[12,14,10]);
+    const invalid=structuredClone(updated);
+    invalid.features[1].params.point=[12,14,20];
+    await assert.rejects(commit(kernel,invalid),/LOGO/);
+  }finally{kernel.dispose();}
+});
+
 test('splitting the sole filled spline face survives a change to its boundary', async () => {
   const kernel = await createKernel();
   try {

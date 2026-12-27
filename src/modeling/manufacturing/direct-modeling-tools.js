@@ -89,7 +89,13 @@ export function buildOffsetSolid(source,p,oc,cad){
   let copy,builder,raw,result;let faces=[];
   try{
     const before=requireOneSolid(source,oc);faces=source.faces;supportedFaces(faces,OFFSET_SURFACES);faces.forEach(face=>checkOffsetCurvature(face,p.distanceMm,oc));
-    copy=deepCopy(source,oc,cad);builder=new oc.BRepOffsetAPI_MakeOffsetShape();
+    // Boolean and edge treatments can return a compound containing one
+    // solid. Offsetting the wrapper produces shells instead of a solid.
+    // Only unwrap after validating the complete input above.
+    const solids=source.solids;
+    try { copy=deepCopy(solids[0],oc,cad); }
+    finally { solids.forEach(dispose); }
+    builder=new oc.BRepOffsetAPI_MakeOffsetShape();
     builder.PerformByJoin(copy.wrapped,p.distanceMm,1e-7,oc.BRepOffset_Mode.BRepOffset_Skin,false,false,p.join==='round'?oc.GeomAbs_JoinType.GeomAbs_Arc:oc.GeomAbs_JoinType.GeomAbs_Intersection,false);
     if(!builder.IsDone())fail('实体偏置求解失败；未自动减小距离或改变连接方式');
     raw=cad.cast(builder.Shape());result=orientedResult(raw,oc,cad);

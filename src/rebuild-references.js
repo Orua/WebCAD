@@ -1,8 +1,8 @@
 import {captureSurfaceBridgeReferences,inspectSurfaceBridgeReferences,rebindSurfaceBridgeReferences} from './modeling/feature-references/bridge.js';
-import {inspectReferenceGeometry,staleTopology,withDrillPlaneRoles} from './modeling/feature-references/geometry.js';
+import {inspectReferenceGeometry,staleTopology,withDrillPlaneRoles,withEndPlaneGuards} from './modeling/feature-references/geometry.js';
 import {captureExtendedReferences,captureFeatureReferences,featureReferencesCover,rebindExtendedReferences,rebindFeatureReferences,supportedReferencePaths} from './modeling/feature-references/feature.js';
 import {multiSourceReferenceSlots,signedFaceOperations} from './modeling/feature-references/contract.js';
-import {captureHolePointSupport,followHolePoint} from './modeling/feature-references/follow-face.js';
+import {captureHolePointSupport,capturePlanePointSupport,followHolePoint,followLogoPoint,isSingleFaceLogo} from './modeling/feature-references/follow-face.js';
 import {isWasmMemoryError} from './modeling/io/display-budget.js';
 
 export function rememberRoundMode(feature, shape, updates) {
@@ -14,6 +14,9 @@ export function rememberRoundMode(feature, shape, updates) {
   if (update?.featureId === feature.id) update.topologyReferences.roundMode = report.mode;
 }
 
+const endPlaneOperations = new Set(['shell','faceGroove','relief']);
+const finishingOperations = new Set(['fillet','chamfer']);
+
 export function refreshCheckpointReferences(feature, inputs, cad, updates) {
   const saved = feature.topologyReferences;
   if (saved === undefined) {
@@ -22,8 +25,9 @@ export function refreshCheckpointReferences(feature, inputs, cad, updates) {
   }
   const refreshable = (feature.op === 'faceHole' && feature.params.followFace !== true) ||
     feature.op === 'surfaceBridge' || feature.op === 'blendCurve';
-  if (!refreshable || !saved.bindings.some(({selection}) =>
-    selection.anchors[0].role == null && selection.kind === (feature.op === 'faceHole' ? 'face' : 'edge'))) return;
+  if (!endPlaneOperations.has(feature.op) && !finishingOperations.has(feature.op) && !isSingleFaceLogo(feature) &&
+      (!refreshable || !saved.bindings.some(({selection}) =>
+        selection.anchors[0].role == null && selection.kind === (feature.op === 'faceHole' ? 'face' : 'edge')))) return;
   // An already restored result only needs stronger evidence from its exact
   // sources. A role match is for rebuilding, not for upgrading a checkpoint.
   const candidate = [];
@@ -76,7 +80,8 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture){
   }
   try{
     // A failed optional capture must leave the original history guard in force.
-    let geometry=inspectReferenceGeometry(shape,cad);
+    let geometry=inspectReferenceGeometry(shape,cad,{finishing:finishingOperations.has(feature.op)});
+    if(endPlaneOperations.has(feature.op)&&paths.length===1)geometry=withEndPlaneGuards(geometry);
     if(feature.op==='faceHole'&&!follow)geometry=withDrillPlaneRoles(geometry);
     if((feature.op==='waterlines'||feature.op==='surfaceSculpt')&&geometry.faces.length===1){
       const [face]=geometry.faces;
@@ -90,7 +95,13 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture){
       {params:feature.params,bindings:[]};
     const holePoint=follow&&record?followHolePoint(feature,params,geometry):null;
     if(holePoint)params.point=holePoint;
+    const logoPoint=record&&isSingleFaceLogo(feature)?followLogoPoint(feature,params,geometry):null;
+    if(logoPoint)params.point=logoPoint;
     const topologyReferences=captureFeatureReferences(geometry,{sourceFeatureId,params,paths});
+    if(isSingleFaceLogo(feature)){
+      const support=capturePlanePointSupport({...feature,params},geometry,topologyReferences);
+      if(support)topologyReferences.logoPointSupport=support;
+    }
     if(feature.op==='round'&&record?.roundMode&&(params.mode??'auto')==='auto'){
       topologyReferences.roundMode=record.roundMode;
       params.mode=record.roundMode;
@@ -102,7 +113,7 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture){
       topologyReferences.holePointSupport=support;
     }
     if(!record||JSON.stringify(record)!==JSON.stringify(topologyReferences)){
-      updates.push({featureId:feature.id,topologyReferences,bindings,...(holePoint?{holePoint}:{})});
+      updates.push({featureId:feature.id,topologyReferences,bindings,...(holePoint?{holePoint}:{}),...(logoPoint?{logoPoint}:{})});
     }
     if(record&&signedFaceOperations.has(feature.op)&&params.targetFaceSignature){
       // Creation audit fields stay in history. Run this operation with the

@@ -1,4 +1,5 @@
 import {featureReferencesCover,multiSourceReferenceSlots,supportedReferencePaths} from './modeling/feature-references/contract.js';
+import {isSingleFaceLogo} from './modeling/feature-references/follow-face.js';
 
 // Only accept explicit numeric selector changes from the local kernel. No
 // arbitrary property traversal or replacement of unrelated user parameters.
@@ -8,7 +9,7 @@ export function applyReferenceUpdates(document,updates){
   const features=document.features.map(feature=>{
     const update=rows.get(feature.id);
     if(!update)return feature;
-    const {topologyReferences,bindings,holePoint}=update;
+    const {topologyReferences,bindings,holePoint,logoPoint}=update;
     const multi=topologyReferences.version===2;
     const slots=multi?multiSourceReferenceSlots(feature):null;
     const paths=multi?slots?.map(slot=>slot.path):supportedReferencePaths(feature);
@@ -28,6 +29,12 @@ export function applyReferenceUpdates(document,updates){
       if(feature.op!=='faceHole'||!params.followFace||!Array.isArray(holePoint)||
         holePoint.length!==3||!holePoint.every(Number.isFinite))throw new Error('无效的孔心更新。');
       params.point=[...holePoint];
+    }
+    if(logoPoint){
+      const support=topologyReferences.logoPointSupport;
+      if(!isSingleFaceLogo(feature)||!Array.isArray(logoPoint)||logoPoint.length!==3||
+        !logoPoint.every((v,i)=>Number.isFinite(v)&&v===support?.point?.[i]))throw new Error('无效的 LOGO 定位点更新。');
+      params.point=[...logoPoint];
     }
     const updated={...feature,params,topologyReferences};
     if(!featureReferencesCover(updated,topologyReferences))throw new Error('引用证据未覆盖重建后的配方。');

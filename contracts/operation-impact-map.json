@@ -4,6 +4,8 @@
       "src/modeling/feature-references/contract.js",
       "src/modeling/feature-references/feature.js",
       "src/modeling/feature-references/geometry.js",
+      "src/modeling/feature-references/follow-face.js",
+      "src/modeling/manufacturing/direct-modeling-tools.js",
       "src/modeling/feature-references/bridge.js",
       "src/modeling/rounding/rod-junction-tool.js",
       "src/rebuild-references.js",
@@ -14,9 +16,9 @@
     ],
     "localImpact": "Rebind explicit topology selections during history rebuild, including per-input curves and faces for curve blending, network construction, surface joining, patching, projection, wrapping, rotation sweep and variable bridge, and cylinder faces at rod junctions. With an unchanged topology guard, a split can retain the sole spline face, a single polygon patch can follow the entire outer wire of a single sheet, and a constant fillet or chamfer can retain the complete explicit edge set.",
     "servicesImpact": "Fixed local WASM execution.",
-    "nativeImpact": "Uses existing browser OCCT bindings.",
-    "logoImpact": "None.",
-    "contractImpact": "Named edits retain explicit polishing edges and uniquely matched sheet edges for curve blends. T-junctions require equal rod radii. Unproven correspondence still requires reselection.",
+    "nativeImpact": "Offset the one verified solid inside a boolean or finishing result using existing browser OCCT bindings.",
+    "logoImpact": "Single-face logos on verified parallel exterior planes retain their normal placement across edits. Bound coordinates and unsupported surfaces stay unchanged.",
+    "contractImpact": "Single shell, groove and relief selections can retain a unique four-sided end plane through side-wall changes. Constant fillets and chamfers recognize shortened exterior edges and cylinder shoulders under a matching topology guard. Named edits retain explicit polishing edges and unique sheet edges for curve blends. T-junctions require equal rod radii. Unproven correspondence still requires reselection.",
     "documentImpact": "Stores source-bound reference records in editable history. Explicit per-input selectors carry their source ID, selector path and edge direction where measurable. Reproducible legacy geometry can restore missing records.",
     "cacheImpact": "Reference evidence remains part of the existing recipe fingerprint.",
     "requiredTests": [
@@ -24,7 +26,9 @@
       "tests/freeform-editor-references-curves.test.mjs",
       "tests/named-parameters.test.mjs",
       "tests/history-edit-safety.test.mjs",
-      "tests/acceptance/topology-rebuild-regression.test.mjs"
+      "tests/acceptance/topology-rebuild-regression.test.mjs",
+      "tests/direct-modeling-tools.test.mjs",
+      "tests/freeform-editor-follow-face.test.mjs"
     ]
   },
   "workbenchAndSurfaceRegression20261226": {

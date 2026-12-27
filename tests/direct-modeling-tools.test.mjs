@@ -49,6 +49,20 @@ for(const [distance,volume,min,max] of [[1,960,[-1,-1,-1],[11,9,7]],[-.5,315,[.5
   });
 }
 
+test('offset a boolean result as its one solid with all through-hole trims',()=>{
+  const block=cad.makeBox([-15,-15,0],[15,15,14]),tool=cad.makeCylinder(6,20);
+  const source=block.cut(tool),snapshot=source.serialize();
+  try {
+    for(const distanceMm of [1,-1]){
+      const result=buildOffsetSolid(source,{distanceMm,join:'intersection'},oc,cad);
+      try {
+        close(exact(result,1).volume,((30+2*distanceMm)**2-Math.PI*(6-distanceMm)**2)*(14+2*distanceMm));
+        assert.equal(source.serialize(),snapshot);
+      } finally { dispose(result); }
+    }
+  } finally { [source,tool,block].forEach(dispose); }
+});
+
 test('round solid offset agrees with the exact convex-box parallel-body formula',()=>{
   const source=cad.makeBox([0,0,0],[10,8,6]);let result;
   try{result=buildOffsetSolid(source,{distanceMm:1,join:'round'},oc,cad);const measures=exact(result,1);close(measures.volume,480+376+Math.PI*24+4*Math.PI/3);close(measures.area,376+2*Math.PI*24+4*Math.PI);}
