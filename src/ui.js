@@ -1216,6 +1216,16 @@ export function createUI(root,callbacks={}) {
    const panel=element('details',{class:'property-details'});
    panel.append(element('summary',{},'光顺前后对照 · 采样最大偏差 '+q.maxDeviationMm.toPrecision(4)+' mm'),
      element('p',{class:'property-callout'},'峰值曲率 '+q.before.maxAbsCurvaturePerMm.toPrecision(4)+' → '+q.after.maxAbsCurvaturePerMm.toPrecision(4)+' mm⁻¹，法向最大变化 '+q.maxNormalChangeDeg.toPrecision(4)+'°，有效 '+q.validSamples+' 点，缺测 '+q.missingSamples+' 点。'));
+   const before=q.before.meanSquaredCurvaturePerMm2,after=q.after.meanSquaredCurvaturePerMm2;
+   if(Number.isFinite(before)&&Number.isFinite(after)){
+     const trend=q.improved===true?'下降':q.improved===false?'未下降':'未验证';
+     panel.append(element('p',{class:'property-callout'},
+       '面积加权曲率平方均值 '+before.toPrecision(5)+' → '+after.toPrecision(5)+' mm⁻²（'+trend+'）。'));
+   }
+   const boundary=q.protectedBoundary;
+   if(Number.isInteger(boundary?.holeCount)&&Number.isFinite(boundary.maxDriftMm))
+     panel.append(element('p',{class:'property-callout'},
+       '保留孔环 '+boundary.holeCount+' 个，边界最大偏移 '+Number(boundary.maxDriftMm.toPrecision(5))+' mm。'));
    area.append(panel);
  }
  if(body?.detailReport){const panel=element('details',{class:'property-details'});panel.append(element('summary',{},'精确造型 · 验证与耗时'),element('pre',{class:'info-content'},JSON.stringify(body.detailReport,null,2)));area.append(panel);}

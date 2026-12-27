@@ -147,7 +147,7 @@ const groups = [
     wrapCurveOnFace:'将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。',
     networkSurface:'用两组相交的精确边控制整个自由曲面，分别核对纵横各边的偏差。',
     spatialSpline:'从按序给出的世界坐标或精确边端点构造独立三维样条。',
-    surfaceBridge:'在两条分开的开放边之间生成光顺过渡面，两端分别设置邻面连续性。',
+    surfaceBridge:'单边、多段开放边链或光顺闭环之间桥接，分别设置邻面与连续性。',
     projectCurveOnFace:'用给定方向将空间边投影到指定面，得到实际面上线或拆分后的精确面。',
     replaceSurfacePatch:'核对待替换面的边和孔圈，用新面缝回有效的单一实体。',
     subdBody:'用封闭四边控制笼生成缝合 B 样条实体。新建光滑笼选 exactRegular，按法向和偏差加密选 adaptiveSmooth，超目标须拒绝用 adaptiveStrict。用法向笔刷做凹凸、用 move 与 deltaMm 做局部侧向拖拽；姿态和验收以当前实体回读为准。',
