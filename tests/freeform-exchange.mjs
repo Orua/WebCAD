@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import {fork} from 'node:child_process';
+import {measureDenseSeams} from '../src/geometry/freeform-core/dense-seams.js';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import {calculateSurfaceAnalysis} from '../src/modeling/freeform/surface-analysis.js';
 import init from 'replicad-opencascadejs';
@@ -85,17 +87,42 @@ export function reopenStep(bytes,{inspectSeams=false,inspectLoops=false}={}) {
   });
 }
 
-if (!isMainThread) {
+// A fresh OS process owns the WASM heap and STEP reader. No source shapes,
+// prior topological indices or cached kernel objects cross the IPC channel.
+export function reopenStepProcess(bytes,{inspectSeams=false,inspectLoops=false,denseSeams}={}) {
+  return new Promise((resolve,reject)=>{
+    const child=fork(new URL(import.meta.url),['--read-freeform-step'],{execArgv:[],serialization:'advanced'});
+    let evidence;
+    child.once('message',value=>{evidence=value;});
+    child.once('error',reject);
+    child.once('close',code=>{
+      if(code===0&&evidence)resolve(evidence);
+      else reject(new Error('STEP process exited without measurements, code '+code));
+    });
+    child.send({bytes,inspectSeams,inspectLoops,denseSeams});
+  });
+}
+
+async function readStep(data) {
   const kernel = await createKernel();
   let shape;
   try {
-    shape = await cad.importSTEP(new Blob([workerData.bytes]));
+    shape = await cad.importSTEP(new Blob([data.bytes]));
     const evidence=measureExact(kernel, shape);
-    if(workerData.inspectSeams)evidence.seams=surfaceEvidence(shape,evidence.edgeCount);
-    if(workerData.inspectLoops)evidence.faceLoops=measureFaceLoops(shape,kernel.oc);
-    parentPort.postMessage(evidence);
+    if(data.inspectSeams)evidence.seams=surfaceEvidence(shape,evidence.edgeCount);
+    if(data.inspectLoops)evidence.faceLoops=measureFaceLoops(shape,kernel.oc);
+    if(data.denseSeams)evidence.denseSeams=measureDenseSeams(shape,cad,data.denseSeams);
+    return evidence;
   } finally {
     shape?.delete();
     kernel.dispose();
   }
+}
+
+if(!isMainThread)parentPort.postMessage(await readStep(workerData));
+else if(process.argv[2]==='--read-freeform-step'&&process.send){
+  process.once('message',async data=>{
+    const evidence=await readStep(data);
+    process.send({...evidence,readerPid:process.pid},()=>process.disconnect());
+  });
 }
