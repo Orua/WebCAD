@@ -412,16 +412,48 @@ export function validateOperationRefs(op, refs) {
   return [...refs];
 }
 
+const sweepLawFields = ['widthLaw', 'depthLaw', 'rollLawDeg', 'lawSampling'];
+export function ignoredSweepLaws(params) {
+  return ['arc', 'spline', 'segments', 'sections'].includes(params?.pathType)
+    ? sweepLawFields.filter(field => Object.hasOwn(params, field)) : [];
+}
+
+export function legacySweepWarnings(features) {
+  return features.filter(feature => feature.op === 'curveSweep').flatMap(feature => {
+    const fields = ignoredSweepLaws(feature.params);
+    return fields.length ? [{
+      code: 'CURVE_SWEEP_LEGACY_LAW_IGNORED', featureId: feature.id, bodyId: feature.id,
+      fields: fields.map(field => 'params.' + field),
+      message: `旧工程中的 ${feature.params.pathType} 扫掠未使用 ${fields.join('、')}，几何按原方式重建。`,
+    }] : [];
+  });
+}
+
+export function validateStoredOperation(op, params) {
+  return validateOperationExample(op, params, { inheritedSweepLaws: ignoredSweepLaws(params) });
+}
+
+export function validateEditedOperation(op, previous, patch, params) {
+  const inheritedSweepLaws = previous.pathType === params.pathType
+    ? ignoredSweepLaws(previous).filter(field => !Object.hasOwn(patch ?? {}, field)) : [];
+  return validateOperationExample(op, params, { inheritedSweepLaws });
+}
+
 /** Documentation examples are parameter-checked; this is not a geometry test. */
-export function validateOperationExample(op, params) {
+export function validateOperationExample(op, params, { inheritedSweepLaws = [] } = {}) {
   assertPatternExecution(op,params);
   const card = getOperation(op);
+  if (op === 'curveSweep') {
+    const field = ignoredSweepLaws(params).find(key => !inheritedSweepLaws.includes(key));
+    if (field) contractError('PARAM_SCHEMA_INVALID', 'params.' + field,
+      `pathType:${params.pathType} 不使用 ${field}。恒径闭环请用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。`);
+  }
   if(op==='curveSweep'&&params&&['arc','spline','segments'].includes(params.pathType)&&(params.section??'round')==='round'&&!Object.hasOwn(params,'radius')){
     contractError('PARAM_SCHEMA_INVALID','params.radius','圆截面必须显式提供 radius（半径，毫米）；sectionSize 是倒角方线的边长，不能代替 radius。请读取 curveSweep 工具卡后修正参数。');
   }
   try {
     const validated=card.strictContract ? normalizeOperationParams(op, params) : validateSchema(card.inputSchema, params);
-    if(op==='curveSweep')spineLawKnots(params);
+    if(op==='curveSweep'&&!inheritedSweepLaws.includes('lawSampling'))spineLawKnots(params);
     return validated;
   }
   catch(error){

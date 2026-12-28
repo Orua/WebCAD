@@ -1,6 +1,6 @@
 import {normalizeChainSize} from './quick-models/chain-size.js';
 import {restoreGrooveParams} from './modeling/feature-references/groove.js';
-import { assertOperationContract, normalizeOperationParams, normalizeOperationPatch, validateOperationRefs, migratedOperationIds, getOperation, validateOperationExample } from './operation-registry.js';
+import { assertOperationContract, normalizeOperationParams, normalizeOperationPatch, validateOperationRefs, migratedOperationIds, getOperation, validateOperationExample, validateEditedOperation } from './operation-registry.js';
 import { EDITOR_ACTIONS, INTERNAL_EDITOR_ACTIONS, validateEditorAction } from './editor-actions.js';
 import {REFERENCE_ACTIONS,applyReferenceAction} from './reference-contracts.js';
 import {resolvePlacement,describeResolvedPlacement,newFeaturePlacement,SPATIAL_MODE_PLACEMENT_MESSAGE} from './work-frame.js';
@@ -98,7 +98,7 @@ export function createCommandService(adapter) {
     if(args.schemaHash!==card.schemaHash)fail('SCHEMA_MISMATCH','args.schemaHash','Read current tool card');
     return card;
   }
-  function parameters(op,params,{creation=true}={}){
+  function parameters(op,params,{creation=true,previous,patch}={}){
     if(op==='quickModel'){
       params=normalizeChainSize(params,{creation});
       if(creation&&params?.kind==='twoPieceEyelet')params={faceStyle:'flat',assemblyGapMm:0,explodedOffsetMm:0,...params};
@@ -113,7 +113,8 @@ export function createCommandService(adapter) {
     }
     if(migratedOperationIds.includes(op))return normalizeOperationParams(op,params);
     finiteTree(params);
-    validateOperationExample(op,params);
+    if(previous)validateEditedOperation(op,previous,patch,params);
+    else validateOperationExample(op,params);
     return clone(params);
   }
   function snapshot(){const s=adapter.snapshot();if(instance!==s.documentInstanceId){instance=s.documentInstanceId;receipts.clear();archivedReceipts.clear();tokens.clear();cursors.clear();referenceTokens.clear();referenceTokenRevision=-1;}return s;}
@@ -242,7 +243,7 @@ export function createCommandService(adapter) {
         }
         case 'preview.start':{
           if(a?.featureEdit!==undefined){
-            object(a,['featureEdit'],'args');object(a.featureEdit,['featureId','params','name'],'args.featureEdit');const edit=a.featureEdit;string(edit.featureId,'args.featureEdit.featureId');const feature=s.features.find(f=>f.id===edit.featureId);if(!feature)fail('STALE_REFERENCE','args.featureEdit.featureId','Unknown feature');op=feature.op;const params=migratedOperationIds.includes(op)?normalizeOperationPatch(op,feature.params,edit.params):parameters(op,{...feature.params,...edit.params},{creation:false});if(edit.name!==undefined)string(edit.name,'args.featureEdit.name',120);
+            object(a,['featureEdit'],'args');object(a.featureEdit,['featureId','params','name'],'args.featureEdit');const edit=a.featureEdit;string(edit.featureId,'args.featureEdit.featureId');const feature=s.features.find(f=>f.id===edit.featureId);if(!feature)fail('STALE_REFERENCE','args.featureEdit.featureId','Unknown feature');op=feature.op;const params=migratedOperationIds.includes(op)?normalizeOperationPatch(op,feature.params,edit.params):parameters(op,{...feature.params,...edit.params},{creation:false,previous:feature.params,patch:edit.params});if(edit.name!==undefined)string(edit.name,'args.featureEdit.name',120);
             command='preview_feature_edit';args={featureId:feature.id,params,name:edit.name,previewIdentity:{previewId:uid(),generation:1,baseRevision:s.revision,owner:options.fromUI?'ui':'api',featureId:feature.id}};break;
           }
           if(a?.fileImport!==undefined){object(a,['fileImport'],'args');object(a.fileImport,['resourceId','name','mime','data','placement','partIds'],'args.fileImport');for(const key of ['resourceId','name'])string(a.fileImport[key],'args.fileImport.'+key,255);if(a.fileImport.data instanceof Uint8Array){if(!a.fileImport.data.length||a.fileImport.data.length>fileByteBudget(a.fileImport.name))fail('SIZE_LIMIT','args.fileImport.data','Exact source exceeds its byte budget');}else string(a.fileImport.data,'args.fileImport.data',28*1024*1024);const sculta=/\.sculta$/i.test(a.fileImport.name);if(!sculta&&!/\.(step|stp|brep|brp)$/i.test(a.fileImport.name))fail('FORMAT_UNSUPPORTED','args.fileImport.name','File preview requires STEP, BREP or Sculta');if(sculta?a.fileImport.placement!==undefined:a.fileImport.placement===undefined)fail('FRAME_INVALID','args.fileImport.placement','Sculta retains source coordinates, STEP/BREP require explicit placement');if(!sculta&&a.fileImport.partIds!==undefined)fail('PARAM_SCHEMA_INVALID','args.fileImport.partIds','partIds requires Sculta');command='preview_file';args={fileImport:{...a.fileImport,...(sculta?{}:{placement:resolvePlacement(a.fileImport.placement,s.referenceSystem,'import',{})})},previewIdentity:{previewId:uid(),generation:1,baseRevision:s.revision,owner:options.fromUI?'ui':'api'}};break;}
@@ -276,7 +277,7 @@ export function createCommandService(adapter) {
           const draft=s.previewDraft;op=draft.op;
           if(op==='import'){if(a.patch.params!==undefined||a.patch.placement===undefined)fail('PARAM_SCHEMA_INVALID','args.patch','File preview update only accepts placement');const placement=resolvePlacement(a.patch.placement,s.referenceSystem,'import',{});command='preview_file_update';args={placement,previewIdentity:{...s.previewInfo,generation:s.previewInfo.generation+1}};break;}
           const merged={...draft.params,...(a.patch.params??{})};
-          const params=migratedOperationIds.includes(op)?normalizeOperationPatch(op,draft.params,a.patch.params??{}):parameters(op,merged,{creation:false});
+          const params=migratedOperationIds.includes(op)?normalizeOperationPatch(op,draft.params,a.patch.params??{}):parameters(op,merged,{creation:false,previous:draft.params,patch:a.patch.params});
           const rawPlacement=a.patch.placement??(draft.placement?{version:1,frame:{kind:'snapshot',origin:draft.placement.frameSnapshot.origin,quaternion:draft.placement.frameSnapshot.quaternion},sourceAnchor:draft.placement.sourceAnchor}:undefined);
           await verifyNamedPlacement(rawPlacement,s,draft.refs||[]);
           const placement=resolvePlacement(rawPlacement,s.referenceSystem,op,params);
@@ -300,7 +301,7 @@ export function createCommandService(adapter) {
           }
           const previous=op==='projectedGroove'?restoreGrooveParams(feature.params):feature.params;
           const merged=['transform','copy'].includes(op)&&a.params?.mode&&!feature.params.mode?a.params:{...previous,...a.params};
-          const params=migratedOperationIds.includes(op)?normalizeOperationPatch(op,feature.params,a.params):parameters(op,merged,{creation:false});if(['transform','copy'].includes(op)&&params.mode&&a.placement===undefined&&!feature.placement)fail('FRAME_INVALID','args.placement',SPATIAL_MODE_PLACEMENT_MESSAGE);if(a.name!==undefined)string(a.name,'args.name',120);await verifyNamedPlacement(a.placement,s,feature.refs||[]);
+          const params=migratedOperationIds.includes(op)?normalizeOperationPatch(op,feature.params,a.params):parameters(op,merged,{creation:false,previous:feature.params,patch:a.params});if(['transform','copy'].includes(op)&&params.mode&&a.placement===undefined&&!feature.placement)fail('FRAME_INVALID','args.placement',SPATIAL_MODE_PLACEMENT_MESSAGE);if(a.name!==undefined)string(a.name,'args.name',120);await verifyNamedPlacement(a.placement,s,feature.refs||[]);
           command='edit_feature';args={featureId:a.featureId,params,name:a.name,...(Object.hasOwn(a,'placement')?{placement:resolvePlacement(a.placement,s.referenceSystem,op,params)}:{})};break;
         }
         case 'document.parameters':
