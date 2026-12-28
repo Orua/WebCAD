@@ -242,6 +242,7 @@ function restartWorker(error){
   const failedPhase=error.details?.phase??kernelProgress?.phase??null;
   const failedFeatureId=error.details?.featureId??kernelProgress?.featureId??null;
   const deferMassProperties=bodies.some(body=>body.metricsDeferred===true);
+  previewGeneration++;previewNext=null;previewIdentity=null;previewScopeReport=null;previewKernelCache=null;
   worker.terminate();rejectPending(error);kernelReady=false;worker=createWorker();
   recoveryState={status:'running',operationId:crypto.randomUUID(),parentRequestId:error.requestId??requestSequence,cause:error.code,failedPhase,failedFeatureId,startedAt:Date.now(),retainedRevision:revision,targetName:documentModel.name,targetDocumentId:documentModel.documentId};
   kernelProgress=displayOpenProgress({kind:'rebuild',phase:'recovery',label:'恢复已提交工程',elapsedMs:0,operationId:recoveryState.operationId,recovery:{targetName:recoveryState.targetName}});loadingTracker.update(kernelProgress);ui.setBusyProgress?.(null,loadingTracker.state);
@@ -628,7 +629,7 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     localBegan=performance.now();
     const previewSignature=JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)});
     let result,kernelRoundTripMs=null;
-    if(!newInstance&&previewKernelCache&&previewKernelCache.signature===previewSignature&&!previewKernelCache.result.bodies.some(b=>b.displayDeferred&&!next.hidden?.includes(b.id)))result=previewKernelCache.result;
+    if(!newInstance&&previewKernelCache&&previewKernelCache.worker===worker&&previewKernelCache.instance===documentInstanceId&&previewKernelCache.revision===revision&&previewKernelCache.signature===previewSignature&&!previewKernelCache.result.bodies.some(b=>b.displayDeferred&&!next.hidden?.includes(b.id)))result=previewKernelCache.result;
     else {const sentAt=performance.now();result=await request('rebuild',{document:next,deferMassProperties,...selectionRequest},{hardTimeoutMs:hardTimeoutMs??rebuildHardTimeoutMs(readLocalSettings().localTimeoutMs)});kernelRoundTripMs=performance.now()-sentAt;}
     const kernelResponseAt=performance.now();
     previewKernelCache=null;
@@ -736,7 +737,7 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
   }
   finally{try{setBusy(false);}catch(error){busy=false;lastWarnings.push({code:'DISPLAY_FAILED',message:error.message});}}
 }
-function featureDocument(op,params={},explicitRefs=[],name,placement){
+function featureDocument(op,params={},explicitRefs=[],name,placement,draftId=crypto.randomUUID()){
   if(op==='bumpSet')params={requireConnected:true,...params,requireExposed:true};
   const detailRanges={raisedSpan:{min:1,max:8},groupedCut:{min:2,max:33},boundedFillet:{min:1,max:1},patchOpening:params.mode==='polygon'?{min:1,max:8}:params.mode==='rim'?{min:1,max:1}:{min:2,max:2}};
   const mechanicalRange=mechanicalIds.includes(op)?mechanicalRefRange(op,params):Object.hasOwn(detailRanges,op)?detailRanges[op]:null;
@@ -779,7 +780,7 @@ function featureDocument(op,params={},explicitRefs=[],name,placement){
     if(!params.faceIds?.length)throw new Error('抽壳需要先切换到“选面”，点击要去掉的开口面，再设置壁厚。');
   }
   if(op==='extractFaces'&&!params.faceIds?.length)throw new Error('请切换到选面并选择至少一个面。');
-  const next=clone(documentModel);const id=crypto.randomUUID();
+  const next=clone(documentModel),id=draftId;
   next.features.push(markTopologySemantics({id,op,name:name||`${labels[op]||op} ${next.features.filter(f=>f.op===op).length+1}`,params,refs,...(placement?{placement,semanticsVersion:2}:{})}));
   if(next.appearance?.[refs[0]])next.appearance[id]=next.appearance[refs[0]];
   if(next.colors?.[refs[0]])next.colors[id]=next.colors[refs[0]];
@@ -949,19 +950,28 @@ async function previewFeature(op,params,explicitRefs,name,placement,identity=nul
   if(busy)throw new Error('Please wait for the current operation.');
   if(!Object.hasOwn(labels,op)||op==='import')throw new Error('Unsupported preview operation');
   const previousPreview=previewNext,previousIdentity=previewIdentity,previousScopeReport=previewScopeReport;
+  const atWorker=worker,atInstance=documentInstanceId,atRevision=revision,atGeneration=previewGeneration;
+  const previousDraft=previousPreview?.features.at(-1);
+  // Keep the identity of an in-place tapping draft. Feature fingerprints still
+  // compare all cutting parameters and upstream geometry before reusing it.
+  const sameTapDraft=op==='tap'&&previousDraft?.op===op&&previousPreview.features.length===documentModel.features.length+1&&
+    !!previewKernelCache&&previewKernelCache.worker===atWorker&&previewKernelCache.instance===atInstance&&previewKernelCache.revision===atRevision&&
+    (identity ? identity.previewId===previousIdentity?.previewId : !previousIdentity);
+
   const uiParams=explicitRefs?params:adaptUISelection(op,params,selectedIds,selectedTopology);
   const refs=explicitRefs||[...selectedIds];
   const resolved=await resolveLogoParams(op,migratedOperationIds.includes(op)?normalizeOperationParams(op,uiParams):uiParams,refs);
   let next;
   if(editId){next=clone(documentModel);const edited=next.features.find(f=>f.id===editId);if(!edited)throw Object.assign(new Error('预览编辑特征已失效'),{code:'STALE_REFERENCE'});if(Object.keys(resolved).some(key=>JSON.stringify(resolved[key])!==JSON.stringify(edited.params[key])&&Object.keys(edited.expressions||{}).some(path=>path===key||path.startsWith(key+'.'))))throw Object.assign(new Error('该尺寸已绑定命名参数，请在参数表中修改。'),{code:'PARAMETER_BOUND'});edited.params=resolved;if(name!==undefined)edited.name=name;if(placement)edited.placement=placement;resetReselectedReferences(edited,documentModel.features.find(f=>f.id===editId));assertHistoryEditSafe(documentModel,next);}
-  else ({next}=featureDocument(op,resolved,refs,name,placement));attachPendingHeightmap(next,resolved);assertDocumentCapacity(next,{includeTimeline:false,reserveBytes:DOCUMENT_LIMITS.preflightReserveBytes});
+  else ({next}=featureDocument(op,resolved,refs,name,placement,sameTapDraft?previousDraft.id:undefined));attachPendingHeightmap(next,resolved);assertDocumentCapacity(next,{includeTimeline:false,reserveBytes:DOCUMENT_LIMITS.preflightReserveBytes});
+  if(worker!==atWorker||documentInstanceId!==atInstance||revision!==atRevision||previewGeneration!==atGeneration||busy)return false;
   if(!identity||identity.owner==='ui')assertHumanEditing();
   const generation=++previewGeneration;previewComputing=true;previewComputingOwner=identity?.owner??'ui';setBusy(true,'预览 / Preview…');
   const selectionRequest=previousPreview?{selectionTicket:previewKernelCache?.result?.selectionTicket}:
     {selectionIntent:createViewportSelectionIntent(selectedTopology,{documentInstanceId,revision})};
   try{const result=await request('rebuild',{document:next,...selectionRequest});
     if(generation!==previewGeneration){await request('rebuild',{document:documentModel});previewNext=null;viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);return false;}
-    previewNext=next;previewIdentity=identity;previewKernelCache={signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};const previewBody=result.bodies.find(body=>body.id===(editId??next.features.at(-1)?.id));previewScopeReport=op==='meshReliefEdit'?previewBody?.meshReport?.edit||null:['relief','reliefShoulder'].includes(op)?previewBody?.reliefReport||null:op==='refineShape'?previewBody?.refineReport||null:op==='round'?previewBody?.roundReport||null:op==='rounding'?previewBody?.roundingReport||null:op==='roundEnd'?previewBody?.endRoundingReport||null:null;
+    previewNext=next;previewIdentity=identity;previewKernelCache={worker,instance:documentInstanceId,revision,signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};const previewBody=result.bodies.find(body=>body.id===(editId??next.features.at(-1)?.id));previewScopeReport=op==='meshReliefEdit'?previewBody?.meshReport?.edit||null:['relief','reliefShoulder'].includes(op)?previewBody?.reliefReport||null:op==='refineShape'?previewBody?.refineReport||null:op==='round'?previewBody?.roundReport||null:op==='rounding'?previewBody?.roundingReport||null:op==='roundEnd'?previewBody?.endRoundingReport||null:null;
     if(previewBody?.detailReport)previewScopeReport=previewBody.detailReport;
     if(op==='meshReconstruct'){
       previewScopeReport=previewBody?.reconstructionReport||null;
@@ -1015,7 +1025,7 @@ async function previewFile(fileImport,identity,update=false){
   assertDocumentCapacity(next,{includeTimeline:false,reserveBytes:DOCUMENT_LIMITS.preflightReserveBytes});
   if(!identity||identity.owner==='ui')assertHumanEditing();
   const generation=++previewGeneration;previewComputing=true;previewComputingOwner=identity?.owner??'ui';setBusy(true,'文件插入预览 / File preview…');
-  try{const result=await request('rebuild',{document:next});if(generation!==previewGeneration){await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;previewKernelCache=null;previewScopeReport=null;viewport.clearScopeOverlay();viewport.setBodies(bodies,documentModel.hidden);return false;}previewNext=next;previewIdentity=identity;previewKernelCache={signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};previewScopeReport=null;viewport.clearScopeOverlay();viewport.setBodies(result.bodies,next.hidden);viewport.setSelection([]);if(!bodies.length)viewport.fit();setStatus('文件插入预览未保存 · 应用或取消');return true;}
+  try{const result=await request('rebuild',{document:next});if(generation!==previewGeneration){await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;previewKernelCache=null;previewScopeReport=null;viewport.clearScopeOverlay();viewport.setBodies(bodies,documentModel.hidden);return false;}previewNext=next;previewIdentity=identity;previewKernelCache={worker,instance:documentInstanceId,revision,signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};previewScopeReport=null;viewport.clearScopeOverlay();viewport.setBodies(result.bodies,next.hidden);viewport.setSelection([]);if(!bodies.length)viewport.fit();setStatus('文件插入预览未保存 · 应用或取消');return true;}
   catch(error){previewKernelCache=null;if(error.code==='PREVIEW_CANCELLED')return false;if(previousPreview&&previousIdentity?.previewId===identity?.previewId){const restored=await request('rebuild',{document:previousPreview});previewNext=previousPreview;previewIdentity=previousIdentity;viewport.setBodies(restored.bodies,previousPreview.hidden);}else{await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;viewport.setBodies(bodies,documentModel.hidden);}throw error;}
   finally{previewComputing=false;if(recoveryPromise)await recoveryPromise.catch(()=>{});setBusy(false);}
 }
@@ -1806,7 +1816,7 @@ async function showWorkbenchDocumentPreview(next, identity={}){
     if(identity.outputIds?.some(id=>!solids.has(id)))throw Object.assign(new Error('工作台输出未生成单个实体。'),{code:'WORKBENCH_OUTPUT'});
     previewNext=next;
     previewIdentity={owner:identity.owner||'workbench',previewId:identity.previewId||crypto.randomUUID(),generation,workbenchId:identity.workbenchId||null};
-    previewKernelCache={signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};
+    previewKernelCache={worker,instance:documentInstanceId,revision,signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};
     previewScopeReport=null;viewport.clearScopeOverlay();
     viewport.setBodies(result.bodies,next.hidden);viewport.setSelection([]);
     if(!bodies.length&&!previousPreview)viewport.fit();
