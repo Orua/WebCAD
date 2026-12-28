@@ -354,6 +354,16 @@ const ui=createUI(document.getElementById('app'),{
   onRename:name=>runEditorAction('document.rename',{name}).catch(reportError),
   onFrameDraft:frame=>{assertHumanEditing();viewport.setWorkFrame(frame);},
   onFrameCancel:()=>{viewport.cancelAnchorDrag();viewport.setWorkFrame(documentModel.referenceSystem.workFrame);},
+  onFfdEnvelope:async bodyId=>{
+    if(busy||previewNext||previewComputing||selectedIds.length!==1||selectedIds[0]!==bodyId)
+      throw new Error('请关闭其他预览并重新选择源实体。');
+    const instance=documentInstanceId,atRevision=revision,atWorker=worker;
+    const result=await request('queryGeometry',{bodyId,kind:'ffdControlEnvelope'});
+    if(worker!==atWorker||instance!==documentInstanceId||revision!==atRevision||busy||
+       previewNext||previewComputing||selectedIds.length!==1||selectedIds[0]!==bodyId||result.bodyId!==bodyId)
+      throw new Error('源实体已变化，请重新选择后读取包络。');
+    return result;
+  },
   onTapFace:async (bodyId,faceId)=>{
     if(previewNext||previewComputing)throw new Error('请先关闭精确预览再读取目标面。');
     const stamp=[documentInstanceId,revision];

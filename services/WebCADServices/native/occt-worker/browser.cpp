@@ -6,6 +6,17 @@
 #include <TCollection_HAsciiString.hxx>
 using emscripten::val;
 
+static std::string ffdControlEnvelope(const TopoDS_Shape& source) {
+  json output;
+  try { output["report"] = webcad::deform::controlEnvelope(source); }
+  catch (const Standard_Failure& error) {
+    const char* message = error.GetMessageString();
+    output["error"] = message ? message : "OCCT control-point query failed";
+  }
+  catch (const std::exception& error) { output["error"] = error.what(); }
+  return output.dump(-1,' ',false,json::error_handler_t::replace);
+}
+
 static val computeGeometry(const TopoDS_Shape& input, const std::string& payload, val notify) {
   std::string stage="validate-source";
   val output=val::object();
@@ -125,5 +136,6 @@ static std::string importIges() {
 }
 EMSCRIPTEN_BINDINGS(webcad_geometry) {
   emscripten::function("importIges",&importIges);
+  emscripten::function("ffdControlEnvelope",&ffdControlEnvelope);
   emscripten::function("computeGeometry",&computeGeometry);
 }

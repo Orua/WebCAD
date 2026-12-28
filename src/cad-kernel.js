@@ -63,7 +63,7 @@ import { buildQuickModel } from './quick-models.js';
 import { buildLogoOnPlane, buildVectorProfile } from './logo-model.js';
 import {buildRelief} from './modeling/manufacturing/relief.js';
 import {prepareCompiledReliefPlan} from './services/relief-plan.js';
-import {computeExact,exactProcessing,exactDesign} from './modeling/exact-geometry.js';
+import {computeExact,exactProcessing,exactDesign,readFfdControlEnvelope} from './modeling/exact-geometry.js';
 import {prepareShoulderPlan} from './services/shoulder-plan.js';
 import {inspectFaceRoundSource} from './services/face-round-plan.js';
 import {geometryFeatureSignature} from './services/geometry-signature.js';
@@ -1776,6 +1776,11 @@ export class CadKernel {
     const shape = this.activeShape(bodyId);
     if(isAssembly(shape))throw Object.assign(new Error('需要逐件查询面和边时，请按分件模式插入工程。'),{code:'CAPABILITY_UNAVAILABLE'});
     if(shape.geometryType==='mesh')throw meshError('MESH_TOPOLOGY_UNAVAILABLE','Raw mesh has no precise BRep face/edge IDs.');
+    if(kind==='ffdControlEnvelope'){
+      const source=cad.deserializeShape(this.geometrySourceSnapshot(shape));
+      try{return {bodyId,...readFfdControlEnvelope(this.oc,source)};}
+      finally{dispose(source);}
+    }
     const result = queryShapeGeometry(shape, this.oc, kind, filter);
     return { bodyId, ...result, geometryFingerprint:await this.geometryFingerprint(shape) };
   }

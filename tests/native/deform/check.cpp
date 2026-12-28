@@ -52,6 +52,46 @@ static gp_Pnt facePoint(const TopoDS_Shape& shape,int index,const gp_Pnt2d& uv){
   TopTools_IndexedMapOfShape faces;TopExp::MapShapes(shape,TopAbs_FACE,faces);TopLoc_Location location;const auto surface=BRep_Tool::Surface(TopoDS::Face(faces(index)),location);return surface->Value(uv.X(),uv.Y()).Transformed(location.Transformation());
 }
 
+static void checkEnvelope(const TopoDS_Shape& source, const char* label) {
+  using namespace webcad::deform;
+  const auto report=controlEnvelope(source);
+  const auto bounds=report.at("boundsMm").get<std::array<std::array<double,3>,2>>();
+  BRepBuilderAPI_NurbsConvert conversion(source, Standard_True);
+  require(conversion.IsDone(),"Independent source conversion failed");
+  size_t points=0;
+  auto check=[&](const gp_Pnt& world){
+    const auto xyz=toArray(world);
+    for(size_t axis=0;axis<3;++axis)
+      require(xyz[axis]>=bounds[0][axis]&&xyz[axis]<=bounds[1][axis],"World NURBS control point escaped the envelope");
+    ++points;
+  };
+  TopTools_IndexedMapOfShape faces,edges,vertices;
+  TopExp::MapShapes(conversion.Shape(),TopAbs_FACE,faces);
+  TopExp::MapShapes(conversion.Shape(),TopAbs_EDGE,edges);
+  TopExp::MapShapes(conversion.Shape(),TopAbs_VERTEX,vertices);
+  for(int i=1;i<=faces.Extent();++i){
+    TopLoc_Location location;
+    const auto base=BRep_Tool::Surface(TopoDS::Face(faces(i)),location);
+    const auto surface=Handle(Geom_BSplineSurface)::DownCast(base->Copy());
+    require(!surface.IsNull(),"Independent conversion did not return a BSpline surface");
+    refine(*surface,4,4);
+    for(int u=1;u<=surface->NbUPoles();++u)for(int v=1;v<=surface->NbVPoles();++v)
+      check(surface->Pole(u,v).Transformed(location.Transformation()));
+  }
+  for(int i=1;i<=edges.Extent();++i){
+    TopLoc_Location location;double first=0,last=0;
+    const auto base=BRep_Tool::Curve(TopoDS::Edge(edges(i)),location,first,last);
+    if(base.IsNull())continue;
+    const auto curve=Handle(Geom_BSplineCurve)::DownCast(base->Copy());
+    require(!curve.IsNull(),"Independent conversion did not return a BSpline curve");
+    refine(*curve,4);
+    for(int n=1;n<=curve->NbPoles();++n)check(curve->Pole(n).Transformed(location.Transformation()));
+  }
+  for(int i=1;i<=vertices.Extent();++i)check(BRep_Tool::Pnt(TopoDS::Vertex(vertices(i))));
+  require(report.at("pointCount").get<size_t>()==points,"Independent control point count differs");
+  std::cout<<"ffdEnvelope "<<label<<"="<<report.dump()<<"\n";
+}
+
 int main(int argc, char** argv) {
   try {
     std::cout.precision(17);
@@ -62,6 +102,14 @@ int main(int argc, char** argv) {
     solid(candidate, "Real candidate is not one valid solid");
     std::filesystem::create_directories(argv[2]);
     { std::ofstream out(std::string(argv[2]) + "/candidate.brep", std::ios::binary); BRepTools::Write(candidate, out, false, false, TopTools_FormatVersion_VERSION_3); require(bool(out), "Could not write candidate test BRep"); }
+    checkEnvelope(candidate,"candidate");
+    checkEnvelope(BRepPrimAPI_MakeBox(30.,20.,4.).Shape(),"box");
+    const auto cylinderEnvelopeSource=BRepPrimAPI_MakeCylinder(10.,20.).Shape();
+    checkEnvelope(cylinderEnvelopeSource,"cylinder");
+    checkEnvelope(BRepPrimAPI_MakeSphere(4.).Shape(),"sphere");
+    gp_Trsf location;location.SetRotation(gp_Ax1(gp_Pnt(0,0,0),gp_Dir(0,1,0)),0.43);
+    location.SetTranslationPart(gp_Vec(17,-24,11));
+    checkEnvelope(cylinderEnvelopeSource.Moved(TopLoc_Location(location)),"located-cylinder");
     const double before = webcad::deform::volume(candidate);
     json report;
     const auto scaled = webcad::deform::run(candidate, {{"kind", "scaleXYZ"}, {"scaleXYZ", {1.25, 0.8, 1.1}}}, "deform", before, report);
