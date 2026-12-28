@@ -46,3 +46,17 @@ test('tap creates real blind threads on top, side and oblique faces; invalid cut
   }
  }finally{kernel.dispose();}
 });
+
+test('schematic uses the exact pilot dimensions and rejects invalid inputs',async()=>{
+ const {tapDimensions}=await import('../src/modeling/manufacturing/tap-tool.js');
+ const p={point:[20,15,10],depthMm:4};
+ for(const [threadSize,diameter,pitch] of [['M2',2,.4],['M2.5',2.5,.45],['M3',3,.5]]){
+  const d=tapDimensions({...p,threadSize});
+  assert.equal(d.pitchMm,pitch);
+  assert.equal(d.diameterMm,diameter);
+  assert.equal(d.radius,diameter/2-.54*pitch);
+ }
+ for(const depthMm of [0,-1,50.01])assert.throws(()=>tapDimensions({...p,threadSize:'M3',depthMm}),{code:'TAP_DEPTH_INVALID'});
+ assert.throws(()=>tapDimensions({...p,threadSize:'M99'}));
+ assert.throws(()=>tapDimensions({...p,threadSize:'M3',point:[]}),{code:'TAP_POINT_INVALID'});
+});

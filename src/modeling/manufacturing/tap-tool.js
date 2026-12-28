@@ -4,15 +4,21 @@ import {buildThread} from './helical-tools.js';
 const dispose=x=>{try{x?.delete?.();}catch{}};
 const fail=(code,message)=>{throw Object.assign(new Error(`攻牙：${message}`),{code});};
 
-// The selected planar face is resolved by CadKernel, using the same outward
-// normal as faceHole. Work in an inward +Z frame before constructing the bore.
-export function buildTap(source,p,info,oc,cad){
+export function tapDimensions(p){
  const {size,diameterMm,pitchMm}=metricThreadSpec(p.threadSize),depth=p.depthMm,point=p.point;
  if(!Number.isFinite(depth)||depth<=0||depth/pitchMm>100)fail('TAP_DEPTH_INVALID','深度须大于零，且不能超过 100 圈');
  if(!Array.isArray(point)||point.length!==3||!point.every(Number.isFinite))fail('TAP_POINT_INVALID','请填写有效的孔中心坐标');
+ const tooth=.54*pitchMm;
+ return {size,diameterMm,pitchMm,depth,point,tooth,radius:diameterMm/2-tooth};
+}
+
+// The selected planar face is resolved by CadKernel, using the same outward
+// normal as faceHole. Work in an inward +Z frame before constructing the bore.
+export function buildTap(source,p,info,oc,cad){
+ const {size,diameterMm,pitchMm,depth,point,tooth,radius}=tapDimensions(p);
  const normal=info.normal,axis=normal.map(v=>-v),cross=[axis[1],-axis[0],0],n=Math.hypot(...cross);
  const rotationAxis=n>1e-12?cross.map(v=>v/n):[1,0,0],angle=Math.acos(Math.max(-1,Math.min(1,axis[2])))*180/Math.PI;
- const tooth=.54*pitchMm,radius=diameterMm/2-tooth,epsilon=1e-4;
+ const epsilon=1e-4;
  let vertex,local,envelope,inside,bore,drilled,threaded,result;let faces=[];
  try{
   vertex=cad.makeVertex(point);

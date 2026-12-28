@@ -342,6 +342,13 @@ const ui=createUI(document.getElementById('app'),{
   onRename:name=>runEditorAction('document.rename',{name}).catch(reportError),
   onFrameDraft:frame=>{assertHumanEditing();viewport.setWorkFrame(frame);},
   onFrameCancel:()=>{viewport.cancelAnchorDrag();viewport.setWorkFrame(documentModel.referenceSystem.workFrame);},
+  onTapFace:async (bodyId,faceId)=>{
+    if(previewNext||previewComputing)throw new Error('请先关闭精确预览再读取目标面。');
+    const stamp=[documentInstanceId,revision];
+    const face=await request('faceInfo',{bodyId,faceId});
+    if(stamp[0]!==documentInstanceId||stamp[1]!==revision)throw new Error('目标面已变化，请重新选择。');
+    return face;
+  },
   onFrameAlign:async frame=>{if(selectedTopology?.type!=='face'||selectedTopology.ids?.length!==1)throw new Error('请先选择一个精确平面面片');const atRevision=revision,target=clone(selectedTopology),face=await request('faceInfo',{bodyId:target.bodyId,faceId:target.ids[0]});if(revision!==atRevision)throw new Error('目标面已变化，请重新选择');return frameOnPlane(frame.origin,face.normal,frame.quaternion);},
   onProjectProfile:input=>pageAPI.projectProfile({context:pageAPI.getState().context,...input}),
   onProfileView:frame=>viewport.viewFrame(frame),
