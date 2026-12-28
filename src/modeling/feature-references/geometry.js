@@ -337,9 +337,19 @@ export function revolutionRoles(geometry,shape,cad){
 
 // Profile circles are split into arcs. Preserve the selected half using
 // its radial midpoint and bore axis, independent of the hole diameter.
-export function extrudedRimRoles(geometry,shape,cad){
+export function extrudedRimRoles(geometry,shape,cad,sketch){
   const native=shape.edges;
   try{
+    // Only associate a named circle when a single, direct XY sketch owns
+    // the hole loop and agrees with the actual rim. A second hole may
+    // move into the former centre without inheriting the machining.
+    const p=sketch?.op==='sketchProfile'&&!sketch.placement?sketch.params:null;
+    const ids=new Set();
+    if(p?.regions?.length===1)for(const loop of p.loops??[]){
+      if(p.regions[0].holeLoopIds?.includes(loop.id)&&loop.edges?.length===1)
+        ids.add(loop.edges[0].entityId);
+    }
+    const holes=(p?.entities??[]).filter(e=>e.type==='circle'&&ids.has(e.id)&&e.id);
     return {...geometry,edges:geometry.edges.map(e=>{
       if(e.type!=='CIRCLE'||e.role||e.adjacentFaceIds?.length!==2)return e;
       const adjacent=e.adjacentFaceIds.map(id=>geometry.faces[id]);
@@ -350,7 +360,12 @@ export function extrudedRimRoles(geometry,shape,cad){
          Math.abs(cad.measureLength(edge)/circle.radius-Math.PI)>1e-6)return e;
       const radial=unit(subtract(tuple(edge.pointAt(.5)),circle.center));
       if(!radial)return e;
-      const role=JSON.stringify(['profile-half-rim',end.role,wall.role,radial.map(quantize)]);
+      const matches=end.extreme.axis===2?holes.filter(h=>
+        Math.abs(h.diameterMm-2*circle.radius)<1e-6&&
+        Math.hypot(h.centerMm[0]-circle.center[0],h.centerMm[1]-circle.center[1])<1e-6):[];
+      const role=matches.length===1?
+        JSON.stringify(['sketch-bore',sketch.id,matches[0].id,end.role,radial.map(quantize)]):
+        JSON.stringify(['profile-half-rim',end.role,wall.role,radial.map(quantize)]);
       return {...e,role,selectionGuard:contractHash(['profile-bore',role])};
     })};
   }finally{native.forEach(dispose);}
@@ -445,7 +460,8 @@ export function resolveTopologySelection(geometry, snapshot, { sourceFeatureId }
     // A quarter turn can put a different material edge on exactly the old
     // line. Enforce corner identity when both versions proved a rigid box.
     const member=typeof anchor.role==='string'&&
-      (anchor.role.startsWith('pattern:')||anchor.role.startsWith('["turned-rim",'));
+      (anchor.role.startsWith('pattern:')||anchor.role.startsWith('["turned-rim",')||
+       anchor.role.startsWith('["sketch-bore",'));
     let matches = rows.filter(row => row.exact === anchor.exact && (!member||row.role===anchor.role) &&
       (!row.materialEdge || typeof anchor.role!=='string'||!anchor.role.startsWith('["rigid-box",') || row.role===anchor.role));
     if(!matches.length&&snapshot.kind==='edge'&&geometry.priorGuard&&snapshot.topologyGuard===geometry.priorGuard)

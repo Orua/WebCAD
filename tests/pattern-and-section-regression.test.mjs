@@ -133,6 +133,25 @@ check('a bore can change size and gain a neighbour in one transaction',async k=>
     near(cad.measureLength(edges[id]),Math.PI*2.5);
   }finally{edges.forEach(e=>e.delete());}
 });
+check('two named bore loops exchanging positions cannot exchange the selected machining',async k=>{
+  for(const diameter of [3,4]){
+    const fs=linear().slice(0,2);
+    fs[0].params=sketch(diameter,2);
+    await commit(k,doc(fs));
+    const edgeIds=[edgeAt(k,'base',11,5,6)];
+    const original=await commit(k,doc([...fs,f('end','fillet',{radius:.5,edgeIds},['base'])]));
+    const edited=await edit(k,original,rows=>{
+      const [,a,b]=rows[0].params.entities;
+      [a.centerMm,b.centerMm]=[b.centerMm,a.centerMm];
+    });
+    const edges=k.shapes.get('base').edges;
+    const point=edges[edited.features.at(-1).params.edgeIds[0]].pointAt(.5);
+    try{near(point.toTuple()[0],4);}
+    finally{point.delete();edges.forEach(e=>e.delete());}
+    assert.ok(edgeAt(k,'end',11,5,6,1.5)>=0);
+    assert.equal(edgeAt(k,'end',4,5,6,diameter/2),-1);
+  }
+});
 check('annular ends survive closing a sector, disappearing radial edges still fail safely',async k=>{
   const base=f('base','revolve',{profile:'rectangle',width:8,depth:12,offset:15,angle:270,plane:'XZ'});
   for(const op of ['fillet','shell','radial']){

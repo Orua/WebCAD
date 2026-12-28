@@ -105,7 +105,10 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
       if(source?.op==='revolve'||(source?.op==='profileRevolve'&&source.refs.length===1))
         geometry=revolutionRoles(geometry,shape,cad);
       if(['draftFaces','draftByPlane'].includes(source?.op))geometry=draftedStockRoles(geometry,source);
-      if(finishing&&source?.op==='profileExtrude')geometry=extrudedRimRoles(geometry,shape,cad);
+      if(finishing&&source?.op==='profileExtrude'){
+        const direct=source.refs.length===1&&source.params.operation==='newBody'&&!source.placement;
+        geometry=extrudedRimRoles(geometry,shape,cad,direct?history.get(source.refs[0]):null);
+      }
     }
     if(feature.op==='faceHole'&&!follow)geometry=withDrillPlaneRoles(geometry);
     if(feature.op==='extendCurve'&&source?.op==='helix'&&!geometry.faces.length&&geometry.edges.length===1){
