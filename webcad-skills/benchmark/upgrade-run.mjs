@@ -20,6 +20,24 @@ export function deliveryGeometryComparison(caseInput, pageMeasurement, oracle) {
   return {boundDifferenceMm,volumeDifference, pass:boundDifferenceMm<.01&&(volumeDifference===null||volumeDifference<1e-5)};
 }
 
+export function deliveryOraclePassed(caseId, oracle) {
+  if (oracle?.status !== 'PASS' || !oracle.exact || !oracle.checks ||
+      ['valid','closed','solidCount','envelope'].some(key => oracle.checks[key] !== true) ||
+      Object.values(oracle.checks).some(value => value !== true)) return false;
+  if (caseId !== 'frame') return true;
+  const dimensions = oracle.exact.deliveryDimensions;
+  const required = ['frameEnvelope', 'frameWidth', 'frameThickness', 'holeDiameter', 'holeAxis', 'holeCenter', 'holeThrough', 'holeSurroundingMaterial'];
+  return dimensions?.version === 2 &&
+    ['throughHole','oneBore','originalOpening'].every(key => oracle.checks[key] === true) &&
+    required.every(key => {
+      const measurement = dimensions.measurements?.[key];
+      return oracle.checks[key] === true && measurement?.pass === true &&
+        Object.hasOwn(measurement, 'target') && measurement.actual != null &&
+        Number.isFinite(measurement.maxDeviation) && Number.isFinite(measurement.tolerance) &&
+        typeof measurement.unit === 'string' && measurement.positions?.length > 0;
+    });
+}
+
 export async function runUpgradeBenchmark({sourceFiles,caseIds,url,output,decisionFile,python,expectedBuild}) {
   const decisions=JSON.parse(await readFile(decisionFile,'utf8'));
   assert.equal(decisions.suiteVersion,1);
@@ -79,7 +97,7 @@ export async function runUpgradeBenchmark({sourceFiles,caseIds,url,output,decisi
               projects.push({kind:item.kind,instanceId:current.context.documentInstanceId,opened:opened.status,geometry,operations});
             } finally {await reopened.close();}
           }
-          return {status:oracle.status==='PASS'&&comparison.pass?'PASS':'FAIL',oracle,comparison,projects};
+          return {status:deliveryOraclePassed(caseId,oracle)&&comparison.pass?'PASS':'FAIL',oracle,comparison,projects};
         }});
         report.status=report.delivery.status==='delivered'?'PASS':'FAIL';
       } catch (error) {

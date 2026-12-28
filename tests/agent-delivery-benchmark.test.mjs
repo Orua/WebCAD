@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {upgradeCases} from '../webcad-skills/benchmark/input/upgrade-cases.mjs';
-import {deliveryGeometryComparison} from '../webcad-skills/benchmark/upgrade-run.mjs';
+import {deliveryGeometryComparison,deliveryOraclePassed} from '../webcad-skills/benchmark/upgrade-run.mjs';
 import accepted from '../contracts/accepted-capabilities.json' with {type:'json'};
 
 test('the frozen five-task suite declares units, controls, tool requirements and source versions',()=>{
@@ -31,4 +31,20 @@ test('independent STEP comparison rejects size, translation, and relative volume
   assert.equal(deliveryGeometryComparison(upgradeCases[0],translated,shape).pass,false);
   assert.equal(deliveryGeometryComparison(upgradeCases[0],{...page,volume:100.002},shape).pass,false);
   assert.equal(deliveryGeometryComparison(upgradeCases[4],{...page,volume:null},{exact:{...shape.exact,volumeMm3:null}}).pass,true);
+});
+
+
+test('a PASS label cannot substitute for versioned frame measurements or their checks',()=>{
+  const checkKeys=['frameEnvelope','frameWidth','frameThickness','holeDiameter','holeAxis',
+    'holeCenter','holeThrough','holeSurroundingMaterial'];
+  const checks=Object.fromEntries(['valid','closed','solidCount','envelope','throughHole',
+    'oneBore','originalOpening',...checkKeys].map(key=>[key,true]));
+  const sample={target:4,actual:4,unit:'mm',maxDeviation:0,tolerance:.05,positions:[[1,2]],pass:true};
+  const measurements=Object.fromEntries(checkKeys.map(key=>[key,{...sample}]));
+  const oracle={status:'PASS',checks,exact:{deliveryDimensions:{version:2,measurements}}};
+  assert.equal(deliveryOraclePassed('frame',oracle),true);
+  oracle.exact.deliveryDimensions.measurements.frameWidth.actual=null;
+  assert.equal(deliveryOraclePassed('frame',oracle),false);
+  delete oracle.exact.deliveryDimensions.measurements.frameWidth;
+  assert.equal(deliveryOraclePassed('frame',oracle),false);
 });

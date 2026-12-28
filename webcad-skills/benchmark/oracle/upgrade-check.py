@@ -6,8 +6,9 @@ from pathlib import Path
 import sys
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).parent / 'native'))
+sys.path[:0] = [str(Path(__file__).parent / 'native'), str(Path(__file__).parent)]
 import ocp_reader as native
+from delivery_dimensions import box_dimensions, frame_dimensions
 from OCP.BRep import BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Curve2d, BRepAdaptor_Surface
 from OCP.BRepLProp import BRepLProp_SLProps
@@ -190,7 +191,7 @@ def wire_drift(first, second):
 
 def inspect(case_id, path, reference, marker=None):
     shape = read_step(path)
-    target = {'flower':[25,25,5.8], 'moon':[19,25,4.5], 'frame':[35,25], 'rectangle':[46,30,8], 'fair':[20,20]}[case_id]
+    target = {'flower':[25,25,5.8], 'moon':[19,25,4.5], 'frame':[35,25], 'rectangle':[46,30,8], 'fair':[20,20], 'box':[60,40,18]}[case_id]
     dimensions = get_extent(shape)
     solids = shapes(shape,TopAbs_SOLID,native.TopoDS.Solid_s)
     shells = shapes(shape,TopAbs_SHELL,native.TopoDS.Shell_s)
@@ -235,6 +236,11 @@ def inspect(case_id, path, reference, marker=None):
             outline = max(abs(a-b) for a,b in zip(xy_support(baseline_shape),xy_support(shape)))
             exact['outlineSupportDriftMm'] = outline
             checks['protectedOutline'] = outline <= .02
+    rules = {'frame': frame_dimensions, 'box': box_dimensions}.get(case_id)
+    if rules:
+        measurements = rules(shape, dimensions, native, vertical_probe(shape))
+        exact['deliveryDimensions'] = {'version': 2, 'measurements': measurements}
+        checks.update({key: item['pass'] for key, item in measurements.items()})
     if case_id == 'moon':
         exact['seams'] = seam_witness(shape,json.loads(marker) if marker else None)
         seams = exact['seams']

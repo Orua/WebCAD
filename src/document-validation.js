@@ -4,7 +4,7 @@ import {assertDocumentCapacity} from './document-limits.js';
 import {validateMaterialSettings} from './material-density.js';
 import {validateTimeline} from './document-timeline.js';
 import {validateReferenceSystem,validateResolvedPlacement} from './work-frame.js';
-import {validateOperationRefs,validateOperationExample} from './operation-registry.js';
+import {validateOperationRefs,validateStoredOperation} from './operation-registry.js';
 import {contractError,validateSchema} from './contracts/operation-schema.js';
 import {importDependencies,isModelImport} from './assembly.js';
 import {exactSourceBytes} from './exact-source.js';
@@ -53,7 +53,7 @@ export function validateProject(document){
       for(const id of feature.refs)if(!ids.has(id))throw new Error('特征引用不存在或指向后续特征');
       if(feature.placement!==undefined)validateResolvedPlacement(feature.placement,feature.op,{documentVersion:document.version,semanticsVersion:feature.semanticsVersion});
       if(feature.op==='import')validateImport(document,feature.params,verifiedImports);
-      else validateOperationExample(feature.op,feature.op==='jsWorkbenchSolid'?validateWorkbenchFeature(feature):feature.params);
+      else validateStoredOperation(feature.op,feature.op==='jsWorkbenchSolid'?validateWorkbenchFeature(feature):feature.params);
       ids.add(feature.id);
     }catch(error){throw Object.assign(error,{featureId:feature.id,checks});}
   }

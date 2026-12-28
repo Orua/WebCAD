@@ -110,7 +110,7 @@ import {clearOccupiedAnchor} from './anchor-clearance.js';
 import {formatBodyCount} from './count-summary.js';
 import {bodyState,bodyWarnings,deferredMetricFields} from './body-state.js';
 import {webcadShortcut} from './webcad-shortcuts.js';
-import { normalizeOperationParams, normalizeOperationPatch, migratedOperationIds, getOperation } from './operation-registry.js';
+import { normalizeOperationParams, normalizeOperationPatch, migratedOperationIds, getOperation, legacySweepWarnings, ignoredSweepLaws, validateEditedOperation, validateOperationExample } from './operation-registry.js';
 import {mechanicalIds,mechanicalNames,mechanicalRefRange} from './mechanical-tool-contracts.js';
 import {resolveProfileRecipe,constrainProfileRecipe} from './modeling/profiles/profile-constraint-history.js';
 import {classifyFile,extensionOf,assertOpenAllowed,assertNewAllowed,assertOpenable,assertInsertable,dropDecision,INSERT_EXTENSIONS} from './open-import-policy.js';
@@ -316,7 +316,18 @@ const ui=createUI(document.getElementById('app'),{
   heightfieldPreview:id=>{const feature=documentModel.features.find(f=>f.id===id&&f.op==='meshHeightfieldRelief');if(!feature)return null;const item=documentModel.imports?.[feature.params.heights?.importKey];return {params:legacyReliefParams(feature.op,clone(feature.params)),heights:heightfieldSamples(feature.params,item?documentModel.binaryAssets?.[item.assetHash]:undefined)};},
   onSelection:(id,additive)=>selectBody(id,additive),
   onPickCandidate:hit=>pick(hit,false),
-  onEditFeature:(id,params,name)=>{assertHumanEditing();const feature=documentModel.features.find(f=>f.id===id);params=intentForUIParameterEdit(feature?.op,{...feature?.params,...params});return editFeature(id,params,name).then(result=>{ui.clearPropertyDraft();return result;});},
+  onEditFeature:(id,params,name)=>{
+    assertHumanEditing();
+    const feature=documentModel.features.find(f=>f.id===id);
+    const merged=intentForUIParameterEdit(feature?.op,{...feature?.params,...params});
+    if(feature?.op==='curveSweep'){
+      // The inspector has no law inputs. It carries other stored fields through the form.
+      const patch={...params};
+      for(const key of ignoredSweepLaws(feature.params))delete patch[key];
+      validateEditedOperation(feature.op,feature.params,patch,merged);
+    }
+    return editFeature(id,merged,name).then(result=>{ui.clearPropertyDraft();return result;});
+  },
   onPreviewFeatureEdit:(featureId,params)=>{const feature=documentModel.features.find(f=>f.id===featureId);params=intentForUIParameterEdit(feature?.op,{...feature?.params,...params});return runEditorAction('preview.start',{featureEdit:{featureId,params}},{fromUI:true});},
   onPatchParameters:args=>runEditorAction('document.parameters',args,{fromUI:true}),
   onSetSuppressed:(featureId,suppressed)=>runEditorAction('feature.edit',{featureId,params:{},suppressed},{fromUI:true}),
@@ -696,7 +707,7 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     const commitAt=performance.now(),workerMs=result.workerTiming?.totalMs||0,queueMs=result.workerTiming?.queueMs||0;
     kernelPerformance={wasmHeapBytes:result.wasmHeapBytes,...(result.referenceUpdates?.length?{referenceUpdates:result.referenceUpdates.map(({featureId,bindings,holePoint})=>({featureId,bindings,...(holePoint?{holePoint}:{})}))}:{}),totalMs:commitAt-localBegan,operationWallMs:commitAt-operationBegan,operationStartedAt:operationBegan,commitAt,preflightMs:localBegan-operationBegan,mainTimings:{preflightMs:localBegan-operationBegan,dispatchPreparationMs:kernelResponseAt-localBegan-(kernelRoundTripMs||0),kernelRoundTripMs,workerMs,queueMs,messageAndDispatchMs:kernelRoundTripMs===null?null:Math.max(0,kernelRoundTripMs-workerMs-queueMs),finalizationMs:commitAt-kernelResponseAt},cacheHit:result.cacheHit||null,workerTiming:result.workerTiming,phaseTimings:result.phaseTimings,snapshotStats:result.snapshotStats,requestTiming:result.requestTiming,history:historyPerformance,...(result.parallelRebuild?{parallelRebuild:result.parallelRebuild}:{}),perFeatureMs:result.perFeatureMs||[],compiledReuse:result.compiledReuse||[],compiledInvalidated:result.compiledInvalidated||[],slowest:(result.perFeatureMs||[]).slice().sort((a,b)=>b.ms-a.ms).slice(0,10)};
     for(const feature of newQuickModels){try{recordQuickModelUse(feature.params.kind);}catch(error){debugJournal.record('runtime','quick-model-usage-skipped',{kind:feature.params?.kind,message:error?.message},'warn');}}
-    lastWarnings=[...bodyWarnings(bodies),...parameterWarnings];dirty=true;if(save)void autosave(); // selection-origin
+    lastWarnings=[...bodyWarnings(bodies),...legacySweepWarnings(documentModel.features),...parameterWarnings];dirty=true;if(save)void autosave(); // selection-origin
     // Agent writes never replace the user's selection. Only ids that no longer
     // exist are dropped; the user's own insert/edit path keeps its old select
     // behaviour (including clearing after an independent insertion).
@@ -715,7 +726,7 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
     if(displayBatchDepth)deferredDisplay={fit:fit||deferredDisplay?.fit===true};else showCommittedModel(fit);
     // Commit is synchronous. Persistence follows without yielding between commit
     // and the command acknowledgement, so a late abort cannot claim rollback.
-    try{viewport.setErrorPoints([]);ui.clearErrors();const warning=lastWarnings.find(w=>w.code==='DISPLAY_INCOMPLETE'||w.code==='DISPLAY_VOLUME_MISMATCH');setStatus(warning?errorRecovery(warning).userMessage:`就绪 · ${formatBodyCount(bodies)}`);}catch(error){lastWarnings.push({code:'DISPLAY_FAILED',message:error.message});}
+    try{viewport.setErrorPoints([]);ui.clearErrors();const warning=lastWarnings.find(w=>w.code==='DISPLAY_INCOMPLETE'||w.code==='DISPLAY_VOLUME_MISMATCH'||w.code==='CURVE_SWEEP_LEGACY_LAW_IGNORED');setStatus(warning?.code==='CURVE_SWEEP_LEGACY_LAW_IGNORED'?warning.message:warning?errorRecovery(warning).userMessage:`就绪 · ${formatBodyCount(bodies)}`);}catch(error){lastWarnings.push({code:'DISPLAY_FAILED',message:error.message});}
     return result;
   }catch(error){
     viewport.clearProgressiveMesh?.();
@@ -781,6 +792,7 @@ function featureDocument(op,params={},explicitRefs=[],name,placement){
 }
 async function addFeature(op,params={},options={}){
   const refs=options.refs??[];
+  if(op==='curveSweep')validateOperationExample(op,params);
   if(migratedOperationIds.includes(op))params=normalizeOperationParams(op,params);
   params=await resolveLogoParams(op,params,refs,options);
   params=await stampMachiningFace(op,params,refs,options);
@@ -902,7 +914,7 @@ async function measureCurrentGeometry({bodyId,kind,topologyId,minMm,maxMm}){
       if(body.displayReport){
         const ratio=measured.volume>0?Math.abs(body.displayReport.meshVolumeMm3-measured.volume)/measured.volume:null;
         body.displayReport={...body.displayReport,brepVolumeMm3:measured.volume,volumeErrorRatio:ratio};
-        lastWarnings=bodyWarnings(bodies);
+        lastWarnings=[...bodyWarnings(bodies),...legacySweepWarnings(documentModel.features)];
       }
       measurementSeq++;
       refresh();
@@ -944,6 +956,7 @@ async function previewFeature(op,params,explicitRefs,name,placement,identity=nul
   const previousPreview=previewNext,previousIdentity=previewIdentity,previousScopeReport=previewScopeReport;
   const uiParams=explicitRefs?params:adaptUISelection(op,params,selectedIds,selectedTopology);
   const refs=explicitRefs||[...selectedIds];
+  if(op==='curveSweep'&&!identity)validateOperationExample(op,uiParams);
   const resolved=await resolveLogoParams(op,migratedOperationIds.includes(op)?normalizeOperationParams(op,uiParams):uiParams,refs);
   let next;
   if(editId){next=clone(documentModel);const edited=next.features.find(f=>f.id===editId);if(!edited)throw Object.assign(new Error('预览编辑特征已失效'),{code:'STALE_REFERENCE'});if(Object.keys(resolved).some(key=>JSON.stringify(resolved[key])!==JSON.stringify(edited.params[key])&&Object.keys(edited.expressions||{}).some(path=>path===key||path.startsWith(key+'.'))))throw Object.assign(new Error('该尺寸已绑定命名参数，请在参数表中修改。'),{code:'PARAMETER_BOUND'});edited.params=resolved;if(name!==undefined)edited.name=name;if(placement)edited.placement=placement;resetReselectedReferences(edited,documentModel.features.find(f=>f.id===editId));assertHistoryEditSafe(documentModel,next);}

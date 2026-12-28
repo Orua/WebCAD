@@ -5,6 +5,11 @@ import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import { buildCurveSweep } from '../src/curve-sweep.js';
 import { getOperation } from '../src/operation-registry.js';
+import {CadKernel} from '../src/cad-kernel.js';
+import {decodeProject,encodeProjectV4} from '../src/project-container.js';
+import {validateProject} from '../src/document-validation.js';
+import {recordTimeline,restoreTimeline} from '../src/document-timeline.js';
+import {legacySweepWarnings,validateEditedOperation} from '../src/operation-registry.js';
 import { readDocs } from '../src/page-api-docs.js';
 
 const oc = await init({ wasmBinary: fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm', import.meta.url)) });
@@ -180,4 +185,48 @@ test('开放折线尖角在 transformed 模式下拒绝，right 模式可生成�
     finally { solids.forEach(s=>s.delete?.()); }
     assert.ok(Math.abs(cad.measureVolume(shape)-70*Math.PI*25)<1e-2);
   } finally { shape.delete?.(); }
+});
+
+
+
+test('closed ring laws were ignored by geometry; old V4 still reopens with explicit warnings', async()=>{
+  const base={pathType:'segments',closed:true,section:'round',radius:1,segments:[
+    {type:'arc',points:[[10,0,0],[0,10,0],[-10,0,0]]},
+    {type:'arc',points:[[-10,0,0],[0,-10,0],[10,0,0]]},
+  ]};
+  const withLaw=mid=>({...base,widthLaw:{kind:'spline',samples:[[0,2],[.5,mid],[1,2]]}});
+  const variants=[base,withLaw(4),withLaw(6),{...base,radius:2}];
+  const volumes=variants.map(params=>{
+    const shape=buildCurveSweep(params,cad);
+    try{return cad.measureVolume(shape);}finally{shape.delete();}
+  });
+  console.log({sweepVolumesMm3:volumes});
+  assert.ok(volumes.slice(0,3).every(v=>Math.abs(v-197.392088)<1e-5));
+  assert.ok(Math.abs(volumes[3]-789.568352)<1e-5);
+  const params=withLaw(6);
+  const source={version:4,documentId:'sweep-reopen',imports:{},binaryAssets:{},
+    features:[{id:'ring',name:'Ring',op:'curveSweep',params,refs:[]}]};
+  recordTimeline({...source,features:[]},source,{label:'Saved legacy ring'});
+  const savedRingId=source.timeline.entries.at(-1).id;
+  const renamed=structuredClone(source);
+  renamed.features[0].name='Name edit';
+  recordTimeline(source,renamed,{label:'Name edit'});
+  const reopened=await decodeProject(encodeProjectV4(renamed));
+  validateProject(reopened);
+  assert.deepEqual(legacySweepWarnings(reopened.features)[0]?.fields,['params.widthLaw']);
+  assert.doesNotThrow(()=>validateEditedOperation('curveSweep',params,{},params));
+  assert.throws(()=>validateEditedOperation('curveSweep',params,{widthLaw:params.widthLaw},params),
+    {code:'PARAM_SCHEMA_INVALID',path:'params.widthLaw'});
+  const kernel=new CadKernel(oc);
+  kernel.quality='draft';
+  try{
+    await kernel.rebuild(reopened);
+    assert.ok(Math.abs(cad.measureVolume(kernel.activeShape('ring'))-volumes[0])<1e-5);
+    const replayed=restoreTimeline(reopened,savedRingId);
+    assert.equal(replayed.features[0].name,'Ring');
+    delete replayed.timeline; // The page also drops the newer timeline before rebuilding this state.
+    validateProject(replayed);
+    await kernel.rebuild(replayed);
+    assert.ok(Math.abs(cad.measureVolume(kernel.activeShape('ring'))-volumes[0])<1e-5);
+  }finally{kernel.dispose();}
 });
