@@ -44,6 +44,7 @@ const groups = {
   kernel: [
     'resize-and-history-regression','parametric-support-regression',
     'turned-stock-regression',
+    'pattern-and-section-regression',
     'dependent-geometry-regression','history-selector-coverage','loft-and-bend-regression','solid-finishing-regression',
     'geometry-quality',
     'project-insertion','rebuild-performance','core-tools-regressions','d-buckle-boundary','history-compatibility','keyring-history','rod-junction','source-free-junction',

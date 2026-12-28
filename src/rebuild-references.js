@@ -1,7 +1,8 @@
 import {captureSurfaceBridgeReferences,inspectSurfaceBridgeReferences,rebindSurfaceBridgeReferences} from './modeling/feature-references/bridge.js';
 import {legacyChamferEdges} from './modeling/feature-references/contract.js';
-import {revolutionRoles,extrudedRimRoles,draftedStockRoles} from './modeling/feature-references/geometry.js';
-import {inspectReferenceGeometry,staleTopology,withDrillPlaneRoles,withEndPlaneGuards} from './modeling/feature-references/geometry.js';
+import {patternRoles} from './modeling/feature-references/pattern-roles.js';
+import {revolutionRoles,extrudedRimRoles,draftedStockRoles,inspectReferenceGeometry,
+  staleTopology,withDrillPlaneRoles,withEndPlaneGuards} from './modeling/feature-references/geometry.js';
 import {captureExtendedReferences,captureFeatureReferences,featureReferencesCover,rebindExtendedReferences,rebindFeatureReferences,supportedReferencePaths} from './modeling/feature-references/feature.js';
 import {multiSourceReferenceSlots,signedFaceOperations} from './modeling/feature-references/contract.js';
 import {captureHolePointSupport,capturePlanePointSupport,followHolePoint,followLogoPoint,isSingleFaceLogo} from './modeling/feature-references/follow-face.js';
@@ -29,7 +30,8 @@ export function refreshCheckpointReferences(feature, inputs, cad, updates, histo
   }
   const refreshable = (feature.op === 'faceHole' && feature.params.followFace !== true) ||
     feature.op === 'surfaceBridge' || feature.op === 'blendCurve' || feature.op==='extendCurve'||feature.op==='splitCurve'||feature.op==='thickenFace';
-  if (!endPlaneOperations.has(feature.op) && !finishingOperations.has(feature.op) && !isSingleFaceLogo(feature) && feature.op!=='flattenFace' &&
+  const patterned=['linearPattern','circularPattern'].includes(history?.get(feature.refs?.[0])?.op);
+  if (!patterned && !endPlaneOperations.has(feature.op) && !finishingOperations.has(feature.op) && !isSingleFaceLogo(feature) && feature.op!=='flattenFace' &&
       (!refreshable || !saved.bindings.some(({selection}) =>
         selection.anchors[0].role == null && selection.kind === (['faceHole','thickenFace'].includes(feature.op) ? 'face' : 'edge')))) return;
   // An already restored result only needs stronger evidence from its exact
@@ -122,6 +124,7 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
         geometry.faces=[{...face,role:`single-spline-sheet:${face.orientation}`}];
       }
     }
+    geometry=patternRoles(geometry,shape,cad,source,inputs);
     const {params,bindings}=record?rebindFeatureReferences(geometry,record,{sourceFeatureId,params:legacy||feature.params,operation:feature.op}):
       {params:feature.params,bindings:[]};
     if(legacy){

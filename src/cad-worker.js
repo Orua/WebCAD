@@ -57,12 +57,12 @@ export function handleKernelRequest({data}) {
       else if(type==='rebuild'){
         const selectedShape=id=>engine.active.has(id)?engine.activeShape(id):null;
         const ticket=data.selectionTicket??(data.selectionIntent?
-          captureViewportSelectionReferences(selectedShape(data.selectionIntent.bodyId),cadlib,data.selectionIntent):null);
+          captureViewportSelectionReferences(selectedShape(data.selectionIntent.bodyId),cadlib,data.selectionIntent,engine):null);
         const deferMassProperties=data.deferMassProperties==='adaptive'?'adaptive':data.deferMassProperties===true;
         result=await rebuildWithPool(engine,data.document,{captureReferences:true,displayCoarsen:data.displayCoarsen||1,deferMassProperties});
         if(ticket){
           result.selectionTicket=ticket;
-          result.selectionRecovery=resolveViewportSelectionReferences(selectedShape(ticket.intent.bodyId),cadlib,ticket);
+          result.selectionRecovery=resolveViewportSelectionReferences(selectedShape(ticket.intent.bodyId),cadlib,ticket,engine);
         }
         if(data.workbenchOutputIds)result.workbenchOutputs=engine.workbenchOutputMeasurements(data.workbenchOutputIds);
         const snapshotStart=performance.now(),before=engine.snapshotEncodeCount||0;

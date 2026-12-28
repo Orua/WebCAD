@@ -308,6 +308,134 @@ inline bool mapCylinderSeam(Geom_BSplineCurve& curve, const gp_Trsf& placement,
   return true;
 }
 
+// For ruled walls aligned with the deformation axis the section map is
+// affine at every station. Use one world-space polynomial for the wall and
+// every trim, including oblique edges and seams. A twist uses a cubic
+// Hermite rotation times a linear generator (degree four). A taper is the
+// exact product of two linear functions. Insert both clamp planes explicitly.
+struct SectionMap {
+  const Field& field;
+  std::vector<double> levels;
+  int degree;
+  explicit SectionMap(const Field& f) : field(f), degree(f.kind=="twist"?4:2) {}
+  double height(const gp_Pnt& p) const { return toArray(p)[field.axis]; }
+
+  bool prepare(const TopoDS_Shape& source) {
+    if (field.kind!="twist" && field.kind!="taper") return false;
+    const gp_Dir axis(field.axis==0, field.axis==1, field.axis==2);
+    for (TopExp_Explorer it(source,TopAbs_FACE); it.More(); it.Next()) {
+      const BRepAdaptor_Surface s(TopoDS::Face(it.Current()),true);
+      if (s.GetType()==GeomAbs_Plane) {
+        const auto frame=s.Plane().Position();
+        if (std::abs(frame.XDirection().Dot(axis))>1e-10 &&
+            std::abs(frame.YDirection().Dot(axis))>1e-10) return false;
+      } else if (s.GetType()==GeomAbs_Cylinder) {
+        if (!s.Cylinder().Axis().Direction().IsParallel(axis,1e-10)) return false;
+      } else if (s.GetType()==GeomAbs_Cone) {
+        if (!s.Cone().Axis().Direction().IsParallel(axis,1e-10)) return false;
+      } else return false;
+    }
+    const int steps=degree==4?std::max(1,int(std::ceil(std::abs(field.angle)*60/pi))):1;
+    for (int i=0;i<=steps;++i) levels.push_back(field.x0+(field.x1-field.x0)*i/steps);
+    for (TopExp_Explorer it(source,TopAbs_VERTEX); it.More(); it.Next())
+      levels.push_back(height(BRep_Tool::Pnt(TopoDS::Vertex(it.Current()))));
+    std::sort(levels.begin(),levels.end());
+    levels.erase(std::unique(levels.begin(),levels.end(),[](double a,double b){return std::abs(a-b)<1e-8;}),levels.end());
+    return levels.size()<=110;
+  }
+  std::vector<double> cuts(double lo,double hi) const {
+    std::vector<double> result{0};
+    for (double z:levels) {
+      const double t=(z-lo)/(hi-lo);
+      if (t>1e-10 && t<1-1e-10 && std::min(std::abs(z-lo),std::abs(z-hi))>1e-8) result.push_back(t);
+    }
+    result.push_back(1);
+    std::sort(result.begin(),result.end());
+    return result;
+  }
+
+  // The control of the section transform at index j acts on a fixed point.
+  // Along the section axis the coordinate is supplied by the generator.
+  std::array<double,3> coefficient(std::array<double,3> p,double a,double b,int j) const {
+    const int i=field.axis, u=(i+1)%3, v=(i+2)%3;
+    const double h=p[i];
+    p[i]=2*j<degree?a:b;
+    auto q=field.map(p);
+    q[i]=h;
+    if (degree==4 && (j==1 || j==2) && (a+b)/2>field.x0 && (a+b)/2<field.x1) {
+      const double dt=(b-a)*field.angle/((field.x1-field.x0)*3)*(j==1?1:-1);
+      const double x=q[u]-field.center[u], y=q[v]-field.center[v];
+      q[u]-=dt*y; q[v]+=dt*x;
+    }
+    return q;
+  }
+  template<typename Set>
+  void controls(const gp_Pnt& start,const gp_Pnt& finish,const std::vector<double>& grid,Set set) const {
+    const auto first=toArray(start),last=toArray(finish);
+    auto at=[&](double t){
+      auto p=first;
+      for (int i=0;i<3;i++)p[i]+=(last[i]-first[i])*t;
+      return p;
+    };
+    int n=1;
+    for (size_t k=1;k<grid.size();k++){
+      const auto a=at(grid[k-1]), b=at(grid[k]);
+      const double h0=a[field.axis],h1=b[field.axis];
+      for (int j=k==1?0:1;j<=degree;j++){
+        auto p=coefficient(a,h0,h1,std::min(j,degree-1));
+        const auto q=coefficient(b,h0,h1,std::max(j-1,0));
+        for(int i=0;i<3;i++)p[i]+=(q[i]-p[i])*j/degree;
+        set(n++,from(p));
+      }
+    }
+  }
+
+  bool surface(Geom_BSplineSurface& s,const gp_Trsf& tr) const {
+    const int nu=s.NbUPoles(),nv=s.NbVPoles();
+    const auto pole=[&](int u,int v){return s.Pole(u,v).Transformed(tr);};
+    const double a=height(pole(1,1)), b=height(pole(nu,nv));
+    if (std::abs(a-b)<1e-9) return false;
+    const bool alongU=std::abs(height(pole(nu,1))-a)>1e-9;
+    if (alongU?(nu!=2||s.UDegree()!=1||s.IsUPeriodic()):(nv!=2||s.VDegree()!=1||s.IsVPeriodic())) return false;
+    const int across=alongU?nv:nu;
+    for (int i=1;i<=across;i++) {
+      if (std::abs(height(alongU?pole(1,i):pole(i,1))-a)>1e-8 ||
+          std::abs(height(alongU?pole(2,i):pole(i,2))-b)>1e-8 ||
+          std::abs(alongU?s.Weight(1,i)-s.Weight(2,i):s.Weight(i,1)-s.Weight(i,2))>1e-12) return false;
+    }
+    const auto grid=cuts(a,b);
+    const auto inverse=tr.Inverted();
+    const double lo=alongU?s.UKnot(1):s.VKnot(1),hi=alongU?s.UKnot(2):s.VKnot(2);
+    if(across>500)throw std::runtime_error("Axial section exceeds the spline budget");
+    s.IncreaseDegree(alongU?degree:s.UDegree(),alongU?s.VDegree():degree);
+    for (size_t i=1;i+1<grid.size();i++) {
+      const double t=lo+(hi-lo)*grid[i];
+      if(alongU)s.InsertUKnot(t,degree,1e-12);
+      else s.InsertVKnot(t,degree,1e-12);
+    }
+    const int count=alongU?s.NbUPoles():s.NbVPoles();
+    if(count!=int(grid.size()-1)*degree+1)throw std::runtime_error("Invalid section grid on ruled wall");
+    for(int i=1;i<=across;i++){
+      const auto start=alongU?pole(1,i):pole(i,1),finish=alongU?pole(count,i):pole(i,count);
+      controls(start,finish,grid,[&](int n,const gp_Pnt& p){s.SetPole(alongU?n:i,alongU?i:n,p.Transformed(inverse));});
+    }
+    return true;
+  }
+  bool edge(Geom_BSplineCurve& c,const gp_Trsf& tr) const {
+    if(c.Degree()!=1||c.NbPoles()!=2||c.IsRational()||c.IsPeriodic())return false;
+    const auto a=c.Pole(1).Transformed(tr),b=c.Pole(2).Transformed(tr);
+    if(std::abs(height(a)-height(b))<1e-9)return false;
+    const auto grid=cuts(height(a),height(b));
+    const double lo=c.Knot(1),hi=c.Knot(2);
+    const auto inverse=tr.Inverted();
+    c.IncreaseDegree(degree);
+    for(size_t i=1;i+1<grid.size();i++)c.InsertKnot(lo+(hi-lo)*grid[i],degree,1e-12);
+    if(c.NbPoles()!=int(grid.size()-1)*degree+1)throw std::runtime_error("Invalid section grid on trim");
+    controls(a,b,grid,[&](int n,const gp_Pnt& p){c.SetPole(n,p.Transformed(inverse));});
+    return true;
+  }
+};
+
 inline void refine(Geom_BSplineCurve& curve, int divisions) {
   std::vector<std::pair<double, double>> spans;
   for (int i = 1; i < curve.NbKnots(); ++i) { const double a = curve.Knot(i), b = curve.Knot(i + 1); if (b - a > 1e-12) spans.emplace_back(a, b); }
@@ -558,6 +686,8 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
     std::max(refineTwist ? 64 : 4, static_cast<int>(std::ceil(std::abs(field.angle) / (pi / 20)))) : 4;
   const int fitSegments = refineTrim ? 192 : 64;
   const int axialSpans = cylinderSpans(source, field);
+  SectionMap sectionMap(field);
+  const bool sharedSections=!axialSpans&&sectionMap.prepare(source);
   const bool transverse = transverseCylinder(source,field);
   std::set<int> affineCaps;
   int faceCount = 0, edgeCount = 0, poleCount = 0;
@@ -572,7 +702,8 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
       ++faceCount;
       continue;
     }
-    if (axialSpans && mapCylinderSurface(*surface, location.Transformation(), field, axialSpans)) {
+    if ((sharedSections&&sectionMap.surface(*surface,location.Transformation())) ||
+        (axialSpans && mapCylinderSurface(*surface, location.Transformation(), field, axialSpans))) {
       poleCount += surface->NbUPoles() * surface->NbVPoles();
       builder.UpdateFace(face, surface, location, BRep_Tool::Tolerance(face));
       ++faceCount;
@@ -603,7 +734,8 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
     auto curve = Handle(Geom_BSplineCurve)::DownCast(base);
     if (curve.IsNull()) throw std::runtime_error("NURBS conversion left a non-B-spline trim edge; source was preserved");
     curve = Handle(Geom_BSplineCurve)::DownCast(curve->Copy()); const auto inverse = location.Transformation().Inverted();
-    if (axialSpans && mapCylinderSeam(*curve, location.Transformation(), field, axialSpans)) {
+    if ((sharedSections&&sectionMap.edge(*curve,location.Transformation())) ||
+        (axialSpans && mapCylinderSeam(*curve, location.Transformation(), field, axialSpans))) {
       poleCount += curve->NbPoles();
       builder.UpdateEdge(edge, curve, location, BRep_Tool::Tolerance(edge));
       ++edgeCount;

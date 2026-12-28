@@ -1,4 +1,33 @@
 {
+  "patternSelectionsAndRuledSections": {
+    "sourcePaths": [
+      "services/WebCADServices/native/occt-worker/deform.hxx",
+      "src/cad-kernel.js",
+      "src/cad-worker.js",
+      "src/modeling/feature-references/geometry.js",
+      "src/modeling/feature-references/pattern-roles.js",
+      "src/modeling/feature-references/selection.js",
+      "src/rebuild-references.js",
+      "src/viewport/edge-picking.js"
+    ],
+    "localImpact": "Trace pattern selections to a unique prototype and occurrence. Use the same mapping for viewport and persistent machining references. Resolve projected subpixel ties by depth.",
+    "servicesImpact": "The service API is unchanged. Native deformation uses shared source compiled for the browser.",
+    "nativeImpact": "Use shared axial stations for eligible ruled walls and trims. Interpolate the rotation in section space and multiply by the linear generator. Include partial-range clamp planes.",
+    "logoImpact": "A repeated planar machining face follows its occurrence when it remains uniquely identifiable.",
+    "contractImpact": "Preserve prototype, occurrence, and selected side. Fail on vanished radial edges. Keep strict STEP and section tolerances.",
+    "documentImpact": "Extend guarded roles without changing the persisted selection format. Existing selections acquire the new evidence on matching replay.",
+    "cacheImpact": "Feature signatures include the new roles. Viewport selection uses committed pattern parameters.",
+    "requiredTests": [
+      "tests/pattern-and-section-regression.test.mjs",
+      "tests/edge-picking.test.mjs",
+      "tests/turned-stock-regression.test.mjs",
+      "tests/parametric-support-regression.test.mjs",
+      "tests/browser-geometry.test.mjs",
+      "tests/loft-and-bend-regression.test.mjs",
+      "tests/dependent-geometry-regression.test.mjs",
+      "tests/history-selector-coverage.test.mjs"
+    ]
+  },
   "turnedAndDraftedSupports": {
     "sourcePaths": [
       "services/WebCADServices/native/occt-worker/deform.hxx",

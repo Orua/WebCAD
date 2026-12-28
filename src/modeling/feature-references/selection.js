@@ -1,4 +1,5 @@
 import { isWasmMemoryError } from '../io/display-budget.js';
+import {patternRoles} from './pattern-roles.js';
 import { captureTopologySelection, inspectReferenceGeometry, resolveTopologySelection } from './geometry.js';
 
 const messages = {
@@ -18,12 +19,12 @@ function failure(intent, error) {
 }
 
 /** Called while the active geometry still belongs to the old committed selection. */
-export function captureViewportSelectionReferences(shape, cad, intent) {
+export function captureViewportSelectionReferences(shape, cad, intent, engine) {
   if (!intent) return null;
   if (!shape) return cleared(intent, 'missing');
   if (shape.geometryType === 'mesh' || !shape.wrapped) return cleared(intent, 'unsupported');
   try {
-    const geometry = inspectReferenceGeometry(shape, cad);
+    const geometry = patternRoles(inspectReferenceGeometry(shape,cad),shape,cad,engine?.patternSources?.get(intent.bodyId),engine?.shapes);
     const snapshot = captureTopologySelection(geometry, {
       sourceFeatureId: intent.bodyId, kind: intent.kind, ids: intent.ids, point: intent.point,
     });
@@ -32,13 +33,13 @@ export function captureViewportSelectionReferences(shape, cad, intent) {
 }
 
 /** Called after the same rebuild or preview generation produces current active geometry. */
-export function resolveViewportSelectionReferences(shape, cad, ticket) {
+export function resolveViewportSelectionReferences(shape, cad, ticket, engine) {
   if (!ticket || ticket.status !== 'captured') return ticket;
   const { intent, snapshot } = ticket;
   if (!shape) return cleared(intent, 'missing');
   if (shape.geometryType === 'mesh' || !shape.wrapped) return cleared(intent, 'unsupported');
   try {
-    const geometry = inspectReferenceGeometry(shape, cad);
+    const geometry = patternRoles(inspectReferenceGeometry(shape,cad),shape,cad,engine?.patternSources?.get(intent.bodyId),engine?.shapes);
     const { ids, bindings } = resolveTopologySelection(geometry, snapshot, { sourceFeatureId: intent.bodyId });
     const rows = intent.kind === 'face' ? geometry.faces : geometry.edges;
     const geomType = ids.length === 1 ? rows.find(row => row.id === ids[0])?.type : null;

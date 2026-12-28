@@ -324,12 +324,14 @@ export function revolutionRoles(geometry,shape,cad){
       if(e.type!=='CIRCLE')return e;
       const cap=caps.find(f=>e.adjacentFaceIds.includes(f.id)),wall=sides.findIndex(f=>e.adjacentFaceIds.includes(f.id));
       if(!cap||wall<0)return e;
-      return {...e,role:JSON.stringify(['turned-rim',cap.role,wall])};
+      const role=JSON.stringify(['turned-rim',cap.role,wall]);
+      return {...e,role,selectionGuard:contractHash([role,inner.vector,inner.offset])};
     });
     const roles=mapped.filter(e=>e.type==='CIRCLE').map(e=>e.role);
     if(roles.some(r=>!r?.startsWith('["turned-rim",'))||new Set(roles).size!==4)return geometry;
     const topologyGuard=contractHash(['annular-section',inner.vector,inner.offset,faces.length,edges.length,roles.sort()]);
-    return {...geometry,edges:mapped,topologyGuard};
+    return {...geometry,edges:mapped,topologyGuard,faces:faces.map(f=>caps.includes(f)?
+      {...f,selectionGuard:contractHash(['annular-end',inner.vector,inner.offset,f.role])}:f)};
   }finally{native.forEach(dispose);}
 }
 
@@ -348,7 +350,8 @@ export function extrudedRimRoles(geometry,shape,cad){
          Math.abs(cad.measureLength(edge)/circle.radius-Math.PI)>1e-6)return e;
       const radial=unit(subtract(tuple(edge.pointAt(.5)),circle.center));
       if(!radial)return e;
-      return {...e,role:JSON.stringify(['profile-half-rim',end.role,wall.role,radial.map(quantize)])};
+      const role=JSON.stringify(['profile-half-rim',end.role,wall.role,radial.map(quantize)]);
+      return {...e,role,selectionGuard:contractHash(['profile-bore',role])};
     })};
   }finally{native.forEach(dispose);}
 }
@@ -441,7 +444,9 @@ export function resolveTopologySelection(geometry, snapshot, { sourceFeatureId }
     let method = 'exact';
     // A quarter turn can put a different material edge on exactly the old
     // line. Enforce corner identity when both versions proved a rigid box.
-    let matches = rows.filter(row => row.exact === anchor.exact &&
+    const member=typeof anchor.role==='string'&&
+      (anchor.role.startsWith('pattern:')||anchor.role.startsWith('["turned-rim",'));
+    let matches = rows.filter(row => row.exact === anchor.exact && (!member||row.role===anchor.role) &&
       (!row.materialEdge || typeof anchor.role!=='string'||!anchor.role.startsWith('["rigid-box",') || row.role===anchor.role));
     if(!matches.length&&snapshot.kind==='edge'&&geometry.priorGuard&&snapshot.topologyGuard===geometry.priorGuard)
       matches=rows.filter(row=>row.priorSpline===anchor.exact);
