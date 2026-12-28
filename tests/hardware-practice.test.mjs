@@ -52,3 +52,70 @@ test('complete practice batches pass the public API with exact kernel geometry a
     near(measured[1].bounds.max[2]-measured[1].bounds.min[2],32);
   }finally{kernel.dispose();}
 });
+
+import {exerciseAdjustableHardware} from './adjustable-hardware-cases.mjs';
+
+test('seven adjustable hardware chains rebuild, reopen, export and restore', async()=>{
+  const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
+  await exerciseAdjustableHardware(oc);
+});
+
+import {adjustableHardware} from '../docs/examples/adjustable-hardware.js';
+import {findRecipeRecovery,selectAdjustableHardware} from '../docs/examples/adjustable-hardware-guide.js';
+import {KNOWLEDGE_ROUTES} from '../src/agent-knowledge.js';
+import {readDocs} from '../src/page-api-docs.js';
+
+test('adjustable hardware recipe discovery, semantic selection and stop conditions',()=>{
+  const questions=[
+    ['板上四角钻四个通孔，边距相同','矩形底板的四个角孔'],
+    ['衬套同轴两档，顶端平底沉孔','轴套带一个台阶孔和中央通孔'],
+    ['圆盘的节圆均布六个通孔','圆法兰按 PCD 定位八孔'],
+    ['圆角铭牌开长圆通槽','板子四角圆角，做腰形通孔'],
+    ['等壁开口盒底部做泄水孔','方盆要底部中心排水'],
+    ['圆线 D扣 上半圆，下方用直杆','圆截面半圆框，底边用直弦相交'],
+    ['闭合环的线径从东侧到西侧渐粗','整圈圆环粗细变化，线径两侧对称'],
+  ];
+  const negatives=[
+    ['四角有四个盲孔的板',0],['轴套顶部锥形埋头孔',1],
+    ['圆法兰均布孔',2],['圆角牌上开竖直槽',3],
+    ['开口盒做侧排水',4],['圆线 D 扣用直弦与半圆相切',5],['闭合等径圆线环',6],
+  ];
+  const records=[];
+  const recipes=Object.entries(adjustableHardware);
+  for(const [index,[id,recipe]] of recipes.entries()){
+    const route=KNOWLEDGE_ROUTES.find(r=>r.id=== 'modeling.recipe.'+id);
+    assert.equal(route.readFirst,'recipes.'+id);
+    assert.match(JSON.stringify(readDocs({docId:route.readFirst})),/runAdjustableHardware/);
+    for(const query of questions[index]){
+      const result=selectAdjustableHardware(query,recipe.params);
+      assert.equal(result.status,'ready',query);
+      assert.equal(result.id,id,query);
+      assert(result.steps.some(step=>step.method==='add'));
+      records.push({query,id,status:result.status});
+    }
+  }
+  for(const [query,index] of negatives){
+    const result=selectAdjustableHardware(query,index===2?{}:recipes[index][1].params);
+    assert(['unmatched','needs-input'].includes(result.status),query);
+    assert.equal(result.steps,undefined);
+    records.push({query,status:result.status});
+  }
+  const failures=[
+    [{code:'PROFILE_CONSTRAINT_UNSUPPORTED'},'constrained-rounding'],
+    [{code:'STALE_REFERENCE'},'stale-support'],
+    [{code:'GEOMETRY_INVALID',recipe:'straight-chord-d-buckle',step:'crown'},'d-sweep'],
+    [{recipe:'variable-wire-ring',diameterSpread:0,targetSpread:2},'constant-ring'],
+    [{code:'NO_MATERIAL_REMOVED'},'empty-drill'],
+    [{code:'PROFILE_INVALID',message:'环的相邻端点未闭合'},'open-section'],
+  ];
+  for(const [failure,id] of failures){
+    const recovery=findRecipeRecovery(failure);
+    assert.equal(recovery.id,id);
+    assert(recovery.keep&&recovery.repair&&recovery.verify&&recovery.stop);
+    assert.match(JSON.stringify(readDocs({docId:'api.modeling.problems.recipe-recovery'})),new RegExp(id));
+    records.push({failure,id,stop:recovery.stop});
+  }
+  if(process.env.WEBCAD_HARDWARE_EVIDENCE){
+    fs.writeFileSync(process.env.WEBCAD_HARDWARE_EVIDENCE+'/routing.json',JSON.stringify(records,null,2));
+  }
+});
