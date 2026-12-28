@@ -58,15 +58,15 @@
     "scale": "dimensionless"
   },
   "coordinateConvention": "Full cylinder centered on Z, base at [0,0,0], top at Z=height. radius is the cross-section radius, not diameter. Explicit placement transforms this local geometry.",
-  "title": "Cylinder on +Z from origin",
+  "title": "Cylinder on local +Z before placement",
   "category": "creation",
   "synonyms": [
     "cylinder",
-    "Cylinder on +Z from origin",
+    "Cylinder on local +Z before placement",
     "cylinder operation",
     "圆柱"
   ],
-  "description": "Cylinder on +Z from origin",
+  "description": "Cylinder on local +Z before placement",
   "schemaHash": "sha256:a220f2281b98d86c1c56c176c29af7d5c6a39f60edfb18e10495fd284df60b2e",
   "apiCompatibility": [
     "page-v2"
@@ -127,17 +127,19 @@
     }
   ],
   "knownUnsupportedCases": [
-    "Z轴圆柱，radius是半径，height为轴向长度。"
+    "Local cylinder starts at the model origin and grows on +Z. Omitted placement uses the work frame (initially world origin) with source anchor model-origin. Agent/API inserts do not silently stack the frame; a user insert may lift it 0.05 mm. Read the work frame and body bounds. Do not treat the tool note as a promise that every new solid appears at world [0,0,0] after the anchor has moved."
   ],
+  "exampleNotes": {
+    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
+    "validation": "strict-parameter-schema"
+  },
   "minimalExample": {
     "op": "cylinder",
     "params": {
       "radius": 10,
       "height": 20
     },
-    "refs": [],
-    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
-    "validation": "strict-parameter-schema"
+    "refs": []
   },
   "normalExample": {
     "op": "cylinder",
@@ -145,9 +147,7 @@
       "radius": 10,
       "height": 20
     },
-    "refs": [],
-    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
-    "validation": "strict-parameter-schema"
+    "refs": []
   },
   "invalidExamples": [
     {
@@ -191,9 +191,9 @@
     "kernel": "See test run report; card generation is not proof of kernel execution."
   },
   "contract": {
-    "purpose": "Cylinder on +Z from origin",
+    "purpose": "Cylinder on local +Z before placement",
     "whenToUse": [
-      "Z轴圆柱，radius是半径，height为轴向长度。"
+      "Local cylinder starts at the model origin and grows on +Z. Omitted placement uses the work frame (initially world origin) with source anchor model-origin. Agent/API inserts do not silently stack the frame; a user insert may lift it 0.05 mm. Read the work frame and body bounds. Do not treat the tool note as a promise that every new solid appears at world [0,0,0] after the anchor has moved."
     ],
     "whenNotToUse": [
       {
@@ -301,9 +301,7 @@
           "radius": 10,
           "height": 20
         },
-        "refs": [],
-        "referenceInstructions": "Resolve body IDs from get_state_v2. Numeric topology examples are placeholders: query the actual current body; never assume faceId/edgeId 0 has a spatial meaning.",
-        "validation": "strict-parameter-schema"
+        "refs": []
       },
       "normal": {
         "op": "cylinder",
@@ -311,9 +309,7 @@
           "radius": 10,
           "height": 20
         },
-        "refs": [],
-        "referenceInstructions": "Resolve body IDs from get_state_v2. Numeric topology examples are placeholders: query the actual current body; never assume faceId/edgeId 0 has a spatial meaning.",
-        "validation": "strict-parameter-schema"
+        "refs": []
       },
       "invalid": [
         {
@@ -329,7 +325,7 @@
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "box",
@@ -343,16 +339,16 @@
     ],
     "synonyms": [
       "cylinder",
-      "Cylinder on +Z from origin",
-      "Cylinder on +Z from origin",
+      "Cylinder on local +Z before placement",
+      "Cylinder on local +Z before placement",
       "cylinder operation"
     ],
     "status": "experimental",
     "sourcePaths": []
   },
-  "purpose": "Cylinder on +Z from origin",
+  "purpose": "Cylinder on local +Z before placement",
   "whenToUse": [
-    "Z轴圆柱，radius是半径，height为轴向长度。"
+    "Local cylinder starts at the model origin and grows on +Z. Omitted placement uses the work frame (initially world origin) with source anchor model-origin. Agent/API inserts do not silently stack the frame; a user insert may lift it 0.05 mm. Read the work frame and body bounds. Do not treat the tool note as a promise that every new solid appears at world [0,0,0] after the anchor has moved."
   ],
   "whenNotToUse": [
     {
@@ -418,14 +414,15 @@
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "圆柱",
   "validationMode": "strict-normalization",
   "documentLimits": {
     "maxFeatures": 2000,
-    "maxBytes": 104857600,
+    "maxBytes": 209715200,
     "preflightReserveBytes": 4096
   },
   "placementPolicy": {
@@ -438,14 +435,237 @@
     "newCoordinates": "frame-local",
     "sourceAnchorRequired": true,
     "defaultInsertionAnchor": "bottom-center",
+    "automaticArrangement": false,
     "historyBinding": "snapshot",
     "previewSupported": true
   },
+  "placementSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "const": 1
+      },
+      "frame": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "world"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "origin": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "quaternion": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                },
+                "description": "Normalized quaternion [x,y,z,w]; runtime verifies unit length."
+              }
+            },
+            "required": [
+              "kind",
+              "origin",
+              "quaternion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "work"
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "expectedFrameVersion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "saved"
+              },
+              "frameId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "frameId",
+              "expectedFrameVersion"
+            ]
+          }
+        ]
+      },
+      "sourceAnchor": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "model-origin",
+                  "bottom-center",
+                  "bounds-center"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "point"
+              },
+              "point": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "point"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "named"
+              },
+              "anchorId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind",
+              "anchorId"
+            ]
+          }
+        ]
+      }
+    },
+    "required": [
+      "version",
+      "frame"
+    ]
+  },
+  "callSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "op": {
+        "const": "cylinder"
+      },
+      "params": {
+        "type": "object",
+        "description": "Use this card inputSchema"
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "placement": {
+        "type": "object",
+        "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
+      }
+    },
+    "required": [
+      "op",
+      "params"
+    ]
+  },
+  "schemaRefs": {
+    "params": "inputSchema",
+    "placement": "placementSchema"
+  },
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "run",
+    "step": {
+      "method": "add",
+      "args": "Use callSchema; opVersion/schemaHash filled by run"
+    }
+  },
   "runtimeAvailability": "requires_ready_page",
   "additionalDocs": [
-    "api.modeling-pitfalls"
+    "api.modeling-pitfalls",
+    "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "batchCapable": false,
+  "preparation": {
+    "method": "prepareOperation",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareOperation({context,op,params})",
+    "example": {
+      "op": "cylinder",
+      "params": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
   "selectionGuide": {
     "groupId": "primitives",
     "groupTitle": "基础实体与参数模型",
@@ -491,5 +711,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8a734945b1bd27fac5b831f9155545b1269faeed8c10e74ac04c999a25dbd9d9"
+  "docsHash": "sha256:3337a55d38c92bb47028db6328d5d5cb6ab280a28a6d6a04e7cdc6bf53bcf543"
 }

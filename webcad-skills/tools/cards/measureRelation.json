@@ -2,9 +2,17 @@
   "id": "measureRelation",
   "title": "measureRelation",
   "category": "page-method",
-  "version": "1.57.3",
+  "version": "2.2.0",
   "contextPolicy": "identity",
-  "description": "measureRelation({context,mode:\"shortest\"|\"centerDistance\"|\"axisAlignment\"|\"pointFace\"|\"parallelFaces\",first?,second?,face?,pointWorld?})；引用形式 {bodyId,kind:\"body\"|\"edge\"|\"face\",topologyId?}。",
+  "invocation": "page-or-batch",
+  "batchCapable": true,
+  "batchNote": "此方法可以放进 api.run，也可以页面直调。",
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "measureRelation",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "description": "measureRelation({context,mode:\"shortest\"|\"centerDistance\"|\"axisAlignment\"|\"pointFace\"|\"parallelFaces\"|\"planeSample\"|\"rayHits\"|\"sectionCompare\"|\"outlineRadius\"|\"reliefProfile\",first?,second?,face?,pointWorld?,plane?,offset?,samples?,includePoints?,direction?,startMm?,endMm?,side?,peakRangeMm?,valleyRangeMm?,minReliefMm?,maxLossMm?})；引用形式 {bodyId,kind:\"body\"|\"edge\"|\"face\",topologyId?}。reliefProfile 使用 first 和可选的 second，plane、offset、side 和采样方向同 sectionCompare。peakRangeMm、valleyRangeMm 各给两个递增坐标，默认共 257 站。minReliefMm 为最低高差，maxLossMm 为双对象最大允许损失。sectionCompare 需要 first、second 实体或面，plane:XY|XZ|YZ，offset 默认 0。沿平面第一轴从 startMm 到 endMm（递增）取 samples 4–512 站，默认 41。第二轴取 side:max（默认）或 min 外廓，返回第二对象减第一对象的采样偏差。outlineRadius 只传 first 实体、plane 和 offset，检查指定平面内的解析圆边。planeSample：first 为实体，plane XY|XZ|YZ + offset（世界坐标）+ samples 4–512（默认 64），一次返回该截面的环数、每环长度/面积/平面内宽高与总范围（includePoints:true 才附采样点），用于取机身某站位的宽高，不必建截面特征再 queryGeometry。rayHits：first 为实体，pointWorld 起点 + direction 方向，返回沿射线按距离排序的全部精确交点（hitCount、hits[{pointWorld,distanceMm}]、firstHit），用于量蒙皮某处到中心线的距离。",
   "synonyms": [
     "measureRelation",
     "几何关系测量",
@@ -12,10 +20,17 @@
     "轴夹角",
     "点到面",
     "有限对象最短距离",
-    "平行面"
+    "平行面",
+    "保护区剖面对比",
+    "峰谷高差",
+    "轮廓圆边半径",
+    "剖面同位读数",
+    "峰谷保形对比",
+    "同位差",
+    "轮廓圆边检查"
   ],
-  "inputContract": "measureRelation({context,mode:\"shortest\"|\"centerDistance\"|\"axisAlignment\"|\"pointFace\"|\"parallelFaces\",first?,second?,face?,pointWorld?})；引用形式 {bodyId,kind:\"body\"|\"edge\"|\"face\",topologyId?}。",
-  "outputContract": "分别返回有限 B-Rep 最短距离和见证点、两圆心距/轴夹角/同轴偏差、点到裁剪面的距离或平行面法向距离；只读。",
+  "inputContract": "measureRelation({context,mode:\"shortest\"|\"centerDistance\"|\"axisAlignment\"|\"pointFace\"|\"parallelFaces\"|\"planeSample\"|\"rayHits\"|\"sectionCompare\"|\"outlineRadius\"|\"reliefProfile\",first?,second?,face?,pointWorld?,plane?,offset?,samples?,includePoints?,direction?,startMm?,endMm?,side?,peakRangeMm?,valleyRangeMm?,minReliefMm?,maxLossMm?})；引用形式 {bodyId,kind:\"body\"|\"edge\"|\"face\",topologyId?}。reliefProfile 使用 first 和可选的 second，plane、offset、side 和采样方向同 sectionCompare。peakRangeMm、valleyRangeMm 各给两个递增坐标，默认共 257 站。minReliefMm 为最低高差，maxLossMm 为双对象最大允许损失。sectionCompare 需要 first、second 实体或面，plane:XY|XZ|YZ，offset 默认 0。沿平面第一轴从 startMm 到 endMm（递增）取 samples 4–512 站，默认 41。第二轴取 side:max（默认）或 min 外廓，返回第二对象减第一对象的采样偏差。outlineRadius 只传 first 实体、plane 和 offset，检查指定平面内的解析圆边。planeSample：first 为实体，plane XY|XZ|YZ + offset（世界坐标）+ samples 4–512（默认 64），一次返回该截面的环数、每环长度/面积/平面内宽高与总范围（includePoints:true 才附采样点），用于取机身某站位的宽高，不必建截面特征再 queryGeometry。rayHits：first 为实体，pointWorld 起点 + direction 方向，返回沿射线按距离排序的全部精确交点（hitCount、hits[{pointWorld,distanceMm}]、firstHit），用于量蒙皮某处到中心线的距离。",
+  "outputContract": "分别返回有限 B-Rep 最短距离和见证点、两圆心距/轴夹角/同轴偏差、点到裁剪面的距离、平行面法向距离、截面采样量测或射线交点；只读。reliefProfile 返回 baseline 和可选 candidate 的峰、谷、reliefMm，lossMm 为原高差减新高差。decision 为 measured、inside、outside 或 review；缺样、区域不足三站或极值触边时须复核。不同的直接导入件可回读 importFrames.deltaMm、rotationDiffers 和 different。对比使用工程世界坐标，不自动对齐。同一实体同一剖面可复用交线，调整范围或阈值会重新采样与判定。includePoints:true 直接返回 probe，含 stationAxis、valueAxis、unit、valid、maxAbsDeltaMm 及 rows[{station,first,second,delta}]，initial 是零基默认站。当前光标可用 getState({fields:[\"inspection\"]}) 的 inspection.relation.cursor 读取。includePoints:true 时 reliefProfile 对齐 baseline.stations[i] 与 candidate.stations[i]，沿平面第二轴取第二对象减第一对象，任一点缺失则同位差缺样。sectionCompare 返回 compared、missing、complete、maxAbsDeltaMm、worst，includePoints:true 附 stations，缺样不算零。outlineRadius 返回 groups[].center/radiusMm/edges/complete/maxTangentAngleDeg/maxSupportDeviationMm，缺配或歧义不判相切，支撑面偏差按每边 301 点采样。planeSample 未穿过实体时 intersects:false、loopCount:0，不报错。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -26,14 +41,296 @@
     "REVISION_CONFLICT",
     "CAPABILITY_UNAVAILABLE"
   ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "mode": {
+        "enum": [
+          "shortest",
+          "centerDistance",
+          "axisAlignment",
+          "pointFace",
+          "parallelFaces",
+          "planeSample",
+          "rayHits",
+          "sectionCompare",
+          "outlineRadius",
+          "reliefProfile"
+        ]
+      },
+      "peakRangeMm": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
+      },
+      "valleyRangeMm": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
+      },
+      "minReliefMm": {
+        "type": "number",
+        "minimum": 0
+      },
+      "maxLossMm": {
+        "type": "number",
+        "minimum": 0
+      },
+      "startMm": {
+        "type": "number"
+      },
+      "endMm": {
+        "type": "number"
+      },
+      "side": {
+        "enum": [
+          "min",
+          "max"
+        ]
+      },
+      "first": {
+        "type": "object"
+      },
+      "second": {
+        "type": "object"
+      },
+      "face": {
+        "type": "object"
+      },
+      "pointWorld": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      },
+      "plane": {
+        "enum": [
+          "XY",
+          "XZ",
+          "YZ"
+        ]
+      },
+      "offset": {
+        "type": "number"
+      },
+      "samples": {
+        "type": "integer",
+        "minimum": 4,
+        "maximum": 512
+      },
+      "includePoints": {
+        "type": "boolean"
+      },
+      "direction": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "required": [
+      "context",
+      "mode"
+    ]
+  },
+  "preparationSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "mode": {
+        "enum": [
+          "shortest",
+          "centerDistance",
+          "axisAlignment",
+          "pointFace",
+          "parallelFaces",
+          "planeSample",
+          "rayHits",
+          "sectionCompare",
+          "outlineRadius",
+          "reliefProfile"
+        ]
+      },
+      "peakRangeMm": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
+      },
+      "valleyRangeMm": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
+      },
+      "minReliefMm": {
+        "type": "number",
+        "minimum": 0
+      },
+      "maxLossMm": {
+        "type": "number",
+        "minimum": 0
+      },
+      "startMm": {
+        "type": "number"
+      },
+      "endMm": {
+        "type": "number"
+      },
+      "side": {
+        "enum": [
+          "min",
+          "max"
+        ]
+      },
+      "first": {
+        "type": "object"
+      },
+      "second": {
+        "type": "object"
+      },
+      "face": {
+        "type": "object"
+      },
+      "pointWorld": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      },
+      "plane": {
+        "enum": [
+          "XY",
+          "XZ",
+          "YZ"
+        ]
+      },
+      "offset": {
+        "type": "number"
+      },
+      "samples": {
+        "type": "integer",
+        "minimum": 4,
+        "maximum": 512
+      },
+      "includePoints": {
+        "type": "boolean"
+      },
+      "direction": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "required": [
+      "context",
+      "mode"
+    ]
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "measureRelation",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
   "selectionGuide": {
     "groupId": "inspection",
     "groupTitle": "测量、拓扑与质量检查",
-    "chooseWhen": "读取两个目标的最短距、中心距、平行度、轴关系等相互关系。",
+    "chooseWhen": "读取有限对象的最短距、中心距、轴关系、剖面同位读数、峰谷高差和轮廓圆边半径。",
     "alternatives": [
       {
         "id": "measure",
-        "chooseWhen": "读取一个体/面/边的尺寸面积体积，或明确点间距离。"
+        "chooseWhen": "读取一个体/面/边的尺寸面积体积，用 kind:region 读取轴对齐盒内的只读交集体积，或明确点间距离。"
       },
       {
         "id": "queryGeometry",
@@ -56,8 +353,20 @@
         "chooseWhen": "沿明确射线测局部厚度；不代表整件最小壁厚证明。"
       },
       {
+        "id": "surfaceAnalysis",
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+      },
+      {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "沿共边两侧原边界续面，验证下降截面和孔区贯通，预览或提交唯一闭合实体。"
+      },
+      {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -75,5 +384,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7ee1ae0423739d54423117231be10a761279a577b05778f40897a0cdfd038824"
+  "docsHash": "sha256:0dba7e5125c034145b91f16720ba7fa084272afd9a62d6660acf40c4d438263f"
 }

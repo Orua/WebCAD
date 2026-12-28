@@ -8,6 +8,10 @@
         "type": "boolean",
         "description": "Keep original tools"
       },
+      "renameTarget": {
+        "type": "boolean",
+        "description": "Name the result body after this boolean step instead of keeping the target body name"
+      },
       "fuzzyMm": {
         "type": "number",
         "minimum": 0,
@@ -23,10 +27,53 @@
         ],
         "description": "Explicit OCCT glue mode; default off."
       },
+      "verifyMaterial": {
+        "type": "boolean",
+        "description": "Opt-in local exact source-minus-result containment check before seam blending. Reject on missing material or failed verification; reports booleanReport.materialCoverage. Adds one Boolean cut per source; Does not change legacy topology strategy."
+      },
+      "requireConnected": {
+        "type": "boolean",
+        "description": "Require exactly one resulting solid. Reject and preserve all inputs for a disconnected result."
+      },
       "blendRadiusMm": {
-        "type": "number",
-        "description": "Requested seam radius (mm)",
-        "exclusiveMinimum": 0
+        "oneOf": [
+          {
+            "type": "number",
+            "description": "Exact radius in mm (mm)",
+            "exclusiveMinimum": 0
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "maxMm",
+              "minMm"
+            ],
+            "properties": {
+              "maxMm": {
+                "type": "number",
+                "description": "Maximum radius (mm)",
+                "exclusiveMinimum": 0,
+                "maximum": 10000
+              },
+              "minMm": {
+                "type": "number",
+                "description": "Minimum radius (mm)",
+                "exclusiveMinimum": 0
+              },
+              "stepRatio": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "exclusiveMaximum": 1
+              },
+              "maxAttempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
+              }
+            }
+          }
+        ]
       },
       "blendMode": {
         "type": "string",
@@ -88,7 +135,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. refs[0] is the target. Optional keepTools preserves refs[1..] as separate original bodies. Each fusion must retain at least the volume of its largest operand and may not exceed their summed volume; GEOMETRY_INVALID rolls back a result outside this material range. Default unions in histories with ordinal face/edge selections retain the original sequential recipe and serial rebuild. Other unions use one non-destructive multi-argument fuse, validate BRep and material volume, and permits one bbox-cluster/sequential recovery. booleanReport records the actual strategy; failure report identifies input IDs and bounding-box centers.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. refs[0] is the target. The result body keeps the target body display name; the boolean name only labels the history step (renameTarget:true names the body after the step). Optional keepTools preserves refs[1..] as separate original bodies. Each fusion must retain at least the volume of its largest operand and may not exceed their summed volume; GEOMETRY_INVALID rolls back a result outside this material range. If the operands do not share material, the step may still commit as a compound: booleanReport.fused=false and a warning 未融合、仍为 N 个实体; this is not a single solid. Subsequent fillet requires one solid. For a design that requires physical continuity, explicitly set requireConnected:true and verify the reported solid count. Generic union can still produce a compound. Default unions in histories with ordinal face/edge selections retain the original sequential recipe and serial rebuild. Local multi-fuse validates the BRep, volume and six input extents before any seam blend. A result that loses an input extent beyond the numeric margin plus the explicit fuzzy tolerance fails atomically with report.sourceCoverage.missing (source index, axis, side, missing mm). No automatic tolerance increase follows this failure. Other recoverable errors may use the existing bbox-cluster/sequential recovery. booleanReport records the actual strategy. verifyMaterial:true additionally checks each exact source minus the unblended result, with a per-source tolerance of 1e-7 + sourceVolumeMm3*1e-8 mm3. Bounding extents alone do not establish containment. This optional check is local-only and may be expensive; failure is atomic and does not silently fall back to volume-only checks. A seam blend may intentionally remove material after the coverage check. Scalar blendRadiusMm is exact: no automatic radius reduction; an explicit minMm/maxMm object authorizes at most 6 attempts; no reliable sharp seam or failed blend rejects the entire step without committing an unblended Boolean. Seam union accepts 2–33 single-solid inputs and one connected result; constant seam radius or an explicit bounded search range. ",
   "title": "Fuse bodies",
   "category": "modification",
   "synonyms": [
@@ -99,10 +146,11 @@
     "并集",
     "布尔合并",
     "布尔相加",
-    "boolean union"
+    "boolean union",
+    "boolean"
   ],
   "description": "Fuse bodies",
-  "schemaHash": "sha256:0afca952356208fcc49b8df34e475eefcd8363536d6ba4b859a3ea71cb665c57",
+  "schemaHash": "sha256:d67cbc7992c63ac1df4924ad76a1791461b9856a7d522d4c6062060da27d101e",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -163,17 +211,19 @@
     }
   ],
   "knownUnsupportedCases": [
-    "refs[0] is the target. Optional keepTools preserves refs[1..] as separate original bodies. Each fusion must retain at least the volume of its largest operand and may not exceed their summed volume; GEOMETRY_INVALID rolls back a result outside this material range. Default unions in histories with ordinal face/edge selections retain the original sequential recipe and serial rebuild. Other unions use one non-destructive multi-argument fuse, validate BRep and material volume, and permits one bbox-cluster/sequential recovery. booleanReport records the actual strategy; failure report identifies input IDs and bounding-box centers."
+    "refs[0] is the target. The result body keeps the target body display name; the boolean name only labels the history step (renameTarget:true names the body after the step). Optional keepTools preserves refs[1..] as separate original bodies. Each fusion must retain at least the volume of its largest operand and may not exceed their summed volume; GEOMETRY_INVALID rolls back a result outside this material range. If the operands do not share material, the step may still commit as a compound: booleanReport.fused=false and a warning 未融合、仍为 N 个实体; this is not a single solid. Subsequent fillet requires one solid. For a design that requires physical continuity, explicitly set requireConnected:true and verify the reported solid count. Generic union can still produce a compound. Default unions in histories with ordinal face/edge selections retain the original sequential recipe and serial rebuild. Local multi-fuse validates the BRep, volume and six input extents before any seam blend. A result that loses an input extent beyond the numeric margin plus the explicit fuzzy tolerance fails atomically with report.sourceCoverage.missing (source index, axis, side, missing mm). No automatic tolerance increase follows this failure. Other recoverable errors may use the existing bbox-cluster/sequential recovery. booleanReport records the actual strategy. verifyMaterial:true additionally checks each exact source minus the unblended result, with a per-source tolerance of 1e-7 + sourceVolumeMm3*1e-8 mm3. Bounding extents alone do not establish containment. This optional check is local-only and may be expensive; failure is atomic and does not silently fall back to volume-only checks. A seam blend may intentionally remove material after the coverage check. Scalar blendRadiusMm is exact: no automatic radius reduction; an explicit minMm/maxMm object authorizes at most 6 attempts; no reliable sharp seam or failed blend rejects the entire step without committing an unblended Boolean. Seam union accepts 2–33 single-solid inputs and one connected result; constant seam radius or an explicit bounded search range. "
   ],
+  "exampleNotes": {
+    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
+    "validation": "strict-parameter-schema"
+  },
   "minimalExample": {
     "op": "union",
     "params": {},
     "refs": [
       "<current-bodyId-1>",
       "<current-bodyId-2>"
-    ],
-    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
-    "validation": "strict-parameter-schema"
+    ]
   },
   "normalExample": {
     "op": "union",
@@ -181,9 +231,7 @@
     "refs": [
       "<current-bodyId-1>",
       "<current-bodyId-2>"
-    ],
-    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
-    "validation": "strict-parameter-schema"
+    ]
   },
   "invalidExamples": [
     {
@@ -227,7 +275,7 @@
   "contract": {
     "purpose": "Fuse bodies",
     "whenToUse": [
-      "refs[0] is the target. Optional keepTools preserves refs[1..] as separate original bodies. Each fusion must retain at least the volume of its largest operand and may not exceed their summed volume; GEOMETRY_INVALID rolls back a result outside this material range. Default unions in histories with ordinal face/edge selections retain the original sequential recipe and serial rebuild. Other unions use one non-destructive multi-argument fuse, validate BRep and material volume, and permits one bbox-cluster/sequential recovery. booleanReport records the actual strategy; failure report identifies input IDs and bounding-box centers."
+      "refs[0] is the target. The result body keeps the target body display name; the boolean name only labels the history step (renameTarget:true names the body after the step). Optional keepTools preserves refs[1..] as separate original bodies. Each fusion must retain at least the volume of its largest operand and may not exceed their summed volume; GEOMETRY_INVALID rolls back a result outside this material range. If the operands do not share material, the step may still commit as a compound: booleanReport.fused=false and a warning 未融合、仍为 N 个实体; this is not a single solid. Subsequent fillet requires one solid. For a design that requires physical continuity, explicitly set requireConnected:true and verify the reported solid count. Generic union can still produce a compound. Default unions in histories with ordinal face/edge selections retain the original sequential recipe and serial rebuild. Local multi-fuse validates the BRep, volume and six input extents before any seam blend. A result that loses an input extent beyond the numeric margin plus the explicit fuzzy tolerance fails atomically with report.sourceCoverage.missing (source index, axis, side, missing mm). No automatic tolerance increase follows this failure. Other recoverable errors may use the existing bbox-cluster/sequential recovery. booleanReport records the actual strategy. verifyMaterial:true additionally checks each exact source minus the unblended result, with a per-source tolerance of 1e-7 + sourceVolumeMm3*1e-8 mm3. Bounding extents alone do not establish containment. This optional check is local-only and may be expensive; failure is atomic and does not silently fall back to volume-only checks. A seam blend may intentionally remove material after the coverage check."
     ],
     "whenNotToUse": [
       {
@@ -238,6 +286,17 @@
     "params": {
       "keepTools": {
         "meaning": "Keep original tools",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "renameTarget": {
+        "meaning": "Name the result body after this boolean step instead of keeping the target body name",
         "unit": "none",
         "range": [
           null,
@@ -269,11 +328,33 @@
           "behavior": "omitted; retain the operation source default"
         }
       },
+      "verifyMaterial": {
+        "meaning": "Opt-in local exact source-minus-result containment check before seam blending. Reject on missing material or failed verification; reports booleanReport.materialCoverage. Adds one Boolean cut per source; Does not change legacy topology strategy.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "requireConnected": {
+        "meaning": "Require exactly one resulting solid. Reject and preserve all inputs for a disconnected result.",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
       "blendRadiusMm": {
-        "meaning": "Requested seam radius (mm)",
+        "meaning": "blendRadiusMm: Fuse bodies",
         "unit": "mm",
         "range": [
-          0,
+          null,
           null
         ],
         "default": {
@@ -385,9 +466,7 @@
         "refs": [
           "<current-bodyId-1>",
           "<current-bodyId-2>"
-        ],
-        "referenceInstructions": "Resolve body IDs from get_state_v2. Numeric topology examples are placeholders: query the actual current body; never assume faceId/edgeId 0 has a spatial meaning.",
-        "validation": "strict-parameter-schema"
+        ]
       },
       "normal": {
         "op": "union",
@@ -395,9 +474,7 @@
         "refs": [
           "<current-bodyId-1>",
           "<current-bodyId-2>"
-        ],
-        "referenceInstructions": "Resolve body IDs from get_state_v2. Numeric topology examples are placeholders: query the actual current body; never assume faceId/edgeId 0 has a spatial meaning.",
-        "validation": "strict-parameter-schema"
+        ]
       },
       "invalid": [
         {
@@ -410,8 +487,8 @@
       ]
     },
     "routing": {
-      "class": "services-eligible",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "cut",
@@ -433,7 +510,7 @@
   },
   "purpose": "Fuse bodies",
   "whenToUse": [
-    "refs[0] is the target. Optional keepTools preserves refs[1..] as separate original bodies. Each fusion must retain at least the volume of its largest operand and may not exceed their summed volume; GEOMETRY_INVALID rolls back a result outside this material range. Default unions in histories with ordinal face/edge selections retain the original sequential recipe and serial rebuild. Other unions use one non-destructive multi-argument fuse, validate BRep and material volume, and permits one bbox-cluster/sequential recovery. booleanReport records the actual strategy; failure report identifies input IDs and bounding-box centers."
+    "refs[0] is the target. The result body keeps the target body display name; the boolean name only labels the history step (renameTarget:true names the body after the step). Optional keepTools preserves refs[1..] as separate original bodies. Each fusion must retain at least the volume of its largest operand and may not exceed their summed volume; GEOMETRY_INVALID rolls back a result outside this material range. If the operands do not share material, the step may still commit as a compound: booleanReport.fused=false and a warning 未融合、仍为 N 个实体; this is not a single solid. Subsequent fillet requires one solid. For a design that requires physical continuity, explicitly set requireConnected:true and verify the reported solid count. Generic union can still produce a compound. Default unions in histories with ordinal face/edge selections retain the original sequential recipe and serial rebuild. Local multi-fuse validates the BRep, volume and six input extents before any seam blend. A result that loses an input extent beyond the numeric margin plus the explicit fuzzy tolerance fails atomically with report.sourceCoverage.missing (source index, axis, side, missing mm). No automatic tolerance increase follows this failure. Other recoverable errors may use the existing bbox-cluster/sequential recovery. booleanReport records the actual strategy. verifyMaterial:true additionally checks each exact source minus the unblended result, with a per-source tolerance of 1e-7 + sourceVolumeMm3*1e-8 mm3. Bounding extents alone do not establish containment. This optional check is local-only and may be expensive; failure is atomic and does not silently fall back to volume-only checks. A seam blend may intentionally remove material after the coverage check."
   ],
   "whenNotToUse": [
     {
@@ -498,15 +575,16 @@
     }
   ],
   "routing": {
-    "class": "services-eligible",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "合并",
   "validationMode": "strict-normalization",
   "documentLimits": {
     "maxFeatures": 2000,
-    "maxBytes": 104857600,
+    "maxBytes": 209715200,
     "preflightReserveBytes": 4096
   },
   "placementPolicy": {
@@ -520,14 +598,237 @@
     "newCoordinates": "not-applicable",
     "sourceAnchorRequired": false,
     "defaultInsertionAnchor": null,
+    "automaticArrangement": false,
     "historyBinding": "legacy",
     "previewSupported": true
   },
+  "placementSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "const": 1
+      },
+      "frame": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "world"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "origin": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "quaternion": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                },
+                "description": "Normalized quaternion [x,y,z,w]; runtime verifies unit length."
+              }
+            },
+            "required": [
+              "kind",
+              "origin",
+              "quaternion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "work"
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "expectedFrameVersion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "saved"
+              },
+              "frameId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "frameId",
+              "expectedFrameVersion"
+            ]
+          }
+        ]
+      },
+      "sourceAnchor": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "model-origin",
+                  "bottom-center",
+                  "bounds-center"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "point"
+              },
+              "point": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "point"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "named"
+              },
+              "anchorId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind",
+              "anchorId"
+            ]
+          }
+        ]
+      }
+    },
+    "required": [
+      "version",
+      "frame"
+    ]
+  },
+  "callSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "op": {
+        "const": "union"
+      },
+      "params": {
+        "type": "object",
+        "description": "Use this card inputSchema"
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "placement": {
+        "type": "object",
+        "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
+      }
+    },
+    "required": [
+      "op",
+      "params"
+    ]
+  },
+  "schemaRefs": {
+    "params": "inputSchema",
+    "placement": "placementSchema"
+  },
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "run",
+    "step": {
+      "method": "add",
+      "args": "Use callSchema; opVersion/schemaHash filled by run"
+    }
+  },
   "runtimeAvailability": "requires_ready_page",
   "additionalDocs": [
-    "api.modeling-pitfalls"
+    "api.modeling-pitfalls",
+    "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
+  "batchCapable": false,
+  "preparation": {
+    "method": "prepareOperation",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareOperation({context,op,params})",
+    "example": {
+      "op": "union",
+      "params": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
   "selectionGuide": {
     "groupId": "booleans-organize",
     "groupTitle": "布尔、分割与组合",
@@ -585,5 +886,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:550e70ce881d6cb1b9b27f7003026ab0eedbae8fb4cc4a1e6e982748d6d46c20"
+  "docsHash": "sha256:87337e40659e2239b65cc2440f5697c61a7878bbe232f06bf6b2aa5d5fff4b37"
 }

@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "2.2.0",
-  "buildId": "87be4bbbc289bab868af0fc4477a8b8c7b02d62d-src-890557ff321385d7",
-  "catalogHash": "sha256:8f912e8ba7d619d5c75d1d916353ea2d36cc541acf20bf6eb4152e94e4d80552",
-  "docsHash": "sha256:985ae1849808563df707d3f0b93b763c1c5e9b3470f75c985dcc996a6c940516",
+  "buildId": "8df4ad0f69f7ef57f374da0a606a57151142b3a3-src-36c878f5d31d76e4-working",
+  "catalogHash": "sha256:d9df2ef309a1c461ff6dbf01eb507af14c2527621531c9270a1da074d351f8af",
+  "docsHash": "sha256:3bf08a2a63c4068fded37eee1fd1763af866bac9e0029a07e13049389e24ace2",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -471,6 +471,14 @@
       ],
       "method": "execute",
       "usage": "孔中心必须落在所选平面内。followFace:true 可随唯一的平行外平面沿法向更新孔心，默认关闭。若移动会改写已绑定坐标则拒绝。读取特征的 point 和 topologyReferences.holePointSupport。"
+    },
+    "ffdControlEnvelope": {
+      "tools": [
+        "queryGeometry",
+        "deform"
+      ],
+      "method": "queryGeometry",
+      "usage": "自动包络读取当前实体参与变形的世界控制点范围。"
     },
     "fillet": {
       "tools": [
@@ -1972,6 +1980,15 @@
       "method": "execute",
       "usage": "实体加工→攻牙。查询当前平面 faceId 与孔中心世界 point，refs 指定实体，params:{faceId,point,threadSize:M2/M2.5/M3,depthMm}；沿内法向加工真实盲牙孔。预览再提交，threadReport 读回规格、螺距、方向和深度；失败不改变工程。"
     },
+    "tapSchematic": {
+      "tools": [
+        "queryGeometry",
+        "tap",
+        "preview.start"
+      ],
+      "method": "queryGeometry",
+      "usage": "用唯一平面令牌、孔中心、规格和深度读取攻牙示意尺寸及方向，未校验材料。"
+    },
     "temporaryDisplay": {
       "tools": [
         "setView"
@@ -2139,6 +2156,8 @@
     }
   },
   "labels": {
+    "ffdControlEnvelope": "queryGeometry / 实体变形",
+    "tapSchematic": "queryGeometry / 攻牙 / 预览模型、原特征编辑或文件插入",
     "performanceSettings": "getPerformanceState / configurePerformance / acknowledgePerformanceAdvisory",
     "debug": "getDebugReport / setDebugPanel",
     "debugReport": "getDebugReport",

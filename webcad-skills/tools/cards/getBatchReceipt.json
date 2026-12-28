@@ -2,9 +2,18 @@
   "id": "getBatchReceipt",
   "title": "getBatchReceipt",
   "category": "page-method",
-  "version": "1.57.3",
+  "version": "2.2.0",
   "contextPolicy": "none",
-  "description": "getBatchReceipt({idempotencyKey,documentInstanceId}); use the original batch key and document instance; no context revision required. Read-only; never executes or retries geometry.",
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "pageMethodOnly": true,
+  "batchNote": "getBatchReceipt 不能作为 api.run 的 method。请直接调用 api.workbench.getBatchReceipt。",
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "getBatchReceipt",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "description": "getBatchReceipt({idempotencyKey,documentInstanceId}); missing documentInstanceId is PARAM_SCHEMA_INVALID, a stale instance is INSTANCE_MISMATCH; use the original batch key and document instance; no context revision required. Read-only; never executes or retries geometry.",
   "synonyms": [
     "getBatchReceipt",
     "批次回执",
@@ -12,7 +21,7 @@
     "幂等",
     "UNKNOWN_OUTCOME"
   ],
-  "inputContract": "getBatchReceipt({idempotencyKey,documentInstanceId}); use the original batch key and document instance; no context revision required. Read-only; never executes or retries geometry.",
+  "inputContract": "getBatchReceipt({idempotencyKey,documentInstanceId}); missing documentInstanceId is PARAM_SCHEMA_INVALID, a stale instance is INSTANCE_MISMATCH; use the original batch key and document instance; no context revision required. Read-only; never executes or retries geometry.",
   "outputContract": "status=read, found, receipt (original per-step result or null), recovery. found:false can mean pending/expired/reloaded; it never proves rollback. Read original job/state before replanning; see api.modeling-pitfalls.",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
@@ -46,6 +55,20 @@
         "minLength": 1
       }
     }
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "getBatchReceipt",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
   },
   "selectionGuide": {
     "groupId": "dispatch",
@@ -92,5 +115,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:45b2706c32bec050befb3fc96685e519eb07661286192620c318079e99952efc"
+  "docsHash": "sha256:4d360bcb52d4cd8529aaaf87e6286b171dd892dac6db4dc19fc8c77ebe6b97e0"
 }

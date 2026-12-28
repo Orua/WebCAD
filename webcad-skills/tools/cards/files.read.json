@@ -1,17 +1,23 @@
 {
+  "mcpCall": {
+    "tool": "host-only",
+    "method": "files.read",
+    "reason": "host artifact transport",
+    "agentCallable": false
+  },
   "id": "files.read",
   "title": "files.read",
   "category": "file",
-  "version": "1.57.3",
+  "version": "2.2.0",
   "contextPolicy": "none",
   "label": "读取文件字节",
   "synonyms": [
     "读取文件字节",
     "read"
   ],
-  "description": "read({resourceId,as?}); as is blob (default) or bytes.",
-  "inputContract": "read({resourceId,as?}); as is blob (default) or bytes.",
-  "outputContract": "Actual Blob or Uint8Array; host JSON boundaries may need bounded transfer.",
+  "description": "read({resourceId,as}); as is required: \"bytes\", \"text\", or \"blob\". Omitting as is PARAM_SCHEMA_INVALID and does not return an empty object. text is UTF-8; bytes is a Uint8Array; blob is an in-page Blob that a JSON host would otherwise stringify as {}.",
+  "inputContract": "read({resourceId,as}); as is required: \"bytes\", \"text\", or \"blob\". Omitting as is PARAM_SCHEMA_INVALID and does not return an empty object. text is UTF-8; bytes is a Uint8Array; blob is an in-page Blob that a JSON host would otherwise stringify as {}.",
+  "outputContract": "Uint8Array, UTF-8 string, or Blob. JSON hosts must use bytes or text.",
   "units": {
     "length": "mm",
     "angle": "degrees"
@@ -24,29 +30,38 @@
     "as"
   ],
   "unknownFields": "rejected",
-  "errorModel": "Direct files calls throw or reject with error.code. invoke({method:\"files.read\",args}) catches failures into a structured failed result. Underlying document/kernel and browser I/O errors can propagate; inspect error.code and message.",
+  "errorModel": "Direct page file scripts throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"files.read\",args}) catches failures into a structured failed result. Underlying document/kernel and browser I/O errors can propagate; inspect error.code and message.",
   "limits": {
-    "maxBytes": 104857600,
+    "maxBytes": 209715200,
     "maxResources": 32,
-    "maxTotalBytes": 536870912,
+    "maxTotalBytes": 1073741824,
     "ttlSeconds": 1800
   },
   "typedByteBudgets": {
-    "step": 134217728,
-    "stp": 134217728,
-    "brep": 134217728,
-    "brp": 134217728,
-    "stl": 134217728,
-    "mesh": 402653184,
-    "webcad": 536870912
+    "step": 268435456,
+    "stp": 268435456,
+    "brep": 268435456,
+    "brp": 268435456,
+    "stl": 268435456,
+    "mesh": 805306368,
+    "webcad": 1073741824,
+    "sculta": 262144
+  },
+  "projectContainerLimits": {
+    "maxBytes": 1073741824,
+    "maxEntries": 512,
+    "maxManifestBytes": 131072,
+    "maxJsonBytes": 20971520,
+    "maxArtifactBytes": 20971520
   },
   "additionalDocs": [
     "api.exact-source-assets",
-    "api.mesh-assets"
+    "api.mesh-assets",
+    "api.local-cad"
   ],
   "documentLimits": {
     "maxFeatures": 2000,
-    "maxBytes": 104857600,
+    "maxBytes": 209715200,
     "preflightReserveBytes": 4096
   },
   "caveats": [],
@@ -54,6 +69,53 @@
     "PARAM_SCHEMA_INVALID",
     "RESOURCE_EXPIRED"
   ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "resourceId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "as": {
+        "enum": [
+          "bytes",
+          "text",
+          "blob"
+        ]
+      }
+    },
+    "required": [
+      "resourceId",
+      "as"
+    ]
+  },
+  "minimalExample": {
+    "resourceId": "<current resourceId>",
+    "as": "bytes"
+  },
+  "normalExample": {
+    "resourceId": "<current resourceId>",
+    "as": "text"
+  },
+  "batchCapable": false,
+  "invocation": "page-method-only",
+  "pageMethodOnly": true,
+  "batchNote": "files.read 不能作为 api.run 的 method。请直接调用 api.files.read。",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "files.read",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
   "selectionGuide": {
     "groupId": "file-output",
     "groupTitle": "工程保存、导出与送达",
@@ -99,5 +161,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:1ba69e0579be77c02421562adaf328d54669087f0fd2c6520d3f2c51ca710f7c"
+  "docsHash": "sha256:e01ba95dace6793ddcd323cfe860a2b22ce7834e70dc12278422a186a75ef569"
 }

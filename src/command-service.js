@@ -1,3 +1,4 @@
+import {tapDimensions} from './modeling/manufacturing/tap-tool.js';
 import {normalizeChainSize} from './quick-models/chain-size.js';
 import {restoreGrooveParams} from './modeling/feature-references/groove.js';
 import { assertOperationContract, normalizeOperationParams, normalizeOperationPatch, validateOperationRefs, migratedOperationIds, getOperation, validateOperationExample, validateEditedOperation } from './operation-registry.js';
@@ -182,7 +183,47 @@ export function createCommandService(adapter) {
     const requestId=uid();let s;
     try{s=snapshot();object(input,['context','bodyId','kind','filter','requireUnique','expectedCount','limit','cursor','fields','includeSpline'],'input');context(input.context,s);available(s);
       string(input.bodyId,'bodyId');if(!s.bodies.some(b=>b.id===input.bodyId))fail('STALE_REFERENCE','bodyId','Body is not current');
-      if(!['face','edge'].includes(input.kind))fail('PARAM_SCHEMA_INVALID','kind','Expected face or edge');
+      if(input.kind==='ffdControlEnvelope'||input.kind==='tapSchematic'){
+        const envelope=input.kind==='ffdControlEnvelope';
+        object(input,envelope?['context','bodyId','kind']:['context','bodyId','kind','filter'],'input');
+        const read=async kind=>{
+          const result=await adapter.query({bodyId:input.bodyId,kind,filter:{}});
+          const latest=snapshot();
+          context(input.context,latest);
+          available(latest);
+          if(result.bodyId!==input.bodyId)fail('STALE_REFERENCE','bodyId','查询来源已改变');
+          return result;
+        };
+        const receipt={status:'read',context:contextOf(s),bodyId:input.bodyId,kind:input.kind};
+        if(envelope){
+          const {boundsMm,pointCount,frame}=await read(input.kind);
+          if(frame!=='world'||!Number.isSafeInteger(pointCount)||pointCount<=0||
+             !Array.isArray(boundsMm)||boundsMm.length!==2||
+             !boundsMm.every(row=>Array.isArray(row)&&row.length===3&&row.every(Number.isFinite))||
+             boundsMm[0].some((x,i)=>x>=boundsMm[1][i]))
+            fail('GEOMETRY_INVALID','bodyId','控制点包络无效');
+          return {...receipt,frame,pointCount,boundsMm};
+        }
+        const f=input.filter;
+        object(f,['selectionToken','point','threadSize','depthMm'],'filter');
+        const t=token(f.selectionToken,s,input.bodyId,'face');
+        if(t.ids.length!==1)fail('AMBIGUOUS_SELECTION','filter.selectionToken','请选择唯一平面');
+        let dims;
+        try{dims=tapDimensions(f);}catch(error){
+          const field=error.code==='TAP_DEPTH_INVALID'?'depthMm':error.code==='TAP_POINT_INVALID'?'point':'threadSize';
+          fail('PARAM_SCHEMA_INVALID','filter.'+field,error.message);
+        }
+        const {geometryFingerprint,items}=await read('face');
+        if(t.geometryFingerprint!==geometryFingerprint)
+          fail('STALE_REFERENCE','filter.selectionToken','选面几何已变化');
+        const face=items.find(item=>item.topologyId===t.ids[0]);
+        if(!face?.planar||face.normal?.length!==3||!face.normal.every(Number.isFinite))
+          fail('PARAM_SCHEMA_INVALID','filter.selectionToken','攻牙示意需要平面');
+        return {...receipt,materialChecked:false,faceId:t.ids[0],point:[...dims.point],
+          inward:face.normal.map(x=>-x),threadSize:dims.size,depthMm:dims.depth,
+          diameterMm:dims.diameterMm,boreDiameterMm:2*dims.radius,pitchMm:dims.pitchMm};
+      }
+      if(!['face','edge'].includes(input.kind))fail('PARAM_SCHEMA_INVALID','kind','Expected face, edge, ffdControlEnvelope or tapSchematic');
       if(input.requireUnique!==undefined&&typeof input.requireUnique!=='boolean')fail('PARAM_SCHEMA_INVALID','requireUnique','Expected boolean');
       if(input.expectedCount!==undefined)integer(input.expectedCount,'expectedCount',1,100000);
       const requireUnique=input.requireUnique??queryUniqueDefault(input.filter);

@@ -1,6 +1,6 @@
 # WebCAD 页面 API 索引
 
-API 2.2.0 · 操作目录 sha256:8f912e8ba7d619d5c75d1d916353ea2d36cc541acf20bf6eb4152e94e4d80552
+API 2.2.0 · 操作目录 sha256:d9df2ef309a1c461ff6dbf01eb507af14c2527621531c9270a1da074d351f8af
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
@@ -387,7 +387,7 @@ API 2.2.0 · 操作目录 sha256:8f912e8ba7d619d5c75d1d916353ea2d36cc541acf20bf6
 - `getTools` · page-method · getTools({ids:string[],knownHashes?:{[id]:docsHash},expectedCatalogHash?}); 1..20 unique IDs. Only pass knownHashes for complete cards actually cached by the caller.
 - `getTool` · page-method · getTool({id,version?}); id 为当前登记的操作、页面方法或 files.*。
 - `readDocs` · page-method · readDocs({docId,version?,cursor?,limitChars?,knownHash?}); 只接受登记的文档 ID。knownHash 仅用于已完整缓存的文档。
-- `queryGeometry` · page-method · queryGeometry({context,bodyId,kind:"face"|"edge",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:["startPoint","endPoint","lengthMidpoint"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。limit 为 1–100。先检查 status 和 error，再读 items。列出圆边候选可用 filter:{curveType:"circle"},requireUnique:false；需要下一页用 nextCursor。无筛选时默认 requireUnique:false、limit 100。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。
+- `queryGeometry` · page-method · 只读控制笼 queryGeometry({context,bodyId,kind:"ffdControlEnvelope"}) 返回世界坐标 boundsMm、frame 和 pointCount，可将 boundsMm 传给 deform 的 lattice。需匹配内核，不支持时保留手填。攻牙快速示意先查询唯一平面，再 queryGeometry({context,bodyId,kind:"tapSchematic",filter:{selectionToken,point:[20,15,10],threadSize:"M3",depthMm:4}})，返回中心 point、向内方向 inward、公称径 diameterMm、底径 boreDiameterMm、螺距 pitchMm 和深度 depthMm（长度 mm）。两者无分页、无新令牌，不改历史。过期时重读当前修订并重选。materialChecked:false 表示未校验材料或孔位，提交前仍需精确预览。面边查询 queryGeometry({context,bodyId,kind:"face"|"edge",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:["startPoint","endPoint","lengthMidpoint"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。limit 为 1–100。先检查 status 和 error，再读 items。列出圆边候选可用 filter:{curveType:"circle"},requireUnique:false；需要下一页用 nextCursor。无筛选时默认 requireUnique:false、limit 100。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。
 - `queryReferences` · page-method · queryReferences({context,bodyIds:[],kind:"point"|"axis"|"frame",filter?:{types?:["cad-vertex","edge-midpoint","circle-center","edge-nearest","trimmed-face-point",...],near?:{point:[x,y,z],radiusMm}},limit?,offset?,requireUnique?})。
 - `resolvePlacement` · page-method · resolvePlacement({context,op,params,refs,placement})；当前支持 C/T 以及已登记的轴和平面操作。
 - `execute` · page-method · execute({context,idempotencyKey,action,args}); action 来自当前命令合同。

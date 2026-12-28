@@ -2,8 +2,16 @@
   "id": "inspectPrintability",
   "title": "inspectPrintability",
   "category": "page-method",
-  "version": "1.57.3",
+  "version": "2.2.0",
   "contextPolicy": "identity",
+  "invocation": "page-or-batch",
+  "batchCapable": true,
+  "batchNote": "此方法可以放进 api.run，也可以页面直调。",
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "inspectPrintability",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
   "description": "inspectPrintability({context,bodyId,angleLimitDeg?:45}); angleLimitDeg 在 0 与 90 度之间。",
   "synonyms": [
     "inspectPrintability",
@@ -13,7 +21,7 @@
     "支撑面积"
   ],
   "inputContract": "inspectPrintability({context,bodyId,angleLimitDeg?:45}); angleLimitDeg 在 0 与 90 度之间。",
-  "outputContract": "status=read、当前 context、精确 B-Rep 元数据及显示网格的六方向悬垂面积和支撑柱体粗估；不判定工艺合格。",
+  "outputContract": "status=read、当前 context、精确 B-Rep 元数据及显示网格的六方向悬垂面积和支撑柱体粗估；不判定工艺合格。已打开面板的阈值和报告可用 getState.fields:[\"inspection\"] 的 printability 回读。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -26,6 +34,120 @@
     "CAPABILITY_UNAVAILABLE"
   ],
   "docs": "api.printability",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "bodyId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "angleLimitDeg": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "exclusiveMaximum": 90
+      }
+    },
+    "required": [
+      "context",
+      "bodyId"
+    ]
+  },
+  "preparationSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "bodyId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "angleLimitDeg": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "exclusiveMaximum": 90
+      }
+    },
+    "required": [
+      "context",
+      "bodyId"
+    ]
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "inspectPrintability",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
   "selectionGuide": {
     "groupId": "inspection",
     "groupTitle": "测量、拓扑与质量检查",
@@ -33,11 +155,11 @@
     "alternatives": [
       {
         "id": "measure",
-        "chooseWhen": "读取一个体/面/边的尺寸面积体积，或明确点间距离。"
+        "chooseWhen": "读取一个体/面/边的尺寸面积体积，用 kind:region 读取轴对齐盒内的只读交集体积，或明确点间距离。"
       },
       {
         "id": "measureRelation",
-        "chooseWhen": "读取两个目标的最短距、中心距、平行度、轴关系等相互关系。"
+        "chooseWhen": "读取有限对象的最短距、中心距、轴关系、剖面同位读数、峰谷高差和轮廓圆边半径。"
       },
       {
         "id": "queryGeometry",
@@ -60,8 +182,20 @@
         "chooseWhen": "沿明确射线测局部厚度；不代表整件最小壁厚证明。"
       },
       {
+        "id": "surfaceAnalysis",
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+      },
+      {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "沿共边两侧原边界续面，验证下降截面和孔区贯通，预览或提交唯一闭合实体。"
+      },
+      {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectProfile",
@@ -75,5 +209,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8e720df9828c44eebc56285e51a963189648ca7352723441df4f21e816cda48f"
+  "docsHash": "sha256:0531ae969a0c8c9cf595c16591065d21af1922a384ce50bdb929a11159182f87"
 }

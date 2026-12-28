@@ -34,7 +34,8 @@
       "targetSurfaceType": {
         "type": "string",
         "minLength": 1,
-        "maxLength": 40
+        "maxLength": 40,
+        "description": "Kernel geomType or canonical class. cylinder accepts cylindre/CYLINDRE; plane accepts PLANE. Case alone is not a surface-type change."
       },
       "targetFaceArea": {
         "type": "number",
@@ -62,7 +63,7 @@
       },
       "projectionMode": {
         "type": "string",
-        "description": "singleFace preserves original normal depth; connectedFaces projects onto adjacent front faces and subtracts exact fused cutters; depth measured along inward anchor normal",
+        "description": "singleFace preserves normal depth and can cross one periodic seam by offsetting each side; connectedFaces projects onto adjacent front faces and is engrave-only. Prefer pointOnFace, which avoids the seam.",
         "enum": [
           "singleFace",
           "connectedFaces"
@@ -176,6 +177,16 @@
         "items": {
           "type": "number"
         }
+      },
+      "logoId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Copy the exact live page draft ID from readLogo/reviewLogo. With logoId omit source and regions; the page supplies verified contours and provenance."
+      },
+      "expectedReviewRevision": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Optional optimistic draft lock. Omit unless reviewLogo returned the current review.revision; automatic confirmation advances it from 0 to 1."
       },
       "schemaVersion": {
         "type": "integer",
@@ -349,9 +360,40 @@
       "faceId",
       "mode",
       "depthMm",
-      "regions"
+      "machiningIntent"
     ],
     "additionalProperties": false,
+    "anyOf": [
+      {
+        "required": [
+          "regions"
+        ],
+        "not": {
+          "required": [
+            "logoId"
+          ]
+        }
+      },
+      {
+        "required": [
+          "logoId"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "regions"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            }
+          ]
+        }
+      }
+    ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
   },
   "refsSchema": {
@@ -383,7 +425,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. New unified placement uses placementVersion:2, explicit world point and source.reviewed=true; WebCAD records exact face type/area/center, stable face signature for reloaded history and current BRep hash for creation audit, then dispatches planar or curved engraving. Curved emboss and draft remain unsupported. Missing placementVersion retains legacy planar semantics and missing draft defaults to 0. Source coordinates are centered X-right/Y-up mm. Local X is projected global X, or Y near X-aligned normal; local Y=normal cross X. Mirror, scale, rotate, then offset. Holes preserved; 12000 vertices total. singleFace (default/missing) rejects face boundaries and seams. Explicit projectionMode:connectedFaces requires placementVersion:2, mode:engrave and draftAngle:0. It crosses connected front-facing plane/round/periodic seams with one projection direction (inward normal at point); depth is along that direction, not surface-normal depth. Preserves outline scale/holes; rejects incomplete projection, overlap, grazing/back faces, thin walls, disconnected solids, invalid geometry or stale face. Read getState().bodies[].logoProjectionReport for crossed source face IDs, direction, depth and actual removedVolumeMm3.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. New unified placement uses placementVersion:2, explicit world point and source.reviewed=true; WebCAD records exact face type/area/center, stable face signature for reloaded history and current BRep hash for creation audit, then dispatches planar or curved engraving. Curved emboss and draft remain unsupported. Missing placementVersion retains legacy planar semantics and missing draft defaults to 0. Source coordinates are centered X-right/Y-up mm. Local X is projected global X, or Y near X-aligned normal; local Y=normal cross X. Mirror, scale, rotate, then offset. Holes preserved; 12000 vertices total. singleFace (default/missing) rejects face boundaries and seams. Explicit projectionMode:connectedFaces requires placementVersion:2, mode:engrave and draftAngle:0. It crosses connected front-facing plane/round/periodic seams with one projection direction (inward normal at point); depth is along that direction, not surface-normal depth. Preserves outline scale/holes; rejects incomplete projection, overlap, grazing/back faces, thin walls, disconnected solids, invalid geometry or stale face. Read getState().bodies[].logoProjectionReport for crossed source face IDs, direction, depth and actual removedVolumeMm3. For an existing automatic readLogo draft, use only the exact returned logoId plus placement/engraving fields; do not send source or regions, and omit expectedReviewRevision unless read from the current review.revision. Never reconstruct or edit a UUID by hand.",
   "title": "Reviewed LOGO: single-face normal depth or connected-face directional projection",
   "category": "modification",
   "synonyms": [
@@ -394,7 +436,7 @@
     "LOGO"
   ],
   "description": "Reviewed LOGO: single-face normal depth or connected-face directional projection",
-  "schemaHash": "sha256:4f33879eb1f75337a54e20f26a7bb56c6d39733f14ca39c49863a5994cfcef2e",
+  "schemaHash": "sha256:f9cb2bf692450120aa8c6048af534f5fce6666d43267534b285f13d95259915a",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -455,57 +497,36 @@
     }
   ],
   "knownUnsupportedCases": [
-    "New unified placement uses placementVersion:2, explicit world point and source.reviewed=true; WebCAD records exact face type/area/center, stable face signature for reloaded history and current BRep hash for creation audit, then dispatches planar or curved engraving. Curved emboss and draft remain unsupported. Missing placementVersion retains legacy planar semantics and missing draft defaults to 0. Source coordinates are centered X-right/Y-up mm. Local X is projected global X, or Y near X-aligned normal; local Y=normal cross X. Mirror, scale, rotate, then offset. Holes preserved; 12000 vertices total. singleFace (default/missing) rejects face boundaries and seams. Explicit projectionMode:connectedFaces requires placementVersion:2, mode:engrave and draftAngle:0. It crosses connected front-facing plane/round/periodic seams with one projection direction (inward normal at point); depth is along that direction, not surface-normal depth. Preserves outline scale/holes; rejects incomplete projection, overlap, grazing/back faces, thin walls, disconnected solids, invalid geometry or stale face. Read getState().bodies[].logoProjectionReport for crossed source face IDs, direction, depth and actual removedVolumeMm3."
+    "New unified placement uses placementVersion:2, explicit world point and source.reviewed=true; WebCAD records exact face type/area/center, stable face signature for reloaded history and current BRep hash for creation audit, then dispatches planar or curved engraving. Curved emboss and draft remain unsupported. Missing placementVersion retains legacy planar semantics and missing draft defaults to 0. Source coordinates are centered X-right/Y-up mm. Local X is projected global X, or Y near X-aligned normal; local Y=normal cross X. Mirror, scale, rotate, then offset. Holes preserved; 12000 vertices total. singleFace (default/missing) rejects face boundaries and seams. Explicit projectionMode:connectedFaces requires placementVersion:2, mode:engrave and draftAngle:0. It crosses connected front-facing plane/round/periodic seams with one projection direction (inward normal at point); depth is along that direction, not surface-normal depth. Preserves outline scale/holes; rejects incomplete projection, overlap, grazing/back faces, thin walls, disconnected solids, invalid geometry or stale face. Read getState().bodies[].logoProjectionReport for crossed source face IDs, direction, depth and actual removedVolumeMm3. For an existing automatic readLogo draft, use only the exact returned logoId plus placement/engraving fields; do not send source or regions, and omit expectedReviewRevision unless read from the current review.revision. Never reconstruct or edit a UUID by hand."
   ],
+  "exampleNotes": {
+    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
+    "validation": "strict-parameter-schema"
+  },
   "minimalExample": {
     "op": "logo",
     "params": {
-      "placementVersion": 2,
-      "projectionMode": "singleFace",
+      "logoId": "<exact current readLogo.logoId>",
       "faceId": 0,
+      "placementVersion": 2,
       "point": [
         5,
         5,
         3
       ],
       "mode": "engrave",
-      "draftAngle": 0,
-      "regions": [
-        {
-          "outer": [
-            [
-              -1,
-              -1
-            ],
-            [
-              1,
-              -1
-            ],
-            [
-              0,
-              1
-            ]
-          ]
-        }
-      ],
-      "source": {
-        "kind": "reviewed-contours",
-        "reviewed": true
-      },
+      "depthMm": 0.2,
+      "scale": 1,
       "machiningIntent": {
         "version": 1,
         "requestedGeometry": "constantDepthContours",
         "sourceInterpretation": "reviewedVectors",
-        "userIntentEvidence": "Example only: replace with the actual confirmed user request and source identity"
-      },
-      "depthMm": 0.2,
-      "schemaVersion": 2
+        "userIntentEvidence": "Replace with the actual user request"
+      }
     },
     "refs": [
       "<current-bodyId-1>"
-    ],
-    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
-    "validation": "strict-parameter-schema"
+    ]
   },
   "normalExample": {
     "op": "logo",
@@ -553,9 +574,7 @@
     },
     "refs": [
       "<current-bodyId-1>"
-    ],
-    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
-    "validation": "strict-parameter-schema"
+    ]
   },
   "invalidExamples": [
     {
@@ -593,6 +612,12 @@
           "kind": "reviewed-contours",
           "reviewed": true
         },
+        "machiningIntent": {
+          "version": 1,
+          "requestedGeometry": "constantDepthContours",
+          "sourceInterpretation": "reviewedVectors",
+          "userIntentEvidence": "Example only: replace with the actual confirmed user request and source identity"
+        },
         "__unknownField": true
       },
       "errorCode": "PARAM_SCHEMA_INVALID",
@@ -623,7 +648,9 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/operation-contract.test.mjs",
+    "tests/browser-logo-input.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -727,7 +754,7 @@
         }
       },
       "projectionMode": {
-        "meaning": "singleFace preserves original normal depth; connectedFaces projects onto adjacent front faces and subtracts exact fused cutters; depth measured along inward anchor normal",
+        "meaning": "singleFace preserves normal depth and can cross one periodic seam by offsetting each side; connectedFaces projects onto adjacent front faces and is engrave-only. Prefer pointOnFace, which avoids the seam.",
         "unit": "none",
         "range": [
           null,
@@ -825,7 +852,10 @@
         "range": [
           1,
           150
-        ]
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
       },
       "source": {
         "meaning": "New v2 requires source.reviewed=true after contour/size/hole review; preserve original provenance",
@@ -854,6 +884,28 @@
         "unit": "mm",
         "range": [
           null,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "logoId": {
+        "meaning": "Copy the exact live page draft ID from readLogo/reviewLogo. With logoId omit source and regions; the page supplies verified contours and provenance.",
+        "unit": "none",
+        "range": [
+          1,
+          null
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "expectedReviewRevision": {
+        "meaning": "Optional optimistic draft lock. Omit unless reviewLogo returned the current review.revision; automatic confirmation advances it from 0 to 1.",
+        "unit": "none",
+        "range": [
+          0,
           null
         ],
         "default": {
@@ -1005,9 +1057,7 @@
         },
         "refs": [
           "<current-bodyId-1>"
-        ],
-        "referenceInstructions": "Resolve body IDs from get_state_v2. Numeric topology examples are placeholders: query the actual current body; never assume faceId/edgeId 0 has a spatial meaning.",
-        "validation": "strict-parameter-schema"
+        ]
       },
       "normal": {
         "op": "logo",
@@ -1055,9 +1105,7 @@
         },
         "refs": [
           "<current-bodyId-1>"
-        ],
-        "referenceInstructions": "Resolve body IDs from get_state_v2. Numeric topology examples are placeholders: query the actual current body; never assume faceId/edgeId 0 has a spatial meaning.",
-        "validation": "strict-parameter-schema"
+        ]
       },
       "invalid": [
         {
@@ -1095,6 +1143,12 @@
               "kind": "reviewed-contours",
               "reviewed": true
             },
+            "machiningIntent": {
+              "version": 1,
+              "requestedGeometry": "constantDepthContours",
+              "sourceInterpretation": "reviewedVectors",
+              "userIntentEvidence": "Example only: replace with the actual confirmed user request and source identity"
+            },
             "__unknownField": true
           },
           "errorCode": "PARAM_SCHEMA_INVALID",
@@ -1104,7 +1158,7 @@
     },
     "routing": {
       "class": "local-only",
-      "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
     },
     "related": [
       "readVector",
@@ -1189,14 +1243,15 @@
   ],
   "routing": {
     "class": "local-only",
-    "reason": "按共享 execution-routing.json 执行；Services 能力与输入规模另行校验"
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
   },
   "status": "experimental",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
   "label": "LOGO",
   "validationMode": "strict-normalization",
   "documentLimits": {
     "maxFeatures": 2000,
-    "maxBytes": 104857600,
+    "maxBytes": 209715200,
     "preflightReserveBytes": 4096
   },
   "placementPolicy": {
@@ -1209,14 +1264,237 @@
     "newCoordinates": "frame-local",
     "sourceAnchorRequired": false,
     "defaultInsertionAnchor": null,
+    "automaticArrangement": false,
     "historyBinding": "snapshot",
     "previewSupported": true
   },
+  "placementSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "const": 1
+      },
+      "frame": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "world"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "origin": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "quaternion": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                },
+                "description": "Normalized quaternion [x,y,z,w]; runtime verifies unit length."
+              }
+            },
+            "required": [
+              "kind",
+              "origin",
+              "quaternion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "work"
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "expectedFrameVersion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "saved"
+              },
+              "frameId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "frameId",
+              "expectedFrameVersion"
+            ]
+          }
+        ]
+      },
+      "sourceAnchor": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "model-origin",
+                  "bottom-center",
+                  "bounds-center"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "point"
+              },
+              "point": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "point"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "named"
+              },
+              "anchorId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind",
+              "anchorId"
+            ]
+          }
+        ]
+      }
+    },
+    "required": [
+      "version",
+      "frame"
+    ]
+  },
+  "callSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "op": {
+        "const": "logo"
+      },
+      "params": {
+        "type": "object",
+        "description": "Use this card inputSchema"
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "placement": {
+        "type": "object",
+        "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
+      }
+    },
+    "required": [
+      "op",
+      "params"
+    ]
+  },
+  "schemaRefs": {
+    "params": "inputSchema",
+    "placement": "placementSchema"
+  },
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "run",
+    "step": {
+      "method": "add",
+      "args": "Use callSchema; opVersion/schemaHash filled by run"
+    }
+  },
   "runtimeAvailability": "requires_ready_page",
   "additionalDocs": [
-    "api.modeling-pitfalls"
+    "api.modeling-pitfalls",
+    "api.placement"
   ],
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "batchCapable": false,
+  "preparation": {
+    "method": "prepareOperation",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareOperation({context,op,params})",
+    "example": {
+      "op": "logo",
+      "params": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
   "selectionGuide": {
     "groupId": "relief",
     "groupTitle": "LOGO、矢量浮雕与网格精修",
@@ -1241,6 +1519,10 @@
       {
         "id": "meshReliefEdit",
         "chooseWhen": "对已有网格浮雕局部修高；不生成精确 BRep 曲面。"
+      },
+      {
+        "id": "deform",
+        "chooseWhen": "对单个实体施加弯曲、扭转、锥度、非等比变形或控制笼位移。"
       },
       {
         "id": "reliefShoulder",
@@ -1283,8 +1565,20 @@
         "chooseWhen": "读取浮雕参数/草稿指定点的控制高度，不是修改高度。"
       },
       {
+        "id": "inspectStages",
+        "chooseWhen": "只读复核单案例回执 ZIP 的父链、视图及几何证据，单独记录造型判断。"
+      },
+      {
+        "id": "inspectMeshReconstruction",
+        "chooseWhen": "只读检查正式网格拓扑，定位开放边和非流形接触，并返回可重建组件编号。"
+      },
+      {
         "id": "sampleMeshRelief",
         "chooseWhen": "按输入网格指纹及支撑条件采样来源高度；不是直接套用照片灰度。"
+      },
+      {
+        "id": "reliefWizard",
+        "chooseWhen": "操作当前浮雕UI草稿的尺寸与平面画布定位，source绑定真实原件为reliefId；不计算或提交几何。"
       },
       {
         "id": "readRelief",
@@ -1298,5 +1592,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.pattern",
-  "docsHash": "sha256:47c17609735a170ea6a9979e4f080c74c2530469af4dbf63aa8729034fb0121e"
+  "docsHash": "sha256:40fb00094ca379b3b575044bb96cc78d8952542c71f0f4c998e6915c3a35ed38"
 }

@@ -2,43 +2,58 @@
   "id": "getState",
   "title": "getState",
   "category": "page-method",
-  "version": "1.57.3",
+  "version": "2.2.0",
   "contextPolicy": "none",
-  "description": "getState({include?,compact?,fields?,sinceRevision?}={}); 不接收 context 或其他字段；include 可选 summary/features/bodies/bodiesLite/selection/capabilities/references/reliefDesigns；外观用 fields:[\"appearance\",\"colors\",\"renderFinish\"]，appearance 不是 include 分组。compact:true 只给摘要/轻量实体/选择；fields:[顶层字段名] 只返回这些字段（context/requestContext/status 总是返回）；sinceRevision:n 在修订未变时返回 unchanged:true，否则附 changes:{addedBodyIds,removedBodyIds,changedBodyIds}（相对该修订，页面保留最近 32 个修订的实体指纹）。",
-  "synonyms": [
-    "getState",
-    "工程状态",
-    "特征",
-    "实体",
-    "参数",
-    "基准",
-    "鼠标手柄"
-  ],
-  "inputContract": "getState({include?,compact?,fields?,sinceRevision?}={}); 不接收 context 或其他字段；include 可选 summary/features/bodies/bodiesLite/selection/capabilities/references/reliefDesigns；外观用 fields:[\"appearance\",\"colors\",\"renderFinish\"]，appearance 不是 include 分组。compact:true 只给摘要/轻量实体/选择；fields:[顶层字段名] 只返回这些字段（context/requestContext/status 总是返回）；sinceRevision:n 在修订未变时返回 unchanged:true，否则附 changes:{addedBodyIds,removedBodyIds,changedBodyIds}（相对该修订，页面保留最近 32 个修订的实体指纹）。",
-  "outputContract": "当前 context、stateSeq、referenceSystem、parameters、parameterValues、view 和 display；stateSeq 在页面实例内递增，覆盖选择/拓扑/工作坐标系/预览/就绪变化；sinceRevision 的 unchanged 只表示几何修订未变。kernelPerformance 返回最近成功重建的 totalMs、perFeatureMs、slowest 前10项、compiledReuse 和 compiledInvalidated。view.transform 为 {mode,bodyIds,attached,canDrag,blocker}，读回移动/旋转手柄与当前不可拖原因。不会默认返回导入源字节。",
-  "implementationStatus": "implemented",
-  "contractStatus": "page-method",
-  "runtimeAvailability": "requires_page",
-  "errorModel": "May throw a coded contract error; use api.invoke for a structured error envelope.",
-  "errorCodes": [
-    "PARAM_SCHEMA_INVALID",
-    "INSTANCE_MISMATCH"
-  ],
-  "argumentKeys": [
-    "include",
-    "compact",
-    "fields",
-    "sinceRevision"
-  ],
-  "unknownFields": "rejected",
+  "invocation": "page-or-batch",
+  "batchCapable": true,
+  "batchNote": "此方法可以放进 api.run，也可以页面直调。",
   "inputSchema": {
     "type": "object",
     "additionalProperties": false,
     "properties": {
+      "featureIds": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "featureFields": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "bodyIds": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "bodyFields": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
       "include": {
         "type": "array",
         "items": {
-          "type": "string",
           "enum": [
             "summary",
             "features",
@@ -68,7 +83,82 @@
         "type": "integer",
         "minimum": 0
       }
-    }
+    },
+    "required": []
+  },
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "getState",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "description": "getState({include?,compact?,fields?,sinceRevision?,featureIds?,featureFields?,bodyIds?,bodyFields?}={}); 指定 include:[\"features\"]、featureIds:[id]、featureFields:[\"impact\",\"suppressionState\"] 可读输入、直接引用及全部受影响的下游特征。inspection.propertyImpact 指属性区当前特征的影响范围。inspection.propertyDraft 提供特征 ID、草稿开始时的 context、有效性和当前输入 fields[{name,value,valid}]；顶层 manualTask 是同一草稿的简要写入阻塞信息。featureIds/bodyIds 限定1..50个对象，featureFields/bodyFields指定字段路径（如 params.depthMm），只返回这些对象与字段，不带其他LOGO轮廓。原生Agent优先读取有效同步快照，缺失分组才按需读取；compact不会携带全量特征。 不接收 context 或其他字段；include 可选 summary/features/bodies/bodiesLite/selection/capabilities/references/reliefDesigns；外观用 fields:[\"appearance\",\"colors\",\"renderFinish\"]，appearance 不是 include 分组。按需调用 getState({compact:true,fields:[\"inspection\"]}) 读取当前 inspection。relation 为面板输入、结果或失败及当前 cursor，instant 为即时读数，surface 为显示中的曲面检查输入与完整报告，cage 为当前控制笼的局部草稿和 frame、displayVerticesWorld、weights、brushPreview，subdApproximation.finalSurfaceDeviation.coordinateSystem 标明最差点坐标系，lightSweep 为扫光状态，spatialLine 为空间线读数，candidates 为重叠选取列表，commands 为当前快捷菜单，profile 为轮廓草稿、候选交点及 canvas.precision 里的吸附、长度、角度和局部与世界点，framePerformance 为显示性能。surfacePanel 读曲面检查当前面板的 params、status、result、error、picking 和 canRun，输入变更后清除旧面板结果，关闭返回 null。surface 单独记录已显示的最近一次检查。quickDrawing、fit、layoutCheck、printability 分别读取当前出图、干涉间隙、干拼组合和成型检查。包含源 context、输入、进度、结果和错误。出图提供 drawingId、幅面、图名、尺寸可见性和最近导出回执；以同一 drawingId 与当前参数调用 exportDrawing 重取资料。干拼含 pairs 的界面预期与实际查询参数、逐对结果、整体范围和需复核统计。面板未打开或工程实例/几何修订已失效时对应结果为 null；当前输入改变时清除旧结果。bodies 可按字段读取 workbenchReport、freeformReport、surfaceFillReport、surfaceFairingReport、surfaceSculptReport。compact:true 只给摘要/轻量实体/选择；fields:[顶层字段名] 只返回这些字段（context/requestContext/status 总是返回）；打开工程时，BRep 面积和体积可延后。bodies 的 metricsDeferred:true 和 area/volume:null 表示待计算，bodiesLite 用 metricsDeferred 提示。measure(kind:body) 按当前对象和修订计算并回填，stateSeq 更新，revision 和 dirty 无变化。导出按当前实体 id 选择，不用体积筛选。布尔结果体默认保留目标实体名，hidden 只含仍存在的实体。sinceRevision:n 在修订未变时返回 unchanged:true，否则附 changes:{addedBodyIds,removedBodyIds,changedBodyIds}（相对该修订，页面保留最近 32 个修订的实体指纹）。",
+  "synonyms": [
+    "getState",
+    "工程状态",
+    "特征",
+    "实体",
+    "参数",
+    "基准",
+    "鼠标手柄",
+    "设计人员当前读数",
+    "即时量测",
+    "扫光状态",
+    "控制笼",
+    "属性草稿",
+    "当前图纸",
+    "当前检查面板",
+    "曲面检查草稿",
+    "surfacePanel",
+    "边线采样",
+    "受限边",
+    "edgeSampling",
+    "特征依赖",
+    "依赖关系",
+    "上下游特征",
+    "下游影响",
+    "控制笼草稿",
+    "当前量测",
+    "即时测量结果",
+    "草图吸附点",
+    "轮廓草稿",
+    "当前光标读数",
+    "当前检查结果"
+  ],
+  "inputContract": "getState({include?,compact?,fields?,sinceRevision?,featureIds?,featureFields?,bodyIds?,bodyFields?}={}); 指定 include:[\"features\"]、featureIds:[id]、featureFields:[\"impact\",\"suppressionState\"] 可读输入、直接引用及全部受影响的下游特征。inspection.propertyImpact 指属性区当前特征的影响范围。inspection.propertyDraft 提供特征 ID、草稿开始时的 context、有效性和当前输入 fields[{name,value,valid}]；顶层 manualTask 是同一草稿的简要写入阻塞信息。featureIds/bodyIds 限定1..50个对象，featureFields/bodyFields指定字段路径（如 params.depthMm），只返回这些对象与字段，不带其他LOGO轮廓。原生Agent优先读取有效同步快照，缺失分组才按需读取；compact不会携带全量特征。 不接收 context 或其他字段；include 可选 summary/features/bodies/bodiesLite/selection/capabilities/references/reliefDesigns；外观用 fields:[\"appearance\",\"colors\",\"renderFinish\"]，appearance 不是 include 分组。按需调用 getState({compact:true,fields:[\"inspection\"]}) 读取当前 inspection。relation 为面板输入、结果或失败及当前 cursor，instant 为即时读数，surface 为显示中的曲面检查输入与完整报告，cage 为当前控制笼的局部草稿和 frame、displayVerticesWorld、weights、brushPreview，subdApproximation.finalSurfaceDeviation.coordinateSystem 标明最差点坐标系，lightSweep 为扫光状态，spatialLine 为空间线读数，candidates 为重叠选取列表，commands 为当前快捷菜单，profile 为轮廓草稿、候选交点及 canvas.precision 里的吸附、长度、角度和局部与世界点，framePerformance 为显示性能。surfacePanel 读曲面检查当前面板的 params、status、result、error、picking 和 canRun，输入变更后清除旧面板结果，关闭返回 null。surface 单独记录已显示的最近一次检查。quickDrawing、fit、layoutCheck、printability 分别读取当前出图、干涉间隙、干拼组合和成型检查。包含源 context、输入、进度、结果和错误。出图提供 drawingId、幅面、图名、尺寸可见性和最近导出回执；以同一 drawingId 与当前参数调用 exportDrawing 重取资料。干拼含 pairs 的界面预期与实际查询参数、逐对结果、整体范围和需复核统计。面板未打开或工程实例/几何修订已失效时对应结果为 null；当前输入改变时清除旧结果。bodies 可按字段读取 workbenchReport、freeformReport、surfaceFillReport、surfaceFairingReport、surfaceSculptReport。compact:true 只给摘要/轻量实体/选择；fields:[顶层字段名] 只返回这些字段（context/requestContext/status 总是返回）；打开工程时，BRep 面积和体积可延后。bodies 的 metricsDeferred:true 和 area/volume:null 表示待计算，bodiesLite 用 metricsDeferred 提示。measure(kind:body) 按当前对象和修订计算并回填，stateSeq 更新，revision 和 dirty 无变化。导出按当前实体 id 选择，不用体积筛选。布尔结果体默认保留目标实体名，hidden 只含仍存在的实体。sinceRevision:n 在修订未变时返回 unchanged:true，否则附 changes:{addedBodyIds,removedBodyIds,changedBodyIds}（相对该修订，页面保留最近 32 个修订的实体指纹）。",
+  "outputContract": "当前 context、stateSeq、referenceSystem、parameters、parameterValues、view 和 display；stateSeq 在页面实例内递增，覆盖选择/拓扑/工作坐标系/预览/就绪/本轮面板与属性草稿变化；sinceRevision 的 unchanged 只表示几何修订未变。kernelPerformance 返回最近成功重建的 totalMs、perFeatureMs、slowest 前10项、compiledReuse 和 compiledInvalidated。view.transform 为 {mode,bodyIds,attached,canDrag,blocker}，读回移动/旋转手柄与当前不可拖原因。不会默认返回导入源字节。",
+  "implementationStatus": "implemented",
+  "contractStatus": "page-method",
+  "runtimeAvailability": "requires_page",
+  "errorModel": "Direct page scripts may use api.invoke for structured errors. MCP callers use this card mcpCall; invoke is an internal host wrapper, not an Agent method.",
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "INSTANCE_MISMATCH"
+  ],
+  "argumentKeys": [
+    "include",
+    "compact",
+    "fields",
+    "sinceRevision"
+  ],
+  "unknownFields": "rejected",
+  "additionalDocs": [
+    "api.state-facts",
+    "api.evidence"
+  ],
+  "docs": "api.state-facts",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "getState",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
   },
   "selectionGuide": {
     "groupId": "discovery",
@@ -123,5 +213,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ed5c77eb447a8fca0e3928b83ccde6e1c503c1247b9baf838e840d004c12aaad"
+  "docsHash": "sha256:a9599854bc6d6941a49bd60170721085b72216cf665244f9d63bcf43b8f99556"
 }

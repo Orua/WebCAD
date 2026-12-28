@@ -1,17 +1,22 @@
 {
+  "mcpCall": {
+    "tool": "webcad_artifact",
+    "method": "files.save",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
   "id": "files.save",
   "title": "files.save",
   "category": "file",
-  "version": "1.57.3",
+  "version": "2.2.0",
   "contextPolicy": "revision",
   "label": "保存工程",
   "synonyms": [
     "保存工程",
     "save"
   ],
-  "description": "save({context,name?}); complete current context. Save final BRep/typed mesh only, no modelling recipes or timeline; keep ids/appearance/visibility/material/anchors. Session undo20 and timeline20/512KiB remain in memory. name may omit .webcad.",
-  "inputContract": "save({context,name?}); complete current context. Save final BRep/typed mesh only, no modelling recipes or timeline; keep ids/appearance/visibility/material/anchors. Session undo20 and timeline20/512KiB remain in memory. name may omit .webcad.",
-  "outputContract": "status=generated native project resource with exact source snapshot; not a disk save.",
+  "description": "save({context,name?,mode?:\"final\"|\"editable\"}); complete current context. mode=editable preserves the committed recipes and assets for rebuild and reports saveMode=editable. Frozen workbench snapshots without an output recipe fail HISTORY_INVALID. Save committed data even while busy, previewing or the kernel is unavailable. Normally final BRep/typed mesh with ids/appearance/visibility/material/anchors; if final checkpoints are unavailable, retain the original committed recipe and embedded assets in a recovery project. Codec failure uses direct encoding; no geometry recomputation. name may omit .webcad.",
+  "inputContract": "save({context,name?,mode?:\"final\"|\"editable\"}); complete current context. mode=editable preserves the committed recipes and assets for rebuild and reports saveMode=editable. Frozen workbench snapshots without an output recipe fail HISTORY_INVALID. Save committed data even while busy, previewing or the kernel is unavailable. Normally final BRep/typed mesh with ids/appearance/visibility/material/anchors; if final checkpoints are unavailable, retain the original committed recipe and embedded assets in a recovery project. Codec failure uses direct encoding; no geometry recomputation. name may omit .webcad.",
+  "outputContract": "status=generated native project resource with exact source snapshot; optional report.saveMode=recovery and report.reason. Not a disk save; use write/download and verify the receipt. name only names the generated artifact: it never changes the live project title (use execute document.rename) and generation never clears dirty (only files.confirmWritten / a verified host write receipt does). resourceId (art_*) lives in page memory for at most 1800 s and dies immediately with the tab or renderer; after a crash reopen the project in a new tab with ?document=<documentId> (local IndexedDB recovery) or from the written file, never from an old resourceId. Receipt fields documentNameChanged:false and dirtyCleared:false state this explicitly.",
   "units": {
     "length": "mm",
     "angle": "degrees"
@@ -21,32 +26,42 @@
   "runtimeAvailability": "requires_ready_page",
   "argumentKeys": [
     "context",
-    "name"
+    "name",
+    "mode"
   ],
   "unknownFields": "rejected",
-  "errorModel": "Direct files calls throw or reject with error.code. invoke({method:\"files.save\",args}) catches failures into a structured failed result. Underlying document/kernel and browser I/O errors can propagate; inspect error.code and message.",
+  "errorModel": "Direct page file scripts throw or reject with error.code. MCP callers follow mcpCall; invoke is not an Agent method. Page-script invoke({method:\"files.save\",args}) catches failures into a structured failed result. Underlying document/kernel and browser I/O errors can propagate; inspect error.code and message.",
   "limits": {
-    "maxBytes": 104857600,
+    "maxBytes": 209715200,
     "maxResources": 32,
-    "maxTotalBytes": 536870912,
+    "maxTotalBytes": 1073741824,
     "ttlSeconds": 1800
   },
   "typedByteBudgets": {
-    "step": 134217728,
-    "stp": 134217728,
-    "brep": 134217728,
-    "brp": 134217728,
-    "stl": 134217728,
-    "mesh": 402653184,
-    "webcad": 536870912
+    "step": 268435456,
+    "stp": 268435456,
+    "brep": 268435456,
+    "brp": 268435456,
+    "stl": 268435456,
+    "mesh": 805306368,
+    "webcad": 1073741824,
+    "sculta": 262144
+  },
+  "projectContainerLimits": {
+    "maxBytes": 1073741824,
+    "maxEntries": 512,
+    "maxManifestBytes": 131072,
+    "maxJsonBytes": 20971520,
+    "maxArtifactBytes": 20971520
   },
   "additionalDocs": [
     "api.exact-source-assets",
-    "api.mesh-assets"
+    "api.mesh-assets",
+    "api.local-cad"
   ],
   "documentLimits": {
     "maxFeatures": 2000,
-    "maxBytes": 104857600,
+    "maxBytes": 209715200,
     "preflightReserveBytes": 4096
   },
   "caveats": [],
@@ -62,12 +77,112 @@
     "ASSET_INVALID",
     "NAME_INVALID",
     "RESOURCE_LIMIT",
+    "HISTORY_INVALID",
     "PROJECT_SNAPSHOT_UNAVAILABLE",
     "PROJECT_ENCODING_FAILED",
     "PROJECT_ENCODING_TIMEOUT",
     "PROJECT_ENCODING_MESSAGE_ERROR",
     "PROJECT_ENCODING_SEND_FAILED"
   ],
+  "batchCapable": true,
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "name": {},
+      "mode": {}
+    },
+    "required": [
+      "context"
+    ]
+  },
+  "preparationSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "name": {},
+      "mode": {}
+    },
+    "required": [
+      "context"
+    ]
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "files.save",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
   "selectionGuide": {
     "groupId": "file-output",
     "groupTitle": "工程保存、导出与送达",
@@ -113,5 +228,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.files",
-  "docsHash": "sha256:0f906867a4f13733c742f5433d164566cadbfb50356774bc59cc2aee53a78dbc"
+  "docsHash": "sha256:895771c3738868848ccef2277ee709d294f8b3185a66e1ecf32b19b1bed53d06"
 }

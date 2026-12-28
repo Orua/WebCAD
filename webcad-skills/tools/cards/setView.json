@@ -2,12 +2,721 @@
   "id": "setView",
   "title": "setView",
   "category": "page-method",
-  "version": "1.57.3",
+  "version": "2.2.0",
   "contextPolicy": "identity",
-  "description": "setView({context,interactionPhase?:start|update|end,direction?,projection?,fit?,selectedIds?,section?,display?,grid?,snap?,gizmo?,selectionMode?,camera?,language?,temporaryDisplay?}); 网格运动阶段使用独立显示LOD。复杂 BRep 首屏使用粗曲面及保守显示包围框，停止运动后按当前屏幕像素需求逐面细化可见范围，不自动恢复整件最高精度。display.detail 的 adaptiveExact、phase、visibleFaces、culledFaces、pending、budgetLimited、refinementError 读回显示状态。capture 返回当前已渲染帧及其近似状态，不等待无限细化。原始BRep和导出不变；metricsDeferred 时面积/体积为 null、boundsSource 为 conservative-display-box，measure 仍按精确实体计算。 gizmo 为 off/translate/rotate；启用手柄默认实体选择，与显式 face/edge 冲突拒绝。详见 api.views 和 api.interaction；workspace=modeling返回画布、library打开非全屏浮动快捷模型菜单（不改变菜单或侧栏显隐）；兼容workspace=agent打开Agent配置弹窗并保持workspace=modeling，current.agentSettingsOpen读回，workspace=modeling关闭弹窗；toolbar:boolean独立隐藏全部分类和工具菜单；focus:true隐藏菜单和两侧栏并切回建模，focus:false恢复之前显隐；libraryMode=cards/list。getState().view.workspaceLayout与getUILayout().current读回。切换工作区存在未结束UI任务时返回UI_TASK_ACTIVE；预览先preview.cancel。panels={left:boolean,right:boolean}，anchorVisible 为布尔值；section={axis:\"X\"|\"Y\"|\"Z\",position:number,enabled:boolean}。兼容旧远程助手模型库管理可单独setView({context,modelLibraryChange:{expectedLibraryRevision,operation:move|restore,id?,index?}})，返回updateModelLibrary的applied/failed；不改变视图或工程。",
+  "invocation": "page-or-batch",
+  "batchCapable": true,
+  "batchNote": "此方法可以放进 api.run，也可以页面直调。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "experience": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "render"
+              },
+              "mode": {
+                "enum": [
+                  "modeling",
+                  "inspect",
+                  "product"
+                ]
+              },
+              "background": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "maxLength": 7
+              },
+              "showGuides": {
+                "type": "boolean"
+              },
+              "contactShadow": {
+                "type": "boolean"
+              },
+              "calibrateMetal": {
+                "type": "boolean"
+              },
+              "studio": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "softboxWidth": {
+                    "type": "number",
+                    "minimum": 0.12,
+                    "maximum": 0.6
+                  },
+                  "highlightSoftness": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "exposure": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 1.5
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "softboxWidth"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "highlightSoftness"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "exposure"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ],
+            "anyOf": [
+              {
+                "required": [
+                  "mode"
+                ]
+              },
+              {
+                "required": [
+                  "background"
+                ]
+              },
+              {
+                "required": [
+                  "showGuides"
+                ]
+              },
+              {
+                "required": [
+                  "contactShadow"
+                ]
+              },
+              {
+                "required": [
+                  "calibrateMetal"
+                ]
+              },
+              {
+                "required": [
+                  "studio"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "layout"
+              },
+              "layout": {
+                "enum": [
+                  "single",
+                  "dual",
+                  "quad"
+                ]
+              }
+            },
+            "required": [
+              "action",
+              "layout"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "transparency"
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "action",
+              "enabled"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "idle"
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "action",
+              "enabled"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "zoomToCursor"
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "action",
+              "enabled"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "focus"
+              },
+              "zoom": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 4
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "pivot"
+              },
+              "point": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "action",
+              "point"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "previous"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "next"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "bookmarkSave"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60,
+                "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f]+$"
+              },
+              "overwrite": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "action",
+              "name"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "bookmarkRestore"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60,
+                "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f]+$"
+              }
+            },
+            "required": [
+              "action",
+              "name"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "bookmarkRemove"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60,
+                "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f]+$"
+              }
+            },
+            "required": [
+              "action",
+              "name"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "lightSweep"
+              },
+              "operation": {
+                "enum": [
+                  "start",
+                  "stop",
+                  "play",
+                  "pause",
+                  "reverse",
+                  "reset"
+                ]
+              }
+            },
+            "required": [
+              "action",
+              "operation"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "lightSweep"
+              },
+              "operation": {
+                "const": "set"
+              },
+              "settings": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "azimuth": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "environmentRotation": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "elevation": {
+                    "type": "number",
+                    "minimum": -80,
+                    "maximum": 80
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0.025,
+                    "maximum": 0.5
+                  },
+                  "strength": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 4
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "azimuth"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "environmentRotation"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "elevation"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "width"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "strength"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "action",
+              "operation",
+              "settings"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "seamLocation"
+              },
+              "operation": {
+                "enum": [
+                  "locate",
+                  "return"
+                ]
+              }
+            },
+            "required": [
+              "action",
+              "operation"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "compareCapture"
+              },
+              "slot": {
+                "enum": [
+                  "A",
+                  "B"
+                ]
+              }
+            },
+            "required": [
+              "action",
+              "slot"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "compareRestore"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "const": "compareClear"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          }
+        ]
+      },
+      "direction": {
+        "enum": [
+          "top",
+          "bottom",
+          "front",
+          "back",
+          "left",
+          "right",
+          "side",
+          "iso"
+        ]
+      },
+      "projection": {
+        "enum": [
+          "orthographic",
+          "perspective"
+        ]
+      },
+      "fit": {
+        "type": "boolean"
+      },
+      "interactionPhase": {
+        "enum": [
+          "start",
+          "update",
+          "end"
+        ]
+      },
+      "selectedIds": {
+        "type": "array",
+        "maxItems": 200,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "section": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "axis": {
+            "enum": [
+              "X",
+              "Y",
+              "Z"
+            ]
+          },
+          "position": {
+            "type": "number"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "axis",
+          "position",
+          "enabled"
+        ]
+      },
+      "display": {
+        "enum": [
+          "solid",
+          "edges",
+          "wire",
+          "transparentEdges"
+        ]
+      },
+      "grid": {
+        "type": "boolean"
+      },
+      "snap": {
+        "type": "boolean"
+      },
+      "gizmo": {
+        "enum": [
+          "off",
+          "translate",
+          "rotate"
+        ]
+      },
+      "translationAxes": {
+        "enum": [
+          "xyz",
+          "xy"
+        ]
+      },
+      "selectionMode": {
+        "enum": [
+          "view",
+          "body",
+          "face",
+          "edge"
+        ]
+      },
+      "camera": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "position": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "target": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          },
+          "up": {
+            "oneOf": [
+              {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              {
+                "const": "inherit"
+              }
+            ]
+          },
+          "orthographicHeightMm": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "position",
+          "target"
+        ]
+      },
+      "language": {
+        "enum": [
+          "zh",
+          "en"
+        ]
+      },
+      "temporaryDisplay": {
+        "enum": [
+          "normal",
+          "selectedOnly",
+          "transparentOthers"
+        ]
+      },
+      "anchorVisible": {
+        "type": "boolean"
+      },
+      "panels": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "left": {
+            "type": "boolean"
+          },
+          "right": {
+            "type": "boolean"
+          }
+        },
+        "required": []
+      },
+      "toolbar": {
+        "type": "boolean"
+      },
+      "header": {
+        "type": "boolean"
+      },
+      "workspace": {
+        "enum": [
+          "modeling",
+          "library",
+          "agent"
+        ]
+      },
+      "libraryMode": {
+        "enum": [
+          "cards",
+          "list"
+        ]
+      },
+      "focus": {
+        "type": "boolean"
+      },
+      "modelLibraryChange": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "context"
+    ]
+  },
+  "mcpCall": {
+    "tool": "webcad_view",
+    "method": "setView",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "description": "setView({context,experience:{action:\"layout\",layout:\"dual\"}}) 等视图动作须单独发送，见 api.views。setView({context,interactionPhase?:start|update|end,direction?,projection?,fit?,selectedIds?,section?,display?,grid?,snap?,gizmo?,translationAxes?,selectionMode?,camera?:{position,target,up?,orthographicHeightMm?},language?,temporaryDisplay?,header?}); fit:true 只适配当前可见实体包围盒，不含地坪网格；场景里若还有远处实体，近处零件会显得很小。要只框选某件，传 selectedIds 与 temporaryDisplay:\"selectedOnly\"。方向名按世界轴 Z 向上：front 沿 +Y 看、left 沿 +X 看（详见 api.views）；camera.up 默认 [0,0,1]。正交视野可传有限正数 orthographicHeightMm；也可通过改变相机到目标的距离取景。同距离换方向保留缩放。getState().view.camera 回读有效高度。header:false 才隐藏顶栏。 网格运动阶段使用独立显示LOD。复杂 BRep 首屏使用粗曲面及保守显示包围框，停止运动后按当前屏幕像素需求逐面细化可见范围，不自动恢复整件最高精度。display.detail 的 adaptiveExact、phase、visibleFaces、culledFaces、pending、budgetLimited、refinementError 读回显示状态。capture 返回当前已渲染帧及其近似状态，不等待无限细化。原始BRep和导出不变；metricsDeferred 时面积/体积为 null、boundsSource 为 conservative-display-box，measure 仍按精确实体计算。 gizmo 为 off/translate/rotate。translationAxes 为 xyz（默认）或 xy（仅世界 XY 平移），锁定 Z 时隐藏 Z 手柄，拖动和提交保持 Z；getState().view.transform.translationAxes 回读。启用手柄默认实体选择，与显式 face/edge 冲突拒绝。详见 api.views 和 api.interaction；workspace=modeling返回画布、library打开非全屏浮动快捷模型菜单（不改变菜单或侧栏显隐）；兼容workspace=agent打开Agent配置弹窗并保持workspace=modeling，current.agentSettingsOpen读回，workspace=modeling关闭弹窗；toolbar:boolean独立隐藏全部分类和工具菜单；focus:true隐藏菜单和两侧栏并切回建模，focus:false恢复之前显隐；libraryMode=cards/list。getState().view.workspaceLayout与getUILayout().current读回。切换工作区存在未结束UI任务时返回UI_TASK_ACTIVE；预览先preview.cancel。panels={left:boolean,right:boolean}，anchorVisible 为布尔值；section={axis:\"X\"|\"Y\"|\"Z\",position:number,enabled:boolean}。兼容旧远程助手模型库管理可单独setView({context,modelLibraryChange:{expectedLibraryRevision,operation:move|restore,id?,index?}})，返回updateModelLibrary的applied/failed；不改变视图或工程。",
   "synonyms": [
     "setView",
     "视图",
+    "扫光",
+    "光带",
+    "四视图",
+    "分屏",
+    "书签",
+    "空间直线",
+    "交叉透明",
+    "空闲绘制",
+    "画面对比",
     "俯视",
     "侧视",
     "轴测",
@@ -17,6 +726,20 @@
     "鼠标移动",
     "鼠标旋转",
     "手柄",
+    "摄影棚柔光",
+    "柔光",
+    "曝光",
+    "高光过渡",
+    "接缝定位",
+    "定位最差接缝",
+    "返回产品视图",
+    "同机位对比",
+    "保存画面A",
+    "采集画面B",
+    "灯条宽度",
+    "双视图",
+    "保存机位",
+    "恢复机位",
     "视角",
     "移动视角",
     "旋转视角",
@@ -31,7 +754,7 @@
     "pan view",
     "orbit view"
   ],
-  "inputContract": "setView({context,interactionPhase?:start|update|end,direction?,projection?,fit?,selectedIds?,section?,display?,grid?,snap?,gizmo?,selectionMode?,camera?,language?,temporaryDisplay?}); 网格运动阶段使用独立显示LOD。复杂 BRep 首屏使用粗曲面及保守显示包围框，停止运动后按当前屏幕像素需求逐面细化可见范围，不自动恢复整件最高精度。display.detail 的 adaptiveExact、phase、visibleFaces、culledFaces、pending、budgetLimited、refinementError 读回显示状态。capture 返回当前已渲染帧及其近似状态，不等待无限细化。原始BRep和导出不变；metricsDeferred 时面积/体积为 null、boundsSource 为 conservative-display-box，measure 仍按精确实体计算。 gizmo 为 off/translate/rotate；启用手柄默认实体选择，与显式 face/edge 冲突拒绝。详见 api.views 和 api.interaction；workspace=modeling返回画布、library打开非全屏浮动快捷模型菜单（不改变菜单或侧栏显隐）；兼容workspace=agent打开Agent配置弹窗并保持workspace=modeling，current.agentSettingsOpen读回，workspace=modeling关闭弹窗；toolbar:boolean独立隐藏全部分类和工具菜单；focus:true隐藏菜单和两侧栏并切回建模，focus:false恢复之前显隐；libraryMode=cards/list。getState().view.workspaceLayout与getUILayout().current读回。切换工作区存在未结束UI任务时返回UI_TASK_ACTIVE；预览先preview.cancel。panels={left:boolean,right:boolean}，anchorVisible 为布尔值；section={axis:\"X\"|\"Y\"|\"Z\",position:number,enabled:boolean}。兼容旧远程助手模型库管理可单独setView({context,modelLibraryChange:{expectedLibraryRevision,operation:move|restore,id?,index?}})，返回updateModelLibrary的applied/failed；不改变视图或工程。",
+  "inputContract": "setView({context,experience:{action:\"layout\",layout:\"dual\"}}) 等视图动作须单独发送，见 api.views。setView({context,interactionPhase?:start|update|end,direction?,projection?,fit?,selectedIds?,section?,display?,grid?,snap?,gizmo?,translationAxes?,selectionMode?,camera?:{position,target,up?,orthographicHeightMm?},language?,temporaryDisplay?,header?}); fit:true 只适配当前可见实体包围盒，不含地坪网格；场景里若还有远处实体，近处零件会显得很小。要只框选某件，传 selectedIds 与 temporaryDisplay:\"selectedOnly\"。方向名按世界轴 Z 向上：front 沿 +Y 看、left 沿 +X 看（详见 api.views）；camera.up 默认 [0,0,1]。正交视野可传有限正数 orthographicHeightMm；也可通过改变相机到目标的距离取景。同距离换方向保留缩放。getState().view.camera 回读有效高度。header:false 才隐藏顶栏。 网格运动阶段使用独立显示LOD。复杂 BRep 首屏使用粗曲面及保守显示包围框，停止运动后按当前屏幕像素需求逐面细化可见范围，不自动恢复整件最高精度。display.detail 的 adaptiveExact、phase、visibleFaces、culledFaces、pending、budgetLimited、refinementError 读回显示状态。capture 返回当前已渲染帧及其近似状态，不等待无限细化。原始BRep和导出不变；metricsDeferred 时面积/体积为 null、boundsSource 为 conservative-display-box，measure 仍按精确实体计算。 gizmo 为 off/translate/rotate。translationAxes 为 xyz（默认）或 xy（仅世界 XY 平移），锁定 Z 时隐藏 Z 手柄，拖动和提交保持 Z；getState().view.transform.translationAxes 回读。启用手柄默认实体选择，与显式 face/edge 冲突拒绝。详见 api.views 和 api.interaction；workspace=modeling返回画布、library打开非全屏浮动快捷模型菜单（不改变菜单或侧栏显隐）；兼容workspace=agent打开Agent配置弹窗并保持workspace=modeling，current.agentSettingsOpen读回，workspace=modeling关闭弹窗；toolbar:boolean独立隐藏全部分类和工具菜单；focus:true隐藏菜单和两侧栏并切回建模，focus:false恢复之前显隐；libraryMode=cards/list。getState().view.workspaceLayout与getUILayout().current读回。切换工作区存在未结束UI任务时返回UI_TASK_ACTIVE；预览先preview.cancel。panels={left:boolean,right:boolean}，anchorVisible 为布尔值；section={axis:\"X\"|\"Y\"|\"Z\",position:number,enabled:boolean}。兼容旧远程助手模型库管理可单独setView({context,modelLibraryChange:{expectedLibraryRevision,operation:move|restore,id?,index?}})，返回updateModelLibrary的applied/failed；不改变视图或工程。",
   "outputContract": "status=read、当前 context、display、view；view.transform 的 attached/canDrag/blocker 可读回单对象手柄状态。不修改工程 revision；拖动或数值变换通过 transform 提交。section 仅为显示裁剪，不是精确切割。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
@@ -39,6 +762,7 @@
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [
     "PARAM_SCHEMA_INVALID",
+    "PARAM_RANGE_INVALID",
     "STALE_REFERENCE",
     "REVISION_CONFLICT",
     "CAPABILITY_UNAVAILABLE",
@@ -46,6 +770,20 @@
     "UI_TASK_ACTIVE"
   ],
   "docs": "api.views",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "setView",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
   "selectionGuide": {
     "groupId": "appearance",
     "groupTitle": "名称、外观与显示",
@@ -76,12 +814,32 @@
         "chooseWhen": "拾取可见模型表面的近似世界坐标，插入AI对话草稿；只用于指出位置，不自动发送、不修改几何。"
       },
       {
+        "id": "getMetalMaterials",
+        "chooseWhen": "读取金属材质及渲染方式参数列表和默认配置，不修改外观。"
+      },
+      {
+        "id": "setMetalMaterials",
+        "chooseWhen": "配置镜面、哑光、HDR及自定义材质的安全参数，新增/修改/删除自定义材质；不重建几何。"
+      },
+      {
         "id": "setDisplayPreferences",
         "chooseWhen": "浏览器全局默认颜色、材质、照明与交互精度偏好；不改已有显式几何参数。"
       },
       {
         "id": "setRenderQuality",
         "chooseWhen": "调整显示网格质量，不改变精确几何精度。"
+      },
+      {
+        "id": "getPerformanceState",
+        "chooseWhen": "只读前台交互样本、逻辑帧渲染提交与显示策略，不运行性能测试或几何。"
+      },
+      {
+        "id": "configurePerformance",
+        "chooseWhen": "设置当前页自动显示、恢复上限和手动锁档，不修改工程或导出精度。"
+      },
+      {
+        "id": "acknowledgePerformanceAdvisory",
+        "chooseWhen": "回应组合建议的延后、无安全候选、拒绝或过期；不执行group/union/fuse。"
       },
       {
         "id": "redraw",
@@ -94,6 +852,10 @@
       {
         "id": "capture",
         "chooseWhen": "生成当前已渲染画面的截图资源，不导出三维几何。"
+      },
+      {
+        "id": "getEvidenceImage",
+        "chooseWhen": "按明确工程修订取可复用的隔离轴测/正交三视图，不改变用户相机；缓存图不是精确尺寸量测或工程存档。"
       },
       {
         "id": "getUILayout",
@@ -115,5 +877,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2603c1e1b902e69e8cbd0025b40207b422aabd2e1dd46613c7344bd32538d460"
+  "docsHash": "sha256:d2da467d3fac6729009bd48a336cacdd4d7fbf87ce17f33e170061cc5ccfbaf7"
 }

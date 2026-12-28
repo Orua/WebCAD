@@ -2,8 +2,17 @@
   "id": "probeBlendRadius",
   "title": "probeBlendRadius",
   "category": "page-method",
-  "version": "1.57.3",
+  "version": "2.2.0",
   "contextPolicy": "identity",
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "pageMethodOnly": true,
+  "batchNote": "probeBlendRadius 不能作为 api.run 的 method。请直接调用 api.workbench.probeBlendRadius。",
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "probeBlendRadius",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
   "description": "probeBlendRadius({context,bodyId,selector,maxMm,minMm,stepRatio?:0.75,maxAttempts?:6})；selector同语义圆角工具卡。",
   "synonyms": [
     "probeBlendRadius",
@@ -21,6 +30,7 @@
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
+  "errorCodes": [],
   "docs": "api.blend-radius",
   "relatedTools": [
     "smoothTransition",
@@ -200,6 +210,20 @@
     "maxAttempts": 6,
     "source": "independent-current-brep"
   },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "probeBlendRadius",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
   "selectionGuide": {
     "groupId": "rounding",
     "groupTitle": "圆角、端头与平滑过渡",
@@ -253,5 +277,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.rounding",
-  "docsHash": "sha256:11f4e1f3c5e90200f9263426231958406275079790a467883442bc949ef87699"
+  "docsHash": "sha256:bf748a60e0b21f32a9309d3d4c235e575ceea8cbf4ce74bbc4fb8569399ca977"
 }

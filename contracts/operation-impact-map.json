@@ -1,4 +1,93 @@
 {
+  "sweepLawAndDelivery": {
+    "sourcePaths": [
+      "src/command-service.js",
+      "src/operation-registry.js",
+      "src/document-validation.js",
+      "src/section-curve-loft.js",
+      "webcad-skills/benchmark/oracle/upgrade-check.py",
+      "webcad-skills/benchmark/upgrade-run.mjs",
+      "webcad-skills/benchmark/oracle/delivery_dimensions.py"
+    ],
+    "localImpact": "Validate sweep laws before dispatch and measure material in exported STEP sections.",
+    "servicesImpact": "No change to remote dispatch or service payloads.",
+    "nativeImpact": "No native geometry changes.",
+    "logoImpact": "Logo conversion and placement remain unchanged.",
+    "contractImpact": "Reject unconsumed sweep laws at their exact input paths. Require complete v2 frame measurements.",
+    "documentImpact": "Reopen inherited V4 fields with a warning and preserve unrelated edits.",
+    "cacheImpact": "Invalid commands cannot create preview or history records.",
+    "requiredTests": [
+      "tests/curve-sweep-contract.test.mjs",
+      "tests/curve-sweep.test.mjs",
+      "tests/loft-spine.test.mjs",
+      "tests/parameter-error-message.test.mjs",
+      "tests/freeform-editor-irregular-frame.test.mjs",
+      "tests/agent-delivery-benchmark.test.mjs"
+    ]
+  },
+  "editableHardwareHistory": {
+    "sourcePaths": [
+      "docs/examples/adjustable-hardware.js",
+      "docs/examples/adjustable-hardware-guide.js",
+      "src/modeling-guidance.js",
+      "src/tool-reading-guide.js",
+      "scripts/quality/run.mjs",
+      "scripts/quality/worker.mjs",
+      "scripts/quality/geometry.mjs",
+      "scripts/quality/batch.mjs"
+    ],
+    "localImpact": "Route editable recipes and cover the full deterministic geometry matrix.",
+    "servicesImpact": "No change to remote dispatch or service payloads.",
+    "nativeImpact": "No native geometry changes.",
+    "logoImpact": "Logo conversion and placement remain unchanged.",
+    "contractImpact": "Use existing Page API operations. Preserve legacy seeds and replay inputs.",
+    "documentImpact": "Cold V4 restoration checks dimensions, feature references and autosaved timeline IDs.",
+    "cacheImpact": "Count a terminal worker result once. Compare cached and cold geometry.",
+    "requiredTests": [
+      "tests/hardware-practice.test.mjs",
+      "tests/modeling-knowledge.test.mjs",
+      "tests/agent-knowledge.test.mjs",
+      "tests/tool-reading-guide.test.mjs",
+      "tests/geometry-quality.test.mjs",
+      "tests/keyring-history.test.mjs",
+      "tests/recovery-save-queue.test.mjs",
+      "tests/recovery-isolation.test.mjs",
+      "tests/hardware-ffd-history.test.mjs"
+    ]
+  },
+  "tapAndFfdQueries": {
+    "sourcePaths": [
+      "src/main.js",
+      "src/ui.js",
+      "src/ui/forms/tap.js",
+      "src/ui/forms/deform.js",
+      "src/modeling/manufacturing/tap-tool.js",
+      "src/cad-kernel.js",
+      "src/modeling/exact-geometry.js",
+      "src/command-service.js",
+      "src/page-input-contracts.js",
+      "services/WebCADServices/native/occt-worker/browser.cpp",
+      "services/WebCADServices/native/occt-worker/deform.hxx"
+    ],
+    "localImpact": "Compute tap dimensions without geometry and read world control points from the active source.",
+    "servicesImpact": "No change to remote dispatch or service payloads.",
+    "nativeImpact": "Collect world points from the browser NURBS traversal. Preserve trim tolerances and mapping rules.",
+    "logoImpact": "Logo conversion and placement remain unchanged.",
+    "contractImpact": "Expose read-only queryGeometry kinds for tap schematics and FFD bounds.",
+    "documentImpact": "Persist only explicit lattice parameters and exact committed thread features.",
+    "cacheImpact": "Reuse precision previews only with matching worker, instance, revision and geometry.",
+    "requiredTests": [
+      "tests/tap-tool.test.mjs",
+      "tests/tap-contract.test.mjs",
+      "tests/helical-tools.test.mjs",
+      "tests/rebuild-performance.test.mjs",
+      "tests/geometry-cache.test.mjs",
+      "tests/precise-volume-cache.test.mjs",
+      "tests/browser-geometry.test.mjs",
+      "tests/manufacturing-queries.test.mjs",
+      "tests/hardware-ffd-history.test.mjs"
+    ]
+  },
   "patternSelectionsAndRuledSections": {
     "sourcePaths": [
       "services/WebCADServices/native/occt-worker/deform.hxx",

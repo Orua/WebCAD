@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:8f912e8ba7d619d5c75d1d916353ea2d36cc541acf20bf6eb4152e94e4d80552",
-  "docsHash": "sha256:985ae1849808563df707d3f0b93b763c1c5e9b3470f75c985dcc996a6c940516",
+  "catalogHash": "sha256:d9df2ef309a1c461ff6dbf01eb507af14c2527621531c9270a1da074d351f8af",
+  "docsHash": "sha256:3bf08a2a63c4068fded37eee1fd1763af866bac9e0029a07e13049389e24ace2",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -1301,6 +1301,183 @@
         "files.write"
       ],
       "readFirst": "api.guide.files",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
+    {
+      "id": "modeling.recipe.four-hole-plate",
+      "title": "四孔板",
+      "keywords": [
+        "四角",
+        "四孔",
+        "四个通孔",
+        "角孔",
+        "边距"
+      ],
+      "readFirst": "recipes.four-hole-plate",
+      "docs": [
+        "recipes.four-hole-plate",
+        "api.modeling.problems.recipe-recovery"
+      ],
+      "tools": [
+        "template.fourHolePlate",
+        "measure",
+        "run",
+        "feature.edit"
+      ],
+      "note": "异形板、单边孔列、盲孔。 参数有缺项或矛盾时先确认。",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
+    {
+      "id": "modeling.recipe.counterbored-bushing",
+      "title": "沉孔衬套",
+      "keywords": [
+        "衬套",
+        "轴套",
+        "沉孔",
+        "平底扩孔",
+        "台阶孔"
+      ],
+      "readFirst": "recipes.counterbored-bushing",
+      "docs": [
+        "recipes.counterbored-bushing",
+        "api.modeling.problems.recipe-recovery"
+      ],
+      "tools": [
+        "cylinder",
+        "hole",
+        "measure",
+        "run",
+        "feature.edit"
+      ],
+      "note": "锥形埋头孔；沉孔深度是从顶面量到台肩的长度。 参数有缺项或矛盾时先确认。",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
+    {
+      "id": "modeling.recipe.bolt-circle-flange",
+      "title": "圆法兰",
+      "keywords": [
+        "圆法兰",
+        "节圆",
+        "分度圆",
+        "PCD",
+        "均布孔"
+      ],
+      "readFirst": "recipes.bolt-circle-flange",
+      "docs": [
+        "recipes.bolt-circle-flange",
+        "api.modeling.problems.recipe-recovery"
+      ],
+      "tools": [
+        "cylinder",
+        "hole",
+        "multiHole",
+        "measure",
+        "run",
+        "feature.edit"
+      ],
+      "note": "方形法兰、非均布孔、带颈法兰。 参数有缺项或矛盾时先确认。",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
+    {
+      "id": "modeling.recipe.round-corner-slot-tag",
+      "title": "圆角槽牌",
+      "keywords": [
+        "圆角槽牌",
+        "铭牌",
+        "长圆槽",
+        "腰形通孔",
+        "圆端槽"
+      ],
+      "readFirst": "recipes.round-corner-slot-tag",
+      "docs": [
+        "recipes.round-corner-slot-tag",
+        "api.modeling.problems.recipe-recovery"
+      ],
+      "tools": [
+        "template.rectBadge",
+        "slot",
+        "measure",
+        "run",
+        "feature.edit"
+      ],
+      "note": "盲槽、竖直槽、矩形端槽。 参数有缺项或矛盾时先确认。",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
+    {
+      "id": "modeling.recipe.drain-box",
+      "title": "排水盒",
+      "keywords": [
+        "排水盒",
+        "开口盒",
+        "底排水",
+        "泄水孔",
+        "底部中央排水"
+      ],
+      "readFirst": "recipes.drain-box",
+      "docs": [
+        "recipes.drain-box",
+        "api.modeling.problems.recipe-recovery"
+      ],
+      "tools": [
+        "box",
+        "multiPocket",
+        "hole",
+        "measure",
+        "run",
+        "feature.edit"
+      ],
+      "note": "顶盖、侧排水口、侧壁拔模或厚度不一致。 参数有缺项或矛盾时先确认。",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
+    {
+      "id": "modeling.recipe.straight-chord-d-buckle",
+      "title": "直弦 D 扣",
+      "keywords": [
+        "直弦",
+        "下直杆",
+        "底直边",
+        "半圆直底",
+        "直边 D 扣"
+      ],
+      "readFirst": "recipes.straight-chord-d-buckle",
+      "docs": [
+        "recipes.straight-chord-d-buckle",
+        "api.modeling.problems.recipe-recovery"
+      ],
+      "tools": [
+        "curveSweep",
+        "sweep",
+        "union",
+        "measure",
+        "run",
+        "feature.edit"
+      ],
+      "note": "底边带弧度应另看 template.dBuckle。相切过渡须另定转接几何。 参数有缺项或矛盾时先确认。",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
+    {
+      "id": "modeling.recipe.variable-wire-ring",
+      "title": "闭合变径环",
+      "keywords": [
+        "闭合变径环",
+        "线径渐变",
+        "整圈渐粗",
+        "闭合变径",
+        "粗细变化"
+      ],
+      "readFirst": "recipes.variable-wire-ring",
+      "docs": [
+        "recipes.variable-wire-ring",
+        "api.modeling.problems.recipe-recovery"
+      ],
+      "tools": [
+        "curveSweep",
+        "union",
+        "measure",
+        "run",
+        "feature.edit"
+      ],
+      "note": "恒径用 template.ring；禁止用 segments 加 widthLaw，或向 sections 传 closed:true。 参数有缺项或矛盾时先确认。",
       "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
     },
     {

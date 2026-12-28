@@ -2,18 +2,115 @@
   "id": "queryGeometry",
   "title": "queryGeometry",
   "category": "page-method",
-  "version": "1.57.3",
+  "version": "2.2.0",
   "contextPolicy": "identity",
-  "description": "queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?})。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry；多选仍须 requireUnique:false。",
+  "invocation": "page-or-batch",
+  "batchCapable": true,
+  "batchNote": "此方法可以放进 api.run，也可以页面直调。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "bodyId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "kind": {
+        "enum": [
+          "face",
+          "edge",
+          "ffdControlEnvelope",
+          "tapSchematic"
+        ]
+      },
+      "filter": {
+        "type": "object"
+      },
+      "requireUnique": {
+        "type": "boolean"
+      },
+      "expectedCount": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100000
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
+      },
+      "fields": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 32,
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9]{0,47}$"
+        }
+      },
+      "includeSpline": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "context",
+      "bodyId",
+      "kind"
+    ]
+  },
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "queryGeometry",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "description": "只读控制笼 queryGeometry({context,bodyId,kind:\"ffdControlEnvelope\"}) 返回世界坐标 boundsMm、frame 和 pointCount，可将 boundsMm 传给 deform 的 lattice。需匹配内核，不支持时保留手填。攻牙快速示意先查询唯一平面，再 queryGeometry({context,bodyId,kind:\"tapSchematic\",filter:{selectionToken,point:[20,15,10],threadSize:\"M3\",depthMm:4}})，返回中心 point、向内方向 inward、公称径 diameterMm、底径 boreDiameterMm、螺距 pitchMm 和深度 depthMm（长度 mm）。两者无分页、无新令牌，不改历史。过期时重读当前修订并重选。materialChecked:false 表示未校验材料或孔位，提交前仍需精确预览。面边查询 queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:[\"startPoint\",\"endPoint\",\"lengthMidpoint\"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。limit 为 1–100。先检查 status 和 error，再读 items。列出圆边候选可用 filter:{curveType:\"circle\"},requireUnique:false；需要下一页用 nextCursor。无筛选时默认 requireUnique:false、limit 100。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。",
   "synonyms": [
     "queryGeometry",
     "几何查询",
     "面",
     "边",
-    "选择令牌"
+    "选择令牌",
+    "自动包络",
+    "攻牙示意"
   ],
-  "inputContract": "queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?})。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry；多选仍须 requireUnique:false。",
-  "outputContract": "精确 B-Rep 候选项、歧义信息、快照绑定的 selectionToken 与当前 context；expectedCount 不符时不生成令牌。",
+  "inputContract": "只读控制笼 queryGeometry({context,bodyId,kind:\"ffdControlEnvelope\"}) 返回世界坐标 boundsMm、frame 和 pointCount，可将 boundsMm 传给 deform 的 lattice。需匹配内核，不支持时保留手填。攻牙快速示意先查询唯一平面，再 queryGeometry({context,bodyId,kind:\"tapSchematic\",filter:{selectionToken,point:[20,15,10],threadSize:\"M3\",depthMm:4}})，返回中心 point、向内方向 inward、公称径 diameterMm、底径 boreDiameterMm、螺距 pitchMm 和深度 depthMm（长度 mm）。两者无分页、无新令牌，不改历史。过期时重读当前修订并重选。materialChecked:false 表示未校验材料或孔位，提交前仍需精确预览。面边查询 queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:[\"startPoint\",\"endPoint\",\"lengthMidpoint\"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。limit 为 1–100。先检查 status 和 error，再读 items。列出圆边候选可用 filter:{curveType:\"circle\"},requireUnique:false；需要下一页用 nextCursor。无筛选时默认 requireUnique:false、limit 100。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。",
+  "outputContract": "精确 B-Rep 候选项、surfaceClass、pointOnFace/closestPoint、歧义信息、快照绑定的 selectionToken 与当前 context；expectedCount 不符时不生成令牌。刻字落点用 pointOnFace，不要用柱面 center。柱面 pointOnFace 若落在周期接缝上会改到面参数中点，并带 periodicSeamAvoided。边的 periodicSeam 标出接缝。singleFace 等深可以沿周期接缝分成两侧再偏移；跨真实边界仍拒绝。connectedFaces 只做凹刻。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -27,6 +124,20 @@
     "AMBIGUOUS_SELECTION"
   ],
   "docs": "api.query-geometry",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "queryGeometry",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
   "selectionGuide": {
     "groupId": "inspection",
     "groupTitle": "测量、拓扑与质量检查",
@@ -34,11 +145,11 @@
     "alternatives": [
       {
         "id": "measure",
-        "chooseWhen": "读取一个体/面/边的尺寸面积体积，或明确点间距离。"
+        "chooseWhen": "读取一个体/面/边的尺寸面积体积，用 kind:region 读取轴对齐盒内的只读交集体积，或明确点间距离。"
       },
       {
         "id": "measureRelation",
-        "chooseWhen": "读取两个目标的最短距、中心距、平行度、轴关系等相互关系。"
+        "chooseWhen": "读取有限对象的最短距、中心距、轴关系、剖面同位读数、峰谷高差和轮廓圆边半径。"
       },
       {
         "id": "queryReferences",
@@ -57,8 +168,20 @@
         "chooseWhen": "沿明确射线测局部厚度；不代表整件最小壁厚证明。"
       },
       {
+        "id": "surfaceAnalysis",
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+      },
+      {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "沿共边两侧原边界续面，验证下降截面和孔区贯通，预览或提交唯一闭合实体。"
+      },
+      {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -71,10 +194,22 @@
       {
         "id": "inspectConstraints",
         "chooseWhen": "只读已有轮廓约束及自由度；求解修改用 profileConstraints。"
+      },
+      {
+        "id": "workbench.resolveSelection",
+        "chooseWhen": "把选中实体解析到来源/参数路径；不修改工程。"
+      },
+      {
+        "id": "workbench.locateSource",
+        "chooseWhen": "返回生成该实体的源码区间与摘录；可 recompute。"
+      },
+      {
+        "id": "workbench.locateParameters",
+        "chooseWhen": "定位稳定条目参数记录并可选选中实体。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3cd7f9469686f9bf8111e107ab0972bb1c46ad95b7f8d778d27dc2d79eb4ec66"
+  "docsHash": "sha256:88918f40ea169ac809c91d4322d21ff625f4e23fe0cf393d76bb3fe49967117d"
 }

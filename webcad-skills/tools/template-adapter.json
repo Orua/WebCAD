@@ -2,9 +2,9 @@
   "source": "generated from current getTool(quickModel)",
   "id": "quickModel",
   "version": "legacy-1",
-  "schemaHash": "sha256:e1f812382dc2c0dc47a24399b708cef72551ace7c6fb8e6cb07c810f290daaaa",
-  "docsHash": "sha256:79e61e9141d7273191f2ba5b4723af7261880b2c3b6d4bd3428e698ed72aa788",
-  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
+  "schemaHash": "sha256:529f2799fbd04952fc1513dd644374a45cf888e8c73b9df877afeb156fabaf4b",
+  "docsHash": "sha256:65ff0f2c1c5d08715588fe200e775561a32b840618d1dc8505465c77e71a05c4",
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "templates": [
     "template.tube"
   ],

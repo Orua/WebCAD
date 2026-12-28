@@ -2,6 +2,23 @@
 
 界面动作与 AI 等价接口（手势以坐标和显式参数代替）：
 {
+  "ffdControlEnvelope": {
+    "tools": [
+      "queryGeometry",
+      "deform"
+    ],
+    "method": "queryGeometry",
+    "usage": "自动包络读取当前实体参与变形的世界控制点范围。"
+  },
+  "tapSchematic": {
+    "tools": [
+      "queryGeometry",
+      "tap",
+      "preview.start"
+    ],
+    "method": "queryGeometry",
+    "usage": "用唯一平面令牌、孔中心、规格和深度读取攻牙示意尺寸及方向，未校验材料。"
+  },
   "performanceSettings": {
     "tools": [
       "getPerformanceState",

@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:8f912e8ba7d619d5c75d1d916353ea2d36cc541acf20bf6eb4152e94e4d80552
+API 2.2.0 · sha256:d9df2ef309a1c461ff6dbf01eb507af14c2527621531c9270a1da074d351f8af
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -1756,6 +1756,14 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 读取当前状态与来源，重新查询引用并重规划尚未完成的步骤；不要沿用旧面边编号。
 
 代码：`COORDINATE_MODE_CONFLICT`、`DOCUMENT_MISMATCH`、`FRAME_SURFACE_MISMATCH`、`INSTANCE_MISMATCH`、`LIBRARY_REVISION_CONFLICT`、`LOGO_REVIEW_STALE`、`MACHINING_SOURCE_CONFLICT`、`PREPARATION_STALE`、`RECOVERY_CHANGED`、`RECOVERY_INPUT_CHANGED`、`REVISION_CONFLICT`、`SELECTOR_CONTEXT_REQUIRED`、`SELECTOR_CONTEXT_STALE`、`SOURCE_ANCHOR_INVALID`、`SOURCE_HASH_MISMATCH`、`STALE_REFERENCE`、`TOPOLOGY_REFERENCE_STALE`
+
+### unclassified
+
+操作未能完成，目前没有足够证据确定安全恢复方式。
+
+保留当前工程与原始错误回执，先检查提交和任务状态；将明确的失败原因及需要的下一项信息告知用户。
+
+代码：`CURVE_SWEEP_LEGACY_LAW_IGNORED`
 
 ### source_parameters
 
@@ -6824,6 +6832,70 @@ connect({queries:[本次能力]})或connect({toolIds:[已选ID]})获得当前状
 失败操作不提交不等于整批回滚。通过progress只处理剩余步骤；history.undo只在能证明最后操作属于本任务且无人插入编辑时使用。重新打开的最终形体可能没有历史，不能承诺恢复不存在的配方。保留用户未指定结构、当前可用工程和最小失败记录。
 
 
+## api.modeling.problems.recipe-recovery
+
+# 按证据恢复硬件配方
+
+## constrained-rounding · PROFILE_CONSTRAINT_UNSUPPORTED
+
+保留原草图及稳定实体 ID 上的约束。
+
+读取 inspectConstraints。若允许独立派生轮廓，用解析圆弧与直线建立副本，分别检查约束与圆角。
+
+原草图约束残差与原尺寸保持，派生圆角半径和端点连续性满足要求。
+
+若要求原草图同时保持求解和新增圆弧约束，停止并报告能力边界。
+
+## stale-support · STALE_REFERENCE
+
+保留原来源与目标位置。
+
+重读当前修订和来源几何。按照平面法向、窗口位置与语义查询支撑，要求唯一候选。
+
+引用属于当前修订，面、位置和法向与原意一致。
+
+引用缺失或多解即停，不能盲选最近面。
+
+## d-sweep · GEOMETRY_INVALID
+
+保留已提交特征与直弦、弧向和线径约定。
+
+定位失败步，分别核对半圆及直弦的切向和尺寸；端点配准后才用 requireConnected 求并。
+
+两段逐一有效，求并后单实体，截面与开口正确。
+
+若指定相切过渡或补正后仍无效，停止并报告失败接头。
+
+## constant-ring
+
+保留目标直径、中心线和原模型。
+
+改用两段开放 sections，以同位端截面接合，再求并。
+
+按指定最细与最粗方位对照，至少 32 站各四向测量，误差 ≤0.02 mm。
+
+实测仍不变径、接头失效或分体时停止交付。
+
+## empty-drill · NO_MATERIAL_REMOVED
+
+保留当前坯料、孔位与目标孔深。
+
+检查孔入口点、局部材料、实际支撑面及方向，纠正明确的偏移或反向。
+
+实测孔心、孔深、孔径与去料，通孔还须确证贯通。
+
+若目标与材料无交集或剩余材料不足，停止并询问正确的孔位。
+
+## open-section
+
+保留原始曲线、端点与约束。
+
+用 inspectProfile 定位断口，依据原尺寸修复明确应重合的端点，重新检查内外环。
+
+闭环、无自交、正确绕向和可成面。
+
+断口设计意图未知或修复需要更改约束时停止。
+
 ## api.modeling.sources
 
 建模方法移植自本次 text-to-cad 全库参考整理的 0.3.0 指导：安装插件0.7.19的106个文件及本地参考仓库0.7.14的2895个跟踪文件已盘点分类；这不代表所有源码逐行审计或全部样例实际执行。运行包仅收录适用于WebCAD的方法、工作流、诊断和推理示例，不分发原仓库、历史测试回执、旧版工具卡或外部引擎。WebCAD当前页面/文档/CommandService/Worker仍是执行依据；制造、打印、仿真等外部交接不冒充页面已具备的能力。方法示例不代表当前任务几何验收，实际证据需逐项取得。
@@ -9624,7 +9696,7 @@ workbench.invokeExtension: contextPolicy=revision
 # 分层取得工具
 1. 恢复入口：首次握手下载并校验知识包。压缩后保留本机工具、路由、项目文件；宿主支持时用 webcad_docs recovery 找回索引。已读记录不代表完整说明仍在模型上下文中，忘记参数就重读所需卡。
 2. 找方向：按任务查询 agent-routing.json；返回的是候选路线，不是执行计划。先看 readFirst 和 readPlan。精确 UI 动作用 routes.json；已知工具 ID 直接 getTools，不必重新搜索。
-建模方法：首次建模读 api.modeling.start 和 api.modeling.guide，按 modeling.* 路线只读相应工作流；明确构造分支后才取完整卡。失败先读 api.modeling.problems.diagnosis 再选诊断工具，整库只存宿主磁盘。
+硬件配方：从 modeling.recipe.* 的 readFirst 读取 recipes.* 文档和当前工具卡。可以用同源 automation/adjustable-hardware-guide.js 的 selectAdjustableHardware(query,params) 查询是否匹配及缺项。尺寸齐备才执行，失败就读 api.modeling.problems.recipe-recovery。首次建模读 api.modeling.start 和 api.modeling.guide，按 modeling.* 路线只读相应工作流；明确构造分支后才取完整卡。失败先读 api.modeling.problems.diagnosis 再选诊断工具，整库只存宿主磁盘。
 3. 做选择：看搜索摘要、selectionGuide.chooseWhen 与相似工具区别；只读一个命中专题，不加载所有候选专题。来源、截面、路径、支撑面、精确实体/网格结果不清时，先补对应证据。
 4. 取契约：getTools({ids:[所需ID]}) 一次取得少量完整卡。readingGuide 指向阅读说明；按 selectionGuide、preconditions、inputSchema、refsSchema、units、limits、minimalExample、sideEffects、verification、errors 的顺序核对。调用入口以卡内 usage 和示例为准，discovery-only 不代表可直接执行。inputSchema/refsSchema/units/limits/minimalExample 才是参数依据，摘要不能代替契约。需要时按 nextCursor 读完专题，不能截断 schema。
 5. 执行：取得当前文档引用和 revision，按 run 或专用接口提交；逐项核对回执。minimalExample 只解释请求结构，不证明当前来源适用或几何必然成功。
@@ -12628,6 +12700,23 @@ workbench.invokeExtension: contextPolicy=revision
 
 界面动作与 AI 等价接口（手势以坐标和显式参数代替）：
 {
+  "ffdControlEnvelope": {
+    "tools": [
+      "queryGeometry",
+      "deform"
+    ],
+    "method": "queryGeometry",
+    "usage": "自动包络读取当前实体参与变形的世界控制点范围。"
+  },
+  "tapSchematic": {
+    "tools": [
+      "queryGeometry",
+      "tap",
+      "preview.start"
+    ],
+    "method": "queryGeometry",
+    "usage": "用唯一平面令牌、孔中心、规格和深度读取攻牙示意尺寸及方向，未校验材料。"
+  },
   "performanceSettings": {
     "tools": [
       "getPerformanceState",
@@ -20811,6 +20900,34 @@ workbench.listExtensions: contextPolicy=identity
 workbench.getExtension: contextPolicy=identity
 workbench.invokeExtension: contextPolicy=revision
 
+## recipes.bolt-circle-flange
+
+# 圆法兰
+
+触发示例：圆法兰带中心通孔，节圆上均布螺栓通孔。
+
+使用范围：圆法兰的独立新建工程。反例：方形法兰、非均布孔、带颈法兰。
+
+必填参数（mm，count 为整数孔数）：outerDiameter、height、boreDiameter、pcd、count、holeDiameter。
+
+从当前页面同源的 automation/adjustable-hardware-guide.js 可查询题意和缺项，从 automation/adjustable-hardware.js 获取执行入口。下列参数只用于合成样件。接到真实任务时，用已确认尺寸替换每个参数，缺项则先确认。
+
+```js
+
+const api = window.webcad.api;
+
+const {runAdjustableHardware} = await import(new URL("automation/adjustable-hardware.js", document.baseURI));
+
+await runAdjustableHardware(api, "bolt-circle-flange", {"outerDiameter":50,"height":6,"boreDiameter":16,"pcd":36,"count":6,"holeDiameter":4});
+
+```
+
+验收：外径、厚度、中心通孔及各安装通孔，节圆直径、首孔 +X 和等分角。
+
+使用 planAdjustableHardware 生成新尺寸参数，用同名步骤对应历史 featureId，按依赖顺序审查和编辑。每次编辑前重读当前上下文。中间尺寸会使依赖失效时，在副本通过 feature.edit 的 suppressed 与 params:{} 暂停受影响的孔或并集。更新尺寸及派生参数后恢复该工序，复核全部依赖。先在副本验证整链，记录原值，恢复时重新生成原参数。
+
+失败：读取原批次回执、当前修订和 api.modeling.problems.recipe-recovery。批次可能已提交前序步骤。
+
 ## recipes.bowed-twin-window
 
 鼓侧边平板双窗扣：UI 在“快捷模型”选择“鼓侧边平板双窗扣”，AI 先 getTool({id:"quickModel"}) 查看 kind=bowedTwinWindowPlate 参数卡。页面示例：const api=window.webcad.api; const {revision,...identity}=api.getState().context; await api.run({context:{...identity,expectedRevision:revision},idempotencyKey:crypto.randomUUID(),steps:[{id:"plate",method:"add",args:{op:"quickModel",refs:[],params:{kind:"bowedTwinWindowPlate",outerHeight:24.5,topStraightWidth:30.2527,sideRadius:35.688467,cornerRadius:6,windowWidth:32,windowHeight:6.55,windowSpacing:10.35,thickness:3.7,edgeRadius:0.8}}},{id:"size",method:"measure",args:{bodyId:{$ref:"plate.createdBodyIds.0"}}}]})。外廓上下直段、四角小 R、两侧相切大 R 鼓弧；两窗为直段加半圆，windowSpacing 是中心距；edgeRadius 是三维边倒 R。侧弧圆心由直段、外高和两 R 计算。历史鼓侧非对称双窗案例 名义对称试建得到约43.58336×24.5×3.7 mm、2204.792137 mm³；独立 text-to-cad 源圆弧 STEP 为43.597847×24.5×3.7、2206.094501，横向差约0.01449 mm、体积差约1.30236 mm³。源 DWG 左右及上下圆弧有微小非对称，本参数模型不声称源弧精确重合。输入需侧R>角R、两者可相切、两孔分离且位于板内、边R小于板厚和壁厚一半；失败整步不提交。读取批次状态、精确尺寸/体积、渲染修订；feature.edit 可调同一历史特征。不是侧向拱弯板或独立杆装配。
@@ -21784,6 +21901,34 @@ workbench.listExtensions: contextPolicy=identity
 workbench.getExtension: contextPolicy=identity
 workbench.invokeExtension: contextPolicy=revision
 
+## recipes.counterbored-bushing
+
+# 沉孔衬套
+
+触发示例：轴套做中心通孔，然后从上端扩出平底沉孔。
+
+使用范围：沉孔衬套的独立新建工程。反例：锥形埋头孔；沉孔深度是从顶面量到台肩的长度。
+
+必填参数（mm，count 为整数孔数）：outerDiameter、height、boreDiameter、counterboreDiameter、counterboreDepth。
+
+从当前页面同源的 automation/adjustable-hardware-guide.js 可查询题意和缺项，从 automation/adjustable-hardware.js 获取执行入口。下列参数只用于合成样件。接到真实任务时，用已确认尺寸替换每个参数，缺项则先确认。
+
+```js
+
+const api = window.webcad.api;
+
+const {runAdjustableHardware} = await import(new URL("automation/adjustable-hardware.js", document.baseURI));
+
+await runAdjustableHardware(api, "counterbored-bushing", {"outerDiameter":24,"height":16,"boreDiameter":10,"counterboreDiameter":16,"counterboreDepth":4});
+
+```
+
+验收：外径与高度，中心通孔径及贯通，顶部同轴沉孔径与台肩深度。
+
+使用 planAdjustableHardware 生成新尺寸参数，用同名步骤对应历史 featureId，按依赖顺序审查和编辑。每次编辑前重读当前上下文。中间尺寸会使依赖失效时，在副本通过 feature.edit 的 suppressed 与 params:{} 暂停受影响的孔或并集。更新尺寸及派生参数后恢复该工序，复核全部依赖。先在副本验证整链，记录原值，恢复时重新生成原参数。
+
+失败：读取原批次回执、当前修订和 api.modeling.problems.recipe-recovery。批次可能已提交前序步骤。
+
 ## recipes.d-flat-frame
 
 独立底角 R 平板 D 框：UI 在“快捷模型”选择同名工具；AI 先 getTool({id:"quickModel"}) 查看当前参数卡。页面调用：const api=window.webcad.api; const {revision,...identity}=api.getState().context; const result=await api.run({context:{...identity,expectedRevision:revision},idempotencyKey:crypto.randomUUID(),steps:[{id:"d",method:"add",args:{op:"quickModel",refs:[],params:{kind:"dFlatFrame",outerWidth:28,outerHeight:25,innerWidth:20,innerHeight:17,outerBottomRadius:3.5,innerBottomRadius:2,thickness:4,gapWidth:1}}},{id:"size",method:"measure",args:{bodyId:{$ref:"d.createdBodyIds.0"}}}]}); 形状为半圆冠、直腿、独立内外底角 R 的平板单实体；gapWidth=0 为闭合，正数按实际平行缝宽切开底部中央。上例缝宽 1 mm 只是工具演示，历史独立底角 D 框 图面未确认该数值，不能把试算当源件复刻。厚度是平板 Z 深度，不是圆线直径；两条 D 轮廓不得相交或相切，内外高须足以容纳半圆冠和底角；底缝小于内底直段。失败整步回滚。检查批次状态、精确测量和 rendered revision；后续用 feature.edit 修改历史参数。
@@ -21922,6 +22067,34 @@ workbench.applyUpgrade: contextPolicy=revision
 workbench.listExtensions: contextPolicy=identity
 workbench.getExtension: contextPolicy=identity
 workbench.invokeExtension: contextPolicy=revision
+
+## recipes.drain-box
+
+# 排水盒
+
+触发示例：矩形开口盒，等厚侧壁，底部中央钻排水通孔。
+
+使用范围：排水盒的独立新建工程。反例：顶盖、侧排水口、侧壁拔模或厚度不一致。
+
+必填参数（mm，count 为整数孔数）：width、depth、height、wall、bottom、holeDiameter。
+
+从当前页面同源的 automation/adjustable-hardware-guide.js 可查询题意和缺项，从 automation/adjustable-hardware.js 获取执行入口。下列参数只用于合成样件。接到真实任务时，用已确认尺寸替换每个参数，缺项则先确认。
+
+```js
+
+const api = window.webcad.api;
+
+const {runAdjustableHardware} = await import(new URL("automation/adjustable-hardware.js", document.baseURI));
+
+await runAdjustableHardware(api, "drain-box", {"width":60,"depth":40,"height":18,"wall":2,"bottom":3,"holeDiameter":6});
+
+```
+
+验收：盒口敞开、四壁和底厚，中央排水孔心、孔径、Z 轴向及从腔体贯通。
+
+使用 planAdjustableHardware 生成新尺寸参数，用同名步骤对应历史 featureId，按依赖顺序审查和编辑。每次编辑前重读当前上下文。中间尺寸会使依赖失效时，在副本通过 feature.edit 的 suppressed 与 params:{} 暂停受影响的孔或并集。更新尺寸及派生参数后恢复该工序，复核全部依赖。先在副本验证整链，记录原值，恢复时重新生成原参数。
+
+失败：读取原批次回执、当前修订和 api.modeling.problems.recipe-recovery。批次可能已提交前序步骤。
 
 ## recipes.dxf-arc-profile
 
@@ -23312,6 +23485,34 @@ workbench.applyUpgrade: contextPolicy=revision
 workbench.listExtensions: contextPolicy=identity
 workbench.getExtension: contextPolicy=identity
 workbench.invokeExtension: contextPolicy=revision
+
+## recipes.four-hole-plate
+
+# 四孔板
+
+触发示例：矩形板的四角各钻一个通孔，按边距定位。
+
+使用范围：四孔板的独立新建工程。反例：异形板、单边孔列、盲孔。
+
+必填参数（mm，count 为整数孔数）：width、depth、height、holeDiameter、margin。
+
+从当前页面同源的 automation/adjustable-hardware-guide.js 可查询题意和缺项，从 automation/adjustable-hardware.js 获取执行入口。下列参数只用于合成样件。接到真实任务时，用已确认尺寸替换每个参数，缺项则先确认。
+
+```js
+
+const api = window.webcad.api;
+
+const {runAdjustableHardware} = await import(new URL("automation/adjustable-hardware.js", document.baseURI));
+
+await runAdjustableHardware(api, "four-hole-plate", {"width":50,"depth":30,"height":5,"holeDiameter":4,"margin":5});
+
+```
+
+验收：板宽、板深、板厚，四孔各自的孔心、孔径、Z 轴向和贯通。
+
+使用 planAdjustableHardware 生成新尺寸参数，用同名步骤对应历史 featureId，按依赖顺序审查和编辑。每次编辑前重读当前上下文。中间尺寸会使依赖失效时，在副本通过 feature.edit 的 suppressed 与 params:{} 暂停受影响的孔或并集。更新尺寸及派生参数后恢复该工序，复核全部依赖。先在副本验证整链，记录原值，恢复时重新生成原参数。
+
+失败：读取原批次回执、当前修订和 api.modeling.problems.recipe-recovery。批次可能已提交前序步骤。
 
 ## recipes.gable-open-frame
 
@@ -25262,6 +25463,34 @@ workbench.listExtensions: contextPolicy=identity
 workbench.getExtension: contextPolicy=identity
 workbench.invokeExtension: contextPolicy=revision
 
+## recipes.round-corner-slot-tag
+
+# 圆角槽牌
+
+触发示例：四角倒圆的铭牌，中间开水平长圆贯穿槽。
+
+使用范围：圆角槽牌的独立新建工程。反例：盲槽、竖直槽、矩形端槽。
+
+必填参数（mm，count 为整数孔数）：width、depth、height、cornerRadius、slotLength、slotWidth。
+
+从当前页面同源的 automation/adjustable-hardware-guide.js 可查询题意和缺项，从 automation/adjustable-hardware.js 获取执行入口。下列参数只用于合成样件。接到真实任务时，用已确认尺寸替换每个参数，缺项则先确认。
+
+```js
+
+const api = window.webcad.api;
+
+const {runAdjustableHardware} = await import(new URL("automation/adjustable-hardware.js", document.baseURI));
+
+await runAdjustableHardware(api, "round-corner-slot-tag", {"width":42,"depth":26,"height":3,"cornerRadius":5,"slotLength":18,"slotWidth":6});
+
+```
+
+验收：外形、四角圆弧半径、水平中心槽的总长、槽端半径、通透及周边材料。
+
+使用 planAdjustableHardware 生成新尺寸参数，用同名步骤对应历史 featureId，按依赖顺序审查和编辑。每次编辑前重读当前上下文。中间尺寸会使依赖失效时，在副本通过 feature.edit 的 suppressed 与 params:{} 暂停受影响的孔或并集。更新尺寸及派生参数后恢复该工序，复核全部依赖。先在副本验证整链，记录原值，恢复时重新生成原参数。
+
+失败：读取原批次回执、当前修订和 api.modeling.problems.recipe-recovery。批次可能已提交前序步骤。
+
 ## recipes.round-wire-slider
 
 圆线日字扣外观候选：UI 选择“快捷模型 → 日字扣”，AI 先读 getTool({id:'quickModel'}) 的 kind=sliderBuckle 参数卡。const api=window.webcad.api;const {revision,...identity}=api.getState().context;const result=await api.run({context:{...identity,expectedRevision:revision},idempotencyKey:crypto.randomUUID(),steps:[{id:'frame',method:'add',args:{op:'quickModel',refs:[],params:{kind:'sliderBuckle',section:'round',innerWidth:45,innerHeight:20,innerRadius:7,sectionSize:5,barDiameter:5,barOffset:0,gapWidth:0}}},{id:'size',method:'measure',args:{bodyId:{$ref:'frame.createdBodyIds.0'}}}]});检查 result.status、measure.solidCount、bounds、volume，并等 getState().display.rendered.revision 与新 revision 一致。历史鼓弧日字扣 源 DWG 标内 45×20、外 55×30、框 Ø5；上述一体单实体候选实测 55×30×5 mm、3523.416492 mm³。innerRadius=7 是外观试拟，源上下边轻微鼓弧尚未复刻；侧视 4.3 的指向和中杆真实截面尚未完全消歧，不能把圆杆假设当源实体精确复原。若设 innerRadius=8 且 barDiameter=5，横杆端落在弯角区，工具返回 GEOMETRY_INVALID 且不提交。适用闭合圆线外框与固定中杆，不适用平板双窗或可动杆；历史可 feature.edit，失败时须调整源证实的参数而非放宽几何约束。
@@ -26374,6 +26603,34 @@ workbench.listExtensions: contextPolicy=identity
 workbench.getExtension: contextPolicy=identity
 workbench.invokeExtension: contextPolicy=revision
 
+## recipes.straight-chord-d-buckle
+
+# 直弦 D 扣
+
+触发示例：上半圆下直弦的圆线 D 扣，接受接头直接相交。
+
+使用范围：直弦 D 扣的独立新建工程。反例：底边带弧度应另看 template.dBuckle。相切过渡须另定转接几何。
+
+必填参数（mm，count 为整数孔数）：radius、chord、wireDiameter。
+
+从当前页面同源的 automation/adjustable-hardware-guide.js 可查询题意和缺项，从 automation/adjustable-hardware.js 获取执行入口。下列参数只用于合成样件。接到真实任务时，用已确认尺寸替换每个参数，缺项则先确认。
+
+```js
+
+const api = window.webcad.api;
+
+const {runAdjustableHardware} = await import(new URL("automation/adjustable-hardware.js", document.baseURI));
+
+await runAdjustableHardware(api, "straight-chord-d-buckle", {"radius":12,"chord":24,"wireDiameter":3});
+
+```
+
+验收：直段与弧段避开接头至少 8 个截面，量线径、检查内外材料及中心开口，输出一个闭合实体。
+
+使用 planAdjustableHardware 生成新尺寸参数，用同名步骤对应历史 featureId，按依赖顺序审查和编辑。每次编辑前重读当前上下文。中间尺寸会使依赖失效时，在副本通过 feature.edit 的 suppressed 与 params:{} 暂停受影响的孔或并集。更新尺寸及派生参数后恢复该工序，复核全部依赖。先在副本验证整链，记录原值，恢复时重新生成原参数。
+
+失败：读取原批次回执、当前修订和 api.modeling.problems.recipe-recovery。批次可能已提交前序步骤。
+
 ## recipes.twin-window-plate
 
 平板双窗扣：UI 在“快捷模型”选择“平板双窗扣”；AI 从 getTool({id:"quickModel"}) 查 kind=twinWindowPlate 参数。历史等厚双窗板案例 图纸名义例：const {revision,...identity}=api.getState().context; await api.run({context:{...identity,expectedRevision:revision},idempotencyKey:crypto.randomUUID(),steps:[{id:"plate",method:"add",args:{op:"quickModel",refs:[],params:{kind:"twinWindowPlate",outerWidth:44.8,outerHeight:26.6,outerRadius:3.5,windowWidth:37.8,totalInnerHeight:19.6,windowRadius:2,barWidth:3.5,thickness:3.5,edgeRadius:0.5}}},{id:"size",method:"measure",args:{bodyId:{$ref:"plate.createdBodyIds.0"}}}]})。两孔等高=(totalInnerHeight-barWidth)/2=8.05，孔中心 Y=±(totalInnerHeight+barWidth)/4；横条是板体，不是圆杆。outerRadius/windowRadius 为 XY 平面角半径，edgeRadius 为前后尖边截面 R。约束：外宽>孔宽，外高>总内高>横条宽>0，平面 R 严格小于相应短边一半，2*edgeRadius 严格小于板厚、横条宽和最窄框壁；R=0 可做未倒边板。任何切孔或倒边失败时整步不提交，不自动缩小半径。成功读步骤回执、精确测量和 rendered revision；feature.edit 可改这一历史特征。只适用平板对称双窗；历史等厚双窗板案例 产品照片外角比该 DWG 名义 R3.5 尖，版本仍待确认。鼓侧边、侧向拱弯、偏置孔及独立杆不属于此模板。
@@ -26651,6 +26908,34 @@ workbench.applyUpgrade: contextPolicy=revision
 workbench.listExtensions: contextPolicy=identity
 workbench.getExtension: contextPolicy=identity
 workbench.invokeExtension: contextPolicy=revision
+
+## recipes.variable-wire-ring
+
+# 闭合变径环
+
+触发示例：整圈闭合的圆线环，从 +X 最细对称渐粗到 −X 最粗。
+
+使用范围：闭合变径环的独立新建工程。反例：恒径用 template.ring；禁止用 segments 加 widthLaw，或向 sections 传 closed:true。
+
+必填参数（mm，count 为整数孔数）：radius、minDiameter、maxDiameter。
+
+从当前页面同源的 automation/adjustable-hardware-guide.js 可查询题意和缺项，从 automation/adjustable-hardware.js 获取执行入口。下列参数只用于合成样件。接到真实任务时，用已确认尺寸替换每个参数，缺项则先确认。
+
+```js
+
+const api = window.webcad.api;
+
+const {runAdjustableHardware} = await import(new URL("automation/adjustable-hardware.js", document.baseURI));
+
+await runAdjustableHardware(api, "variable-wire-ring", {"radius":10,"minDiameter":2,"maxDiameter":4});
+
+```
+
+验收：至少 32 站（基准 128 站）各 4 向，直径误差 ≤0.02 mm，检查粗细方向、两个接头、单闭合实体与开口。
+
+使用 planAdjustableHardware 生成新尺寸参数，用同名步骤对应历史 featureId，按依赖顺序审查和编辑。每次编辑前重读当前上下文。中间尺寸会使依赖失效时，在副本通过 feature.edit 的 suppressed 与 params:{} 暂停受影响的孔或并集。更新尺寸及派生参数后恢复该工序，复核全部依赖。先在副本验证整链，记录原值，恢复时重新生成原参数。
+
+失败：读取原批次回执、当前修订和 api.modeling.problems.recipe-recovery。批次可能已提交前序步骤。
 
 ## start
 
@@ -42650,7 +42935,7 @@ workbench.invokeExtension: contextPolicy=revision
       "pathType"
     ],
     "not": {
-      "description": "多截面模式不支持 closed:true。开放 stations 可以提交。近似闭环请让首尾截面重合且 closed:false（伪闭）。闭合变径圆线用 pathType:segments 与 widthLaw，不要给 sections 设闭环。",
+      "description": "多截面模式不支持 closed:true。开放 stations 可以提交。近似闭环请让首尾截面重合且 closed:false（伪闭）。恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。",
       "required": [
         "pathType",
         "closed"
@@ -42730,7 +43015,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，闭合变径用 segments 加 widthLaw。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。单段 segments 不能配 widthLaw，至少 2 段。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path.",
   "title": "Sweep a constant section along a curve, loft up to 64 ordered custom sections, or generate sections on a rotation-minimizing spine",
   "category": "creation",
   "synonyms": [
@@ -42750,7 +43035,7 @@ workbench.invokeExtension: contextPolicy=revision
     "滚转"
   ],
   "description": "Sweep a constant section along a curve, loft up to 64 ordered custom sections, or generate sections on a rotation-minimizing spine",
-  "schemaHash": "sha256:388b2718c0a46913810f5ae3f0e490064425361919628def7e30a44f625e81a4",
+  "schemaHash": "sha256:6e51973f0b9d7a5b4af44ab1e325ca4372466a55228f876d37fb4f35e06c4348",
   "apiCompatibility": [
     "page-advisory"
   ],
@@ -42811,7 +43096,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，闭合变径用 segments 加 widthLaw。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。单段 segments 不能配 widthLaw，至少 2 段。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path.",
+    "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path.",
     "The page validates the listed parameter schema. Specialized normalization and all geometric prerequisites are not certified; inspect the actual result."
   ],
   "exampleNotes": {
@@ -42919,7 +43204,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "Sweep a constant section along a curve, loft up to 64 ordered custom sections, or generate sections on a rotation-minimizing spine",
     "whenToUse": [
-      "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，闭合变径用 segments 加 widthLaw。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。单段 segments 不能配 widthLaw，至少 2 段。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path."
+      "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path."
     ],
     "whenNotToUse": [
       {
@@ -43469,7 +43754,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "Sweep a constant section along a curve, loft up to 64 ordered custom sections, or generate sections on a rotation-minimizing spine",
   "whenToUse": [
-    "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，闭合变径用 segments 加 widthLaw。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。单段 segments 不能配 widthLaw，至少 2 段。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path."
+    "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path."
   ],
   "whenNotToUse": [
     {
@@ -43864,7 +44149,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:b2c3767e1262af33dfff5060e9469f6ca4c5b77c4bc60e940e8f6d789c5b86ab"
+  "docsHash": "sha256:054e22fc8d15c35b31ad54d5f29dd73221c226ea78c10459c6e0fffb4f7c166a"
 }
 ```
 
@@ -217486,7 +217771,9 @@ workbench.invokeExtension: contextPolicy=revision
       "kind": {
         "enum": [
           "face",
-          "edge"
+          "edge",
+          "ffdControlEnvelope",
+          "tapSchematic"
         ]
       },
       "filter": {
@@ -217534,15 +217821,17 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "queryGeometry",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:[\"startPoint\",\"endPoint\",\"lengthMidpoint\"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。limit 为 1–100。先检查 status 和 error，再读 items。列出圆边候选可用 filter:{curveType:\"circle\"},requireUnique:false；需要下一页用 nextCursor。无筛选时默认 requireUnique:false、limit 100。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。",
+  "description": "只读控制笼 queryGeometry({context,bodyId,kind:\"ffdControlEnvelope\"}) 返回世界坐标 boundsMm、frame 和 pointCount，可将 boundsMm 传给 deform 的 lattice。需匹配内核，不支持时保留手填。攻牙快速示意先查询唯一平面，再 queryGeometry({context,bodyId,kind:\"tapSchematic\",filter:{selectionToken,point:[20,15,10],threadSize:\"M3\",depthMm:4}})，返回中心 point、向内方向 inward、公称径 diameterMm、底径 boreDiameterMm、螺距 pitchMm 和深度 depthMm（长度 mm）。两者无分页、无新令牌，不改历史。过期时重读当前修订并重选。materialChecked:false 表示未校验材料或孔位，提交前仍需精确预览。面边查询 queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:[\"startPoint\",\"endPoint\",\"lengthMidpoint\"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。limit 为 1–100。先检查 status 和 error，再读 items。列出圆边候选可用 filter:{curveType:\"circle\"},requireUnique:false；需要下一页用 nextCursor。无筛选时默认 requireUnique:false、limit 100。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。",
   "synonyms": [
     "queryGeometry",
     "几何查询",
     "面",
     "边",
-    "选择令牌"
+    "选择令牌",
+    "自动包络",
+    "攻牙示意"
   ],
-  "inputContract": "queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:[\"startPoint\",\"endPoint\",\"lengthMidpoint\"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。limit 为 1–100。先检查 status 和 error，再读 items。列出圆边候选可用 filter:{curveType:\"circle\"},requireUnique:false；需要下一页用 nextCursor。无筛选时默认 requireUnique:false、limit 100。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。",
+  "inputContract": "只读控制笼 queryGeometry({context,bodyId,kind:\"ffdControlEnvelope\"}) 返回世界坐标 boundsMm、frame 和 pointCount，可将 boundsMm 传给 deform 的 lattice。需匹配内核，不支持时保留手填。攻牙快速示意先查询唯一平面，再 queryGeometry({context,bodyId,kind:\"tapSchematic\",filter:{selectionToken,point:[20,15,10],threadSize:\"M3\",depthMm:4}})，返回中心 point、向内方向 inward、公称径 diameterMm、底径 boreDiameterMm、螺距 pitchMm 和深度 depthMm（长度 mm）。两者无分页、无新令牌，不改历史。过期时重读当前修订并重选。materialChecked:false 表示未校验材料或孔位，提交前仍需精确预览。面边查询 queryGeometry({context,bodyId,kind:\"face\"|\"edge\",filter,requireUnique?,expectedCount?,limit?,cursor?,fields?,includeSpline?})。fields 只投影每项返回字段（总是带 kind/topologyId，不改变匹配、计数和令牌）；includeSpline:false 把 spline 摘要缩成 poleCount/poleCountU/poleCountV。列很多截面边时用 fields:[\"startPoint\",\"endPoint\",\"lengthMidpoint\"],includeSpline:false。位置 bounds、边邻面 adjacentSurfaceTypes、当前面环 loopIndex 详见 api.query-geometry。limit 为 1–100。先检查 status 和 error，再读 items。列出圆边候选可用 filter:{curveType:\"circle\"},requireUnique:false；需要下一页用 nextCursor。无筛选时默认 requireUnique:false、limit 100。带 filter 时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，附带本页 items 和 nextCursor（如还有剩余），不生成 selectionToken。列出候选请传 requireUnique:false。fields 未知名会拒绝，不静默丢弃；没有 convexity 字段，用 sharp 与 normalAngleDeg；长度是 lengthMm，圆心或面心是 center（仅圆边和面）。",
   "outputContract": "精确 B-Rep 候选项、surfaceClass、pointOnFace/closestPoint、歧义信息、快照绑定的 selectionToken 与当前 context；expectedCount 不符时不生成令牌。刻字落点用 pointOnFace，不要用柱面 center。柱面 pointOnFace 若落在周期接缝上会改到面参数中点，并带 periodicSeamAvoided。边的 periodicSeam 标出接缝。singleFace 等深可以沿周期接缝分成两侧再偏移；跨真实边界仍拒绝。connectedFaces 只做凹刻。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
@@ -217644,7 +217933,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0b6f347ee276d768ef3658eb6ac7d556d1251dd1534066b464574ddbeb2e9cb9"
+  "docsHash": "sha256:88918f40ea169ac809c91d4322d21ff625f4e23fe0cf393d76bb3fe49967117d"
 }
 ```
 

@@ -2,9 +2,86 @@
   "id": "capture",
   "title": "capture",
   "category": "page-method",
-  "version": "1.57.3",
+  "version": "2.2.0",
   "contextPolicy": "identity",
-  "description": "capture({context,maxWidth?:64..4096,format?:\"png\"|\"webp\",quality?:0<q<=1}); 建议 maxWidth:800,format:\"webp\"。这是WebCAD原生视口截图工具，不需要Agent截桌面；包含当前可见P编号标注，不含侧栏。原生Agent调用webcad_view(method:\"capture\",args:{context,maxWidth:800,format:\"webp\"})。后台标签页也同步渲染；超过10s返回CAPTURE_TIMEOUT，不循环等待或自动重放。",
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "pageMethodOnly": true,
+  "batchNote": "capture 不能作为 api.run 的 method。请直接调用 api.workbench.capture。",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "comparisonSlot": {
+        "enum": [
+          "A",
+          "B"
+        ]
+      },
+      "maxWidth": {
+        "type": "integer",
+        "minimum": 64,
+        "maximum": 4096
+      },
+      "format": {
+        "enum": [
+          "png",
+          "webp"
+        ]
+      },
+      "quality": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 1
+      },
+      "detail": {
+        "enum": [
+          "settled",
+          "current"
+        ]
+      }
+    },
+    "required": [
+      "context"
+    ]
+  },
+  "mcpCall": {
+    "tool": "webcad_view",
+    "method": "capture",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "description": "capture({context,comparisonSlot?:\"A\"|\"B\",maxWidth?:64..4096,format?:\"png\"|\"webp\",quality?:0<q<=1,detail?:\"settled\"|\"current\"}); 建议 maxWidth:800,format:\"webp\"；复杂场景用 detail:\"current\"。这是WebCAD原生视口截图工具，不需要Agent截桌面；包含当前可见P编号标注，不含侧栏。原生Agent调用webcad_view(method:\"capture\",args:{context,maxWidth:800,format:\"webp\"})。后台标签页也同步渲染；取帧超过10s返回CAPTURE_TIMEOUT，不循环等待或自动重放；同步出图耗时见 renderMs，慢时有 CAPTURE_SLOW 警告。",
   "synonyms": [
     "capture",
     "截图",
@@ -12,21 +89,45 @@
     "PNG",
     "WebP",
     "当前画面",
-    "视口"
+    "视口",
+    "同机位",
+    "A/B",
+    "对比",
+    "读取对比画面",
+    "取回画面A",
+    "取回画面B",
+    "读取历史画面"
   ],
-  "inputContract": "capture({context,maxWidth?:64..4096,format?:\"png\"|\"webp\",quality?:0<q<=1}); 建议 maxWidth:800,format:\"webp\"。这是WebCAD原生视口截图工具，不需要Agent截桌面；包含当前可见P编号标注，不含侧栏。原生Agent调用webcad_view(method:\"capture\",args:{context,maxWidth:800,format:\"webp\"})。后台标签页也同步渲染；超过10s返回CAPTURE_TIMEOUT，不循环等待或自动重放。",
-  "outputContract": "status=read、实际mime=image/png或image/webp、dataUrl、width/height、当前context和匹配修订的display；原生宿主转为MCP image内容并保存截图附件。生成图像、宿主落盘、模型收到图像是不同证明层级。不改几何/history/dirty。",
+  "inputContract": "capture({context,comparisonSlot?:\"A\"|\"B\",maxWidth?:64..4096,format?:\"png\"|\"webp\",quality?:0<q<=1,detail?:\"settled\"|\"current\"}); 建议 maxWidth:800,format:\"webp\"；复杂场景用 detail:\"current\"。这是WebCAD原生视口截图工具，不需要Agent截桌面；包含当前可见P编号标注，不含侧栏。原生Agent调用webcad_view(method:\"capture\",args:{context,maxWidth:800,format:\"webp\"})。后台标签页也同步渲染；取帧超过10s返回CAPTURE_TIMEOUT，不循环等待或自动重放；同步出图耗时见 renderMs，慢时有 CAPTURE_SLOW 警告。",
+  "outputContract": "comparisonSlot 指定已采集的当前文档画面，不能同时传 detail。此时 scope=saved-comparison，历史修订、相机与灯光见 comparison，context 仍为实时身份。未指定时返回当前视口。status=read、实际mime=image/png或image/webp、dataUrl、width/height、当前context和匹配修订的display；原生宿主转为MCP image内容并保存截图附件。生成图像、宿主落盘、模型收到图像是不同证明层级。不改几何/history/dirty。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "EVIDENCE_UNAVAILABLE",
+    "EVIDENCE_SUPERSEDED",
     "REVISION_CONFLICT",
     "CAPABILITY_UNAVAILABLE",
     "DISPLAY_FAILED",
     "CAPTURE_TIMEOUT"
   ],
   "docs": "api.views",
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "capture",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
   "selectionGuide": {
     "groupId": "appearance",
     "groupTitle": "名称、外观与显示",
@@ -57,6 +158,14 @@
         "chooseWhen": "拾取可见模型表面的近似世界坐标，插入AI对话草稿；只用于指出位置，不自动发送、不修改几何。"
       },
       {
+        "id": "getMetalMaterials",
+        "chooseWhen": "读取金属材质及渲染方式参数列表和默认配置，不修改外观。"
+      },
+      {
+        "id": "setMetalMaterials",
+        "chooseWhen": "配置镜面、哑光、HDR及自定义材质的安全参数，新增/修改/删除自定义材质；不重建几何。"
+      },
+      {
         "id": "setDisplayPreferences",
         "chooseWhen": "浏览器全局默认颜色、材质、照明与交互精度偏好；不改已有显式几何参数。"
       },
@@ -69,12 +178,28 @@
         "chooseWhen": "调整显示网格质量，不改变精确几何精度。"
       },
       {
+        "id": "getPerformanceState",
+        "chooseWhen": "只读前台交互样本、逻辑帧渲染提交与显示策略，不运行性能测试或几何。"
+      },
+      {
+        "id": "configurePerformance",
+        "chooseWhen": "设置当前页自动显示、恢复上限和手动锁档，不修改工程或导出精度。"
+      },
+      {
+        "id": "acknowledgePerformanceAdvisory",
+        "chooseWhen": "回应组合建议的延后、无安全候选、拒绝或过期；不执行group/union/fuse。"
+      },
+      {
         "id": "redraw",
         "chooseWhen": "重绘当前显示，不重建特征历史。"
       },
       {
         "id": "selectRectangle",
         "chooseWhen": "按屏幕矩形选择，window/crossing 含义不同；不是世界坐标建模矩形。"
+      },
+      {
+        "id": "getEvidenceImage",
+        "chooseWhen": "按明确工程修订取可复用的隔离轴测/正交三视图，不改变用户相机；缓存图不是精确尺寸量测或工程存档。"
       },
       {
         "id": "getUILayout",
@@ -92,5 +217,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d04beb9c97ba369d2280e3dbc0248a91aebb61b95d7b07a519264cc666387dec"
+  "docsHash": "sha256:0cc08505b4f3d7a3e282784365be2b65a9974936fe85b539a273ae4b7a0cccf3"
 }

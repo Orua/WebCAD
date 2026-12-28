@@ -47,7 +47,7 @@ const groups = {
     'pattern-and-section-regression',
     'dependent-geometry-regression','history-selector-coverage','loft-and-bend-regression','solid-finishing-regression',
     'geometry-quality',
-    'project-insertion','rebuild-performance','core-tools-regressions','d-buckle-boundary','history-compatibility','keyring-history','hardware-ffd-history','rod-junction','source-free-junction',
+    'project-insertion','rebuild-performance','core-tools-regressions','d-buckle-boundary','history-compatibility','keyring-history','hardware-ffd-history','manufacturing-queries','rod-junction','source-free-junction',
     'blend-radius-page', 'blend-radius-search', 'blend-radius', 'bounds-alignment',
     'bump-set', 'ellipsoid', 'precise-volume-cache', 'face-origin-copy', 'face-origin-restore', 'guided-loft-dispatch',
     'flat-back-workbench', 'guided-loft-kernel', 'headless-cli', 'local-checkpoint', 'loft-caps',

@@ -2,6 +2,32 @@
   "scope": "related actual UI routes; uncachedTools fetched live if used",
   "routes": [
     {
+      "action": "ffdControlEnvelope",
+      "tools": [
+        "queryGeometry",
+        "deform"
+      ],
+      "method": "queryGeometry",
+      "usage": "自动包络读取当前实体参与变形的世界控制点范围。",
+      "uncachedTools": [
+        "deform"
+      ]
+    },
+    {
+      "action": "tapSchematic",
+      "tools": [
+        "queryGeometry",
+        "tap",
+        "preview.start"
+      ],
+      "method": "queryGeometry",
+      "usage": "用唯一平面令牌、孔中心、规格和深度读取攻牙示意尺寸及方向，未校验材料。",
+      "uncachedTools": [
+        "tap",
+        "preview.start"
+      ]
+    },
+    {
       "action": "logoReview",
       "tools": [
         "readLogo",
@@ -11,7 +37,7 @@
         "files.download"
       ],
       "method": "reviewLogo",
-      "usage": "LOGO紧凑向导：来源→轮廓校对→目标面。位图加工精度由readLogo.machining或logoWizard.parameters.machining设置enabled/toleranceMm/minDetailMm，共享报告和原始轮廓。reviewLogo在独立logoId草稿中读、选环/点、修改毫米节点、删除、撤销和明确确认；artifacts生成中间文件。logoWizard共享已打开向导的参数、草稿、确认；attach登记UI原件和同一草稿，artifacts导出当前稿；UI编辑后API不能导出旧缓存；load用logoId和原资源加载底图。每次写入需对应expectedRevision，确认不提交CAD几何。",
+      "usage": "LOGO默认AI流程由原生readLogo(sessionFileId)宿主直连Services并本地保存矢量，默认automatic后用logoId雕刻；用户要求先看才preview/open大窗暂停。人工LOGO紧凑向导：标志文件上传/识别/优化状态由logoWizard.transferStage读回，轮廓保存和放大图标在右上；选图自动识别→缩略图校对→目标面，各步持续预览，技术参数隐藏。logoWizard action edit打开大窗矢量编辑、closeEditor收回，get.editorOpen读回；保存图标与artifacts/exportDrawing同源。位图加工精度由readLogo.machining或logoWizard.parameters.machining设置enabled/toleranceMm/minDetailMm，共享报告和原始轮廓。reviewLogo在独立logoId草稿中读、选环/点、修改毫米节点、删除、撤销和明确确认；artifacts生成中间文件。logoWizard共享已打开向导的参数、草稿、确认；attach登记UI原件和同一草稿，artifacts导出当前稿；UI编辑后API不能导出旧缓存；load用logoId和原资源加载底图。每次写入需对应expectedRevision，确认不提交CAD几何。",
       "uncachedTools": [
         "logoWizard",
         "files.download"
@@ -28,6 +54,57 @@
       "usage": "LOGO识别后下载原毫米轮廓DXF；API先readLogo取得logoId，再exportDrawing({context,logoId,format:\"dxf\"})。保留外环和孔洞，不创建实体，不自动确认描摹精度。",
       "uncachedTools": [
         "files.download"
+      ]
+    },
+    {
+      "action": "blendCurve",
+      "tools": [
+        "blendCurve",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "选择两条开放边及各自接点，按底层参数区分起终点。两侧可独立指定 G0/G1/G2 与张力。生成独立过渡线，核对两侧切向角与曲率差。",
+      "uncachedTools": [
+        "blendCurve",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
+      "action": "blendSolid",
+      "tools": [
+        "blendSolid",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "在两个实体上各选一张平行相向的无孔端面。支持同轴整圆或边数相同的凸直边轮廓，邻面须为直壁。移除端盖，新建五次过渡壁并缝成独立闭合体，核对各接缝角差、间隙和增料体积。seamQuality.edges 回读两端的真实接点与闭合边标记。",
+      "uncachedTools": [
+        "blendSolid",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
+      "action": "boundedFillet",
+      "tools": [
+        "boundedFillet",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "getState"
+      ],
+      "method": "execute",
+      "usage": "修饰 → 限界圆角，整条直边、手动分段或按净空自动选段。单个内部区间可设置渐消或光顺收尾及单端占比，平面直边可输入多站半径。滚动球按指定区间验证主曲率。多棱交汇选择至少三条共顶点锐边，核对中心过渡。预览核对加工段、止口、扩链和保护面。",
+      "uncachedTools": [
+        "boundedFillet",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel"
       ]
     },
     {
@@ -67,6 +144,22 @@
       "uncachedTools": []
     },
     {
+      "action": "curveOnSurface",
+      "tools": [
+        "curveOnSurface",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "按顺序给出目标面参数范围内的比例坐标 U,V。默认按输入参数直接连线。shortestU=true 时仅对完整一周的圆柱面开放线，逐段选择最近的周期副本跨接缝，不允许退化为零长。曲线须完整落在实际面域内，避开孔洞。闭合线至少需要三个不同的面上点，其 UV 参数点不能全部共线，首尾点不重复。",
+      "uncachedTools": [
+        "curveOnSurface",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
       "action": "cut",
       "tools": [
         "cut"
@@ -83,6 +176,88 @@
       "method": "execute",
       "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。",
       "uncachedTools": []
+    },
+    {
+      "action": "extendCurve",
+      "tools": [
+        "extendCurve",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "选一条开放边，按参数首端或末端沿切线或密切圆延伸。G2 模式零曲率处沿直线。可保留整条或仅取新增段。",
+      "uncachedTools": [
+        "extendCurve",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
+      "action": "faceHole",
+      "tools": [
+        "faceHole",
+        "feature.edit",
+        "queryGeometry",
+        "getState"
+      ],
+      "method": "execute",
+      "usage": "孔中心必须落在所选平面内。followFace:true 可随唯一的平行外平面沿法向更新孔心，默认关闭。若移动会改写已绑定坐标则拒绝。读取特征的 point 和 topologyReferences.holePointSupport。",
+      "uncachedTools": [
+        "faceHole"
+      ]
+    },
+    {
+      "action": "flattenFace",
+      "tools": [
+        "flattenFace",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "完整无孔的圆柱或圆锥参数面展开到 XY 平面，核对母线长、边弧长与面积，保留来源面。",
+      "uncachedTools": [
+        "flattenFace",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
+      "action": "gordonSurface",
+      "tools": [
+        "gordonSurface",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "依次选两组各 2–8 条精确边，跨组每对只交一次。闭合方向采用周期边，另一组至少三条，沿周向顺序选取。各段统一次数与节点，同组对应有理权重须兼容。回读网格、闭合和采样偏差。闭合不保证接缝高阶光顺。",
+      "uncachedTools": [
+        "gordonSurface",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
+      "action": "groupedCut",
+      "tools": [
+        "groupedCut",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "getJob",
+        "getState"
+      ],
+      "method": "execute",
+      "usage": "实体加工 → 分组减料。第一件为主体，随后 1–32 个独立刀具，整步原子提交。",
+      "uncachedTools": [
+        "groupedCut",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "getJob"
+      ]
     },
     {
       "action": "guidedLoft",
@@ -117,8 +292,84 @@
         "files.import"
       ],
       "method": "files.import",
-      "usage": "先 files.register 登记真实字节；不模拟文件选择器。",
+      "usage": "先 files.register 登记真实字节。替换独立精确导入件传 replaceFeatureId 和 idempotencyKey。",
       "uncachedTools": []
+    },
+    {
+      "action": "isoCurve",
+      "tools": [
+        "isoCurve",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "在一张裁剪面内按 U 或 V 比例提取等参线，回读孔圈分段和实测长度。",
+      "uncachedTools": [
+        "isoCurve",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
+      "action": "joinCurves",
+      "tools": [
+        "joinCurves",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。",
+      "uncachedTools": [
+        "joinCurves",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
+      "action": "joinSurfaces",
+      "tools": [
+        "joinSurfaces",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "按相邻顺序选完整矩形平面或非周期非有理样条面。要求完整等参共边与匹配的参数。统一节点并保留真实折痕，不填孔。",
+      "uncachedTools": [
+        "joinSurfaces",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
+      "action": "jsWorkbenchSolid",
+      "tools": [
+        "workbench.modelCapabilities",
+        "workbench.getExtension",
+        "workbench.list",
+        "workbench.read",
+        "workbench.putScript",
+        "workbench.setParameters",
+        "workbench.preview",
+        "workbench.apply",
+        "workbench.cancel",
+        "getState"
+      ],
+      "method": "workbench.preview",
+      "usage": "脚本工作台从工程选取精确来源，在 build 中组合旋转、放样、布尔、局部曲面接补（replaceFaceRegion.matchRims 可贴合两条补片边并回读 rimMatch）、G1 或 G2 主面接续及等高内缘闭环、平台浮面、变半径过渡、参数域裁剪、周期边局部修正、裁线同参修正和孔规检查。画布预览后应用，按输出键原位更新。",
+      "uncachedTools": [
+        "workbench.modelCapabilities",
+        "workbench.getExtension",
+        "workbench.list",
+        "workbench.read",
+        "workbench.putScript",
+        "workbench.setParameters",
+        "workbench.preview",
+        "workbench.apply",
+        "workbench.cancel"
+      ]
     },
     {
       "action": "linearPattern",
@@ -148,18 +399,14 @@
         "reviewLogo",
         "logoWizard",
         "logo",
-        "getServices",
-        "getServicesCapabilities",
         "preview.start",
         "preview.commit",
         "preview.cancel"
       ],
       "method": "execute",
-      "usage": "独立LOGO向导：登记原文件、readLogo读取轮廓；位图明确宽度及上传授权，reviewLogo/向导明确确认字形、孔洞和尺寸，再指定目标面、三维放置点、雕刻深度；加工范围使用logo.params.projectionMode:singleFace|connectedFaces，跨面仅凹刻0°拔模，depth沿投影方向。预览或应用后getState().bodies[].logoProjectionReport读回接缝面号、方向和减料体积。",
+      "usage": "LOGO画布定位：向导折为浮动按钮；选面高亮、异色轮廓、上/左可编辑间距与右/下间距、拖移/等比缩放/旋转/水平、垂直及双向居中，数字与图标控制。AI用logoWizard place/position/align/fold/unfold操作同一独立定位草稿，get.placement读回原logo所需point/scale/angle/depth/offsetX/offsetY；确认仍提交logo同一事务。登记原文件、readLogo读取轮廓；位图授权上传后程序适配端点；AI默认自动接受，用户要求预览才reviewLogo/向导确认；指定目标面、三维放置点、雕刻深度；加工范围使用logo.params.projectionMode:singleFace|connectedFaces，跨面仅凹刻0°拔模，depth沿投影方向。预览或应用后getState().bodies[].logoProjectionReport读回接缝面号、方向和减料体积。",
       "uncachedTools": [
         "logoWizard",
-        "getServices",
-        "getServicesCapabilities",
         "preview.start",
         "preview.commit",
         "preview.cancel"
@@ -176,7 +423,7 @@
         "files.export"
       ],
       "method": "execute",
-      "usage": "选择2–16个实体按顺序做网格并集/差集/交集（manifold-3d）；精确实体先按 toleranceMm 细分，结果为封闭网格，可导出STL，不是BRep/STEP。",
+      "usage": "选择2–16个实体按顺序做网格并集/差集/交集（manifold-3d）；精确实体先按 toleranceMm 细分，结果为封闭网格，可导出 STL 或分面 STEP。",
       "uncachedTools": [
         "meshBoolean",
         "preview.start",
@@ -201,6 +448,33 @@
         "preview.start",
         "preview.commit",
         "preview.cancel"
+      ]
+    },
+    {
+      "action": "meshReconstruct",
+      "tools": [
+        "inspectMeshReconstruction",
+        "meshReconstruct",
+        "spatialSpline",
+        "feature.add",
+        "getState",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "history.undo",
+        "history.redo"
+      ],
+      "method": "execute",
+      "usage": "面加工→网格曲面重建。最多分析 120000 个三角面，每批最多 256 个组件。读取源网格指纹、接触边与组件范围，选一个或多个组件，拟合、预览与提交精确实体。未建部位及原网格保留。可输入偏差门槛、按双向采样阻断超差候选，超差点标在画布。",
+      "uncachedTools": [
+        "inspectMeshReconstruction",
+        "meshReconstruct",
+        "spatialSpline",
+        "feature.add",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "history.redo"
       ]
     },
     {
@@ -247,6 +521,22 @@
       ]
     },
     {
+      "action": "mixedCurve",
+      "tools": [
+        "mixedCurve",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "路径 → 空间线编辑 → 双视图空间曲线。将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。",
+      "uncachedTools": [
+        "mixedCurve",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
       "action": "multiHole",
       "tools": [
         "multiHole"
@@ -254,6 +544,56 @@
       "method": "execute",
       "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。",
       "uncachedTools": []
+    },
+    {
+      "action": "networkSurface",
+      "tools": [
+        "networkSurface",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "提供两组精确边，strategy=adaptive 自动排序并复核偏差。ordered 保留原顺序。",
+      "uncachedTools": [
+        "networkSurface",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
+      "action": "patchOpening",
+      "tools": [
+        "patchOpening",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "getState"
+      ],
+      "method": "execute",
+      "usage": "曲面 → 跨面补口。rim 用闭合平背件，bridge 用两张独立来源面。默认直纹，G1 或 G2 可自动或手动分界、独立配对和指定对应点，预览检查实测接缝。空间双面补口按三维间距建壳或只输出补片。多边补面按来源与边号围出闭环，可选单面裁剪或指定相邻支承面做外围过渡带、联合光顺内外缝。允许改变补片外缘时可指定每端退让和控制中心。联合网络可按分片质量局部修整。双面跨接封底可审查曲率或限量光顺。",
+      "uncachedTools": [
+        "patchOpening",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel"
+      ]
+    },
+    {
+      "action": "profileConstraints",
+      "tools": [
+        "sketchProfile",
+        "feature.edit",
+        "profileConstraints",
+        "inspectConstraints"
+      ],
+      "method": "execute",
+      "usage": "inspectConstraints({context,bodyId})读真实局部图元、约束图及自由度；手绘中接受的约束使用 sketchProfile.constraints，feature.edit 修改驱动尺寸；profileConstraints新建派生轮廓，继承来源关系。feature.edit修改原constraints数组驱动下游。",
+      "uncachedTools": [
+        "profileConstraints",
+        "inspectConstraints"
+      ]
     },
     {
       "action": "profileExtrude",
@@ -310,6 +650,22 @@
       "uncachedTools": []
     },
     {
+      "action": "projectCurveOnFace",
+      "tools": [
+        "projectCurveOnFace",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "给定当前目标面、来源边、投影方向及结果为曲线或分面。",
+      "uncachedTools": [
+        "projectCurveOnFace",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
       "action": "quickModel",
       "tools": [
         "setView",
@@ -320,13 +676,31 @@
         "preview.start"
       ],
       "method": "setView",
-      "usage": "实体→快捷模型：setView({context,workspace:\"library\"})。默认按类别和复杂度排序；钮链/磨链同向嵌接、O字链0/90度交替；链条使用sizeMode二选一输入linkCount或maxLengthMm，读bodies[].chainReport。选择固定工具后只设置参数；getModelLibrary/resolveModelLibrary与UI共用参数定义。缩略图和尺寸图直接读取预制图片，实际模型通过preview.start或quickModel生成。",
+      "usage": "实体→快捷模型：setView({context,workspace:\"library\"})。默认按类别和复杂度排序；钮链/磨链同向嵌接、O字链0/90度交替，三种链均按内口受拉贴紧；链条使用sizeMode二选一输入linkCount或maxLengthMm，读bodies[].chainReport。选择固定工具后只设置参数；getModelLibrary/resolveModelLibrary与UI共用参数定义。缩略图和尺寸图直接读取预制图片，实际模型通过preview.start或quickModel生成。",
       "uncachedTools": [
         "getModelLibrary",
         "resolveModelLibrary",
         "quickModel",
         "run",
         "preview.start"
+      ]
+    },
+    {
+      "action": "raisedSpan",
+      "tools": [
+        "raisedSpan",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "getState"
+      ],
+      "method": "execute",
+      "usage": "曲面 → 悬起搭接。refs 按根部及遮挡参照顺序，给出空间截面、根区、覆盖点。检查 detailReport 和脱模风险。",
+      "uncachedTools": [
+        "raisedSpan",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel"
       ]
     },
     {
@@ -350,8 +724,25 @@
       ]
     },
     {
+      "action": "reflectLines",
+      "tools": [
+        "reflectLines",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "选一张面，按世界视向提取所选面或所在对象的可见光滑轮廓线，保留三维坐标。仅返回视向相切轮廓，不包含全部锐边或镜面光带。",
+      "uncachedTools": [
+        "reflectLines",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
       "action": "relief",
       "tools": [
+        "reliefWizard",
         "planPatternMachining",
         "relief",
         "readRelief",
@@ -364,8 +755,9 @@
         "history.undo"
       ],
       "method": "execute",
-      "usage": "面加工→浮雕。先读api.pattern-machining、planPatternMachining区分意图；新创建params.machiningIntent保存加工意义，readRelief显式sourceInterpretation。恒深文字/图案走LOGO，灰度只用于作者高度图。files.register图像，readRelief生成独立轮廓regions与高度values；run add relief显式faceId/refs/尺寸/高度/位置、values/regions/surfaceMode/source。surfaceMode=flat为精确平顶，smooth为轮廓内平滑起伏，背景保留原面。支持分层.relief.json及layers显式高度、strokes开放刻线和curveToleranceMm曲线公差；UI逐层编辑高度和方向，API feature.edit修改layers。柱面须point、角宽≤90°、angleDeg=0。旧无regions工程保留原基底层语义。预览后提交，getState.bodies[].reliefReport回读背景、表面方式与实际材料变化。",
+      "usage": "面加工→浮雕：主表单保留导图、用途、毫米尺寸、方向和高度，图像/轮廓/精确位置折叠。同步高度缩略图和大图；平面画布拖移、等比缩放、旋转、水平/垂直/双向居中，显示投影外框边距，实际孔/边界以几何预览为准；更换目标面保留导图参数。AI用reliefWizard get/source/handoff/parameters/position/align操作同一草稿，handoff返回reliefId和毫米params并关闭编辑器释放任务，prepareOperation缺参补答后applyPreparedOperation一次；readRelief includeData:false可避免高度大数组往返。先读api.pattern-machining、planPatternMachining区分意图；新创建params.machiningIntent保存加工意义，readRelief显式sourceInterpretation。恒深文字/图案走LOGO，灰度只用于作者高度图。files.register图像，readRelief生成独立轮廓regions与高度values；run add relief显式faceId/refs/尺寸/高度/位置、values/regions/surfaceMode/source。surfaceMode=flat为精确平顶，smooth为轮廓内平滑起伏，背景保留原面。支持分层.relief.json及layers显式高度、strokes开放刻线和curveToleranceMm曲线公差；UI逐层编辑高度和方向，API feature.edit修改layers。柱面须point、角宽≤90°、angleDeg=0。旧无regions工程保留原基底层语义。预览后提交，getState.bodies[].reliefReport回读背景、表面方式与实际材料变化。",
       "uncachedTools": [
+        "reliefWizard",
         "planPatternMachining",
         "relief",
         "readRelief",
@@ -373,6 +765,22 @@
         "preview.start",
         "preview.commit",
         "preview.cancel"
+      ]
+    },
+    {
+      "action": "replaceSurfacePatch",
+      "tools": [
+        "replaceSurfacePatch",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "refs[0] 是原实体，选择待换面及独立替换面。校验外圈、孔圈及缝合后的有效封闭实体。",
+      "uncachedTools": [
+        "replaceSurfacePatch",
+        "preview.start",
+        "preview.commit"
       ]
     },
     {
@@ -388,6 +796,22 @@
       ]
     },
     {
+      "action": "rotationSweep",
+      "tools": [
+        "rotationSweep",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "路径沿底层参数方向，第一截面端点须在路径起点，可加第二截面在终点。由中心、参考轴与当前路径点建立局部标架。保持径向长度或随半径缩放。路径不能触轴。输出独立面。",
+      "uncachedTools": [
+        "rotationSweep",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
       "action": "sketchProfile",
       "tools": [
         "sketchProfile"
@@ -395,6 +819,133 @@
       "method": "execute",
       "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。",
       "uncachedTools": []
+    },
+    {
+      "action": "spatialSpline",
+      "tools": [
+        "spatialSpline",
+        "feature.edit",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "拖动或增删的点用世界 XYZ 提交，精确顶点保留绑定。开放插值支持 endpointTangents。分段控制用 pointTangents、weights 和 linearSegments，边上用 parameter、面上用 uv。多点对齐传调整后的坐标，正式曲率梳用 surfaceAnalysis。已有样条用 feature.edit 修改。",
+      "uncachedTools": [
+        "spatialSpline",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
+      "action": "splitCurve",
+      "tools": [
+        "splitCurve",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。",
+      "uncachedTools": [
+        "splitCurve",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
+      "action": "splitSurface",
+      "tools": [
+        "splitSurface",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "选一张面，在参数范围内固定 U 或 V 沿等参线切分。位置须介于 0 和 1。开放样条面沿原有 UV 裁剪环分割，并在原曲面支撑上生成子面。保留内孔的裁剪边界，回读面数与总面积。每段裁剪后的等参线须形成独立、完整的分界。切线被内核合并或仅部分切开时拒绝结果。",
+      "uncachedTools": [
+        "splitSurface",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
+      "action": "surfaceBridge",
+      "tools": [
+        "surfaceBridge",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "分别给定两条边与所属邻面、端点配对和 G0/G1/G2。多段边链给 a/b 的 edgeIds、faceId、refIndex、continuity，按边链行进顺序每侧 1–16 段，pairing=auto 或明确 direct/reverse，闭环要求光顺。读 freeformReport.seamQuality 核对覆盖率和所请求等级。sectionBlend 用指定厚度轴和两端比例连接卷面与主面，复核横向反弯。普通双来源桥按原对象恢复可确认的直边、开放圆弧或非周期 B 样条边。sharedTrim 使用两张选定邻面的同一共边与毫米退让，回读 freeformReport.seamQuality。两张独立 B 样条面可沿等参边单边匹配，带孔单跨四边面还支持一条单调修剪弧，孔圈须完全在影响带外，a、b 同级，传 match:{strength:1,influenceMm:2}，不传 tension 或 sharedTrim，读回 before、after、protectedDriftMm。双边增加 match.opposite={edgeId,target,pairing}，两侧不重叠。非等参域先选裁剪弧再选固定对边，第三面边须能按相同参数平移对应。检查 boundaries 与 trim。",
+      "uncachedTools": [
+        "surfaceBridge",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
+      "action": "surfaceFairing",
+      "tools": [
+        "surfaceFairing",
+        "getState",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "history.undo",
+        "files.export"
+      ],
+      "method": "execute",
+      "usage": "选择按原坐标直接导入的 STEP 闭合实体，载入源件 SHA-256 绑定的 Z 位移场 JSON。feature.add op=surfaceFairing，refs:[bodyId]，params 为修顺配方。可用 preview.start 预览并提交，getState.bodies[].surfaceFairingReport 读取拟合、圆柱孔柱与轮廓回执。",
+      "uncachedTools": [
+        "surfaceFairing",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel"
+      ]
+    },
+    {
+      "action": "surfaceFill",
+      "tools": [
+        "surfaceFill",
+        "getState",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "history.undo",
+        "files.export"
+      ],
+      "method": "execute",
+      "usage": "曲面 → 约束填充曲面。feature.add 的参数支持解析椭圆平面、坐标/顶点闭环或模型边闭环、可选内点和导向边、G1/G2 支持面以及输出厚度。refs 按约束的 refIndex 对应当前对象。预览和 getState.bodies[].surfaceFillReport 都可回读实际误差。",
+      "uncachedTools": [
+        "surfaceFill",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel"
+      ]
+    },
+    {
+      "action": "surfaceSculpt",
+      "tools": [
+        "surfaceSculpt",
+        "getState",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "history.undo",
+        "files.export"
+      ],
+      "method": "execute",
+      "usage": "在精确 B 样条面上拖动推压，也可点选或圈区，feature.add op=surfaceSculpt，refs:[bodyId]，params 包含 faceId、scope 世界坐标、方向及影响范围。推压需要非零带符号位移。strategy=fair 可省略 amountMm 或传 0 以使用光顺强度，正值用于限幅。预览后应用，读 surfaceSculptReport 核对实际变化和锁边。点选可附 scope.pickRay 的世界 originMm、direction，用真实面求交，核对 pick、quality.improved、protectedBoundary 和缺样数。",
+      "uncachedTools": [
+        "surfaceSculpt",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel"
+      ]
     },
     {
       "action": "sweep",
@@ -449,6 +1000,54 @@
       "uncachedTools": []
     },
     {
+      "action": "variableBridge",
+      "tools": [
+        "variableBridge",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "两侧各选一条开放边和该边所属的支撑面。maxAngleDeg 只统计要求切向的边，G0 单侧和双侧 G0 的汇总均返回 null。G0 默认同向配对时会对齐反向的平行直边，pairing 回读第二侧方向和是否自动对齐。按第一边参数顺序为两侧分别填 1–9 个等距站位的张力（0.1 至 2）。自动模式比较三个整体倍率后保留评分最低的结果。可选 localWeights 每行输入中心参数、半宽、第一侧及第二侧倍率，最多 8 行。半宽至少 1/16，区间须在 0–1 内，倍率及加权后张力均为 0.1–2。startGuideMm 和 endGuideMm 分别固定第一边起点、终点所在横截面在参数 0.5 的世界坐标，可单独输入。所有模式均按采样检查截面折返和内部退化，controls 回读采样数、推进、按边界速度归一化的最小雅可比及端部定位误差。输入局部倍率或定位点时，成品接界也须达到请求等级。seamQuality 含两条真实裁剪边的四个端点及横向法曲率采样。",
+      "uncachedTools": [
+        "variableBridge",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
+      "action": "waterlines",
+      "tools": [
+        "waterlines",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "按世界坐标原点、截面法向与各层有符号距离（mm）求交。读取各层段数，未命中层为 0。",
+      "uncachedTools": [
+        "waterlines",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
+      "action": "wrapCurveOnFace",
+      "tools": [
+        "wrapCurveOnFace",
+        "queryGeometry",
+        "preview.start",
+        "preview.commit"
+      ],
+      "method": "execute",
+      "usage": "将共面图案边按 uvBox 贴到裁剪面，核对每条线包覆前后的长度变化。",
+      "uncachedTools": [
+        "wrapCurveOnFace",
+        "preview.start",
+        "preview.commit"
+      ]
+    },
+    {
       "action": "heightfieldSculpt",
       "tools": [
         "feature.edit",
@@ -485,7 +1084,7 @@
         "preview.cancel"
       ],
       "method": "setView",
-      "usage": "实体模式左键拖框选，左向右全包含、右向左相交，Shift/Ctrl追加，Escape取消；Alt+左键保留旋转。selectRectangle显式指定当前视口0..1矩形。相交模式处理近远裁剪面，仍按对象投影包围框判定。",
+      "usage": "实体模式左键拖框选，左向右全包含、右向左相交，Shift/Ctrl追加，Escape取消；Alt+左键保留旋转。selectRectangle 显式指定当前视口 0..1 矩形，分屏须用 view 指定可见的 front、top、right 或 perspective。相交模式处理近远裁剪面，仍按对象投影包围框判定。",
       "uncachedTools": [
         "selectRectangle",
         "preview.cancel"
@@ -494,12 +1093,13 @@
     {
       "action": "quickDrawing",
       "tools": [
+        "getState",
         "createDrawing",
         "exportDrawing",
         "files.download"
       ],
       "method": "createDrawing",
-      "usage": "选择1–40个bodyIds，创建精确三视图及最多3个截面；按drawingId导出PDF/JPG/DXF/SVG，下载走files.download。DWG暂不可用。",
+      "usage": "选择1–40个bodyIds，创建精确三视图及最多3个截面；当前纸张、图名、选中尺寸、drawingId和导出状态由 getState.fields:[\"inspection\"] 的 quickDrawing 回读；按同一 ID 导出 PDF/JPG/DXF/SVG，下载走 files.download。DWG暂不可用。",
       "uncachedTools": [
         "files.download"
       ]
@@ -532,7 +1132,7 @@
         "body.align"
       ],
       "method": "execute",
-      "usage": "显式指定移动bodyIds和target；X/Y/Z、min/center/max、group保持相对位置。",
+      "usage": "显式指定移动bodyIds和target、世界轴、对齐位置和group。查看位移与应用都按需读取参与对象的正式几何范围。",
       "uncachedTools": [
         "body.align"
       ]
@@ -578,7 +1178,7 @@
         "feature.edit"
       ],
       "method": "execute",
-      "usage": "统一圆润：edgeIds 或 faceIds 二选一。界面可选择边缘或平面边界；faceIds 解析完整外边及孔边，最多1000条边，scope读回实际范围，只支持边缘模式。边缘用 strength 或原值 radiusMm；按面自动大小参考侧壁深度，不用最短碎边。端头用自动推荐或 depthMm。鼠标拖动截面手柄等价 preview.update 修改 depthMm；松手预览一次。查看原形等价 preview.cancel，返回预览用 preview.start。必须核对范围后提交；不自动填孔或修来源轮廓。",
+      "usage": "统一圆润：edgeIds、faceIds 或 allEdges:true 三选一。界面可选择边缘、面（平面或曲面）完整边界或「整个实体」；只选中实体时等于 allEdges:true（全部锐边）。faceIds 解析完整外边及孔边，最多1000条边，scope读回实际范围，只支持边缘模式。没有锐边返回 NO_CHANGE；失败报告 blendReport.maxFeasibleRadiusMm 建议半径，不自动应用。边缘用 strength 或原值 radiusMm；按面自动大小参考侧壁深度，不用最短碎边。端头用自动推荐或 depthMm。鼠标拖动截面手柄等价 preview.update 修改 depthMm；松手预览一次。查看原形等价 preview.cancel，返回预览用 preview.start。必须核对范围后提交；不自动填孔或修来源轮廓。",
       "uncachedTools": [
         "round",
         "preview.start",
@@ -598,7 +1198,7 @@
         "preview.cancel"
       ],
       "method": "execute",
-      "usage": "标准数值圆角：查询当前实体边或面，feature.add op=fillet，refs:[当前实体ID]，params:{radius:明确半径mm,edgeIds:[当前边号]}。也可明确 faceIds；多面仅处理公共锐边时设置 sharedFaces:true，或 allEdges:true 处理整个实体，三种范围互斥。可先预览再提交，也可直接应用；历史 feature.edit 修改 radius 从来源重建。返回 blendReport 的 processedEdgeIds、skippedTangentEdgeIds 与实际处理尺寸；失败不提交。无需自动打磨参数或求解相关网络。",
+      "usage": "平背件凹立壁可指定 wallRadiiMm，与 edgeIds 一一对应，第一项等于 radius，返回 blendReport.wallSegments。标准数值圆角：查询当前实体边或面，feature.add op=fillet，refs:[当前实体ID]，params:{radius:明确半径mm,edgeIds:[当前边号]}。也可明确 faceIds；单面＝其完整边界（平面或曲面）；多面仅处理公共锐边时设置 sharedFaces:true；edgeIds 与 faceIds 可同时给出（并集）；allEdges:true 处理整个实体，不能与其它范围同用；界面只选实体时默认勾选整个实体。可先预览再提交，也可直接应用；历史 feature.edit 修改 radius 从来源重建。返回 blendReport 的 status、processedEdgeIds、failedEdgeIds、remainingSharpEdgeIds、radiusPerEdge、skippedTangentEdgeIds、expandedEdgeIds、attempts 与 maxFeasibleRadiusMm；验收要求所选边全部变圆、整件不留锐边，否则不提交（不会部分成功）。失败报告给出 failureReason 与经实际试算的 maxFeasibleRadiusMm（仅建议；radiusFallback:\"maxFeasible\" 才应用）。无锐边返回 NO_CHANGE。无需自动打磨参数或求解相关网络。",
       "uncachedTools": [
         "preview.start",
         "preview.update",
@@ -617,7 +1217,7 @@
         "preview.cancel"
       ],
       "method": "execute",
-      "usage": "先查询当前来源实体的锐边。自动打磨使用 specVersion:3 和 scope:{kind:edges,edgeIds:[当前边号]}；不需要 sizeMm。可选 strength 为 (0,1] 比例，默认 1。相关边与面允许局部跟随；先核对预览 roundingReport.region 的 sourceBodyId、requestedEdgeIds、expandedEdgeIds 和 affectedFaceIds，再提交同一份预览。feature.edit 修改 strength 从上游重新求解。旧 specVersion:1/2 特征按原参数与语义重算，不能转换为打磨。",
+      "usage": "先查询当前来源实体的锐边。自动打磨使用 specVersion:3 和 scope:{kind:edges,edgeIds:[当前边号]}；不需要 sizeMm。可选 strength 为 (0,1] 比例，默认 1。默认 expand:\"none\" 只打磨所选边；只有连同相连锐边网才能完成时返回 SCOPE_EXPANSION_REQUIRED 并列出 proposedExpandedEdgeIds，设置 expand:\"network\" 才允许扩展；先核对预览 roundingReport.region 的 sourceBodyId、requestedEdgeIds、expandedEdgeIds 和 affectedFaceIds，再提交同一份预览。feature.edit 修改 strength 从上游重新求解。旧 specVersion:1/2 特征按原参数与语义重算，不能转换为打磨。",
       "uncachedTools": [
         "rounding",
         "preview.start",
@@ -647,11 +1247,12 @@
     {
       "action": "pathEdit",
       "tools": [
+        "getState",
         "inspectProfile",
         "feature.edit"
       ],
       "method": "execute",
-      "usage": "选择明确的 sketchProfile 原始路径，修改完整 params 后 feature.edit 提交；保留原 placement，重建后续特征。编辑器支持端点、长度/角度、删除段、闭合和线框输出。",
+      "usage": "getState({fields:[\"inspection\"]}) 读 profile 草稿、吸附点与精确连线。选择明确的 sketchProfile 原始路径，修改完整 params 后 feature.edit 提交；保留原 placement，重建后续特征。编辑器支持端点、长度/角度、删除段、闭合和线框输出。",
       "uncachedTools": []
     },
     {
@@ -710,9 +1311,26 @@
         "sketchProfile"
       ],
       "method": "readVector",
-      "usage": "选择文件或粘贴矢量文本，框选完整轮廓；connectVector 诊断和组环，sketchProfile 经同一命令服务成面。",
+      "usage": "选择文件或粘贴矢量文本，框选完整轮廓；connectVector 诊断和组环，人工生成按钮与 AI 的 sketchProfile 共用命令服务及事务校验。人工按钮只提交本面板已验证的轮廓，失败保留原工程。",
       "uncachedTools": [
         "connectVector"
+      ]
+    },
+    {
+      "action": "rectBadge",
+      "tools": [
+        "template.rectBadge",
+        "quickModel",
+        "run",
+        "feature.edit",
+        "measure"
+      ],
+      "method": "run",
+      "usage": "快捷模型→底片→牌仔（牌子／方牌）。run的add步骤：op:quickModel、params.kind:rectBadge；length长X、width宽Y、cornerRadius轮廓R（0直角）、thickness厚Z、frontChamfer正面Z=厚度倒角、backChamfer反面Z=0倒角，单位mm；倒角0关闭，独立控制单/双面。getTool读取同源字段和说明，measure/getState读回实体，feature.edit修改同一历史。",
+      "uncachedTools": [
+        "template.rectBadge",
+        "quickModel",
+        "run"
       ]
     },
     {
@@ -735,6 +1353,27 @@
       "method": "setView",
       "usage": "参考锚点呼吸球显隐为本地 UI 偏好，不改变工程、固定原始坐标或几何 revision。",
       "uncachedTools": []
+    },
+    {
+      "action": "viewportExperience",
+      "tools": [
+        "setView",
+        "capture",
+        "getState",
+        "surfaceAnalysis",
+        "selectRectangle",
+        "queryGeometry",
+        "measure",
+        "measureRelation",
+        "run"
+      ],
+      "method": "setView",
+      "usage": "扫光 lightSweep、分屏、书签、产品柔光 render.studio、接缝实测后定位和返回 seamLocation、同机位对照（capture 传 comparisonSlot 读历史画面）和空闲绘制使用 setView({context,experience:{action,...}})，getState().view.experience 回读。直线用 sketchProfile，量测使用 measure 和 measureRelation。",
+      "uncachedTools": [
+        "surfaceAnalysis",
+        "selectRectangle",
+        "run"
+      ]
     },
     {
       "action": "temporaryDisplay",
@@ -782,10 +1421,11 @@
     {
       "action": "renderQuality",
       "tools": [
-        "setRenderQuality"
+        "setRenderQuality",
+        "getState"
       ],
       "method": "setRenderQuality",
-      "usage": "显式 quality=draft/standard/fine/ultra；getState().renderQuality 读公差、三角面数，不修改 BRep。",
+      "usage": "显式 quality=draft/standard/fine/ultra；getState().renderQuality 读公差、三角面数，bodies[].displayReport.edgeSampling 读边线采样和受限边，不修改 BRep。",
       "uncachedTools": []
     },
     {
@@ -849,6 +1489,83 @@
       ]
     },
     {
+      "action": "suppressFeature",
+      "tools": [
+        "feature.edit",
+        "getState",
+        "history.undo",
+        "history.redo"
+      ],
+      "method": "execute",
+      "usage": "feature.edit 传 featureId、params:{} 和 suppressed 布尔值。按依赖暂停与恢复，保留参数。getState 传 include:[\"features\"]、featureIds:[id]、featureFields:[\"impact\",\"suppressionState\"] 读取上游、直接下游、全部依赖和阻断源。再核对回执 suppression。",
+      "uncachedTools": [
+        "history.redo"
+      ]
+    },
+    {
+      "action": "editSubdCage",
+      "tools": [
+        "subdBody",
+        "prepareCageEdit",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "feature.edit",
+        "getState",
+        "getHistory",
+        "getDebugReport"
+      ],
+      "method": "execute",
+      "usage": "subdBody 新建光滑笼优先 exactRegular。通过 detailLayer.petals 分瓣调整，offsets 按父面记录局部位移，enabled 开关细节，protect 选择保护带；读 subdApproximation.detailLayer.protection 的实际偏移。adaptiveSmooth 增加每边 51 点法向检查，adaptiveStrict 超过目标会拒绝。读取 conversion.seams.dense 的 maxAngleDeg、missingSamples 与最差世界坐标点，未达标时检查 conversion.adaptive.warning。原 conversionMode=adaptive 按 fittingTolerance 检查最终采样偏差，读取 conversion.adaptive。prepareCageEdit 读取控制笼或试算软选、拓扑和笔刷，用返回的 featureEdit 预览后提交。压平用 flatten 与 planeNormal，收缩用 pinch，mirror 指定 axis 和 offsetMm，protectCreaseVertices 保护锐边端点。getState({fields:[\"inspection\"]}) 的 inspection.cage 读取局部草稿、软权重、笔刷预览和世界显示点。getState 回读实体 subdApproximation 与最终偏差的世界坐标。",
+      "uncachedTools": [
+        "subdBody",
+        "prepareCageEdit",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "getDebugReport"
+      ]
+    },
+    {
+      "action": "spatialLine",
+      "tools": [
+        "sketchProfile",
+        "run",
+        "getState",
+        "queryGeometry",
+        "history.undo"
+      ],
+      "method": "run",
+      "usage": "路径 → 导入与绘制 → 空间直线。分屏时在同一子视口内取点，跨窗点击取消本段。点选或用世界/工作坐标定义线段；每段通过 sketchProfile 提交。AI 按世界端点构造放置平面和局部直线，走 run add sketchProfile。getState.fields:[\"inspection\"].spatialLine 回读人工草稿和读数，geometry 用 queryGeometry 验证端点。",
+      "uncachedTools": [
+        "run"
+      ]
+    },
+    {
+      "action": "inspectSurfaceQuality",
+      "tools": [
+        "surfaceAnalysis",
+        "getState"
+      ],
+      "method": "surfaceAnalysis",
+      "usage": "通过 mode=draft/rainbow/isophote、direction 和 probe 检查拔模及倾角。mode=zebra 显示指定对象的斑马纹，或 mode=comb 对当前 edgeId 取样曲率。ruledSections 用 faceIds 和 zLevelsMm 读直纹面水平截线自交。edgeAudit 按整个对象做严格边面检查，按失败面或所选 edgeId 定位超差，samples 控制采样数。pathNormals 检查选面上的实际法向测线，seams 检查实面接界，传 sideAt 可选复查位置，inspection.surfacePanel 读当前面板，edges[].sideCheck 读两面延伸方向与同侧折返线索，continuity 返回采样间隙 mm、法向夹角 °、横向法曲率差 mm⁻¹、最差位置及缺测原因。mode=clear 清除视图分析。",
+      "uncachedTools": [
+        "surfaceAnalysis"
+      ]
+    },
+    {
+      "action": "inspectWallThicknessMap",
+      "tools": [
+        "surfaceAnalysis",
+        "getState"
+      ],
+      "method": "surfaceAnalysis",
+      "usage": "通过 mode=thickness 在指定实体的面上采样，读取各测点与最薄测点，可设置薄壁阈值，inspection.surfacePanel 读当前输入、状态和结果。",
+      "uncachedTools": [
+        "surfaceAnalysis"
+      ]
+    },
+    {
       "action": "languageSettings",
       "tools": [
         "setView"
@@ -873,24 +1590,6 @@
         "configureAgentPanel",
         "setAgentPanel",
         "getUILayout"
-      ]
-    },
-    {
-      "action": "servicesFeatureCompile",
-      "tools": [
-        "feature.compileServices",
-        "getServicesCapabilities",
-        "getServicesRouting",
-        "getState",
-        "getServicesRequest"
-      ],
-      "method": "execute",
-      "usage": "原特征属性→Services 精确计算为每次显式远程；普通新建/编辑在 setServices 设 allowGeometryUploads:true 后按同一 ExecutionRouter 选择。getServicesRouting 读取原因。失败保留工程，未知任务先核对，不自动重算。",
-      "uncachedTools": [
-        "feature.compileServices",
-        "getServicesCapabilities",
-        "getServicesRouting",
-        "getServicesRequest"
       ]
     },
     {
@@ -943,7 +1642,7 @@
         "transform"
       ],
       "method": "setView",
-      "usage": "setView({context,gizmo:\"translate\",selectedIds?}) 开启鼠标移动；自动使用实体选择。getState().view.transform 读可拖状态与 blocker；精确移动用 transform 的显式 params/refs，经 execute 或 run 提交。",
+      "usage": "setView({context,gizmo:\"translate\",selectedIds?,translationAxes?}) 开启鼠标移动；默认 xyz。设为 xy 时隐藏 Z 手柄并锁定 Z。getState().view.transform 读轴约束、可拖状态与 blocker；精确移动用 transform 的显式 params/refs，经 execute 或 run 提交。",
       "uncachedTools": []
     },
     {
@@ -957,15 +1656,32 @@
       "uncachedTools": []
     },
     {
-      "action": "importAtFrame",
+      "action": "replaceExactImport",
       "tools": [
-        "files.register",
         "files.import"
       ],
       "method": "files.import",
-      "usage": "用户选定真实 STEP/BREP 文件后登记字节；显式提交当前工作基准版本、来源包围盒中心和幂等键。",
+      "usage": "文件 → 替换所选导入件。限定无下游引用的独立 STEP/BRep 导入特征。",
+      "uncachedTools": []
+    },
+    {
+      "action": "importAtFrame",
+      "tools": [
+        "files.register",
+        "files.inspectInsert",
+        "files.import",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel"
+      ],
+      "method": "files.import",
+      "usage": "登记 WebCAD、STEP/BRep、STL 或 typed mesh 原件并插入当前工程。STL 明确指定单位。.webcad 支持 assembly/parts、统一比例与坐标架。files.inspectInsert 只读来源尺寸。保留源坐标使用 world 与 model-origin。Sculta 读取单位和零件列表，files.import partIds 可选件，也可在同一工程修订预览、应用或取消。",
       "uncachedTools": [
-        "files.register"
+        "files.register",
+        "files.inspectInsert",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel"
       ]
     },
     {
@@ -995,9 +1711,11 @@
     {
       "action": "export",
       "tools": [
-        "files.export"
+        "files.export",
+        "measure"
       ],
       "method": "files.export",
+      "usage": "核对范围时用 measure 读取同修订各实体的实面 bounds 并按世界轴合计。按全部对象或选中实体 ID 导出。STEP 保留精确曲面及合格网格原三角分面；STL 保持各件世界坐标；BREP 仅支持精确实体。",
       "uncachedTools": []
     },
     {
@@ -1012,6 +1730,18 @@
       ]
     },
     {
+      "action": "resizeBody",
+      "tools": [
+        "transform",
+        "feature.edit",
+        "getState",
+        "measure"
+      ],
+      "method": "execute",
+      "usage": "编辑→实体尺寸；单实体世界轴长宽高。feature.add op:transform params:{sizeMm:[X,Y,Z],resizeAnchor:min|center|max},refs:[当前实体ID]，省略placement及其他变换。原始几何保留在上游，feature.edit改同一步参数；getState().bodies[].resizeReport回读实际尺寸。孔和圆角随整件分轴变形，不识别导入件原约束。",
+      "uncachedTools": []
+    },
+    {
       "action": "materialSettings",
       "tools": [
         "getMaterials",
@@ -1022,6 +1752,28 @@
       "usage": "配置参考密度和默认/对象重量材料；重量g=mm³×g/cm³÷1000，未知体积返回null。",
       "uncachedTools": [
         "document.materials"
+      ]
+    },
+    {
+      "action": "camera",
+      "tools": [
+        "setView",
+        "getState"
+      ],
+      "method": "setView",
+      "usage": "相机用 position、target、up。正交视口使用 orthographicHeightMm 指定可见高度，getState().view.camera 回读滚轮缩放后的有效高度。",
+      "uncachedTools": []
+    },
+    {
+      "action": "parameters",
+      "tools": [
+        "document.parameters",
+        "getState"
+      ],
+      "method": "execute",
+      "usage": "命名参数支持添加、修改、删除和字段表达式。parameters[name]=null 删除定义，bindings[featureId][path]=null 解除绑定并保留当前值。尚有引用时拒绝删除。",
+      "uncachedTools": [
+        "document.parameters"
       ]
     },
     {
@@ -1040,16 +1792,17 @@
         "getState"
       ],
       "method": "measure",
-      "usage": "实体/面/边精确测量；属性区总表面积对应 getState().bodies[].area 或 measure(kind:body).area，单位mm²。两点距离用 points:[XYZ,XYZ]，来源标为输入坐标。",
+      "usage": "实体/面/边精确测量；属性区“计算精确尺寸、面积与体积”调用 measure(kind:body)，完成后读 getState().bodies[].area，单位mm²。单实体的跨周期面另读 volumeCheck 原值、复核状态和面编号。局部材料用 kind:region 加轴对齐 minMm/maxMm，只读交集体积，不回填整体度量。两点距离用 points:[XYZ,XYZ]，来源标为输入坐标。",
       "uncachedTools": []
     },
     {
       "action": "inspectPrintability",
       "tools": [
+        "getState",
         "inspectPrintability"
       ],
       "method": "inspectPrintability",
-      "usage": "选定当前 bodyId 与 angleLimitDeg；返回网格悬垂事实和六个摆放方向，不判定工艺合格。",
+      "usage": "选定当前 bodyId 与 angleLimitDeg；getState.fields:[\"inspection\"].printability 回读当前面板参数与六方向结果；不判定工艺合格。",
       "uncachedTools": []
     },
     {
@@ -1062,12 +1815,51 @@
       "uncachedTools": []
     },
     {
+      "action": "inspectStages",
+      "tools": [
+        "inspectStages",
+        "files.register",
+        "files.read",
+        "files.release"
+      ],
+      "method": "inspectStages",
+      "usage": "检查 → 工序回放。登记同一案例的阶段 ZIP，读取 timeline、chainHash 和 disposition。否决与复核结论只针对证据，不写入工程。",
+      "uncachedTools": [
+        "inspectStages",
+        "files.register",
+        "files.release"
+      ]
+    },
+    {
+      "action": "layoutCheck",
+      "tools": [
+        "measure",
+        "inspectFit",
+        "setView",
+        "getState"
+      ],
+      "method": "inspectFit",
+      "usage": "选择最多八个单实体，用同一修订读取每体实面范围，逐对声明留缝、接触、搭接或指定位置的前后遮挡。读取 passes、distanceMm、baseOverlapMm2、probe、locationMm。getState.fields:[\"inspection\"].layoutCheck 回读当前锁定对象、全部配对、预期和复核统计；失败项保持未确认。",
+      "uncachedTools": []
+    },
+    {
       "action": "inspectFit",
       "tools": [
+        "getState",
         "inspectFit"
       ],
       "method": "inspectFit",
-      "usage": "显式给两个当前单实体 bodyId、mm 接触容差；在独立 BREP 副本上求交与测最短距离，不修改来源、历史或显示修订。",
+      "usage": "显式给两个当前单实体 bodyId、mm 接触容差；在独立 BREP 副本上求交与测最短距离；getState.fields:[\"inspection\"].fit 回读当前界面容差、报告和定位状态。",
+      "uncachedTools": []
+    },
+    {
+      "action": "inspectFitLocate",
+      "tools": [
+        "inspectFit",
+        "setView"
+      ],
+      "method": "setView",
+      "usage": "核对 inspectFit 回执的工程实例及修订，将 camera.target 设为 locationMm，同时平移 camera.position 以保留视角。",
       "uncachedTools": []
     },
     {
@@ -1085,16 +1877,26 @@
         "inspectDraft"
       ],
       "method": "inspectDraft",
-      "usage": "显式实体、拉出方向、用户阈值；解析平面精确法向倾角，曲面明确未支持，不判定完整脱模。",
+      "usage": "显式实体、拉出方向、用户阈值；解析平面精确倾角；curveSamples 按每轴 3–15 取样曲面，读取 curved.points、counts 和缺测数，不判定完整脱模。",
       "uncachedTools": []
     },
     {
       "action": "measureRelation",
       "tools": [
-        "measureRelation"
+        "measureRelation",
+        "getState"
       ],
       "method": "measureRelation",
-      "usage": "显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。",
+      "usage": "显式选择两个实体/边/面，或点与有限面，读取精确几何关系与见证点。sectionCompare 对比两个对象的同位外廓并提示导入基准偏移，outlineRadius 按平面检查一个实体的解析圆边和切向。reliefProfile 比较指定峰、谷区间的高差和允许损失。传 includePoints:true 读取 probe.rows，getState({fields:[\"inspection\"]}) 可读当前 relation.cursor、instant 和 surface 报告。",
+      "uncachedTools": []
+    },
+    {
+      "action": "saveEditable",
+      "tools": [
+        "files.save"
+      ],
+      "method": "files.save",
+      "usage": "文件 → 保存可重算工程，用 mode=editable 保存脚本、来源、加工配方和引用。",
       "uncachedTools": []
     },
     {
@@ -1105,6 +1907,52 @@
       ],
       "method": "capture",
       "uncachedTools": []
+    },
+    {
+      "action": "jsWorkbench",
+      "tools": [
+        "workbench.list",
+        "workbench.read",
+        "workbench.putScript",
+        "workbench.setParameters",
+        "workbench.preview",
+        "workbench.apply",
+        "workbench.listExtensions",
+        "workbench.getExtension",
+        "workbench.invokeExtension",
+        "workbench.resolveSelection",
+        "workbench.locateSource",
+        "workbench.locateParameters",
+        "workbench.exportDefinition",
+        "workbench.importDefinition",
+        "workbench.previewUpgrade",
+        "workbench.applyUpgrade",
+        "getState",
+        "searchTools",
+        "getTools"
+      ],
+      "method": "workbench.putScript",
+      "usage": "脚本工作台：connect后searchTools/getTools读取workbench.*完整卡；putScript→setParameters→preview→apply；动态函数用listExtensions/getExtension/invokeExtension（Worker隔离）。",
+      "uncachedTools": [
+        "workbench.list",
+        "workbench.read",
+        "workbench.putScript",
+        "workbench.setParameters",
+        "workbench.preview",
+        "workbench.apply",
+        "workbench.listExtensions",
+        "workbench.getExtension",
+        "workbench.invokeExtension",
+        "workbench.resolveSelection",
+        "workbench.locateSource",
+        "workbench.locateParameters",
+        "workbench.exportDefinition",
+        "workbench.importDefinition",
+        "workbench.previewUpgrade",
+        "workbench.applyUpgrade",
+        "searchTools",
+        "getTools"
+      ]
     },
     {
       "action": "fit",
@@ -1216,15 +2064,6 @@
     },
     {
       "action": "gizmoOff",
-      "tools": [
-        "setView"
-      ],
-      "method": "setView",
-      "usage": "通过相应显式字段控制。selectMode 使用 selectionMode:view/body/face/edge，getState().view.selectionMode 读回；专注模式保留选择模式栏。实体蓝色高亮、面边橙色强调，清除选择恢复外观，不修改工程颜色。手柄建模用 transform；面/边定位用 queryGeometry。selectTool 等价取消预览、gizmo:off、selectionMode:body。",
-      "uncachedTools": []
-    },
-    {
-      "action": "camera",
       "tools": [
         "setView"
       ],

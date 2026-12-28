@@ -2,9 +2,17 @@
   "id": "inspectFit",
   "title": "inspectFit",
   "category": "page-method",
-  "version": "1.57.3",
+  "version": "2.2.0",
   "contextPolicy": "identity",
-  "description": "inspectFit({context,bodyAId,bodyBId,toleranceMm?:0.00001,volumeThresholdMm3?:0.000001})；选择两个当前单一封闭实体。",
+  "invocation": "page-or-batch",
+  "batchCapable": true,
+  "batchNote": "此方法可以放进 api.run，也可以页面直调。",
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "inspectFit",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "description": "inspectFit({context,bodyAId,bodyBId,toleranceMm?:0.00001,volumeThresholdMm3?:0.000001,expectation?,minGapMm?,probeXY?})。指定两个当前单一封闭实体。干拼可逐对给 clearance 留缝、contact 接触、allowOverlap 允许搭接、inFront 前方遮挡。仅留缝和遮挡可指定 minGapMm。遮挡必填 probeXY:[x,y]，从 +Z 看 A 是否在 B 前。",
   "synonyms": [
     "inspectFit",
     "干涉",
@@ -13,8 +21,8 @@
     "配合检查",
     "两实体"
   ],
-  "inputContract": "inspectFit({context,bodyAId,bodyBId,toleranceMm?:0.00001,volumeThresholdMm3?:0.000001})；选择两个当前单一封闭实体。",
-  "outputContract": "status=read、overlap/contactWithinTolerance/separated、公共体积或精确最短距离与见证点、当前 context。布尔检查只在独立 BREP 副本上执行，保留来源字节、历史与显示修订；不自动判断工艺合格。",
+  "inputContract": "inspectFit({context,bodyAId,bodyBId,toleranceMm?:0.00001,volumeThresholdMm3?:0.000001,expectation?,minGapMm?,probeXY?})。指定两个当前单一封闭实体。干拼可逐对给 clearance 留缝、contact 接触、allowOverlap 允许搭接、inFront 前方遮挡。仅留缝和遮挡可指定 minGapMm。遮挡必填 probeXY:[x,y]，从 +Z 看 A 是否在 B 前。",
+  "outputContract": "status=read，含两个 bodyId、公共体积、最短距离、locationMm 与当前 context。分类为 overlap、overlapBelowThreshold、contactWithinTolerance、separated。正体积返回 overlapBoundsMm，其他返回 witnessPoints。定位可用 setView.camera.target；位置是包围盒中心或见证点中点。多实体复合件先 extractSolid；对称件显式指定配对。布尔仅在隔离 BRep 副本执行。按预期回读 passes，未命中测点为 null。共面平背读取 baseOverlapMm2，probe 返回两体各段 Z 范围。单测点不能代表整片，也不能证明其他位置没有穿体。已打开面板用 getState.fields:[\"inspection\"] 的 fit 或 layoutCheck 读取当前输入、逐对原结果和判定。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -26,6 +34,178 @@
     "REVISION_CONFLICT",
     "CAPABILITY_UNAVAILABLE"
   ],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "bodyAId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "当前第一个封闭实体 id。不是 bodyIds 或 ids。"
+      },
+      "bodyBId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "当前第二个封闭实体 id。"
+      },
+      "toleranceMm": {
+        "type": "number",
+        "description": "绝对毫米，0 到 1。"
+      },
+      "volumeThresholdMm3": {
+        "type": "number"
+      },
+      "expectation": {
+        "enum": [
+          "clearance",
+          "contact",
+          "allowOverlap",
+          "inFront"
+        ]
+      },
+      "minGapMm": {
+        "type": "number",
+        "minimum": 0
+      },
+      "probeXY": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "required": [
+      "context",
+      "bodyAId",
+      "bodyBId"
+    ]
+  },
+  "preparationSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "context": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "documentInstanceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sessionId",
+          "documentId",
+          "documentInstanceId"
+        ]
+      },
+      "bodyAId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "当前第一个封闭实体 id。不是 bodyIds 或 ids。"
+      },
+      "bodyBId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "当前第二个封闭实体 id。"
+      },
+      "toleranceMm": {
+        "type": "number",
+        "description": "绝对毫米，0 到 1。"
+      },
+      "volumeThresholdMm3": {
+        "type": "number"
+      },
+      "expectation": {
+        "enum": [
+          "clearance",
+          "contact",
+          "allowOverlap",
+          "inFront"
+        ]
+      },
+      "minGapMm": {
+        "type": "number",
+        "minimum": 0
+      },
+      "probeXY": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "required": [
+      "context",
+      "bodyAId",
+      "bodyBId"
+    ]
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "inspectFit",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
   "selectionGuide": {
     "groupId": "inspection",
     "groupTitle": "测量、拓扑与质量检查",
@@ -33,11 +213,11 @@
     "alternatives": [
       {
         "id": "measure",
-        "chooseWhen": "读取一个体/面/边的尺寸面积体积，或明确点间距离。"
+        "chooseWhen": "读取一个体/面/边的尺寸面积体积，用 kind:region 读取轴对齐盒内的只读交集体积，或明确点间距离。"
       },
       {
         "id": "measureRelation",
-        "chooseWhen": "读取两个目标的最短距、中心距、平行度、轴关系等相互关系。"
+        "chooseWhen": "读取有限对象的最短距、中心距、轴关系、剖面同位读数、峰谷高差和轮廓圆边半径。"
       },
       {
         "id": "queryGeometry",
@@ -56,8 +236,20 @@
         "chooseWhen": "沿明确射线测局部厚度；不代表整件最小壁厚证明。"
       },
       {
+        "id": "surfaceAnalysis",
+        "chooseWhen": "用严格边面检查定位超差、用斑马纹查看反光、用曲率梳检查精确边或对所选面测绘壁厚样本。"
+      },
+      {
+        "id": "analyzeSlopeContinue",
+        "chooseWhen": "按世界锚点定位接缝；超过 maxAnchorDistanceMm 时 matched:false，裁样边不得冒充原缝。"
+      },
+      {
+        "id": "slopeContinue",
+        "chooseWhen": "沿共边两侧原边界续面，验证下降截面和孔区贯通，预览或提交唯一闭合实体。"
+      },
+      {
         "id": "inspectDraft",
-        "chooseWhen": "按指定脱模方向检查拔模；不是修改斜度。"
+        "chooseWhen": "按拉出方向只读检查平面倾角，curveSamples 可定位曲面疑似倒扣。"
       },
       {
         "id": "inspectPrintability",
@@ -75,5 +267,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9ad2c73f99cd3c62924115fff17c44ee43b3ae060cef2f9d74dd569c5b9f18e2"
+  "docsHash": "sha256:903496a7feb0df23d9389e1b62486210ca481640676923484ecb385d84f64992"
 }

@@ -3,12 +3,12 @@
   "version": "0.3.0",
   "entry": "SKILL.md",
   "catalog": "catalog.json",
-  "sourceCommit": "febfaad5666582c45de5831645949f4887edf641",
+  "sourceCommit": "8df4ad0f69f7ef57f374da0a606a57151142b3a3",
   "trackedChanges": true,
   "compatibility": {
-    "pageApiVersion": "1.57.3",
-    "catalogHash": "sha256:7ee73a9790f4288e445e55a92a5f5df0478205909fa28c74a3c53aaac95d4180",
-    "docsHash": "sha256:5e3d11c410e25b36d1497b90ac7b92d9b0c84b92a2eb33ec5925ee9cf6d8adfc",
+    "pageApiVersion": "2.2.0",
+    "catalogHash": "sha256:d9df2ef309a1c461ff6dbf01eb507af14c2527621531c9270a1da074d351f8af",
+    "docsHash": "sha256:3bf08a2a63c4068fded37eee1fd1763af866bac9e0029a07e13049389e24ace2",
     "basis": "current worktree fingerprints; verify actual page before execution"
   },
   "dependencyPolicy": "static methods on disk; live authorized WebCAD page; no second engine",

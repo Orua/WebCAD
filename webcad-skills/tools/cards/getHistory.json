@@ -2,9 +2,18 @@
   "id": "getHistory",
   "title": "getHistory",
   "category": "page-method",
-  "version": "1.57.3",
+  "version": "2.2.0",
   "contextPolicy": "none",
-  "description": "getHistory()。会话最多20状态/512KiB，磁盘新保存文件不保留timeline。",
+  "invocation": "page-method-only",
+  "batchCapable": false,
+  "pageMethodOnly": true,
+  "batchNote": "getHistory 不能作为 api.run 的 method。请直接调用 api.workbench.getHistory。",
+  "mcpCall": {
+    "tool": "webcad_read",
+    "method": "getHistory",
+    "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
+  },
+  "description": "getHistory()。会话最多20状态/512KiB，默认保存只保留最终几何。files.save 的 mode=editable 同时保留配方和现有的受限时间线。",
   "synonyms": [
     "getHistory",
     "历史",
@@ -12,13 +21,39 @@
     "退回",
     "检查点"
   ],
-  "inputContract": "getHistory()。会话最多20状态/512KiB，磁盘新保存文件不保留timeline。",
+  "inputContract": "getHistory()。会话最多20状态/512KiB，默认保存只保留最终几何。files.save 的 mode=editable 同时保留配方和现有的受限时间线。",
   "outputContract": "entries:{id,label,at,featureId?}、storedSteps、prunedSteps、bytes、maxSteps、maxBytes；撤销最多20次。旧工程历史读取兼容，下一次记录收紧上限。execute action=history.restore,args:{stateId}恢复当前仍保留的状态。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
   "errorModel": "Guarded page method returns {status:\"failed\",commitState:\"not_committed\",error:{code,message},context} on failure.",
   "errorCodes": [],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {},
+    "required": []
+  },
+  "preparationSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {},
+    "required": []
+  },
+  "preparation": {
+    "method": "prepareToolCall",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareToolCall({toolId,context,args})",
+    "example": {
+      "toolId": "getHistory",
+      "context": "<live context>",
+      "args": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
   "selectionGuide": {
     "groupId": "history",
     "groupTitle": "历史、编辑与恢复",
@@ -57,6 +92,10 @@
         "chooseWhen": "重建当前工程历史，不回到更早状态、不重启内核。"
       },
       {
+        "id": "recoverUnsaved",
+        "chooseWhen": "仅在用户明确要求时读取未保存恢复副本元数据，再按固定checkpoint替换当前工程；不是启动提示、撤销或失效Worker恢复。"
+      },
+      {
         "id": "recoverKernel",
         "chooseWhen": "重启失效 Worker 并恢复最后已提交工程；不丢弃工程或重放未知写入。"
       }
@@ -64,5 +103,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:cddb640eff3a553e5270f7e65984fdf6df5d5e9e150e0980e1b25c5d5667b20e"
+  "docsHash": "sha256:8b87a06a11837fb0c84f1f61789d3812ff1707a78e432a6bf59b62888e4b01c3"
 }

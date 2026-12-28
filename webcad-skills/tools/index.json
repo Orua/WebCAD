@@ -3,486 +3,486 @@
     "id": "box",
     "version": "1.0.0",
     "schemaHash": "sha256:d082303b846c478cc1d8b09298f7bb401e917a0e4859bb8fcc62832cdd1ba85c",
-    "docsHash": "sha256:4b03bf9fe830c4974992a244b016561de514b355ce7250bb6ea32ab58b7d0c2e",
+    "docsHash": "sha256:1ead253690939f1df9198787cb3398c55c7c9691cc17df0f22cf2aec8410363e",
     "file": "tools/cards/box.json",
-    "sizeBytes": 15079,
-    "sha256": "e1346d1dbca1f2215227bdf7c16f98832d2a63d975e9721480d975c70a601007"
+    "sizeBytes": 21613,
+    "sha256": "dd3ca1a2ddf9efc095f1c69e56dc54e24d91e62b14159f3bae0cd3317e445d6f"
   },
   {
     "id": "capture",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:d04beb9c97ba369d2280e3dbc0248a91aebb61b95d7b07a519264cc666387dec",
+    "docsHash": "sha256:0cc08505b4f3d7a3e282784365be2b65a9974936fe85b539a273ae4b7a0cccf3",
     "file": "tools/cards/capture.json",
-    "sizeBytes": 4553,
-    "sha256": "51ad278eae210d3df3d6f0efa5f4fe8e367055c4a770c521a2581662006f915b"
+    "sizeBytes": 8627,
+    "sha256": "5bdca8b5bd5de070b2f0fae9c9aa926fe888787c5cee544285e389f2661c5f84"
   },
   {
     "id": "chamfer",
     "version": "1.1.0",
     "schemaHash": "sha256:2e9b6af05ecf5bff6571194b7fd660fcd5df4e9fc53ac1b9d18ca2dd4ebe5af1",
-    "docsHash": "sha256:8d5a4c6e0d7f7751d2404f89cdf063092cad88e452351e2838a4bb3a2a040b26",
+    "docsHash": "sha256:2302649f9e5d3eb735a9beb48b6f76c1e23738e17e77b2af6def945740b82b8a",
     "file": "tools/cards/chamfer.json",
-    "sizeBytes": 26675,
-    "sha256": "c82730921bfd753ae7f8192616af1828976e39bf2071149ccba96912ba049c00"
+    "sizeBytes": 31614,
+    "sha256": "b0acb9f987b2d4befd81369d52b9e2b76b49cd66eab37b165ab7036bd30da7f7"
   },
   {
     "id": "circularPattern",
     "version": "1.1.0",
     "schemaHash": "sha256:cea5a6fb12486d19d1494116475d1579c6a3212b2964ec92bd38ad75e782b95a",
-    "docsHash": "sha256:d37c443127fda1137829f46ca8e3b2b4eceff528ec63c59f2c6cc543b4d01b04",
+    "docsHash": "sha256:39fdde36cd6422a10ef836a3a6145d6ca1516f649b556ba82813440f27c3153e",
     "file": "tools/cards/circularPattern.json",
-    "sizeBytes": 18942,
-    "sha256": "a29349f4b487c4bb0207600461911aac1659d5dd46f8888e1ffb0b160650dff1"
+    "sizeBytes": 23897,
+    "sha256": "f6bd91ac97e2c679e6e89dd1fcdd71263fdd7c0e49fec4ae59d97d075525174b"
   },
   {
     "id": "copy",
     "version": "1.0.0",
-    "schemaHash": "sha256:07d1200eb4ade75590917bd88c6d44a01cca5ed663298d2630982b1439157244",
-    "docsHash": "sha256:196d8fc234538023b0225d6139ce18c791b9510bd5dae5b23ca37e62b69f4fa2",
+    "schemaHash": "sha256:ed10c807248ab60564afe00426ec46624d9cda12ac1e47888489c93c42f21816",
+    "docsHash": "sha256:b18968fed5dc295e17f0d042d6d16f49ea70a0afa9663e87fadcb3d3beeba378",
     "file": "tools/cards/copy.json",
-    "sizeBytes": 26840,
-    "sha256": "fd4194cb55593599baeeb09c48b6bb0b395127599687faf6bf850d3aa6f4d794"
+    "sizeBytes": 33179,
+    "sha256": "6bd55bd03f271006ee0e23bf837bd6fa88929992c4653781b3acadaa136dcd01"
   },
   {
     "id": "createDrawing",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:a29a827751bc79f9546101f3cbdcec8007426de3c11eebb7b661e24f9a7d5868",
+    "docsHash": "sha256:72713828cb861634db207753d2b132690e58de0d5986a163c351d2fec4b3286f",
     "file": "tools/cards/createDrawing.json",
-    "sizeBytes": 3231,
-    "sha256": "a7c33dbc3ce2c2b15d107fb5d6f83b6e04a7f77ad6211755b6780d3936d89824"
+    "sizeBytes": 7967,
+    "sha256": "d623845c509a2bfaf8a8d8228511822f733e01580e655a101ea3cff2bfe928ff"
   },
   {
     "id": "cut",
     "version": "1.0.0",
-    "schemaHash": "sha256:64b268221ad330f566b1f2e17b4df47312337c8e1e1ffbf9d74e5bd055190a07",
-    "docsHash": "sha256:bd3c95b96dac6bff544d6082e97b6e3d440acd7970d38f438a8b34c3326309f3",
+    "schemaHash": "sha256:f2214f6e9dea3c07c4b5352f09aaeb3e044f48ade1b12ea46b0beb42ff0bbbf6",
+    "docsHash": "sha256:73800cbde157307e4704a3354162fc02ddafbac5ebe70045bfe76a41f8695cc0",
     "file": "tools/cards/cut.json",
-    "sizeBytes": 18201,
-    "sha256": "e590a7d51ffbcfc60a5d84c2bd4f57e5c59cc3f7d9dd79d5daec43116ff4fefb"
+    "sizeBytes": 29558,
+    "sha256": "866cc38fe42a1eed2f98ae53e39dfb2b3251ae8e47270bad957c87b01e2faaa1"
   },
   {
     "id": "cylinder",
     "version": "1.0.0",
     "schemaHash": "sha256:a220f2281b98d86c1c56c176c29af7d5c6a39f60edfb18e10495fd284df60b2e",
-    "docsHash": "sha256:8a734945b1bd27fac5b831f9155545b1269faeed8c10e74ac04c999a25dbd9d9",
+    "docsHash": "sha256:3337a55d38c92bb47028db6328d5d5cb6ab280a28a6d6a04e7cdc6bf53bcf543",
     "file": "tools/cards/cylinder.json",
-    "sizeBytes": 15057,
-    "sha256": "93231e51a84d4e51831fbf810e6ea7ca5ee8c9a3c532d8f5de9c9bf32610f498"
+    "sizeBytes": 21083,
+    "sha256": "5c77de9054b63eb7505e8c87c210d133104f59793455a209f0292b89870228db"
   },
   {
     "id": "exportDrawing",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:92892fb8829e7c11f50fea9af158d228f44a1d0f2086991500983818fa714081",
+    "docsHash": "sha256:f0c077dbddcdc31b8700bb334e6151922c4d4db84b0c50a81903153d42d69903",
     "file": "tools/cards/exportDrawing.json",
-    "sizeBytes": 6133,
-    "sha256": "bccef8fe607a9429290a0ea5c8c40b8edb482dafec99dd68cdf3e36026927400"
+    "sizeBytes": 7212,
+    "sha256": "9324fc2fb6c8b6f12a93b2e35251cd6161e7ad5d35b86ba2a3c98391b4cc404d"
   },
   {
     "id": "feature.edit",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:2ec63ee86d123f0e52b08483a2767b1755d3d9079223783b06bec6de1826644f",
+    "docsHash": "sha256:3487e4c1a4d6ea16036b0b2946a3db1fcf8d5ca5c6a403102efa188f787ca2fd",
     "file": "tools/cards/feature.edit.json",
-    "sizeBytes": 3513,
-    "sha256": "7a92b30c91152228a453d9866a4d458aff1adae8145f2a2f0b8c723a2a38131a"
+    "sizeBytes": 10263,
+    "sha256": "411de3237cbd8b3669fdcfccffcc3f1c3d3ed009ed1e62ccf7e9c34a6a16b5f9"
   },
   {
     "id": "files.export",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:fe5c9aada6deda0a5250cc76edd1047ada0d9202ed0270821e940106091786be",
+    "docsHash": "sha256:d99c746c8e1e85d28dacd6291fec5a0e23ae018d1a06f3a076aaff7878aff3b3",
     "file": "tools/cards/files.export.json",
-    "sizeBytes": 4145,
-    "sha256": "e8ae697b7e528099867f0f860dbcb8dafb54cc3375990af920db77e54b9cf000"
+    "sizeBytes": 7969,
+    "sha256": "7025f1922ff27212bad6f2eeb9b408b8310fb2be31e1a601fb3e3e1fabf1b7fb"
   },
   {
     "id": "files.import",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:c7db76235177e213490b695000599d2100fc656bbc9509d9b136aaffa0622468",
+    "docsHash": "sha256:dcf45301f2f65a9e932481f342fa12552f4595776ad8450670c6004769e18621",
     "file": "tools/cards/files.import.json",
-    "sizeBytes": 5551,
-    "sha256": "4d8769d9c6ce385475c8348f52e76920709b0fb1f51d871d9bf10ddea1ddce2f"
+    "sizeBytes": 10761,
+    "sha256": "4232a1259cf554b2fda821103d13225d4bd41c684f7c7c1984d2691d2b6b34a9"
   },
   {
     "id": "files.read",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:1ba69e0579be77c02421562adaf328d54669087f0fd2c6520d3f2c51ca710f7c",
+    "docsHash": "sha256:e01ba95dace6793ddcd323cfe860a2b22ce7834e70dc12278422a186a75ef569",
     "file": "tools/cards/files.read.json",
-    "sizeBytes": 3515,
-    "sha256": "bd725fd7d9ad8036bc33daa26a795ddb906534c9598753cf35c1bcf76e359b48"
+    "sizeBytes": 5558,
+    "sha256": "b0b8d2fea322460d7e3b423caf91a61ef3a67c5f72fea713d05de195a5d25d8b"
   },
   {
     "id": "files.save",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:0f906867a4f13733c742f5433d164566cadbfb50356774bc59cc2aee53a78dbc",
+    "docsHash": "sha256:895771c3738868848ccef2277ee709d294f8b3185a66e1ecf32b19b1bed53d06",
     "file": "tools/cards/files.save.json",
-    "sizeBytes": 4288,
-    "sha256": "b6b678ecfd9fae36b3959ccb58f4940c8943d00516585ffb8eb4e24086cd1e63"
+    "sizeBytes": 8527,
+    "sha256": "6b93ac3135a75e8c9533dc8a7f68a981145997aefb8eb4621b3e5d47347b7f96"
   },
   {
     "id": "fillet",
     "version": "1.0.0",
-    "schemaHash": "sha256:ac92b6d61d49f22dc8a989da548d4c513a11dd8f09bcf7ebbb3a4e13eaf7904b",
-    "docsHash": "sha256:45045ddc85daf71ca056bd1812cb3332d52af5a5c96546c07ca29f5e8c405377",
+    "schemaHash": "sha256:a729d46947bfed81a14ab3189b512fce23c8778c709f34b9c23d8ee7f9c21646",
+    "docsHash": "sha256:cf208332958e8890f80935ab5f694e3ee7b1f8021a364ede7d53e8b9fce7500b",
     "file": "tools/cards/fillet.json",
-    "sizeBytes": 29945,
-    "sha256": "c617f74dbb056845c46de7dc81bc8ed5dd773e46ebe3e65d34bc7125ca7b3465"
+    "sizeBytes": 47465,
+    "sha256": "7daa07d3e2e178e885c1d3113e61a4de2256e49acc28a0a12d21fcc722c0702b"
   },
   {
     "id": "getBatchReceipt",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:45b2706c32bec050befb3fc96685e519eb07661286192620c318079e99952efc",
+    "docsHash": "sha256:4d360bcb52d4cd8529aaaf87e6286b171dd892dac6db4dc19fc8c77ebe6b97e0",
     "file": "tools/cards/getBatchReceipt.json",
-    "sizeBytes": 3604,
-    "sha256": "69f4a03634f34b736011847e1f3f57f661c180f3ee18e3f1564bded6eaf6dd63"
+    "sizeBytes": 4651,
+    "sha256": "4a486ca1d1de8e19dd89a4126b01e218e0f55099a5b36f19b68083f0bfcbd12c"
   },
   {
     "id": "getHistory",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:cddb640eff3a553e5270f7e65984fdf6df5d5e9e150e0980e1b25c5d5667b20e",
+    "docsHash": "sha256:8b87a06a11837fb0c84f1f61789d3812ff1707a78e432a6bf59b62888e4b01c3",
     "file": "tools/cards/getHistory.json",
-    "sizeBytes": 2928,
-    "sha256": "0478d9ff04c0c1ec175872f59ba60abfc55920bb874a445fc32ac673d4614175"
+    "sizeBytes": 4401,
+    "sha256": "04dacdcd2b67c87cae7fac49865575f4a1dff8abfc133ae9482cfa9af91c6fd8"
   },
   {
     "id": "getMaterials",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:cdc7efd1a8812624bd9d379032ead170fac14b390278566cecd3a901dd0eafea",
+    "docsHash": "sha256:39d64004987b9f817a1701a804df5529ef625d69732920592bdb846810a39386",
     "file": "tools/cards/getMaterials.json",
-    "sizeBytes": 2475,
-    "sha256": "7e32206d2e5d4fabd69e71bc5045f53c049fb9a1b7f63de2f7e1bb7eb3782bab"
+    "sizeBytes": 3516,
+    "sha256": "168d19c40c9ce29cbcab365d6daaa9bc45179d848e0218895014f9d185a20822"
   },
   {
     "id": "getState",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:ed5c77eb447a8fca0e3928b83ccde6e1c503c1247b9baf838e840d004c12aaad",
+    "docsHash": "sha256:a9599854bc6d6941a49bd60170721085b72216cf665244f9d63bcf43b8f99556",
     "file": "tools/cards/getState.json",
-    "sizeBytes": 5421,
-    "sha256": "28e3c0accc5a49646c441f41ee0eabe09103fa9d1ee798c89774354af32d871c"
+    "sizeBytes": 13211,
+    "sha256": "a2a6f8529f609df42d6b23f9ab43371a81b623534a024d987c6561c2d7058f49"
   },
   {
     "id": "guidedLoft",
     "version": "1.0.0",
     "schemaHash": "sha256:d8e43d8c52b2fe9c12095fed0bd0efc7a98e8c8dfd53012a18a2897c9c70e3dc",
-    "docsHash": "sha256:42e06d646fb91b031972c84930d455987fa5adb170f853355fbd127191842734",
+    "docsHash": "sha256:4c1111ff7c7a9e50d47255740b125f12342a522d00ef3b73c58c64de66e95ffa",
     "file": "tools/cards/guidedLoft.json",
-    "sizeBytes": 35746,
-    "sha256": "64297b40920995498ad3fbd5279b86a3326577b632599beb32a6d04fed01d8c0"
+    "sizeBytes": 40691,
+    "sha256": "7e5bbf556c235fba38e37c6b3a2f2770de523a8c0f6e6aaeb96439faeb624885"
   },
   {
     "id": "history.undo",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:affe995a45007d0637005fcdf96bf4206bfd4000391e21e2489b0f4b78aee0d2",
+    "docsHash": "sha256:f898311a612f58444926755b2d2b17a0c37100e999743f73b6342aff9e94cb1f",
     "file": "tools/cards/history.undo.json",
-    "sizeBytes": 3173,
-    "sha256": "d922435e31da5d18a91bbd2ef2f5c61dd9e65645313251c7396856e0f40e8285"
+    "sizeBytes": 6808,
+    "sha256": "bac2e9c21d3de8e8eabbe24059f77b0105305ce49b5ce423dbb10dc4c070ffd7"
   },
   {
     "id": "hole",
     "version": "1.0.0",
-    "schemaHash": "sha256:42c43c2ab8df379086862a5a77b153781cb94310caa6a4b2a0947d4f3c509624",
-    "docsHash": "sha256:9a5339ff074d26e446015349371f1a9255a276cd80189cdef1466966dabdb801",
+    "schemaHash": "sha256:0ea14de75421e7f0d5e75a04650056ecefed0a3de59ee2833322ea77740ee792",
+    "docsHash": "sha256:7ecd54845cbe6b5b5d2b145b05b2c9d2ae1587be99357e4fa9c8613a410a4a8d",
     "file": "tools/cards/hole.json",
-    "sizeBytes": 19155,
-    "sha256": "7dd1634540aca4cd39a119f2a06d45d8e7b9a70aa4cce774876efc955f61da85"
+    "sizeBytes": 26136,
+    "sha256": "9000182f245eb51c32a0f57adc9791e818e54aad7b9d18d1110797dc163f50ab"
   },
   {
     "id": "holeWizard",
     "version": "1.1.0",
     "schemaHash": "sha256:df530ec2084a8f172eccd25604cfc58e23234a1c29cbd8e4156a180f102c928f",
-    "docsHash": "sha256:8bfd0c6d74c55223130fcccbb1e2ac41b6d9f8e6b2c776bfabfffb45c37165bf",
+    "docsHash": "sha256:8d1eef56bed08b3f04641fdd7ee25fb0cda7bfb849ac19c97848843055a70f99",
     "file": "tools/cards/holeWizard.json",
-    "sizeBytes": 26771,
-    "sha256": "9a26ed436fcc3eb4bf049554e3f2d39f4fd711fd5fa13ad5e8ff336968f9b7d7"
+    "sizeBytes": 32650,
+    "sha256": "33366018f2c22929b7f3648354f02f8d7f1b416e9f62672224c9d6d01879bd8e"
   },
   {
     "id": "inspectDesign",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:a166756599cd03f0c64fd4c3848f18448c832fbac53220479d7b7dc5293b6a1f",
+    "docsHash": "sha256:276d6fcbd3439e67b89a2d5f722d2568456a0fc6ea5f7d5d5a57379bd6e16ff1",
     "file": "tools/cards/inspectDesign.json",
-    "sizeBytes": 10932,
-    "sha256": "1c80ab564a79855cb9733fe13dd298c30c646c8e1263b5ee52f34025cf9bfa1c"
+    "sizeBytes": 13492,
+    "sha256": "25fb853f7c5260a39a10345433a2a37d60413663dbe1284267d183be3d913a5c"
   },
   {
     "id": "inspectDraft",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:fd3a417af7b1febd40a4acb4693c41840f82ea02b40a03222652ecd5f886d2cb",
+    "docsHash": "sha256:529079e4673e6f94f93a8528bfe2afc1905929f2733ab4284a92225604802994",
     "file": "tools/cards/inspectDraft.json",
-    "sizeBytes": 3344,
-    "sha256": "8550141ecb84086ae2dda0f31908572dcb7ae725b9b313e88077c3557fe27bb8"
+    "sizeBytes": 8194,
+    "sha256": "a2ddbdcbc2241d96449c0e59d8512937448ed75313dc5d040058e4000ea2a972"
   },
   {
     "id": "inspectFit",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:9ad2c73f99cd3c62924115fff17c44ee43b3ae060cef2f9d74dd569c5b9f18e2",
+    "docsHash": "sha256:903496a7feb0df23d9389e1b62486210ca481640676923484ecb385d84f64992",
     "file": "tools/cards/inspectFit.json",
-    "sizeBytes": 3277,
-    "sha256": "e1c0a54917a791376f91fdbbcce4f0c80c13b376b8fa6b3360a5c988a6765942"
+    "sizeBytes": 9245,
+    "sha256": "710bf6be80454cf3909d38ff56d92318a07cbbd4ec715d87cc9f79e26a472979"
   },
   {
     "id": "inspectPrintability",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:8e720df9828c44eebc56285e51a963189648ca7352723441df4f21e816cda48f",
+    "docsHash": "sha256:0531ae969a0c8c9cf595c16591065d21af1922a384ce50bdb929a11159182f87",
     "file": "tools/cards/inspectPrintability.json",
-    "sizeBytes": 3147,
-    "sha256": "6d4d2f5e79051e7c2eb766c407ce0ec065a54376252f13f44445273ebd992fe8"
+    "sizeBytes": 6912,
+    "sha256": "5b1129c32707cf9632a3a4789490b19f4b84caed295e0aaa184a2afc0e157106"
   },
   {
     "id": "inspectProfile",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:57696cd7f77dd0dd0e287e82ec8ecd6604f3405eaa439ea52d92641faf3c6123",
+    "docsHash": "sha256:9898f49d9e27adbe202a554b83121d494bd5286dd80329a02e4371bd5eb66f0b",
     "file": "tools/cards/inspectProfile.json",
-    "sizeBytes": 3567,
-    "sha256": "45e6b98b00803551e9acd2e123bafe4ed83fb8dfc81edd0820e1816d78500ab1"
+    "sizeBytes": 7169,
+    "sha256": "6f737369c21c278adff266c4de9f24f26e06b5ef34fb9dea439bcc533e120844"
   },
   {
     "id": "inspectThickness",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:1a2d4f397a89a63e85588aa4a7749f3bbb219874eb5a83e41c365c4771210128",
+    "docsHash": "sha256:f299b2d6f8b887665becd82f2ce5f64eeb86ac7a2fcd4f794f33d3af56270350",
     "file": "tools/cards/inspectThickness.json",
-    "sizeBytes": 3221,
-    "sha256": "542d3a63568b0341e32c138ab5da9a55c08069e68928c2821013ac0a7a6cca7f"
+    "sizeBytes": 7881,
+    "sha256": "776453a7e23a3ae14e4e713754ca0bf3be082dde54ef4613270f8adb8621a206"
   },
   {
     "id": "linearPattern",
     "version": "1.1.0",
     "schemaHash": "sha256:5635e1346b3ed2f78820350d44d2be713c0275b76414b743e9f8118ae850a590",
-    "docsHash": "sha256:f91795aad3f2125842e863ef0f5146302c4c82f00638e23a3e88aea57d5a3661",
+    "docsHash": "sha256:efe7df1ed554cb75ba3c64f3f317cf7617ffcc98adf8b9dba87066357743aaee",
     "file": "tools/cards/linearPattern.json",
-    "sizeBytes": 17927,
-    "sha256": "d5cdafb52dd2fabbd9a912c4c17a20f0e8a4fa132e35b8083f1713a8d6b98469"
+    "sizeBytes": 22878,
+    "sha256": "130f2358086d722a8ca949855f859e4de05d444bbb95c3007854bafe2287a0e8"
   },
   {
     "id": "logo",
     "version": "2.0.0",
-    "schemaHash": "sha256:4f33879eb1f75337a54e20f26a7bb56c6d39733f14ca39c49863a5994cfcef2e",
-    "docsHash": "sha256:47c17609735a170ea6a9979e4f080c74c2530469af4dbf63aa8729034fb0121e",
+    "schemaHash": "sha256:f9cb2bf692450120aa8c6048af534f5fce6666d43267534b285f13d95259915a",
+    "docsHash": "sha256:40fb00094ca379b3b575044bb96cc78d8952542c71f0f4c998e6915c3a35ed38",
     "file": "tools/cards/logo.json",
-    "sizeBytes": 40248,
-    "sha256": "a4cc271757468e461c096baff93a37e437209075176065d17b5d25211fba3674"
+    "sizeBytes": 48780,
+    "sha256": "355f93d88031fc679564d8708d3b3f2481b494d6cd2b12e59468e2ec5b75b0b2"
   },
   {
     "id": "measure",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:2a7b09d3c78b3b9b83b6d53e91b30680662a4bb317bce362f4255e9d0dc4031c",
+    "docsHash": "sha256:17e6e528e99b9ed17ef4cfd2163f7517acc6c148ab1d9bba4b12746c0cf94aba",
     "file": "tools/cards/measure.json",
-    "sizeBytes": 3814,
-    "sha256": "ddcafb7ef7560fa90409ef4949a29fb39d35a66fef8857462e3d78f33664fcbe"
+    "sizeBytes": 9708,
+    "sha256": "5036fd64d899e2195cf7b3a08a5de403380ae87a1a40799eb0d10afef999c890"
   },
   {
     "id": "measureMass",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:32168802be25552dd8434336a2b86955fe6d03ba6555151c63968493ccd180a6",
+    "docsHash": "sha256:6e9ebb58c7224c7fe08af4d6e25c036c282813bdd37ee393f6a97a0a6ab68af6",
     "file": "tools/cards/measureMass.json",
-    "sizeBytes": 2653,
-    "sha256": "63745e6962dcbfd72392341e32f246b7aa386233adde6cc6b0db687b836e882f"
+    "sizeBytes": 3438,
+    "sha256": "705be51d6eafc93496c9beaaa6ab9e05fb0e3524af2996bfbc592bab05f50918"
   },
   {
     "id": "measureRelation",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:7ee1ae0423739d54423117231be10a761279a577b05778f40897a0cdfd038824",
+    "docsHash": "sha256:0dba7e5125c034145b91f16720ba7fa084272afd9a62d6660acf40c4d438263f",
     "file": "tools/cards/measureRelation.json",
-    "sizeBytes": 3388,
-    "sha256": "d2df01cf0dd817e6e77c1ebd70da1180e417a8b273bc2078eb660c24f13f250e"
+    "sizeBytes": 14364,
+    "sha256": "dfc0feb471069ffdac9171a8a24ac79637c047f64552b9f187f440406c9f3fd5"
   },
   {
     "id": "multiHole",
     "version": "1.0.0",
     "schemaHash": "sha256:f7293b65022d29119baf4c66d0faf4b1629a0c7cef7e337281a98ec54fc4641e",
-    "docsHash": "sha256:34e90d3c2d48e56956fe51dc09a568c750f91a942543c8ddd750374ae71fa29a",
+    "docsHash": "sha256:9b9d14e4ee66bd0fe80e9aae26e5e1d632a303a40fe02b4dfbec5222c04bf126",
     "file": "tools/cards/multiHole.json",
-    "sizeBytes": 21542,
-    "sha256": "8a5797282338e9309da8c0cdd54b3abcc457a3abc165786fe66e6af1cc2b1462"
+    "sizeBytes": 26958,
+    "sha256": "42507b11102a8f2902d86f2c438a2f5d14cd8d1d960b88147ba8c445bfe9988f"
   },
   {
     "id": "planAlignment",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:1b209478855011d3cd521e62bfae86aab9a4dcacca6a1b7bfb2f3e1e9e535a20",
+    "docsHash": "sha256:76f635b33a53159cd8eb53f2e18e4f7f3b4969242a0ec59682044f73d73904dc",
     "file": "tools/cards/planAlignment.json",
-    "sizeBytes": 3258,
-    "sha256": "b206946da209aedab79163e65515fc839011e003e171ec58933b88632904306b"
+    "sizeBytes": 7923,
+    "sha256": "f4496391c057129f25f00b7592c3f2acde43203b2a2a3c785a65dcefc9c5334c"
   },
   {
     "id": "probeBlendRadius",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:11f4e1f3c5e90200f9263426231958406275079790a467883442bc949ef87699",
+    "docsHash": "sha256:bf748a60e0b21f32a9309d3d4c235e575ceea8cbf4ce74bbc4fb8569399ca977",
     "file": "tools/cards/probeBlendRadius.json",
-    "sizeBytes": 7243,
-    "sha256": "bed281022b812e083899465e2034d1dea48cdb2ef585c8f31d0949d45da8d850"
+    "sizeBytes": 8132,
+    "sha256": "42d64cd6e0b727708566b497eb6960f51bb1dfa8f55f256c3787c8c6ec057937"
   },
   {
     "id": "profileExtrude",
     "version": "1.0.0",
     "schemaHash": "sha256:99b07e77b0ddb43513a66ce969f974cf519a6e98585cce0fb329fe861a482cff",
-    "docsHash": "sha256:0e6d682ee6804d7f9ad4015d0da926b44d36fa984e30f9d7a1ee1b3e33fdc511",
+    "docsHash": "sha256:fd9e5707730ca2bc6d2175f882914d7868a7178f41aeee50c4dd485ebb4944ad",
     "file": "tools/cards/profileExtrude.json",
-    "sizeBytes": 21561,
-    "sha256": "b9c400bdf5d7f4dbff96e102eda08f7e3e7b57f4de1c028cfd6fa8e1215a8524"
+    "sizeBytes": 26574,
+    "sha256": "0a219994813b23d2039a4c183de360ead965903ea946c155b5959c32e708ea20"
   },
   {
     "id": "profileLoft",
     "version": "1.0.0",
     "schemaHash": "sha256:538ad26cffd48d1e5e7f92ff0f60581115a8c8d0e5a641abc442ff0ea082b8b4",
-    "docsHash": "sha256:bba2fd48f2803ababfd925274e84926554fc16eb466778daf5cc915ab0edf711",
+    "docsHash": "sha256:79a8be3fa5900eebc91e37a1feaf18cc20328bb4d2922a4b4b542acf6006d9ed",
     "file": "tools/cards/profileLoft.json",
-    "sizeBytes": 20026,
-    "sha256": "96315b34b8aff898f31a36d9de47bb2b2d3dc24ce775fbef740a8a278565ac6b"
+    "sizeBytes": 24959,
+    "sha256": "d7d23b5930b1336e49af1173fd63cbd408e32280aeadbdb34b4ee68d2d18320b"
   },
   {
     "id": "profileOffset",
     "version": "1.0.0",
     "schemaHash": "sha256:6fe9936e7f32a9228849bddca41a28a25adea6d67d40aa7b8307d6ceb33e9162",
-    "docsHash": "sha256:3d2cece078664dcea5467c936727fe7dbfe22d1f5b862307f29fd426de4c376a",
+    "docsHash": "sha256:449ab5af6e58733a1eb1dc22c56e84c785b6bbef3b08cd47bbe7752c5b3e272a",
     "file": "tools/cards/profileOffset.json",
-    "sizeBytes": 18524,
-    "sha256": "83353ff266c76be6d0c77b715a23fb0132264ef5f8c6a1372afdbf92273355fb"
+    "sizeBytes": 23730,
+    "sha256": "1e9aee2c6978c0db3eb5d53103bc60522f63b167bbc44f3cc64723dfea45cb57"
   },
   {
     "id": "profileRepair",
     "version": "1.0.0",
     "schemaHash": "sha256:8e5efceb4f0ef0a5be78a701c0adeba00dbcc62fed69df30bdfc70da0615374a",
-    "docsHash": "sha256:0114a0eb201514569d2006d8dca2b9ebcf44a1e47e834be173e937b28308da7b",
+    "docsHash": "sha256:f49c26a4b16925a8e546edaef5ee38cdb6ded835046d369ce2707eab598f60c1",
     "file": "tools/cards/profileRepair.json",
-    "sizeBytes": 18601,
-    "sha256": "35c602dca5b2e9917b297291819da712023fabd203ff078a162b249228832498"
+    "sizeBytes": 23807,
+    "sha256": "89afa301b4fdfb4398638485bd67a19779dd664b044ecca1d28ae1abcfe90fab"
   },
   {
     "id": "profileRevolve",
     "version": "1.0.0",
     "schemaHash": "sha256:ebf3075e274c3c3b4f463425045f35e3391b31fe9b66baa4b0cd0e470dcb5931",
-    "docsHash": "sha256:03ca61b50619861bacce214d377ef7a46131510b87f5021cba2ccb7a922fe047",
+    "docsHash": "sha256:4992ae7fd83407a27e0bea5f79e2b3cb5897f061833a1a22d88c0ded4691600e",
     "file": "tools/cards/profileRevolve.json",
-    "sizeBytes": 21763,
-    "sha256": "feccd7fc402a81eae85bf1e26e29bd2916a27bd8f0afd82ef1754fdc77a56078"
+    "sizeBytes": 26716,
+    "sha256": "0ea51ae303699d3d35fcd6377a58d0cdccae045158cc7b76eed6e26f757bfc5f"
   },
   {
     "id": "profileSweep",
     "version": "1.0.0",
-    "schemaHash": "sha256:5b2c3992cfb18372cf8f591eb2f18e8cf2653478740d5bfe51c520c51c4b8b2b",
-    "docsHash": "sha256:3d465dd2e5377880f33866f9f19250a88e7a258e837cc1a86f3c7c331e8ef944",
+    "schemaHash": "sha256:a504b3fb6e04dde0c52a7b665824a0dc525b3951e9ca990b95b7f643c0cec85d",
+    "docsHash": "sha256:cb4cff2b4ed4010a154189c2b599cde9c3d9bd983ab97691ca669996fa99c904",
     "file": "tools/cards/profileSweep.json",
-    "sizeBytes": 23693,
-    "sha256": "4c30e0bd3afce3625806771bf46f0f08a7c593db58b0d4f0a8c823b71658bcf0"
+    "sizeBytes": 31096,
+    "sha256": "93781e376ad7b848c74a44950fc5fe01440b4e66ccbb9c0b14c2559fabf5e424"
   },
   {
     "id": "queryGeometry",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:3cd7f9469686f9bf8111e107ab0972bb1c46ad95b7f8d778d27dc2d79eb4ec66",
+    "docsHash": "sha256:88918f40ea169ac809c91d4322d21ff625f4e23fe0cf393d76bb3fe49967117d",
     "file": "tools/cards/queryGeometry.json",
-    "sizeBytes": 3376,
-    "sha256": "df950ca1482926ead77460e90a1591b4492f32e9b53595a80f44191903f92093"
+    "sizeBytes": 10678,
+    "sha256": "bdcf07c124243358335040292e3cb30afa51ff7ef7dca4bd7abc08d6db305cf7"
   },
   {
     "id": "queryReferences",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:793da7efe679b59a5287ca7439935f93e0fb978e1cc61eb0deeb31beeb3dc2d5",
+    "docsHash": "sha256:c71125cb91c18e433b2ea7d479b4c0cf940a8462bb5da256cd78e8e9b6bfe2d8",
     "file": "tools/cards/queryReferences.json",
-    "sizeBytes": 3336,
-    "sha256": "bfe6d73a2680e3f52226c9b4b638359ce1bdd3054ad193c152cf3ee74c269a6a"
+    "sizeBytes": 6816,
+    "sha256": "3df7ef1c831de4acad5b51abaa8f908f69a2cd4f1191d4aa44072491804ad74b"
   },
   {
     "id": "readLogo",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:ef4b8aa29ab84cebd3bfc8b9718b474ee2838f0243df4503606f04c32b73d650",
+    "docsHash": "sha256:4c8e5ce47ba90b8d9e70c74fbbb6dee0d546d587f6bdccc13e23496fc7c903c7",
     "file": "tools/cards/readLogo.json",
-    "sizeBytes": 9046,
-    "sha256": "a30da407c44e86622ab69ea3c62f751e75838d63723270e2dd1057eec417f038"
+    "sizeBytes": 11873,
+    "sha256": "542946c1fcc8bc6523c0ec80a3d12733e2cfad7dcc79794a053a07dbb7a66a7b"
   },
   {
     "id": "readVector",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:b0c5899646672b5adddfca473d95c5fb8b24455a0c54baec196c5808163fbbca",
+    "docsHash": "sha256:dcc5765c7bd8b53fd50c55601b981492271410ffe3c9cfb75acdcd4e0a5e9ae2",
     "file": "tools/cards/readVector.json",
-    "sizeBytes": 4046,
-    "sha256": "0b6835d05d743e7bf360195021dab423063aa034dafa4b6f835047f424d752fe"
+    "sizeBytes": 7284,
+    "sha256": "82e26899f61b4ae9e28f18e8757db8441b7d7a2bd676de20f541bb5df8dd164c"
   },
   {
     "id": "reviewLogo",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:d8fe738826d28800654f2edd01b4c2cbe89d2bb7c03a74d980034dfa6f942293",
+    "docsHash": "sha256:a8fe2db582e1b0e9fca1ceb497755d0501c9e7f94a55844e855e9fd74c1c4a06",
     "file": "tools/cards/reviewLogo.json",
-    "sizeBytes": 6590,
-    "sha256": "d84e739fd114ce1ebf27d9f12a68976572c3c7b15c2ee004b02c4e4fd19a2d15"
+    "sizeBytes": 6909,
+    "sha256": "e2fdb2aaa7eaa34e4e98642872406369d4a2414b49b92c676dae05356b39381f"
   },
   {
     "id": "setRenderQuality",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:b7eb776e60331a2243f47d1a3b90c721ea47d9e3f2c8937dec7314f19666a704",
+    "docsHash": "sha256:00ede5ac7aea65a379143abcaa5e8f38cb920ea09e06ec7104cb6e1480f05f1b",
     "file": "tools/cards/setRenderQuality.json",
-    "sizeBytes": 3376,
-    "sha256": "60824467f75bda4a95e0d071b9f7ad763815257efb8d6423e33764f1bb2b4266"
+    "sizeBytes": 7526,
+    "sha256": "6c2098eacdd7089297a77881a16b157209d01d927386766ce5b2eeb3e9a70ae4"
   },
   {
     "id": "setView",
-    "version": "1.57.3",
+    "version": "2.2.0",
     "schemaHash": null,
-    "docsHash": "sha256:2603c1e1b902e69e8cbd0025b40207b422aabd2e1dd46613c7344bd32538d460",
+    "docsHash": "sha256:d2da467d3fac6729009bd48a336cacdd4d7fbf87ce17f33e170061cc5ccfbaf7",
     "file": "tools/cards/setView.json",
-    "sizeBytes": 7825,
-    "sha256": "fc6b3abc9a5dd44d5501580b62ba9803f1f3fbfa4543ce4da56ff747bf2e94ba"
+    "sizeBytes": 28259,
+    "sha256": "c405d9b509d590f91ca0cde5467ddbc7916e795069ebe89787c160875df41f64"
   },
   {
     "id": "sketchProfile",
     "version": "1.0.0",
-    "schemaHash": "sha256:ff427964bf4d4bab73f0c55b1389e09ded059ef4544b9f834cab3bb19aa26d63",
-    "docsHash": "sha256:9279ac10eee5021fef270426965e2a6141650d7254fa315f0d851f0689dc6da6",
+    "schemaHash": "sha256:508cd5dadb41d2f4964744d9b7c936a3fe49f5409aec139de7830dbea6388bc5",
+    "docsHash": "sha256:dc41b37a546872682052856861911dcd85f1ae6bc1bc6e248daef6ad5d987c48",
     "file": "tools/cards/sketchProfile.json",
-    "sizeBytes": 31978,
-    "sha256": "72585b7c8444ea348a7cb2b94e2f1b01defe8c1190a10888037a12f01abf721f"
+    "sizeBytes": 65220,
+    "sha256": "9eac1fcade886041b2c658984ffc77df17ddccf85ebc384ec5a3740f4890bcd2"
   },
   {
     "id": "template.tube",
     "version": "legacy-1",
     "schemaHash": "sha256:f21e96af8a538c8d628e50d0dae69d13864c32a1a48d714d614cc1dc1b911983",
-    "docsHash": "sha256:f4381de7ca8eb53ac5fff3c2b322425bf68810e28c333949a42fc36eb2ba38ca",
+    "docsHash": "sha256:046d6d66001140c69a1b2b6fd74d32e1567db505bb6db5ae7bdf81a409109336",
     "file": "tools/cards/template.tube.json",
-    "sizeBytes": 16235,
-    "sha256": "24f56839b1e3df1e3c2fcb15d4a4e97265c501815c0cba003093392b8ad3bea8"
+    "sizeBytes": 17899,
+    "sha256": "b85e6525d13d370cb2d617ef32cf86706179fe2df3e50e1acd507b2e7f9051d6"
   },
   {
     "id": "transform",
     "version": "1.0.0",
-    "schemaHash": "sha256:2878fcd5076e6011f2cb3bfe2710a515d6de65b2db2bd58413d8522de705d884",
-    "docsHash": "sha256:c551bd19f94e1e2cd05a05f4a610011cf228e80d34a92df3af2c25b4e9bf347a",
+    "schemaHash": "sha256:0673ad0c0c5b6dcfc796f72a4138dd073582f6d3ae23d96d983ecb86eb7d8f19",
+    "docsHash": "sha256:ade1b2ac2e0731052fdfce9baaaa45c648164828e7a3e0e2b6fe270900fb92b8",
     "file": "tools/cards/transform.json",
-    "sizeBytes": 28895,
-    "sha256": "2520c51009151ceb37512514ec0edc829a44b55625103ce9828da6c2279b0e2e"
+    "sizeBytes": 36612,
+    "sha256": "0ddf7654d01d4aaa9d20a15abde95c924958d6690feb816d86310a1a20675a19"
   },
   {
     "id": "union",
     "version": "1.0.0",
-    "schemaHash": "sha256:0afca952356208fcc49b8df34e475eefcd8363536d6ba4b859a3ea71cb665c57",
-    "docsHash": "sha256:550e70ce881d6cb1b9b27f7003026ab0eedbae8fb4cc4a1e6e982748d6d46c20",
+    "schemaHash": "sha256:d67cbc7992c63ac1df4924ad76a1791461b9856a7d522d4c6062060da27d101e",
+    "docsHash": "sha256:87337e40659e2239b65cc2440f5697c61a7878bbe232f06bf6b2aa5d5fff4b37",
     "file": "tools/cards/union.json",
-    "sizeBytes": 20440,
-    "sha256": "d74e0c1f8cc09fb9d6ccee13d2ed4ea11c7d453aa97b8b5551536a08745a7360"
+    "sizeBytes": 33466,
+    "sha256": "cc3a045eff5f395c2d449da987505d84ac0e22378b6adf5a91605792766e22be"
   }
 ]
