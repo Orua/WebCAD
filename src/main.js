@@ -1179,7 +1179,9 @@ async function prepareAndOpenDocument(file,{signal,expectedRevision,mcp,units}){
     deferredDisplayCount:bodies.filter(body=>body.displayDeferred).length,cacheHit:result.cacheHit??null,
     unpackMs,rebuildMs:performance.now()-rebuildStarted,...(sourceParts?{parts:sourceParts}:{})};
   debugJournal.record('runtime','project-opened',opened);
-  setStatus(`已打开 ${opened.name} · ${opened.sourceSha256.slice(0,12)} · ${formatBodyCount(bodies)}`);
+  const legacyNotice=lastWarnings.find(warning=>warning.code==='CURVE_SWEEP_LEGACY_LAW_IGNORED');
+  const openSummary=`已打开 ${opened.name} · ${opened.sourceSha256.slice(0,12)} · ${formatBodyCount(bodies)}`;
+  setStatus(legacyNotice?`${openSummary} · ${legacyNotice.message}`:openSummary);
   return {status:'opened',opened};
 }
 async function insertModel(file,{signal,expectedRevision,placement,units,replaceFeatureId,partIds}={}){
