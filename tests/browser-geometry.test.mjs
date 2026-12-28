@@ -172,3 +172,87 @@ test('bending a drilled solid retains a valid circular trim within the existing 
     } finally { shape.delete(); }
   } finally { source.delete(); cutter.delete(); blank.delete(); }
 });
+
+test('FFD auto envelope covers transformed NURBS inputs before trim reconstruction',async()=>{
+ const {CadKernel}=await import('../src/cad-kernel.js');
+ const {normalizeOperationParams}=await import('../src/operation-registry.js');
+ const {measureExact}=await import('./freeform-exchange.mjs');
+ const {decodeProject,encodeProjectV4}=await import('../src/project-container.js');
+ const kernel=new CadKernel(oc);
+ const cases=[
+  ['box','box',{width:30,depth:20,height:4}],
+  ['cylinder','cylinder',{radius:10,height:20}],
+  ['sphere','sphere',{radius:4}],
+  ['flower','subdBody',normalizeOperationParams('subdBody',{cage:{template:'naturalFlower'}})],
+  ['located','cylinder',{radius:10,height:20}]
+ ];
+ try{
+  for(const [name,op,params] of cases){
+   const features=[{id:'stock',op,params,refs:[]}];
+   if(name==='located')features.push({id:'located',op:'transform',params:{x:18,y:-24,z:11,ry:37},refs:['stock']});
+   const id=features.at(-1).id;
+   const doc={version:4,features,imports:{},binaryAssets:{}};
+   const initial=await kernel.rebuild(doc);
+   const bounds=initial.bodies[0].bounds;
+   const original=kernel.serializeFeatureShape(id).data;
+   const envelope=await kernel.queryGeometry(id,'ffdControlEnvelope');
+   assert.equal(envelope.frame,'world');
+   assert.ok(envelope.pointCount>0);
+   assert.deepEqual(kernel.serializeFeatureShape(id).data,original);
+   const [lo,hi]=envelope.boundsMm,[rawLo,rawHi]=envelope.rawBoundsMm;
+   assert.ok(lo.every((v,i)=>v<rawLo[i]&&hi[i]>rawHi[i]));
+   const oldOvershootMm=Math.max(0,...rawLo.map((v,i)=>bounds.min[i]-v),...rawHi.map((v,i)=>v-bounds.max[i]));
+   if(name==='box')assert.ok(oldOvershootMm<1e-9);
+   else assert.ok(oldOvershootMm>0);
+   const deformation={id:'deformed',op:'deform',refs:[id],params:{kind:'ffd',lattice:{dims:[2,2,2],boundsMm:envelope.boundsMm},
+      displacements:[{i:1,j:1,k:1,dMm:[0,0,1]}]}};
+   const changed={...doc,features:[...features,deformation]};
+   const row={name,oldBounds:bounds,oldOvershootMm,envelope};
+   try{await kernel.rebuild(changed);}catch(error){
+    assert.notEqual(name,'box');
+    assert.equal(error.code,'GEOMETRY_INVALID');
+    const diagnostic=error.details?.diagnostic??error.message;
+    assert.match(diagnostic,/trim|residual/i);
+    if(diagnostic.includes('stage=verify-residual')){
+     assert.match(error.message,/0\.0001 mm.*减小控制点位移/);
+     const residual=Number(/maxResidualMm=([0-9.e+-]+)/i.exec(diagnostic)?.[1]);
+     assert.ok(residual>0.0001);
+    }
+    assert.deepEqual(kernel.serializeFeatureShape(id).data,original);
+    console.log('ffd-envelope',JSON.stringify({...row,rebuild:'failed',error:error.message,code:error.code,diagnostic}));
+    continue;
+   }
+   const exact=measureExact(kernel,kernel.activeShape('deformed'));
+   assert.equal(exact.solidCount,1);assert.equal(exact.valid,true);assert.equal(exact.closed,true);
+   if(name==='box')assert.ok(Math.abs(exact.volume-2550)<1e-4);
+   const report=kernel.activeShape('deformed').deformationReport;
+   assert.equal(report.mapping.trimToleranceMm,0.0001);
+   assert.ok(report.mapping.maxTrimResidualMm<=0.0001);
+   const reopened=new CadKernel(oc);
+   try{
+    const decoded=await decodeProject(encodeProjectV4(changed));
+    await reopened.rebuild(decoded);
+    const after=measureExact(reopened,reopened.activeShape('deformed'));
+    assert.equal(after.valid,true);assert.equal(after.closed,true);
+    assert.deepEqual(after.bounds,exact.bounds);
+    assert.ok(Math.abs(after.volume-exact.volume)<1e-7);
+   }finally{reopened.dispose();}
+   console.log('ffd-envelope',JSON.stringify({...row,rebuild:'passed',reopen:'passed',exact,report}));
+  }
+ }finally{kernel.dispose();}
+});
+
+test('FFD control cage preflight preserves explicit bounds and rejects invalid drafts',async()=>{
+ const {readFfdDraft}=await import('../src/ui/forms/deform.js');
+ const draft={lattice:{dims:[2,2,2],boundsMm:[[0,0,0],[30,20,4]]},displacements:[{i:1,j:1,k:1,dMm:[0,0,1]}]};
+ assert.deepEqual(readFfdDraft(JSON.stringify(draft)),draft);
+ assert.throws(()=>readFfdDraft('{'),/JSON/);
+ for(const [change,error] of [
+  [d=>{d.lattice.boundsMm[1][0]=0;},/上界/],
+  [d=>{d.displacements.push(d.displacements[0]);},/重复/],
+  [d=>{d.displacements[0].k=2;},/越界/]
+ ]){
+  const bad=structuredClone(draft);change(bad);
+  assert.throws(()=>readFfdDraft(JSON.stringify(bad)),error);
+ }
+});

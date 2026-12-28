@@ -1,5 +1,5 @@
 // One form for the six deformation contracts. Inactive fields are discarded.
-export function deformDialog({openDialog,element,bindParameterForm,state}){
+export function deformDialog({openDialog,element,bindParameterForm,state,queryEnvelope}){
  const id=state.selectedIds[0],body=state.bodies.find(b=>b.id===id);
  if(body?.solidCount!==1||state.selectedIds.length!==1)throw new Error('请先选择一个精确实体。');
  const dialog=openDialog('实体变形','采用当前模型坐标，长度单位为毫米。应用前请预览并核对保护区域。');
@@ -30,7 +30,28 @@ export function deformDialog({openDialog,element,bindParameterForm,state}){
    if(mode==='ffd'){
      const data=field(inputs,'控制点（从 0 开始）',element('textarea',{rows:7,'aria-label':'控制点位移'}));
      data.value=JSON.stringify({lattice:{dims:[2,2,2],boundsMm:[min,max]},displacements:[{i:1,j:1,k:1,dMm:[0,0,1]}]},null,2);
-     read=()=>({...JSON.parse(data.value),kind:mode});return;
+     const status=element('p',{class:'property-footnote',role:'status'});
+     const automatic=element('button',{type:'button',class:'secondary'},'自动包络');
+     let inputVersion=0;
+     data.addEventListener('input',()=>{inputVersion++;status.textContent='';});
+     automatic.addEventListener('click',async ()=>{
+       const version=inputVersion,original=data.value;
+       automatic.disabled=true;
+       status.textContent='读取 NURBS 控制点…';
+       try{
+         const draft=readFfdDraft(original,{allowInvalidBounds:true});
+         const report=await queryEnvelope(id);
+         if(!data.isConnected||inputVersion!==version||data.value!==original)return;
+         draft.lattice.boundsMm=report.boundsMm;
+         data.value=JSON.stringify(draft,null,2);
+         data.dispatchEvent(new Event('input',{bubbles:true}));
+         status.textContent=`已覆盖 ${report.pointCount} 个世界坐标控制点和顶点。`;
+       }catch(error){
+         if(data.isConnected&&inputVersion===version)status.textContent=error.message;
+       }finally{automatic.disabled=false;}
+     });
+     inputs.append(automatic,status);
+     read=()=>({...readFfdDraft(data.value),kind:mode});return;
    }
    if(mode==='ellipsoid'||mode==='scaleXYZ'){
      const radius=mode==='ellipsoid';
@@ -50,4 +71,28 @@ export function deformDialog({openDialog,element,bindParameterForm,state}){
  kind.onchange=render;render();
  bindParameterForm(form,'deform',()=>({...read(),_targetRefs:[id]}));
  dialog.append(form);
+}
+
+export function readFfdDraft(text,{allowInvalidBounds=false}={}){
+ let draft;
+ try{draft=JSON.parse(text);}catch{throw new Error('控制笼 JSON 无效，请检查括号、逗号和数字。');}
+ const {dims,boundsMm}=draft?.lattice||{};
+ if(!Array.isArray(dims)||dims.length!==3||dims.some(n=>!Number.isInteger(n)||n<2||n>8))
+   throw new Error('控制笼 dims 须为三个 2–8 的整数。');
+ const vector=v=>Array.isArray(v)&&v.length===3&&v.every(n=>Number.isFinite(n)&&Math.abs(n)<=100000);
+ if(!allowInvalidBounds&&(!Array.isArray(boundsMm)||boundsMm.length!==2||!boundsMm.every(vector)||
+    boundsMm[0].some((n,i)=>boundsMm[1][i]-n<=0)))
+   throw new Error('控制笼 boundsMm 须为两组三维有限坐标，各轴上界须大于下界。');
+ if(!Array.isArray(draft.displacements)||!draft.displacements.length||draft.displacements.length>512)
+   throw new Error('请填写 1–512 个控制点位移。');
+ const seen=new Set();
+ for(const [index,entry] of draft.displacements.entries()){
+   const {i,j,k,dMm}=entry||{},indices=[i,j,k],key=indices.join(',');
+   if(indices.some((n,axis)=>!Number.isInteger(n)||n<0||n>=dims[axis]))
+     throw new Error(`第 ${index+1} 个控制点索引越界，各轴从 0 开始。`);
+   if(seen.has(key))throw new Error(`控制点索引 (${key}) 重复。`);
+   if(!vector(dMm))throw new Error(`控制点 (${key}) 的 dMm 须为三个有限数值。`);
+   seen.add(key);
+ }
+ return draft;
 }

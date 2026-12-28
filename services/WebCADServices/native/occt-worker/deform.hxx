@@ -620,7 +620,20 @@ inline Handle(Geom2d_Curve) rebuildMappedPcurve(const Handle(Geom_Curve)& edgeCu
   }
 }
 
-inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, json& detail, bool refineTrim = false) {
+struct ControlEnvelope {
+  std::array<double,3> min{INFINITY, INFINITY, INFINITY}, max{-INFINITY, -INFINITY, -INFINITY};
+  size_t count = 0;
+  void include(const gp_Pnt& world) {
+    const auto point = toArray(world);
+    for (size_t i = 0; i < 3; ++i) {
+      if (!std::isfinite(point[i])) throw std::runtime_error("Non-finite world control point");
+      min[i] = std::min(min[i], point[i]); max[i] = std::max(max[i], point[i]);
+    }
+    ++count;
+  }
+};
+
+inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, json& detail, bool refineTrim = false, ControlEnvelope* envelope = nullptr) {
   BRepBuilderAPI_NurbsConvert convert(source, Standard_True);
   if (!convert.IsDone() || convert.Shape().IsNull()) throw std::runtime_error("OCCT could not convert the source to NURBS");
   BRepBuilderAPI_Copy copy(convert.Shape(), Standard_True, Standard_False);
@@ -724,9 +737,9 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
     if (surface->NbUPoles() > 500 || surface->NbVPoles() > 500 || surface->NbUPoles() * surface->NbVPoles() > 250000)
       throw std::runtime_error("NURBS refinement exceeds the bounded per-face control-point budget; source was preserved");
     for (int u = 1; u <= surface->NbUPoles(); ++u) for (int v = 1; v <= surface->NbVPoles(); ++v) {
-      gp_Pnt world = surface->Pole(u, v).Transformed(location.Transformation()); world = from(field.map(toArray(world))); surface->SetPole(u, v, world.Transformed(inverse)); ++poleCount;
+      gp_Pnt world = surface->Pole(u, v).Transformed(location.Transformation()); if (envelope) { envelope->include(world); continue; } world = from(field.map(toArray(world))); surface->SetPole(u, v, world.Transformed(inverse)); ++poleCount;
     }
-    builder.UpdateFace(face, surface, location, BRep_Tool::Tolerance(face)); ++faceCount;
+    if (!envelope) builder.UpdateFace(face, surface, location, BRep_Tool::Tolerance(face)); ++faceCount;
   }
   for (int n = 1; n <= edges.Extent(); ++n) {
     const auto edge = TopoDS::Edge(edges(n)); TopLoc_Location location; double first = 0, last = 0; const auto base = BRep_Tool::Curve(edge, location, first, last);
@@ -750,13 +763,14 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
     }
     refine(*curve, count);
     if (curve->NbPoles() > 50000) throw std::runtime_error("NURBS refinement exceeds the bounded trim-curve control-point budget; source was preserved");
-    for (int i = 1; i <= curve->NbPoles(); ++i) { gp_Pnt world = curve->Pole(i).Transformed(location.Transformation()); world = from(field.map(toArray(world))); curve->SetPole(i, world.Transformed(inverse)); ++poleCount; }
-    builder.UpdateEdge(edge, curve, location, BRep_Tool::Tolerance(edge)); ++edgeCount;
+    for (int i = 1; i <= curve->NbPoles(); ++i) { gp_Pnt world = curve->Pole(i).Transformed(location.Transformation()); if (envelope) { envelope->include(world); continue; } world = from(field.map(toArray(world))); curve->SetPole(i, world.Transformed(inverse)); ++poleCount; }
+    if (!envelope) builder.UpdateEdge(edge, curve, location, BRep_Tool::Tolerance(edge)); ++edgeCount;
   }
   for (int n = 1; n <= vertices.Extent(); ++n) {
     const auto vertex = TopoDS::Vertex(vertices(n)); const TopLoc_Location location = vertex.Location(); const auto inverse = location.Transformation().Inverted();
-    gp_Pnt world = BRep_Tool::Pnt(vertex); world = from(field.map(toArray(world))); builder.UpdateVertex(vertex, world.Transformed(inverse), BRep_Tool::Tolerance(vertex));
+    gp_Pnt world = BRep_Tool::Pnt(vertex); if (envelope) { envelope->include(world); continue; } world = from(field.map(toArray(world))); builder.UpdateVertex(vertex, world.Transformed(inverse), BRep_Tool::Tolerance(vertex));
   }
+  if (envelope) return {};
   int trimsReprojected = 0, trimsReused = 0, degenerateTrims = 0;
   double maxTrimResidual = 0;
   for (int n = 1; n <= faces.Extent(); ++n) {
@@ -835,6 +849,22 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
   if (axialSpans) detail["axialCubicSpans"] = axialSpans;
   return result;
 }
+
+inline json controlEnvelope(const TopoDS_Shape& source) {
+  Field field;
+  field.kind = "ffd";
+  ControlEnvelope envelope;
+  json unused;
+  mapNurbs(source, field, unused, false, &envelope);
+  if (!envelope.count) throw std::runtime_error("NURBS source has no map inputs");
+  const auto min = envelope.min, max = envelope.max;
+  for (size_t i = 0; i < 3; ++i) {
+    const double margin = std::max(1e-9, 32 * std::numeric_limits<double>::epsilon() * std::max(std::abs(min[i]), std::abs(max[i])));
+    envelope.min[i] -= margin; envelope.max[i] += margin;
+  }
+  return {{"boundsMm",{envelope.min,envelope.max}},{"rawBoundsMm",{min,max}},{"pointCount",envelope.count},{"frame","world"}};
+}
+
 
 inline double signedVolume(const TopoDS_Shape& shape) {
   GProp_GProps properties;
