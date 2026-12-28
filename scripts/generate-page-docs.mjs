@@ -119,6 +119,8 @@ console.log(`Generated ${cards.length} page cards in ${target}`);
 await copyFile(resolve(root,'docs/examples/page-api-plate.js'),resolve(target,'page-api-plate.js'));
 await copyFile(resolve(root,'docs/examples/frame-placement.js'),resolve(target,'frame-placement.js'));
 await copyFile(resolve(root,'docs/examples/hardware-practice.js'),resolve(target,'hardware-practice.js'));
+await copyFile(resolve(root,'docs/examples/adjustable-hardware.js'),resolve(target,'adjustable-hardware.js'));
+await copyFile(resolve(root,'docs/examples/adjustable-hardware-guide.js'),resolve(target,'adjustable-hardware-guide.js'));
 await copyFile(resolve(root,'docs/examples/clevis-practice.js'),resolve(target,'clevis-practice.js'));
 await mkdir(resolve(root,'public','docs'),{recursive:true});
 await copyFile(resolve(root,'docs/USER-GUIDE.zh-CN.md'),resolve(root,'public','docs','USER-GUIDE.zh-CN.md'));

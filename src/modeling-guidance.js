@@ -1,7 +1,9 @@
+import {adjustableHardwareDocs,adjustableHardwareRoutes} from '../docs/examples/adjustable-hardware-guide.js';
 // Canonical runtime modeling guidance, adapted from webcad-skills 0.3.0.
 // Self-contained source: no G: path, junction, old cards or historical receipts required.
 import {INTERLOCKED_ASSEMBLY_GUIDANCE} from './interlocked-assembly-guidance.js';
 export const MODELING_DOCS = Object.freeze({
+  ...adjustableHardwareDocs,
   "api.modeling.methods.fading-recess": `# 沿线渐浅凹纹：需求、刀具与能力边界
 
 ## 先确认能做什么
@@ -160,6 +162,7 @@ pattern 首版必须给恒定 widthMm/depthMm，不与 widthLaw/depthLaw 混用�
   "api.modeling.sources": "建模方法移植自本次 text-to-cad 全库参考整理的 0.3.0 指导：安装插件0.7.19的106个文件及本地参考仓库0.7.14的2895个跟踪文件已盘点分类；这不代表所有源码逐行审计或全部样例实际执行。运行包仅收录适用于WebCAD的方法、工作流、诊断和推理示例，不分发原仓库、历史测试回执、旧版工具卡或外部引擎。WebCAD当前页面/文档/CommandService/Worker仍是执行依据；制造、打印、仿真等外部交接不冒充页面已具备的能力。方法示例不代表当前任务几何验收，实际证据需逐项取得。"
 });
 export const MODELING_ROUTES = [
+  ...adjustableHardwareRoutes,
   {"id": "modeling.projected-groove", "title": "沿面法向投影刻槽", "keywords": ["曲面等距错列", "沿面重复细节", "连续凹鳞", "surface staggered engraving", "曲面投影刻槽", "下切表面跟随", "表面跟随槽", "沿面法向刻槽", "沿面渐浅", "曲面渐浅凹纹", "跨面刻槽", "跨面延续", "变槽宽", "沿面变宽", "variable-width groove", "就近推断面号", "省略面号", "surface-projected groove", "surface-following groove", "surface-following fading groove", "multi-face groove", "projectedGroove"], "readFirst": "api.modeling.methods.projected-groove", "docs": ["api.modeling.methods.projected-groove", "api.modeling.methods.fading-recess", "api.modeling.methods.organic-form"], "tools": ["projectedGroove", "measure"], "branches": []},
   {"id": "modeling.fading-recess", "title": "沿线渐浅凹纹与能力边界", "keywords": ["渐消凹纹", "渐浅凹纹", "渐浅刻槽", "刻槽逐渐变浅", "沿线渐浅", "fading groove", "tapered recess"], "readFirst": "api.modeling.methods.fading-recess", "docs": ["api.modeling.methods.fading-recess", "api.modeling.methods.organic-form"], "tools": ["curveSweep", "cut", "intersect", "measure"], "branches": []},
   {
