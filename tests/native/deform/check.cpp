@@ -110,6 +110,17 @@ int main(int argc, char** argv) {
     gp_Trsf location;location.SetRotation(gp_Ax1(gp_Pnt(0,0,0),gp_Dir(0,1,0)),0.43);
     location.SetTranslationPart(gp_Vec(17,-24,11));
     checkEnvelope(cylinderEnvelopeSource.Moved(TopLoc_Location(location)),"located-cylinder");
+    for (const auto& stock : {cylinderEnvelopeSource, cylinderEnvelopeSource.Moved(TopLoc_Location(location))}) {
+      const auto cage = webcad::deform::controlEnvelope(stock);
+      json params{{"kind","ffd"},{"lattice",{{"dims",{2,2,2}},{"boundsMm",cage.at("boundsMm")}}},
+                  {"displacements",json::array({json{{"i",1},{"j",1},{"k",1},{"dMm",{0,0,1}}}})}};
+      json evidence;
+      const auto result = webcad::deform::run(stock,params,"deform",webcad::deform::volume(stock),evidence);
+      solid(result,"FFD cylinder must remain valid");
+      const double residual = evidence.at("mapping").at("maxTrimResidualMm");
+      require(residual <= 0.0001,"FFD cylinder trim residual");
+      std::cout<<"ffdCylinderResidual="<<residual<<"\n";
+    }
     const double before = webcad::deform::volume(candidate);
     json report;
     const auto scaled = webcad::deform::run(candidate, {{"kind", "scaleXYZ"}, {"scaleXYZ", {1.25, 0.8, 1.1}}}, "deform", before, report);

@@ -694,9 +694,23 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
   // A sloping trim on a drafted wall can cross the surface knot grid even
   // for a small twist. Retry a measured miss with finer axial spans. At a
   // fixed station a twist is rigid, so transverse spans need no subdivision.
+  // Only a capped analytic cylinder needs the extra rim resolution. Retry
+  // after a measured trim failure, preserving already successful FFD results.
+  bool ffdCylinder = false;
+  if (field.kind == "ffd" && faces.Extent() == 3) {
+    int walls = 0, caps = 0;
+    for (TopExp_Explorer ex(source, TopAbs_FACE); ex.More(); ex.Next()) {
+      const auto type = BRepAdaptor_Surface(TopoDS::Face(ex.Current()), true).GetType();
+      walls += type == GeomAbs_Cylinder;
+      caps += type == GeomAbs_Plane;
+    }
+    ffdCylinder = walls == 1 && caps == 2;
+  }
+  // 64 is a multiple of the original 4: knot insertion keeps all refined
+  // poles inside the queried control hull (positive rational weights).
   const bool refineTwist = refineTrim && field.kind == "twist";
   const int divisions = curvedBendingTrim ? (refineTrim ? 144 : 32) : field.kind == "twist" ?
-    std::max(refineTwist ? 64 : 4, static_cast<int>(std::ceil(std::abs(field.angle) / (pi / 20)))) : 4;
+    std::max(refineTwist ? 64 : 4, static_cast<int>(std::ceil(std::abs(field.angle) / (pi / 20)))) : (ffdCylinder && refineTrim ? 64 : 4);
   const int fitSegments = refineTrim ? 192 : 64;
   const int axialSpans = cylinderSpans(source, field);
   SectionMap sectionMap(field);
@@ -824,7 +838,7 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
         try {
           rebuilt[branch] = rebuildMappedPcurve(inFaceFrame, sourceBranch.curve, Handle(Geom_BSplineSurface)::DownCast(surface), first, last, branchResidual, reusedSource, fitSegments, context,affineCaps.count(n)!=0);
         } catch (const TrimResidual& error) {
-          if (curvedBendingTrim || field.kind == "twist") throw;
+          if (curvedBendingTrim || field.kind == "twist" || ffdCylinder) throw;
           throw std::runtime_error(error.what());
         }
         if (reusedSource) ++trimsReused;

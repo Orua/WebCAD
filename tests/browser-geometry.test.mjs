@@ -208,20 +208,21 @@ test('FFD auto envelope covers transformed NURBS inputs before trim reconstructi
       displacements:[{i:1,j:1,k:1,dMm:[0,0,1]}]}};
    const changed={...doc,features:[...features,deformation]};
    const row={name,oldBounds:bounds,oldOvershootMm,envelope};
-   try{await kernel.rebuild(changed);}catch(error){
-    assert.notEqual(name,'box');
-    assert.equal(error.code,'GEOMETRY_INVALID');
-    const diagnostic=error.details?.diagnostic??error.message;
-    assert.match(diagnostic,/trim|residual/i);
-    if(diagnostic.includes('stage=verify-residual')){
+   if(name==='cylinder'){
+    // Even after refinement a large displacement may exceed the trim gate.
+    const excessive=structuredClone(changed);
+    excessive.features.at(-1).params.displacements[0].dMm[2]=10;
+    await assert.rejects(kernel.rebuild(excessive),error=>{
+     assert.equal(error.code,'GEOMETRY_INVALID');
+     const diagnostic=error.details?.diagnostic??error.message;
+     assert.match(diagnostic,/stage=verify-residual/);
+     assert.ok(Number(/maxResidualMm=([0-9.e+-]+)/i.exec(diagnostic)?.[1])>0.0001);
      assert.match(error.message,/0\.0001 mm.*减小控制点位移/);
-     const residual=Number(/maxResidualMm=([0-9.e+-]+)/i.exec(diagnostic)?.[1]);
-     assert.ok(residual>0.0001);
-    }
+     return true;
+    });
     assert.deepEqual(kernel.serializeFeatureShape(id).data,original);
-    console.log('ffd-envelope',JSON.stringify({...row,rebuild:'failed',error:error.message,code:error.code,diagnostic}));
-    continue;
    }
+   await kernel.rebuild(changed);
    const exact=measureExact(kernel,kernel.activeShape('deformed'));
    assert.equal(exact.solidCount,1);assert.equal(exact.valid,true);assert.equal(exact.closed,true);
    if(name==='box')assert.ok(Math.abs(exact.volume-2550)<1e-4);

@@ -25,6 +25,16 @@ export function createIrregularFrameCage(input = {}) {
     const wave = 0.35 * Math.sin(theta - 0.24) - 0.15 * Math.sin(3 * theta);
     return [r * Math.cos(theta), r * Math.sin(theta), wave * heightVariationMm];
   });
+  // An oblique beam reads wider on an axial section than along its normal.
+  // Ease the radial coordinates across each quarter turn before computing
+  // the normals. Keep the wave and the regular (zero irregularity) ring intact.
+  const quarter = sectors / 4;
+  for (let i = 0; i < sectors; i += quarter) {
+    const axis = (i / quarter) % 2;
+    const span = [centerControls[next(i, -1)], centerControls[i], centerControls[next(i, 1)]];
+    const mean = span.reduce((sum, p) => sum + p[axis], 0) / span.length;
+    for (const p of span) p[axis] += irregularity * (mean - p[axis]);
+  }
   const centerBounds = periodicQuadLimitBounds(makePeriodicQuadCage((_, sector) => centerControls[sector], sectors));
   const centerline = centerControls.map(([x, y, z]) => [
     x * (widthMm - sectionWidthMm) / (centerBounds.max[0] - centerBounds.min[0]),

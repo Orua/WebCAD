@@ -58,7 +58,7 @@ test('irregular frame provides an editable annulus with the specified plan envel
   assert.ok(widthRange.every(width => Math.abs(width - 4) < 0.15));
   const sections = { x: centralSections(cage, 0), y: centralSections(cage, 1) };
   for (const { widthMm, heightMm } of [...sections.x, ...sections.y]) {
-    assert.ok(Math.abs(widthMm - 4) < 0.3);
+    assert.ok(Math.abs(widthMm - 4) <= 0.05);
     assert.ok(Math.abs(heightMm - 4) < 0.003);
   }
   console.log(JSON.stringify({ dimensions, widthRange, sections }));
@@ -112,8 +112,7 @@ test('independent STEP sections agree with the design-limit samples of a drilled
   assert.ok(result.exact.dimensionsMm[2]>4);
   assert.ok(calibration.every(item=>Math.abs(item.widthDeviationMm)<.001 &&
     Math.abs(item.thicknessDeviationMm)<.001),JSON.stringify(calibration));
-  for(const [key,passed] of Object.entries(result.checks)){
-    if(!['frameWidth','frameThickness'].includes(key))assert.equal(passed,true,key);
-  }
+  assert.equal(result.status,'PASS',JSON.stringify(result.checks));
+  for(const [key,passed] of Object.entries(result.checks))assert.equal(passed,true,key);
   console.log(JSON.stringify({status:result.status,checks:result.checks,calibration}));
 });
