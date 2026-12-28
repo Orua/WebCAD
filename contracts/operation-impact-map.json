@@ -60,6 +60,7 @@
       "src/main.js",
       "src/ui.js",
       "src/ui/forms/tap.js",
+      "src/local-checkpoint-reports.js",
       "src/ui/forms/deform.js",
       "src/modeling/manufacturing/tap-tool.js",
       "src/cad-kernel.js",

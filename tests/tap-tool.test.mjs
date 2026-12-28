@@ -1,3 +1,4 @@
+import {encodeProjectV4,decodeProject} from '../src/project-container.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,6 +20,19 @@ test('tap creates real blind threads on top, side and oblique faces; invalid cut
    const diameter=Number(threadSize.slice(1)),pilot=Math.PI*(diameter/2-.54*pitch)**2*2,major=Math.PI*(diameter/2)**2*2;
    assert.ok(1440-volume>pilot+1e-3,'helical groove removes more than plain pilot bore');assert.ok(1440-volume<major,'thread teeth remain');
    const check=new oc.BRepCheck_Analyzer(shape.wrapped,true,false,false);assert.ok(check.IsValid());check.delete();
+   if(threadSize==='M3'){
+    const baked=kernel.bakeProject(doc,{thresholdMs:0,recordHistory:false});
+    assert.ok(baked.baked.includes('tap'));
+    const opened=await decodeProject(encodeProjectV4(baked.document));
+    const cold=new CadKernel(oc);
+    try{
+     const {bodies}=await cold.rebuild(opened);
+     const {faceId,entryFaceId,...dimensions}=r;
+     // Shape-local indices cannot survive a BRep reload.
+     assert.deepEqual(bodies.find(b=>b.id==='tap').threadReport,JSON.parse(JSON.stringify(dimensions)));
+     assert.ok(Math.abs(cold.measure('tap').volume-volume)<1e-6);
+    }finally{cold.dispose();}
+   }
    // JSON roundtrip models save/open, and changed depth models history edit.
    await kernel.rebuild(JSON.parse(JSON.stringify(doc)));assert.ok(Math.abs(kernel.measure('tap').volume-volume)<1e-6);
    doc.features[1].params.depthMm=3;await kernel.rebuild(doc);assert.ok(kernel.measure('tap').volume<volume);
