@@ -61,6 +61,7 @@ import {showWorkbenchPanel} from './ui/forms/workbench-panel.js';
 import {freeformIds} from './modeling/freeform/freeform-contracts.js';
 import {showProfileSolidDialog} from './ui/forms/profile-solid-dialogs.js';
 import {showDirectModelingDialog} from './ui/forms/direct-modeling-dialogs.js';
+import {mountTapSchematic} from './ui/forms/tap.js';
 import {configureChamferOptions,configureDrillPointOptions,packCommonToolOptions} from './ui/forms/common-tool-options.js';
 import {showProfileConstraintsDialog} from './ui/forms/profile-constraints-dialog.js';
 import {renderConstraintProperties} from './ui/forms/constraint-properties.js';
@@ -573,6 +574,12 @@ export function createUI(root,callbacks={}) {
       throw new Error('首条边使用圆角半径，请依次填写其余各边的正半径。');
   }
   if(placed)params.useWorkFrame=form.elements.useWorkFrame.checked;if(round&&action!=='rounding'&&!params.allEdges&&!(['edge','face'].includes(lockedTopology?.type)&&lockedTopology.ids?.length))throw new Error('请先选中边或面，或明确勾选处理整个实体的全部边。');if(action==='rounding'){if(lockedTopology?.type!=='edge'||!lockedTopology.ids?.length)throw new Error('请先选择需要打磨的实体边。');params.specVersion=3;}if(lockedTargetId){params._targetRefs=[lockedTargetId];params._targetTopology=lockedTopology;}return params;},action!=='section');
+  if(action==='tap'){
+    const refresh=mountTapSchematic({form,element,button,read:()=>readParams(form,fields.tap),faceInfo:callbacks.onTapFace,
+      target:()=>({revision:state.revision,document:state.document?.documentId,selected:state.selectedTopology,locked:lockedTopology,picking:pickingTarget})});
+    const updateTarget=taskTargetRefresh;
+    taskTargetRefresh=()=>{updateTarget();refresh();};
+  }
   form.addEventListener('change',()=>refreshProfile(form));refreshProfile(form);d.append(form);taskTargetRefresh?.();form.querySelector('input,select')?.focus();}
  function spatialTransformDialog(action){
   const kind=action==='rotateTool'?'rotate':action==='copy'?'clone':'move',title=kind==='move'?'移动':names[action];action=kind==='clone'?'copy':'transform';

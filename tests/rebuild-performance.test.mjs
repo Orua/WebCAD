@@ -91,3 +91,45 @@ test('queued time never spends the execution budget and finite recovery has its 
  events.length=0;createKernelRequestClock('rebuild',opts);advance(180000);assert.deepEqual(events,['queue']);
 });
 test.after(()=>kernel.dispose());
+
+test('whole rebuild and independent branch reuse match a cold rebuild through edits and replay',async()=>{
+ const hot=new CadKernel(kernel.oc),cold=new CadKernel(kernel.oc);
+ const cylinder={id:'pin',op:'cylinder',refs:[],params:{radius:2,height:4}};
+ const initial={version:4,features:[box,cylinder],imports:{}};
+ const revised={...initial,features:[{...box,params:{...box.params,height:7}},cylinder]};
+ const calls=[];
+ const run=hot.operation.bind(hot);
+ hot.operation=(feature,...args)=>{calls.push(feature.id);return run(feature,...args);};
+ const samples=[];
+ try{
+  for(let i=0;i<5;i++){
+   const fresh=new CadKernel(kernel.oc);
+   try{
+    const started=performance.now();
+    await fresh.rebuild(initial);
+    const coldMs=performance.now()-started;
+    const warmStarted=performance.now();
+    const warm=await fresh.rebuild(initial);
+    samples.push({coldMs,warmMs:performance.now()-warmStarted,hit:warm.cacheHit});
+    assert.equal(warm.cacheHit,'incremental-prefix');
+   }finally{fresh.dispose();}
+  }
+  await hot.rebuild(initial);
+  assert.deepEqual(calls.splice(0),['block','pin']);
+  for(const document of [revised,initial,revised]){
+   await hot.rebuild(document);
+   assert.deepEqual(calls.splice(0),['block']);
+   const hit=await hot.rebuild(document);
+   assert.equal(hit.cacheHit,'incremental-prefix');
+   assert.deepEqual(calls,[]);
+   await cold.rebuild(document);
+   for(const id of ['block','pin']){
+    const a=hot.measure(id),b=cold.measure(id);
+    assert.equal(a.solidCount,b.solidCount);
+    assert.deepEqual(a.bounds,b.bounds);
+    assert.ok(Math.abs(a.volume-b.volume)<1e-8);
+   }
+  }
+  console.log('rebuild-samples',JSON.stringify(samples));
+ }finally{hot.dispose();cold.dispose();}
+});
