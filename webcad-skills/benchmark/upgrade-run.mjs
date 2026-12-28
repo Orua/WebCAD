@@ -20,22 +20,52 @@ export function deliveryGeometryComparison(caseInput, pageMeasurement, oracle) {
   return {boundDifferenceMm,volumeDifference, pass:boundDifferenceMm<.01&&(volumeDifference===null||volumeDifference<1e-5)};
 }
 
+// Mirror the v2 frame oracle's required evidence. The runner validates the
+// witness itself before accepting its reported decision.
+const frameMeasurements = {
+  frameEnvelope: {target:[35,25], samples:2, positions:2, unit:'mm', tolerance:.05},
+  frameWidth: {target:4, samples:4, positions:4, unit:'mm', tolerance:.05},
+  frameThickness: {target:4, samples:4, positions:4, unit:'mm', tolerance:.05},
+  holeDiameter: {target:1.2, positions:1, unit:'mm', tolerance:2e-5, strict:true},
+  holeAxis: {target:0, positions:1, unit:'deg', tolerance:.001},
+  holeCenter: {target:[0,10.5], samples:2, positions:1, unit:'mm', tolerance:.05},
+  holeThrough: {target:0, samples:9, positions:9, unit:'intersections', tolerance:0},
+  holeSurroundingMaterial: {target:1, samples:8, positions:8, unit:'occupied', tolerance:0},
+};
+
+function verifiedMeasurement(measurement, rule) {
+  if (measurement?.pass !== true || measurement.unit !== rule.unit ||
+      measurement.tolerance !== rule.tolerance || !Array.isArray(measurement.positions) ||
+      measurement.positions.length !== rule.positions ||
+      !measurement.positions.every(position => position != null)) return false;
+  const {actual,target,maxDeviation} = measurement;
+  if (Array.isArray(rule.target)) {
+    if (!Array.isArray(target) || target.length !== rule.target.length ||
+        !rule.target.every((value,index) => target[index] === value)) return false;
+  } else if (target !== rule.target) return false;
+  if (rule.samples !== undefined) {
+    if (!Array.isArray(actual) || actual.length !== rule.samples) return false;
+  } else if (!Number.isFinite(actual)) return false;
+  const values = rule.samples === undefined ? [actual] : Array.from(actual);
+  if (!values.every(Number.isFinite)) return false;
+  const deviation = Math.max(...values.map((value,index) =>
+    Math.abs(value - (Array.isArray(rule.target) ? rule.target[index] : rule.target))));
+  return Number.isFinite(maxDeviation) && maxDeviation >= 0 &&
+    Math.abs(deviation-maxDeviation) <= 1e-10 &&
+    (rule.strict ? deviation < rule.tolerance && maxDeviation < rule.tolerance :
+      deviation <= rule.tolerance && maxDeviation <= rule.tolerance);
+}
+
 export function deliveryOraclePassed(caseId, oracle) {
   if (oracle?.status !== 'PASS' || !oracle.exact || !oracle.checks ||
       ['valid','closed','solidCount','envelope'].some(key => oracle.checks[key] !== true) ||
       Object.values(oracle.checks).some(value => value !== true)) return false;
   if (caseId !== 'frame') return true;
   const dimensions = oracle.exact.deliveryDimensions;
-  const required = ['frameEnvelope', 'frameWidth', 'frameThickness', 'holeDiameter', 'holeAxis', 'holeCenter', 'holeThrough', 'holeSurroundingMaterial'];
   return dimensions?.version === 2 &&
     ['throughHole','oneBore','originalOpening'].every(key => oracle.checks[key] === true) &&
-    required.every(key => {
-      const measurement = dimensions.measurements?.[key];
-      return oracle.checks[key] === true && measurement?.pass === true &&
-        Object.hasOwn(measurement, 'target') && measurement.actual != null &&
-        Number.isFinite(measurement.maxDeviation) && Number.isFinite(measurement.tolerance) &&
-        typeof measurement.unit === 'string' && measurement.positions?.length > 0;
-    });
+    Object.entries(frameMeasurements).every(([key,rule]) =>
+      oracle.checks[key] === true && verifiedMeasurement(dimensions.measurements?.[key], rule));
 }
 
 export async function runUpgradeBenchmark({sourceFiles,caseIds,url,output,decisionFile,python,expectedBuild}) {
