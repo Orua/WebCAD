@@ -127,6 +127,7 @@ if (actual.length !== expected.size || actual.some(name => !expected.has(name)))
   throw new Error('Stale or missing generated tool card');
 for (const path of ['docs/USER-GUIDE.zh-CN.md', 'automation/frame-placement.js',
   'automation/hardware-practice.js',
+  'automation/adjustable-hardware.js', 'automation/adjustable-hardware-guide.js',
   'automation/clevis-practice.js',
   'automation/quickstart.md', 'automation/knowledge.md', 'automation/tool-library.mjs',
   'llms.txt']) await readFile(resolve(outputDirectory, path));

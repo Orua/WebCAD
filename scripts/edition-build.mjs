@@ -12,7 +12,7 @@ export const PUBLIC_ASSET_RULES=Object.freeze([
   /^quick-model-previews\/[\w./-]+\.(?:svg|png|json)$/,
   /^docs\/[\w./-]+\.md$/,
   /^automation\/(?:docs\/[\w.-]+\.md|tools\/[\w.-]+\.json)$/,
-  /^automation\/(?:index\.(?:json|md|html)|manifest\.json|knowledge\.md|quickstart\.md|agent-knowledge\.json|agent-routing\.json|routes\.json|agent-bundle\.zip|runtime-uuid\.js|tool-library\.mjs|frame-placement\.js|hardware-practice\.js|clevis-practice\.js)$/,
+  /^automation\/(?:index\.(?:json|md|html)|manifest\.json|knowledge\.md|quickstart\.md|agent-knowledge\.json|agent-routing\.json|routes\.json|agent-bundle\.zip|runtime-uuid\.js|tool-library\.mjs|frame-placement\.js|hardware-practice\.js|adjustable-hardware(?:-guide)?\.js|clevis-practice\.js)$/,
   /^automation\/webcad-page-api\/(?:SKILL\.md|references\/connection\.md)$/,
 ]);
 const referencedPreviews=new Set(Object.values(QUICK_MODEL_PREVIEWS).flatMap(asset=>[asset.image,asset.guide]));

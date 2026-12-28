@@ -9,7 +9,7 @@ const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const generatedPublicFiles = new Set([
   'llms.txt', 'vector-dwg-worker.js', 'web.config', 'docs/USER-GUIDE.zh-CN.md',
   ...['agent-bundle.zip','agent-kit.json','agent-knowledge.json','agent-routing.json','agent-start.html',
-    'agent-start.json','clevis-practice.js','frame-placement.js','hardware-practice.js','index.html','index.json',
+    'agent-start.json','clevis-practice.js','frame-placement.js','hardware-practice.js','adjustable-hardware.js','adjustable-hardware-guide.js','index.html','index.json',
     'index.md','install-agent.ps1','knowledge.md','manifest.json','page-api-plate.js','quickstart.md',
     'remote-agent.json','routes.json','runtime-uuid.js','tool-library.mjs'].map(path => 'automation/' + path),
 ]);
