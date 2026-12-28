@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "entry": "SKILL.md",
   "catalog": "catalog.json",
-  "sourceCommit": "9bd47fa244d601191817d93fa02a1f25e771bc43",
+  "sourceCommit": "3867df93c78b5bcc265ce37cfc32b22f3066954a",
   "trackedChanges": true,
   "compatibility": {
     "pageApiVersion": "2.2.0",
