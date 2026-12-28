@@ -1757,11 +1757,11 @@ Agent 是独立助手。error.recovery 的 scope=failed-operation、stop 只约�
 
 代码：`COORDINATE_MODE_CONFLICT`、`DOCUMENT_MISMATCH`、`FRAME_SURFACE_MISMATCH`、`INSTANCE_MISMATCH`、`LIBRARY_REVISION_CONFLICT`、`LOGO_REVIEW_STALE`、`MACHINING_SOURCE_CONFLICT`、`PREPARATION_STALE`、`RECOVERY_CHANGED`、`RECOVERY_INPUT_CHANGED`、`REVISION_CONFLICT`、`SELECTOR_CONTEXT_REQUIRED`、`SELECTOR_CONTEXT_STALE`、`SOURCE_ANCHOR_INVALID`、`SOURCE_HASH_MISMATCH`、`STALE_REFERENCE`、`TOPOLOGY_REFERENCE_STALE`
 
-### unclassified
+### legacy-sweep
 
-操作未能完成，目前没有足够证据确定安全恢复方式。
+旧工程已按原路径重建，回执列出的规律参数过去未参与生成。
 
-保留当前工程与原始错误回执，先检查提交和任务状态；将明确的失败原因及需要的下一项信息告知用户。
+保留原工程和尺寸。读取回执中的特征与字段；需要实现原变径或滚转意图时，按当前曲线扫掠工具卡另建并实测截面。
 
 代码：`CURVE_SWEEP_LEGACY_LAW_IGNORED`
 
