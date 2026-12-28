@@ -16,6 +16,19 @@ test('source literal inventory has a deliberate recovery family and exact publis
  assert.equal(readDocs({docId:'api.error-recovery',limitChars:2000}).status,'read');
 });
 
+test('legacy sweep advisory preserves the rebuilt geometry and stops automatic reruns',()=>{
+ const receipt=errorRecovery({code:'CURVE_SWEEP_LEGACY_LAW_IGNORED'},{commitState:'committed'});
+ assert.equal(receipt.classification,'legacy-sweep');
+ assert.match(receipt.reason,/已按原路径重建/);
+ assert.match(receipt.next,/保留原工程和尺寸/);
+ assert.match(receipt.next,/实测截面/);
+ assert.deepEqual(receipt.alternatives.readTools,['getState','getTool','measure']);
+ assert.equal(receipt.stop,true);
+ assert.equal(receipt.automaticRetry,false);
+ assert.equal(receipt.candidate.eligible,false);
+ assert.equal(receipt.alternatives.automaticFallback,false);
+});
+
 test('camera and comparison errors preserve existing views and require deliberate recovery',()=>{
  for(const code of ['COMPARE_RENDER_STALE','COMPARE_SPLIT_VIEW','COMPARE_SLOT_INVALID','VIEW_NOT_FOUND','VIEW_LIMIT','VIEW_NAME_EXISTS']){
   const receipt=errorRecovery({code},{status:'failed',commitState:'not_committed'});

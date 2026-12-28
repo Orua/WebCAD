@@ -16,6 +16,7 @@ import {loadMaterialSettings,validateMaterialSettings,inheritBodyMaterials} from
 import {validateMetalMaterials} from '../src/metal-presets.js';
 import {getTool} from '../src/page-api-docs.js';
 import {bodyWarnings} from '../src/body-state.js';
+import {legacySweepWarnings} from '../src/operation-registry.js';
 import {binaryHash} from '../src/contracts/operation-schema.js';
 import {geometryFeatureRecord} from '../src/services/geometry-signature.js';
 import {rebuildHardTimeoutMs} from '../src/kernel-timeout.js';
@@ -29,7 +30,7 @@ function mainHarness(){
  const source=fs.readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
  const slice=(start,end)=>{const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(a>=0&&b>a);return source.slice(a,b);};
  const calls=[];
- const c={createViewportSelectionIntent,applyViewportSelectionRecovery,applyReferenceUpdates,rebuildHardTimeoutMs,readLocalSettings:()=>({localTimeoutMs:60000}),pruneHiddenIds,sanitizeSurface,deferredMetricFields,restoredIdentity:null,bodyWarnings,placementPolicy,performance,debugJournal,validateReliefDesigns,loadMaterialSettings,validateMaterialSettings,inheritBodyMaterials,validateMetalMaterials,validateResolvedPlacement,validateReferenceSystem,geometryFeatureRecord,previewKernelCache:null,lastServicesDecision:null,selectedTopology:null,TextEncoder,structuredClone,clone:structuredClone,crypto,DOCUMENT_LIMITS,serializeBoundedDocument,assertDocumentCapacity,recordTimeline,validateTimeline,createReferenceSystem,documentModel:empty(),revision:7,documentInstanceId:'instance',kernelReady:true,busy:false,bodies:[],selectedIds:[],lastWarnings:[],undoStack:[{sentinel:'undo'}],redoStack:[{sentinel:'redo'}],previewNext:null,previewIdentity:null,previewScopeReport:null,dirty:false,inheritCompoundColors(){},recordTimedTimeline:(...args)=>recordTimeline(...args),validateTimedTimeline:(...args)=>validateTimeline(...args),validateSurfaceAssets(){},historyPerformance:{},autosave(){},
+ const c={createViewportSelectionIntent,applyViewportSelectionRecovery,applyReferenceUpdates,rebuildHardTimeoutMs,readLocalSettings:()=>({localTimeoutMs:60000}),pruneHiddenIds,sanitizeSurface,deferredMetricFields,restoredIdentity:null,bodyWarnings,legacySweepWarnings,placementPolicy,performance,debugJournal,validateReliefDesigns,loadMaterialSettings,validateMaterialSettings,inheritBodyMaterials,validateMetalMaterials,validateResolvedPlacement,validateReferenceSystem,geometryFeatureRecord,previewKernelCache:null,lastServicesDecision:null,selectedTopology:null,TextEncoder,structuredClone,clone:structuredClone,crypto,DOCUMENT_LIMITS,serializeBoundedDocument,assertDocumentCapacity,recordTimeline,validateTimeline,createReferenceSystem,documentModel:empty(),revision:7,documentInstanceId:'instance',kernelReady:true,busy:false,bodies:[],selectedIds:[],lastWarnings:[],undoStack:[{sentinel:'undo'}],redoStack:[{sentinel:'redo'}],previewNext:null,previewIdentity:null,previewScopeReport:null,dirty:false,inheritCompoundColors(){},recordTimedTimeline:(...args)=>recordTimeline(...args),validateTimedTimeline:(...args)=>validateTimeline(...args),validateSurfaceAssets(){},historyPerformance:{},autosave(){},
   setBusy:v=>c.busy=v,checkTransaction:()=>{},assertHistoryEditSafe:()=>{},request:async(command,{document})=>{calls.push(structuredClone(document));return {bodies:[],stats:{checkpointCandidates:[]},perFeatureMs:[]};},synchronizeBodyAnchors:async()=>{},viewport:{cancelTask(){},setBodies(){},setWorkFrame(){},setSelection(){},markModel(){}},ui:{clearErrors(){}},applyAppearance(){},setStatus(){},recordQuickModelUse(){},validateReferenceSystem:x=>x};
  vm.createContext(c);vm.runInContext(source.match(/^const kernelFailure=.*$/m)[0]+slice('// Agent batch display deferral','function refresh(')+slice('function pushUndo(','function setBusy(')+slice('async function rebuild(','function featureDocument(')+slice('function validateDocument(','function checkInputFile(')+'\nthis.rebuild=rebuild;this.validateDocument=validateDocument;this.pushUndo=pushUndo;',c);
  return {c,calls};
@@ -51,6 +52,21 @@ test('actual main rebuild commits the feature boundary and the resulting documen
  assert.equal(calls.length,1);assert.equal(c.revision,8);assert.equal(c.documentModel.features.length,2000);assert.equal(c.validateDocument(c.documentModel).features.length,2000);
  assert.equal(c.undoStack.length,2);assert.equal(c.redoStack.length,0);validateTimeline(c.documentModel);
 });
+test('actual main rebuild retains a legacy sweep and reports its ignored field',async()=>{
+ const {c,calls}=mainHarness(),params={
+  pathType:'arc',points:[[10,0,0],[0,10,0],[-10,0,0]],radius:1,widthLaw:3,
+ };
+ const feature={id:'sweep',op:'curveSweep',params,refs:[]};
+ const next={...empty(),version:4,features:[feature],binaryAssets:{}};
+ await c.rebuild(next,{save:false,record:false,newInstance:true});
+ assert.equal(calls.length,1);
+ assert.deepEqual(c.documentModel.features[0].params,params);
+ const notices=c.lastWarnings.filter(warning=>warning.code==='CURVE_SWEEP_LEGACY_LAW_IGNORED');
+ assert.equal(notices.length,1);
+ assert.equal(notices[0].featureId,'sweep');
+ assert.deepEqual(notices[0].fields,['params.widthLaw']);
+});
+
 test('post-Worker anchor growth rolls back the Worker before touching document, undo or redo',async()=>{
  for(const record of [true,false]){
   const {c,calls}=mainHarness(),next={...empty(),features:features(1)},before=structuredClone(c.documentModel);
