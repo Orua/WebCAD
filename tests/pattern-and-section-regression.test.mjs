@@ -137,8 +137,11 @@ check('two named bore loops exchanging positions cannot exchange the selected ma
   for(const diameter of [3,4]){
     const fs=linear().slice(0,2);
     fs[0].params=sketch(diameter,2);
+    const dx=diameter===4?3:0;
+    if(dx)fs[0].placement={version:1,resolverVersion:1,frameSnapshot:{origin:[dx,0,0],quaternion:[0,0,0,1]},
+      sourceAnchor:{kind:'model-origin'},sourcePoint:[0,0,0],sourceFrameRef:{kind:'world'}};
     await commit(k,doc(fs));
-    const edgeIds=[edgeAt(k,'base',11,5,6)];
+    const edgeIds=[edgeAt(k,'base',11+dx,5,6)];
     const original=await commit(k,doc([...fs,f('end','fillet',{radius:.5,edgeIds},['base'])]));
     const edited=await edit(k,original,rows=>{
       const [,a,b]=rows[0].params.entities;
@@ -146,10 +149,10 @@ check('two named bore loops exchanging positions cannot exchange the selected ma
     });
     const edges=k.shapes.get('base').edges;
     const point=edges[edited.features.at(-1).params.edgeIds[0]].pointAt(.5);
-    try{near(point.toTuple()[0],4);}
+    try{near(point.toTuple()[0],4+dx);}
     finally{point.delete();edges.forEach(e=>e.delete());}
-    assert.ok(edgeAt(k,'end',11,5,6,1.5)>=0);
-    assert.equal(edgeAt(k,'end',4,5,6,diameter/2),-1);
+    assert.ok(edgeAt(k,'end',11+dx,5,6,1.5)>=0);
+    assert.equal(edgeAt(k,'end',4+dx,5,6,diameter/2),-1);
   }
 });
 check('annular ends survive closing a sector, disappearing radial edges still fail safely',async k=>{

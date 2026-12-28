@@ -1,4 +1,5 @@
 import { contractHash } from '../../contracts/operation-schema.js';
+import { worldPoint } from '../../work-frame.js';
 import { logoFaceSignature } from '../../logo-face-signature.js';
 import { topologyDetails } from '../rounding/topology.js';
 import { readBridgeCurve } from './bridge-curve.js';
@@ -343,13 +344,18 @@ export function extrudedRimRoles(geometry,shape,cad,sketch){
     // Only associate a named circle when a single, direct XY sketch owns
     // the hole loop and agrees with the actual rim. A second hole may
     // move into the former centre without inheriting the machining.
-    const p=sketch?.op==='sketchProfile'&&!sketch.placement?sketch.params:null;
+    const placement=sketch?.placement,frame=placement?.frameSnapshot;
+    const p=sketch?.op==='sketchProfile'&&(!placement||(frame&&point(placement.sourcePoint)))?sketch.params:null;
     const ids=new Set();
     if(p?.regions?.length===1)for(const loop of p.loops??[]){
       if(p.regions[0].holeLoopIds?.includes(loop.id)&&loop.edges?.length===1)
         ids.add(loop.edges[0].entityId);
     }
-    const holes=(p?.entities??[]).filter(e=>e.type==='circle'&&ids.has(e.id)&&e.id);
+    const holes=(p?.entities??[]).filter(e=>e.type==='circle'&&ids.has(e.id)&&e.id).map(e=>{
+      const local=[...e.centerMm,0];
+      const center=frame?worldPoint(frame,subtract(local,placement.sourcePoint)):local;
+      return {id:e.id,diameterMm:e.diameterMm,center};
+    });
     return {...geometry,edges:geometry.edges.map(e=>{
       if(e.type!=='CIRCLE'||e.role||e.adjacentFaceIds?.length!==2)return e;
       const adjacent=e.adjacentFaceIds.map(id=>geometry.faces[id]);
@@ -362,7 +368,7 @@ export function extrudedRimRoles(geometry,shape,cad,sketch){
       if(!radial)return e;
       const matches=end.extreme.axis===2?holes.filter(h=>
         Math.abs(h.diameterMm-2*circle.radius)<1e-6&&
-        Math.hypot(h.centerMm[0]-circle.center[0],h.centerMm[1]-circle.center[1])<1e-6):[];
+        Math.hypot(h.center[0]-circle.center[0],h.center[1]-circle.center[1])<1e-6):[];
       const role=matches.length===1?
         JSON.stringify(['sketch-bore',sketch.id,matches[0].id,end.role,radial.map(quantize)]):
         JSON.stringify(['profile-half-rim',end.role,wall.role,radial.map(quantize)]);
