@@ -18,3 +18,26 @@ test('explicit flush persists the last committed snapshot even while a new calcu
  const writes=[];const q=createRecoverySaveQueue({capture:()=>({revision:4}),write:async s=>writes.push(s),blocked:()=>true});
  q.request();await q.flush();assert.deepEqual(writes,[{revision:4}]);
 });
+
+test('a failed write reports the error and a requested retry captures the latest commit', async () => {
+ let committed=1;
+ const attempts=[],saved=[],errors=[];
+ const q=createRecoverySaveQueue({
+   capture:()=>committed,
+   write:async value=>{
+     attempts.push(value);
+     if(attempts.length===1)throw Error('storage transaction aborted');
+     saved.push(value);
+   },
+   schedule:()=>1,cancel:()=>{},onError:error=>errors.push(error.message),
+ });
+ q.request();
+ await q.flush();
+ assert.deepEqual(errors,['storage transaction aborted']);
+ assert.deepEqual(saved,[]);
+ committed=2;
+ q.request();
+ await q.flush();
+ assert.deepEqual(attempts,[1,2]);
+ assert.deepEqual(saved,[2]);
+});

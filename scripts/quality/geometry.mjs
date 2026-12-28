@@ -6,13 +6,14 @@ import {encodeProjectV4,decodeProject} from '../../src/project-container.js';
 import {measureExact} from '../../tests/freeform-exchange.mjs';
 
 export const operations=['faceHole','fillet','chamfer','shell'];
-const outputs=['single','mirror','linearPattern'];
-export function generate(seed,index) {
+export const outputs=['single','mirror','linearPattern'];
+export const axes=['height','width','depth'];
+export function generate(seed,index,matrix='legacy') {
   let state=(seed+Math.imul(index,0x9e3779b9))>>>0;
   const pick=n=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return Math.floor(n*state/2**32);};
   const width=26+pick(23);
   return {seed,index,op:operations[index%4],output:outputs[(index+Math.floor(index/4))%3],
-    axis:['height','width','depth'][Math.floor(index/4)%3],pitch:width+12,
+    axis:axes[Math.floor(index/(matrix==='full'?12:4))%3],pitch:width+12,
     width,depth:18+pick(15),height:10+pick(9),delta:1+pick(6),
     x:5+pick(9),y:5+pick(7),size:(3+pick(12))/10,count:2+pick(2)};
 }
@@ -21,7 +22,7 @@ const near=(a,b,label)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-4,label+'
 const vector=(a,b,label)=>b.forEach((v,i)=>near(a[i],v,label+'['+i+']'));
 const doc=features=>({version:4,imports:{},features});
 const stock=({width,depth,height})=>({id:'stock',op:'box',refs:[],params:{width,depth,height}});
-async function commit(k,input) {
+export async function commit(k,input) {
   const result=await k.rebuild(input,{captureReferences:true});
   const accepted=applyReferenceUpdates(input,result.referenceUpdates);
   k.adoptHistorySignature(accepted);
@@ -29,7 +30,7 @@ async function commit(k,input) {
 }
 
 // Locate the target afresh on the unmachined stock, independently of saved IDs.
-async function recipe(k,c) {
+export async function recipe(k,c) {
   const features=[stock(c)];
   await commit(k,doc(features));
   const face=c.op==='faceHole'||c.op==='shell';
@@ -70,7 +71,7 @@ export function verifyGeometry(c,m) {
   }
 }
 
-async function measure(k,input,c) {
+export async function measure(k,input,c) {
   const id=input.features.at(-1).id;
   const m=measureExact(k,k.activeShape(id));
   const faces=(await k.queryGeometry(id,'face',{})).items;
@@ -93,31 +94,32 @@ function equivalent(a,b) {
   assert.equal(remaining.length,0);
 }
 
-export async function exercise(oc,c,trace={}) {
+export async function exercise(oc,c,trace={},onStage=()=>{}) {
+  const stage=name=>{trace.stage=name;onStage(name);};
   const hot=new CadKernel(oc),cold=new CadKernel(oc),fresh=new CadKernel(oc);
   try {
-    trace.stage='create';
+    stage('create');
     trace.input=await recipe(hot,c);
     const before=await commit(hot,trace.input);
     const original=await measure(hot,before,c);
     const axis=c.axis??'height';
     assert.ok(['width','height','depth'].includes(axis));
     const goal={...c,[axis]:c[axis]+c.delta};
-    trace.stage='edit';
+    stage('edit');
     const next=structuredClone(before);
     next.features[0].params[axis]=goal[axis];
     assertHistoryEditSafe(before,next);
     const edited=await commit(hot,next);
     const actual=await measure(hot,edited,goal);
-    trace.stage='reopen';
+    stage('reopen');
     const reopened=await commit(cold,await decodeProject(encodeProjectV4(edited)));
     equivalent(actual,await measure(cold,reopened,goal));
-    trace.stage='fresh';
+    stage('fresh');
     const direct=await commit(fresh,await recipe(fresh,goal));
     equivalent(actual,await measure(fresh,direct,goal));
-    trace.stage='restore';
+    stage('restore');
     equivalent(original,await measure(hot,await commit(hot,before),c));
-    trace.stage='redo';
+    stage('redo');
     equivalent(actual,await measure(hot,await commit(hot,edited),goal));
     return actual;
   } finally {hot.dispose();cold.dispose();fresh.dispose();}

@@ -1,3 +1,4 @@
+import './quality/runner-cases.mjs';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -38,4 +39,19 @@ test('edit, reopen, recreate, restore and redo on real solids',async t=>{
       });
     }
   } finally {kernel.dispose();}
+});
+
+test('full matrix uses absolute indexes and preserves all legacy dimensions', () => {
+  const key = c => [c.op, c.output, c.axis].join('/');
+  const read = (start, count) => Array.from({length: count}, (_, i) => generate(29, start + i, 'full'));
+  const whole = read(0, 108);
+  for (let start = 0; start < 36; start++) {
+    const shard = read(start, 36);
+    assert.deepEqual(shard, whole.slice(start, start + 36));
+    assert.equal(new Set(shard.map(key)).size, 36);
+    for (const {axis, ...rest} of shard) {
+      assert.deepEqual({...rest, axis: generate(29, rest.index).axis}, generate(29, rest.index));
+    }
+  }
+  assert.equal(new Set(Array.from({length: 120}, (_, i) => key(generate(17, i)))).size, 12);
 });
