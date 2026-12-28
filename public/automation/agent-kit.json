@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "webcad-page-api",
   "version": "2.2.0",
-  "buildId": "c1ea07803e4f38b4318784a4beca2d21caf789d9-src-ac727101804dc96f",
+  "buildId": "87be4bbbc289bab868af0fc4477a8b8c7b02d62d-src-890557ff321385d7",
   "catalogHash": "sha256:8f912e8ba7d619d5c75d1d916353ea2d36cc541acf20bf6eb4152e94e4d80552",
   "docsHash": "sha256:985ae1849808563df707d3f0b93b763c1c5e9b3470f75c985dcc996a6c940516",
   "entrypoints": {
@@ -58,7 +58,7 @@
       "relativePath": "routes.json",
       "url": "routes.json",
       "sizeBytes": 109531,
-      "sha256": "sha256:7d8b96c62cbbe43264d6707b777581d9b89156456852f0def8ab9d471857aa92"
+      "sha256": "sha256:1a4bbd899616b044ac6262685b62b9a796a1d8993b8290b1a98819f62b2dd30f"
     }
   ],
   "installer": {
