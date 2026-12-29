@@ -79,7 +79,7 @@ export function handleKernelRequest({data}) {
       else if(type==='refineDisplay')result=refineExactDisplay(engine,data);
       else if(type==='export')result=await engine.export(data.format,data.ids,data.appearance);
       else if(type==='technicalDrawing')result={drawing:engine.technicalDrawing(data.input)};
-      else if(type==='faceInfo')result=engine.faceInfo(data.bodyId,data.faceId);
+      else if(type==='faceInfo')result=engine.faceInfo(data.bodyId,data.faceId,{allowPlanarSpline:data.allowPlanarSpline===true});
       else if(type==='logoTarget')result=await engine.logoTarget(data.bodyId,data.faceId);
       else if(type==='grooveSupport')result=engine.grooveSupport(data.bodyId,data.faceId,data.points);
       else if(type==='queryGeometry')result=await engine.queryGeometry(data.bodyId,data.kind,data.filter);

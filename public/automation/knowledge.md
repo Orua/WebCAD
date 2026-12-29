@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:10af3a4aa2d144db0fe02407656f3b68a1ca838baf7c6151085f44f2741e0ead
+API 2.2.0 · sha256:683b1596f13387f7fd9b331c6b42305a630060ef8efa94b78facbfa6ec26ad92
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -3240,7 +3240,7 @@ workbench.invokeExtension: contextPolicy=revision
 | 等高线组 | waterlines | 按世界坐标原点、截面法向与各层有符号距离（mm）求交。读取各层段数，未命中层为 0。 |
 | 柱锥面展开 | flattenFace | 完整无孔的圆柱或圆锥参数面展开到 XY 平面，核对母线长、边弧长与面积，保留来源面。 |
 | 空间曲线接顺 | blendCurve | 选择两条开放边及各自接点，按底层参数区分起终点。两侧可独立指定 G0/G1/G2 与张力。生成独立过渡线，核对两侧切向角与曲率差。 |
-| 拼接空间曲线 | joinCurves | 依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。 |
+| 拼接空间曲线 | joinCurves | 依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。 |
 | 延伸空间曲线 | extendCurve | 选一条开放边，按参数首端或末端沿切线或密切圆延伸。G2 模式零曲率处沿直线。可保留整条或仅取新增段。 |
 | 分割空间曲线 | splitCurve | 沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。 |
 | 画瓣脊、截面与空间边界 | spatialSpline | points 按曲线行进顺序输入 XYZ 或 {refIndex,edgeId,nearMm}。顶点吸附到一条精确边的端点。开放曲线可选择 interpolate 或 fit，闭合曲线使用 interpolate，首点只输入一次。controlled 模式支持 pointTangents、linearSegments 及 weights，序号从 0 起。点可绑定边参数 parameter 或裁剪面 uv 位置。开放插值可指定 endpointTangents，两向量都沿行进方向。回读 tangentAnglesDeg。编辑时传 [] 解除切向。 |
@@ -12471,7 +12471,7 @@ workbench.invokeExtension: contextPolicy=revision
 - waterlines：按世界坐标原点、截面法向与各层有符号距离（mm）求交。读取各层段数，未命中层为 0。
 - flattenFace：完整无孔的圆柱或圆锥参数面展开到 XY 平面，核对母线长、边弧长与面积，保留来源面。
 - blendCurve：选择两条开放边及各自接点，按底层参数区分起终点。两侧可独立指定 G0/G1/G2 与张力。生成独立过渡线，核对两侧切向角与曲率差。
-- joinCurves：依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。
+- joinCurves：依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。
 - extendCurve：选一条开放边，按参数首端或末端沿切线或密切圆延伸。G2 模式零曲率处沿直线。可保留整条或仅取新增段。
 - splitCurve：沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。
 - mixedCurve：将两条精确边分别沿不平行方向投影求交，先预览全部交线，再用 branch 指定单边。
@@ -13334,7 +13334,7 @@ workbench.invokeExtension: contextPolicy=revision
       "preview.commit"
     ],
     "method": "execute",
-    "usage": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+    "usage": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
   },
   "joinSurfaces": {
     "tools": [
@@ -31908,7 +31908,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -31990,7 +31990,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:078d187703c0dd8fd8f19656a82bf8b536fca1530b399332e50eeaf94280eb67"
+  "docsHash": "sha256:b7f80c9c597fcfc995a984111f0c2f91d13d30ac824b1e315a758ed2cafb23c1"
 }
 ```
 
@@ -32967,7 +32967,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -33049,7 +33049,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:57fd929cba6dec0c6423bf6ac4b5844a4cefa268265f4357f8f23f340d4753cd"
+  "docsHash": "sha256:94fc2b784a1597bfff17d337dcdb914f7357616d84ecf7b1c3f7c88b3f49ea2f"
 }
 ```
 
@@ -34880,7 +34880,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -34962,7 +34962,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e3bece8941c290e5a5c37e6e53ad2c8973979e2cf7806f884e6ca4ab53724fed"
+  "docsHash": "sha256:0d731976dbd1d874cbd0a9ba91ae42dd60c96da88407ff69a4770d530df493e3"
 }
 ```
 
@@ -42304,7 +42304,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -42386,7 +42386,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f1be97bed011abd9f0e6ae990a7d4bab8957ac1a1f5b08647ce3fcdb01031aa4"
+  "docsHash": "sha256:a07024403d6f275df10ad043bff2a3a8846e43d63dc8936b557668f1ba23e88b"
 }
 ```
 
@@ -52344,7 +52344,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "splitCurve",
@@ -52422,7 +52422,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e29b0945ca1230a056d1ec8294fdde010f2abe579ad6b54ed9154a4dd30646a5"
+  "docsHash": "sha256:d6490a1f46d8c5be6fc1cc5967cbd47d44db1d91429caa04f0e631b3206cf4c4"
 }
 ```
 
@@ -53196,7 +53196,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -53274,7 +53274,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8e6cc6c0693f0db0f7ba1fb6d0974216fe6dd118cea90134328ae77cecceb05f"
+  "docsHash": "sha256:7a04002c6088e800a5d345c3d2122ecb4a10f854a8ebcf415f249ddd87425bbf"
 }
 ```
 
@@ -54027,7 +54027,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -54105,7 +54105,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8b9a04c79efc3baa691279fe6f0285cad930940996af9826e21fd31d39468c67"
+  "docsHash": "sha256:dcb6ca5d1348faa10420159e765ab58db353926d2dde8e6aa553f4c9c7fe0e2d"
 }
 ```
 
@@ -62115,7 +62115,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -62197,7 +62197,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dc0d369286939315bb2381e660a488188b80238c631b5b08f25ea817187feddc"
+  "docsHash": "sha256:7349571049296a275ee4847da71fd4b475c9d8791d7a9500f6d2ed8716d28334"
 }
 ```
 
@@ -63070,7 +63070,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -63152,7 +63152,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:aaa2959bd5d077b8bff539817fa60d9985f71293a0963f70391afa91499cecf5"
+  "docsHash": "sha256:3fa84d1478052575826edc948a3d589e4d521faeee9b9f2d07ce9db6a31add61"
 }
 ```
 
@@ -64332,7 +64332,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -64414,7 +64414,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5815d6ece1542b09dafbcb6c5d20d1732665620658af28398c2d8e0263180522"
+  "docsHash": "sha256:7a8bef1393bd1c217342f8d8aa70d6a30bf6feb0642d6dd061a0df925a52e7a4"
 }
 ```
 
@@ -65957,7 +65957,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -66039,7 +66039,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:78a758552a4311dc873c347efe9a47fc5424359e3605c077edbdd7dc9da08483"
+  "docsHash": "sha256:b4d42379f037d97a8615e2c7f1f7b3622b9309c8d18447a400cf25264ea877dd"
 }
 ```
 
@@ -73426,7 +73426,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -73504,7 +73504,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b1848c7a890c858c6ea36a10ed20d956c3c3ae9100beb65195fe63d7dbb65070"
+  "docsHash": "sha256:150b31c0b60dd685e56ea7af8ce6af55f566f9ee8fc424e00cb9afcf80f534c4"
 }
 ```
 
@@ -73588,7 +73588,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。",
   "title": "拼接空间曲线 / join curves",
   "category": "reference",
   "synonyms": [
@@ -73599,7 +73599,7 @@ workbench.invokeExtension: contextPolicy=revision
     "合并曲线"
   ],
   "description": "拼接空间曲线 / join curves",
-  "schemaHash": "sha256:38039da9fc7c77d9e9e3261d3ceb0d918f211e43efe6a6f3edc45d389396821b",
+  "schemaHash": "sha256:c5651f83b5d39eab9db56446c108a82b00482b1c7c61b13a9a7fca37397f17ed",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -73659,7 +73659,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+    "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -73766,7 +73766,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "拼接空间曲线 / join curves",
     "whenToUse": [
-      "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+      "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
     ],
     "whenNotToUse": [
       {
@@ -73996,7 +73996,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "拼接空间曲线 / join curves",
   "whenToUse": [
-    "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+    "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
   ],
   "whenNotToUse": [
     {
@@ -74358,7 +74358,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "surfaces",
     "groupTitle": "曲面、壳与厚度",
-    "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。",
+    "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。",
     "alternatives": [
       {
         "id": "raisedSpan",
@@ -74524,7 +74524,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a586868f8fba03be0127267d8bc0822c2ffc57f9176f3b2b9b88bda4f752e4e2"
+  "docsHash": "sha256:2d94a2725a9d22b742b9bdfa0e34f2653d6275539b6ef1295e48862a47b29e07"
 }
 ```
 
@@ -75441,7 +75441,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -75523,7 +75523,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:20d7de6ba0fb9ce3568e1547d32a72aace8792b72974406f1b28f0729f792ab2"
+  "docsHash": "sha256:e1d02220d5cd987b48aecb0a5b903e14127b97d944dd1bce5b24ae5e7e83afff"
 }
 ```
 
@@ -83094,7 +83094,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -83176,7 +83176,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d9e341b05c670826633daf34b4b34513bc909ab450338590987419369d76e426"
+  "docsHash": "sha256:889672a1271f2a6ce8aff57d7c7d565605cd7875ee31c8ddc22c3495f58fd80c"
 }
 ```
 
@@ -88448,7 +88448,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -88526,7 +88526,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3e88654e3973cd5262653c21790e4902ceb7f6f3f6b7ae91a2a7bca16fdf3781"
+  "docsHash": "sha256:9f974ce4fd279904c022059565f865a5058caec366438a6524f87d9a58b51d00"
 }
 ```
 
@@ -92460,7 +92460,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -92538,7 +92538,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1e28981f5f2e179f6dbbdc4190f6b7b652a9929736c04b87ed155e3e27130a02"
+  "docsHash": "sha256:35887027b5bc177ecb13fef95a798104c34fa6479fe7334afe0a60f801357218"
 }
 ```
 
@@ -93318,7 +93318,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -93396,7 +93396,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4dd56ac15192660d740203245bd490e8a295874be987aa3202db1b55cbb9539e"
+  "docsHash": "sha256:aa062ce73b5d25df6aff34d6f72d3cafaea54a24405c06333d09e891ec7467fd"
 }
 ```
 
@@ -94176,7 +94176,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -94254,7 +94254,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:683f24855551bb88c6f4f8472ce730fdb3b2906aeb7f7b6dd908584013921997"
+  "docsHash": "sha256:35d9080fcee1aba3601a3fa58043fbb890047c2dc0ba15b7f96376fbd77e645c"
 }
 ```
 
@@ -97324,7 +97324,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -97406,7 +97406,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a0bda8ce23879ec17e747c13f3707eba70c5bea8228f3c7101da9075c1df312f"
+  "docsHash": "sha256:c266387af69693cf6c7fd3d4ff62f11da02298233157a06e80af6e04d8c9b2c6"
 }
 ```
 
@@ -107106,7 +107106,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -107184,7 +107184,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6408cd8d61d43658667d504b7a508d1d63e5f9a94937387147b5f2e08303e16e"
+  "docsHash": "sha256:733dcfbd38bb7b0e64a3736f504203dd26a644431316569896e77d14b75479c3"
 }
 ```
 
@@ -121517,7 +121517,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -121599,7 +121599,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:42f4f07766390f9d105379e0e4a654abcbe28cda1c44ac3ae92cff411d47c8e4"
+  "docsHash": "sha256:44e920aa23aa119bfd8a7d4363908b8d43fe917479ba934090beb7dac26517b3"
 }
 ```
 
@@ -124716,7 +124716,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -124798,7 +124798,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9d85b36187242d9f26b2a4527ee7b01a35789dec63d9410e61fb055a46c78aef"
+  "docsHash": "sha256:a46a9b1b5696d31d0f8292b745af4b57f5f826e4d44f582a6b1201cad160a306"
 }
 ```
 
@@ -130107,7 +130107,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -130185,7 +130185,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9fb856d08e7fc4516240d1f6396d412d3da6de9161f8fed5370b30198a0070f8"
+  "docsHash": "sha256:c10848cc15ef91452d1049de7277608b544cc7b904e691023a8efea3f0ed0f95"
 }
 ```
 
@@ -132956,7 +132956,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -133038,7 +133038,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:75b3d7409bfa54326fdb42cf58961f4c40ff2712c3bc7b321d74cb9ca93dc80e"
+  "docsHash": "sha256:c027e739b45502b24ed7429bfe9a97476a6f569c219013937811b79d3ad4380c"
 }
 ```
 
@@ -136970,7 +136970,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -137052,7 +137052,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0815d120deaf669fae9834caa3ba5144d32a42ee164fc3d2cdb28388cfde638e"
+  "docsHash": "sha256:4d20f0c92864c15fe152f7cce3f80427d928fd876f88f9a4db0e449b702bfdf0"
 }
 ```
 
@@ -137822,7 +137822,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -137900,7 +137900,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6ebbdaf5f3f9fe0b8b8d4484f0130e814ef6450178656556021f0f00d9816820"
+  "docsHash": "sha256:54294289ad794e7942e1e9060a814bcf94a86f11fda5f773ad9f229b610e5d06"
 }
 ```
 
@@ -138739,7 +138739,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -138825,7 +138825,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dd911b4be5c5aa7a362293287421def42d8053d110916721943fd96606dd3cc6"
+  "docsHash": "sha256:5e0cba2cecb9dae3463ef6b2e570c72b6ba0120b15f19debe123be1eb7b6b92a"
 }
 ```
 
@@ -145166,7 +145166,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -145244,7 +145244,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e232224687affce84b3bfed1872ef8ff36a92de4e38420057afb8b27d1935558"
+  "docsHash": "sha256:098fed2027375fb63d4ff3943104c1d32744c949df773a6f52d545352e41bf09"
 }
 ```
 
@@ -147666,7 +147666,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -147744,7 +147744,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:9a07500ee7aa6f024fe838892bf2659da591e82c68ded7af669db6a12aec83ae"
+  "docsHash": "sha256:645665dca7a76b7d98f7272816d296f2728e8c66a60ae0c51668ec56f489e943"
 }
 ```
 
@@ -148675,7 +148675,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -148757,7 +148757,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:d0a64ed2673f9189c2037f8560611cec5d6f0565e65255e42eed793ec2a8174a"
+  "docsHash": "sha256:8f34e30761e7ef16ff33ca49359c565874f810d00e06a03047113e5653d06a39"
 }
 ```
 
@@ -151168,7 +151168,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -151246,7 +151246,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:0932098ea58dde0c349873e373216e56025182204d68e6e8fa3cd6a5f3d60ba3"
+  "docsHash": "sha256:a4f6586b1702837d0e633d883cc00305221d76ceddd43de7d188e94b6e1ba40d"
 }
 ```
 
@@ -152615,7 +152615,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -152693,7 +152693,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:94166fe5fdf002da073918a24302eab03cc43d0badc12901f11c5b7c95d9ebd9"
+  "docsHash": "sha256:9595d381da602551f8e88c4c9c2db75c02f8095b5971172f9571b927d3e46006"
 }
 ```
 
@@ -153781,7 +153781,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -153863,7 +153863,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:a21e2c53eaa2f234488038dac1200ada162ecedeae4e7ca0d8b4e032a740e8a8"
+  "docsHash": "sha256:36d54b7a7f841df7ef346da5a81cd1969950ab87b91aeca47a086923396edd95"
 }
 ```
 
@@ -155395,7 +155395,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -155477,7 +155477,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:703a4d7a1b6958805f9784cfa726ed2f5ae4062bebde5ee9b363e6017f182a91"
+  "docsHash": "sha256:bc5824ef632e099fdd266e51bbcb449de19bd78afb5da1d8d4bdf886b9598092"
 }
 ```
 
@@ -156781,7 +156781,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -156863,7 +156863,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6e8f7d1ddcae12db14ca8f6a27e1c14ddccf9700734b11eae8ad4c897978ca06"
+  "docsHash": "sha256:a1db6b908b65c864fe51531c4659dc161065bcc191c61c045691b19f66c41fbf"
 }
 ```
 
@@ -157641,7 +157641,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -157719,7 +157719,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5ec07f6c7619cc2ccfc3827e31b5b802a2dd8fd08336037214dff3689fd47fc7"
+  "docsHash": "sha256:2eab85965887317bbede8e8f21e6916762f2904cf8da6f1824c308731218671e"
 }
 ```
 
@@ -158724,7 +158724,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Creates the pilot bore and real right-handed 60-degree V groove inward from an explicit world point. M2 pitch 0.4, M2.5 pitch 0.45, M3 pitch 0.5 mm; radial tooth depth 0.54*pitch, matching threadedSleeve. No fit tolerance / ISO certification. Blind only: full nominal diameter and bottom must stay in continuous material. Maximum 100 turns. Curved faces and existing bores are rejected.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Creates the pilot bore and real right-handed 60-degree V groove inward from an explicit world point. M2 pitch 0.4, M2.5 pitch 0.45, M3 pitch 0.5 mm; radial tooth depth 0.54*pitch, matching threadedSleeve. No fit tolerance / ISO certification. Blind only: full nominal diameter and bottom must stay in continuous material. Maximum 100 turns. A B-spline wall whose control poles are coplanar is also supported. Curved faces and existing bores are rejected.",
   "title": "Tap a blind threaded hole perpendicular to a planar face",
   "category": "modification",
   "synonyms": [
@@ -158740,7 +158740,7 @@ workbench.invokeExtension: contextPolicy=revision
     "M3"
   ],
   "description": "Tap a blind threaded hole perpendicular to a planar face",
-  "schemaHash": "sha256:5645dae04c4e63c4eff623446588bbd1fa8b09ba857f19c1cdbfc972e6d62342",
+  "schemaHash": "sha256:6a8cc90ce66a00d05dce4c9c70b7a5f3fd0a790048d2ca677bcb6aa8a4ad2fc9",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -158900,7 +158900,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "Tap a blind threaded hole perpendicular to a planar face",
     "whenToUse": [
-      "Creates the pilot bore and real right-handed 60-degree V groove inward from an explicit world point. M2 pitch 0.4, M2.5 pitch 0.45, M3 pitch 0.5 mm; radial tooth depth 0.54*pitch, matching threadedSleeve. No fit tolerance / ISO certification. Blind only: full nominal diameter and bottom must stay in continuous material. Maximum 100 turns. Curved faces and existing bores are rejected."
+      "Creates the pilot bore and real right-handed 60-degree V groove inward from an explicit world point. M2 pitch 0.4, M2.5 pitch 0.45, M3 pitch 0.5 mm; radial tooth depth 0.54*pitch, matching threadedSleeve. No fit tolerance / ISO certification. Blind only: full nominal diameter and bottom must stay in continuous material. Maximum 100 turns. A B-spline wall whose control poles are coplanar is also supported. Curved faces and existing bores are rejected."
     ],
     "whenNotToUse": [
       {
@@ -159132,7 +159132,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "Tap a blind threaded hole perpendicular to a planar face",
   "whenToUse": [
-    "Creates the pilot bore and real right-handed 60-degree V groove inward from an explicit world point. M2 pitch 0.4, M2.5 pitch 0.45, M3 pitch 0.5 mm; radial tooth depth 0.54*pitch, matching threadedSleeve. No fit tolerance / ISO certification. Blind only: full nominal diameter and bottom must stay in continuous material. Maximum 100 turns. Curved faces and existing bores are rejected."
+    "Creates the pilot bore and real right-handed 60-degree V groove inward from an explicit world point. M2 pitch 0.4, M2.5 pitch 0.45, M3 pitch 0.5 mm; radial tooth depth 0.54*pitch, matching threadedSleeve. No fit tolerance / ISO certification. Blind only: full nominal diameter and bottom must stay in continuous material. Maximum 100 turns. A B-spline wall whose control poles are coplanar is also supported. Curved faces and existing bores are rejected."
   ],
   "whenNotToUse": [
     {
@@ -159567,7 +159567,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:64bc37de447322990fa9992c706c733305916b7f9ba018d6500f0269ab150f65"
+  "docsHash": "sha256:819a98ba41bd0f37d4e9b28770f3521750933967215897b9cd6fc822a0c95ccc"
 }
 ```
 
@@ -160340,7 +160340,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -160426,7 +160426,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e716788cbc5a6cdadb8d300c441d05841911cc206c093c12696f801a220b915d"
+  "docsHash": "sha256:99a88a37011ab9e6bce868e58efb23c019d4537ed96e6986959222a38ad43fbb"
 }
 ```
 
@@ -165702,7 +165702,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -165784,7 +165784,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:45ff84951d14a525eb759487748ee2dc74e5129067aa2474b1c16b1dfd7cff87"
+  "docsHash": "sha256:ce2c28d928c744c11d96317f9748da9e0f5cd557b0f3aad5a853ebe88d6a4a1b"
 }
 ```
 
@@ -167855,7 +167855,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -167937,7 +167937,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4478408f625fc8b9782526c098efd62c4a65e2b5d5844288c3517b2b2be378db"
+  "docsHash": "sha256:074e496c3ac8343546ae30af5c3a30e072746cf3a6ae24ce19a2a56296767165"
 }
 ```
 
@@ -168988,7 +168988,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "joinCurves",
-        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
+        "chooseWhen": "依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。"
       },
       {
         "id": "extendCurve",
@@ -169066,7 +169066,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:81963aded13d36e4cb4358ea5a683b5dd339c9116a82948820b221c4927c3ea7"
+  "docsHash": "sha256:515fe60b96020e09f722f0d7e949e5c7c127087a074d08371522c2439c6931cf"
 }
 ```
 
@@ -226547,14 +226547,14 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "inspectThickness",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "inspectThickness({context,bodyId,mode:\"ray\",point:[x,y,z],direction:[dx,dy,dz]})。point 须在实体真实边界上（默认容差 0.00001 mm），direction 须从该点进入材料。mode:\"faces\" 时指定 faceAId、faceBId，point 须在第一张有限面上，两面须平行且中间材料连续。",
+  "description": "inspectThickness({context,bodyId,mode:\"ray\",point:[x,y,z],direction:[dx,dy,dz]})。point 须在实体真实边界上（默认容差 0.00001 mm），direction 须从该点进入材料。mode:\"faces\" 时指定 faceAId、faceBId，point 须在第一张有限面上，两面须平行且中间材料连续。平面也包括控制点已证实共面的 B 样条。",
   "synonyms": [
     "inspectThickness",
     "指定位置壁厚",
     "连续材料",
     "平行壁面"
   ],
-  "inputContract": "inspectThickness({context,bodyId,mode:\"ray\",point:[x,y,z],direction:[dx,dy,dz]})。point 须在实体真实边界上（默认容差 0.00001 mm），direction 须从该点进入材料。mode:\"faces\" 时指定 faceAId、faceBId，point 须在第一张有限面上，两面须平行且中间材料连续。",
+  "inputContract": "inspectThickness({context,bodyId,mode:\"ray\",point:[x,y,z],direction:[dx,dy,dz]})。point 须在实体真实边界上（默认容差 0.00001 mm），direction 须从该点进入材料。mode:\"faces\" 时指定 faceAId、faceBId，point 须在第一张有限面上，两面须平行且中间材料连续。平面也包括控制点已证实共面的 B 样条。",
   "outputContract": "返回从指定边界开始的第一段连续材料的进入、离开点与精确厚度 mm；不是全件最小壁厚证明。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
@@ -226800,7 +226800,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:583b0b06873764ffde2bc9b4ab33f8fcbfdaee5004b1950c111fd1c3ed3e068e"
+  "docsHash": "sha256:1350c6d0121cca3e7e9178163f99441c839c24d8eb8f1ac0bcef6da306dce681"
 }
 ```
 

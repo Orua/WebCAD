@@ -74,3 +74,36 @@ test('schematic uses the exact pilot dimensions and rejects invalid inputs',asyn
  assert.throws(()=>tapDimensions({...p,threadSize:'M99'}));
  assert.throws(()=>tapDimensions({...p,threadSize:'M3',point:[]}),{code:'TAP_POINT_INVALID'});
 });
+
+test('tapping uses the same geometric plane as the schematic on a loft wall',async()=>{
+ const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
+ const kernel=new CadKernel(oc),rectangle=(x,y)=>[[-x,-y],[x,-y],[x,y],[-x,y]];
+ const plug={id:'plug',op:'advancedLoft',refs:[],params:{
+  ruled:true,sections:[{z:0,points:rectangle(3,1.4)},{z:18,points:rectangle(3,1.1)}],
+ }};
+ const doc=(...features)=>({version:2,features,imports:{}});
+ try{
+  await kernel.rebuild(doc(plug),{headless:true});
+  const before=kernel.measure('plug').volume,{items}=await kernel.queryGeometry('plug','face',{});
+  const face=items.find(item=>item.geomType==='BSPLINE_SURFACE'&&item.normal?.[0]>.999999);
+  assert.ok(face);
+  const tap={id:'thread',op:'tap',params:{faceId:face.faceId,point:[3,0,9],threadSize:'M2',depthMm:2},refs:['plug']};
+  const result=await kernel.rebuild(doc(plug,tap),{headless:true});
+  assert.equal(result.stats.solids,1);
+  assert.ok(before-kernel.measure('thread').volume>Math.PI*.784**2*2);
+  const report=kernel.activeShape('thread').threadReport;
+  assert.equal(report.nominalMetricSize,'M2');
+  assert.equal(report.pitchMm,.4);
+  assert.ok(Math.abs(report.axisDirection[0]+1)<1e-7);
+  await kernel.rebuild(doc(plug),{headless:true});
+  assert.deepEqual(kernel.faceInfo('plug',face.faceId,{allowPlanarSpline:true}).normal,face.normal);
+  const angle=Math.PI/12,twistedTop=rectangle(3,1.1).map(([x,y])=>[
+   x*Math.cos(angle)-y*Math.sin(angle),x*Math.sin(angle)+y*Math.cos(angle),
+  ]);
+  const twisted={...plug,params:{...plug.params,sections:[plug.params.sections[0],{z:18,points:twistedTop}]}};
+  await kernel.rebuild(doc(twisted),{headless:true});
+  const curved=(await kernel.queryGeometry('plug','face',{})).items.find(item=>!item.planar);
+  assert.ok(curved);
+  await assert.rejects(kernel.rebuild(doc(twisted,{...tap,params:{...tap.params,faceId:curved.faceId}}),{headless:true}),/真实平面/);
+ }finally{kernel.dispose();}
+});

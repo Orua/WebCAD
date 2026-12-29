@@ -67,3 +67,19 @@ test('G2 joined extensions may close a full circle but cannot overlap the source
     }finally{dispose(source);}
   }
 });
+
+test('strict joining rejects a shared interval between non-neighboring source edges',()=>{
+  const points=[[0,0,0],[10,0,0],[10,2,0],[2,0,0],[7,0,0]];
+  const edges=points.slice(1).map((point,index)=>cad.makeLine(points[index],point));
+  const separated=cad.makeLine(points[3],[7,-2,0]);
+  const curves=edges.map((_,i)=>e(i));
+  try{
+    const report=run('joinCurves',edges,{curves,check:'report'});
+    try{assert.ok(report.freeformReport.junctions.every(joint=>joint.overlapMm===0));}
+    finally{dispose(report);}
+    assert.throws(()=>run('joinCurves',edges,{curves,check:'strict'}),
+      {code:'FREEFORM_CURVE',message:/第 1 条.*第 4 条.*重叠 5/});
+    const crossing=run('joinCurves',[...edges.slice(0,3),separated],{curves,check:'strict'});
+    try{assert.ok(crossing.length>0);}finally{dispose(crossing);}
+  }finally{dispose(...edges,separated);}
+});

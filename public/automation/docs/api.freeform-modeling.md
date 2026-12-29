@@ -21,7 +21,7 @@
 | 等高线组 | waterlines | 按世界坐标原点、截面法向与各层有符号距离（mm）求交。读取各层段数，未命中层为 0。 |
 | 柱锥面展开 | flattenFace | 完整无孔的圆柱或圆锥参数面展开到 XY 平面，核对母线长、边弧长与面积，保留来源面。 |
 | 空间曲线接顺 | blendCurve | 选择两条开放边及各自接点，按底层参数区分起终点。两侧可独立指定 G0/G1/G2 与张力。生成独立过渡线，核对两侧切向角与曲率差。 |
-| 拼接空间曲线 | joinCurves | 依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。 |
+| 拼接空间曲线 | joinCurves | 依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。 |
 | 延伸空间曲线 | extendCurve | 选一条开放边，按参数首端或末端沿切线或密切圆延伸。G2 模式零曲率处沿直线。可保留整条或仅取新增段。 |
 | 分割空间曲线 | splitCurve | 沿原边参数方向按弧长比例或毫米切分。可选相交边，清空位置只按交点切。回读各段长度和总长。check=strict 拒绝重叠区间，intersections 区分 crossing 横交和 tangent 相切。省略 check 或 legacy 保留旧版行为。 |
 | 画瓣脊、截面与空间边界 | spatialSpline | points 按曲线行进顺序输入 XYZ 或 {refIndex,edgeId,nearMm}。顶点吸附到一条精确边的端点。开放曲线可选择 interpolate 或 fit，闭合曲线使用 interpolate，首点只输入一次。controlled 模式支持 pointTangents、linearSegments 及 weights，序号从 0 起。点可绑定边参数 parameter 或裁剪面 uv 位置。开放插值可指定 endpointTangents，两向量都沿行进方向。回读 tangentAnglesDeg。编辑时传 [] 解除切向。 |

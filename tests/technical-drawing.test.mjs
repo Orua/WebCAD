@@ -32,3 +32,19 @@ test('a visible drawing edge takes precedence over a coincident hidden edge',()=
   assert.ok(top.curves.some(curve=>curve.hidden&&curve.kind==='circle'&&Math.abs(curve.radius-4.5)<1e-6));
  }finally{[body,sphere,box].forEach(shape=>shape.delete());}
 });
+
+test('hidden drawing edges retain only the intervals uncovered by visible lines',()=>{
+ const foreground=cad.makeBox([0,0,0],[10,3,6]);
+ const behind=cad.makeBox([2,5,0],[8,9,8]);
+ try{
+  const {views}=createTechnicalDrawing([foreground,behind],{hiddenLines:true});
+  const front=views.find(view=>view.id==='front').curves,hidden=front.filter(curve=>curve.hidden);
+  assert.ok(front.some(({a,b,hidden})=>!hidden&&a[1]===0&&b[1]===0&&a[0]===0&&b[0]===10));
+  assert.ok(front.some(({a,b,hidden})=>!hidden&&a[0]===2&&b[0]===2&&a[1]===6&&b[1]===8));
+  assert.equal(hidden.some(({a,b})=>a[1]===0&&b[1]===0),false);
+  for(const x of [2,8]){
+   const onSide=hidden.filter(({a,b})=>a[0]===x&&b[0]===x);
+   assert.deepEqual(onSide.map(({a,b})=>[a[1],b[1]].sort((u,v)=>u-v)),[[0,6]]);
+  }
+ }finally{behind.delete();foreground.delete();}
+});

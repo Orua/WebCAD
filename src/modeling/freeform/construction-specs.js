@@ -105,7 +105,7 @@ export const specs={
   },
   joinCurves:{
     name:'拼接空间曲线',result:'edge',aliases:['合并曲线','join curves'],
-    notes:'依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝相邻边重叠和折返，report 仅报告。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。',
+    notes:'依次选 2–16 条首尾相接的边，自动对向，保留原有拐角和有理权重，生成一条样条边。大于 0.000001 mm 的间隙请先接顺。check=strict 拒绝接点折返与任意两条来源边的区间重叠，report 仅报告相邻接点。junctions 按接点回读间隙、夹角、曲率向量差、连续性与重叠长度。省略 check 维持旧版行为。',
     fields:{curves:edge('按顺序选边',0,2,16),check:{...choice('接点检查',{strict:'拒绝折返与重叠',report:'仅报告'}),min:0}}
   },
   extendCurve:{

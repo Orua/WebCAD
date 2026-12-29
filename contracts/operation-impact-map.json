@@ -2257,11 +2257,12 @@
       "localImpact": "Concatenate rational splines at common endpoints.",
       "servicesImpact": "Fixed local WASM. No native service change.",
       "logoImpact": "None.",
-      "contractImpact": "Indexed sources, explicit parameters, measured freeformReport.",
+      "contractImpact": "Strict mode rejects interval overlap between any two source edges and foldback at adjacent joints. Report mode retains adjacent-joint diagnostics.",
       "documentImpact": "New independent result. Preserve sources and references.",
-      "cacheImpact": "Source identities and all feature parameters are part of the rebuild key.",
+      "cacheImpact": "Revalidate strict multi-edge checkpoints including downstream features; other join modes retain their existing rebuild key.",
       "requiredTests": [
-        "tests/space-curves.test.mjs"
+        "tests/space-curves.test.mjs",
+        "tests/local-checkpoint.test.mjs"
       ]
     },
     {
@@ -4012,11 +4013,12 @@
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card",
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
-      "cacheImpact": "Feature signature/render cache and static contract hashes",
+      "cacheImpact": "Revalidate local checkpoints that depend on face thickening so closed analytic walls use the actual oriented normal.",
       "requiredTests": [
         "tests/operation-contract.test.mjs",
         "tests/freeform-editor-references.test.mjs",
-        "tests/planar-thickness-invariant.test.mjs"
+        "tests/planar-thickness-invariant.test.mjs",
+        "tests/local-checkpoint.test.mjs"
       ],
       "manualChecks": []
     },
@@ -4604,7 +4606,7 @@
       "localImpact": "Planar-face blind tapping, bore plus exact helical V groove in local WASM; shared internal V-thread uses overlapping one-turn cutters clipped to the global interval to prevent M2 no-cut classification",
       "servicesImpact": "Explicit local-only routing; no Services binaries changed",
       "logoImpact": "none; independent machining tool",
-      "contractImpact": "Strict faceId/point/threadSize/depthMm in the UI and public API. The read-only tap schematic validates threadSize against the same tool contract. threadReport records the machined geometry.",
+      "contractImpact": "The UI and public API use the same geometric plane check, including proven coplanar spline walls, for the schematic and blind tapping. The schematic also validates threadSize against the tap contract. threadReport records the machined geometry.",
       "documentImpact": "Saved feature recipe and ordinary BRep rebuild; no format change",
       "cacheImpact": "New operation and regenerated catalog/docs hashes; changed kernel build identity invalidates computed artifacts; public argument schema unchanged",
       "requiredTests": [
@@ -4615,7 +4617,7 @@
         "tests/helical-tools.test.mjs"
       ],
       "manualChecks": [
-        "17674 machining form, preview and commit"
+        "Localhost machining form, preview and commit"
       ]
     },
     {

@@ -371,7 +371,7 @@ const ui=createUI(document.getElementById('app'),{
   onTapFace:async (bodyId,faceId)=>{
     if(previewNext||previewComputing)throw new Error('请先关闭精确预览再读取目标面。');
     const stamp=[documentInstanceId,revision];
-    const face=await request('faceInfo',{bodyId,faceId});
+    const face=await request('faceInfo',{bodyId,faceId,allowPlanarSpline:true});
     if(stamp[0]!==documentInstanceId||stamp[1]!==revision)throw new Error('目标面已变化，请重新选择。');
     return face;
   },

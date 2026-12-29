@@ -17,3 +17,23 @@ test('point-direction thickness follows the first continuous material interval',
     assert.throws(()=>kernel.inspectThickness({bodyId:'box',point:[5,5,-1],direction:[0,0,1]}),/真实边界/);
   }finally{kernel.dispose();}
 });
+
+test('two-face wall thickness accepts geometrically planar spline walls only when parallel',async()=>{
+  const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
+  const kernel=new CadKernel(oc),rectangle=(x,y)=>[[-x,-y],[x,-y],[x,y],[-x,y]];
+  try{
+    await kernel.rebuild({version:2,features:[{id:'plug',op:'advancedLoft',refs:[],params:{
+      ruled:true,sections:[{z:0,points:rectangle(3,1.4)},{z:18,points:rectangle(3,1.1)}],
+    }}],imports:{}},{headless:true});
+    const {items}=await kernel.queryGeometry('plug','face',{});
+    const walls=items.filter(face=>face.geomType==='BSPLINE_SURFACE'&&Math.abs(face.normal?.[0])>.999999);
+    const [left,right]=walls.sort((a,b)=>a.center[0]-b.center[0]);
+    assert.equal(walls.length,2);
+    const leftToRight={bodyId:'plug',mode:'faces',faceAId:left.faceId,faceBId:right.faceId,point:[-3,0,9]};
+    const read=kernel.inspectThickness(leftToRight);
+    assert.ok(Math.abs(read.thicknessMm-6)<1e-7);
+    assert.ok(Math.hypot(...read.exitPoint.map((v,i)=>v-[3,0,9][i]))<1e-7);
+    const tapered=items.find(face=>face.normal?.[1]>.999);
+    assert.throws(()=>kernel.inspectThickness({...leftToRight,faceBId:tapered.faceId}),/两面不平行/);
+  }finally{kernel.dispose();}
+});

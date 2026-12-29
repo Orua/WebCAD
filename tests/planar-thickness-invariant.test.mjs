@@ -6,6 +6,7 @@ import * as cad from 'replicad';
 import {buildFaceThickness,checkPlanarThickness} from '../src/surface-thickness.js';
 import {CadKernel} from '../src/cad-kernel.js';
 import {buildFittedSurface} from '../src/fitted-surface.js';
+import {buildOffsetSurface} from '../src/modeling/manufacturing/direct-modeling-tools.js';
 import {surfaceTrim} from '../src/surface-repair.js';
 import {encodeProjectV4,decodeProject} from '../src/project-container.js';
 const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});cad.setOC(oc);
@@ -38,6 +39,35 @@ const bowl=(x0,y0)=>{
     points:grid(u,v,(a,b)=>{const x=10*a-x0,y=9*b-y0;return [x,y,(x*x+y*y)/4];})};
 };
 const thicken=(face,thickness)=>buildFaceThickness(face,{faceId:0,thickness},cad);
+
+test('a complete sphere with an indirect parameter frame thickens along the selected normal',()=>{
+  const [hold,release]=cad.localGC();
+  try{
+    const center=hold(new oc.gp_Pnt(9,-7,3)),axis=hold(new oc.gp_Dir(0,1,1));
+    const frame=hold(new oc.gp_Ax3(center,axis));frame.YReverse();
+    const radius=4.5,surface=hold(new oc.Geom_SphericalSurface(frame,radius));
+    const maker=hold(new oc.BRepBuilderAPI_MakeFace(surface,1e-7));
+    const inward=hold(cad.cast(maker.Face())),outward=hold(inward.clone());
+    outward.wrapped.Reverse();
+    const saved=inward.serialize();
+    for(const [face,h,other] of [[inward,.5,4],[inward,-.5,5],[outward,.5,5]]){
+      const offset=hold(buildOffsetSurface(face,{faceId:0,distanceMm:h},oc,cad));
+      const wall=hold(thicken(face,h));
+      assert.ok(Math.abs(cad.measureArea(offset)-4*Math.PI*other**2)<1e-7);
+      const faces=wall.faces.map(hold);
+      const radii=faces.map(f=>{
+        const support=hold(new oc.BRepAdaptor_Surface(f.wrapped,true));
+        return hold(support.Sphere()).Radius();
+      }).sort((a,b)=>a-b);
+      assert.equal(radii.length,2);
+      for(const [i,value] of [radius,other].sort((a,b)=>a-b).entries())
+        assert.ok(Math.abs(radii[i]-value)<1e-8);
+      assert.ok(Math.abs(cad.measureVolume(wall)-4*Math.PI*Math.abs(other**3-radius**3)/3)<1e-7);
+    }
+    assert.throws(()=>thicken(inward,radius),/球面.*半径/);
+    assert.equal(inward.serialize(),saved);
+  }finally{release();}
+});
 
 test('a complete tilted torus thickens as two concentric ring boundaries',()=>{
   const maker=new oc.BRepPrimAPI_MakeTorus(6.2,1.1),source=cad.cast(maker.Shape());

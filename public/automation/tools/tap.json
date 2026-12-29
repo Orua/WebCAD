@@ -93,7 +93,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Creates the pilot bore and real right-handed 60-degree V groove inward from an explicit world point. M2 pitch 0.4, M2.5 pitch 0.45, M3 pitch 0.5 mm; radial tooth depth 0.54*pitch, matching threadedSleeve. No fit tolerance / ISO certification. Blind only: full nominal diameter and bottom must stay in continuous material. Maximum 100 turns. Curved faces and existing bores are rejected.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Creates the pilot bore and real right-handed 60-degree V groove inward from an explicit world point. M2 pitch 0.4, M2.5 pitch 0.45, M3 pitch 0.5 mm; radial tooth depth 0.54*pitch, matching threadedSleeve. No fit tolerance / ISO certification. Blind only: full nominal diameter and bottom must stay in continuous material. Maximum 100 turns. A B-spline wall whose control poles are coplanar is also supported. Curved faces and existing bores are rejected.",
   "title": "Tap a blind threaded hole perpendicular to a planar face",
   "category": "modification",
   "synonyms": [
@@ -109,7 +109,7 @@
     "M3"
   ],
   "description": "Tap a blind threaded hole perpendicular to a planar face",
-  "schemaHash": "sha256:5645dae04c4e63c4eff623446588bbd1fa8b09ba857f19c1cdbfc972e6d62342",
+  "schemaHash": "sha256:6a8cc90ce66a00d05dce4c9c70b7a5f3fd0a790048d2ca677bcb6aa8a4ad2fc9",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -269,7 +269,7 @@
   "contract": {
     "purpose": "Tap a blind threaded hole perpendicular to a planar face",
     "whenToUse": [
-      "Creates the pilot bore and real right-handed 60-degree V groove inward from an explicit world point. M2 pitch 0.4, M2.5 pitch 0.45, M3 pitch 0.5 mm; radial tooth depth 0.54*pitch, matching threadedSleeve. No fit tolerance / ISO certification. Blind only: full nominal diameter and bottom must stay in continuous material. Maximum 100 turns. Curved faces and existing bores are rejected."
+      "Creates the pilot bore and real right-handed 60-degree V groove inward from an explicit world point. M2 pitch 0.4, M2.5 pitch 0.45, M3 pitch 0.5 mm; radial tooth depth 0.54*pitch, matching threadedSleeve. No fit tolerance / ISO certification. Blind only: full nominal diameter and bottom must stay in continuous material. Maximum 100 turns. A B-spline wall whose control poles are coplanar is also supported. Curved faces and existing bores are rejected."
     ],
     "whenNotToUse": [
       {
@@ -501,7 +501,7 @@
   },
   "purpose": "Tap a blind threaded hole perpendicular to a planar face",
   "whenToUse": [
-    "Creates the pilot bore and real right-handed 60-degree V groove inward from an explicit world point. M2 pitch 0.4, M2.5 pitch 0.45, M3 pitch 0.5 mm; radial tooth depth 0.54*pitch, matching threadedSleeve. No fit tolerance / ISO certification. Blind only: full nominal diameter and bottom must stay in continuous material. Maximum 100 turns. Curved faces and existing bores are rejected."
+    "Creates the pilot bore and real right-handed 60-degree V groove inward from an explicit world point. M2 pitch 0.4, M2.5 pitch 0.45, M3 pitch 0.5 mm; radial tooth depth 0.54*pitch, matching threadedSleeve. No fit tolerance / ISO certification. Blind only: full nominal diameter and bottom must stay in continuous material. Maximum 100 turns. A B-spline wall whose control poles are coplanar is also supported. Curved faces and existing bores are rejected."
   ],
   "whenNotToUse": [
     {
@@ -936,5 +936,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:64bc37de447322990fa9992c706c733305916b7f9ba018d6500f0269ab150f65"
+  "docsHash": "sha256:819a98ba41bd0f37d4e9b28770f3521750933967215897b9cd6fc822a0c95ccc"
 }

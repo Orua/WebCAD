@@ -1,4 +1,4 @@
-import {inspectJoin} from './curve-diagnostics.js';
+import {inspectJoin,overlapLength} from './curve-diagnostics.js';
 import {fail,readShape,scope,validShape,distance,tuple} from './exact-input.js';
 
 export const need=(ok,message,code='FREEFORM_CURVE')=>{if(!ok)fail(code,message);};
@@ -89,6 +89,16 @@ export function joinSplines(edges,ctx,check){
       knots.push(offset+length*(curve.Knot(i)-f)/span);mult.push(curve.Multiplicity(i));
     }
     offset+=length;
+  }
+  if(check==='strict'&&edges.length>2){
+    const boxes=edges.map(edge=>hold(edge.boundingBox));
+    for(let right=2;right<edges.length;right++){
+      for(let left=0;left<right-1;left++){
+        if(boxes[left].isOut(boxes[right]))continue;
+        const overlap=overlapLength(edges[left],edges[right],ctx);
+        need(overlap<=1e-6,`第 ${left+1} 条与第 ${right+1} 条曲线重叠 ${overlap.toPrecision(6)} mm，请先修剪。`);
+      }
+    }
   }
   const spline=hold(new oc.Geom_BSplineCurve(array(oc.NCollection_Array1_gp_Pnt,poles,hold),
     array(oc.NCollection_Array1_double,weights,hold),array(oc.NCollection_Array1_double,knots,hold),

@@ -5,6 +5,7 @@ const fail=(m,c='PARAM_SCHEMA_INVALID')=>{throw Object.assign(new Error(m),{code
 const point=v=>{try{return v.toTuple();}finally{v.delete();}};
 const xy=v=>v.slice(0,2);
 const fmt=v=>Number(v.toFixed(2)).toString();
+const projectionTolerance=1e-6;
 function edgeCurves(edges,hidden,project=xy){
  const out=[];
  for(const e of edges){
@@ -21,6 +22,45 @@ function projectedCurveKey(curve){
  const coordinate=point=>point.map(value=>Math.round(value*1e6)).join(',');
  if(curve.kind==='circle')return `circle:${coordinate(curve.center)}:${Math.round(curve.radius*1e6)}`;
  return `line:${[coordinate(curve.a),coordinate(curve.b)].sort().join('|')}`;
+}
+function uncoveredLine(curve,visibleLines){
+ const [x,y]=curve.a,dx=curve.b[0]-x,dy=curve.b[1]-y,length=Math.hypot(dx,dy);
+ if(length<=projectionTolerance)return [curve];
+ const ux=dx/length,uy=dy/length,covered=[];
+ for(const {a,b} of visibleLines){
+  const ax=a[0]-x,ay=a[1]-y,bx=b[0]-x,by=b[1]-y;
+  if(Math.abs(ax*uy-ay*ux)>projectionTolerance||Math.abs(bx*uy-by*ux)>projectionTolerance)continue;
+  const from=ax*ux+ay*uy,to=bx*ux+by*uy;
+  const start=Math.max(0,Math.min(from,to)),end=Math.min(length,Math.max(from,to));
+  if(end-start>projectionTolerance)covered.push([start,end]);
+ }
+ if(!covered.length)return [curve];
+ covered.sort((a,b)=>a[0]-b[0]);
+ const fragments=[],at=t=>[x+t*ux,y+t*uy];
+ let cursor=0;
+ for(const [start,end] of covered){
+  if(start-cursor>projectionTolerance)fragments.push({...curve,a:at(cursor),b:at(start)});
+  cursor=Math.max(cursor,end);
+ }
+ if(length-cursor>projectionTolerance)fragments.push({...curve,a:at(cursor),b:curve.b});
+ return fragments;
+}
+function visiblePriority(visible,hidden){
+ const keys=new Set(visible.map(projectedCurveKey));
+ const exactLines=visible.filter(curve=>curve.kind==='line'&&!curve.approximate);
+ const result=[];
+ for(const curve of hidden){
+  if(keys.has(projectedCurveKey(curve)))continue;
+  // Keep the native curve approximation intact. Partial clipping applies to
+  // actual projected straight edges, even when HLR splits the visible edge.
+  const fragments=curve.kind==='line'&&!curve.approximate?uncoveredLine(curve,exactLines):[curve];
+  for(const fragment of fragments){
+   const key=projectedCurveKey(fragment);
+   if(keys.has(key))continue;
+   keys.add(key);result.push(fragment);
+  }
+ }
+ return result;
 }
 function boundsOf(edges){
  const bounds=edges.map(e=>{const b=e.boundingBox;try{return b.bounds;}finally{b.delete();}});
@@ -56,8 +96,7 @@ export function createTechnicalDrawing(shapes,{projection='first',sections=[],hi
    try{
     p=cad.makeProjectedEdges(compound,camera,hiddenLines);
     const bounds=boundsOf(p.visible),visible=edgeCurves(p.visible,false);
-    const visibleKeys=new Set(visible.map(projectedCurveKey));
-    const hidden=edgeCurves(p.hidden,true).filter(curve=>!visibleKeys.has(projectedCurveKey(curve)));
+    const hidden=visiblePriority(visible,edgeCurves(p.hidden,true));
     views.push({id,label,bounds,curves:visible.concat(hidden)});
    }finally{camera.delete();if(p)[...p.visible,...p.hidden].forEach(dispose);}
   }

@@ -21,6 +21,14 @@ export function checkPlanarThickness(face,solid,thickness,cad) {
       throw new Error(`平面增厚改变了轮廓或源面边界不一致：面积×厚度应为 ${expected.toFixed(6)} mm³，结果为 ${actual.toFixed(6)} mm³；未提交结果，请先修复源面`);
   } finally {areaProps.delete();volumeProps.delete();}
 }
+
+function radialSense(face,sample,outward,hold,surfaceName){
+  const normal=unit(hold(face.normalAt(sample)).toTuple());
+  const sense=outward&&normal?dot(normal,outward):0;
+  if(!(Math.abs(sense)>=1-1e-7))throw new Error(`无法确定完整${surfaceName}的选面法向。`);
+  return Math.sign(sense);
+}
+
 // A complete sphere has no open boundary to bridge. Joining its periodic
 // seam as a side wall creates a degenerate solid. Build the two concentric
 // boundaries directly, respecting the orientation of the selected face.
@@ -36,7 +44,8 @@ function sphericalWall(face,thickness,cad){
     const radius=Math.hypot(...poles[0].map((x,i)=>x-center[i]));
     const area=4*Math.PI*radius**2;
     if(!(radius>1e-7)||Math.abs(cad.measureArea(face)-area)>1e-8*area)return null;
-    const other=radius+(face.orientation==='forward'?thickness:-thickness);
+    const sample=hold(face.pointOnSurface(.25,.5));
+    const other=radius+thickness*radialSense(face,sample,unit(sub(sample.toTuple(),center)),hold,'球面');
     if(!(other>1e-7))throw new Error('球面向内增厚须小于原球半径。');
     const outer=Math.max(radius,other),inner=Math.min(radius,other);
     const sphere=r=>hold(cad.makeSphere(r).translate(...center));
@@ -66,10 +75,7 @@ function toroidalWall(face,thickness,cad){
     const n=tuple(direction),sample=hold(face.pointOnSurface(.25,.25)),position=sub(sample.toTuple(),tuple(center));
     const radial=unit(sub(position,scale(n,dot(position,n))));
     const outward=radial&&unit(sub(position,scale(radial,major)));
-    const normal=unit(hold(face.normalAt(sample)).toTuple());
-    const sense=outward&&normal?dot(normal,outward):0;
-    if(Math.abs(sense)<1-1e-7)throw new Error('无法确定完整环面的选面法向。');
-    const other=minor+thickness*Math.sign(sense);
+    const other=minor+thickness*radialSense(face,sample,outward,hold,'环面');
     if(!(other>1e-7&&major-other>1e-7))
       throw new Error('环面增厚后的管半径必须大于零且小于主半径，请减小厚度。');
     const frame=hold(new oc.gp_Ax2(center,direction));

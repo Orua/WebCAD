@@ -175,7 +175,22 @@ test('closed analytic wall validation also covers restored thickened bodies and 
       upstreamArtifacts:[],...(id==='ring'?{}:{solverRevision:'geometry-checks-5'})};
     const old=contractHash(base);
     assert.equal(localCheckpointFingerprint(d,id)!==old,id!=='ring');
-    if(id!=='ring')assert.notEqual(localCheckpointFingerprint(d,id),contractHash({...base,closedAnalyticThicknessRevision:1}));
+    if(id!=='ring')for(const revision of [1,2])
+      assert.notEqual(localCheckpointFingerprint(d,id),contractHash({...base,closedAnalyticThicknessRevision:revision}));
+  }
+});
+
+test('strict multi-edge joins and only their dependent checkpoints recheck shared intervals on reopen',()=>{
+  const references=[{refIndex:0,edgeId:0},{refIndex:1,edgeId:0},{refIndex:2,edgeId:0}];
+  const inputs=references.map(({refIndex})=>({id:`line${refIndex}`,op:'sketchProfile',params:{},refs:[]}));
+  const join={id:'joined',op:'joinCurves',refs:inputs.map(row=>row.id)};
+  const d={imports:{},features:[...inputs,join,{id:'copy',op:'copy',params:{},refs:['joined']}]};
+  for(const [check,count] of [['strict',3],['strict',2],['report',3],[undefined,3]]){
+    join.params={check,curves:references.slice(0,count)};
+    for(const id of ['line0','joined','copy']){
+      const previous=contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,upstreamArtifacts:[]});
+      assert.equal(localCheckpointFingerprint(d,id)!==previous,id!=='line0'&&check==='strict'&&count===3);
+    }
   }
 });
 

@@ -587,7 +587,7 @@ export class CadKernel {
       }
       case 'vectorProfile': return buildVectorProfile(p,cad);
       case 'tap': {
-        const shape=source(),info=this.planarFace(shape,p.faceId);
+        const shape=source(),info=this.planarFace(shape,p.faceId,{allowPlanarSpline:true});
         try{return buildTap(shape,p,info,this.oc,cad);}finally{dispose(info.face);}
       }
       case 'faceHole': {
@@ -1767,8 +1767,8 @@ export class CadKernel {
       return {face,origin:center.toTuple(),normal:coords.map(v=>v/length),planar:true,area:cad.measureArea(face)};
     } catch(error){dispose(face);throw error;}finally{dispose(center);dispose(normal);}
   }
-  faceInfo(bodyId,faceId) {
-    const {face,...info}=this.planarFace(this.activeShape(bodyId),faceId);dispose(face);return info;
+  faceInfo(bodyId,faceId,options) {
+    const {face,...info}=this.planarFace(this.activeShape(bodyId),faceId,options);dispose(face);return info;
   }
   grooveSupport(bodyId,faceId,points){return recordGrooveSupport(this.activeShape(bodyId),faceId,points,cad);}
   async logoTarget(bodyId,faceId){
@@ -1946,10 +1946,20 @@ export class CadKernel {
       startVertex=cad.makeVertex(point);
       let direction=input.direction;
       if(mode==='faces'){
-        const a=faces[input.faceAId],b=faces[input.faceBId];if(!a||!b||a===b||a.geomType!=='PLANE'||b.geomType!=='PLANE')throw new Error('请选择两个不同的平面壁面');
+        const a=faces[input.faceAId],b=faces[input.faceBId];
+        if(!a||!b||a===b||!referencePlanarFace(a,cad)||!referencePlanarFace(b,cad))throw new Error('请选择两个不同的平面壁面');
         if(cad.measureDistanceBetween(a,startVertex)>toleranceMm)throw new Error('起点不在第一张有限面上');
         const n=a.normalAt(),other=b.normalAt(),c1=a.center,c2=b.center;
-        try{const axis=n.toTuple(),otherAxis=other.toTuple(),separation=c2.toTuple().map((v,i)=>v-c1.toTuple()[i]),parallel=Math.abs(axis.reduce((sum,v,i)=>sum+v*otherAxis[i],0));if(parallel<1-1e-6)throw new Error('两面不平行');direction=axis.map(v=>v*Math.sign(axis.reduce((sum,x,i)=>sum+x*separation[i],0)));}
+        try{
+          const first=n.toTuple(),second=other.toTuple(),origin=c1.toTuple();
+          const firstLength=Math.hypot(...first),secondLength=Math.hypot(...second);
+          if(!(firstLength>1e-12&&secondLength>1e-12))throw new Error('无法确定平面壁面法向');
+          const axis=first.map(v=>v/firstLength),otherAxis=second.map(v=>v/secondLength);
+          const parallel=Math.abs(axis.reduce((sum,v,i)=>sum+v*otherAxis[i],0));
+          if(parallel<1-1e-6)throw new Error('两面不平行');
+          const separation=c2.toTuple().reduce((sum,v,i)=>sum+(v-origin[i])*axis[i],0);
+          direction=axis.map(v=>v*Math.sign(separation));
+        }
         finally{[n,other,c1,c2].forEach(dispose);}
       }else if(mode!=='ray')throw new Error('未知厚度检查方式');
       if(!Array.isArray(direction)||direction.length!==3||direction.some(v=>!Number.isFinite(v))||Math.hypot(...direction)<1e-9)throw new Error('材料内部方向须为非零向量');
