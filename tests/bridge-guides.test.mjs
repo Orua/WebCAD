@@ -8,14 +8,21 @@ import {construct} from '../src/modeling/freeform/construction.js';
 import {scope,tuple,validShape} from '../src/modeling/freeform/exact-input.js';
 import {variableBridge} from '../src/modeling/freeform/variable-bridge.js';
 import {hasSurfaceSolveReport} from '../src/local-checkpoint-reports.js';
+import {CadKernel} from '../src/cad-kernel.js';
+import {queryShapeGeometry} from '../src/geometry-query.js';
 
 test('weighted bridges with guides need both continuous checks on a saved result',()=>{
   const op='variableBridge',midGuides=[[.5,1,2,3]],params={localWeights:[[.5,.1,1,1]],midGuides};
-  const keep=controls=>hasSurfaceSolveReport({op,params},{freeformReport:{kind:op,seamQuality:{reached:true},controls:{midGuides,...controls}}});
+  const regularity={method:'surface-jacobian-hull-v1',patches:1};
+  const keep=(controls,overrides)=>hasSurfaceSolveReport({op,params},{freeformReport:{
+    kind:op,areaMethod:'adaptive',areaMm2:96,seamQuality:{reached:true},controls:{regularity,midGuides,...controls},...overrides}});
   const foldGuard={method:'bridge-progress-bernstein-v1',patches:1};
   const tensionGuard={method:'bridge-tension-bernstein-v1',intervals:1};
   assert.equal(keep({foldGuard}),false);
   assert.equal(keep({tensionGuard}),false);
+  assert.equal(keep({foldGuard,tensionGuard,regularity:null}),false);
+  assert.equal(keep({foldGuard,tensionGuard},{areaMethod:undefined}),false);
+  assert.equal(keep({foldGuard,tensionGuard},{areaMm2:0}),false);
   assert.equal(keep({foldGuard,tensionGuard}),true);
 });
 
@@ -208,6 +215,27 @@ test('reject transverse and longitudinal folds even when the hard constraints we
     return e.code==='FREEFORM_TOLERANCE'&&c.minProgress<0&&c.maxMidGuideErrorMm<1e-6&&e.report.seamQuality.reached;
   });
   assert.deepEqual(sources.map(s=>s.serialize()),saved);
+});
+
+test('closely spaced mid-guides retain the same integrated area in the report, body and face',t=>{
+  const {make,hold}=setup(t),kernel=new CadKernel(oc);
+  const parts=polys.map(poly=>hold(cad.makePolygon(poly.map(([x,y])=>[x,y,0]))));
+  try{
+    // Integrals of |Su × Sv| over individual U knot spans, with each
+    // narrow ridge independently subdivided to convergence.
+    for(const [h,amplitude,expected] of [[.001,.43,561.32218414],[.026,.52,103.68252626]]){
+      const midGuides=[0,.35,1,-.35,0].map((z,i)=>{
+        const u=.53+(i-2)*h;
+        return [u,12-12*u,4,z*amplitude];
+      });
+      const face=make({midGuides},parts),report=face.freeformReport;
+      assert.equal(report.areaMethod,'adaptive');
+      near(report.areaMm2,expected,1e-5);
+      near(kernel.exactMassProperties(face,0).area,report.areaMm2,1e-7);
+      near(queryShapeGeometry(face,oc,'face').items[0].areaMm2,report.areaMm2,1e-7);
+      checkG2(face);
+    }
+  }finally{kernel.dispose();}
 });
 
 test('a guided bridge must remain regular along the rail between successive U checks',t=>{

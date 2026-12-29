@@ -2,6 +2,7 @@ import {connectorJet} from './surface-bridge.js';
 import {applyMidGuides,bridgeCheckStations,readMidGuides} from './bridge-guides.js';
 import {bridgeProgressGuard,bridgeTensionGuard,validBridgeTension} from './bridge-regularity.js';
 import {surfaceRegularity} from './surface-regularity.js';
+import {integratedArea} from '../surface-area.js';
 import {bridgeSeamQuality} from './continuity/bridge-seams.js';
 import {interpolateStations} from '../../uniform-surface-grid.js';
 import {makeSurface} from '../../workbench/bspline-solid.js';
@@ -218,5 +219,5 @@ export function variableBridge(p,ctx){
     maxAngleDeg:pureG0?null:maxAngleDeg,
     curvatureErrorPerMm:first.continuity==='G2'||second.continuity==='G2'?curvatureErrorPerMm:null,
     factor,scores,seamQuality,pairing:{reverseSecond,autoAligned},
-    controls:controlReport,samplesPerSeam:129,areaMm2:cad.measureArea(face)}};
+    controls:controlReport,samplesPerSeam:129,areaMm2:integratedArea(face,oc,true),areaMethod:'adaptive'}};
 }
