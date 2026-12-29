@@ -3,6 +3,7 @@ import {LIMITS} from './limits.js';
 import {annotateParameterSchema} from './parameter-metadata.js';
 import sourceErrors from '../contracts/operation-source-errors.json' with {type:'json'};
 const scenarios={
+ pathPattern:{when:['沿首尾相接的直线和三点圆弧按全程弧长等距排列同一实体'],avoid:{case:'绕一个已知轴按角度阵列',use:'circularPattern'},related:['linearPattern','circularPattern','copy','queryGeometry','measure']},
  meshHeightfieldRelief:{when:['作者制作的白高黑低高度图，保留毛发或纹理细节并输出打印STL'],avoid:{case:'照片光影尚未人工转换成高度图，或目标必须为精确STEP',use:'relief'},related:['heightfieldSculpt','meshBoolean','files.export']},
  meshBoolean:{when:['已定位的封闭网格与网格或精确实体做并集、差集或交集'],avoid:{case:'需要保留精确BRep和STEP输出',use:'union'},related:['transform','meshHeightfieldRelief','meshReliefEdit','files.export']},
  meshReliefPlate:{when:['用明确圆形起伏点和网格间距制作参数化测试底板'],avoid:{case:'输入是作者制作的高度图',use:'meshHeightfieldRelief'},related:['meshReliefEdit','meshBoolean','files.export']},
@@ -22,8 +23,8 @@ const errorDetails={
 };
 const meshes=new Set(['meshHeightfieldRelief','meshReliefPlate','meshReliefEdit','meshBoolean']);
 const family=['relief','reliefShoulder','logo','meshHeightfieldRelief','meshReliefPlate','meshReliefEdit','meshBoolean'];
-const families=[['box','cylinder','sphere','cone','torus','quickModel'],['union','cut','intersect','split','meshBoolean'],['transform','copy','mirror','linearPattern','circularPattern','group','extractSolid'],['fillet','chamfer','round','roundEnd','rounding','autoRound','smoothTransition'],['hole','holeWizard','tap','faceHole','multiHole','multiPocket','multiBoss','slot'],['sketchProfile','profileOffset','profileRepair','profileExtrude','profileSweep','profileLoft','profileRevolve','profileConstraints'],['fittedSurface','thickenFace','sewFaces','surfaceTrim','extractFaces','extractShell','offsetSurface','offsetSolid'],['planeSection','faceBoundary','referenceExtrude','referenceLoft']];
-const aliases={meshHeightfieldRelief:['高度图','灰度图','照片 浮雕','heightmap','depth map','photo relief'],meshBoolean:['合并 网格','STL 布尔','mesh boolean'],meshReliefPlate:['网格底板','起伏点','relief plate'],meshReliefEdit:['网格修高','STL 精修','mesh sculpt'],relief:['圆柱 浮雕','小图案 精确 STEP','vector relief'],logo:['恒深LOGO','文字刻字','logo engraving']};
+const families=[['box','cylinder','sphere','cone','torus','quickModel'],['union','cut','intersect','split','meshBoolean'],['transform','copy','mirror','linearPattern','circularPattern','pathPattern','group','extractSolid'],['fillet','chamfer','round','roundEnd','rounding','autoRound','smoothTransition'],['hole','holeWizard','tap','faceHole','multiHole','multiPocket','multiBoss','slot'],['sketchProfile','profileOffset','profileRepair','profileExtrude','profileSweep','profileLoft','profileRevolve','profileConstraints'],['fittedSurface','thickenFace','sewFaces','surfaceTrim','extractFaces','extractShell','offsetSurface','offsetSolid'],['planeSection','faceBoundary','referenceExtrude','referenceLoft']];
+const aliases={pathPattern:['路径阵列','沿路径阵列','等距阵列','曲线阵列','path pattern','pathPattern'],meshHeightfieldRelief:['高度图','灰度图','照片 浮雕','heightmap','depth map','photo relief'],meshBoolean:['合并 网格','STL 布尔','mesh boolean'],meshReliefPlate:['网格底板','起伏点','relief plate'],meshReliefEdit:['网格修高','STL 精修','mesh sculpt'],relief:['圆柱 浮雕','小图案 精确 STEP','vector relief'],logo:['恒深LOGO','文字刻字','logo engraving']};
 const errors={meshHeightfieldRelief:['HEIGHTFIELD_INVALID','HEIGHTFIELD_SCULPT_INVALID','RELIEF_EDIT_CAPACITY','RELIEF_DESIGN_MASK_INVALID','RELIEF_DESIGN_DOMAIN_NONMANIFOLD','RELIEF_DESIGN_DOMAIN_EMPTY','RELIEF_DESIGN_DOMAIN_TOPOLOGY_CHANGED','RELIEF_DESIGN_BASE_INTERSECTION'],meshBoolean:['MESH_BOOLEAN_INVALID','MESH_BOOLEAN_EMPTY','MESH_BOOLEAN_UNAVAILABLE','MESH_NOT_MANIFOLD']};
 export function operationRoutingClass(id){return policy.boundedMeshOperations.includes(id)?'bounded-mesh':policy.localOnlyOperations.includes(id)?'local-only':'unregistered';}
 // Topology picks may refer to more bodies than the operation's minimum.
@@ -47,5 +48,24 @@ export function sourceOperationContract(id,source,{defaults={},exampleParams={}}
  const errorCode=id==='meshHeightfieldRelief'?'HEIGHTFIELD_INVALID':id==='meshBoolean'?'MESH_BOOLEAN_INVALID':'PARAM_SCHEMA_INVALID';
  const relatives=family.includes(id)?family:families.find(group=>group.includes(id))||['sketchProfile','profileExtrude'];
  const contract={purpose:source.description,whenToUse:scenarios[id]?.when||[source.notes||source.description],whenNotToUse:[scenarios[id]?.avoid||{case:meshes.has(id)?'需要精确曲面和STEP交换':'输入是三角网格，需要网格加工',use:meshes.has(id)?'relief':'meshBoolean'}],params,refs:{...refs,meaning:refs.min?'引用当前工程中的来源实体；数量和选择顺序按schema':'独立创建，不引用已有实体'},limits,outputs:{geometryType:meshes.has(id)?'rawMesh':'brep',exportFormats:meshes.has(id)?['stl','step (faceted)']:['step','brep','stl'],consumesRefs:refs.min>0&&!['raisedSpan','meshReconstruct','copy','extractFaces','extractShell','planeSection','faceBoundary','referenceExtrude','referenceLoft'].includes(id),metrics:['bounds','area','volume (when available)']},errors:[...new Set([errorCode,...(errors[id]||[]),...(sourceErrors[id]?.codes||[])])].map(code=>({code,when:errorDetails[code]?.[0]||'输入违反该操作源码的校验或几何约束',recovery:errorDetails[code]?.[1]||'核对当前工具schema、来源和限制，修改参数后重试'})),examples:{minimal:example,normal:structuredClone(example),invalid:[{params:{__invalid:true},errorCode}]},routing:{class:operationRoutingClass(id),reason:'在浏览器本地计算，输入规模仅用于资源估计'},related:scenarios[id]?.related||[...relatives.filter(other=>other!==id),'queryGeometry','measure','files.export'],synonyms:aliases[id]||[id,source.description.split('/')[0].trim(),source.description.split('/').at(-1).trim(),id.replace(/([a-z])([A-Z])/g,'$1 $2')+' operation'],status:'experimental',sourcePaths:sourceErrors[id]?.sourcePaths||[]};
+ if(id==='curveSweep'){
+   contract.outputs.evidence={committed:'getState().bodies[].loftReport (spine or sections)',measurement:'measureRelation + measure'};
+   contract.errors.push({code:'GEOMETRY_INVALID',when:'路径离面、切线退化或扫掠无效',recovery:'核对报错点、路径法向及截面大小，保持原造型坐标。'});
+ }
+ if(id==='profileExtrude'){
+   contract.refs={min:1,max:2,meaning:'refs[0] 为来源轮廓。newBody 只引用轮廓，加减料和交集还需 refs[1] 明确指定加工目标。'};
+   contract.outputs.evidence={committed:'getState().bodies[]',measurement:'queryGeometry + measure'};
+   contract.errors.push({code:'PROFILE_EXTRUDE_INVALID',when:'方向不可达、任一边界行程越界、目标或结果无效',recovery:'核对世界平面、沿拉伸方向的余量、全部轮廓与孔环及加工目标。'});
+ }
+ if(id==='pathPattern'){
+   contract.refs.meaning='refs[0] 是唯一的精确封闭单实体。替代活动来源，保留其历史。';
+   contract.outputs.evidence={committed:'getState().bodies[].pathPatternReport'};
+   contract.outputs.resultShapeTypes=['compound of solids','solid'];
+   contract.errors=[
+     {code:'PARAM_SCHEMA_INVALID',when:'段格式、字段、姿态或法向组合错误',recovery:'按首尾两点给 line、首中尾三点给 arc，仅 tangent 指定 planeNormal。'},
+     {code:'PARAM_RANGE_INVALID',when:'件数或段数越界、路径退化、断链、开闭不符，或跟随切向时不共面或不相切',recovery:'核对 2–100 件、1–64 段、0.000001 mm 接头与共面容差、0.001° 切向偏角及闭合接头。'},
+     {code:'GEOMETRY_INVALID',when:'来源不是单一封闭实体，或要求融合但未连为一个实体',recovery:'检查精确来源、实际间距和材料相交情况。保留独立件时选择 compound。'}
+   ];
+ }
  return contract;
 }

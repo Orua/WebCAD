@@ -1,3 +1,5 @@
+import {pathPatternPlan} from './modeling/organization/path-pattern.js';
+import {pathPatternReportSchema} from './modeling/organization/path-pattern-contract.js';
 import {assertSubdDetail} from './subd-detail.js';
 import {exampleReferenceCount} from './operation-contracts.js';
 import {freeformIds} from './modeling/freeform/freeform-contracts.js';
@@ -25,7 +27,7 @@ import {migrateReliefParams,legacyReliefParams,reliefParamOperations} from './re
 
 export const apiVersion = '2.0';
 import {solveSketchIntent} from './modeling/profiles/profile-sketch-intent.js';
-export const migratedOperationIds = Object.freeze(['deform','raisedSpan','groupedCut','boundedFillet','patchOpening','meshReconstruct','scultaPart','ellipsoid','guidedLoft','subdBody','bumpSet','badge','meshHeightfieldRelief','meshBoolean','logo','union','cut','intersect','transform','copy','reliefShoulder','meshReliefPlate','meshReliefEdit','box', 'cylinder', 'sphere', 'cone', 'torus', 'mirror', 'linearPattern', 'circularPattern', 'hole', 'holeWizard', 'draftFaces', 'multiHole', 'multiPocket', 'multiBoss', 'tap', 'faceHole', 'round', 'roundEnd', 'rounding', 'fillet', 'chamfer', 'shell', 'smoothTransition', 'autoRound', 'extractFaces','extractShell','sketchProfile','profileOffset','profileRepair','profileExtrude',...mechanicalIds]);
+export const migratedOperationIds = Object.freeze(['deform','raisedSpan','groupedCut','boundedFillet','patchOpening','meshReconstruct','scultaPart','ellipsoid','guidedLoft','subdBody','bumpSet','badge','meshHeightfieldRelief','meshBoolean','logo','union','cut','intersect','transform','copy','reliefShoulder','meshReliefPlate','meshReliefEdit','box', 'cylinder', 'sphere', 'cone', 'torus', 'mirror', 'linearPattern', 'circularPattern', 'pathPattern', 'hole', 'holeWizard', 'draftFaces', 'multiHole', 'multiPocket', 'multiBoss', 'tap', 'faceHole', 'round', 'roundEnd', 'rounding', 'fillet', 'chamfer', 'shell', 'smoothTransition', 'autoRound', 'extractFaces','extractShell','sketchProfile','profileOffset','profileRepair','profileExtrude',...mechanicalIds]);
 const migrated = new Set(migratedOperationIds);
 const clone = value => JSON.parse(JSON.stringify(value));
 const topology = new Set(['badge','tap','faceHole', 'rounding', 'fillet', 'chamfer', 'shell', 'smoothTransition']);
@@ -87,7 +89,7 @@ function categoryFor(id) {
   if (['remove', 'import'].includes(id)) return 'document';
   if (['planeSection', 'faceBoundary', 'extractFaces', 'extractShell', 'referenceExtrude', 'referenceLoft','sketchProfile','profileOffset','profileRepair','profileExtrude','spatialSpline','blendCurve','joinCurves','extendCurve','splitCurve','mixedCurve','isoCurve','wrapCurveOnFace'].includes(id)) return 'reference';
   if (['guidedLoft','subdBody','fittedSurface', 'thickenFace', 'sewFaces', 'surfaceTrim', 'surfaceFairing', 'surfaceSculpt', 'surfaceFill', 'curvedLogo', 'advancedLoft','splitSurface','joinSurfaces','curveOnSurface','waterlines','flattenFace','gordonSurface','rotationSweep','blendSolid','variableBridge','reflectLines','networkSurface','projectCurveOnFace','surfaceBridge','slopeContinue','replaceSurfacePatch'].includes(id)) return 'surface';
-  if (['transform', 'copy', 'mirror', 'linearPattern', 'circularPattern', 'group', 'extractSolid', 'split'].includes(id)) return 'organization';
+  if (['transform', 'copy', 'mirror', 'linearPattern', 'circularPattern', 'pathPattern', 'group', 'extractSolid', 'split'].includes(id)) return 'organization';
   return operationCatalog.operations[id].refs === 0 ? 'creation' : 'modification';
 }
 
@@ -106,7 +108,7 @@ function buildCard(id, source) {
     location: 'args.selectionToken', featureAddOnly: true,
     conflictsWith: ['faceId', 'faceIds', 'edgeIds', 'allEdges'],
     phases: 'Validate user params with phase=input and selectionToken, resolve against current snapshot, then validate complete params with phase=resolved.' } : { supported: false };
-  const preserves = profileSolidIds.includes(id) ? 'Preserves section/path sources; replaces only the last target for join/cut/intersect.' : ['raisedSpan','meshReconstruct','guidedLoft','badge','copy', 'planeSection', 'faceBoundary', 'extractFaces', 'extractShell', 'surfaceTrim', 'referenceExtrude', 'referenceLoft','profileOffset','profileRepair',...mechanicalPreservedIds].includes(id) ? true
+  const preserves = id==='profileExtrude'||profileSolidIds.includes(id) ? 'Preserves section/path sources; replaces only the last target for join/cut/intersect.' : ['raisedSpan','meshReconstruct','guidedLoft','badge','copy', 'planeSection', 'faceBoundary', 'extractFaces', 'extractShell', 'surfaceTrim', 'referenceExtrude', 'referenceLoft','profileOffset','profileRepair',...mechanicalPreservedIds].includes(id) ? true
     : ['mirror', 'extractSolid'].includes(id) ? 'unless keepOriginal=false' : false;
   const minRefs = refsSchema.minItems;
   const example = { op: id, params: clone(examples[id]), refs: Array.from({ length: exampleReferenceCount(examples[id],minRefs) }, (_, i) => `<current-bodyId-${i + 1}>`) };
@@ -131,7 +133,7 @@ function buildCard(id, source) {
   }
   if (!strict) known.push('This operation has not migrated to the strict v2 contract. Its schema remains advisory; use the documented legacy entry.');
   if (special) known.push(id === 'remove' ? 'Use webcad_remove or v2 feature.remove; not feature.add.' : 'File lifecycle automation is deferred to M2; browser import is not a zero-mouse API.');
-  const editRule = id==='rounding' ? 'Patch merges into the saved specVersion without converting history: v3 edits strength; v2 edits sizeMm; v1 retains its mode-specific fields. A changed scope must be resolved on the current upstream source and previewed again. Complete merged params are validated against the matching historical/current schema.' : ['fillet', 'chamfer'].includes(id)
+  const editRule = id==='pathPattern' ? 'Patch replaces the full segments list when supplied. Switching to fixed clears the previous planeNormal. Explicit planeNormal is only allowed and required with tangent.' : id==='rounding' ? 'Patch merges into the saved specVersion without converting history: v3 edits strength; v2 edits sizeMm; v1 retains its mode-specific fields. A changed scope must be resolved on the current upstream source and previewed again. Complete merged params are validated against the matching historical/current schema.' : ['fillet', 'chamfer'].includes(id)
     ? 'On edit, patch edgeIds or faceIds selects that exact current topology scope and removes the other scope. Patch allEdges=true selects all body edges. Supplying multiple scopes in one patch conflicts. Amount is merged from existing params.' : 'Patch merges into prior params; complete merged params are validated; generic field deletion is unsupported.';
   const contract = { id, version, inputSchema:annotateParameterSchema(inputSchema), refsSchema, numericInputPolicy,
     defaults: id === 'quickModel' ? Object.fromEntries(Object.entries(QUICK_MODELS).map(([kind, definition]) => [kind, clone(definition.defaults)])) : defaults[id] || {},
@@ -153,6 +155,8 @@ function buildCard(id, source) {
     strictContract: strict, v2Executable: strict, contractStatus: strict ? 'migrated' : 'advisory',
     outputSchema: { type: 'object', description: 'Operation runs through the shared command result envelope; see api.execute-v2. Shape geometry and history remain authoritative in the browser.',
       properties: { status: { type: 'string', enum: ['committed', 'no_change', 'failed', 'unknown'] },
+        ...(id==='pathPattern'?{pathPatternReport:pathPatternReportSchema}:{}),
+        ...(id==='curveSweep'?{loftReport:{type:'object',description:'getState().bodies[].loftReport for spine or sections. For arcLength, read spineSampling.totalLengthMm, coordinateSpace and spineFrames[].t, distanceMm, centerMm, normal, widthDirection, widthMm, depthMm. Zero-width or zero-depth tips appear in tipPoints.'}}:{}),
         ...(id==='reliefShoulder'?{reliefReport:{type:'object',description:'Central seams G1; retained end caps G0; fixedRadius false; actual mechanism, width, end protection and material removal.'}}:{}),
         ...(id==='round'?{roundReport:{type:'object',description:'Read preview.scope or bodies[].roundReport: chosen mode, resolved exact parameters, control, world scope, attemptCount:1, endRoundingReport or blendReport.'}}:{}),
         ...(id==='roundEnd'?{endRoundingReport:{type:'object',description:'status rounded or rounded-with-inherited-creases; sourceProfileAngleDeg, maxJoinAngleDeg, maxHeadAngleDeg, residualSeams, depthMm, axis, direction, profileAxis, section dimensions/deviations, separate added/removed volumes, lengthChangeMm and targetDisplacementsMm.'}}:{}),
@@ -204,6 +208,18 @@ function buildCard(id, source) {
       minimalExample: { kind }, normalExample: { kind, ...clone(definition.defaults) } })) } : {}),
     verification: { contract: strict ? 'covered-by-contract-tests' : 'not_migrated', kernel: 'See test run report; card generation is not proof of kernel execution.' } };
   const details=clone(source.contract);
+  if(id==='pathPattern'){
+    card.preconditions.push('refs[0] 必须为一个精确封闭实体。');
+    card.postconditions.push('首件保持原位，组合包含 count 个实体，融合结果仅一个实体。读回 bodies[].pathPatternReport。');
+    card.normalExample={...clone(example),params:{count:5,orientation:'tangent',planeNormal:[0,0,1],segments:[
+      {type:'line',points:[[0,0,0],[20,0,0]]},{type:'arc',points:[[20,0,0],[40,20,0],[20,40,0]]}
+    ]}};
+    card.invalidExamples.push(
+      {params:{...clone(example.params),orientation:'tangent'},errorCode:'PARAM_SCHEMA_INVALID',explanation:'跟随切向必须提供路径平面法向。'},
+      {params:{...clone(example.params),closed:true},errorCode:'PARAM_RANGE_INVALID',explanation:'闭环要求末段终点与首段起点相接。'}
+    );
+    card.testIds.push('tests/path-pattern.test.mjs');
+  }
   const isFreeform=freeformIds.includes(id);
   if(isFreeform||['meshReconstruct','boundedFillet','patchOpening'].includes(id)){
     if(id==='patchOpening')card.resultShapeTypes=['solid','shell','face'];
@@ -226,6 +242,27 @@ function buildCard(id, source) {
   details.params=Object.fromEntries(Object.entries(card.inputSchema.properties||{}).map(([key,schema])=>[key,details.params[key]||{meaning:schema.description||key,unit:schema.unit||'none',range:[schema.minimum??null,schema.maximum??null],default:{behavior:'omitted; source default'}}]));
   if(['meshHeightfieldRelief','meshBoolean'].includes(id))card.invalidExamples=details.examples.invalid;
   else if(!strict)card.invalidExamples=[{params:{__invalid:true},errorCode:'PARAM_SCHEMA_INVALID'}];
+  if(id==='curveSweep'){
+    const spine={pathType:'spine',spine:{kind:'polyline',pointsMm:[[0,0,0],[3,0,0],[30,0,0]]},
+      stations:{count:5,distribution:'arcLength'},widthLaw:{kind:'spline',samples:[[0,2],[.5,4],[1,2]]},
+      depthLaw:1,loftDegree:2,rollMode:'absolute',lawSampling:'preserveKnots'};
+    const tilted={pathType:'arc',points:[[20,0,0],[14.142135623730951,11.313708498984761,8.485281374238571],[0,16,12]],
+      planeNormal:[0,-.6,.8],section:'roundedRectangle',sectionWidth:4,sectionDepth:2,sectionCornerRadius:.5};
+    card.shapingExamples=[spine,tilted].map(params=>({op:id,params,refs:[]}));
+    card.normalExample=clone(card.shapingExamples[0]);
+    card.invalidExamples.push(
+      {params:{...spine,stations:{count:65,distribution:'arcLength'}},errorCode:'PARAM_SCHEMA_INVALID',explanation:'脊线站数含首尾，最多 64 站。'},
+      {params:{...tilted,planeNormal:[0,0,0]},errorCode:'PARAM_SCHEMA_INVALID',explanation:'路径平面法向不可为零。'}
+    );
+    card.postconditions.push('按弧长布站时读回 loftReport.spineSampling 和 spineFrames，另测实际截面。斜平面扫掠须核对首、中、尾两轴尺寸。');
+  }
+  if(id==='profileExtrude'){
+    const params={operation:'newBody',extent:'toPlane',direction:1,planePoint:[0,0,3],planeNormal:[0,-.6,.8],allowanceMm:0};
+    card.normalExample={...clone(example),params};
+    card.exampleNotes.normalExampleNote='适用于 XY 面上 Y=0..8 mm 的有孔轮廓，边高应为 3 和 9 mm。余量加 1 后为 4 和 10 mm。';
+    card.invalidExamples.push({params:{...params,planeNormal:[0,0,0]},errorCode:'PARAM_SCHEMA_INVALID',explanation:'世界目标平面须有非零法向。'});
+    card.postconditions.push('用 queryGeometry 和 measure 核对端面法向、边高、通孔与净体积。保留来源轮廓，加减料和交集只替换引用目标。');
+  }
   details.examples={minimal:clone(card.minimalExample),normal:clone(card.normalExample),invalid:clone(card.invalidExamples)};
   details.errors=[...new Set([...card.errorCodes,...details.errors.map(e=>e.code),...(operationSourceErrors[id]?.codes||[])])].map(code=>details.errors.find(e=>e.code===code)||{code,when:'该操作源码或共享执行流程拒绝输入；核对来源与参数限制',recovery:'读取当前工具卡并修正参数或来源'});
   details.sourcePaths=operationSourceErrors[id]?.sourcePaths||[];
@@ -251,7 +288,9 @@ export const UNKNOWN_OPERATION_HINTS={
   text:'没有 text。文字轮廓请走 LOGO 或草图，不要发明 text 操作。',
   wrap:'没有 wrap。柱面贴图凹刻用 logo，projectionMode 为 singleFace 或 connectedFaces。',
   counterbore:'没有 counterbore。沉孔用 holeWizard，kind 为 counterbore。',
-  '阵列':'没有名为「阵列」的操作。线性阵列是 linearPattern，环形阵列是 circularPattern。',
+  '阵列':'线性阵列是 linearPattern，环形阵列是 circularPattern，路径阵列是 pathPattern。',
+  '路径阵列':'路径阵列的操作 id 是 pathPattern。',
+  patternPath:'沿直线和三点圆弧等距阵列用 pathPattern，提供 segments 和 count。',
   '线性阵列':'线性阵列的操作 id 是 linearPattern。',
   '环形阵列':'环形阵列的操作 id 是 circularPattern。',
   '拔模':'拔模的操作 id 是 draftByPlane 或 draftFaces。',
@@ -287,6 +326,13 @@ export function normalizeOperationParams(op, params, { selectionToken, phase = '
     for (const key of card.selectionTokenSupport.conflictsWith) if (Object.hasOwn(params, key)) contractError('SELECTION_CONFLICT', `params.${key}`, 'Selection token conflicts with explicit topology selection.');
     schema.required = (schema.required || []).filter(k => !['faceId', 'faceIds'].includes(k));
     if (op === 'fillet' || op === 'chamfer') { delete schema.anyOf; delete schema.not; }
+  }
+  if(op==='profileExtrude'&&params.extent==='toPlane'){
+    for(const field of ['planePoint','planeNormal'])if(!Object.hasOwn(params,field))
+      contractError('PARAM_SCHEMA_INVALID','params.'+field,'到面拉伸需要世界坐标的 planePoint 和 planeNormal。');
+    if(Array.isArray(params.planeNormal)&&params.planeNormal.every(x=>x===0))
+      contractError('PARAM_SCHEMA_INVALID','params.planeNormal','世界目标平面法向不能为零。');
+    if(Math.abs(params.allowanceMm)>10000)contractError('PARAM_RANGE_INVALID','params.allowanceMm','沿拉伸方向的余量必须在 ±10000 mm 内。');
   }
   if (op === 'fillet' || op === 'chamfer') {
     const scopes = Number(Object.hasOwn(params, 'edgeIds')) + Number(Object.hasOwn(params, 'faceIds')) + Number(params.allEdges === true);
@@ -349,6 +395,9 @@ export function normalizeOperationParams(op, params, { selectionToken, phase = '
   }
   if(op==='cone'&&normalized.radius1===0&&normalized.radius2===0)contractError('PARAM_RANGE_INVALID','params.radius2','At least one cone radius must be positive.');
   if(op==='torus'&&normalized.majorRadius<=normalized.minorRadius)contractError('PARAM_RANGE_INVALID','params.majorRadius','majorRadius must exceed minorRadius; use centerline radius and tube radius, not diameters.');
+  if(op==='profileExtrude'&&normalized.extent==='toPlane'&&Math.hypot(...normalized.planeNormal)<1e-8)
+    contractError('PARAM_RANGE_INVALID','params.planeNormal','世界目标平面法向长度须至少为 1e-8。');
+  if(op==='pathPattern')pathPatternPlan(normalized);
   if(op==='linearPattern'&&[normalized.dx,normalized.dy,normalized.dz].every(value=>value===0))contractError('PARAM_RANGE_INVALID','params','Linear pattern requires at least one nonzero step.');
   if(op==='sketchProfile'&&normalized.constraints?.length) return solveSketchIntent(normalized).profile;
   if(op==='subdBody'){
@@ -373,6 +422,9 @@ export function normalizeOperationPatch(op, previousParams, patch) {
   assertJsonValue(patch);
   if (!patch || typeof patch !== 'object' || Array.isArray(patch)) contractError('PARAM_SCHEMA_INVALID', 'params', 'Expected a parameter patch object.');
   const merged = { ...previousParams, ...patch };
+  if(op==='profileExtrude'&&patch.extent!==undefined&&previousParams.extent!==patch.extent)
+    contractError('PARAM_SCHEMA_INVALID','params.extent','更换终止方式会遗留原拉伸参数，请用目标方式新建轮廓拉伸。');
+  if(op==='pathPattern'&&patch.orientation==='fixed'&&!Object.hasOwn(patch,'planeNormal'))delete merged.planeNormal;
   if(op==='fillet'&&previousParams.wallRadiiMm&&!Object.hasOwn(patch,'wallRadiiMm')){
     if(patch.edgeIds&&JSON.stringify(patch.edgeIds)!==JSON.stringify(previousParams.edgeIds))
       contractError('SELECTION_CONFLICT','params.wallRadiiMm','更换补口边时请重新指定对应半径。');
@@ -429,14 +481,32 @@ export function legacySweepWarnings(features) {
   });
 }
 
+// Earlier cards allowed a valid station list or budget on a constant-section
+// path. The kernel never used it. Keep that data on reopen and unrelated edits
+// without permitting a fresh write or an arcLength budget on such a path.
+function validateInheritedSweep(params, inheritedSweepLaws, keepStations) {
+  if(keepStations && ['arc','spline','segments'].includes(params?.pathType) &&
+      Object.hasOwn(params,'stations') && params.stations?.distribution!=='arcLength'){
+    const {stations,...active}=params;
+    validateSchema(getOperation('curveSweep').inputSchema.properties.stations,stations,'params.stations');
+    validateOperationExample('curveSweep',active,{inheritedSweepLaws});
+    return params;
+  }
+  return validateOperationExample('curveSweep',params,{inheritedSweepLaws});
+}
+
 export function validateStoredOperation(op, params) {
-  return validateOperationExample(op, params, { inheritedSweepLaws: ignoredSweepLaws(params) });
+  return op==='curveSweep' ? validateInheritedSweep(params,ignoredSweepLaws(params),true) : validateOperationExample(op,params);
 }
 
 export function validateEditedOperation(op, previous, patch, params) {
-  const inheritedSweepLaws = previous.pathType === params.pathType
-    ? ignoredSweepLaws(previous).filter(field => !Object.hasOwn(patch ?? {}, field)) : [];
-  return validateOperationExample(op, params, { inheritedSweepLaws });
+  if(op==='curveSweep'&&previous.pathType!==params.pathType)
+    contractError('PARAM_SCHEMA_INVALID','params.pathType','更换路径类型会遗留原扫掠参数，请新建曲线扫掠。');
+  if(op==='curveSweep'&&['arc','spline','segments'].includes(previous.pathType)&&(previous.section??'round')!==(params.section??'round'))
+    contractError('PARAM_SCHEMA_INVALID','params.section','更换截面类型会遗留原截面参数，请新建曲线扫掠。');
+  if(op!=='curveSweep')return validateOperationExample(op,params);
+  const inheritedSweepLaws=ignoredSweepLaws(previous).filter(field=>!Object.hasOwn(patch??{},field));
+  return validateInheritedSweep(params,inheritedSweepLaws,Object.hasOwn(previous,'stations')&&!Object.hasOwn(patch??{},'stations'));
 }
 
 /** Documentation examples are parameter-checked; this is not a geometry test. */
@@ -444,6 +514,14 @@ export function validateOperationExample(op, params, { inheritedSweepLaws = [] }
   assertPatternExecution(op,params);
   const card = getOperation(op);
   if (op === 'curveSweep') {
+    if(params?.planeNormal!==undefined){
+      if(!['arc','spline','segments'].includes(params.pathType)||!['ellipse','roundedRectangle','chamferedSquare'].includes(params.section))
+        contractError('PARAM_SCHEMA_INVALID','params.planeNormal','路径平面法向只适用于 arc、spline、segments 的非圆恒截面。');
+      if(Array.isArray(params.planeNormal)&&params.planeNormal.every(x=>x===0))
+        contractError('PARAM_SCHEMA_INVALID','params.planeNormal','路径平面法向不能为零。');
+    }
+    if(params?.stations!==undefined&&(Array.isArray(params.stations)?params.pathType!=='sections':params.pathType!=='spine'))
+      contractError('PARAM_SCHEMA_INVALID','params.stations','spine 使用带 count 的站位对象，sections 使用有序截面数组，其他路径不使用 stations。');
     const field = ignoredSweepLaws(params).find(key => !inheritedSweepLaws.includes(key));
     if (field) contractError('PARAM_SCHEMA_INVALID', 'params.' + field,
       `pathType:${params.pathType} 不使用 ${field}。恒径闭环请用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。`);

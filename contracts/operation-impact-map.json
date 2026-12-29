@@ -1,4 +1,52 @@
 {
+  "pathToolsIntegration": {
+    "sourcePaths": [
+      "src/advanced-operation-catalog.js",
+      "src/advanced-tool-fields.js",
+      "src/agent-knowledge.js",
+      "src/body-state.js",
+      "src/command-service.js",
+      "src/local-checkpoint-reports.js",
+      "src/main.js",
+      "src/modeling-guidance.js",
+      "src/modeling-pitfalls.js",
+      "src/operation-contracts.js",
+      "src/operation-examples.js",
+      "src/page-api-docs.js",
+      "src/tool-labels.js",
+      "src/tool-reading-guide.js",
+      "src/tool-selection.js",
+      "src/tool-state.js",
+      "src/ui.js",
+      "src/ui-api-coverage.js",
+      "src/ui/config/action-icons.js",
+      "src/ui/config/ui-layout.js",
+      "src/ui/forms/path-tools.js",
+      "skills/webcad-page-api/SKILL.md",
+      "scripts/generate-operation-errors.mjs",
+      "scripts/generate-reference-coverage.mjs",
+      "contracts/services/v1/execution-routing.json"
+    ],
+    "publicToolIds": ["curveSweep", "pathPattern", "profileExtrude"],
+    "localImpact": "Shared UI and page commands create, preview and edit local path and plane features.",
+    "servicesImpact": "The path pattern joins the bounded local WASM list. No new service endpoint.",
+    "nativeImpact": "No Native worker changes.",
+    "logoImpact": "No logo conversion or placement changes.",
+    "contractImpact": "Refresh discovery, operation cards, UI routes, examples, knowledge bundle and local error metadata.",
+    "documentImpact": "Preserve V4 defaults and history. Rebuild the combined strip, offset array and pierced base.",
+    "cacheImpact": "Recompute catalog and documentation hashes. Keep path reports through body projection and local checkpoints.",
+    "requiredTests": [
+      "tests/path-tools-contract.test.mjs",
+      "tests/path-tools-ui.test.mjs",
+      "tests/path-tools-history.test.mjs",
+      "tests/tool-examples-schema.test.mjs",
+      "tests/accepted-capabilities.test.mjs"
+    ],
+    "manualChecks": [
+      "Check UI search, preview cancellation, rejection without revision change, API measurements and rendered revision.",
+      "Edit and undo the count on a tilted strip with an offset seed. Recheck positions and orientation."
+    ]
+  },
   "sweepLawAndDelivery": {
     "sourcePaths": [
       "src/command-service.js",
@@ -3284,6 +3332,37 @@
       "manualChecks": []
     },
     {
+      "operation": "pathPattern",
+      "sourcePaths": [
+        "src/cad-kernel.js",
+        "src/modeling/organization/path-pattern.js",
+        "src/modeling/organization/path-pattern-contract.js",
+        "src/modeling/organization/path-pattern-output.js",
+        "src/modeling/organization/pattern-output.js",
+        "src/modeling/feature-references/pattern-roles.js",
+        "src/rebuild-references.js",
+        "src/operation-catalog.js",
+        "src/operation-registry.js",
+        "src/feature-plan.js",
+        "src/placement-policy.js",
+        "src/work-frame.js"
+      ],
+      "localImpact": "Equidistant rigid instances of an exact solid along connected line and arc segments.",
+      "servicesImpact": "Local WASM only, including explicit fusion.",
+      "nativeImpact": "No Native algorithm changes.",
+      "logoImpact": "No logo conversion changes.",
+      "contractImpact": "Strict single source, fixed or tangent orientation, optional closed path and world-space report.",
+      "documentImpact": "Preserve source in history and replace its active result. Reject ambiguous topology after edits.",
+      "cacheImpact": "Placement, source and recipe participate in the existing signature and invalidate dependent geometry.",
+      "requiredTests": [
+        "tests/path-pattern.test.mjs",
+        "tests/path-tools-contract.test.mjs",
+        "tests/path-tools-history.test.mjs",
+        "tests/pattern-and-section-regression.test.mjs"
+      ],
+      "manualChecks": ["Verify 5 to 7 copies and one rejected disconnected fuse."]
+    },
+    {
       "operation": "circularPattern",
       "sourcePaths": [
         "src/cad-kernel.js",
@@ -3678,17 +3757,21 @@
     {
       "operation": "profileExtrude",
       "sourcePaths": [
+        "src/modeling/profiles/profile-extrude.js",
+        "src/modeling/profiles/material-validation.js",
         "src/cad-kernel.js",
         "src/operation-catalog.js",
         "src/operation-registry.js"
       ],
-      "localImpact": "Extrude a placed exact profile into a new solid, join, cut or intersection",
+      "localImpact": "Extrude a placed profile to an infinite world plane including oblique caps. Check full travel on outer and hole boundaries.",
       "servicesImpact": "Local execution; no Services algorithm change",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card",
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
+        "tests/oblique-profile-extrude.test.mjs",
+        "tests/path-tools-history.test.mjs",
         "tests/operation-contract.test.mjs"
       ],
       "manualChecks": []
@@ -3714,17 +3797,25 @@
     {
       "operation": "curveSweep",
       "sourcePaths": [
+        "src/arc-length.js",
+        "src/loft-spine.js",
+        "src/curve-sweep.js",
+        "src/advanced-operation-catalog.js",
         "src/cad-kernel.js",
         "src/operation-catalog.js",
         "src/operation-registry.js"
       ],
-      "localImpact": "Sweep a constant section along a curve, or smoothly loft ordered variable elliptical sections; independent DAG branches may run on up to four Workers; per-feature timings and exact BRep checkpoints",
-      "servicesImpact": "Shared Services routing and capability checks apply",
+      "localImpact": "Support optional arc-length spine stations and non-round sweeps on an explicit plane. Retain ordered lofts, independent worker branches, per-feature timings and exact BRep checkpoints.",
+      "servicesImpact": "Local WASM. Shared routing and capability checks are unchanged.",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card; getState.kernelPerformance and optional local-rebuild persisted checkpoint, Native artifact gates unchanged",
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes; local kernel/semantic/codec/recipe/upstream artifact hashes invalidate checkpoints; no persisted topology indices",
       "requiredTests": [
+        "tests/spine-arc-length.test.mjs",
+        "tests/tilted-curve-sweep.test.mjs",
+        "tests/curve-sweep-contract.test.mjs",
+        "tests/path-tools-history.test.mjs",
         "tests/operation-contract.test.mjs",
         "tests/local-checkpoint.test.mjs",
         "tests/rebuild-pool.test.mjs"

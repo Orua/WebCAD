@@ -66,7 +66,9 @@ await api.execute({context,idempotencyKey:crypto.randomUUID(),action:'feature.ed
 `mirror`、`linearPattern`、`circularPattern` 已迁移到严格参数契约；它们与 `chamfer`、`holeWizard`、`profileConstraints` 的当前工具版本均为 `1.1.0`。执行前从当前页面读取版本和哈希；`api.run` 的 `add` 自动携带当前契约。旧工程省略新增字段时保留原有几何语义。
 
 - `mirror`: 新增 `offsetMm`，XY 为 Z 坐标、XZ 为 Y 坐标、YZ 为 X 坐标，可正可负。默认 0；`keepOriginal` 默认 true。显式 placement 使用保存的局部平面。
-- 两种阵列：`outputMode:'compound'|'fuse'`，默认 compound。fuse 精确融合副本，结果必须为单实体；不连通则 `GEOMETRY_INVALID`，不提交。线性步进至少一个分量非零；数量 2–100 且包含原件。
+- 线性、圆周与路径阵列都可指定 `outputMode:'compound'|'fuse'`，默认 compound。fuse 精确融合副本，结果必须为单实体。不连通报 `GEOMETRY_INVALID`，不提交。线性步进至少一个分量非零。数量 2–100，包含原件。
+- `pathPattern` 是严格参数操作。只传一个精确单实体 ID 作为 `refs[0]`。给定 `count` 及 1–64 个依次相接的 `segments`，每段为 `{type:'line',points:[A,B]}` 或 `{type:'arc',points:[A,M,B]}`。开路径含两端，按 L/(count−1) 布置。闭环传 `closed:true`，节距为 L/count。接点容差 0.000001 mm。
+- `orientation:'fixed'` 只平移，禁止指定法向。`orientation:'tangent'` 需给出非零 `planeNormal`，共面误差不得超过 0.000001 mm，所有接头切向夹角不超过 0.001°。placement 同时变换路径点和方向。相对起点的偏移随切向旋转。用 `getState().bodies[].pathPatternReport` 核对总长、节距和每站的世界基准点、弧长与转角。另测实际副本的质心和方向。
 - `chamfer`: `mode:'equalDistance'|'twoDistances'|'distanceAngle'`，省略为等距离。双距离要求 `distance2`；距离加角度要求 `angleDeg` 在 (0,90) 内。`distance` 是支撑面上的距离。非对称模式可用 `referenceFaceId` 指定与所有目标边相邻的当前面，省略时按当前拓扑选择第一个邻面；`flipDirection:true` 交换两侧。`bodies[].blendReport.supportFaces` 返回实际支撑面。换模式的 `feature.edit` 自动清理旧模式字段，显式提交互相矛盾的字段仍拒绝。
 - `holeWizard`: `drillPoint:'flat'|'angled'`，省略为平底。angled 的 `drillPointAngleDeg` 默认 118°；`depthReference:'cylindricalLength'|'tipDepth'` 默认圆柱段长度。钻尖高度为 `diameterMm/(2*tan(angle/2))`；tipDepth 包含钻尖并须留下正的圆柱段。检查完整钻尖不穿透第一段连续材料；沉孔/沉头须落在圆柱段内。贯穿孔拒绝 angled。切换为 flat/through 时自动清理旧钻尖字段。
 - `profileConstraints.constraints`: 新增 `{type:'concentric',firstId,secondId}`、`{type:'pointOnLine',point:{entityId,point:'start'|'end'|'center'},entityId}` 和 pointOnCircle 同型。目标分别为不同的圆、直线或圆；pointOnLine 包含延长线，同心不绑定半径。仍为有界局部求解，圆弧/样条不参与。
@@ -236,6 +238,10 @@ const result=await api.run({context:{...identity,expectedRevision:revision},idem
 
 历史离线导出器验证每对同类、同向、恒定 5 mm 间隔的线或同心等角弧，拒绝重复图元、断链、闭链及超出接合容差的接缝；输出的 `params` 已居中，并明确记录接缝端点取平均的修正。其历史默认线/半径差容差为 0.02 mm、弧圆心容差为 0.01 mm，可调上限 0.1 mm；这些不是当前页面参数或通用默认。当前数据准备须核对同样的几何条件，修缝需用户授权，并保留源图元标识、原点、原始最大接缝和实际移动量。历史开口线弧件案例 最大接缝约 0.017787 mm；内核生成有效单实体约 28.029784×23.373244×5 mm、1187.871376 mm³。该提取只适用于可验证的平面等宽圆线，不能复原局部端头或三维折弯。
 
+变截面按行程布站用 `curveSweep` 的 `pathType:'spine'` 和 `stations:{count:5,distribution:'arcLength'}`。宽厚、滚转和最近剖面以行程比例取值。`lawSampling:'preserveKnots'` 优先保留关键站，总数不得超过 64。省略分布时保留原参数域。回读 `bodies[].loftReport.spineSampling.totalLengthMm` 和 `spineFrames[].distanceMm`。手工多截面用 `pathType:'sections'` 及 `stations` 数组。
+
+恒截面的 `arc`、`spline` 或 `segments` 搭配椭圆、圆角扁带或倒角方线时，可传放置前的 `planeNormal`。各点相对于过首点的路径平面偏差须 ≤0.000001 mm。圆角扁带的宽沿法向、厚沿径向。椭圆宽沿径向、深沿法向。完整用法见 `readDocs({docId:'api.guide.path-tools'})`。
+
 AI 读取 `getTool({id:'curveSweep'})` 和 `readDocs({docId:'recipes.segmented-curve-sweep'})`。`pathType:'segments'` 允许 2–64 个连续段，默认开放；显式 `closed:true` 时首尾也须相接。直线用起终两点，圆弧用起点、弧中点、终点，坐标均为 XYZ 毫米。相邻端点必须在 0.000001 mm 内重合，圆截面半径独立指定。页面调用：
 
 ```js
@@ -397,7 +403,7 @@ const result=await api.run({
 
 ## 开口 U 形椭圆截面线
 
-`curveSweep` 接受 `section:'ellipse'`、`sectionWidth`（正面料宽）和 `sectionDepth`（侧面深度）。非圆截面路径须同处 XY 平面，宽深须为不相等的正数。由源图明确的外宽、内宽、外高及外冠 R 计算五段中心路径，脚本范例与 历史开口椭圆截面 U 件 的尺寸推导见 `readDocs({docId:'recipes.ellipse-u-wire'})`。AI 先 `getTool({id:'curveSweep'})`，再以当前 `context` 用 `api.run` 提交 `{op:'curveSweep',refs:[],params:{pathType:'segments',segments,section:'ellipse',sectionWidth:2.9,sectionDepth:4.3}}`，随后 `measure` 并读回渲染 revision。历史开口椭圆截面 U 件 的外26.8、内21、外高36、侧深4.3 可产生开口 U 外观候选；内冠计算 R8.1 与图面 R8 相差0.1，椭圆截面和端部 M2.5 的实际几何未证实。该工具不生成螺纹、局部打磨或可直接生产的成品。
+`curveSweep` 接受 `section:'ellipse'`、`sectionWidth`（正面料宽）和 `sectionDepth`（侧面深度）。椭圆宽深须为不相等的正数。省略路径平面法向时，非圆截面路径仍须同处 XY 平面。由源图明确的外宽、内宽、外高及外冠 R 计算五段中心路径，脚本范例与 历史开口椭圆截面 U 件 的尺寸推导见 `readDocs({docId:'recipes.ellipse-u-wire'})`。AI 先 `getTool({id:'curveSweep'})`，再以当前 `context` 用 `api.run` 提交 `{op:'curveSweep',refs:[],params:{pathType:'segments',segments,section:'ellipse',sectionWidth:2.9,sectionDepth:4.3}}`，随后 `measure` 并读回渲染 revision。历史开口椭圆截面 U 件 的外26.8、内21、外高36、侧深4.3 可产生开口 U 外观候选；内冠计算 R8.1 与图面 R8 相差0.1，椭圆截面和端部 M2.5 的实际几何未证实。该工具不生成螺纹、局部打磨或可直接生产的成品。
 
 ## 半圆冠双端孔 U 板
 
@@ -1007,7 +1013,7 @@ if (picture.status !== 'read') throw new Error(picture.error?.code || 'capture f
 
 新操作均走现有 `feature.add`、`preview.start`、`run` 与 Worker 队列，使用新鲜完整 context、幂等键及真实 `refs`；通过 `getTool({id})` 读取严格参数卡。`sketchProfile` 的线、圆和三点圆弧为解析几何；`profileOffset` 可以得到线框、面或等宽边框；`profileRepair` 从开放轮廓派生修复副本；`profileExtrude` 的 `refs[0]` 是已放置平面轮廓，非新建模式的 `refs[1]` 是明确的实体目标。`extent:'toPlane'` 还需 `planePoint:[x,y,z]`、`planeNormal:[nx,ny,nz]`、可选 `allowanceMm`，按固定世界无限平面求交。旧 `extent:'distance'`、`throughSelected` 语义不变。
 
-参数基础轮廓在 `entities` 中可写 `{id,type:'rectangle'|'roundedRectangle'|'capsule',originMm:[x,y],widthMm,heightMm,cornerRadiusMm?}`，闭环引用这个稳定实体 ID。仅保存该参数定义，内核派生稳定线/弧，不额外保存一套可独立修改的边坐标。圆角矩形需 `0<R<短边/2`，长圆的 widthMm 为总长并须大于 heightMm 宽度；逐段编辑应显式展开为独立 line/arc3。解析展开后总实体上限仍为 500。`toPlane` 首版要求目标平面与来源轮廓平面平行，斜终止面拒绝。
+参数基础轮廓在 `entities` 中可写 `{id,type:'rectangle'|'roundedRectangle'|'capsule',originMm:[x,y],widthMm,heightMm,cornerRadiusMm?}`，闭环引用这个稳定实体 ID。仅保存该参数定义，内核派生稳定线/弧，不额外保存一套可独立修改的边坐标。圆角矩形需 `0<R<短边/2`，长圆的 widthMm 为总长并须大于 heightMm 宽度；逐段编辑应显式展开为独立 line/arc3。解析展开后总实体上限仍为 500。`toPlane` 支持斜面。对于轮廓点 p、单位拉伸方向 d、目标平面点 q 和法向 n，行程为 n·(q−p)/(n·d)+allowanceMm。余量沿拉伸方向，绝对值不超过 10000 mm。外环、孔环和曲线内部极值处行程均须大于 0.0000001 mm 且不超过 1000000 mm。
 
 `holeWizard` 的目标为 `refs:[bodyId]`。`params.kind` 为 `plain`、`counterbore` 或 `countersink`，小孔使用 `diameterMm`，入口点使用 `x/y/z`，轴与方向使用 `axis`、`direction`。盲孔用 `through:false,depthMm`，贯穿用 `through:true`；大孔使用 `recessDiameterMm`，圆柱沉孔另用 `recessDepthMm`，锥形沉头用 `includedAngleDeg`（锥体**包含角**）。入口必须在材料边界上，盲孔须停在沿中心线的首段材料内。一次操作返回一个新实体 ID；STEP 几何不含真实螺纹。
 
@@ -1050,7 +1056,7 @@ UI 拖动范围手柄等价于 `preview.update` 修改 `params.depthMm`；必须
 
 ## AI 速读与实体整理（页面 API 1.15.0）
 
-页面工具卡的 v2Executable 表示当前浏览器可执行；strictContract/validationMode 区分严格归一化与参数 schema 校验。不要把旧服务注册表的 strict-only 门槛解释成圆柱、布尔、阵列等页面工具不可用。几何前提仍需实际验收。编辑菜单恢复直线阵列和环形阵列的直接入口，沿用原来的工具及 API。
+页面工具卡的 v2Executable 表示当前浏览器可执行；strictContract/validationMode 区分严格归一化与参数 schema 校验。不要把旧服务注册表的 strict-only 门槛解释成圆柱、布尔、阵列等页面工具不可用。几何前提仍需实际验收。编辑菜单提供直线阵列、环形阵列和路径阵列。
 
 
 `connect` 按搜索结果自动附带的完整契约最多 64,000 字符、20 项；未附带项明确列在 `contractIdsOmitted` 和 `contractReadPolicy.omissions`，原因是 `CHAR_BUDGET` 或 `ITEM_LIMIT`。只对计划真正需要的项继续 `getTools({ids})`。显式 `toolIds` 保留完整契约，不受自动字符预算影响；缓存命中的卡仍返回 `not_modified`。快捷模型优先读取 `template.kind`，例如 `template.screw`，执行仍用 `op:'quickModel'`；不要为了一个螺丝读取全部模型总卡。

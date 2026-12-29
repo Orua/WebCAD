@@ -1,5 +1,6 @@
 import {buildSectionCurveLoft} from './section-curve-loft.js';
 import {spineLawKnots} from './spine-law-sampling.js';
+import {sampleSplineByLength} from './arc-length.js';
 
 const norm=v=>Math.hypot(...v), dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -32,10 +33,37 @@ function interpolate(points,t,kind){const scaled=t*(points.length-1),i=Math.min(
  const p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(points.length-1,i+2)];
  return p1.map((_,j)=>.5*((2*p1[j])+(-p0[j]+p2[j])*f+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*f*f+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*f*f*f));
 }
+function samplePolylineByLength(points,fractions){
+ const cumulative=[0],tangents=[],bisectors=[];
+ for(let i=1;i<points.length;i++){
+  const delta=points[i].map((x,j)=>x-points[i-1][j]),length=norm(delta);
+  const end=cumulative.at(-1)+length;
+  if(!Number.isFinite(end)||end<=cumulative.at(-1))throw new Error('脊线折线段弧长无效');
+  const tangent=unit(delta);
+  if(i>1){
+   // Check every corner, even when the station budget skips this vertex.
+   const sum=tangent.map((x,j)=>x+tangents.at(-1)[j]);
+   if(norm(sum)<1e-10)throw new Error('脊线折线在点 '+(i-1)+' 反向重合，无法确定角平分线');
+   bisectors[i-1]=unit(sum);
+  }
+  cumulative.push(end);
+  tangents.push(tangent);
+ }
+ const totalLengthMm=cumulative.at(-1);
+ const frames=fractions.map(s=>{
+  const distance=s*totalLengthMm;
+  const vertex=cumulative.findIndex(d=>Math.abs(d-distance)<=8*Number.EPSILON*Math.max(d,distance));
+  if(vertex>=0)return {centerMm:[...points[vertex]],normal:bisectors[vertex]??(vertex===0?tangents[0]:tangents.at(-1))};
+  const i=cumulative.findIndex(d=>d>distance)-1;
+  const normal=tangents[i],centerMm=points[i].map((x,j)=>x+(distance-cumulative[i])*normal[j]);
+  return {centerMm,normal};
+ });
+ return {totalLengthMm,frames};
+}
 function parameters(count,distribution,points){
  if(!Number.isInteger(count)||count<2||count>64)throw new Error('脊线 stations.count 须为 2–64');
- if(distribution==='uniform')return Array.from({length:count},(_,i)=>i/(count-1));
- if(distribution!=='curvature')throw new Error('stations.distribution 须为 uniform 或 curvature');
+ if(distribution==='uniform'||distribution==='arcLength')return Array.from({length:count},(_,i)=>i/(count-1));
+ if(distribution!=='curvature')throw new Error('stations.distribution 须为 uniform、curvature 或 arcLength');
  const seg=points.slice(1).map((p,i)=>dist(p,points[i]));let cumulative=[0];for(const d of seg)cumulative.push(cumulative.at(-1)+d);
  const curv=[0];for(let i=1;i<points.length-1;i++){const a=unit(points[i].map((v,j)=>v-points[i-1][j])),b=unit(points[i+1].map((v,j)=>v-points[i][j]));curv.push(Math.acos(Math.max(-1,Math.min(1,dot(a,b))))); }curv.push(0);
  const density=cumulative.map((d,i)=>d+curv.slice(0,i+1).reduce((s,x)=>s+x,0)*Math.max(cumulative.at(-1),1));const max=density.at(-1);
@@ -72,21 +100,37 @@ export function buildSpineLoft(params,cad){
  if(!['absolute','incremental'].includes(rollMode))throw new Error('rollMode 须为 absolute 或 incremental');
  const spine=params.spine,points=spine?.pointsMm;if(!Array.isArray(points)||points.length<2||points.length>128||!points.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)))throw new Error('spine.pointsMm 须为 2–128 个有限 XYZ 点');
  if(spine.kind!==undefined&&!['polyline','bspline'].includes(spine.kind))throw new Error('spine.kind 须为 polyline 或 bspline');
- for(let i=1;i<points.length;i++)if(dist(points[i],points[i-1])<1e-8)throw new Error('脊线相邻点不得重合');
- const count=params.stations?.count??32,baseParameters=parameters(count,params.stations?.distribution??'uniform',points),up=params.upHint??[0,0,1];if(!Array.isArray(up)||up.length!==3||!up.every(Number.isFinite)||norm(up)<1e-9)throw new Error('upHint 须为非零有限 XYZ');
- let spineEdge=null;
- if(spine.kind==='bspline'&&points.length>2)spineEdge=cad.makeBSplineApproximation(points,{tolerance:params.tolerance??.01});
- const centerAt=t=>{if(!spineEdge)return interpolate(points,t,'polyline');const p=spineEdge.pointAt(t);try{return typeof p?.toTuple==='function'?p.toTuple():[p.x,p.y,p.z]}finally{dispose(p)}};
- try{
+ for(let i=1;i<points.length;i++){
+  const d=dist(points[i],points[i-1]);
+  if(!Number.isFinite(d))throw new Error('脊线点间距须为有限值');
+  if(d<1e-8)throw new Error('脊线相邻点不得重合');
+ }
+ const count=params.stations?.count??32,distribution=params.stations?.distribution??'uniform';
+ const baseParameters=parameters(count,distribution,points),up=params.upHint??[0,0,1];
+ if(!Array.isArray(up)||up.length!==3||!up.every(Number.isFinite)||norm(up)<1e-9)throw new Error('upHint 须为非零有限 XYZ');
+ if(distribution==='arcLength'&&params.tolerance!==undefined&&(!Number.isFinite(params.tolerance)||params.tolerance<1e-5||params.tolerance>.5))throw new Error('样条公差必须在0.00001至0.5毫米之间');
  assertInteriorLawPositive(params.widthLaw,'widthLaw');assertInteriorLawPositive(params.depthLaw,'depthLaw');
  const lawSampling=params.lawSampling??'stations';
  if(!['stations','preserveKnots'].includes(lawSampling))throw new Error('lawSampling 须为 stations 或 preserveKnots');
  const sampling=lawSampling==='preserveKnots'?preserveLawKnots(baseParameters,params):{parameters:baseParameters,knots:[]},ts=sampling.parameters;
-const stations=[],tipCaps={};let previousTangent=null,previousWidth=null;
- for(const t of ts){const centerMm=centerAt(t),eps=Math.min(1e-4,Math.max(1e-7,.25/(points.length-1))),a=centerAt(Math.max(0,t-eps)),b=centerAt(Math.min(1,t+eps)),normal=unit(b.map((v,i)=>v-a[i]));
+ let spineEdge=null;
+ if(spine.kind==='bspline'&&points.length>2)spineEdge=cad.makeBSplineApproximation(points,{tolerance:params.tolerance??.01});
+ const centerAt=t=>{if(!spineEdge)return interpolate(points,t,'polyline');const p=spineEdge.pointAt(t);try{return typeof p?.toTuple==='function'?p.toTuple():[p.x,p.y,p.z]}finally{dispose(p)}};
+ const legacyFrame=t=>{
+  const centerMm=centerAt(t),eps=Math.min(1e-4,Math.max(1e-7,.25/(points.length-1))),a=centerAt(Math.max(0,t-eps)),b=centerAt(Math.min(1,t+eps));
+  return {centerMm,normal:unit(b.map((v,i)=>v-a[i]))};
+ };
+ try{
+ // t remains the law coordinate. Only arcLength maps it to travelled
+ // distance, after the fixed station budget has reserved the law knots.
+ const arc=distribution==='arcLength'?(spineEdge?sampleSplineByLength(spineEdge,cad.getOC(),ts):samplePolylineByLength(points,ts)):null;
+ const stations=[],tipCaps={};let previousTangent=null,previousWidth=null;
+ for(const [index,t] of ts.entries()){
+  const {centerMm,normal}=arc?arc.frames[index]:legacyFrame(t);
   let width;if(!previousTangent){width=cross(up,normal);if(norm(width)<1e-8){const axes=[[1,0,0],[0,1,0],[0,0,1]].toSorted((a,b)=>Math.abs(dot(a,normal))-Math.abs(dot(b,normal)));width=cross(axes[0],normal);}width=unit(width);}else{const axis=cross(previousTangent,normal),s=norm(axis),c=Math.max(-1,Math.min(1,dot(previousTangent,normal)));width=s<1e-9?(c<0?previousWidth.map(v=>-v):previousWidth):rotate(previousWidth,axis.map(v=>v/s),Math.atan2(s,c));
    width=unit(width.map((v,i)=>v-normal[i]*dot(width,normal)));if(norm(width)<1e-8)throw new Error('脊线转折处无法构造稳定的旋转最小标架');}
   const roll=sampleLaw(params.rollLawDeg,t,0,'rollLawDeg');
+  if(!Number.isFinite(roll))throw new Error('rollLawDeg 必须为有限角度');
   const rolledWidth=unit(rotate(width,normal,roll*Math.PI/180));
   const widthMm=sampleLaw(params.widthLaw,t,defaultSpineWidth(params),'widthLaw'),depthMm=sampleLaw(params.depthLaw,t,defaultSpineDepth(params,widthMm),'depthLaw');
   if(!Number.isFinite(widthMm)||!Number.isFinite(depthMm)||widthMm<0||depthMm<0)throw new Error('widthLaw/depthLaw 必须为非负有限值');
@@ -106,6 +150,18 @@ const stations=[],tipCaps={};let previousTangent=null,previousWidth=null;
   previousWidth=rollMode==='absolute'?width:rolledWidth;
  }
  if(stations.length<2)throw new Error('零深度端点之外至少还需要两个正截面，才能生成点收尾的刀具');
- const result=buildSectionCurveLoft({...params,...tipCaps,pathType:'sections',stations},cad);result.loftReport={...result.loftReport,spineFrames:stations.map((s,i)=>({i,t:s.t,centerMm:s.centerMm,widthMm:s.widthMm,depthMm:s.depthMm,normal:s.normal,widthDirection:s.widthDirection})),lawSampling,spineSampling:{coordinateSpace:'operation-local-before-placement',requestedCount:count,generatedCount:ts.length,requiredKnots:sampling.knots},spineKind:spineEdge?'bspline':'polyline',rollMode,zeroEndDepth:{start:!!tipCaps.startCap,end:!!tipCaps.endCap},tipPoints:{start:tipCaps.startCap?.pointMm??null,end:tipCaps.endCap?.pointMm??null}};return result;
+ // New all-ellipse sweeps keep the frame-defined seams, as in CommandService.
+ // Native compatibility can reorder twisting ellipses or fail during Build.
+ const orderedEllipses=arc&&(params.profileLaw===undefined||params.profileLaw.every(([,p])=>p.kind==='ellipse'));
+ const autoAlign=orderedEllipses&&params.autoAlign===undefined?false:params.autoAlign;
+ const result=buildSectionCurveLoft({...params,...tipCaps,pathType:'sections',stations,autoAlign},cad);
+ result.loftReport={...result.loftReport,
+  spineFrames:stations.map((s,i)=>({i,t:s.t,...(arc?{distanceMm:s.t*arc.totalLengthMm}:{}),
+   centerMm:s.centerMm,widthMm:s.widthMm,depthMm:s.depthMm,normal:s.normal,widthDirection:s.widthDirection})),
+  lawSampling,spineSampling:{coordinateSpace:'operation-local-before-placement',requestedCount:count,
+   generatedCount:ts.length,requiredKnots:sampling.knots,...(arc?{distribution,totalLengthMm:arc.totalLengthMm}:{})},
+  spineKind:spineEdge?'bspline':'polyline',rollMode,zeroEndDepth:{start:!!tipCaps.startCap,end:!!tipCaps.endCap},
+  tipPoints:{start:tipCaps.startCap?.pointMm??null,end:tipCaps.endCap?.pointMm??null}};
+ return result;
  }finally{dispose(spineEdge)}
 }

@@ -5,6 +5,48 @@ const dispose = value => { try { value?.delete?.(); } catch {} };
 const fail = message => { throw Object.assign(new Error(message), { code: 'PROFILE_EXTRUDE_INVALID' }); };
 const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
 
+// In the target frame the remaining travel is -Z / (n·d). Its extrema
+// occur on the trimming wires, including along curved edges between vertices.
+function obliqueDepth(faces, plane, cosine, cad) {
+  const oc = cad.getOC(), [hold, release] = cad.localGC();
+  try {
+    const point = hold(new oc.gp_Pnt(...plane.origin.toTuple()));
+    const axis = hold(new oc.gp_Dir(...plane.zDir.toTuple()));
+    const frame = hold(new oc.gp_Ax3(point, axis));
+    const transform = hold(new oc.gp_Trsf());
+    transform.SetTransformation(frame);
+    const box = hold(new oc.Bnd_Box());
+    for (const face of faces) {
+      const wires = face.wires;
+      try {
+        for (const wire of wires) {
+          const move = hold(new oc.BRepBuilderAPI_Transform(wire.wrapped, transform, false, false));
+          oc.BRepBndLib.AddOptimal(hold(move.Shape()), box, false, false);
+        }
+      } finally { wires.forEach(dispose); }
+    }
+    const near = -hold(box.CornerMax()).Z() / cosine;
+    const far = -hold(box.CornerMin()).Z() / cosine;
+    if (!(near > 1e-7 && far >= near && far <= 1e6))
+      fail('斜面与余量使轮廓局部行程无效，所有位置须大于 1e-7 且不超过 1000000 mm');
+    // Keep the temporary prism cap clear of the cutting plane even at grazing angles.
+    return far + 0.01 / cosine;
+  } finally { release(); }
+}
+
+function extrudeRegion(face, direction, distance, plane, cad) {
+  const prism = buildReferenceExtrude(face, {direction, distance}, cad);
+  if (!plane) return prism;
+  let clipped;
+  try {
+    clipped = prism.cutPlane(plane, 0, 'negative');
+    if (!clipped) fail('斜面裁切未得到有效实体');
+    validMaterialSolid(clipped, cad, '斜面裁切结果');
+    return clipped;
+  } catch (error) { dispose(clipped); throw error; }
+  finally { dispose(prism); }
+}
+
 export function buildProfileExtrude(shapes, params, cad, savedPlaneNormal=null) {
   const isolated=[];
   try {
@@ -21,7 +63,7 @@ function buildIsolatedProfileExtrude(shapes, params, cad, savedPlaneNormal) {
   if (![1, -1].includes(params.direction)) fail('请选择沿轮廓法向正向或反向');
   if (params.extent === 'distance' && (typeof params.distanceMm !== 'number' || !Number.isFinite(params.distanceMm) || params.distanceMm <= 0 || params.distanceMm > 1e6)) fail('拉伸距离须为有效正毫米数');
   const [profile, target] = shapes, faces = profile.faces;
-  let normal, center, bounds, tool, result;
+  let normal, center, bounds, tool, result, endPlane;
   const profileTools = [];
   try {
     if (!faces.length || faces.length > 16 || faces.some(face => face.geomType !== 'PLANE')) fail('请选择 1–16 个共面的闭合轮廓区域');
@@ -42,11 +84,18 @@ function buildIsolatedProfileExtrude(shapes, params, cad, savedPlaneNormal) {
     if (params.extent === 'toPlane') {
       const at=params.planePoint, planeNormal=params.planeNormal,allowance=params.allowanceMm??0;
       if(!Array.isArray(at)||at.length!==3||at.some(value=>!Number.isFinite(value))||!Array.isArray(planeNormal)||planeNormal.length!==3||planeNormal.some(value=>!Number.isFinite(value))||!Number.isFinite(allowance)||Math.abs(allowance)>1e4)fail('到平面须提供固定世界坐标的平面点、法向和有限余量');
-      const denominator=dot(vector,planeNormal),norm=Math.hypot(...planeNormal);
-      if(norm<1e-8||Math.abs(denominator)/norm<1e-6)fail('拉伸方向与目标平面平行或近似平行，无法到达');
-      if(Math.abs(denominator)/norm<1-1e-8)fail('首版到平面只支持与来源轮廓平面平行的固定平面；斜切终止面暂不支持');
-      distance=dot(at.map((value,i)=>value-origin[i]),planeNormal)/denominator+allowance;
-      if(distance<=1e-7||distance>1e6)fail('目标平面与余量使拉伸方向无法到达有效正距离');
+      const norm = Math.hypot(...planeNormal);
+      if (!Number.isFinite(norm) || norm < 1e-8) fail('目标平面法向须为有效非零向量');
+      const denominator = dot(vector, planeNormal), cosine = Math.abs(denominator) / norm;
+      if (!Number.isFinite(cosine) || cosine < 1e-6) fail('拉伸方向与目标平面平行或近似平行，无法到达');
+      const outward = planeNormal.map(v => Math.sign(denominator) * v / norm);
+      distance = dot(at.map((value,i) => value-origin[i]), planeNormal) / denominator + allowance;
+      if (!Number.isFinite(distance) || distance <= 1e-7 || distance > 1e6) fail('目标平面与余量使拉伸方向无法到达有效正距离');
+      if (Math.hypot(...outward.map((v,i) => v-vector[i])) > 1e-12) {
+        // Anchor near the profile, even if the supplied world point is far away.
+        endPlane = new cad.Plane(origin.map((v,i) => v + distance * vector[i]), null, outward);
+        distance = obliqueDepth(faces, endPlane, cosine, cad);
+      }
     }
     if (params.extent === 'throughSelected') {
       bounds = target.boundingBox;
@@ -56,7 +105,7 @@ function buildIsolatedProfileExtrude(shapes, params, cad, savedPlaneNormal) {
       if (near < -1e-5 || far <= 1e-8) fail('轮廓平面须位于目标实体外侧或边界，方向须指向目标；不能从实体内部只切一半却称贯穿');
       distance = far + Math.max(0.05, (far-near) * 0.01);
     }
-    for (const face of faces) profileTools.push(buildReferenceExtrude(face,{direction:vector,distance},cad));
+    for (const face of faces) profileTools.push(extrudeRegion(face, vector, distance, endPlane, cad));
     tool = profileTools.length === 1 ? profileTools.pop() : cad.makeCompound(profileTools);
     if (params.operation === 'newBody') { validMaterialSolid(tool,cad,'拉伸结果'); result = tool; tool = null; return result; }
     const targetSolids = target.solids;
@@ -71,5 +120,5 @@ function buildIsolatedProfileExtrude(shapes, params, cad, savedPlaneNormal) {
     finally { solids.forEach(dispose); }
     return result;
   } catch (error) { dispose(result); throw Object.assign(error,{code:'PROFILE_EXTRUDE_INVALID'}); }
-  finally { faces.forEach(dispose); profileTools.forEach(dispose); [normal, center, bounds, tool].forEach(dispose); }
+  finally { faces.forEach(dispose); profileTools.forEach(dispose); [normal, center, bounds, tool, endPlane].forEach(dispose); }
 }

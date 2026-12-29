@@ -30,7 +30,7 @@ export function refreshCheckpointReferences(feature, inputs, cad, updates, histo
   }
   const refreshable = (feature.op === 'faceHole' && feature.params.followFace !== true) ||
     feature.op === 'surfaceBridge' || feature.op === 'blendCurve' || feature.op==='extendCurve'||feature.op==='splitCurve'||feature.op==='thickenFace';
-  const patterned=['linearPattern','circularPattern'].includes(history?.get(feature.refs?.[0])?.op);
+  const patterned=['linearPattern','circularPattern','pathPattern'].includes(history?.get(feature.refs?.[0])?.op);
   if (!patterned && !endPlaneOperations.has(feature.op) && !finishingOperations.has(feature.op) && !isSingleFaceLogo(feature) && feature.op!=='flattenFace' &&
       (!refreshable || !saved.bindings.some(({selection}) =>
         selection.anchors[0].role == null && selection.kind === (['faceHole','thickenFace'].includes(feature.op) ? 'face' : 'edge')))) return;
@@ -64,8 +64,12 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
       const read=id=>{
         const shape=inputs.get(id);
         if(!shape?.wrapped)throw staleTopology('unsupported',{sourceFeatureId:id});
-        return inspectReferenceGeometry(shape,cad,{bridgeCurves:bridge,extendedSelection:!bridge,
+        // A translated curve witness alone can land on a different copy.
+        // Require a station match also for selectors on secondary references.
+        const source=history?.get(id),path=source?.op==='pathPattern';
+        const geometry=inspectReferenceGeometry(shape,cad,{bridgeCurves:bridge&&!path,extendedSelection:!bridge,
           stableSheetRoles:['patchOpening','variableBridge','blendCurve'].includes(feature.op),stableRodRoles:feature.op==='rodJunction'});
+        return path?patternRoles(geometry,shape,cad,source,inputs):geometry;
       };
       const geometries=bridge?inspectSurfaceBridgeReferences(feature,read):
         new Map([...new Set(slots.map(slot=>slot.sourceFeatureId))].map(id=>[id,read(id)]));

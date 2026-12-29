@@ -7,7 +7,7 @@ const viewportPanels=[
   {id:'bookmarks',label:'观察机位',icon:['M3 6h5l2-2h4l2 2h5v14H3z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8']},
 ];
 const tabs = [
-  {id:'edit',label:'编辑',unfolded:true,groups:[['选择',['selectTool']],['复制粘贴',['copySelection','pasteSelection']],['变换',['moveTool','rotateTool','alignTool','resizeBody','copy','mirror']],['阵列',['linearPattern','circularPattern']],['组合与拆分',['group','explode','extractSolid']],['管理',['remove']]]},
+  {id:'edit',label:'编辑',unfolded:true,groups:[['选择',['selectTool']],['复制粘贴',['copySelection','pasteSelection']],['变换',['moveTool','rotateTool','alignTool','resizeBody','copy','mirror']],['阵列',['linearPattern','circularPattern','pathPattern']],['组合与拆分',['group','explode','extractSolid']],['管理',['remove']]]},
   {id:'path',label:'路径',unfolded:true,groups:[['空间线编辑',['blendCurve','joinCurves','extendCurve','splitCurve','mixedCurve']],['导入与绘制',['vectorImport','sketchProfile','spatialLine','spatialSpline','vectorProfile','helix']],['编辑曲线',['pathEdit','pathFillet','pathTrim','pathExtend','pathTrimCircle']],['闭合与尺寸',['profileRepair','profileConstraints','profileOffset']],['提取路径',['faceBoundary','planeSection','isoCurve']]]},
   {id:'create',label:'创建',groups:[['路径成型',['profileExtrude','sweep','revolve','loft'],{unfolded:true}],['直接成型',['badge','sketch','arcProfile','extrude','coil']],['高级成型',['referenceExtrude','curveSweep','referenceLoft','advancedLoft']],['脚本工作台',['jsWorkbenchSolid']]]},
   {id:'model',label:'实体',unfolded:true,groups:[['基本实体',['box','cylinder','cone','sphere','ellipsoid','torus']],['快捷模型',['quickModel']],['导入模型',['importAtFrame']]]},

@@ -7,6 +7,7 @@ import {guidedLoftFiniteExample} from './guided-loft-contract.js';
 const {matchTo:unusedGuidedMatch,...guidedExample}=guidedLoftFiniteExample;guidedExample.startCondition='G0';
 import {mechanicalDefaults,mechanicalExamples} from './mechanical-tool-contracts.js';
 export const operationDefaults = {deform:{},jsWorkbenchSolid:{},badge:{side:'single',direction:1,radiusMm:0},reliefShoulder:{}, meshReliefEdit:{},meshReliefPlate:{}, cylinder:{},sphere:{},cone:{radius1:10,radius2:0},torus:{},round:{mode:'auto',strength:.5}, roundEnd:{axis:'Y',direction:1,profileAxis:'Z'}, rounding:{strength:1}, autoRound:{}, smoothTransition: {}, box: {}, hole: { x: 0, y: 0, z: 0, axis: 'Z', direction: 1 },holeWizard:{kind:'plain',axis:'Z',direction:1,through:false},
+  pathPattern:{closed:false,orientation:'fixed',outputMode:'compound'},
   mirror:{plane:'XY',offsetMm:0,keepOriginal:false},linearPattern:{count:3,dx:0,dy:0,dz:0,outputMode:'compound'},circularPattern:{count:3,angle:360,axis:'Z',cx:0,cy:0,cz:0,outputMode:'compound'},
   multiHole: { axis: 'Z', direction: 1 }, multiPocket:{axis:'Z',direction:-1}, multiBoss:{axis:'Z',direction:1}, faceHole: { through: false }, fillet: {}, chamfer: {}, shell: {}, draftFaces:{}, extractFaces:{}, extractShell:{}, sketchProfile:{}, profileOffset:{}, profileRepair:{}, profileExtrude:{},...mechanicalDefaults };
 const triangle = [[-1, -1], [1, -1], [0, 1]];
@@ -34,6 +35,7 @@ export const operationExamples = {
   chamfer: { distance: 0.5, edgeIds: [0] }, shell: { thickness: 1, faceIds: [0] },
   slot: { length: 10, width: 3, depth: 5, x: 20, y: 15, z: 4, direction: -1 },
   projectedGroove: { faceId: 0, pointsMm: [[10,0,10],[7.071,7.071,10],[0,10,10]], widthMm: 2, depthMm: 0.6 },
+  pathPattern:{segments:[{type:'line',points:[[0,0,0],[40,0,0]]}],count:5},
   linearPattern: { count: 3, dx: 20 }, circularPattern: { count: 3, angle: 360, axis: 'Z' },
   split: { plane: 'XY', offset: 1 }, extractSolid: { solidIndex: 0 }, group: {}, union: {}, cut: {}, intersect: {},
   quickModel: { kind: 'tube' }, remove: {}, import: {},

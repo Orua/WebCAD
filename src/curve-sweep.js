@@ -4,11 +4,15 @@ import {buildSpineLoft} from './loft-spine.js';
 import {maxSegmentCornerDegrees, SHARP_CORNER_DEGREES, sharpSweepMessage} from './modeling/sweep-continuity.js';
 const MIN_TOLERANCE = 1e-5;
 const MAX_TOLERANCE = 0.5;
+const PATH_PLANE_TOLERANCE = 1e-6;
 const EPS = 1e-9;
 
 function fail(message) { throw new Error(`曲线扫掠失败：${message}`); }
 function distance(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
-function validPoint(point) { return Array.isArray(point) && point.length === 3 && point.every(Number.isFinite); }
+function validPoint(point) {
+  return Array.isArray(point) && point.length === 3
+    && Number.isFinite(point[0]) && Number.isFinite(point[1]) && Number.isFinite(point[2]);
+}
 function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
 function norm(v) { return Math.hypot(...v); }
 function tuple(value) {
@@ -18,12 +22,37 @@ function tuple(value) {
 }
 function dispose(value) { try { value?.delete?.(); } catch {} }
 
+function validatePathPlane(planeNormal, pathPoints, segments) {
+  if (!validPoint(planeNormal)) fail('planeNormal 须包含三个有限的 XYZ 分量');
+  const scale = Math.max(...planeNormal.map(Math.abs));
+  if (scale === 0) fail('planeNormal 不能为零向量');
+  // Scaling first keeps any finite nonzero normal usable, regardless of its magnitude.
+  const scaled = planeNormal.map(value => value / scale);
+  const length = norm(scaled);
+  const normal = scaled.map(value => value / length);
+  const origin = pathPoints[0];
+  const pointGroups = segments ? segments.map(segment => segment.points) : [pathPoints];
+  pointGroups.forEach((group, segmentIndex) => {
+    group.forEach((point, pointIndex) => {
+      const deviation = Math.abs(normal.reduce((sum, value, axis) => sum + value * (point[axis] - origin[axis]), 0));
+      if (!Number.isFinite(deviation) || deviation > PATH_PLANE_TOLERANCE) {
+        const location = segments ? `第 ${segmentIndex + 1} 段第 ${pointIndex + 1} 点` : `第 ${pointIndex + 1} 个路径点`;
+        fail(`${location}偏离 planeNormal 所定义的路径平面，偏差 ${deviation} mm（允许 ${PATH_PLANE_TOLERANCE} mm）`);
+      }
+    });
+  });
+  return normal;
+}
+
 export function buildCurveSweep(params, cad) {
   if (!params || !cad) fail('缺少参数或 CAD 适配器');
-  if(params.pathType==='spine')return buildSpineLoft(params,cad);
-  if(params.pathType==='sections')return buildSectionCurveLoft(params,cad);
-  const { pathType, points, segments, radius } = params;
+  const { pathType, points, segments, radius, planeNormal } = params;
   const section = params.section ?? 'round';
+  if (planeNormal !== undefined && (section === 'round' || pathType === 'spine' || pathType === 'sections')) {
+    fail('planeNormal 仅适用于 arc、spline 或 segments 搭配非圆截面');
+  }
+  if (pathType === 'spine') return buildSpineLoft(params, cad);
+  if (pathType === 'sections') return buildSectionCurveLoft(params, cad);
   if (!['round','chamferedSquare','ellipse','roundedRectangle'].includes(section)) fail('截面必须为 round、chamferedSquare、ellipse 或 roundedRectangle');
   if (params.closed !== undefined && typeof params.closed !== 'boolean') fail('closed 须为布尔值');
   if (params.closed === true && pathType !== 'segments') fail('closed:true 只用于分段路径');
@@ -63,7 +92,8 @@ export function buildCurveSweep(params, cad) {
   const span = Math.max(...pathPoints.map((point, i) => Math.max(...pathPoints.slice(i + 1).map(other => distance(point, other)), 0)));
   const frontWidth=section==='round'?2*radius:['ellipse','roundedRectangle'].includes(section)?sectionWidth:sectionSize;
   if (!span || frontWidth > span * 20) fail('截面相对路径过大，无法生成有效实体');
-  if (section !== 'round' && pathPoints.some(p=>Math.abs(p[2]-pathPoints[0][2])>1e-6)) fail('倒角方线和椭圆截面目前只支持同一 XY 平面的路径');
+  const pathPlaneNormal = planeNormal === undefined ? null : validatePathPlane(planeNormal, pathPoints, pathType === 'segments' ? segments : null);
+  if (section !== 'round' && !pathPlaneNormal && pathPoints.some(p=>Math.abs(p[2]-pathPoints[0][2])>PATH_PLANE_TOLERANCE)) fail('未指定 planeNormal 时非圆截面路径须在同一 XY 平面。斜面路径请提供放置前的路径平面法向。');
   const tolerance = params.tolerance ?? 0.01;
   if (!Number.isFinite(tolerance) || tolerance < MIN_TOLERANCE || tolerance > MAX_TOLERANCE) fail('样条公差必须在0.00001至0.5毫米之间');
   let edge, edges=[], circle, ellipse, drawing, plane, sketch, profile, spine, start, tangent, solid;
@@ -84,35 +114,41 @@ export function buildCurveSweep(params, cad) {
     if (!edge?.pointAt || !edge?.tangentAt) fail('CAD 路径边缺少 pointAt/tangentAt 接口');
     start = edge.pointAt(0);
     tangent = edge.tangentAt(0);
-    const tangentLength = norm(tuple(tangent));
+    const startTangent = tuple(tangent);
+    const tangentLength = norm(startTangent);
     if (!Number.isFinite(tangentLength) || tangentLength <= EPS) fail('路径起点切线无效');
     const center = tuple(start);
-    const normal = tuple(tangent);
     if (section === 'round') {
-      circle = cad.makeCircle(radius, center, normal);
+      circle = cad.makeCircle(radius, center, startTangent);
       profile = cad.assembleWire([circle]);
-    } else if (section === 'ellipse') {
-      const length=Math.hypot(normal[0],normal[1]);
-      if (length <= EPS) fail('椭圆截面路径起点切线不得垂直 XY 平面');
-      const radial=[normal[1]/length,-normal[0]/length,0];
-      ellipse=cad.makeEllipse(Math.max(sectionWidth,sectionDepth)/2,Math.min(sectionWidth,sectionDepth)/2,
-        center,normal,sectionDepth>sectionWidth?[0,0,1]:radial);
-      profile=cad.assembleWire([ellipse]);
     } else {
-      const length = Math.hypot(normal[0],normal[1]);
-      if (length <= EPS) fail('非圆截面路径起点切线不得垂直 XY 平面');
-      plane = new cad.Plane(center,[normal[1]/length,-normal[0]/length,0],normal);
-      if(section==='roundedRectangle'){
-        // Local X follows the in-plane bend normal (thickness); local Y spans strip width.
-        drawing=cad.drawRoundedRectangle(sectionDepth,sectionWidth,sectionCornerRadius);
-      }else{
-        const half=sectionSize/2,c=sectionChamfer;
-        drawing=cad.draw([-half+c,-half]).lineTo([half-c,-half]).lineTo([half,-half+c])
-          .lineTo([half,half-c]).lineTo([half-c,half]).lineTo([-half+c,half])
-          .lineTo([-half,half-c]).lineTo([-half,-half+c]).close();
+      const radial = pathPlaneNormal ? cross(startTangent, pathPlaneNormal) : [startTangent[1], -startTangent[0], 0];
+      const length = norm(radial);
+      if (!(length > EPS)) {
+        if (pathPlaneNormal) fail('路径起点切线不能平行于 planeNormal');
+        fail(`${section === 'ellipse' ? '椭圆截面' : '非圆截面'}路径起点切线不得垂直 XY 平面`);
       }
-      sketch=drawing.sketchOnPlane(plane);
-      profile=sketch.wire;
+      const radialDirection = radial.map(value => value / length);
+      if (section === 'ellipse') {
+        // Ellipse width is radial and depth is along the path plane normal.
+        const majorDirection = sectionDepth > sectionWidth ? (pathPlaneNormal ?? [0, 0, 1]) : radialDirection;
+        ellipse = cad.makeEllipse(Math.max(sectionWidth, sectionDepth) / 2, Math.min(sectionWidth, sectionDepth) / 2,
+          center, startTangent, majorDirection);
+        profile = cad.assembleWire([ellipse]);
+      } else {
+        plane = new cad.Plane(center, radialDirection, startTangent);
+        if(section==='roundedRectangle'){
+          // Local X follows the in-plane bend normal (thickness); local Y spans strip width.
+          drawing=cad.drawRoundedRectangle(sectionDepth,sectionWidth,sectionCornerRadius);
+        }else{
+          const half=sectionSize/2,c=sectionChamfer;
+          drawing=cad.draw([-half+c,-half]).lineTo([half-c,-half]).lineTo([half,-half+c])
+            .lineTo([half,half-c]).lineTo([half-c,half]).lineTo([-half+c,half])
+            .lineTo([-half,half-c]).lineTo([-half,-half+c]).close();
+        }
+        sketch=drawing.sketchOnPlane(plane);
+        profile=sketch.wire;
+      }
     }
     const transitionMode = params.transitionMode ?? (pathType==='segments'&&params.closed!==true ? 'transformed' : 'right');
     if (!['transformed','right','round'].includes(transitionMode)) fail('transitionMode 须为 transformed、right 或 round');
@@ -126,12 +162,13 @@ export function buildCurveSweep(params, cad) {
     const solids = solid.solids;
     try { if (Array.isArray(solids) && solids.length !== 1) fail('CAD 内核未生成单一有效实体'); }
     finally { solids?.forEach(dispose); }
-    if (pathType==='segments') {
+    if (pathType==='segments' || pathPlaneNormal) {
       const checker=new (cad.getOC().BRepCheck_Analyzer)(solid.wrapped,true,false,false);
       try {
         if (!checker.IsValid()) {
-          const z0=segments[0].points[0][2];
-          const nonPlanar=params.closed===true&&segments.some(segment=>segment.points.some(point=>Math.abs(point[2]-z0)>1e-6));
+          if (pathType !== 'segments') fail('扫掠拓扑无效');
+          const z0=pathPoints[0][2];
+          const nonPlanar=!pathPlaneNormal&&params.closed===true&&pathPoints.some(point=>Math.abs(point[2]-z0)>PATH_PLANE_TOLERANCE);
           fail(nonPlanar
             ? '分段扫掠拓扑无效。闭合非平面路径在切向不连续的折角处不能形成有效实体；请改到同一平面，或把折角做成切向连续的圆弧或更密的圆滑折线（正弦起伏可以提交）。对边整体抬到同一高度有时可以，单角抬高再回到原高度不行。closed:true 只用于 pathType:segments。'
             : '分段扫掠拓扑无效');

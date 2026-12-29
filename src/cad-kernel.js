@@ -107,6 +107,7 @@ import { buildReferenceLoft } from './reference-profile-loft.js';
 import { buildSmoothTransition } from './smooth-transition.js';
 import {buildBadge} from './modeling/manufacturing/badge-tool.js';
 import { buildEdgeBlend ,buildSelectorFillet} from './edge-blend.js';
+import {buildPathPattern,restorePathPatternReport} from './modeling/organization/path-pattern-output.js';
 import {patternOutput} from './modeling/organization/pattern-output.js';
 import {buildRoundTool,inspectRoundTool} from './modeling/rounding/round-tool.js';
 import {buildEndRounding} from './modeling/rounding/end-rounding.js';
@@ -138,7 +139,7 @@ import {measureRegionVolume} from './modeling/inspection/region-volume.js';
 // not OpenCascade's transient hash codes. It is also executable in Node tests.
 const dispose = value => { try { value?.delete(); } catch {} };
 function includeModelReports(body,shape){
-  for(const key of ['subdApproximation','surfaceFairingReport','surfaceSculptReport','surfaceFillReport','freeformReport','workbenchReport']){
+  for(const key of ['subdApproximation','surfaceFairingReport','surfaceSculptReport','surfaceFillReport','freeformReport','workbenchReport','pathPatternReport']){
     if(shape[key]!==undefined)body[key]=shape[key];
   }
 }
@@ -191,7 +192,7 @@ function axisVector(p) {
 function verifyRigidCopies(shape,feature,oc) {
   const {op,params:p} = feature;
   if (!(op==='mirror' && !p.variation && !p.linkedOverrides ||
-        (op==='linearPattern'||op==='circularPattern') && (p.outputMode??'compound')==='compound')) return false;
+        (op==='linearPattern'||op==='circularPattern'||op==='pathPattern') && (p.outputMode??'compound')==='compound')) return false;
   oc.BRepLib.UpdateTolerances(shape.wrapped,true);
   for (const [kind,cast] of [['face','Face'],['edge','Edge'],['vertex','Vertex']]) {
     for (const raw of cad.iterTopo(shape.wrapped,kind)) {
@@ -842,6 +843,7 @@ export class CadKernel {
         } catch (error) { dispose(result); throw error; } finally { dispose(tool); }
       }
       case 'holeWizard': return buildHoleWizard(source(),p,cad,frame);
+      case 'pathPattern': return buildPathPattern(source(),p,cad,frame);
       case 'linearPattern': {
         const shape = source(), count = instanceCount(p), delta = vector([finite(p, 'dx'), finite(p, 'dy'), finite(p, 'dz')]);
         if (delta.every(v => v === 0)) throw new Error('线性阵列的位移不能全部为 0');
@@ -1595,6 +1597,7 @@ export class CadKernel {
               }
               shape=cad.deserializeShape(new TextDecoder().decode(checkpoint));
               restoreCheckpointReports(shape,feature.compiledCheckpoint.reports);
+              if(feature.op==='pathPattern'&&!shape.pathPatternReport)restorePathPatternReport(shape,feature);
               if(feature.compiledCheckpoint.faceOriginSignatures)restoreFaceOrigins(shape,feature.compiledCheckpoint.faceOriginSignatures,{defer:true});
               if(feature.compiledCheckpoint.booleanReport)shape.booleanReport=feature.compiledCheckpoint.booleanReport;
               if(feature.compiledCheckpoint.blendReport)shape.blendReport=feature.compiledCheckpoint.blendReport;
@@ -1716,7 +1719,7 @@ export class CadKernel {
       this.shapes.forEach((shape, id) => { if (!reused.has(id) && !next.has(id)) dispose(shape); });
       this.shapes.forEach((shape, id) => { if (next.has(id) && next.get(id) !== shape && !reused.has(id)) dispose(shape); });
       this.workbenchPrefix=workbenchStore;
-      this.patternSources=new Map(features.filter(f=>['linearPattern','circularPattern'].includes(f.op))
+      this.patternSources=new Map(features.filter(f=>['linearPattern','circularPattern','pathPattern'].includes(f.op))
         .map(f=>[f.id,structuredClone({op:f.op,params:f.params,refs:f.refs,placement:f.placement})]));
       this.shapes = next; this.active = active; this.historySignature = signatures; this.importsSignature = importsSignature; this.renderCache = nextRenderCache;
       this.featureFingerprints=fingerprints;

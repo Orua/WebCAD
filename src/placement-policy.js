@@ -8,7 +8,7 @@ const category={
   C:['ellipsoid','guidedLoft','subdBody','meshReliefPlate','meshHeightfieldRelief','box','cylinder','sphere','cone','torus','extrude','revolve','sweep','loft','quickModel','vectorProfile','arcProfile','sketchProfile','curveSweep','advancedLoft','fittedSurface','import','jsWorkbenchSolid'],
   T:['hole','holeWizard','multiHole','slot','multiPocket','multiBoss'],
   S:['faceHole','logo'],
-  X:['transform','copy','mirror','linearPattern','circularPattern','split','planeSection','referenceExtrude'],
+  X:['transform','copy','mirror','linearPattern','circularPattern','pathPattern','split','planeSection','referenceExtrude'],
   N:['deform','raisedSpan','groupedCut','boundedFillet','patchOpening','meshReconstruct','scultaPart','projectedGroove','bumpSet','badge','tap','reliefShoulder','meshReliefEdit','referenceLoft','faceExtrude','thickenFace','round','roundEnd','rounding','fillet','chamfer','shell','draftFaces','autoRound','smoothTransition','union','meshBoolean','cut','intersect','group','extractSolid','extractShell','extractFaces','faceBoundary','sewFaces','surfaceTrim','profileOffset','profileRepair','profileExtrude','remove'],
   L:['curvedLogo'],
 };

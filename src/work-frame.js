@@ -59,7 +59,7 @@ export function newFeaturePlacement(placement,system,op){
 export function resolvePlacement(placement,system,op,params={}){
   if(placement===undefined)return undefined;
   const policy=placementPolicy(op);
-  const spatialAxisOps=['transform','copy','mirror','linearPattern','circularPattern','split','planeSection','referenceExtrude'];
+  const spatialAxisOps=['transform','copy','mirror','linearPattern','circularPattern','pathPattern','split','planeSection','referenceExtrude'];
   if(!['C','T'].includes(policy)&&!spatialAxisOps.includes(op)&&!['faceHole','logo'].includes(op))fail('PLACEMENT_NOT_APPLICABLE','args.placement',`${op} placement is not enabled for this operation`);
   fields(placement,['version','frame','sourceAnchor'],'args.placement');
   if(placement.version!==1)fail('FRAME_INVALID','args.placement.version','Unsupported placement version');
@@ -128,6 +128,8 @@ export function describeResolvedPlacement(op,params={},resolved){
   if(['faceHole','logo'].includes(op))return {...base,worldPoint:point(params.point),worldAxis:vector([0,0,1])};
   if(['multiHole','multiBoss'].includes(op))return {...base,worldPoints:(params.points||[]).map(point),worldAxis:vector(axis.map(v=>v*(params.direction??1)))};
   if(op==='multiPocket')return {...base,worldPoints:(params.pockets||[]).map(p=>point([p.x,p.y,p.z])),worldAxis:vector(axis.map(v=>v*(params.direction??-1)))};
+  if(op==='pathPattern')return {...base,worldSegments:params.segments.map(({type,points})=>({type,points:points.map(point)})),
+    ...(params.planeNormal?{worldAxis:vector(params.planeNormal)}:{})};
   if(op==='linearPattern')return {...base,worldVector:vector([params.dx??0,params.dy??0,params.dz??0]),originUsage:'none'};
   if(op==='circularPattern')return {...base,worldPoint:point([params.cx??0,params.cy??0,params.cz??0]),worldAxis:vector(axis)};
   if(['mirror','split','planeSection'].includes(op)){const name=params.plane||'XY',offset=params.offset??0,localPoint=name==='XY'?[0,0,offset]:name==='XZ'?[0,offset,0]:[offset,0,0],normal=name==='XY'?[0,0,1]:name==='XZ'?[0,-1,0]:[1,0,0];return {...base,worldPlane:{point:point(localPoint),normal:vector(normal)}};}

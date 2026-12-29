@@ -8,7 +8,20 @@ export const advancedFields = {
   subdBody:[['cage','控制笼（vertices 顶点、faces 四边面、creases 折痕）',JSON.stringify(SUBD_EXAMPLE.cage),'jsonObject'],['brushes','笔刷记录（推拉、膨胀、平滑、压平、收缩、移动）','[]','json'],['detailLayer','局部细节层','', 'jsonObjectOptional'],['conversionMode','曲面转换','exactRegular',['fitted','exactRegular','adaptive','adaptiveSmooth','adaptiveStrict']],['sampleDepth','细分层数（3–6）',4,'integer'],['fitGrid','面片采样点数（5–17）',9,'integer'],['fittingTolerance','面片拟合公差 mm',.03,'positive'],['sewingTolerance','缝合公差 mm',.05,'positive']],
   autoRound:[['radius','圆边半径',0.1,'positive']],
   smoothTransition:[['radius','过渡半径',0.1,'positive']],
-  curveSweep: [['loftDegree','多截面放样最高次数',8,'number'],['stations','有序椭圆截面 JSON','[]','json'],['pathType','路径类型','arc',['arc','spline','segments','sections']],['points','单段路径点','10,0,0\n7.0710678118654755,7.0710678118654755,0\n0,10,0','points3'],['segments','连续线弧段 JSON','[{"type":"line","points":[[0,0,0],[5,0,0]]},{"type":"arc","points":[[5,0,0],[7,2,0],[5,4,0]]}]','json'],['section','截面类型','round',['round','chamferedSquare','ellipse','roundedRectangle']],['radius','圆截面半径',1,'positive'],['sectionSize','倒角方线边长',2,'positive'],['sectionChamfer','倒角切入量',0.5,'positive'],['sectionWidth','截面正面料宽',2.9,'positive'],['sectionDepth','截面侧深',4.3,'positive'],['sectionCornerRadius','圆角扁带截面R',0.2,'positive'],['closed','分段路径闭合',false,'boolean'],['tolerance','样条公差',0.01,'positive']],
+  // Keep the default arc recipe usable on its own. Mode-specific controls are mounted in path-tools.js.
+  curveSweep:[
+    ['pathType','路径类型','arc',['arc','spline','segments','spine','sections']],
+    ['points','路径点 X,Y,Z（mm）','10,0,0\n7.0710678118654755,7.0710678118654755,0\n0,10,0','points3'],
+    ['section','截面类型','round',['round','chamferedSquare','ellipse','roundedRectangle']],
+    ['radius','圆截面半径 mm',1,'positive'],
+  ],
+  pathPattern:[
+    ['count','数量（含原件，2–100）',5,'count'],
+    ['orientation','副本方向','fixed',['fixed','tangent']],
+    ['segments','连续线弧段（1–64 段，JSON）','[{"type":"line","points":[[0,0,0],[12,0,0]]},{"type":"arc","points":[[12,0,0],[26.14213562373095,5.85786437626905,0],[32,20,0]]}]','json'],
+    ['closed','首尾闭合，不重复末件',false,'boolean'],
+    ['outputMode','阵列结果','compound',['compound','fuse']],
+  ],
   advancedLoft: [['sections','截面 JSON','[{"z":0,"points":[[0,0],[10,0],[10,10],[0,10]]},{"z":10,"points":[[0,0],[8,0],[8,8],[0,8]]},{"z":20,"points":[[0,0],[6,0],[6,6],[0,6]]}]','json'],['ruled','直纹放样',false,'boolean'],['output','输出类型','solid',['solid','shell']]],
   curvedLogo: [['pointX','点击点 X（全局）',''],['pointY','点击点 Y（全局）',''],['pointZ','点击点 Z（全局）',''],['depth','加工深度',0.3,'positive'],['scale','LOGO 比例',1,'positive'],['angle','LOGO 旋转角',0],['offsetX','局部 X 偏移',0],['offsetY','局部 Y 偏移',0],['mirrorX','水平镜像',false,'boolean']]
   ,fittedSurface: [['points','曲面网格 JSON','[[[0,0,0],[1,0,0],[2,0,0]],[[0,1,0],[1,1,0.2],[2,1,0]],[[0,2,0],[1,2,0],[2,2,0]]]','json'],['tolerance','拟合公差',0.01,'positive'],['interpolation','点阵插值','approximate',['approximate','uniformCubic']]]
@@ -21,7 +34,8 @@ export const advancedNotes = {
   subdBody:'细节层在基形和笔刷之后求值。按原笼面的有序顶点选择父面，U 沿首边、V 沿末边反向，0.5 为中点。共享控制点只需编辑一次。关闭图层会保留记录。四瓣花可分别调整高低、外翻和偏转。衰减越大影响越集中。平滑四环模板可保护孔沿、底带或选定外廓，从 +X 方向起按 0 至 15 编号。先预览后应用，检查实体回执 detailLayer.protection 的抽样偏移。新建时优先精确转换规则面，非规则面按采样拟合。含折痕时沿用拟合。偏差加密按位置误差触发。光顺加密还会对缝合后夹角超过 0.30° 的非规则区间加密一次，每轴最多 17 点。未达目标时提示并保留经检查的初始曲面，严格模式拒绝结果，最终采样偏差须满足面片拟合公差，超限保留原模型。规则面精确转换适用于光滑四价邻域，回退原因见实体属性。建成后在属性中点「编辑控制笼」，调整原始点位并保留笔刷回放。编辑封闭、绕向一致的四边控制笼。顶点为毫米 XYZ，面是四个顶点序号；creases 使用 edge:[起点,终点]、sharpness:0–1，1 保留尖边。笔刷是按顺序保存的 {mode:"push"/"inflate"/"smooth"/"move"/"flatten"/"pinch",centerMm,radiusMm,falloff,strength 或 move 的 deltaMm}。可选 protectVertexIds 钉住本笔中列出的原始控制笼顶点序号；未列出的相邻顶点仍可移动，因此不会锁定拟合或极限曲面。先预览再应用，之后可在历史参数中继续编辑。结果为拟合并缝合的 B 样条实体，极点区域使用有误差检测的近似。',
   autoRound:'选一个实体，自动检测全部尖锐边，包括孔和文字边，统一倒圆。已相切接缝会跳过。半径过大或某条边无法处理时整步拒绝，不默默跳过。完成后在属性或建模历史中修改半径，可更圆或退回；0.1 mm 为示例。',
   smoothTransition:'按 Ctrl 选择相交的多个面，将这些面之间的尖锐接缝联动倒圆；交汇处也一起求解。选择整个外壳的面可处理外缘，文字面须另选。半径过大、自交或目标接缝仍尖锐时拒绝。与未选面的结束边界仍可能锐利，将单独报告。完成后可在属性修改原步骤半径，不重复叠加加工。默认 0.1 mm 是示例；预览后确认。',
-  curveSweep:'sections 为 2–24 个有序椭圆截面，每项明确 centerMm、normal、widthDirection、widthMm、depthMm；支持料宽和侧深变化，开口实体，不保证源件等价。圆弧恰好三个 XYZ 点；样条为 3–30 点的公差内逼近。segments 为 2–64 段连续直线/三点圆弧，前段末点须与后段起点相同；闭环须选 closed。round 使用半径；chamferedSquare 使用边长和倒角切入量；ellipse 独立输入正面料宽与侧深。非圆截面路径须同处 XY 平面。单位 mm。',
+  curveSweep:'按行进方向输入路径，单位 mm。变宽或扭转选脊线，逐个指定截面选有序截面。',
+  pathPattern:'首件保留原位，按弧长等距复制。路径起点是旋转基准，原件偏移会保留。开路包含两端，融合须连成一个实体。',
   advancedLoft:'2–12 个 XY 多边形截面，每项包含 z 与 points。z 递增、相同点数及绕序，并保持对应起点；取消直纹可生成平滑过渡。shell 是未封口曲面壳，不是实体。',
   fittedSurface:'输入 3–12 行 × 3–12 列 XYZ 点阵，相邻行列对应相邻位置。只拟合一张面，非任意散点自动重建；公差 0.00001–0.5 mm。均匀参数点阵可选 uniformCubic，按行列参数精确插值；默认 approximate 保留旧拟合。生成后可选面增厚。',
   curvedLogo:'先选择单一封闭实体的一张曲面并点击中心（显示网格点在 0.1 mm 内吸附到精确面）。轮廓正交投影，再沿局部法向等深凹刻；不跨面、接缝，不允许穿壁，不支持凸字或拔模。',

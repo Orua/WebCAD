@@ -196,9 +196,16 @@
   },
   "curveSweep": {
     "sourcePaths": [
-      "src/section-curve-loft.js"
+      "src/section-curve-loft.js",
+      "src/curve-sweep.js",
+      "src/loft-spine.js",
+      "src/arc-length.js"
     ],
     "testIds": [
+      "tests/spine-arc-length.test.mjs",
+      "tests/tilted-curve-sweep.test.mjs",
+      "tests/curve-sweep-contract.test.mjs",
+      "tests/path-tools-history.test.mjs",
       "tests/operation-contract.test.mjs",
       "tests/local-checkpoint.test.mjs",
       "tests/rebuild-pool.test.mjs"
@@ -213,6 +220,38 @@
       "LOFT_SHAPE_EMPTY",
       "LOFT_VOLUME_MISMATCH",
       "PARAM_SCHEMA_INVALID"
+    ]
+  },
+  "pathPattern": {
+    "sourcePaths": [
+      "src/modeling/organization/path-pattern.js",
+      "src/modeling/organization/path-pattern-output.js",
+      "src/modeling/organization/pattern-output.js"
+    ],
+    "testIds": [
+      "tests/path-pattern.test.mjs",
+      "tests/path-tools-contract.test.mjs",
+      "tests/path-tools-history.test.mjs",
+      "tests/pattern-and-section-regression.test.mjs"
+    ],
+    "codes": [
+      "GEOMETRY_INVALID",
+      "PARAM_RANGE_INVALID",
+      "PARAM_SCHEMA_INVALID"
+    ]
+  },
+  "profileExtrude": {
+    "sourcePaths": [
+      "src/modeling/profiles/profile-extrude.js",
+      "src/modeling/profiles/material-validation.js"
+    ],
+    "testIds": [
+      "tests/oblique-profile-extrude.test.mjs",
+      "tests/path-tools-history.test.mjs",
+      "tests/operation-contract.test.mjs"
+    ],
+    "codes": [
+      "PROFILE_EXTRUDE_INVALID"
     ]
   },
   "tap": {

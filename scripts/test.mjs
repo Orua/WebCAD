@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const groups = {
   contracts: [
+    'path-tools-contract','path-tools-ui',
     'accepted-capabilities','browser-geometry',
     'performance-preparation','performance-runtime','performance-api','performance-viewport','performance-quality-install',
     'public-edition',
@@ -42,6 +43,7 @@ const groups = {
     'button-quick-models','freeform-tools','space-curves','curve-contacts','surface-construction','advanced-curves','transition-analysis','curve-construction','surface-fill','workbench-api-catalog','workbench-isolation-boundary','workbench-isolation','workbench-provenance',
   ],
   kernel: [
+    'spine-arc-length','tilted-curve-sweep','path-pattern','oblique-profile-extrude','path-tools-history',
     'resize-and-history-regression','parametric-support-regression',
     'turned-stock-regression',
     'pattern-and-section-regression',

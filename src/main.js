@@ -98,6 +98,7 @@ import { evaluateDocumentParameters, evaluateNamedParameters, patchDocumentParam
 import { t, getLanguage, setLanguage } from './i18n.js';
 import { referenceNames } from './reference-tool-fields.js';
 
+import {isPathTool, pathCommandArgs} from './ui/forms/path-tools.js';
 import { adaptUISelection } from './ui-selection-adapter.js';
 import { createCommandService, sameFeatureEdit } from './command-service.js';
 import {createReferenceSystem,validateReferenceSystem,resolvePlacement,validateResolvedPlacement,describeResolvedPlacement} from './work-frame.js';
@@ -110,7 +111,7 @@ import {clearOccupiedAnchor} from './anchor-clearance.js';
 import {formatBodyCount} from './count-summary.js';
 import {bodyState,bodyWarnings,deferredMetricFields} from './body-state.js';
 import {webcadShortcut} from './webcad-shortcuts.js';
-import { normalizeOperationParams, normalizeOperationPatch, migratedOperationIds, getOperation, legacySweepWarnings, ignoredSweepLaws, validateEditedOperation, validateOperationExample } from './operation-registry.js';
+import { normalizeOperationParams, normalizeOperationPatch, migratedOperationIds, getOperation, legacySweepWarnings, validateOperationExample } from './operation-registry.js';
 import {mechanicalIds,mechanicalNames,mechanicalRefRange} from './mechanical-tool-contracts.js';
 import {resolveProfileRecipe,constrainProfileRecipe} from './modeling/profiles/profile-constraint-history.js';
 import {classifyFile,extensionOf,assertOpenAllowed,assertNewAllowed,assertOpenable,assertInsertable,dropDecision,INSERT_EXTENSIONS} from './open-import-policy.js';
@@ -130,7 +131,7 @@ const pageSessionId=crypto.randomUUID();
 const startupRequestedDocumentId=requestedDocumentId(location.search);let requestedDocumentHold=startupRequestedDocumentId?{documentId:startupRequestedDocumentId,blankDocumentId:null}:null;
 let documentInstanceId=crypto.randomUUID(),lastWarnings=[],persistenceCheckpoint='pending';
 const clone = cloneAssetDocument;
-const labels = {raisedSpan:'悬起搭接',groupedCut:'分组减料',boundedFillet:'限界圆角',patchOpening:'跨面补口',scultaPart:'Sculta 参数重建',meshReconstruct:'网格曲面重建',meshReliefPlate:'浮雕网格底板',meshHeightfieldRelief:'高度图浮雕',meshBoolean:'网格布尔合并',meshReliefEdit:'网格局部修高',round:'圆润',roundEnd:'端头圆润',rounding:'自动打磨',autoRound:'整件圆边',smoothTransition:'平滑过渡',box:'长方体',cylinder:'圆柱',sphere:'球体',cone:'圆锥',torus:'圆环',extrude:'拉伸',revolve:'旋转成型',transform:'变换',copy:'复制',mirror:'镜像',union:'合并',cut:'切除',intersect:'求交',fillet:'圆角',chamfer:'倒角',shell:'抽壳',hole:'打孔',linearPattern:'直线阵列',circularPattern:'环形阵列',import:'导入',remove:'删除'};
+const labels = {raisedSpan:'悬起搭接',groupedCut:'分组减料',boundedFillet:'限界圆角',patchOpening:'跨面补口',scultaPart:'Sculta 参数重建',meshReconstruct:'网格曲面重建',meshReliefPlate:'浮雕网格底板',meshHeightfieldRelief:'高度图浮雕',meshBoolean:'网格布尔合并',meshReliefEdit:'网格局部修高',round:'圆润',roundEnd:'端头圆润',rounding:'自动打磨',autoRound:'整件圆边',smoothTransition:'平滑过渡',box:'长方体',cylinder:'圆柱',sphere:'球体',cone:'圆锥',torus:'圆环',extrude:'拉伸',revolve:'旋转成型',transform:'变换',copy:'复制',mirror:'镜像',union:'合并',cut:'切除',intersect:'求交',fillet:'圆角',chamfer:'倒角',shell:'抽壳',hole:'打孔',linearPattern:'直线阵列',circularPattern:'环形阵列',pathPattern:'路径阵列',import:'导入',remove:'删除'};
 let documentModel=emptyDocument(),bodies=[],selectedIds=[],selectedTopology=null,busy=false,kernelReady=false,dirty=false;
 const agentStateListeners=new Set();
 function notifyAgentState(){for(const listener of agentStateListeners)try{listener();}catch{}}
@@ -320,16 +321,18 @@ const ui=createUI(document.getElementById('app'),{
   onEditFeature:(id,params,name)=>{
     assertHumanEditing();
     const feature=documentModel.features.find(f=>f.id===id);
-    const merged=intentForUIParameterEdit(feature?.op,{...feature?.params,...params});
-    if(feature?.op==='curveSweep'){
-      // The inspector has no law inputs. It carries other stored fields through the form.
-      const patch={...params};
-      for(const key of ignoredSweepLaws(feature.params))delete patch[key];
-      validateEditedOperation(feature.op,feature.params,patch,merged);
+    if(isPathTool(feature?.op)){
+      return runEditorAction('feature.edit',{featureId:id,params,...(name?{name}:{})},{fromUI:true})
+        .then(result=>{ui.clearPropertyDraft();return result;});
     }
+    const merged=intentForUIParameterEdit(feature?.op,{...feature?.params,...params});
     return editFeature(id,merged,name).then(result=>{ui.clearPropertyDraft();return result;});
   },
-  onPreviewFeatureEdit:(featureId,params)=>{const feature=documentModel.features.find(f=>f.id===featureId);params=intentForUIParameterEdit(feature?.op,{...feature?.params,...params});return runEditorAction('preview.start',{featureEdit:{featureId,params}},{fromUI:true});},
+  onPreviewFeatureEdit:(featureId,params,name)=>{
+    const feature=documentModel.features.find(f=>f.id===featureId);
+    if(!isPathTool(feature?.op))params=intentForUIParameterEdit(feature?.op,{...feature?.params,...params});
+    return runEditorAction('preview.start',{featureEdit:{featureId,params,...(name?{name}:{})}},{fromUI:true});
+  },
   onPatchParameters:args=>runEditorAction('document.parameters',args,{fromUI:true}),
   onSetSuppressed:(featureId,suppressed)=>runEditorAction('feature.edit',{featureId,params:{},suppressed},{fromUI:true}),
   onPrepareReliefTopologyUpgrade:(featureId,maskStrategy)=>pageAPI.prepareReliefTopologyUpgrade({context:pageAPI.createRequestContext(),featureId,...(maskStrategy?{maskStrategy}:{})}),
@@ -705,7 +708,7 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
       const work=next.referenceSystem.workFrame,clear=clearOccupiedAnchor(work.origin,result.bodies);
       if(clear!==work.origin){work.origin=clear;work.frameVersion++;work.sourceLabel='自动避让模型';work.provenance={kind:'manual'};}
     }
-    const insertedObject=record&&!restoring&&next.features.some(f=>!documentModel.features.some(old=>old.id===f.id)&&(placementPolicy(f.op)==='C'||['copy','mirror','linearPattern','circularPattern'].includes(f.op)||f.op==='profileExtrude'&&f.params.operation==='newBody'));
+    const insertedObject=record&&!restoring&&next.features.some(f=>!documentModel.features.some(old=>old.id===f.id)&&(placementPolicy(f.op)==='C'||['copy','mirror','linearPattern','circularPattern','pathPattern'].includes(f.op)||f.op==='profileExtrude'&&f.params.operation==='newBody'));
     const newQuickModels=record&&!newInstance&&documentModel.documentId===next.documentId?next.features.filter(f=>f.op==='quickModel'&&!documentModel.features.some(old=>old.id===f.id)):[];
     // Anchors and retained history can grow after preflight. Validate the final
     // snapshot before changing undo/redo, revision, or the authoritative model.
@@ -762,7 +765,7 @@ function featureDocument(op,params={},explicitRefs=[],name,placement,draftId=cry
   if(op==='bumpSet')params={requireConnected:true,...params,requireExposed:true};
   const detailRanges={raisedSpan:{min:1,max:8},groupedCut:{min:2,max:33},boundedFillet:{min:1,max:1},patchOpening:params.mode==='polygon'?{min:1,max:8}:params.mode==='rim'?{min:1,max:1}:{min:2,max:2}};
   const mechanicalRange=mechanicalIds.includes(op)?mechanicalRefRange(op,params):Object.hasOwn(detailRanges,op)?detailRanges[op]:null;
-  const refs=[];const selection=explicitRefs;const single=['deform','meshReconstruct','bumpSet','badge','meshReliefEdit','reliefShoulder','round','roundEnd','rounding','autoRound','smoothTransition','transform','copy','mirror','fillet','chamfer','shell','hole','holeWizard','draftFaces','multiHole','multiPocket','multiBoss','slot','projectedGroove','linearPattern','circularPattern','split','extractSolid','extractShell','tap','faceHole','faceExtrude','logo','curvedLogo','thickenFace','extractFaces'];
+  const refs=[];const selection=explicitRefs;const single=['deform','meshReconstruct','bumpSet','badge','meshReliefEdit','reliefShoulder','round','roundEnd','rounding','autoRound','smoothTransition','transform','copy','mirror','fillet','chamfer','shell','hole','holeWizard','draftFaces','multiHole','multiPocket','multiBoss','slot','projectedGroove','linearPattern','circularPattern','pathPattern','split','extractSolid','extractShell','tap','faceHole','faceExtrude','logo','curvedLogo','thickenFace','extractFaces'];
   if(mechanicalRange){if(selection.length<mechanicalRange.min||selection.length>mechanicalRange.max)throw new Error(`此操作须明确提供 ${mechanicalRange.min===mechanicalRange.max?mechanicalRange.min:`${mechanicalRange.min}–${mechanicalRange.max}`} 个当前来源／目标对象。`);refs.push(...selection);}
   if([...single,'planeSection','faceBoundary','referenceExtrude','profileOffset','profileRepair'].includes(op)){
     if(selection.length!==1||!bodies.some(b=>b.id===selection[0]))throw new Error('请先选择一个当前实体。');
@@ -815,7 +818,7 @@ async function addFeature(op,params={},options={}){
   params=await resolveLogoParams(op,params,refs,options);
   params=await stampMachiningFace(op,params,refs,options);
   const {next,id}=featureDocument(op,params,refs,options.name,options.placement);
-  const insertOps=['vectorProfile','box','sphere','cylinder','cone','torus','extrude','revolve','copy','mirror','linearPattern','circularPattern','quickModel','sweep','loft'];
+  const insertOps=['vectorProfile','box','sphere','cylinder','cone','torus','extrude','revolve','copy','mirror','linearPattern','circularPattern','pathPattern','quickModel','sweep','loft'];
   const select=options.origin==='agent'?undefined:Object.hasOwn(options,'select')?options.select:insertOps.includes(op)?undefined:id;
   // Agent and UI creation share the frozen placement; overlap is meaningful in CAD.
   const result=await rebuild(next,{...options,select,fit:!bodies.length||insertOps.includes(op)});
@@ -1051,6 +1054,14 @@ async function previewFile(fileImport,identity,update=false){
   try{const result=await request('rebuild',{document:next});if(generation!==previewGeneration){await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;previewKernelCache=null;previewScopeReport=null;viewport.clearScopeOverlay();viewport.setBodies(bodies,documentModel.hidden);return false;}previewNext=next;previewIdentity=identity;previewKernelCache={worker,instance:documentInstanceId,revision,signature:JSON.stringify({imports:next.imports||{},features:next.features.map(geometryFeatureRecord)}),result};previewScopeReport=null;viewport.clearScopeOverlay();viewport.setBodies(result.bodies,next.hidden);viewport.setSelection([]);if(!bodies.length)viewport.fit();setStatus('文件插入预览未保存 · 应用或取消');return true;}
   catch(error){previewKernelCache=null;if(error.code==='PREVIEW_CANCELLED')return false;if(previousPreview&&previousIdentity?.previewId===identity?.previewId){const restored=await request('rebuild',{document:previousPreview});previewNext=previousPreview;previewIdentity=previousIdentity;viewport.setBodies(restored.bodies,previousPreview.hidden);}else{await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;viewport.setBodies(bodies,documentModel.hidden);}throw error;}
   finally{previewComputing=false;if(recoveryPromise)await recoveryPromise.catch(()=>{});setBusy(false);}
+}
+function isUIPathPreview(){
+  if(previewIdentity?.owner!=='ui'||!previewNext)return false;
+  const feature=previewIdentity.featureId?previewNext.features.find(f=>f.id===previewIdentity.featureId):previewNext.features.at(-1);
+  return isPathTool(feature?.op);
+}
+function finishPathPreview(action){
+  return runEditorAction(action,{previewId:previewIdentity.previewId,expectedGeneration:previewIdentity.generation},{fromUI:true});
 }
 async function cancelPreview(){viewport.clearRoundGuide();viewport.setErrorPoints([]);previewGeneration++;previewScopeReport=null;previewKernelCache=null;viewport.clearScopeOverlay();if(previewComputing){previewNext=null;previewIdentity=null;setBusy(true,'取消并恢复内核 / Cancel and recover kernel…');try{await restartWorker(Object.assign(new Error('Preview cancelled'),{code:'PREVIEW_CANCELLED'}));}finally{setBusy(false);}return;}if(!previewNext)return;setBusy(true,'取消预览 / Cancel preview…');try{await request('rebuild',{document:documentModel});previewNext=null;previewIdentity=null;viewport.setBodies(bodies,documentModel.hidden);viewport.setSelection(selectedIds,selectedTopology);}finally{setBusy(false);}}
 
@@ -1376,6 +1387,17 @@ async function performAction(action,params={}){
   if(action.startsWith('reference.')&&ui.hasActiveTask())return executeAI('reference_action',{referenceSystem:applyReferenceAction(documentModel.referenceSystem,action,params)},{fromUI:true,expectedRevision:revision});
   if(action.startsWith('reference.'))return runEditorAction(action,params);
   if(action==='language'){viewport.updateLanguage();refresh();return;}
+  const pathOp=action==='preview'?params.op:action;
+  if(isPathTool(pathOp)){
+    const preview=action==='preview';
+    const args=pathCommandArgs(getOperation(pathOp),preview?params.params:params,documentModel.referenceSystem.workFrame.frameVersion);
+    if(preview&&isUIPathPreview())await finishPathPreview('preview.cancel');
+    const result=await runEditorAction(preview?'preview.start':'feature.add',args,{fromUI:true});
+    return preview&&!result.preview?.active?false:result;
+  }
+  if((action==='cancelPreview'||action==='commitPreview')&&isUIPathPreview()){
+    return finishPathPreview(action==='commitPreview'?'preview.commit':'preview.cancel');
+  }
   if(action==='cancelPreview'){await cancelPreview();return;}
   if(action==='commitPreview'){if(!previewNext)throw new Error('No preview to apply');await rebuild(clone(previewNext));return true;}
   if(action==='heightfieldSculpt'){
