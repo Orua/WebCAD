@@ -2398,7 +2398,8 @@
         "src/modeling/freeform/construction-specs.js",
         "src/ui/forms/construction-fields.js",
         "src/modeling/freeform/gordon.js",
-        "src/modeling/freeform/network-surface.js"
+        "src/modeling/freeform/network-surface.js",
+        "src/modeling/freeform/surface-regularity.js"
       ],
       "localImpact": "Synchronize spline bases. Explicit homogeneous mode combines rational curves with different weights on open networks and checks the finished face in both directions.",
       "servicesImpact": "Fixed local WASM. No native service change.",
@@ -2472,7 +2473,9 @@
         "src/modeling/freeform/variable-bridge.js",
         "src/modeling/freeform/surface-bridge.js",
         "src/uniform-surface-grid.js",
-        "src/modeling/freeform/continuity/bridge-seams.js"
+        "src/modeling/freeform/continuity/bridge-seams.js",
+        "src/modeling/freeform/surface-regularity.js",
+        "src/modeling/surface-area.js"
       ],
       "localImpact": "Preserve boundary jets and add exact interior guide corrections, with dense fold, Jacobian and trimmed seam checks.",
       "servicesImpact": "Fixed local WASM. No native service change.",
@@ -2934,7 +2937,8 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/feature-references/pattern-roles.js"
       ],
       "localImpact": "Cut an exact capsule slot (two semicircles and two straight sides)",
       "servicesImpact": "Local execution; no Services algorithm change",
@@ -2943,7 +2947,8 @@
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/pattern-and-section-regression.test.mjs"
       ],
       "manualChecks": []
     },
@@ -3253,7 +3258,9 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/face-origins.js",
+        "src/modeling/feature-references/pattern-roles.js"
       ],
       "localImpact": "Cylindrical cut starting at global coordinates",
       "servicesImpact": "Local execution; no Services algorithm change",
@@ -3262,7 +3269,9 @@
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/face-origin-restore.test.mjs",
+        "tests/pattern-and-section-regression.test.mjs"
       ],
       "manualChecks": []
     },
@@ -3272,7 +3281,9 @@
         "src/cad-kernel.js",
         "src/operation-catalog.js",
         "src/operation-registry.js",
-        "src/modeling/manufacturing/hole-wizard.js"
+        "src/modeling/manufacturing/hole-wizard.js",
+        "src/modeling/face-origins.js",
+        "src/modeling/feature-references/pattern-roles.js"
       ],
       "localImpact": "Exact plain, counterbore, or countersink hole with flat or angled blind drill point",
       "servicesImpact": "Local execution; no Services algorithm change",
@@ -3282,7 +3293,9 @@
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
         "tests/operation-contract.test.mjs",
-        "tests/hole-wizard.test.mjs"
+        "tests/hole-wizard.test.mjs",
+        "tests/face-origin-restore.test.mjs",
+        "tests/pattern-and-section-regression.test.mjs"
       ],
       "manualChecks": []
     },
@@ -3291,7 +3304,9 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/face-origins.js",
+        "src/modeling/feature-references/pattern-roles.js"
       ],
       "localImpact": "Cut cylindrical holes sequentially at multiple global start points",
       "servicesImpact": "Local execution; no Services algorithm change",
@@ -3300,7 +3315,9 @@
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/face-origin-restore.test.mjs",
+        "tests/pattern-and-section-regression.test.mjs"
       ],
       "manualChecks": []
     },
@@ -3313,7 +3330,8 @@
         "src/operation-catalog.js",
         "src/operation-registry.js",
         "src/modeling/feature-references/profile-support.js",
-        "src/modeling/feature-references/pattern-roles.js"
+        "src/modeling/feature-references/pattern-roles.js",
+        "src/modeling/face-origins.js"
       ],
       "localImpact": "Drill inward from a planar face. Optional followFace is limited to verified parallel support planes with a recorded point.",
       "servicesImpact": "Local execution; no Services algorithm change",
@@ -3325,7 +3343,8 @@
         "tests/operation-contract.test.mjs",
         "tests/oblique-profile-extrude.test.mjs",
         "tests/pattern-and-section-regression.test.mjs",
-        "tests/freeform-editor-follow-face.test.mjs"
+        "tests/freeform-editor-follow-face.test.mjs",
+        "tests/face-origin-restore.test.mjs"
       ],
       "manualChecks": []
     },
@@ -3352,7 +3371,8 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/feature-references/pattern-roles.js"
       ],
       "localImpact": "Linear copies as a compound or explicitly fused solid",
       "servicesImpact": "Local execution; no Services algorithm change",
@@ -3361,7 +3381,8 @@
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/pattern-and-section-regression.test.mjs"
       ],
       "manualChecks": []
     },
@@ -3401,7 +3422,8 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/feature-references/pattern-roles.js"
       ],
       "localImpact": "Rotated copies as a compound or explicitly fused solid",
       "servicesImpact": "Local execution; no Services algorithm change",
@@ -3410,7 +3432,8 @@
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/pattern-and-section-regression.test.mjs"
       ],
       "manualChecks": []
     },
@@ -3473,7 +3496,8 @@
         "services/WebCADServices/native/occt-worker",
         "services/WebCADServices/src/WebCADServices.Runtime",
         "src/modeling/face-origins.js",
-        "src/workbench/hole-rim.js"
+        "src/workbench/hole-rim.js",
+        "src/modeling/feature-references/geometry.js"
       ],
       "schemaFiles": [
         "contracts/services/v1/execution-routing.json"
@@ -3504,7 +3528,8 @@
         "tests/semantic-blend-integration.test.mjs",
         "tests/face-origin-restore.test.mjs",
         "tests/local-checkpoint.test.mjs",
-        "tests/rebuild-pool.test.mjs"
+        "tests/rebuild-pool.test.mjs",
+        "tests/freeform-editor-references.test.mjs"
       ],
       "manualChecks": [],
       "localImpact": "Browser OCCT with exact source checks and transactional commit.",
@@ -3542,7 +3567,9 @@
         "src/modeling/rounding/section-metrics.js",
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/feature-references/geometry.js",
+        "src/modeling/feature-references/pattern-roles.js"
       ],
       "localImpact": "Browser OCCT with exact source checks and transactional commit.",
       "servicesImpact": "No geometry transport.",
@@ -3558,7 +3585,9 @@
         "tests/blend-radius-page.test.mjs",
         "tests/blend-radius-search.test.mjs",
         "tests/local-checkpoint.test.mjs",
-        "tests/rebuild-pool.test.mjs"
+        "tests/rebuild-pool.test.mjs",
+        "tests/freeform-editor-references.test.mjs",
+        "tests/pattern-and-section-regression.test.mjs"
       ],
       "manualChecks": [],
       "nativeImpact": "Shared C++ routines linked with Emscripten."
@@ -3568,7 +3597,9 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/feature-references/geometry.js",
+        "src/modeling/feature-references/pattern-roles.js"
       ],
       "localImpact": "Equal-distance, two-distance or distance-angle chamfer of sharp edges",
       "servicesImpact": "Local execution; no Services algorithm change",
@@ -3577,7 +3608,9 @@
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/freeform-editor-references.test.mjs",
+        "tests/pattern-and-section-regression.test.mjs"
       ],
       "manualChecks": []
     },
@@ -3934,7 +3967,9 @@
         "src/cad-kernel.js",
         "src/operation-catalog.js",
         "src/operation-registry.js",
-        "src/modeling/feature-references/sheet-support.js"
+        "src/modeling/feature-references/sheet-support.js",
+        "src/surface-thickness.js",
+        "src/modeling/offset-curvature.js"
       ],
       "localImpact": "Normal offset of one face into a new solid",
       "servicesImpact": "Shared Services routing and capability checks apply",
@@ -3944,7 +3979,8 @@
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
         "tests/operation-contract.test.mjs",
-        "tests/freeform-editor-references.test.mjs"
+        "tests/freeform-editor-references.test.mjs",
+        "tests/planar-thickness-invariant.test.mjs"
       ],
       "manualChecks": []
     },

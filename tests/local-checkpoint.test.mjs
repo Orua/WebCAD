@@ -16,7 +16,7 @@ test('solver guards reject old baked shapes and their descendants without expiri
       const revised=op==='curveSweep'||op==='gordonSurface'||(id==='m'&&op==='cut');
       const old=contractHash({recipe:geometryRecipeFingerprint(d,id),upstreamArtifacts:[],semanticVersion:LOCAL_REBUILD_SEMANTICS,
         ...(revised?{solverRevision:'path-surface-2'}:{})});
-      assert.equal(localCheckpointFingerprint(d,id)===old,['gordonSurface','box'].includes(op),op+'/'+id);
+      assert.equal(localCheckpointFingerprint(d,id)===old,op==='box',op+'/'+id);
     }
   }
 });
@@ -29,6 +29,20 @@ test('a new surface support invalidates previously checked cap and trim descenda
     ['draftByPlane','shell',null,true],
     ['pathPattern','faceHole','path-surface-2',true],
     ['pathPattern','transform','path-surface-2',false],
+    ['linearPattern','slot','path-surface-2',true],
+    ['slot','transform',null,false],
+    ['thickenFace','copy',null,true],
+    ['joinSurfaces','transform','surface-support-4',true],
+    ['gordonSurface','surfaceTrim','surface-support-4',true],
+    ['guidedLoft','copy','bounded-surface-3',true],
+    ['holeWizard','mirror','bounded-surface-3',true],
+    ['cut','chamfer','bounded-surface-3',true],
+    ['hole','linearPattern','path-surface-2',true],
+    ['faceHole','pathPattern','surface-support-4',true],
+    ['multiHole','mirror',null,true],
+    ['flattenFace','copy','bounded-surface-3',true],
+    ['slopeContinue','transform','bounded-surface-3',false],
+    ['variableBridge','transform','path-surface-2',true],
     ['curveSweep','transform','bounded-surface-3',false]
   ]){
     const d={imports:{},features:[{id:'base',op,params:{},refs:[]},{id:'use',op:child,params:{},refs:['base']}]};
@@ -36,6 +50,16 @@ test('a new surface support invalidates previously checked cap and trim descenda
       upstreamArtifacts:[],...(version?{solverRevision:version}:{})});
     assert.equal(localCheckpointFingerprint(d,'use')!==old,changed,op+'/'+child);
   }
+});
+
+test('an open Gordon sheet needs a verified normal field, even when all sampled normals agree',()=>{
+  const feature={op:'gordonSurface',params:{closedU:false,closedV:false}};
+  const r={kind:feature.op,weightMode:'compatible',minWeight:1,maxDeviationMm:0,
+    orientationCheck:'adjacent-uv-v1',areaMethod:'adaptive',areaMm2:120};
+  const keep=regularity=>hasSurfaceSolveReport(feature,{freeformReport:{...r,regularity}});
+  assert.equal(keep(),false);
+  assert.equal(keep({method:'surface-jacobian-hull-v1',patches:0}),false);
+  assert.equal(keep({method:'surface-jacobian-hull-v1',patches:12}),true);
 });
 
 test('pre-revision local BReps and their machined descendants rebuild without invalidating unrelated solids',async()=>{

@@ -631,6 +631,7 @@
       "src/modeling/freeform/construction-specs.js",
       "src/modeling/freeform/gordon.js",
       "src/modeling/freeform/network-surface.js",
+      "src/modeling/freeform/surface-regularity.js",
       "src/modeling/freeform/exact-input.js"
     ],
     "testIds": [
@@ -697,6 +698,8 @@
       "src/modeling/freeform/variable-bridge.js",
       "src/modeling/freeform/surface-bridge.js",
       "src/modeling/freeform/continuity/bridge-seams.js",
+      "src/modeling/freeform/surface-regularity.js",
+      "src/modeling/surface-area.js",
       "src/modeling/freeform/exact-input.js"
     ],
     "testIds": [

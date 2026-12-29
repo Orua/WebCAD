@@ -22,7 +22,10 @@ export function restoreCheckpointReports(shape,bundle){
 }
 
 // A bare BRep cannot recover the measured deviations to the original
-// samples or guides. Only the explicit new modes require these witnesses.
+// samples or guides, or the interval checks on the original control net.
+function checkedSurface(report){
+ return report?.method==='surface-jacobian-hull-v1'&&report.patches>0&&!report.reason;
+}
 export function hasSurfaceSolveReport({op,params:p},{freeformReport:r,loftReport}){
  if(op==='curveSweep'&&p.pathType==='spine'&&loftReport?.spineSolveVersion!==2)return false;
  if(op==='curveSweep'&&checksSpineCoverage(p)){
@@ -34,7 +37,9 @@ export function hasSurfaceSolveReport({op,params:p},{freeformReport:r,loftReport
     &&r.regularity?.method==='tensor-jacobian-v1';
  if(op==='gordonSurface'&&!p.closedU&&!p.closedV)
   return r?.kind===op&&r.weightMode===(p.weightMode??'compatible')&&r.minWeight>0&&Number.isFinite(r.maxDeviationMm)
-    &&r.orientationCheck==='adjacent-uv-v1'&&r.areaMethod==='adaptive'&&r.areaMm2>0;
+    &&r.orientationCheck==='adjacent-uv-v1'&&r.areaMethod==='adaptive'&&r.areaMm2>0&&checkedSurface(r.regularity);
+ if(op==='variableBridge'&&(r?.kind!==op||!checkedSurface(r.controls?.regularity)||
+    r.areaMethod!=='adaptive'||!(r.areaMm2>0)))return false;
  if(op==='variableBridge'&&p.localWeights?.length){
   const guard=r?.controls?.tensionGuard;
   if(r?.kind!==op||guard?.method!=='bridge-tension-bernstein-v1'||!(guard.intervals>0)||guard.reason)return false;
