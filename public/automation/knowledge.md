@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:abb06fb9042dd8f7e35af97824b5246a4a18dd67046a808423fc88352a7cb536
+API 2.2.0 · sha256:12b1579ce6c0cd335077a24bcb025864bfa9311d32586fe1a04749b693b9cdf8
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -63879,6 +63879,7 @@ workbench.invokeExtension: contextPolicy=revision
       "src/modeling/freeform/construction-specs.js",
       "src/modeling/freeform/gordon.js",
       "src/modeling/freeform/network-surface.js",
+      "src/modeling/freeform/surface-regularity.js",
       "src/modeling/freeform/exact-input.js"
     ]
   },
@@ -64413,7 +64414,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7dc4a1d6c3792fd140ebc5fd4d4adc89da3ae82ae74c1e0398a95789d164dea3"
+  "docsHash": "sha256:5815d6ece1542b09dafbcb6c5d20d1732665620658af28398c2d8e0263180522"
 }
 ```
 
@@ -165246,6 +165247,8 @@ workbench.invokeExtension: contextPolicy=revision
       "src/modeling/freeform/variable-bridge.js",
       "src/modeling/freeform/surface-bridge.js",
       "src/modeling/freeform/continuity/bridge-seams.js",
+      "src/modeling/freeform/surface-regularity.js",
+      "src/modeling/surface-area.js",
       "src/modeling/freeform/exact-input.js"
     ]
   },
@@ -165780,7 +165783,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3335a8e2a909925af94cb751260874b9b9a6d8402a349bbd47ba0b74de3f23ff"
+  "docsHash": "sha256:45ff84951d14a525eb759487748ee2dc74e5129067aa2474b1c16b1dfd7cff87"
 }
 ```
 

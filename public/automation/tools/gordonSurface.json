@@ -718,6 +718,7 @@
       "src/modeling/freeform/construction-specs.js",
       "src/modeling/freeform/gordon.js",
       "src/modeling/freeform/network-surface.js",
+      "src/modeling/freeform/surface-regularity.js",
       "src/modeling/freeform/exact-input.js"
     ]
   },
@@ -1252,5 +1253,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7dc4a1d6c3792fd140ebc5fd4d4adc89da3ae82ae74c1e0398a95789d164dea3"
+  "docsHash": "sha256:5815d6ece1542b09dafbcb6c5d20d1732665620658af28398c2d8e0263180522"
 }

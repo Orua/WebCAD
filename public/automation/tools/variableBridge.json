@@ -1037,6 +1037,8 @@
       "src/modeling/freeform/variable-bridge.js",
       "src/modeling/freeform/surface-bridge.js",
       "src/modeling/freeform/continuity/bridge-seams.js",
+      "src/modeling/freeform/surface-regularity.js",
+      "src/modeling/surface-area.js",
       "src/modeling/freeform/exact-input.js"
     ]
   },
@@ -1571,5 +1573,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:3335a8e2a909925af94cb751260874b9b9a6d8402a349bbd47ba0b74de3f23ff"
+  "docsHash": "sha256:45ff84951d14a525eb759487748ee2dc74e5129067aa2474b1c16b1dfd7cff87"
 }
