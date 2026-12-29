@@ -135,8 +135,23 @@ check('single and patterned lug fillets track their own hub endpoints',async k=>
     const round=f('round','fillet',{radius:.6,edgeIds:[0]},['u']);
     const d=await commit(k,doc([...lugs(8,many),round]));
     const before=volume(k,'round'),next=lugs(9,many);
-    await change(k,d,fs=>fs.splice(0,next.length,...next));
+    const edited=await change(k,d,fs=>fs.splice(0,next.length,...next));
     assert.ok(volume(k,'round')>before);
+    const edges=k.shapes.get('u').edges;
+    try{
+      const edge=edges[edited.features.at(-1).params.edgeIds[0]];
+      const point=edge.pointAt(.5);
+      try{const [x,y,z]=point.toTuple();near(x,(Math.sqrt(240)+18.5)/2);near(y,4);near(z,0);}
+      finally{point.delete();}
+    }finally{edges.forEach(e=>e.delete());}
+    if(many){
+      // Move a different station into exactly the same location.
+      const original=k.activeShape('round');
+      await assert.rejects(change(k,edited,fs=>{
+        Object.assign(fs[1].params,{x:-18.5});
+      }),{code:'STALE_REFERENCE'});
+      assert.equal(k.activeShape('round'),original);
+    }
   }
 });
 check('engraved and embossed marks keep height as the selected draft rotates',async k=>{

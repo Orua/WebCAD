@@ -151,6 +151,32 @@ function mergedRim(a,b,result,cad){
   }finally{for(const v of owned)v.delete();}
 }
 
+// Fusing a lug into a hub shortens its original straight edge. The hub
+// endpoint and outgoing direction identify the trim, but do not identify
+// the station. Prove that only one placed seed contains the whole trim.
+function trimmedHubOwner(source,history,inputs,hold){
+  if(source.op!=='union'||source.refs.length!==2)return;
+  const parts=source.refs.map(id=>history.get(id));
+  const array=parts.find(p=>p?.op==='circularPattern');
+  const hub=parts.find(p=>p?.op==='cylinder');
+  if(!array||!hub||array.params.outputMode!=='compound')return;
+  const seed=inputs.get(array.refs[0]);
+  if(!seed?.wrapped)return;
+  const lines=seed.edges.map(hold).filter(e=>e.geomType==='LINE').map(e=>[tuple(e.startPoint),tuple(e.endPoint)]);
+  const placed=transfers(array).flatMap((t,index)=>lines.map(([a,b])=>{
+    const start=t.point(a),delta=plus(t.point(b),start,-1),length=Math.hypot(...delta);
+    return {index,start,delta,length};
+  }));
+  return (row,edge)=>{
+    const ends=[tuple(edge.startPoint),tuple(edge.endPoint)];
+    const matches=placed.filter(({start,delta,length})=>length>1e-7&&ends.every(p=>{
+      const d=plus(p,start,-1),s=times(d,delta)/length;
+      return s>=-1e-7&&s<=length+1e-7&&Math.hypot(...cross(d,delta))<=length*1e-7;
+    }));
+    if(matches.length===1)return 'pattern:'+contractHash([hub.id,array.id,array.refs[0],matches[0].index,row.role]);
+  };
+}
+
 // A fused pattern can merge two semicircles into one edge and can reorder
 // faces. Match actual support geometry to copies of the original feature.
 // A shared support with multiple possible owners is never an instance key.
@@ -223,9 +249,11 @@ export function patternRoles(geometry,shape,cad,source,inputs,history){
       memo.set(feature,data);
       return data;
     }
-    const {roles}=derive(source,shape);
+    const {roles,items}=derive(source,shape);
+    const hubOwner=kind==='edges'&&rows.some(r=>r.role?.startsWith('["hub-line",'))?
+      trimmedHubOwner(source,history,inputs,hold):null;
     return rows.map(row=>{
-      const role=roles[row.id];
+      const role=hubOwner&&row.role?.startsWith('["hub-line",')?hubOwner(row,items[row.id]):roles[row.id];
       if(!role)return unproven(row);
       // Legacy exact-only anchors do not prove which upstream member occupied
       // these coordinates. Do not silently promote one to a new inherited role.
