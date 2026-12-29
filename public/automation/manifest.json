@@ -1,9 +1,9 @@
 {
   "version": "2.2.0",
-  "buildId": "12dfb03a7140332e216a941382f6cd5728326045-src-776de0b803565edd-working",
+  "buildId": "53497b58e76e0f026d097b352a14e995a50cc66b-src-d2e3add44598d5e3-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:1b01d274beb0b1271a26dd17a1a064c5c5eebf169311528345674f25acd78c7c",
-  "docsHash": "sha256:0f36fdf1ce6b80b2d5246a6b212a49443226c57804f9293971f1707e325f5e98",
+  "catalogHash": "sha256:3accef607e8cf8f1a5474148ba5f5e41854a303ced05759ee340626f1b929e99",
+  "docsHash": "sha256:942dba8871427626373b48a677049eaa0ae14b7ea8b3f49815d4f6598f0f734b",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -984,7 +984,7 @@
       "label": "绘制轮廓",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:be5c8fb75f3d8a96d6f224264e9fca38bece5d8a64d9a38a796b596d92f04004",
+      "docsHash": "sha256:8f36abbcc960049fa645b1b24a62697ac239eba883f0f73e501a2d46cf78fbe8",
       "url": "tools/sketchProfile.json"
     },
     {
@@ -1173,7 +1173,7 @@
       "label": "合并",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:87337e40659e2239b65cc2440f5697c61a7878bbe232f06bf6b2aa5d5fff4b37",
+      "docsHash": "sha256:121ef82fc5ad24d18d956fbfa602e580a3db346d1ef4b8c8b40642f029b598db",
       "url": "tools/union.json"
     },
     {

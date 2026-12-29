@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:1b01d274beb0b1271a26dd17a1a064c5c5eebf169311528345674f25acd78c7c
+API 2.2.0 · sha256:3accef607e8cf8f1a5474148ba5f5e41854a303ced05759ee340626f1b929e99
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -139694,7 +139694,7 @@ workbench.invokeExtension: contextPolicy=revision
               },
               "minItems": 2,
               "maxItems": 2,
-              "description": "XY coordinate in mm",
+              "description": "Lower-left XY bound of a rectangle, rounded rectangle or capsule. Dimensions extend along positive X and Y (mm).",
               "unit": "mm",
               "quantityKind": "length",
               "quantizationPolicy": "none"
@@ -139977,7 +139977,7 @@ workbench.invokeExtension: contextPolicy=revision
     "sketch intent"
   ],
   "description": "Create an editable exact 2D wire or planar face from stable analytic entities",
-  "schemaHash": "sha256:508cd5dadb41d2f4964744d9b7c936a3fe49f5409aec139de7830dbea6388bc5",
+  "schemaHash": "sha256:e2e52caa510e009d88ce9a3c4b995caea202803db6052cf85576a6e8193bfeb0",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -140898,7 +140898,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:be5c8fb75f3d8a96d6f224264e9fca38bece5d8a64d9a38a796b596d92f04004"
+  "docsHash": "sha256:8f36abbcc960049fa645b1b24a62697ac239eba883f0f73e501a2d46cf78fbe8"
 }
 ```
 
@@ -163344,7 +163344,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       "verifyMaterial": {
         "type": "boolean",
-        "description": "Opt-in local exact source-minus-result containment check before seam blending. Reject on missing material or failed verification; reports booleanReport.materialCoverage. Adds one Boolean cut per source; Does not change legacy topology strategy."
+        "description": "Opt-in local exact source-minus-result containment check before seam blending. Reject on missing material or failed verification; reports booleanReport.materialCoverage on success. If a source could not be checked, error.details.materialCoverage.failedSource identifies its source index and available object ID. Adds one Boolean cut per source; Does not change legacy topology strategy."
       },
       "requireConnected": {
         "type": "boolean",
@@ -163465,7 +163465,7 @@ workbench.invokeExtension: contextPolicy=revision
     "boolean"
   ],
   "description": "Fuse bodies",
-  "schemaHash": "sha256:d67cbc7992c63ac1df4924ad76a1791461b9856a7d522d4c6062060da27d101e",
+  "schemaHash": "sha256:ab7e25d2270944502f46711646ea9353f9618139ac40bc17daca9cb42d8769bf",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -163644,7 +163644,7 @@ workbench.invokeExtension: contextPolicy=revision
         }
       },
       "verifyMaterial": {
-        "meaning": "Opt-in local exact source-minus-result containment check before seam blending. Reject on missing material or failed verification; reports booleanReport.materialCoverage. Adds one Boolean cut per source; Does not change legacy topology strategy.",
+        "meaning": "Opt-in local exact source-minus-result containment check before seam blending. Reject on missing material or failed verification; reports booleanReport.materialCoverage on success. If a source could not be checked, error.details.materialCoverage.failedSource identifies its source index and available object ID. Adds one Boolean cut per source; Does not change legacy topology strategy.",
         "unit": "none",
         "range": [
           null,
@@ -164201,7 +164201,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:87337e40659e2239b65cc2440f5697c61a7878bbe232f06bf6b2aa5d5fff4b37"
+  "docsHash": "sha256:121ef82fc5ad24d18d956fbfa602e580a3db346d1ef4b8c8b40642f029b598db"
 }
 ```
 

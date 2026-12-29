@@ -3474,10 +3474,11 @@
         "src/cad-kernel.js",
         "src/operation-catalog.js",
         "src/operation-registry.js",
+        "src/modeling/union-material.js",
         "src/legacy-topology-policy.js",
         "src/rebuild-dispatch.js"
       ],
-      "localImpact": "Browser OCCT with exact source checks and transactional commit.",
+      "localImpact": "Browser OCCT with exact source checks and transactional commit. An unverified coverage check reports its source operand.",
       "servicesImpact": "No geometry transport.",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card; seamBetween, edgesNear and facesFromFeature selectors resolve against current geometry; explicit fuzzyMm/glue; bounded details identify participating tools or invalid transient topology; getState.kernelPerformance and optional local-rebuild persisted checkpoint, Native artifact gates unchanged",

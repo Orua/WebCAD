@@ -29,7 +29,7 @@
       },
       "verifyMaterial": {
         "type": "boolean",
-        "description": "Opt-in local exact source-minus-result containment check before seam blending. Reject on missing material or failed verification; reports booleanReport.materialCoverage. Adds one Boolean cut per source; Does not change legacy topology strategy."
+        "description": "Opt-in local exact source-minus-result containment check before seam blending. Reject on missing material or failed verification; reports booleanReport.materialCoverage on success. If a source could not be checked, error.details.materialCoverage.failedSource identifies its source index and available object ID. Adds one Boolean cut per source; Does not change legacy topology strategy."
       },
       "requireConnected": {
         "type": "boolean",
@@ -150,7 +150,7 @@
     "boolean"
   ],
   "description": "Fuse bodies",
-  "schemaHash": "sha256:d67cbc7992c63ac1df4924ad76a1791461b9856a7d522d4c6062060da27d101e",
+  "schemaHash": "sha256:ab7e25d2270944502f46711646ea9353f9618139ac40bc17daca9cb42d8769bf",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -329,7 +329,7 @@
         }
       },
       "verifyMaterial": {
-        "meaning": "Opt-in local exact source-minus-result containment check before seam blending. Reject on missing material or failed verification; reports booleanReport.materialCoverage. Adds one Boolean cut per source; Does not change legacy topology strategy.",
+        "meaning": "Opt-in local exact source-minus-result containment check before seam blending. Reject on missing material or failed verification; reports booleanReport.materialCoverage on success. If a source could not be checked, error.details.materialCoverage.failedSource identifies its source index and available object ID. Adds one Boolean cut per source; Does not change legacy topology strategy.",
         "unit": "none",
         "range": [
           null,
@@ -886,5 +886,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:87337e40659e2239b65cc2440f5697c61a7878bbe232f06bf6b2aa5d5fff4b37"
+  "docsHash": "sha256:121ef82fc5ad24d18d956fbfa602e580a3db346d1ef4b8c8b40642f029b598db"
 }

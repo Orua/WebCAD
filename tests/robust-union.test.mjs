@@ -146,10 +146,11 @@ test('requested exact verification fails closed without retrying or mutating sou
   const originalCut=oc.BRepAlgoAPI_Cut;
   oc.BRepAlgoAPI_Cut=class{constructor(){throw new Error('controlled exact verifier failure');}};
   try{
-    assert.throws(()=>robustUnion([a,b],{measure:volume,verifyMaterial:true}),error=>{
+    assert.throws(()=>robustUnion([a,b],{measure:volume,verifyMaterial:true,toolIds:['base','addition']}),error=>{
       assert.equal(error.code,'GEOMETRY_INVALID');
       assert.equal(error.details.materialCoverage.status,'unverified');
       assert.equal(error.details.materialCoverage.stage,'before-seam-blend');
+      assert.deepEqual(error.details.materialCoverage.failedSource,{sourceIndex:0,toolId:'base'});
       assert.equal(error.details.attempts.length,1,'no fallback to a weaker check');
       return true;
     });

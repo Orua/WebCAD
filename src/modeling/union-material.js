@@ -21,6 +21,7 @@ function sourceRemainder(source,result,cad){
 export function verifyUnionMaterial(sources,result,{cad,measure,toolIds=[]}){
   const oc=cad.getOC(),checks=[];
   for(const [sourceIndex,source] of sources.entries()){
+    const sourceRef={sourceIndex,...(toolIds[sourceIndex]!==undefined?{toolId:toolIds[sourceIndex]}:{})};
     let residual,analyzer;
     try{
       const sourceVolumeMm3=measure(source),toleranceMm3=1e-7+sourceVolumeMm3*1e-8;
@@ -38,13 +39,13 @@ export function verifyUnionMaterial(sources,result,{cad,measure,toolIds=[]}){
           }
         }finally{solids.forEach(dispose);}
       }
-      const check={sourceIndex,...(toolIds[sourceIndex]!==undefined?{toolId:toolIds[sourceIndex]}:{}),sourceVolumeMm3,missingVolumeMm3,toleranceMm3};
+      const check={...sourceRef,sourceVolumeMm3,missingVolumeMm3,toleranceMm3};
       checks.push(check);
       if(!Number.isFinite(sourceVolumeMm3)||sourceVolumeMm3<=0||!Number.isFinite(missingVolumeMm3)||missingVolumeMm3<0||missingVolumeMm3>toleranceMm3){
         throw Object.assign(new Error('融合结果丢失输入材料，精确差集覆盖校验未通过'),{materialCoverage:{...coverageIdentity,status:'failed',checks}});
       }
     }catch(error){
-      const materialCoverage=error.materialCoverage??{...coverageIdentity,status:'unverified',checks};
+      const materialCoverage=error.materialCoverage??{...coverageIdentity,status:'unverified',checks,failedSource:sourceRef};
       throw Object.assign(new Error(`融合材料校验失败：${error.message}；原模型保留。`),{code:'GEOMETRY_INVALID',materialCoverage,details:{materialCoverage},report:{materialCoverage},cause:error});
     }finally{dispose(analyzer);dispose(residual);}
   }
