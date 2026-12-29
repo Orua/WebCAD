@@ -58,6 +58,54 @@ test('the document worker keeps a smooth XYZ outline and makes a new solid',asyn
   assert.equal(report.thicknessMm,-1.2);
 });
 
+test('the coplanar 24-point spline remains exact through normal thickening and a downstream hole',async()=>{
+  const outline=Array.from({length:24},(_,i)=>{
+    const angle=2*Math.PI*i/24,radius=11.6+1.05*Math.cos(3*angle)+.36*Math.sin(6*angle);
+    return [radius*Math.cos(angle),radius*Math.sin(angle),0];
+  });
+  const params={boundary:{kind:'points',curve:'smooth',points:outline},toleranceMm:.005,output:{kind:'surface'}};
+  const feature=(id,op,params,refs=[],placement)=>({id,op,params,refs,...(placement&&{placement})});
+  const fill=feature('fill','surfaceFill',params),thickness=1.45,radius=4.25;
+  const stock=feature('stock','thickenFace',{faceId:0,thickness},['fill']);
+  const tool=feature('tool','cylinder',{radius,height:8},[],{version:1,sourcePoint:[0,0,0],
+    sourceAnchor:{kind:'model-origin'},frameSnapshot:{origin:[0,0,-4],quaternion:[0,0,0,1]}});
+  const machine=feature('machined','cut',{},['stock','tool']);
+  const kernel=new CadKernel(oc),[hold,release]=cad.localGC();
+  const rebuild=features=>kernel.rebuild({version:4,features,imports:{},binaryAssets:{}});
+  const audit=bodyId=>kernel.surfaceAnalysis({bodyId,mode:'edgeAudit',samples:151});
+  try{
+    await rebuild([fill]);
+    const sheet=kernel.activeShape('fill');
+    const area=kernel.measure('fill').area;
+    assert.equal(sheet.geomType,'PLANE');
+    assert.equal(sheet.surfaceFillReport.method,'planar-spline-boundary');
+    assert.ok(sheet.surfaceFillReport.boundaryDeviationMm<1e-8);
+    assert.equal(audit('fill').strictValid,true);
+    const edges=sheet.edges.map(hold);
+    assert.deepEqual(edges.map(edge=>edge.geomType),['BSPLINE_CURVE']);
+    await rebuild([fill,stock]);
+    assert.equal(audit('stock').strictValid,true);
+    assert.ok(Math.abs(kernel.measure('stock').volume-area*thickness)<1e-5);
+    await rebuild([fill,stock,tool,machine]);
+    assert.equal(audit('machined').strictValid,true);
+    assert.equal(kernel.measure('machined').solidCount,1);
+    assert.ok(Math.abs(kernel.measure('machined').volume-(area-Math.PI*radius**2)*thickness)<1e-5);
+    assert.equal(kernel.measureRegion('machined',[-.02,-.02,.4],[.02,.02,.44]).volume,0);
+    const ring=kernel.measureRegion('machined',[5,-.02,.4],[5.04,.02,.44]);
+    assert.ok(Math.abs(ring.volume-.04**3)<1e-10);
+
+    const angle=27*Math.PI/180;
+    const tilted=outline.map(([x,y])=>[7+x*Math.cos(angle),y-4,13+x*Math.sin(angle)]);
+    const wall=hold(buildSurfaceFill([],{...params,boundary:{...params.boundary,points:tilted},
+      output:{kind:'thickened',thicknessMm:-thickness}},cad));
+    expectValid(wall,cad.Solid);
+    const strict=hold(new oc.BRepCheck_Analyzer(wall.wrapped,true,false,true));
+    assert.equal(strict.IsValid(),true);
+    assert.equal(wall.surfaceFillReport.method,'planar-spline-boundary');
+    assert.ok(Math.abs(kernel.exactMassProperties(wall,1).volume-area*thickness)<1e-5);
+  }finally{release();kernel.dispose();}
+});
+
 test('an exact guide and a selected edge endpoint both constrain the patch',() => {
   const ridge = cad.makeThreePointArc([-10,0,1],[0,0,3],[10,0,1]);
   const vertex = {refIndex:0,edgeId:0,nearMm:[-10,0,1]};

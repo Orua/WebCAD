@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:a093bffb34bcb3503902689e3d73ce50b1dce3dd6ae66909ef5e3f1ba77d0717
+API 2.2.0 · sha256:de972499ab8a7e1d47597b481dfcc7aa8733e72e2b81f942ed3c93acb1bfcf69
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -154300,7 +154300,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。共面平滑点环未指定内点或导向时，用原周期样条裁剪解析平面，并严格复核成面和增厚的边面一致性。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。",
   "title": "约束填充曲面 / Fill a closed boundary with a smooth constrained surface",
   "category": "surface",
   "synonyms": [
@@ -154323,7 +154323,7 @@ workbench.invokeExtension: contextPolicy=revision
     "boundary fill"
   ],
   "description": "约束填充曲面 / Fill a closed boundary with a smooth constrained surface",
-  "schemaHash": "sha256:3b86fb803ee4afc0f50df45c32fbf45b0ae76b4534d89670f2657d4fec8cf02d",
+  "schemaHash": "sha256:a61248bbb12dea99c6972d28a7532ff2956aaaa04923e85ce739f318c5fcfec2",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -154384,7 +154384,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
+    "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。共面平滑点环未指定内点或导向时，用原周期样条裁剪解析平面，并严格复核成面和增厚的边面一致性。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -154592,7 +154592,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "约束填充曲面 / Fill a closed boundary with a smooth constrained surface",
     "whenToUse": [
-      "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
+      "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。共面平滑点环未指定内点或导向时，用原周期样条裁剪解析平面，并严格复核成面和增厚的边面一致性。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
     ],
     "whenNotToUse": [
       {
@@ -154940,7 +154940,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "约束填充曲面 / Fill a closed boundary with a smooth constrained surface",
   "whenToUse": [
-    "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
+    "使用世界坐标毫米，或通过 refs 中的当前精确对象定位边、邻面和边端点。椭圆形平面用 boundary.kind=ellipse，输入中心和两个整轴尺寸，长轴沿世界 X，短轴沿 Y，平面高度由中心 Z 决定。此模式使用解析椭圆，无需引用、内点或导向边。依序输入边界点可生成周期插值曲线或折线；模型边必须组成唯一闭环。共面平滑点环未指定内点或导向时，用原周期样条裁剪解析平面，并严格复核成面和增厚的边面一致性。内点及导向边控制起伏。G1/G2 需要由选定邻面拥有该边。公差约束位置误差；切向与曲率分别由内核报告。可输出精确面或给定法向厚度的有效实体。使用现有缝合转实体将填充面与完整封闭外壳组合。源几何保留。"
   ],
   "whenNotToUse": [
     {
@@ -155477,7 +155477,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:7470fccd947cae620d244903416a39b319571f020a06686fde2d7154a4034f87"
+  "docsHash": "sha256:703a4d7a1b6958805f9784cfa726ed2f5ae4062bebde5ee9b363e6017f182a91"
 }
 ```
 

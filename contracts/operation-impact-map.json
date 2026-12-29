@@ -4459,17 +4459,19 @@
         "src/modeling/manufacturing/surface-fill-contract.js",
         "src/ui/forms/surface-fill-dialog.js",
         "src/cad-kernel.js",
-        "src/modeling/feature-references/cap-support.js"
+        "src/modeling/feature-references/cap-support.js",
+        "src/services/geometry-exchange.js"
       ],
-      "localImpact": "Build an exact elliptical plane or solve a closed boundary with points, guide edges and adjacent face continuity in local OCCT WASM. Check the finished surface before optional normal thickening.",
+      "localImpact": "Build exact planar ellipse or periodic spline trims. Use the plate solver for constraints that require it. Verify the coplanar spline trim and its thickening with strict edge-on-face checks.",
       "servicesImpact": "Fixed local execution for bounded input. No Services or Native worker dependency.",
       "logoImpact": "None. The feature uses exact model topology and XYZ constraints.",
       "contractImpact": "Strict world-space inputs and reference indices, UI and page API preview, measured residuals, and generated tool card.",
       "documentImpact": "Creates a separate exact BRep feature; all source bodies remain available. History tracks upstream indexed topology.",
-      "cacheImpact": "Feature signatures bind parameters and source geometry. Regenerate the static catalog, docs and knowledge bundle together.",
+      "cacheImpact": "Expire baked unconstrained smooth point fills and their dependent machining. Preserve unrelated recipes and regenerate the tool cards and knowledge bundle.",
       "requiredTests": [
         "tests/operation-contract.test.mjs",
         "tests/surface-fill.test.mjs",
+        "tests/local-checkpoint.test.mjs",
         "tests/freeform-editor-references-curves.test.mjs"
       ],
       "manualChecks": [

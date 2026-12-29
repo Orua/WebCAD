@@ -62,6 +62,19 @@ test('an open Gordon sheet needs a verified normal field, even when all sampled 
   assert.equal(keep({method:'surface-jacobian-hull-v1',patches:12}),true);
 });
 
+test('older smooth point fill and downstream cut checkpoints expire without changing other fill recipes',()=>{
+  const base={id:'base',op:'surfaceFill',params:{boundary:{kind:'points',curve:'smooth'}},refs:[]};
+  const d={imports:{},features:[base,{id:'use',op:'cut',params:{},refs:['base']}]};
+  for(const [id,solverRevision] of [['base','surface-support-4'],['use','geometry-checks-5']]){
+    const old=()=>contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,
+      upstreamArtifacts:[],solverRevision});
+    assert.notEqual(localCheckpointFingerprint(d,id),old());
+    base.params.points=[[0,0,1]];
+    assert.equal(localCheckpointFingerprint(d,id),old());
+    delete base.params.points;
+  }
+});
+
 test('pre-revision local BReps and their machined descendants rebuild without invalidating unrelated solids',async()=>{
   const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
   const a=new CadKernel(oc),b=new CadKernel(oc);

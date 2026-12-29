@@ -1,5 +1,6 @@
 import {buildFaceThickness} from '../../surface-thickness.js';
 import {unit} from '../sweep-continuity.js';
+import {usesUnconstrainedSmoothBoundary} from './surface-fill-contract.js';
 
 const JOIN_MM = 1e-6;
 const VERTEX_PICK_MM = 0.05;
@@ -56,6 +57,16 @@ function interpolateLoop(points, oc, cad, hold) {
   if (!interp.IsDone()) fail('SURFACE_FILL_BOUNDARY','无法用选定的点闭合光顺轮廓。');
   const curve = hold(interp.Curve()), maker = hold(new oc.BRepBuilderAPI_MakeEdge(curve));
   return hold(cad.cast(maker.Edge()));
+}
+
+function pointsAreCoplanar(points) {
+  const origin = points[0];
+  const offsets = points.slice(1).map(point => point.map((value,i) => value-origin[i]));
+  const longest = rows => rows.reduce((best,row) => dot(row,row)>dot(best,best) ? row : best,[0,0,0]);
+  const span = longest(offsets);
+  const normal = unit(longest(offsets.map(offset => cross(span,offset))));
+  const roundoff = 64*Number.EPSILON*Math.max(1,...points.flat().map(Math.abs));
+  return normal !== null && offsets.every(offset => Math.abs(dot(offset,normal))<=roundoff);
 }
 
 function maxDistance(points, shape, cad) {
@@ -255,9 +266,18 @@ export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_M
     const disk=analyticCircle&&boundary.kind==='edges'&&ordered.length===1&&ordered[0].kind==='G0'&&
       !points.length&&!guides.length&&ordered[0].edge.geomType==='CIRCLE'&&
       oc.BRep_Tool.IsClosed(ordered[0].edge.wrapped);
+    // Periodic interpolation of coplanar points remains planar. Build the
+    // face on that plane so its pcurve stays consistent with the original
+    // 3D spline. Plate fitting can give them different parameterizations.
+    const smoothPlane=usesUnconstrainedSmoothBoundary(params)&&pointsAreCoplanar(outlinePoints);
     let solverDeviationMm=0;
     function fit() {
       if (ellipse||disk) return cad.makeFace(sourceWire);
+      if (smoothPlane) {
+        const builder=hold(new oc.BRepBuilderAPI_MakeFace(sourceWire.wrapped,true));
+        if(!builder.IsDone())fail('SURFACE_FILL_SOLVER','无法以原闭合样条边界构造解析平面。');
+        return cad.cast(builder.Face());
+      }
       const builder = hold(new oc.BRepOffsetAPI_MakeFilling(
         degree,samples,3,false,1e-5,toleranceMm/4,ANGLE_RAD,CURVATURE_PER_MM,8,12,
       ));
@@ -275,8 +295,8 @@ export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_M
     let guideCheck, initialGuideDeviationMm;
     for (let pass=0;pass<2;pass++) {
       face = fit();
-      const check = hold(new oc.BRepCheck_Analyzer(face.wrapped,true,false,false));
-      if (!(face instanceof cad.Face) || !check.IsValid() || !(cad.measureArea(face)>1e-8)) {
+      const check = hold(new oc.BRepCheck_Analyzer(face.wrapped,true,false,smoothPlane));
+      if (!(face instanceof cad.Face) || (smoothPlane&&face.geomType!=='PLANE') || !check.IsValid() || !(cad.measureArea(face)>1e-8)) {
         fail('SURFACE_FILL_SOLVER','约束生成的面无效，请检查边界是否交叉或有过急的起伏。');
       }
       if (!guides.length) break;
@@ -309,10 +329,12 @@ export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_M
     if (output.kind==='thickened') {
       try {solid = buildFaceThickness(face,{faceId:0,thickness:output.thicknessMm},cad);}
       catch (error) {fail('SURFACE_FILL_THICKNESS',`曲面已求解，法向增厚失败：${error.message||'请检查厚度与最小曲率半径。'}`);}
+      if(smoothPlane&&!hold(new oc.BRepCheck_Analyzer(solid.wrapped,true,false,true)).IsValid())
+        fail('SURFACE_FILL_THICKNESS','平面样条边界增厚后未通过严格边面复核。');
     }
     const result = solid ?? face;
     result.surfaceFillReport = {
-      ...(ellipse?{method:'analytic-ellipse'}:disk?{method:'analytic-circle'}:{}),
+      ...(ellipse?{method:'analytic-ellipse'}:disk?{method:'analytic-circle'}:smoothPlane?{method:'planar-spline-boundary'}:{}),
       boundaryEdgeCount:ordered.length, guideCount:guides.length, pointCount:points.length,
       g1EdgeCount:ordered.filter(c => c.kind==='G1').length,
       g2EdgeCount:ordered.filter(c => c.kind==='G2').length,
