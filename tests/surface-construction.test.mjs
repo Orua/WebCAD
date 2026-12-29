@@ -18,7 +18,29 @@ import {surfaceOps} from '../src/modeling/freeform/surface-ops.js';
 import {buildNetworkSurface} from '../src/modeling/freeform/network-surface.js';
 import {variableBridge} from '../src/modeling/freeform/variable-bridge.js';
 import {buildSurfaceFill} from '../src/modeling/manufacturing/surface-fill.js';
+import {buildFittedSurface} from '../src/fitted-surface.js';
+import {surfaceTrim} from '../src/surface-repair.js';
 const run=(id,s,p)=>construct(id,surfaceOps[id],s,p,cad);
+const gridPatch=fn=>buildFittedSurface({points:Array.from({length:5},(_,i)=>
+  Array.from({length:5},(_,j)=>fn(i/4,j/4))),interpolation:'uniformCubic',tolerance:.001},cad);
+test('a tiny window is still a hole when joining surfaces or developing a cylinder',()=>{
+  const saddle=x0=>gridPatch((u,v)=>{const x=x0+100*u,y=100*v;return [x,y,.002*(x-50)*(y-50)];});
+  const left=saddle(0),right=saddle(100),cyl=cad.makeCylinder(32,100),faces=cyl.faces;
+  const wall=faces.find(x=>x.geomType==='CYLINDRE'),base=left.faces[0];
+  try{
+    for(const join of [true,false]){
+      const op=join?part=>run('joinSurfaces',[part,right],{faces:[f(0),f(1)]}):part=>run('flattenFace',[part],{target:f(0)});
+      const face=join?base:wall;
+      dispose(op(face));
+      const tool=join?cad.makeBox([49.9,49.9,-30],[50.1,50.1,30]):cad.makeBox([-35,-.1,49.9],[-30,.1,50.1]);
+      const cut=surfaceTrim({face,tool,mode:'cut'},cad),wires=cut.wires;
+      try{
+        assert.equal(wires.length,2);
+        assert.throws(()=>op(cut),e=>e.code==='FREEFORM_TOLERANCE'&&/内环/.test(e.message));
+      }finally{dispose(...wires,cut,tool);}
+    }
+  }finally{dispose(base,...faces,cyl,left,right);}
+});
 test('split a saddle along its V isocurve and recover one exact face, including its interior',()=>{
   const pt=(x,y)=>[x,y,.03*x*y],edges=[...[0,10].map(y=>cad.makeLine(pt(0,y),pt(16,y))),...[0,16].map(x=>cad.makeLine(pt(x,0),pt(x,10)))];
   const a=buildNetworkSurface(edges,{uEdges:[e(0),e(1)],vEdges:[e(2),e(3)]},cad);

@@ -125,6 +125,9 @@ function splitSurface(p,ctx){
   return {shapes,report:{faceCount:shapes.length,areaMm2,areaErrorMm2:sameArea(cad.measureArea(face),areaMm2)}};
 }
 function rectangle(face,{hold,oc,cad}){
+  // UV bounds enclose the trims. An inner wire can be much smaller than
+  // the integration error of the enclosing surface and is still a hole.
+  need(face.wires.map(hold).length===1,'完整参数区域必须只有一条外环，不能包含孔或内环。','FREEFORM_TOLERANCE');
   const {UMin:a,UMax:b,VMin:c,VMax:d}=oc.BRepTools.UVBounds(face.wrapped);
   const surface=hold(oc.BRep_Tool.Surface(face.wrapped));
   const make=hold(new oc.BRepBuilderAPI_MakeFace(surface,a,b,c,d,1e-7));
