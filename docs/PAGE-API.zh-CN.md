@@ -242,6 +242,8 @@ const result=await api.run({context:{...identity,expectedRevision:revision},idem
 
 恒截面的 `arc`、`spline` 或 `segments` 搭配椭圆、圆角扁带或倒角方线时，可传放置前的 `planeNormal`。各点相对于过首点的路径平面偏差须 ≤0.000001 mm。圆角扁带的宽沿法向、厚沿径向。椭圆宽沿径向、深沿法向。完整用法见 `readDocs({docId:'api.guide.path-tools'})`。
 
+分段扫掠只传 `segments`，请勿再传 `points` 或放样端帽、导轨、连续性参数。折角过渡 `transitionMode` 默认在开放路径用 `transformed`，闭环用 `right`。有尖角时在新建或编辑表单选直角相交 `right` 或圆滑过渡 `round`。旧工程保留过去未参与求解的字段，并在 `CURVE_SWEEP_LEGACY_LAW_IGNORED` 中列出。检查单体 `loftReport.warning`、`loftReport.envelopeWarning` 和批次 `results[].result.warnings`。
+
 AI 读取 `getTool({id:'curveSweep'})` 和 `readDocs({docId:'recipes.segmented-curve-sweep'})`。`pathType:'segments'` 允许 2–64 个连续段，默认开放；显式 `closed:true` 时首尾也须相接。直线用起终两点，圆弧用起点、弧中点、终点，坐标均为 XYZ 毫米。相邻端点必须在 0.000001 mm 内重合，圆截面半径独立指定。页面调用：
 
 ```js

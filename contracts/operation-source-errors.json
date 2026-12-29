@@ -203,6 +203,9 @@
     ],
     "testIds": [
       "tests/spine-arc-length.test.mjs",
+      "tests/section-curve-loft.test.mjs",
+      "tests/loft-spine.test.mjs",
+      "tests/path-tools-ui.test.mjs",
       "tests/tilted-curve-sweep.test.mjs",
       "tests/curve-sweep-contract.test.mjs",
       "tests/path-tools-history.test.mjs",
@@ -212,6 +215,7 @@
     ],
     "codes": [
       "CONTINUITY_UNSUPPORTED",
+      "GEOMETRY_INVALID",
       "LOFT_BUILD_FAILED",
       "LOFT_COMPLEXITY",
       "LOFT_ENVELOPE_EXCEEDED",
@@ -618,6 +622,7 @@
   "gordonSurface": {
     "sourcePaths": [
       "src/modeling/freeform/gordon-checks.js",
+      "src/modeling/surface-area.js",
       "src/modeling/freeform/rotation-sweep.js",
       "src/modeling/freeform/construction.js",
       "src/modeling/freeform/construction-specs.js",
@@ -682,6 +687,7 @@
   "variableBridge": {
     "sourcePaths": [
       "src/modeling/freeform/bridge-guides.js",
+      "src/modeling/freeform/bridge-regularity.js",
       "src/modeling/freeform/solid-transition.js",
       "src/modeling/freeform/construction.js",
       "src/modeling/freeform/construction-specs.js",
