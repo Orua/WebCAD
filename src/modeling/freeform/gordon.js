@@ -90,7 +90,7 @@ function cardinal(index,local,n,closed){
   return a;
 }
 
-function family(readers,ranges,closed,ctx,homogeneous){
+function family(readers,ranges,closed,ctx,homogeneous,weightAdvice){
   const parts=ranges[0].map((_,k)=>readers.map((r,i)=>section(r,ranges[i][k],ctx,homogeneous)));
   const degree=Math.max(3,...parts.flat().map(c=>c.Degree()));
   const knots=[0],mult=[degree+1],stations=[0],net=[],weights=[],basis=[];
@@ -120,12 +120,13 @@ function family(readers,ranges,closed,ctx,homogeneous){
         samples(c.NbKnots(),i=>i+1).every(i=>c.Multiplicity(i)===base.Multiplicity(i)&&Math.abs(c.Knot(i)-base.Knot(i))<=1e-12)),
         '交点权重或样条节点无法安全统一。');
     }else{
-      need(curves.every(c=>c.NbPoles()===base.NbPoles()&&Math.abs(c.Weight(1)-c.Weight(c.NbPoles()))<1e-7),'分段权重不兼容，请改用自适应网格。');
+      need(curves.every(c=>c.NbPoles()===base.NbPoles()&&Math.abs(c.Weight(1)-c.Weight(c.NbPoles()))<1e-7),
+        `分段权重不兼容。${weightAdvice}`);
     }
     for(let i=k?2:1;i<=base.NbPoles();i++){
       if(!homogeneous){
         const w=base.Weight(i)/base.Weight(1);
-        need(curves.every(c=>Math.abs(c.Weight(i)/c.Weight(1)-w)<1e-7),'同组有理边权重不同，请调整分段或使用自适应网格。');
+        need(curves.every(c=>Math.abs(c.Weight(i)/c.Weight(1)-w)<1e-7),`同组有理边权重不同。${weightAdvice}`);
         weights.push(w);
       }
       net.push(curves.map(c=>{
@@ -173,7 +174,9 @@ export function gordonSurface(p,ctx){
   const hits=us.map(u=>vs.map(v=>intersection(u,v,oc,Math.min(tol,1e-6))));
   const uRanges=us.map((r,i)=>spans(r,hits[i].map(c=>c.onA),closedU,tol));
   const vRanges=vs.map((r,i)=>spans(r,hits.map(row=>row[i].onB),closedV,tol));
-  const U=family(us,uRanges,closedU,ctx,homogeneous),V=family(vs,vRanges,closedV,ctx,homogeneous);
+  const weightAdvice=closedU||closedV?'请调整分段或使用自适应网格。':
+    '可将有理权重设为「异权（双开放）」(weightMode: homogeneous)，用精确曲线重试。';
+  const U=family(us,uRanges,closedU,ctx,homogeneous,weightAdvice),V=family(vs,vRanges,closedV,ctx,homogeneous,weightAdvice);
   // Both lofts contain the crossing lattice. Subtract it once in the
   // same space, then project the finished homogeneous control net.
   const lattice=hits.map(row=>row.map(c=>homogeneous?[...c.point,1]:c.point));

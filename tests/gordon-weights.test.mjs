@@ -190,7 +190,7 @@ test('the default and explicit compatible paths preserve the equal-weight cylind
   try{
     const unequal=guides(hold),heights=[2,2,2],equal=guides(hold,heights);
     for(const p of [params,{...params,weightMode:'compatible'}]){
-      assert.throws(()=>run(unequal,p),/同组有理边权重不同/);
+      assert.throws(()=>run(unequal,p),/同组有理边权重不同.*weightMode: homogeneous/);
       const face=hold(run(equal,p)),r=face.freeformReport;
       assert.equal(r.weightMode,'compatible');
       assert.equal(r.samplesPerCurve,65);

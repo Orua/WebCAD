@@ -2413,7 +2413,7 @@
         "src/modeling/freeform/network-surface.js",
         "src/modeling/freeform/surface-regularity.js"
       ],
-      "localImpact": "Synchronize spline bases. Explicit homogeneous mode combines rational curves with different weights on open networks and checks the finished face in both directions.",
+      "localImpact": "Synchronize spline bases. Incompatible weights on an open network point to explicit homogeneous mode. That mode combines unequal rational weights and checks the finished face in both directions.",
       "servicesImpact": "Fixed local WASM. No native service change.",
       "logoImpact": "None.",
       "contractImpact": "Optional weightMode, exact guide stations, positive weight range and sampled worst deviations in freeformReport.",
