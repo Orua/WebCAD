@@ -2143,7 +2143,7 @@
       "servicesImpact": "Local browser Worker only",
       "nativeImpact": "Existing bindings",
       "logoImpact": "None",
-      "contractImpact": "The card and form clarify that nonplanar single-face trimming requires straight edges. The split layout remains available for nonplanar curved boundaries.",
+      "contractImpact": "The card and form distinguish analytic line edges for nonplanar single-face trimming. For curved nonplanar boundaries, users choose the partitioned shell in the UI or omit layout in the page API.",
       "documentImpact": "Keep editable parameters and report on replay",
       "cacheImpact": "Refresh public documentation and tool cards",
       "requiredTests": [

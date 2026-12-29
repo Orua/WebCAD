@@ -1,9 +1,9 @@
 {
   "version": "2.2.0",
-  "buildId": "5c76a46ab585f6315588f7cddaf8439fd79b5d07-src-5f7c6d6bade56f1f-working",
+  "buildId": "895edff257a021ada7df5a1f1e954370951a0e90-src-b5299aa874352a5d-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:af4604b4ba3ee1c7f408849645268ee3b740faaaec0884b540b97de47242b273",
-  "docsHash": "sha256:9e669cb77f4bedf19ecd686bf0167edb3f889ab3f8d33a49de3ac5e733aeef2e",
+  "catalogHash": "sha256:a093bffb34bcb3503902689e3d73ce50b1dce3dd6ae66909ef5e3f1ba77d0717",
+  "docsHash": "sha256:d1814ad54e920a5b6b15e80848eddde7a4ae88cc8b7e0f05204fd6d76601917b",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -705,7 +705,7 @@
       "label": "跨面补口",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:8380becfbd6b972e9ba28bbe8a7816038fd905ec278c18686b5b3f9959c6e2b9",
+      "docsHash": "sha256:a0bda8ce23879ec17e747c13f3707eba70c5bea8228f3c7101da9075c1df312f",
       "url": "tools/patchOpening.json"
     },
     {
@@ -3552,7 +3552,7 @@
     },
     {
       "id": "api.precise-details",
-      "docsHash": "sha256:48cbbee4069239cfef6b4122eecb9a1a0cb05e35837c04a916c9536383f052b1",
+      "docsHash": "sha256:d4fde72cbbabfca7037faf72645fc44cd2ea61d0a52112be1610ce149f74b612",
       "url": "docs/api.precise-details.md"
     },
     {
@@ -3707,7 +3707,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:c355bf4e44ad0b8fae71484a60fe7edde3876b86b78542ee5f14c02e1cfa43b2",
+      "docsHash": "sha256:188c35121ab510003448ffd016e3a37dafcdb38d2d55541e98a2d4f6499aaf3a",
       "url": "docs/api.ui-coverage.md"
     },
     {
