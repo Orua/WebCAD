@@ -1,6 +1,7 @@
 // Match loft rims by planar endpoints and curved supports by their source
 // feature and local adjacency. The global topology guard still applies.
 import {contractHash} from '../../contracts/operation-schema.js';
+import {staleTopology} from './geometry.js';
 const tuple=v=>{try{return v.toTuple();}finally{v.delete();}};
 const key=p=>p.map(x=>Math.round(x*1e6));
 export function loftRimRoles(geometry,shape,connectors=false){
@@ -52,6 +53,62 @@ export function unionEdgeRoles(geometry,shape){
       return {...e,role:JSON.stringify(['hub-line',key(start),key(d.map(x=>x/length)),e.supportKinds])};
     })};
   }finally{edges.forEach(edge=>edge.delete());}
+}
+
+// Editing one side draft changes both the opening and the inner floor.
+// Their signatures and the whole-solid guard change although each support
+// plane is fixed. Keep a narrower witness only on this direct source chain.
+const draftPrefix='draft-opening:';
+function draftSupport({faces,edges},source,history,feature,shape,cad){
+  const drill=feature.op==='faceHole',p=feature.params;
+  if(!source||source.placement||feature.placement)return;
+  if(drill&&(p.followFace||p.through!==true||source.op!=='profileExtrude'||
+    source.params.operation!=='join'||source.params.direction!==-1||source.refs.length!==2))return;
+  const shell=drill?history.get(source.refs[1]):feature;
+  if(shell?.op!=='shell'||shell.placement||shell.params.faceIds?.length!==1)return;
+  const draft=history.get(shell.refs[0]);
+  if(draft?.op!=='draftByPlane'||draft.placement||draft.params.faceIds?.length!==1)return;
+  const stock=history.get(draft.refs[0]);
+  if(stock?.op!=='profileExtrude'||stock.placement||stock.params.operation!=='newBody'||
+     stock.params.extent!=='toPlane'||stock.params.direction!==1||stock.refs.length!==1)return;
+  const profile=history.get(stock.refs[0]);
+  if(profile?.op!=='sketchProfile'||profile.placement||profile.params.regions.length!==1||
+     profile.params.loops.length!==1)return;
+  const {planeNormal:n,planePoint,allowanceMm=0}=stock.params;
+  const outward=n.map(x=>Math.sign(n[2])*x/Math.hypot(...n));
+  if(!(outward[2]>1e-7&&outward[2]<1-1e-10))return;
+  const normal=drill?[0,0,1]:outward;
+  const origin=drill?[0,0,shell.params.thickness]:[planePoint[0],planePoint[1],planePoint[2]+allowanceMm];
+  const planes=faces.filter(f=>f.normal&&f.normal.every((v,i)=>Math.abs(v-normal[i])<1e-8)&&
+    Math.abs(normal.reduce((s,v,i)=>s+v*(f.center[i]-origin[i]),0))<1e-7);
+  const [cap]=planes;
+  if(planes.length!==1||cap.wireCount!==1||!cap.role||faces.filter(f=>f.role===cap.role).length!==1||
+     (!drill&&(!cap.extreme||faces.length!==6||edges.length!==12)))return;
+  const borders=edges.filter(e=>e.adjacentFaceIds?.includes(cap.id));
+  if(borders.length!==4||borders.some(e=>e.type!=='LINE'||e.adjacentFaceIds.length!==2))return;
+  const neighbours=borders.map(e=>faces[e.adjacentFaceIds.find(id=>id!==cap.id)]);
+  if(new Set(neighbours).size!==4||neighbours.some(f=>!f?.normal||f.wireCount!==1))return;
+  if(drill){
+    // The complete cutter footprint must still be inside the trimmed floor.
+    const [hold,release]=cad.localGC();
+    try{
+      const floor=shape.faces.map(hold)[cap.id],point=hold(cad.makeVertex(p.point));
+      if(!(cad.measureDistanceBetween(floor,point)<=1e-7)||
+        !floor.wires.map(hold).every(w=>cad.measureDistanceBetween(w,point)>p.radius+1e-7))return;
+    }finally{release();}
+  }
+  const {angleDeg,...fixed}=draft.params;
+  const selectionGuard=draftPrefix+contractHash([profile.id,profile.params,stock.id,stock.params,
+    draft.id,fixed,drill?[shell.id,shell.params.thickness,source.refs[0]]:null,cap.role,cap.orientation]);
+  return {...cap,selectionGuard};
+}
+
+export function draftOpeningRoles(geometry,source,history,feature,shape,cad){
+  const saved=feature.topologyReferences?.bindings?.[0]?.selection;
+  const cap=draftSupport(geometry,source,history,feature,shape,cad);
+  if(saved?.topologyGuard?.startsWith(draftPrefix)&&saved.topologyGuard!==cap?.selectionGuard)
+    throw staleTopology('missing',{sourceFeatureId:feature.refs[0]});
+  return cap?{...geometry,faces:geometry.faces.map(f=>f.id===cap.id?cap:f)}:geometry;
 }
 
 export function draftPlaneRoles(geometry,source){

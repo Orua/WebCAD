@@ -132,6 +132,64 @@ test('a fixed base drill survives simultaneous slope and bore edits only on the 
   } finally { kernel.dispose(); }
 });
 
+test('a changed side draft keeps the same oblique opening and the joined shell floor drill', async () => {
+  const kernel=new CadKernel(oc);
+  const vertices=[[0,0],[36,0],[36,24],[0,24]];
+  const rectangle={...sketch,params:{...profile,
+    entities:vertices.map((startMm,i)=>({...lines[i],startMm,endMm:vertices[(i+1)%4]})),
+    loops:[profile.loops[0]],regions:[{...profile.regions[0],holeLoopIds:[]}]}};
+  const slab=extrude({planePoint:[0,0,11],planeNormal:[-.12,-.06,1]});
+  const document=features=>({version:4,documentId:'draft-opening',features,imports:{},binaryAssets:{}});
+  const face=(id,filter)=>inspectReferenceGeometry(kernel.shapes.get(id),cad).faces.find(filter).id;
+  async function commit(d) {
+    const result=await kernel.rebuild(d,{captureReferences:true,headless:true});
+    const accepted=applyReferenceUpdates(d,result.referenceUpdates);
+    kernel.adoptHistorySignature(accepted);
+    return accepted;
+  }
+  const lug={...sketch,id:'lug',params:{...profile,
+    entities:['out','in'].map((id,i)=>({id,type:'circle',centerMm:[18,11],diameterMm:i?2.4:8})),
+    loops:['out','in'].map(id=>({id,edges:[{entityId:id,reversed:false}]}))}};
+  const boss={...extrude({operation:'join',direction:-1,planeNormal:[0,0,1],planePoint:[0,0,-4]},
+    ['lug','shell']),id:'flange'};
+  try{
+    await commit(document([rectangle,slab]));
+    const draft={id:'d',op:'draftByPlane',refs:['solid'],params:{faceIds:[face('solid',f=>f.role==='plane:0:max')],
+      neutralPoint:[0,0,0],neutralNormal:[0,0,1],pullDirection:[0,0,1],angleDeg:3}};
+    await commit(document([rectangle,slab,draft]));
+    const shell={id:'shell',op:'shell',refs:['d'],params:{thickness:1.5,faceIds:[face('d',f=>f.normal?.[2]>.99)]}};
+    const chain=[rectangle,slab,draft,shell,lug,boss];
+    await commit(document(chain));
+    const hole={id:'drill',op:'faceHole',refs:['flange'],params:{faceId:face('flange',f=>f.normal?.[2]>.999999),
+      point:[18,11,1.5],radius:.9,through:true,followFace:false}};
+    const original=await commit(document([...chain,hole]));
+    const initial=kernel.activeShape('drill');
+    for(const edit of [
+      fs=>{fs[0].id=fs[1].refs[0]='replacement';},
+      fs=>{fs[1].params.planeNormal=[-.11,-.06,1];},
+      fs=>{fs[6].params.point=[2,11,1.5];}, // Center inside, rim breaks through a wall.
+    ]){
+      const rejected=structuredClone(original);
+      edit(rejected.features);
+      await assert.rejects(commit(rejected),{code:'STALE_REFERENCE'});
+      assert.equal(kernel.activeShape('drill'),initial);
+    }
+    const changed=structuredClone(original);
+    changed.features[2].params.angleDeg=5;
+    for(const cold of [false,true]){
+      if(cold)kernel.dispose();
+      await commit(cold?await decodeProject(encodeProjectV4(changed)):changed);
+      const oil=kernel.activeShape('drill');
+      const axis=cad.makeLine([18,11,-5],[18,11,24]);
+      try{
+        close(cad.measureVolume(oil),3553.07811949,1e-4);
+        close(cad.measureDistanceBetween(oil,axis),.9);
+        close(cad.measureVolume(kernel.shapes.get('flange'))-cad.measureVolume(oil),Math.PI*.9**2*1.5);
+      }finally{axis.delete();}
+    }
+  }finally{kernel.dispose();}
+});
+
 test('allowance follows the extrusion direction, including reversed normals and negative travel', async t => {
   const kernel = new CadKernel(oc);
   try {

@@ -9,7 +9,7 @@ import {multiSourceReferenceSlots,signedFaceOperations} from './modeling/feature
 import {captureHolePointSupport,capturePlanePointSupport,followHolePoint,followLogoPoint,isSingleFaceLogo} from './modeling/feature-references/follow-face.js';
 import {isWasmMemoryError} from './modeling/io/display-budget.js';
 import {deformedBoxRoles} from './modeling/feature-references/deformed-box.js';
-import {loftRimRoles,curvedRoles,captureCurvePoint,followCurvePoint,unionEdgeRoles,draftPlaneRoles} from './modeling/feature-references/profile-support.js';
+import {loftRimRoles,curvedRoles,captureCurvePoint,followCurvePoint,unionEdgeRoles,draftPlaneRoles,draftOpeningRoles} from './modeling/feature-references/profile-support.js';
 import {contractHash} from './contracts/operation-schema.js';
 
 export function rememberRoundMode(feature, shape, updates) {
@@ -169,6 +169,7 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
       }
     }
     geometry=sheetSupportRoles(geometry,shape,cad,feature,source,history);
+    if(feature.op==='shell'||feature.op==='faceHole')geometry=draftOpeningRoles(geometry,source,history,feature,shape,cad);
     geometry=patternRoles(geometry,shape,cad,source,inputs,history);
     const saved=feature.op==='faceHole'?record?.bindings[0].selection:null;
     const scoped=typeof saved?.topologyGuard==='string'&&saved.topologyGuard.startsWith(drillBasePrefix);
