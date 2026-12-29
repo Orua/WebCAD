@@ -3,6 +3,7 @@ import { topologyDetails } from './smooth-transition.js';
 import { planarFace } from './reference-profile-wires.js';
 import {halfLengthPoint} from './arc-length.js';
 import {canonicalSurfaceType} from './surface-type.js';
+import {integratedArea} from './modeling/surface-area.js';
 
 const dispose = value => { try { value?.delete(); } catch {} };
 const surfaceTypes={plane:'plane',cylinder:'cylindre',cylindre:'cylindre',cone:'cone',sphere:'sphere',torus:'torus',bezier:'bezier_surface',bspline:'bspline_surface',revolution:'revolution_surface',extrusion:'extrusion_surface',offset:'offset_surface',other:'other_surface'};
@@ -108,7 +109,8 @@ function faceAnchor(face, center, oc) {
   } finally { dispose(seamPoint); dispose(adaptor); dispose(seamVertex); edges.forEach(dispose); dispose(projected); dispose(query); dispose(vertex); }
 }
 function faceSummary(face, id, oc) {
-  const item = { kind: 'face', topologyId: id, faceId: id, geomType: face.geomType, surfaceType: face.geomType.toLowerCase(), surfaceClass: canonicalSurfaceType(face.geomType) || 'other', areaMm2: cad.measureArea(face), center: vectorTuple(face.center) };
+  const areaMm2=face.geomType==='BSPLINE_SURFACE'?integratedArea(face,oc,true):cad.measureArea(face);
+  const item = { kind: 'face', topologyId: id, faceId: id, geomType: face.geomType, surfaceType: face.geomType.toLowerCase(), surfaceClass: canonicalSurfaceType(face.geomType) || 'other', areaMm2, center: vectorTuple(face.center) };
   Object.assign(item, faceAnchor(face, item.center, oc));
   const wires=face.wires;
   let outer;

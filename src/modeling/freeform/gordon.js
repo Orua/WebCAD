@@ -1,6 +1,7 @@
 import {distance,tuple,curveReader,add,scale,sub} from './exact-input.js';
 import {array,samples,faceOf,uniqueEdges,need} from './construction.js';
 import {intersection} from './network-surface.js';
+import {integratedArea} from '../surface-area.js';
 import {checkNetwork} from './gordon-checks.js';
 
 // Each interval is trimmed in its own original parameter space. A cyclic
@@ -182,5 +183,5 @@ export function gordonSurface(p,ctx){
   const checks=checkNetwork(face,us,vs,U.stations,V.stations,homogeneous,ctx);
   need(checks.maxDeviationMm<=tol,'生成面偏离导线。','FREEFORM_TOLERANCE');
   return {shapes:[face],report:{weightMode,grid:[U.net.length,V.net.length],degrees:[U.degree,V.degree],minWeight,maxWeight,
-    closedU:surface.IsUClosed(),closedV:surface.IsVClosed(),areaMm2:cad.measureArea(face),...checks}};
+    closedU:surface.IsUClosed(),closedV:surface.IsVClosed(),areaMm2:integratedArea(face,oc,true),areaMethod:'adaptive',...checks}};
 }

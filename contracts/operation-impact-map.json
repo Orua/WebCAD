@@ -2389,6 +2389,8 @@
         "src/ui/forms/surface-solve.js",
         "src/ui/forms/freeform-dialog.js",
         "src/modeling/freeform/gordon-checks.js",
+        "src/modeling/surface-area.js",
+        "src/geometry-query.js",
         "src/modeling/freeform/rotation-sweep.js",
         "src/modeling/freeform/construction.js",
         "src/modeling/freeform/construction-specs.js",

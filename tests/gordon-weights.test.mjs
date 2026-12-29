@@ -6,6 +6,8 @@ import * as cad from 'replicad';
 import {array,construct,edgeOf} from '../src/modeling/freeform/construction.js';
 import {scope,validShape} from '../src/modeling/freeform/exact-input.js';
 import {gordonSurface} from '../src/modeling/freeform/gordon.js';
+import {CadKernel} from '../src/cad-kernel.js';
+import {queryShapeGeometry} from '../src/geometry-query.js';
 
 let oc;
 before(async()=>{
@@ -16,6 +18,23 @@ const ref=refIndex=>({refIndex,edgeId:0});
 const params={uEdges:[0,1,2].map(ref),vEdges:[3,4].map(ref),closedU:false,closedV:false,toleranceMm:.001};
 const run=(edges,p)=>construct('gordonSurface',gordonSurface,edges,p,cad);
 const closeTo=(a,b,tol=1e-5)=>assert.ok(Math.abs(a-b)<=tol,`${a} vs ${b}`);
+test('Gordon area follows short knot intervals in reports, body and selected face measurements',()=>{
+  const {hold,close}=scope(),kernel=new CadKernel(oc);
+  try{
+    // Independent knot-by-knot integration of |Su x Sv|, mm².
+    for(const [ys,hs,area] of [[[0,.08,11],[.6,2.1,3.4],162.102061],
+      [[0,1.7,1.9,6,11],[.5,1.4,5.6,.9,2.9],209.286544]]){
+      const edges=ys.map((y,i)=>hold(cad.makeThreePointArc([-6,y,0],[0,y,hs[i]],[6,y,0])));
+      for(const x of [-6,6])edges.push(hold(cad.makeLine([x,0,0],[x,11,0])));
+      const face=hold(run(edges,{...params,weightMode:'homogeneous',uEdges:ys.map((_,i)=>ref(i)),
+        vEdges:[ys.length,ys.length+1].map(ref)}));
+      const measured=kernel.exactMassProperties(face,0);
+      closeTo(measured.area,area,.0002);
+      closeTo(face.freeformReport.areaMm2,measured.area,1e-7);
+      closeTo(queryShapeGeometry(face,oc,'face').items[0].areaMm2,measured.area,1e-7);
+    }
+  }finally{kernel.dispose();close();}
+});
 test('opposing parameterizations of a planar frame cannot produce a triply covered face',()=>{
   const {hold,close}=scope();
   try{

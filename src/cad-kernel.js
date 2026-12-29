@@ -159,15 +159,7 @@ function placeCreation(shape,placement){
   if(shape.threadReport){const r=shape.threadReport;translated.threadReport={...r,axisOrigin:worldPoint(frame,r.axisOrigin.map((v,i)=>v-sourcePoint[i])),axisDirection:rotateVector(frame.quaternion,r.axisDirection),coordinateSystem:'world'};}
   return translated;
 }
-const surfaceArea = (shape, oc) => {
-  const properties=new oc.GProp_GProps();
-  try{
-    oc.BRepGProp.SurfaceProperties(shape.wrapped,properties,false,false);
-    const area=properties.Mass();
-    if(!Number.isFinite(area)||area<0)throw new Error('表面积积分失败');
-    return area;
-  }finally{dispose(properties);}
-};
+import {integratedArea} from './modeling/surface-area.js';
 const positive = (p, key, fallback) => {
   const n = Number(p[key] ?? fallback);
   if (!Number.isFinite(n) || n <= 0) throw new Error(`${key} 必须大于 0`);
@@ -1359,7 +1351,7 @@ export class CadKernel {
     const volume=solidCount?(stable?immutableVolume(source,this.oc,this.#rebuildVolumes):preciseVolume(source,this.oc)):null;
     const volumeCheck=solidCount===1&&observedIntegratedVolume(source)===undefined
       ?checkPeriodicVolume(source,this.oc,volume):null;
-    const measured={volume:volumeCheck?volumeCheck.volumeMm3??null:volume,area:surfaceArea(source,this.oc),
+    const measured={volume:volumeCheck?volumeCheck.volumeMm3??null:volume,area:integratedArea(source,this.oc,solidCount===0),
       ...(volumeCheck?{volumeCheck}:{})};
     if(stable)this.bodyMeasurements.set(source,measured);
     return measured;
@@ -1883,7 +1875,7 @@ export class CadKernel {
     try {
       if(!Number.isInteger(topologyId)||topologyId<0||topologyId>=all.length)throw new Error('拓扑序号无效');
       const part=all[topologyId],result={bodyId,topologyType,topologyId,geomType:part.geomType};
-      if(topologyType==='face'){result.area=cad.measureArea(part);return result;}
+      if(topologyType==='face'){result.area=integratedArea(part,this.oc,part.geomType==='BSPLINE_SURFACE');return result;}
       result.length=cad.measureLength(part);
       if(part.geomType==='CIRCLE') {
         const adaptor=new this.oc.BRepAdaptor_Curve(part.wrapped);let circle;
