@@ -9,6 +9,9 @@ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 const unit=v=>{const n=norm(v);if(n<1e-10)throw new Error('方向向量不得为零');return v.map(x=>x/n)};
 const rotate=(v,axis,angle)=>{const c=Math.cos(angle),s=Math.sin(angle),d=dot(axis,v);return v.map((x,i)=>x*c+cross(axis,v)[i]*s+axis[i]*d*(1-c))};
 function fail(code,message,report){throw Object.assign(new Error(message),{code,report});}
+// Only synthetic cap stations carry this scale. Relative profiles already
+// use the reduced width/depth; literal millimetre dimensions need it too.
+const capScale=Symbol('capScale');
 function profilePoints(station,count=64){
  const p=station.profile??{kind:'ellipse'},kind=p.kind??'ellipse',w=station.widthMm,d=station.depthMm;
  if(kind==='ellipse')return Array.from({length:count},(_,i)=>{const t=2*Math.PI*i/count;return [w/2*Math.cos(t),d/2*Math.sin(t)];});
@@ -17,7 +20,9 @@ function profilePoints(station,count=64){
   const q=2/e;return Array.from({length:count},(_,i)=>{const t=2*Math.PI*i/count;return [w/2*Math.sign(Math.cos(t))*Math.abs(Math.cos(t))**q,d/2*Math.sign(Math.sin(t))*Math.abs(Math.sin(t))**q];});
  }
  if(kind==='asymmetric'){
-  const up=p.depthUpMm??d/2,down=p.depthDownMm??d/2,left=p.widthLeftMm??w/2,right=p.widthRightMm??w/2;
+  const dimension=(x,fallback)=>Number.isFinite(x)?x*(station[capScale]??1):x??fallback;
+  const up=dimension(p.depthUpMm,d/2),down=dimension(p.depthDownMm,d/2),
+   left=dimension(p.widthLeftMm,w/2),right=dimension(p.widthRightMm,w/2);
   if([up,down,left,right].some(x=>!Number.isFinite(x)||x<=0))throw new Error('asymmetric 截面四个半尺寸必须为正');
   return Array.from({length:count},(_,i)=>{const t=2*Math.PI*i/count,c=Math.cos(t),s=Math.sin(t);return [c<0?left*c:right*c,s<0?down*s:up*s];});
  }
@@ -35,6 +40,7 @@ function profilePoints(station,count=64){
   if(!['polyline','periodicSpline',undefined].includes(p.interpolation))throw new Error('spline interpolation 须为 polyline 或 periodicSpline');
   let points=p.points2d;
   if(p.coordinateMode==='normalized')points=fitProfileBounds(points,w,d);
+  else if(station[capScale])points=points.map(xy=>xy.map(value=>value*station[capScale]));
   if(p.interpolation==='polyline'){
    const exact=points.map(point=>point.slice());
    if(Math.hypot(...exact[0].map((value,k)=>value-exact.at(-1)[k]))<1e-10)exact.pop();
@@ -69,6 +75,7 @@ function makePeriodicWire(station,cad,hold){
  for(let i=1;i<=curve.NbPoles();i++){
   const p=hold(curve.Pole(i));let xy=[p.X(),p.Y()];
   if(normalized)xy=xy.map((v,k)=>(v-(min[k]+max[k])/2)/(max[k]-min[k])*[station.widthMm,station.depthMm][k]);
+  else if(station[capScale])xy=xy.map(value=>value*station[capScale]);
   const v=station.centerMm.map((c,k)=>c+xy[0]*station.widthDirection[k]+xy[1]*y[k]);
   curve.SetPole(i,hold(new oc.gp_Pnt(...v)));
  }
@@ -98,7 +105,9 @@ function expandCaps(stations,params){
   if(cap.kind==='round'){
    const length=cap.lengthMm;if(!Number.isFinite(length)||length<=0)throw new Error(`${side}Cap.lengthMm 必须为正`);
    const end=list[side==='start'?0:list.length-1],sign=side==='start'?-1:1;
-   const added=[[.25,.88],[.55,.62],[.82,.3]].map(([fraction,scale])=>({...end,centerMm:end.centerMm.map((v,i)=>v+sign*length*fraction*end.normal[i]),widthMm:end.widthMm*scale,depthMm:end.depthMm*scale,profile:end.profile}));
+   const added=[[.25,.88],[.55,.62],[.82,.3]].map(([fraction,scale])=>({...end,
+    centerMm:end.centerMm.map((v,i)=>v+sign*length*fraction*end.normal[i]),
+    widthMm:end.widthMm*scale,depthMm:end.depthMm*scale,[capScale]:scale}));
    if(side==='start')list=[...added.toReversed(),...list];else list.push(...added);
   }
  }

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import {buildSectionCurveLoft} from '../src/section-curve-loft.js';
+import {extractPlaneSection} from '../src/reference-curves.js';
 const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});cad.setOC(oc);
 test('matched kernel returns serializable native ThruSections statuses',()=>{
  const builder=new oc.BRepOffsetAPI_ThruSections(true,false,1e-6);
@@ -41,6 +42,48 @@ test('section loft rejects invalid degree before building',()=>{
 });
 
 const straight=(count=3,profile)=>Array.from({length:count},(_,i)=>({centerMm:[0,0,i*5],normal:[0,0,1],widthDirection:[1,0,0],widthMm:2,depthMm:2,...(profile?{profile}:{})}));
+const diamond={kind:'spline',closed:true,points2d:[[-2,0],[0,-1],[2,0],[0,1]]};
+const axial=profile=>Array.from({length:5},(_,i)=>({centerMm:[10*i,0,0],normal:[1,0,0],
+  widthDirection:[0,1,0],widthMm:4,depthMm:2,profile}));
+function cutSize(shape,x){
+  const cut=extractPlaneSection(shape,{plane:'YZ',offset:x},cad);
+  const bounds=cut.boundingBox;
+  try{
+    const [min,max]=bounds.bounds;
+    return [max[1]-min[1],max[2]-min[2]];
+  }finally{bounds.delete();cut.delete();}
+}
+test('both round ends scale literal and normalized sections exactly once',()=>{
+  const round={kind:'round',lengthMm:8};
+  for(const profile of [
+    {...diamond,interpolation:'polyline'},
+    {...diamond,interpolation:'periodicSpline'},
+    {...diamond,interpolation:'periodicSpline',coordinateMode:'normalized'},
+    {kind:'asymmetric',depthUpMm:1.3,depthDownMm:.7,widthLeftMm:1.8,widthRightMm:2.2}
+  ]){
+    const stations=axial(profile),original=structuredClone(stations);
+    const shape=buildSectionCurveLoft({stations,startCap:round,endCap:round,loftDegree:2},cad);
+    try{
+      if(profile.kind==='asymmetric'){
+        // The 64-edge section has explicit +/- radii. One cross-cut is
+        // sufficient to catch absolute dimensions bypassing the cap scale.
+        const [width,depth]=cutSize(shape,-4.4);
+        assert.ok(Math.abs(width-4*.62)<.001&&Math.abs(depth-2*.62)<.001);
+        assert.deepEqual(stations,original);
+        continue;
+      }
+      const measured=cutSize(shape,20);
+      for(const [offset,factor] of [[0,1],[2,.88],[4.4,.62],[6.56,.3]]){
+        for(const x of [-offset,40+offset]){
+          const span=cutSize(shape,x);
+          for(const i of [0,1])assert.ok(Math.abs(span[i]-factor*measured[i])<.001,
+            JSON.stringify({profile,x,span,measured,factor}));
+        }
+      }
+      assert.deepEqual(stations,original);
+    }finally{shape.delete();}
+  }
+});
 test('ordered parametric profiles preserve correspondence through changing aspect ratios and a point cap',()=>{
  const stations=straight(5,{kind:'superellipse',exponent:3}).map((s,i)=>({...s,widthMm:[.7,4,12,18,10][i],depthMm:[.6,3,6,5,2][i]}));
  const shape=buildSectionCurveLoft({stations,loftDegree:3,autoAlign:true,startCap:{kind:'point',pointMm:[0,0,-.75]}},cad);
