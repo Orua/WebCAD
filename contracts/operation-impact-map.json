@@ -2996,12 +2996,14 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/page-api-docs.js",
+        "docs/PAGE-API.zh-CN.md"
       ],
       "localImpact": "Cut multiple exact rectangular or rounded rectangular pockets",
       "servicesImpact": "Local execution; no Services algorithm change",
       "logoImpact": "none: unrelated to logo conversion",
-      "contractImpact": "Source operation schema, shared command execution and generated tool card",
+      "contractImpact": "The blank-document recipe sends an array of references and places its stock explicitly at the world origin so the documented pocket centers land on the stock.",
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [

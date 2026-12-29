@@ -711,8 +711,9 @@ const result = await api.run({
   context:{...identity, expectedRevision:revision},
   idempotencyKey:crypto.randomUUID(),
   steps:[
-    {id:'plate',method:'add',args:{op:'box',params:{width:40,depth:20,height:3},refs:[]}},
-    {id:'recess',method:'add',args:{op:'multiPocket',refs:{$ref:'plate.createdBodyIds.0'},params:{
+    {id:'plate',method:'add',args:{op:'box',params:{width:40,depth:20,height:3},refs:[],
+      placement:{version:1,frame:{kind:'world'},sourceAnchor:{kind:'model-origin'}}}},
+    {id:'recess',method:'add',args:{op:'multiPocket',refs:[{$ref:'plate.createdBodyIds.0'}],params:{
       depth:0.5,axis:'Z',direction:-1,pockets:[
         {x:10,y:10,z:3,width:6,height:4},
         {x:25,y:10,z:3,width:6,height:4,cornerRadius:0.5}
@@ -723,7 +724,7 @@ const result = await api.run({
 console.log(result, api.getState().context);
 ```
 
-`api.run` 是逐步提交的批次；如果第二步失败，第一步板件仍保留。已有实体时只提交 `multiPocket` 一步并传当前真实 bodyId。
+此例显式将板件左下底角放在世界原点，两个凹槽中心均在板件范围内。`api.run` 逐步提交，如果第二步失败，第一步板件仍保留。已有实体时传 `refs:[bodyId]`，按该实体的实际世界坐标填写凹槽中心。
 
 完整操作说明：[整件圆边、选面过渡、参数重调与全局显示](ROUNDING-AND-DISPLAY.zh-CN.md)。全局设置用 setDisplayPreferences，默认颜色/材质和灯光保存在 Cookie，单体覆盖保留在属性中。
 
