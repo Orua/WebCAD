@@ -2,7 +2,7 @@ import {sewFaces} from '../../surface-repair.js';
 import {makeSurface} from '../../workbench/bspline-solid.js';
 import {inspectSeams} from './exact-surface-diagnostics.js';
 import {seamContinuity} from './continuity/cross-seam.js';
-import {distance,curveReader,dot,sub,cross,norm,scale,unit,maxDistance,tuple} from './exact-input.js';
+import {distance,curveReader,dot,sub,cross,norm,scale,unit,maxDistance,tuple,joinMm} from './exact-input.js';
 import {faceOf,need,samples} from './construction.js';
 import {quintic,variableBridge} from './variable-bridge.js';
 
@@ -93,6 +93,54 @@ function blendSolid(p,ctx){
     maxAngleDeg:Math.max(...seams.map(s=>s.worst.angleDeg)),maxGapMm:Math.max(...seams.map(s=>s.maxGapMm))}};
 }
 
+function lineSpan(edge,hold){
+  const start=hold(edge.startPoint).toTuple(),end=hold(edge.endPoint).toTuple(),delta=sub(end,start);
+  return {start,end,axis:unit(delta),length:norm(delta)};
+}
+
+function lineInterval(support,segment){
+  if(!support.axis)return null;
+  const offsets=[sub(segment.start,support.start),sub(segment.end,support.start)];
+  if(offsets.some(v=>norm(cross(v,support.axis))>joinMm))return null;
+  return offsets.map(v=>dot(v,support.axis)).sort((a,b)=>a-b);
+}
+
+// HLR can mark an exterior polyhedral edge visible and sharp but omit its
+// outline flag. Confirm the two planar incident faces before using that edge.
+function restorePlanarOutlines(shapes,outlines,shape,dir,{cad,hold,oc}){
+  const raw=hold(outlines.CompoundOfEdges(oc.HLRBRep_TypeOfResultingEdge.HLRBRep_Sharp,true,true));
+  if(raw.IsNull())return;
+  const visible=hold(cad.cast(raw)).edges.map(hold).filter(edge=>edge.geomType==='LINE');
+  if(!visible.length)return;
+  const incident=new Map();
+  for(const face of shape.faces.map(hold)){
+    if(face.geomType!=='PLANE')continue;
+    const facing=dot(hold(face.normalAt()).toTuple(),dir),side=Math.abs(facing)<=1e-9?0:Math.sign(facing);
+    for(const edge of face.edges.map(hold)){
+      if(edge.geomType!=='LINE')continue;
+      const found=incident.get(edge.hashCode);
+      if(!found)incident.set(edge.hashCode,{edge,sides:[side]});
+      else if(found.edge.isSame(edge))found.sides.push(side);
+    }
+  }
+  const boundary=[...incident.values()].filter(({sides})=>sides.length===2&&sides[0]!==sides[1])
+    .map(({edge})=>lineSpan(edge,hold));
+  const emitted=shapes.filter(edge=>edge.geomType==='LINE').map(edge=>lineSpan(edge,hold));
+  for(const edge of visible){
+    const segment=lineSpan(edge,hold);
+    if(norm(cross(sub(segment.end,segment.start),dir))<=joinMm)continue;
+    if(!boundary.some(support=>{
+      const range=lineInterval(support,segment);
+      return range&&range[0]>=-joinMm&&range[1]<=support.length+joinMm;
+    }))continue;
+    if(emitted.some(support=>{
+      const range=lineInterval(support,segment);
+      return range&&Math.min(support.length,range[1])-Math.max(0,range[0])>joinMm;
+    }))continue;
+    shapes.push(edge);emitted.push(segment);
+  }
+}
+
 function reflectLines(p,ctx){
   const {cad,hold,oc}=ctx,dir=unit(p.direction),shape=ctx.sources[p.target.refIndex];
   const target=ctx.face(p.target);
@@ -102,8 +150,9 @@ function reflectLines(p,ctx){
   const axis=hold(new oc.gp_Ax2(hold(new oc.gp_Pnt(0,0,0)),hold(new oc.gp_Dir(...dir))));
   algo.Projector(hold(new oc.HLRAlgo_Projector(axis)));algo.Update();algo.Hide();
   const outlines=hold(new oc.HLRBRep_HLRToShape(algo)),raw=hold(outlines.OutLineVCompound3d());
-  need(!raw.IsNull(),'当前视向没有可见的曲面轮廓线。');
-  const shapes=hold(cad.cast(raw)).edges.map(hold);
+  const shapes=raw.IsNull()?[]:hold(cad.cast(raw)).edges.map(hold);
+  if(p.scope!=='face')restorePlanarOutlines(shapes,outlines,shape,dir,ctx);
+  need(shapes.length>0||!raw.IsNull(),'当前视向没有可见的曲面轮廓线。');
   need(shapes.length>0&&shapes.length<=128,'可见曲面轮廓为空或过于复杂。');
   const probes=shapes.flatMap(e=>{const r=curveReader(e,oc,hold);return samples(9,i=>r.at(i/8));});
   const maxDeviationMm=maxDistance(probes,p.scope==='face'?target:shape,cad);

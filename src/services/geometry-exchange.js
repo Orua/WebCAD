@@ -182,6 +182,7 @@ export function localCheckpointFingerprint(document,featureId,consumerKernelBuil
   ...(inferredSectionCap?{sectionCapAxisRevision:1}:{}),
   ...(ruledReferenceLoft?{ruledLoftOverlapRevision:2}:{}),
   ...(chain.has('rotationSweep')?{rotationSweepAxisRevision:1}:{}),
+  ...(rows.some(({op,params})=>op==='reflectLines'&&params?.scope!=='face')?{bodyOutlineRevision:1}:{}),
   // Analytic cap topology is only known after rebuilding the source body.
   ...(inwardSingleOpening?{shellFloorRevision:1}:{})});
 }

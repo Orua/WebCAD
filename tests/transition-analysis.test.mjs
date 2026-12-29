@@ -51,6 +51,30 @@ test('visible reflection outlines remain in the original 3D frame',()=>{
   dispose(cyl,lines);
 });
 
+test('orthographic outline keeps all four box edges through a closed cavity or extracted shell',()=>{
+  const box=cad.makeBox([40,-10,-8],[64,11,8]);
+  const sphere=cad.makeSphere(4.5).translate([52,0,0]),cavity=box.cut(sphere);
+  const shells=Array.from(cad.iterTopo(cavity.wrapped,'shell'),raw=>cad.cast(raw));
+  try{
+    const outer=shells.find(shell=>{const faces=shell.faces;try{return faces.length===6;}finally{dispose(...faces);}});
+    assert.ok(outer);
+    for(const dir of [1,-1])for(const shape of [box,cavity,outer]){
+      const wire=run('reflectLines',[shape],{target:f(0),direction:[0,0,dir],scope:'body'}),edges=wire.edges;
+      try{
+        assert.equal(wire.freeformReport.edgeCount,4);
+        near(wire.freeformReport.lengthMm,90);
+        assert.deepEqual(edges.map(edge=>Math.round(edge.length)).sort((a,b)=>a-b),[21,21,24,24]);
+        for(const edge of edges){const point=edge.startPoint;try{near(point.z,8*dir);}finally{dispose(point);}}
+      }finally{dispose(...edges,wire);}
+    }
+    for(const shape of [box,cavity,outer]){
+      const wire=run('reflectLines',[shape],{target:f(0),direction:[1,2,3],scope:'body'});
+      try{assert.equal(wire.freeformReport.edgeCount,6);near(wire.freeformReport.lengthMm,122);}
+      finally{dispose(wire);}
+    }
+  }finally{dispose(...shells,cavity,sphere,box);}
+});
+
 import {calculateSurfaceAnalysis} from '../src/modeling/freeform/surface-analysis.js';
 test('signed draft probes distinguish the two sides and the parting line on a true cylinder',()=>{
   const cylinder=cad.makeCylinder(5,10),faces=cylinder.faces;

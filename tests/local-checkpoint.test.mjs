@@ -153,6 +153,19 @@ test('rotation sweep and dependent copies recheck full path clearance on load',(
   }
 });
 
+test('body outline checkpoints rebuild while face-only outlines keep their fingerprints',()=>{
+  const outline={id:'outline',op:'reflectLines',params:{scope:'body'},refs:['stock']};
+  const d={imports:{},features:[{id:'stock',op:'box',params:{},refs:[]},outline,
+    {id:'copy',op:'copy',params:{},refs:['outline']}]};
+  for(const scope of ['body','face']){
+    outline.params.scope=scope;
+    for(const id of ['stock','outline','copy']){
+      const old=contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,upstreamArtifacts:[]});
+      assert.equal(localCheckpointFingerprint(d,id)!==old,id!=='stock'&&scope==='body');
+    }
+  }
+});
+
 test('pre-revision local BReps and their machined descendants rebuild without invalidating unrelated solids',async()=>{
   const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
   const a=new CadKernel(oc),b=new CadKernel(oc);
