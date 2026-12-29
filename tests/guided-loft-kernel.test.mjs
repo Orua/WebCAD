@@ -109,6 +109,47 @@ test('TC25-2 local section: two v6 first-section rails lie on the generated side
   } finally { dispose(shape); }
 });
 
+test('guided loft rejects an internal pinch even away from the midpoint, but preserves a resolved half turn', () => {
+  function loft(count, angle, scale = 1) {
+    const sections = Array.from({length:count}, (_,i) => {
+      const t = i/(count-1), s = 1 + t*(scale-1);
+      return makeSection([0,0,20*t], 7*s, 4*s, {widthDirection:[Math.cos(angle*t),Math.sin(angle*t),0]});
+    });
+    return buildGuidedLoft({sections, guideToleranceMm:0.01, fitToleranceMm:0.01, guides:[
+      {role:'dorsal',pointsMm:rail(sections)}, {role:'ventral',pointsMm:rail(sections,-1)},
+    ]}, cad);
+  }
+  for (const scale of [1,2]) {
+    const t = 1/(1+scale);
+    assert.throws(() => loft(2, Math.PI, scale), error => {
+      assert.equal(error.code, 'GUIDED_LOFT_INVALID_SOLID');
+      assert.equal(error.report.contact, true);
+      const [a,b] = error.report.parameterRange;
+      assert.ok(a <= t + 1e-7 && t <= b + 1e-7);
+      return true;
+    });
+  }
+  for (const [count, angle, minRadius] of [[5,Math.PI,1.99],[2,3,0.14]]) {
+    const shape = loft(count, angle), faces = shape.faces, p = new oc.gp_Pnt();
+    try {
+      let hits = 0;
+      for (const face of faces.filter(f => f.geomType === 'BSPLINE_SURFACE')) {
+        const surface = oc.BRep_Tool.Surface(face.wrapped);
+        try {
+          for (const v of [0,0.5,1]) for (const u of [0,0.25,0.5,0.75,1]) {
+            surface.D0(u,v,p);
+            if (Math.abs(p.Z()-10) < 1e-7) {
+              assert.ok(Math.hypot(p.X(),p.Y()) >= minRadius);
+              hits++;
+            }
+          }
+        } finally { surface.delete(); }
+      }
+      assert.ok(hits >= 20);
+    } finally { p.delete(); faces.forEach(dispose); shape.delete(); }
+  }
+});
+
 test('TC25-3 G1: matchTo.end=end binds the source end to the inferred target start; actual seam normals agree', () => {
   const previous = firstFeatureForMatch();
   const sections = [previous.sections.at(-1), makeSection([0, 0, 20], 6, 4)];

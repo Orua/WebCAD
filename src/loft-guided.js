@@ -282,6 +282,38 @@ function validateResult(shape, cad, oc, hold) {
 
 function evalQuintic(poles, t) { return bezierPoint(poles, t); }
 
+// A sewn shell can pass BRepCheck even when opposite corners of a section
+// coincide between stations. Their difference is a quintic Bezier curve in
+// the same longitudinal parameter, including the actual G1/G2 endpoint jets.
+function checkSectionCorners(corners, interval) {
+  const confusionMm = 1e-7;
+  let budget = 2048;
+  function check(poles, a, b, depth, pair) {
+    // If the control hull lies outside the origin on any axis, every
+    // section in this span has distinct corners. Split ambiguous spans.
+    if ([0, 1, 2].some(i => poles.every(p => p[i] > confusionMm) || poles.every(p => p[i] < -confusionMm))) return;
+    const contact = norm(poles[0]) <= confusionMm || norm(poles.at(-1)) <= confusionMm;
+    if (contact || depth >= 48 || --budget < 0) {
+      const report = { interval, corners: pair, parameterRange: [a, b], confusionMm, contact };
+      throw coded('GUIDED_LOFT_INVALID_SOLID', contact
+        ? '导向放样的截面角点重合，截面发生塌缩。请增加中间截面或调整导轨。'
+        : '无法确认放样截面的角点始终分离，请调整导轨或增加中间截面。', { report });
+    }
+    const left = [poles[0]], right = [poles.at(-1)];
+    while (poles.length > 1) {
+      poles = poles.slice(1).map((p, i) => mul(add(poles[i], p), 0.5));
+      left.push(poles[0]);
+      right.push(poles.at(-1));
+    }
+    const m = (a + b) / 2;
+    check(left, a, m, depth + 1, pair);
+    check(right.reverse(), m, b, depth + 1, pair);
+  }
+  for (let i = 0; i < corners.length; i++) for (let j = 0; j < i; j++) {
+    check(corners[i].map((p, k) => sub(p, corners[j][k])), 0, 1, 0, [j, i]);
+  }
+}
+
 function buildProfileLoft(input, cad, context) {
   const oc = cad?.getOC?.();
   if (!oc) throw coded('GUIDED_LOFT_NO_OCCT', 'OpenCascade runtime is not initialized');
@@ -294,6 +326,7 @@ function buildProfileLoft(input, cad, context) {
     // Each original profile edge remains a separate corresponding face patch; no mesh conversion occurs.
     for (let intervalIndex = 0; intervalIndex < input.sections.length - 1; intervalIndex++) {
       const h = input.stations[intervalIndex + 1] - input.stations[intervalIndex];
+      const patches = [];
       for (let edge = 0; edge < 4; edge++) {
         stage = `construct spline patch poles for interval ${intervalIndex}, edge ${edge}`;
         const patchPoles = [];
@@ -315,7 +348,12 @@ function buildProfileLoft(input, cad, context) {
           }
           patchPoles.push(quinticPoles(values[intervalIndex], values[intervalIndex + 1], startD, endD, startDD, endDD, h));
         }
-        const rows = patchPoles;
+        patches.push(patchPoles);
+      }
+      const corners = patches.map(rows => rows[0]);
+      for (const { edge, pole } of input.guides) corners[(edge + (pole === 3 ? 1 : 0)) % 4] = patches[edge][pole];
+      checkSectionCorners(corners, intervalIndex);
+      for (const [edge, rows] of patches.entries()) {
         stage = `construct Geom_BSplineSurface for interval ${intervalIndex}, edge ${edge}`;
         const surface = makePatchSurface(rows, oc, hold);
         stage = `make B-rep face for interval ${intervalIndex}, edge ${edge}`;
