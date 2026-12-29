@@ -75,6 +75,23 @@ test('joining saddle charts rejects a double cover and retains a spatial crease'
     assert.throws(()=>join(fold),e=>e.code==='FREEFORM_TOLERANCE'&&/重叠/.test(e.message));
   }finally{dispose(l,r,crease,fold);}
 });
+test('a folded strip must not penetrate an earlier face, even at the last fraction of a span',()=>{
+  function fold(points,reject){
+    const pieces=points.slice(1).map(([x,z],i)=>gridPatch((u,v)=>
+      [points[i][0]*(1-u)+x*u,8*v,points[i][1]*(1-u)+z*u]));
+    const join=()=>run('joinSurfaces',pieces,{faces:pieces.map((p,i)=>f(i))});
+    try{
+      if(reject)assert.throws(join,e=>e.code==='FREEFORM_TOLERANCE'&&/内部交线/.test(e.message));
+      else dispose(join());
+    }finally{dispose(...pieces);}
+  }
+  const start=[[0,0],[12,0],[12,5]];
+  fold([...start,[2,-5]],true);
+  fold([...start,[2,-5]].reverse(),true);
+  fold([...start,[2,-.03]],true);
+  fold([...start,[2,.03]],false);
+  fold([[0,0],[12,0],[20,5],[15,-5]],false);
+});
 test('a three-panel joined surface preserves two creases and their analytic slant areas',()=>{
   const xs=[-7.2,-2.5,4.1,9.3],slopes=[-.31,.16,-.11],width=8.55,z=[2.4];
   let area=0;

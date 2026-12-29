@@ -200,12 +200,17 @@ function joinPair(left,right,ctx){
   return {surface,gap,remaining};
 }
 // Equal total area does not prove that adjacent charts have disjoint
-// interiors. A shared boundary is legal, a two-dimensional common is not.
+// interiors. Original boundary edges may coincide. A new face/face section
+// inside the trims or a two-dimensional common makes the union invalid.
 function checkChartOverlap(left,right,{oc,cad}){
   const common=new oc.BRepAlgoAPI_Common(left.wrapped,right.wrapped);
   let result;
   try{
     need(common.IsDone(),'无法确认合面区域没有重叠。','FREEFORM_TOLERANCE');
+    const intersections=common.SectionEdges();
+    try{
+      need(intersections.IsEmpty(),'曲面在边界以外产生内部交线，不能合成自交面。','FREEFORM_TOLERANCE');
+    }finally{intersections.delete();}
     result=common.Shape();
     for(const shared of cad.iterTopo(result,'face')){
       shared.delete();
