@@ -132,7 +132,12 @@ export function describeResolvedPlacement(op,params={},resolved){
     ...(params.planeNormal?{worldAxis:vector(params.planeNormal)}:{})};
   if(op==='linearPattern')return {...base,worldVector:vector([params.dx??0,params.dy??0,params.dz??0]),originUsage:'none'};
   if(op==='circularPattern')return {...base,worldPoint:point([params.cx??0,params.cy??0,params.cz??0]),worldAxis:vector(axis)};
-  if(['mirror','split','planeSection'].includes(op)){const name=params.plane||'XY',offset=params.offset??0,localPoint=name==='XY'?[0,0,offset]:name==='XZ'?[0,offset,0]:[offset,0,0],normal=name==='XY'?[0,0,1]:name==='XZ'?[0,-1,0]:[1,0,0];return {...base,worldPlane:{point:point(localPoint),normal:vector(normal)}};}
+  if(['mirror','split','planeSection'].includes(op)){
+    const name=params.plane||'XY',offset=(op==='mirror'?params.offsetMm:params.offset)??0;
+    const localPoint=name==='XY'?[0,0,offset]:name==='XZ'?[0,offset,0]:[offset,0,0];
+    const normal=name==='XY'?[0,0,1]:name==='XZ'?[0,-1,0]:[1,0,0];
+    return {...base,worldPlane:{point:point(localPoint),normal:vector(normal)}};
+  }
   if(op==='referenceExtrude')return {...base,worldVector:vector(params.direction),originUsage:'none'};
   if(['transform','copy'].includes(op)){
     if(params.mode==='translate')return {...base,worldVector:vector(params.delta),originUsage:'none'};

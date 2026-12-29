@@ -5,7 +5,7 @@ import * as cad from 'replicad';
 import {signedVolume} from '../src/modeling/precise-volume.js';
 import {reopenStepProcess} from './freeform-exchange.mjs';
 import {CadKernel} from '../src/cad-kernel.js';
-import {createReferenceSystem,resolvePlacement,worldPoint,validateReferenceSystem,validateResolvedPlacement} from '../src/work-frame.js';
+import {createReferenceSystem,resolvePlacement,worldPoint,validateReferenceSystem,validateResolvedPlacement,describeResolvedPlacement} from '../src/work-frame.js';
 import {applyReferenceAction} from '../src/reference-contracts.js';
 import {QUICK_MODELS} from '../src/quick-models.js';
 
@@ -97,6 +97,20 @@ result=await kernel.rebuild({...document,features:[box,{id:'mirrored',name:'mirr
 const mirrored=result.bodies.find(b=>b.id==='mirrored');
 mirrored.bounds.min.forEach((v,i)=>close(v,[140,35,0][i]));
 mirrored.bounds.max.forEach((v,i)=>close(v,[180,65,6][i]));
+// A mirror uses offsetMm. Cross-check against the solid, not a second
+// evaluation of the placement descriptor. Frames may rotate the offset.
+for(const plane of ['XY','XZ','YZ'])for(const offsetMm of [4,-3]){
+  const t=21*Math.PI/180,frame={kind:'snapshot',origin:[2,-1,6],quaternion:[Math.sin(t),0,0,Math.cos(t)]};
+  const params={plane,offsetMm,keepOriginal:true};
+  const placement=resolvePlacement({version:1,frame},referenceSystem,'mirror',params);
+  const {point,normal}=describeResolvedPlacement('mirror',params,placement).worldPlane;
+  for(const op of ['split','planeSection'])
+    assert.deepEqual(describeResolvedPlacement(op,{plane,offset:offsetMm},placement).worldPlane,{point,normal});
+  result=await kernel.rebuild({...document,features:[box,{id:'copy',name:'copy',op:'mirror',params,refs:['plate'],placement}]});
+  const center=id=>{const b=result.bodies.find(x=>x.id===id).bounds;return b.min.map((v,i)=>(v+b.max[i])/2);};
+  const a=center('plate'),b=center('copy');
+  close(point.reduce((sum,x,i)=>sum+((a[i]+b[i])/2-x)*normal[i],0),0);
+}
 const z90=[0,0,Math.SQRT1_2,Math.SQRT1_2];
 const patternPlacement=resolvePlacement({version:1,frame:{kind:'snapshot',origin:[0,0,0],quaternion:z90}},referenceSystem,'linearPattern',{dx:10,dy:0,dz:0,count:2});
 result=await kernel.rebuild({...document,features:[box,{id:'pattern',name:'pattern',op:'linearPattern',params:{dx:10,dy:0,dz:0,count:2},refs:['plate'],placement:patternPlacement}]});
