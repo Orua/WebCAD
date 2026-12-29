@@ -152,7 +152,7 @@ const revisedSolvers=new Set(['curveSweep','profileExtrude','fittedSurface','gor
 export function localCheckpointFingerprint(document,featureId,consumerKernelBuildId=LOCAL_KERNEL_BUILD_ID){
  const byId=new Map(document.features.map(f=>[f.id,f])),seen=new Set(),artifacts=[];
  const visit=id=>{if(seen.has(id))return;seen.add(id);const row=byId.get(id);if(!row)throw serviceError('STALE_REFERENCE','检查点引用不存在');for(const ref of row.refs||[])visit(ref);if(id!==featureId&&row.compiledCheckpoint)artifacts.push([id,row.compiledCheckpoint.artifactSha256,row.compiledCheckpoint.kernelBuildId,row.compiledCheckpoint.semanticVersion]);};visit(featureId);
- const revised=[...seen].some(id=>revisedSolvers.has(byId.get(id).op));
+ const revised=[...seen].some(id=>revisedSolvers.has(byId.get(id).op)||(id!==featureId&&byId.get(id).op==='cut'));
  return contractHash({recipe:geometryRecipeFingerprint(document,featureId,consumerKernelBuildId),upstreamArtifacts:artifacts,
   semanticVersion:LOCAL_REBUILD_SEMANTICS,...(revised?{solverRevision:'path-surface-2'}:{})});
 }

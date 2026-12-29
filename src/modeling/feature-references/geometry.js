@@ -3,6 +3,7 @@ import { worldPoint } from '../../work-frame.js';
 import { logoFaceSignature } from '../../logo-face-signature.js';
 import { topologyDetails } from '../rounding/topology.js';
 import { readBridgeCurve } from './bridge-curve.js';
+import { blendContext } from '../face-origins.js';
 
 const dispose = value => { try { value?.delete?.(); } catch {} };
 const quantize = value => Math.round(value * 1e5) / 1e5;
@@ -334,6 +335,48 @@ export function revolutionRoles(geometry,shape,cad){
     return {...geometry,edges:mapped,topologyGuard,faces:faces.map(f=>caps.includes(f)?
       {...f,selectionGuard:contractHash(['annular-end',inner.vector,inner.offset,f.role])}:f)};
   }finally{native.forEach(dispose);}
+}
+
+// Swapping two cutters can put an identical edge on the wrong bore. Require
+// the current Boolean wall's producer and the actual cutter surface to agree.
+// The directed opening distinguishes the two ends of a through cut.
+export function cutRimRoles(geometry,shape,cad,source,inputs,history){
+  const tools=source.refs.slice(1).filter(id=>history?.get(id)?.op==='cylinder');
+  if(!tools.length)return geometry;
+  const origins=blendContext(shape).provenance.faceOrigins;
+  const owned=[],hold=item=>{owned.push(item);return item;};
+  try{
+    const native=shape.edges.map(hold);
+    const walls=tools.flatMap(id=>{
+      const solid=inputs.get(id);
+      if(!solid?.wrapped)return [];
+      const sides=solid.faces.map(hold).filter(f=>f.geomType==='CYLINDRE');
+      return sides.length===1?[{id,side:sides[0],axis:cylinderAxisEvidence(sides[0],cad)}]:[];
+    });
+    const edges=geometry.edges.map(e=>{
+      if(e.type!=='CIRCLE'||e.adjacentFaceIds?.length!==2)return e;
+      const supports=e.adjacentFaceIds.map(i=>geometry.faces[i]);
+      const plane=supports.find(f=>f.normal),wall=supports.find(f=>f.type==='CYLINDRE');
+      if(!plane||!wall)return e;
+      const edge=native[e.id],circle=circleEvidence(edge,cad);
+      if(Math.abs(cad.measureLength(edge)-2*Math.PI*circle.radius)>1e-5||
+        Math.abs(dot(plane.normal,circle.normal))<1-1e-10)return e;
+      const origin=origins?.[wall.id];
+      const owners=(origin?.featureIds??[origin?.featureId]).filter(id=>tools.includes(id));
+      const candidates=walls.filter(({axis})=>Math.abs(axis.radius-circle.radius)<1e-7&&
+        Math.abs(dot(circle.normal,unit(axis.vector)))>1-1e-9);
+      const points=candidates.length?[0,.25,.5].map(t=>hold(cad.makeVertex(tuple(edge.pointAt(t))))):[];
+      const matches=candidates.filter(({side})=>points.every(v=>cad.measureDistanceBetween(side,v)<1e-7));
+      if(!owners.length&&!matches.length)return e;
+      if(owners.length!==1||matches.length!==1||owners[0]!==matches[0].id||
+        origin.role!=='side'||wall.wireCount!==1)return {...e,role:null,exact:null};
+      // Include the producer even in the exact signature. A legacy position
+      // alone cannot establish which cutter occupied a coincident opening.
+      const role=JSON.stringify(['cut-rim',source.refs[0],owners[0],plane.normal.map(quantize),wall.orientation]);
+      return {...e,role,exact:contractHash([e.exact,role]),selectionGuard:contractHash([role,e.supportKinds])};
+    });
+    return {...geometry,edges};
+  }finally{owned.forEach(dispose);}
 }
 
 // Profile circles are split into arcs. Preserve the selected half using

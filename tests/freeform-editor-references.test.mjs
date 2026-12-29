@@ -14,6 +14,7 @@ import {
   captureTopologySelection, inspectReferenceGeometry, resolveTopologySelection,
 } from '../src/modeling/feature-references/geometry.js';
 import { SUBD_EXAMPLE } from '../src/subd-contract.js';
+import {createReferenceSystem,resolvePlacement} from '../src/work-frame.js';
 
 const oc = await init({ wasmBinary: fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm', import.meta.url)) });
 const documentFor = features => ({ version: 2, features, imports: {} });
@@ -30,6 +31,57 @@ const capture = (geometry, operation) => captureFeatureReferences(geometry, {
 });
 const bind = (geometry, operation, references) => rebindFeatureReferences(geometry, references, {
   sourceFeatureId: operation.refs[0], params: operation.params,
+});
+
+test('a circular cut rim follows its cylinder across moves and exact exchanges, never a replacement cutter',async()=>{
+  const kernel=new CadKernel(oc),cold=new CadKernel(oc),frame=createReferenceSystem();
+  const tool=(id,x)=>{
+    const p={radius:1,height:8};
+    return {...feature(id,'cylinder',p),placement:resolvePlacement({version:1,frame:{
+      kind:'snapshot',origin:[x,4,-1],quaternion:[0,0,0,1]},sourceAnchor:{kind:'model-origin'}},frame,'cylinder',p)};
+  };
+  const stock=feature('stock','box',{width:24,depth:8,height:6});
+  const plan=(tools,finish)=>({...documentFor([stock,...tools,feature('holes','cut',{},['stock',...tools.map(t=>t.id)]),
+    ...(finish?[finish]:[])]),referenceSystem:frame,version:4});
+  const commit=async(doc,engine=kernel)=>{
+    const result=await engine.rebuild(doc,{headless:true,captureReferences:true});
+    const accepted=applyReferenceUpdates(doc,result.referenceUpdates);
+    engine.adoptHistorySignature(accepted);
+    return accepted;
+  };
+  const rim=(engine,id,x,radius,z=6)=>{
+    const edges=engine.shapes.get(id).edges;
+    try{return edges.flatMap((edge,i)=>{
+      if(edge.geomType!=='CIRCLE')return [];
+      const props=cad.measureShapeLinearProperties(edge);
+      try{const [a,b,c]=props.centerOfMass;
+        return near(a,x)&&near(b,4)&&near(c,z)&&near(props.length,2*Math.PI*radius)?[i]:[];
+      }finally{props.delete();}
+    });}finally{edges.forEach(e=>e.delete());}
+  };
+  try{
+    for(const pair of [false,true]){
+      const start=pair?[tool('a',5),tool('b',19)]:[tool('a',5)];
+      await commit(plan(start));
+      const edgeIds=rim(kernel,'holes',5,1);
+      assert.equal(edgeIds.length,1);
+      const finish=feature('finish','chamfer',{distance:.25,edgeIds},['holes']);
+      const original=await commit(plan(start,finish));
+      const picked=original.features.at(-1);
+      const x=pair?19:9;
+      const moved=await commit(plan(pair?[tool('a',x),tool('b',5)]:[tool('a',x)],picked));
+      await commit(await decodeProject(encodeProjectV4(moved)),cold);
+      for(const engine of [kernel,cold]){
+        assert.equal(rim(engine,'finish',x,1.25).length,1);
+        assert.equal(rim(engine,'finish',x,1,0).length,1);
+        assert.equal(rim(engine,'finish',5,1).length,Number(pair));
+        assert.equal(rim(engine,'finish',5,1.25).length,0);
+      }
+      const prior=kernel.activeShape('finish');
+      await assert.rejects(commit(plan([tool('b',5)],picked)),{code:'STALE_REFERENCE'});
+      assert.equal(kernel.activeShape('finish'),prior);
+    }
+  }finally{kernel.dispose();cold.dispose();}
 });
 
 function rectangularSketch(width, start = 0) {

@@ -1,7 +1,7 @@
 import {captureSurfaceBridgeReferences,inspectSurfaceBridgeReferences,rebindSurfaceBridgeReferences} from './modeling/feature-references/bridge.js';
 import {legacyChamferEdges} from './modeling/feature-references/contract.js';
 import {patternRoles,patternLineage} from './modeling/feature-references/pattern-roles.js';
-import {revolutionRoles,extrudedRimRoles,draftedStockRoles,inspectReferenceGeometry,
+import {revolutionRoles,extrudedRimRoles,cutRimRoles,draftedStockRoles,inspectReferenceGeometry,
   staleTopology,withDrillPlaneRoles,withEndPlaneGuards} from './modeling/feature-references/geometry.js';
 import {captureExtendedReferences,captureFeatureReferences,featureReferencesCover,rebindExtendedReferences,rebindFeatureReferences,supportedReferencePaths} from './modeling/feature-references/feature.js';
 import {multiSourceReferenceSlots,signedFaceOperations} from './modeling/feature-references/contract.js';
@@ -132,6 +132,8 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
     if(finishing){
       if(source?.op==='advancedLoft'||source?.op==='profileLoft')
         geometry=loftRimRoles(geometry,shape,source.op==='profileLoft'&&source.refs.length===2);
+      else if(source?.op==='cut'&&!patternLineage(source,history))
+        geometry=cutRimRoles(geometry,shape,cad,source,inputs,history);
       else if(source?.op==='union')geometry=unionEdgeRoles(withEndPlaneGuards(geometry),shape);
       else geometry=deformedBoxRoles(geometry,shape,inputs,source);
     }
