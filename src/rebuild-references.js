@@ -9,6 +9,7 @@ import {captureHolePointSupport,capturePlanePointSupport,followHolePoint,followL
 import {isWasmMemoryError} from './modeling/io/display-budget.js';
 import {deformedBoxRoles} from './modeling/feature-references/deformed-box.js';
 import {loftRimRoles,curvedRoles,captureCurvePoint,followCurvePoint,unionEdgeRoles,draftPlaneRoles} from './modeling/feature-references/profile-support.js';
+import {contractHash} from './contracts/operation-schema.js';
 
 export function rememberRoundMode(feature, shape, updates) {
   if (feature.op !== 'round' || (feature.params.mode ?? 'auto') !== 'auto') return;
@@ -21,6 +22,39 @@ export function rememberRoundMode(feature, shape, updates) {
 
 const endPlaneOperations = new Set(['shell','faceGroove','relief']);
 const finishingOperations = new Set(['fillet','chamfer']);
+
+// A change of slope changes the whole solid's topology guard. Resizing a
+// distant bore changes the start cap's exact signature too. For this one
+// selection, retain the source sketch and all trims except inner diameters.
+const drillBasePrefix='oblique-drill-base:';
+function drillBaseGuard(source,history,geometry,shape,cad,feature,faceId){
+  const p=source?.params,sketchId=source?.refs?.[0],sketch=history?.get(sketchId);
+  if(source?.op!=='profileExtrude'||source.refs.length!==1||source.placement||
+     p.operation!=='newBody'||p.extent!=='toPlane'||
+     sketch?.op!=='sketchProfile'||sketch.placement||sketch.params.regions?.length!==1||
+     feature.placement||feature.params.through!==true)return null;
+  const profile=sketch.params,[region]=profile.regions;
+  const inner=new Set(profile.loops.filter(loop=>region.holeLoopIds?.includes(loop.id)&&loop.edges.length===1)
+    .map(loop=>loop.edges[0].entityId));
+  const bore=e=>e.type==='circle'&&inner.has(e.id);
+  if(!profile.entities.some(bore))return null;
+  const role=p.direction===1?'plane:2:min':'plane:2:max';
+  const caps=geometry.faces.filter(f=>f.role===role),[cap]=caps;
+  if(caps.length!==1||(faceId!==undefined&&cap.id!==faceId)||cap.type!=='PLANE'||
+     !geometry.faces.some(f=>f.normal&&p.direction*f.normal[2]>0&&p.direction*f.normal[2]<1-1e-10)||
+     cap.wireCount!==region.holeLoopIds.length+1||Math.abs(cap.normal[2]+p.direction)>1e-9||
+     Math.abs(cap.center[2])>1e-7)return null;
+  // The complete drill footprint must still lie on the current trimmed face.
+  const [hold,release]=cad.localGC();
+  try{
+    const face=shape.faces.map(hold)[cap.id],point=hold(cad.makeVertex(feature.params.point));
+    if(!(cad.measureDistanceBetween(face,point)<=1e-7)||
+       !face.wires.map(hold).every(wire=>cad.measureDistanceBetween(wire,point)>feature.params.radius+1e-7))return null;
+  }finally{release();}
+  const entities=profile.entities.map(e=>bore(e)?{...e,diameterMm:null}:e);
+  const topologyGuard=drillBasePrefix+contractHash([sketchId,{...profile,entities},role,cap.orientation,cap.wireCount]);
+  return {topologyGuard,cap};
+}
 
 export function refreshCheckpointReferences(feature, inputs, cad, updates, history) {
   const saved = feature.topologyReferences;
@@ -132,8 +166,18 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
       }
     }
     geometry=patternRoles(geometry,shape,cad,source,inputs,history);
+    const saved=feature.op==='faceHole'?record?.bindings[0].selection:null;
+    const scoped=typeof saved?.topologyGuard==='string'&&saved.topologyGuard.startsWith(drillBasePrefix);
+    const base=scoped?drillBaseGuard(source,history,geometry,shape,cad,feature):null;
+    if(scoped){
+      // Even an exact geometry hit cannot transfer a drill to a new sketch.
+      if(base?.topologyGuard!==saved.topologyGuard||base.cap.role!==saved.anchors[0].role)
+        throw staleTopology('missing',{sourceFeatureId});
+      geometry={...geometry,topologyGuard:base.topologyGuard};
+    }
     const {params,bindings}=record?rebindFeatureReferences(geometry,record,{sourceFeatureId,params:legacy||feature.params,operation:feature.op}):
       {params:feature.params,bindings:[]};
+    if(base&&params.faceId!==base.cap.id)throw staleTopology('missing',{sourceFeatureId});
     if(legacy){
       const faceId=feature.params.referenceFaceId;
       if(!bindings.every(b=>b.method==='exact'&&b.id===b.oldId&&geometry.edges[b.id]?.adjacentFaceIds.includes(faceId)))
@@ -145,6 +189,11 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
     const logoPoint=record&&isSingleFaceLogo(feature)?
       followLogoPoint(feature,params,geometry)??followCurvePoint(feature,shape,params,bindings):null;
     if(logoPoint)params.point=logoPoint;
+    if(feature.op==='faceHole'&&!scoped){
+      // Older references must resolve under their original rules first.
+      const support=drillBaseGuard(source,history,geometry,shape,cad,{...feature,params},params.faceId);
+      if(support)geometry={...geometry,topologyGuard:support.topologyGuard};
+    }
     const topologyReferences=captureFeatureReferences(geometry,{sourceFeatureId,params,paths});
     if(isSingleFaceLogo(feature)){
       const support=capturePlanePointSupport({...feature,params},geometry,topologyReferences)??

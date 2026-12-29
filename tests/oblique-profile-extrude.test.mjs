@@ -4,6 +4,9 @@ import test from 'node:test';
 import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import { CadKernel } from '../src/cad-kernel.js';
+import { applyReferenceUpdates } from '../src/apply-reference-updates.js';
+import { inspectReferenceGeometry } from '../src/modeling/feature-references/geometry.js';
+import { encodeProjectV4, decodeProject } from '../src/project-container.js';
 import { createReferenceSystem, resolvePlacement } from '../src/work-frame.js';
 
 const wasmBinary = readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm', import.meta.url));
@@ -74,6 +77,58 @@ test('oblique end keeps the through hole and differs from the equal-volume flat 
     close(slope.volume, flat.volume, 0.01);
     assert.notDeepEqual(slope.heights, flat.heights);
     t.diagnostic(JSON.stringify({slope, flat}));
+  } finally { kernel.dispose(); }
+});
+
+test('a fixed base drill survives simultaneous slope and bore edits only on the same clear sketch cap', async () => {
+  const kernel = new CadKernel(oc);
+  const point = [11.5,4,0], radius = .9;
+  const document = features => ({version:4,documentId:'drill-base',features,imports:{},binaryAssets:{}});
+  async function commit(d) {
+    const result = await kernel.rebuild(d,{captureReferences:true,headless:true});
+    const accepted = applyReferenceUpdates(d,result.referenceUpdates);
+    kernel.adoptHistorySignature(accepted);
+    return accepted;
+  }
+  function edited(original,r=2.35) {
+    const d = structuredClone(original);
+    d.features[0].params.entities.at(-1).diameterMm = 2*r;
+    d.features[1] = extrude({planePoint:[0,0,5],planeNormal:[-.22,-.31,1]});
+    return d;
+  }
+  function verify(d) {
+    const shape = kernel.activeShape('drill');
+    const h = (x,y) => 5+.22*x+.31*y;
+    const expected = (128-Math.PI*2.35**2)*h(8,4)-Math.PI*radius**2*h(...point);
+    close(cad.measureVolume(shape),expected,1e-5);
+    assert.deepEqual(d.features[2].params.point,point);
+    const axis = cad.makeLine([11.5,4,-1],[11.5,4,20]);
+    try { close(cad.measureDistanceBetween(shape,axis),radius); }
+    finally { axis.delete(); }
+  }
+  try {
+    for(const followFace of [true,false]){
+      await commit(document([sketch,extrude()]));
+      const faceId = inspectReferenceGeometry(kernel.activeShape('solid'),cad).faces.find(f=>f.role==='plane:2:min').id;
+      const hole = {id:'drill',op:'faceHole',refs:['solid'],params:{faceId,point,radius,followFace,through:true}};
+      const initial = await commit(document([sketch,extrude(),hole]));
+      const shape = kernel.activeShape('drill'), brep = shape.serialize();
+      const replaced = structuredClone(initial);
+      replaced.features[0].id = replaced.features[1].refs[0] = 'replacement';
+      const reversed = edited(initial);
+      reversed.features[1] = extrude({direction:-1,planePoint:[0,0,-5],planeNormal:[.22,.31,1]});
+      // r=2.9 still leaves the center on material, but clips the drill footprint.
+      for(const bad of [replaced,reversed,edited(initial,2.9),edited(initial,3.6)]){
+        await assert.rejects(commit(bad),{code:'STALE_REFERENCE'});
+        assert.equal(kernel.activeShape('drill'),shape);
+        assert.deepEqual(shape.serialize(),brep);
+      }
+      const changed = edited(initial);
+      verify(await commit(changed));
+      const cold = await decodeProject(encodeProjectV4(changed));
+      kernel.dispose();
+      verify(await commit(cold));
+    }
   } finally { kernel.dispose(); }
 });
 
