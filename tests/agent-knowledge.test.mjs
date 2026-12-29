@@ -24,6 +24,8 @@ test('verified package routes staged reviews and shaping tasks to current docs a
     ['分体造型分阶段验收','modeling.stage-evidence','files.save'],['STL 网格曲面重建','modeling.mesh-reconstruction','meshReconstruct'],
     ['Sculta','modeling.mesh-reconstruction','scultaPart'],['凹立壁补口','rounding','fillet'],
     ['共边退让','freeform-modeling','surfaceBridge'],['脚本定义库','js-workbench','workbench.readDefinition'],
+    ['非均匀点阵','freeform-modeling','fittedSurface'],['锁点修顺','freeform-modeling','fittedSurface'],
+    ['Gordon','freeform-modeling','gordonSurface'],['变张力过渡','freeform-modeling','variableBridge'],
   ]){
     const [route]=await routeKnowledge(cache,query,{scope:id.startsWith('modeling.')?'modeling':'all'});
     assert.equal(route?.id,id,query);
