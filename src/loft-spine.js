@@ -167,9 +167,19 @@ export function buildSpineLoft(params,cad){
  const autoAlign=orderedEllipses&&params.autoAlign===undefined?false:params.autoAlign;
  const rail=checksSpineCoverage(params)?{edge:spineEdge,lengthMm:arc.totalLengthMm,pipe:usesSpinePipe(params)}:null;
  const result=buildSectionCurveLoft({...params,...tipCaps,pathType:'sections',stations,autoAlign},cad,rail);
- result.loftReport={...result.loftReport,
-  spineFrames:stations.map((s,i)=>({i,t:s.t,...(arc?{distanceMm:s.t*arc.totalLengthMm}:{}),
-   centerMm:s.centerMm,widthMm:s.widthMm,depthMm:s.depthMm,normal:s.normal,widthDirection:s.widthDirection})),
+ const sections=result.loftReport.stationsResolved;
+ // Round caps add equally many sections at each rounded end; point caps
+ // add vertices only. Report the actual in-plane seam rotation without
+ // feeding it into the next rotation-minimizing frame.
+ const first=params.startCap?.kind==='round'?(sections.length-stations.length)/(params.endCap?.kind==='round'?2:1):0;
+ result.loftReport={...result.loftReport,spineSolveVersion:2,
+  spineFrames:stations.map((s,i)=>{
+   const {startAngleDeg,directionSign}=sections[first+i];
+   const widthDirection=startAngleDeg===0?s.widthDirection:
+     unit(rotate(s.widthDirection,s.normal,directionSign*startAngleDeg*Math.PI/180));
+   return {i,t:s.t,...(arc?{distanceMm:s.t*arc.totalLengthMm}:{}),
+    centerMm:s.centerMm,widthMm:s.widthMm,depthMm:s.depthMm,normal:s.normal,widthDirection};
+  }),
   lawSampling,spineSampling:{coordinateSpace:'operation-local-before-placement',requestedCount:count,
    generatedCount:ts.length,requiredKnots:sampling.knots,...(arc?{distribution,totalLengthMm:arc.totalLengthMm}:{})},
   spineKind:spineEdge?'bspline':'polyline',rollMode,zeroEndDepth:{start:!!tipCaps.startCap,end:!!tipCaps.endCap},

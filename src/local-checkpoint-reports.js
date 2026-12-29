@@ -24,6 +24,7 @@ export function restoreCheckpointReports(shape,bundle){
 // A bare BRep cannot recover the measured deviations to the original
 // samples or guides. Only the explicit new modes require these witnesses.
 export function hasSurfaceSolveReport({op,params:p},{freeformReport:r,loftReport}){
+ if(op==='curveSweep'&&p.pathType==='spine'&&loftReport?.spineSolveVersion!==2)return false;
  if(op==='curveSweep'&&checksSpineCoverage(p)){
   const d=loftReport?.diagnostics;
   return d?.spineCovered===true && (!usesSpinePipe(p)||d.construction==='spine-pipe');

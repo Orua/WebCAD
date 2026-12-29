@@ -10,7 +10,8 @@ import {hasSurfaceSolveReport} from '../src/local-checkpoint-reports.js';
 test('spine checkpoints must match the rail solver and prove continuous rail coverage',()=>{
   const p={pathType:'spine',spine:{kind:'bspline',pointsMm:[[0,0,0],[3,1,0],[6,0,0]]},
     stations:{count:9,distribution:'arcLength'},widthLaw:1,depthLaw:.5};
-  const keep=(params,diagnostics)=>hasSurfaceSolveReport({op:'curveSweep',params},{loftReport:{diagnostics}});
+  const keep=(params,diagnostics)=>hasSurfaceSolveReport({op:'curveSweep',params},{loftReport:{diagnostics,spineSolveVersion:2}});
+  assert.equal(hasSurfaceSolveReport({op:'curveSweep',params:p},{loftReport:{diagnostics:{spineCovered:true,construction:'spine-pipe'}}}),false);
   assert.equal(keep(p,{}),false);
   assert.equal(keep(p,{spineCovered:true}),false);
   assert.equal(keep(p,{spineCovered:true,construction:'spine-pipe'}),true);

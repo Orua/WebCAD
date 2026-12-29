@@ -249,6 +249,26 @@ function materialInterval(shape,origin,direction,reach){
   }finally{edges?.forEach(e=>e.delete());cut?.delete();line.delete();}
 }
 
+test('reported width follows seam and roll on the solid, including with a leading round cap',()=>{
+  for(const seamAngleDeg of [0,35,90,-35]){
+    const params={spine:{kind:'polyline',pointsMm:[[0,0,0],[40,0,0]]},
+      widthLaw:4,depthLaw:2,rollLawDeg:21,seamAngleDeg,
+      ...(seamAngleDeg<0?{startCap:{kind:'round',lengthMm:8}}:{})};
+    check(params,({spineFrames,spineSolveVersion},shape)=>{
+      assert.equal(spineSolveVersion,2);
+      const rad=(21+seamAngleDeg)*Math.PI/180;
+      for(const {widthDirection:w} of spineFrames){
+        near(w[0],0);near(w[1],Math.cos(rad));near(w[2],Math.sin(rad));
+      }
+      const {centerMm:center,widthDirection:w}=spineFrames[2];
+      for(const [axis,radius] of [[w,2],[[0,-w[2],w[1]],1]]){
+        const [lo,hi]=materialInterval(shape,center,axis,5);
+        near(lo,-radius,.001);near(hi,radius,.001);
+      }
+    });
+  }
+});
+
 test('the full fitted axis remains in the nine-section sweep in either direction',()=>{
   // Independent chord-length integration (16384 chords). At s=13/16
   // the old loft missed the rail, despite matching all nine stations.
