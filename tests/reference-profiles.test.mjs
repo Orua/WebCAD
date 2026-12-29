@@ -127,6 +127,24 @@ test('ruled loft rejects a returning cap that crosses an earlier side wall', () 
   } finally { [result, ...ordered].forEach(dispose); }
 });
 
+test('ruled loft checks a tilted end cap without banning tilted returns', () => {
+  const loft = (radius, x, level, verify) => {
+    const end = circle(0, radius).rotate(17, [0, 0, 0], [0, 1, 0]).translate(x, 0, level);
+    const sources = [circle(0, 4), circle(8, 4), end];
+    try { verify(() => buildReferenceLoft(sources, { ruled: true }, cad)); }
+    finally { sources.forEach(dispose); }
+  };
+  loft(3.6, 1.6, 4, build => assert.throws(build,
+    error => error.code === 'GEOMETRY_INVALID' && /接缝外自交/.test(error.message)));
+  for (const [radius, level, expected] of [[2.9, 4, 253.8863835665], [5, 11, 588.9564686345]]) {
+    loft(radius, 0, level, build => {
+      const result = build();
+      try { assert.equal(solids(result), 1); near(volume(result), expected); }
+      finally { dispose(result); }
+    });
+  }
+});
+
 test('rounded exact curves loft without polygon conversion', () => {
   const rounded = (z, width, height, radius) => {
     const drawing = cad.drawRoundedRectangle(width, height, radius), sketch = drawing.sketchOnPlane('XY', [0, 0, z]);

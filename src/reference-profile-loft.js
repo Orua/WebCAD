@@ -7,13 +7,13 @@ const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
 const coordinates = vector => { try { return vector.toTuple(); } finally { dispose(vector); } };
 const analyticWalls = new Set(['PLANE', 'CYLINDRE', 'CONE']);
 
-function hasAxialReturn(profiles) {
-  if (profiles.length < 3 || profiles.some(({ face }) => face.geomType !== 'PLANE')) return false;
+function hasOrderedParallelSections(profiles) {
+  if (profiles.some(({ face }) => face.geomType !== 'PLANE')) return false;
   const axis = coordinates(profiles[0].face.normalAt());
   if (profiles.some(({ face }) => Math.abs(dot(axis, coordinates(face.normalAt()))) < 1 - 1e-10)) return false;
   const stations = profiles.map(({ face }) => dot(coordinates(face.center), axis));
   const steps = stations.slice(1).map((value, i) => value - stations[i]);
-  return steps.some(step => step > 1e-7) && steps.some(step => step < -1e-7);
+  return steps.every(step => step >= -1e-7) || steps.every(step => step <= 1e-7);
 }
 
 function commonArea(left, right, oc) {
@@ -74,7 +74,9 @@ export function buildReferenceLoft(shapes, params = {}, cad) {
     checkShape(result, cad, '放样结果');
     solids = result.solids;
     if (solids.length !== 1 || !(cad.measureVolume(result) > 1e-10)) throw new Error('放样必须生成一个有效正体积实体');
-    if (checkFold && hasAxialReturn(profiles)) {
+    // Only ordered parallel sections rule out a return by their plane order.
+    // With tilted profiles, validate the actual trimmed boundaries as well.
+    if (checkFold && !hasOrderedParallelSections(profiles)) {
       checkReturnWalls(result, cad);
       if (hasNonSeamSections(result, cad, '直纹放样折返'))
         throw Object.assign(new Error('直纹放样折返产生接缝外自交，请调整截面顺序、位置或尺寸。'), { code: 'GEOMETRY_INVALID' });

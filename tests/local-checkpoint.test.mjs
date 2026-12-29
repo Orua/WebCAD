@@ -134,10 +134,10 @@ test('ruled reference and profile loft checkpoints recheck both overlap and seam
     for(const id of ['a','loft','copy']){
       const old=contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,upstreamArtifacts:[]});
       assert.equal(localCheckpointFingerprint(d,id)!==old,id!=='a'&&changed);
-      if(id!=='a'&&changed){
-        const overlapOnly=contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,
-          upstreamArtifacts:[],ruledLoftOverlapRevision:1});
-        assert.notEqual(localCheckpointFingerprint(d,id),overlapOnly);
+      if(id!=='a'&&changed)for(const ruledLoftOverlapRevision of [1,2]){
+        const previous=contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,
+          upstreamArtifacts:[],ruledLoftOverlapRevision});
+        assert.notEqual(localCheckpointFingerprint(d,id),previous);
       }
     }
   }
