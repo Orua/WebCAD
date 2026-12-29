@@ -8,7 +8,7 @@
 
 所需输入：源尺寸/坐标、目标部件、单位、用户指定的结构与要保持的部分；缺失会改变结果时先问清，不能借模板默认。前置状态：当前页面可执行、目标body及revision已知；改形后重查面边，选择集不能代替refs。
 
-方案选择：普通矩形用box；圆片用cylinder；解析闭合轮廓先sketchProfile再profileExtrude；只有图像则先确认比例/轮廓来源。
+方案选择：普通矩形用box；圆片用cylinder；解析闭合轮廓先sketchProfile再profileExtrude。到斜面用extent=toPlane，世界平面点和法向确定终面，检查边界最短行程、两侧高度与通孔。见[到面拉伸](api.guide.path-tools)。只有图像则先确认比例/轮廓来源。
 
 容易走错：不要从box切掉所有东西来拟合已有准确轮廓；轮廓带孔必须保留内环；拉伸方向和基准由源图决定。
 

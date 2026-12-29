@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "2.2.0",
-  "buildId": "3867df93c78b5bcc265ce37cfc32b22f3066954a-src-b2ba9be968e0fd19",
-  "catalogHash": "sha256:d9df2ef309a1c461ff6dbf01eb507af14c2527621531c9270a1da074d351f8af",
-  "docsHash": "sha256:ff55981169827ef6833273cb8dcef93d5324933660881c5a3a6f02413edc2ecb",
+  "buildId": "5cbefc8ea9fef71c33959945ca9f58fcc3c1fe05-src-15686e63ac699e0d",
+  "catalogHash": "sha256:3784a23ba3ffcd54e02cf2801427b5442869de2105561a7fc8f246b90f0335b1",
+  "docsHash": "sha256:6ba0a8bd8f38aa58cb0f053c327a9d92d306d73bfc70860c74453bdf69ec701d",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -261,10 +261,15 @@
     },
     "curveSweep": {
       "tools": [
-        "curveSweep"
+        "curveSweep",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "feature.edit",
+        "getState"
       ],
       "method": "execute",
-      "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+      "usage": "创建→曲线扫掠。脊线用 spine.pointsMm、stations 对象和宽厚、滚转规律，distribution=arcLength 按弧长布站。sections 用截面数组。非圆恒截面可给造型坐标 planeNormal。回读 loftReport.spineSampling、spineFrames 和实体尺寸。"
     },
     "cut": {
       "tools": [
@@ -1222,6 +1227,18 @@
       "method": "prepareProfileEdit",
       "usage": "主视图选同一轮廓两条相邻直边；prepareProfileEdit mode=fillet、bodyId、edgeIds、radiusMm、arcId；feature.edit 编辑返回的 sourceFeatureId，提交 profile。选边先后不限。"
     },
+    "pathPattern": {
+      "tools": [
+        "pathPattern",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "feature.edit",
+        "getState"
+      ],
+      "method": "execute",
+      "usage": "编辑→阵列→路径阵列。refs 指定一个精确单实体。segments 指定线弧段，count 含原件，closed 控制闭环，orientation=tangent 须传 planeNormal，fixed 不传。outputMode 选 compound 或 fuse。回读 pathPatternReport 和实际实体。"
+    },
     "pathTrim": {
       "tools": [
         "prepareProfileEdit",
@@ -1287,10 +1304,15 @@
     },
     "profileExtrude": {
       "tools": [
-        "profileExtrude"
+        "profileExtrude",
+        "preview.start",
+        "preview.commit",
+        "preview.cancel",
+        "feature.edit",
+        "getState"
       ],
       "method": "execute",
-      "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+      "usage": "创建→轮廓加工→到指定平面。refs 为轮廓和可选加工目标，extent=toPlane，planePoint 和 planeNormal 使用世界坐标，allowanceMm 沿拉伸方向。目标斜面须使全轮廓行程有效。回读原特征、实体尺寸和体积。"
     },
     "profileLoft": {
       "tools": [
@@ -2182,7 +2204,7 @@
     "cone": "圆锥",
     "copy": "复制",
     "curveOnSurface": "面上参数曲线 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览",
-    "curveSweep": "曲线扫掠",
+    "curveSweep": "曲线扫掠 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数或抑制特征 / getState",
     "curvedLogo": "曲面 LOGO",
     "cut": "相减",
     "cylinder": "圆柱",
@@ -2233,9 +2255,10 @@
     "offsetSurface": "偏置面",
     "outerTurn": "外车",
     "patchOpening": "跨面补口 / queryGeometry / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / getState",
+    "pathPattern": "路径阵列 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数或抑制特征 / getState",
     "planeSection": "提取真实截面 / 提取截面",
     "profileConstraints": "约束尺寸 / 绘制轮廓 / 修改参数或抑制特征 / inspectConstraints",
-    "profileExtrude": "轮廓拉伸 / 加工 / 轮廓加工",
+    "profileExtrude": "轮廓拉伸 / 加工 / 轮廓加工 / 预览模型、原特征编辑或文件插入 / 应用预览 / 取消预览 / 修改参数或抑制特征 / getState",
     "profileLoft": "轮廓放样",
     "profileOffset": "等距偏移 / 边框 / 等距偏移",
     "profileRepair": "修复轮廓 / 轮廓修复",

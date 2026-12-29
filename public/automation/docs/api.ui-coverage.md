@@ -214,10 +214,15 @@
   },
   "curveSweep": {
     "tools": [
-      "curveSweep"
+      "curveSweep",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel",
+      "feature.edit",
+      "getState"
     ],
     "method": "execute",
-    "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+    "usage": "创建→曲线扫掠。脊线用 spine.pointsMm、stations 对象和宽厚、滚转规律，distribution=arcLength 按弧长布站。sections 用截面数组。非圆恒截面可给造型坐标 planeNormal。回读 loftReport.spineSampling、spineFrames 和实体尺寸。"
   },
   "curvedLogo": {
     "tools": [
@@ -654,6 +659,18 @@
     "method": "execute",
     "usage": "曲面 → 跨面补口。rim 用闭合平背件，bridge 用两张独立来源面。默认直纹，G1 或 G2 可自动或手动分界、独立配对和指定对应点，预览检查实测接缝。空间双面补口按三维间距建壳或只输出补片。多边补面按来源与边号围出闭环，可选单面裁剪或指定相邻支承面做外围过渡带、联合光顺内外缝。允许改变补片外缘时可指定每端退让和控制中心。联合网络可按分片质量局部修整。双面跨接封底可审查曲率或限量光顺。"
   },
+  "pathPattern": {
+    "tools": [
+      "pathPattern",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel",
+      "feature.edit",
+      "getState"
+    ],
+    "method": "execute",
+    "usage": "编辑→阵列→路径阵列。refs 指定一个精确单实体。segments 指定线弧段，count 含原件，closed 控制闭环，orientation=tangent 须传 planeNormal，fixed 不传。outputMode 选 compound 或 fuse。回读 pathPatternReport 和实际实体。"
+  },
   "planeSection": {
     "tools": [
       "planeSection"
@@ -673,10 +690,15 @@
   },
   "profileExtrude": {
     "tools": [
-      "profileExtrude"
+      "profileExtrude",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel",
+      "feature.edit",
+      "getState"
     ],
     "method": "execute",
-    "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+    "usage": "创建→轮廓加工→到指定平面。refs 为轮廓和可选加工目标，extent=toPlane，planePoint 和 planeNormal 使用世界坐标，allowanceMm 沿拉伸方向。目标斜面须使全轮廓行程有效。回读原特征、实体尺寸和体积。"
   },
   "profileLoft": {
     "tools": [

@@ -1,0 +1,1284 @@
+{
+  "id": "pathPattern",
+  "version": "1.0.0",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "segments",
+      "count"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "segments": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 64,
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "points"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "line"
+                },
+                "points": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    },
+                    "unit": "mm",
+                    "quantityKind": "length",
+                    "quantizationPolicy": "none"
+                  },
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                }
+              },
+              "unit": "1",
+              "quantityKind": "scalar",
+              "quantizationPolicy": "none"
+            },
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "points"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "arc"
+                },
+                "points": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    },
+                    "unit": "mm",
+                    "quantityKind": "length",
+                    "quantizationPolicy": "none"
+                  },
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                }
+              },
+              "unit": "1",
+              "quantityKind": "scalar",
+              "quantizationPolicy": "none"
+            }
+          ],
+          "unit": "1",
+          "quantityKind": "scalar",
+          "quantizationPolicy": "none"
+        },
+        "description": "按顺序给出相接的直线（首尾）或经过中间点的三点圆弧（首、中、尾），坐标为放置前的 XYZ，单位 mm。",
+        "unit": "1",
+        "quantityKind": "scalar",
+        "quantizationPolicy": "none"
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 100,
+        "description": "总件数，含起点原件。",
+        "unit": "1",
+        "quantityKind": "scalar",
+        "quantizationPolicy": "none"
+      },
+      "closed": {
+        "type": "boolean",
+        "default": false,
+        "description": "开路含两端，闭环首尾须相接且不重复末件。"
+      },
+      "orientation": {
+        "type": "string",
+        "enum": [
+          "fixed",
+          "tangent"
+        ],
+        "default": "fixed",
+        "description": "fixed 只平移，tangent 使起点切向转到各站切向。"
+      },
+      "planeNormal": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number",
+          "unit": "1",
+          "quantityKind": "direction",
+          "quantizationPolicy": "none"
+        },
+        "description": "仅 tangent 必填，放置前的非零路径平面法向。",
+        "unit": "1",
+        "quantityKind": "direction",
+        "quantizationPolicy": "none"
+      },
+      "outputMode": {
+        "type": "string",
+        "enum": [
+          "compound",
+          "fuse"
+        ],
+        "default": "compound",
+        "description": "compound 保持各件独立，fuse 须融合成一个实体。"
+      }
+    },
+    "not": {
+      "description": "tangent 必须给出 planeNormal，fixed 禁止给出 planeNormal。",
+      "anyOf": [
+        {
+          "required": [
+            "planeNormal"
+          ],
+          "properties": {
+            "orientation": {
+              "const": "fixed"
+            }
+          }
+        },
+        {
+          "required": [
+            "orientation"
+          ],
+          "properties": {
+            "orientation": {
+              "const": "tangent"
+            }
+          },
+          "not": {
+            "required": [
+              "planeNormal"
+            ]
+          }
+        }
+      ]
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "refsSchema": {
+    "type": "array",
+    "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 150
+    },
+    "uniqueItems": true,
+    "minItems": 1,
+    "maxItems": 1
+  },
+  "numericInputPolicy": {
+    "explicitValues": "exact",
+    "interactiveValues": "pointer-step",
+    "quantizationPolicy": "none",
+    "displayPreferencesAffectGeometry": false,
+    "kernelTolerance": "operation-specific; independent of display and pointer steps"
+  },
+  "defaults": {
+    "closed": false,
+    "orientation": "fixed",
+    "outputMode": "compound"
+  },
+  "selectionTokenSupport": {
+    "supported": false
+  },
+  "editRule": "Patch replaces the full segments list when supplied. Switching to fixed clears the previous planeNormal. Explicit planeNormal is only allowed and required with tangent.",
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3",
+    "scale": "dimensionless"
+  },
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. refs[0] 为一个精确封闭实体。按整条路径的弧长等距排列，首件原位，以路径起点为旋转和位移基准，保留种子偏心。结果替代活动来源，原件保留在历史中。开路节距 L/(count−1)，闭环 L/count。段间与首尾相接容差 0.000001 mm。fixed 可用空间路径。tangent 必须共面（0.000001 mm），包括闭合处在内的接头切向偏角最多 0.001°。placement 将路径点转为世界点、法向转为世界方向。融合不连通则不提交。读取 bodies[].pathPatternReport 的 totalLengthMm、pitchMm、count、orientation、outputMode、solidCount、coordinateSpace=world 和 stations（index 从 0 开始、distanceMm、pointMm、angleDeg）。",
+  "title": "路径阵列 / Equal arc-length path pattern",
+  "category": "organization",
+  "synonyms": [
+    "路径阵列",
+    "沿路径阵列",
+    "等距阵列",
+    "曲线阵列",
+    "path pattern",
+    "pathPattern",
+    "沿线阵列",
+    "沿弧排布",
+    "顺弯边排饰件",
+    "沿路径复制",
+    "切向阵列",
+    "pattern along path"
+  ],
+  "description": "路径阵列 / Equal arc-length path pattern",
+  "schemaHash": "sha256:1dfb0dc87fbacac557146b20aab7c152d5bc3bd7f910cad82e8e6dcdf11eb589",
+  "apiCompatibility": [
+    "page-v2"
+  ],
+  "implementationStatus": "implemented",
+  "availability": "requires_browser",
+  "unavailableReason": null,
+  "strictContract": true,
+  "v2Executable": true,
+  "contractStatus": "migrated",
+  "outputSchema": {
+    "type": "object",
+    "description": "Operation runs through the shared command result envelope; see api.execute-v2. Shape geometry and history remain authoritative in the browser.",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "committed",
+          "no_change",
+          "failed",
+          "unknown"
+        ]
+      },
+      "pathPatternReport": {
+        "type": "object",
+        "description": "getState().bodies[].pathPatternReport，站点是世界路径基准点，非副本质心。",
+        "required": [
+          "totalLengthMm",
+          "pitchMm",
+          "count",
+          "orientation",
+          "outputMode",
+          "solidCount",
+          "coordinateSpace",
+          "stations"
+        ],
+        "properties": {
+          "totalLengthMm": {
+            "type": "number",
+            "unit": "mm"
+          },
+          "pitchMm": {
+            "type": "number",
+            "unit": "mm"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "orientation": {
+            "enum": [
+              "fixed",
+              "tangent"
+            ]
+          },
+          "outputMode": {
+            "enum": [
+              "compound",
+              "fuse"
+            ]
+          },
+          "solidCount": {
+            "type": "integer"
+          },
+          "coordinateSpace": {
+            "const": "world"
+          },
+          "stations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "index",
+                "distanceMm",
+                "pointMm",
+                "angleDeg"
+              ],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "distanceMm": {
+                  "type": "number",
+                  "unit": "mm"
+                },
+                "pointMm": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "unit": "mm"
+                  }
+                },
+                "angleDeg": {
+                  "type": "number",
+                  "unit": "deg",
+                  "description": "相对首件绕路径法向的有符号转角，fixed 恒为 0。"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "preconditions": [
+    "Use current referenced bodies in the same document instance and revision.",
+    "refs[0] 必须为一个精确封闭实体。"
+  ],
+  "postconditions": [
+    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit.",
+    "首件保持原位，组合包含 count 个实体，融合结果仅一个实体。读回 bodies[].pathPatternReport。"
+  ],
+  "resultShapeTypes": [
+    "solid",
+    "compound (operation-dependent)"
+  ],
+  "consumesInputs": true,
+  "preservesInputs": false,
+  "createsResults": true,
+  "sideEffects": [
+    "Updates active document history and derived view on commit."
+  ],
+  "permissions": [
+    "Authorized local modeling session; no external upload."
+  ],
+  "undoBehavior": "One successful feature operation is one undo step. Legacy refresh is separately documented.",
+  "idempotency": "Current documentInstanceId in-memory receipts only; no cross-reload guarantee.",
+  "limits": [
+    {
+      "name": "maxFeatures",
+      "value": 2000,
+      "unit": "count",
+      "source": "src/limits.js#document.maxFeatures"
+    },
+    {
+      "name": "maxBytes",
+      "value": 20971520,
+      "unit": "count",
+      "source": "src/limits.js#document.maxBytes"
+    }
+  ],
+  "knownUnsupportedCases": [
+    "refs[0] 为一个精确封闭实体。按整条路径的弧长等距排列，首件原位，以路径起点为旋转和位移基准，保留种子偏心。结果替代活动来源，原件保留在历史中。开路节距 L/(count−1)，闭环 L/count。段间与首尾相接容差 0.000001 mm。fixed 可用空间路径。tangent 必须共面（0.000001 mm），包括闭合处在内的接头切向偏角最多 0.001°。placement 将路径点转为世界点、法向转为世界方向。融合不连通则不提交。读取 bodies[].pathPatternReport 的 totalLengthMm、pitchMm、count、orientation、outputMode、solidCount、coordinateSpace=world 和 stations（index 从 0 开始、distanceMm、pointMm、angleDeg）。"
+  ],
+  "exampleNotes": {
+    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
+    "validation": "strict-parameter-schema"
+  },
+  "minimalExample": {
+    "op": "pathPattern",
+    "params": {
+      "segments": [
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              40,
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "count": 5
+    },
+    "refs": [
+      "<current-bodyId-1>"
+    ]
+  },
+  "normalExample": {
+    "op": "pathPattern",
+    "params": {
+      "count": 5,
+      "orientation": "tangent",
+      "planeNormal": [
+        0,
+        0,
+        1
+      ],
+      "segments": [
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              20,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "type": "arc",
+          "points": [
+            [
+              20,
+              0,
+              0
+            ],
+            [
+              40,
+              20,
+              0
+            ],
+            [
+              20,
+              40,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    "refs": [
+      "<current-bodyId-1>"
+    ]
+  },
+  "invalidExamples": [
+    {
+      "params": {
+        "segments": [
+          {
+            "type": "line",
+            "points": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                40,
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "count": 5,
+        "__unknownField": true
+      },
+      "errorCode": "PARAM_SCHEMA_INVALID",
+      "explanation": "Rejected before kernel execution."
+    },
+    {
+      "params": {
+        "segments": [
+          {
+            "type": "line",
+            "points": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                40,
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "count": 5,
+        "orientation": "tangent"
+      },
+      "errorCode": "PARAM_SCHEMA_INVALID",
+      "explanation": "跟随切向必须提供路径平面法向。"
+    },
+    {
+      "params": {
+        "segments": [
+          {
+            "type": "line",
+            "points": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                40,
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "count": 5,
+        "closed": true
+      },
+      "errorCode": "PARAM_RANGE_INVALID",
+      "explanation": "闭环要求末段终点与首段起点相接。"
+    }
+  ],
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "PARAM_RANGE_INVALID",
+    "UNKNOWN_OPERATION",
+    "OPERATION_VERSION_UNSUPPORTED",
+    "SCHEMA_MISMATCH",
+    "CAPABILITY_UNAVAILABLE",
+    "GEOMETRY_INVALID",
+    "SIZE_LIMIT"
+  ],
+  "recoveryActions": [
+    "CORRECT_PARAMETERS",
+    "READ_STATE_AND_REPLAN",
+    "READ_TOOL_CONTRACT",
+    "NONE"
+  ],
+  "relatedTools": [
+    "getState",
+    "getTool",
+    "queryGeometry",
+    "execute"
+  ],
+  "recipes": [],
+  "testIds": [
+    "tests/operation-registry.test.mjs",
+    "tests/path-pattern.test.mjs",
+    "tests/path-tools-contract.test.mjs",
+    "tests/path-tools-history.test.mjs",
+    "tests/pattern-and-section-regression.test.mjs"
+  ],
+  "verification": {
+    "contract": "covered-by-contract-tests",
+    "kernel": "See test run report; card generation is not proof of kernel execution."
+  },
+  "contract": {
+    "purpose": "路径阵列 / Equal arc-length path pattern",
+    "whenToUse": [
+      "沿首尾相接的直线和三点圆弧按全程弧长等距排列同一实体"
+    ],
+    "whenNotToUse": [
+      {
+        "case": "绕一个已知轴按角度阵列",
+        "use": "circularPattern"
+      }
+    ],
+    "params": {
+      "segments": {
+        "meaning": "按顺序给出相接的直线（首尾）或经过中间点的三点圆弧（首、中、尾），坐标为放置前的 XYZ，单位 mm。",
+        "unit": "1",
+        "range": [
+          1,
+          64
+        ]
+      },
+      "count": {
+        "meaning": "总件数，含起点原件。",
+        "unit": "1",
+        "range": [
+          2,
+          100
+        ]
+      },
+      "closed": {
+        "meaning": "开路含两端，闭环首尾须相接且不重复末件。",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": false
+      },
+      "orientation": {
+        "meaning": "fixed 只平移，tangent 使起点切向转到各站切向。",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": "fixed"
+      },
+      "planeNormal": {
+        "meaning": "仅 tangent 必填，放置前的非零路径平面法向。",
+        "unit": "1",
+        "range": [
+          3,
+          3
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "outputMode": {
+        "meaning": "compound 保持各件独立，fuse 须融合成一个实体。",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": "compound"
+      }
+    },
+    "refs": {
+      "min": 1,
+      "max": 1,
+      "meaning": "refs[0] 是唯一的精确封闭单实体。替代活动来源，保留其历史。"
+    },
+    "limits": [
+      {
+        "name": "maxFeatures",
+        "value": 2000,
+        "unit": "count",
+        "source": "src/limits.js#document.maxFeatures"
+      },
+      {
+        "name": "maxBytes",
+        "value": 20971520,
+        "unit": "count",
+        "source": "src/limits.js#document.maxBytes"
+      }
+    ],
+    "outputs": {
+      "geometryType": "brep",
+      "exportFormats": [
+        "step",
+        "brep",
+        "stl"
+      ],
+      "consumesRefs": true,
+      "metrics": [
+        "bounds",
+        "area",
+        "volume (when available)"
+      ],
+      "evidence": {
+        "committed": "getState().bodies[].pathPatternReport"
+      },
+      "resultShapeTypes": [
+        "compound of solids",
+        "solid"
+      ]
+    },
+    "errors": [
+      {
+        "code": "PARAM_SCHEMA_INVALID",
+        "when": "段格式、字段、姿态或法向组合错误",
+        "recovery": "按首尾两点给 line、首中尾三点给 arc，仅 tangent 指定 planeNormal。"
+      },
+      {
+        "code": "PARAM_RANGE_INVALID",
+        "when": "件数或段数越界、路径退化、断链、开闭不符，或跟随切向时不共面或不相切",
+        "recovery": "核对 2–100 件、1–64 段、0.000001 mm 接头与共面容差、0.001° 切向偏角及闭合接头。"
+      },
+      {
+        "code": "UNKNOWN_OPERATION",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "OPERATION_VERSION_UNSUPPORTED",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "SCHEMA_MISMATCH",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "CAPABILITY_UNAVAILABLE",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "GEOMETRY_INVALID",
+        "when": "来源不是单一封闭实体，或要求融合但未连为一个实体",
+        "recovery": "检查精确来源、实际间距和材料相交情况。保留独立件时选择 compound。"
+      },
+      {
+        "code": "SIZE_LIMIT",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      }
+    ],
+    "examples": {
+      "minimal": {
+        "op": "pathPattern",
+        "params": {
+          "segments": [
+            {
+              "type": "line",
+              "points": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  40,
+                  0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "count": 5
+        },
+        "refs": [
+          "<current-bodyId-1>"
+        ]
+      },
+      "normal": {
+        "op": "pathPattern",
+        "params": {
+          "count": 5,
+          "orientation": "tangent",
+          "planeNormal": [
+            0,
+            0,
+            1
+          ],
+          "segments": [
+            {
+              "type": "line",
+              "points": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  20,
+                  0,
+                  0
+                ]
+              ]
+            },
+            {
+              "type": "arc",
+              "points": [
+                [
+                  20,
+                  0,
+                  0
+                ],
+                [
+                  40,
+                  20,
+                  0
+                ],
+                [
+                  20,
+                  40,
+                  0
+                ]
+              ]
+            }
+          ]
+        },
+        "refs": [
+          "<current-bodyId-1>"
+        ]
+      },
+      "invalid": [
+        {
+          "params": {
+            "segments": [
+              {
+                "type": "line",
+                "points": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    40,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "count": 5,
+            "__unknownField": true
+          },
+          "errorCode": "PARAM_SCHEMA_INVALID",
+          "explanation": "Rejected before kernel execution."
+        },
+        {
+          "params": {
+            "segments": [
+              {
+                "type": "line",
+                "points": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    40,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "count": 5,
+            "orientation": "tangent"
+          },
+          "errorCode": "PARAM_SCHEMA_INVALID",
+          "explanation": "跟随切向必须提供路径平面法向。"
+        },
+        {
+          "params": {
+            "segments": [
+              {
+                "type": "line",
+                "points": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    40,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "count": 5,
+            "closed": true
+          },
+          "errorCode": "PARAM_RANGE_INVALID",
+          "explanation": "闭环要求末段终点与首段起点相接。"
+        }
+      ]
+    },
+    "routing": {
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
+    },
+    "related": [
+      "linearPattern",
+      "circularPattern",
+      "copy",
+      "queryGeometry",
+      "measure"
+    ],
+    "synonyms": [
+      "路径阵列",
+      "沿路径阵列",
+      "等距阵列",
+      "曲线阵列",
+      "path pattern",
+      "pathPattern"
+    ],
+    "status": "experimental",
+    "sourcePaths": [
+      "src/modeling/organization/path-pattern.js",
+      "src/modeling/organization/path-pattern-output.js",
+      "src/modeling/organization/pattern-output.js"
+    ]
+  },
+  "purpose": "路径阵列 / Equal arc-length path pattern",
+  "whenToUse": [
+    "沿首尾相接的直线和三点圆弧按全程弧长等距排列同一实体"
+  ],
+  "whenNotToUse": [
+    {
+      "case": "绕一个已知轴按角度阵列",
+      "use": "circularPattern"
+    }
+  ],
+  "outputs": {
+    "geometryType": "brep",
+    "exportFormats": [
+      "step",
+      "brep",
+      "stl"
+    ],
+    "consumesRefs": true,
+    "metrics": [
+      "bounds",
+      "area",
+      "volume (when available)"
+    ],
+    "evidence": {
+      "committed": "getState().bodies[].pathPatternReport"
+    },
+    "resultShapeTypes": [
+      "compound of solids",
+      "solid"
+    ]
+  },
+  "errors": [
+    {
+      "code": "PARAM_SCHEMA_INVALID",
+      "when": "段格式、字段、姿态或法向组合错误",
+      "recovery": "按首尾两点给 line、首中尾三点给 arc，仅 tangent 指定 planeNormal。"
+    },
+    {
+      "code": "PARAM_RANGE_INVALID",
+      "when": "件数或段数越界、路径退化、断链、开闭不符，或跟随切向时不共面或不相切",
+      "recovery": "核对 2–100 件、1–64 段、0.000001 mm 接头与共面容差、0.001° 切向偏角及闭合接头。"
+    },
+    {
+      "code": "UNKNOWN_OPERATION",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "OPERATION_VERSION_UNSUPPORTED",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "SCHEMA_MISMATCH",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "CAPABILITY_UNAVAILABLE",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "GEOMETRY_INVALID",
+      "when": "来源不是单一封闭实体，或要求融合但未连为一个实体",
+      "recovery": "检查精确来源、实际间距和材料相交情况。保留独立件时选择 compound。"
+    },
+    {
+      "code": "SIZE_LIMIT",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    }
+  ],
+  "routing": {
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
+  },
+  "status": "experimental",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
+  "label": "路径阵列",
+  "validationMode": "strict-normalization",
+  "documentLimits": {
+    "maxFeatures": 2000,
+    "maxBytes": 209715200,
+    "preflightReserveBytes": 4096
+  },
+  "placementPolicy": {
+    "mode": "spatial-operation",
+    "placementSupported": true,
+    "originUsage": "axis-plane-pivot-or-vector",
+    "orientationUsage": "declared-transform-or-direction",
+    "omittedPlacement": "legacy-world",
+    "legacyCoordinates": "world",
+    "newCoordinates": "frame-local",
+    "sourceAnchorRequired": false,
+    "defaultInsertionAnchor": null,
+    "automaticArrangement": false,
+    "historyBinding": "snapshot",
+    "previewSupported": true
+  },
+  "placementSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "const": 1
+      },
+      "frame": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "world"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "origin": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "quaternion": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                },
+                "description": "Normalized quaternion [x,y,z,w]; runtime verifies unit length."
+              }
+            },
+            "required": [
+              "kind",
+              "origin",
+              "quaternion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "work"
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "expectedFrameVersion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "saved"
+              },
+              "frameId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "frameId",
+              "expectedFrameVersion"
+            ]
+          }
+        ]
+      },
+      "sourceAnchor": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "model-origin",
+                  "bottom-center",
+                  "bounds-center"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "point"
+              },
+              "point": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "point"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "named"
+              },
+              "anchorId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind",
+              "anchorId"
+            ]
+          }
+        ]
+      }
+    },
+    "required": [
+      "version",
+      "frame"
+    ]
+  },
+  "callSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "op": {
+        "const": "pathPattern"
+      },
+      "params": {
+        "type": "object",
+        "description": "Use this card inputSchema"
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "placement": {
+        "type": "object",
+        "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
+      }
+    },
+    "required": [
+      "op",
+      "params"
+    ]
+  },
+  "schemaRefs": {
+    "params": "inputSchema",
+    "placement": "placementSchema"
+  },
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "run",
+    "step": {
+      "method": "add",
+      "args": "Use callSchema; opVersion/schemaHash filled by run"
+    }
+  },
+  "runtimeAvailability": "requires_ready_page",
+  "additionalDocs": [
+    "api.modeling-pitfalls",
+    "api.placement",
+    "api.guide.path-tools"
+  ],
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "batchCapable": false,
+  "preparation": {
+    "method": "prepareOperation",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareOperation({context,op,params})",
+    "example": {
+      "op": "pathPattern",
+      "params": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "transform",
+    "groupTitle": "实体、相机与对齐",
+    "chooseWhen": "沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。",
+    "alternatives": [
+      {
+        "id": "transform",
+        "chooseWhen": "按约定顺序缩放/绕原点旋转/平移已有实体；不是移动相机或插入锚点。"
+      },
+      {
+        "id": "copy",
+        "chooseWhen": "复制实体后施加变换，原件保留；不是直接移动。"
+      },
+      {
+        "id": "mirror",
+        "chooseWhen": "关于指定坐标平面及偏置镜像；不是绕轴旋转。"
+      },
+      {
+        "id": "linearPattern",
+        "chooseWhen": "按直线方向和间距阵列，显式复合或融合。"
+      },
+      {
+        "id": "circularPattern",
+        "chooseWhen": "按中心轴和角度圆周阵列，显式复合或融合。"
+      },
+      {
+        "id": "body.align",
+        "chooseWhen": "执行沿世界轴的实体平移对齐，提交几何历史。"
+      },
+      {
+        "id": "planAlignment",
+        "chooseWhen": "只计算对齐位移方案；需 body.align 才执行。"
+      },
+      {
+        "id": "copySelection",
+        "chooseWhen": "复制当前明确实体到页面剪贴板；尚未新增对象。"
+      },
+      {
+        "id": "pasteSelection",
+        "chooseWhen": "将页面剪贴板实体粘贴进当前工程；不是读取磁盘文件。"
+      },
+      {
+        "id": "resolvePlacement",
+        "chooseWhen": "只解析来源锚点到目标定位的变换；尚未添加或移动实体。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:e28c48d087581f38d3cbd63c59f033cfa9a6faebb26614ca53f972ce0d29c15d"
+}

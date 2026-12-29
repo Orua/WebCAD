@@ -63,6 +63,9 @@ Read [references/connection.md](references/connection.md) for installation/updat
 
 工作台先取 `workbench.putScript`、`workbench.setParameters`、`workbench.preview` 和 `workbench.apply` 的卡片。用当前源码和参数哈希应用最新 `runId`。半坡续面先用 `analyzeSlopeContinue` 定位接缝，按 `slopeContinue` 实体模式预览，并回读闭合状态、下降截面及指定孔区探测。
 
+## 弯带、路径阵列与斜面支座
+先读 api.guide.path-tools 和当前工具卡。curveSweep 的脊线可按弧长布站，非圆恒截面可指定造型坐标路径平面法向。pathPattern 沿线弧排布单一精确来源，以首个路径点为旋转基准。profileExtrude 到面拉伸使用世界平面，沿拉伸方向加余量。用 getState 核对当前修订、报告与画面，再实测截面、位置和材料。
+
 ## 本地编程模型
 通过获授权的浏览器通道将本地 STEP/BRep 字节 files.register 后 files.import。首次插入按世界原点定位。更新前检查 files.capabilities().replaceExactSource 和当前工程实例，传 replaceFeatureId、当前 context、唯一 idempotencyKey，省略 placement。核对 inserted.replacedFeatureId 和渲染修订。有关联加工时停止替换，保留旧模型。getState().selection 读取当前选择。files.export 指定 ids 后 files.read 取回精确几何，使用后 files.release。
 

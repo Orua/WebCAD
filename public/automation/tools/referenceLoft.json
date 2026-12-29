@@ -662,7 +662,7 @@
       },
       {
         "id": "curveSweep",
-        "chooseWhen": "沿解析/曲线脊线扫掠恒截面或有序自定义截面，可用旋转最小标架。"
+        "chooseWhen": "沿斜平面线弧扫掠非圆截面，沿脊线按弧长布站变截面，或放样有序自定义截面。"
       },
       {
         "id": "profileSweep",
@@ -688,5 +688,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:525d748287ba8cc22182179b5543e480ebc1782317a13dd32b63aebdbd99dd05"
+  "docsHash": "sha256:88c68cd7821f70c6bf968470ac0403189754ed857fc763bf4701eb19b917c0ab"
 }

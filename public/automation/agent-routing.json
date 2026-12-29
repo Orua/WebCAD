@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogHash": "sha256:d9df2ef309a1c461ff6dbf01eb507af14c2527621531c9270a1da074d351f8af",
-  "docsHash": "sha256:ff55981169827ef6833273cb8dcef93d5324933660881c5a3a6f02413edc2ecb",
+  "catalogHash": "sha256:3784a23ba3ffcd54e02cf2801427b5442869de2105561a7fc8f246b90f0335b1",
+  "docsHash": "sha256:6ba0a8bd8f38aa58cb0f053c327a9d92d306d73bfc70860c74453bdf69ec701d",
   "workflowDelivery": {
     "schemaVersion": 1,
     "coreDocIds": [
@@ -1024,6 +1024,40 @@
       "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
     },
     {
+      "id": "path-tools",
+      "title": "按弧长布站、斜平面扫掠、路径阵列与到面拉伸",
+      "keywords": [
+        "按弧长",
+        "弧长布站",
+        "斜面扫掠",
+        "斜平面扫掠",
+        "路径平面法向",
+        "路径阵列",
+        "沿弧排布",
+        "顺弯边排饰件",
+        "切向阵列",
+        "到指定平面",
+        "拉伸到斜面",
+        "arcLength",
+        "tilted sweep",
+        "path pattern",
+        "toPlane"
+      ],
+      "docs": [
+        "api.guide.path-tools",
+        "api.references",
+        "api.run"
+      ],
+      "tools": [
+        "curveSweep",
+        "pathPattern",
+        "profileExtrude",
+        "measureRelation"
+      ],
+      "readFirst": "api.guide.path-tools",
+      "readPlan": "Read readFirst; compare candidate selectionGuide; fetch only selected complete cards. Other docs are references, not a mandatory reading list."
+    },
+    {
       "id": "machining",
       "title": "孔槽与实体加工",
       "keywords": [
@@ -1696,6 +1730,8 @@
         "固定截面",
         "拉伸",
         "轮廓成体",
+        "拉伸到斜面",
+        "到指定平面",
         "plate",
         "extrude"
       ],
@@ -1781,6 +1817,8 @@
         "线材",
         "方线",
         "弯线",
+        "弧长布站",
+        "斜平面扫掠",
         "沿路径",
         "sweep"
       ],
@@ -1792,6 +1830,14 @@
       ],
       "tools": [],
       "branches": [
+        {
+          "id": "curve",
+          "tools": [
+            "curveSweep",
+            "measureRelation",
+            "measure"
+          ]
+        },
         {
           "id": "sweep",
           "tools": [
@@ -2323,6 +2369,8 @@
         "周向阵列",
         "分度",
         "线性阵列",
+        "路径阵列",
+        "沿弧排布",
         "等距复制",
         "重复件"
       ],
@@ -2346,6 +2394,14 @@
             "linearPattern",
             "copy",
             "measureRelation"
+          ]
+        },
+        {
+          "id": "path",
+          "tools": [
+            "pathPattern",
+            "queryGeometry",
+            "measure"
           ]
         },
         {

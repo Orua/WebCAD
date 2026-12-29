@@ -319,6 +319,10 @@
         "chooseWhen": "按中心轴和角度圆周阵列，显式复合或融合。"
       },
       {
+        "id": "pathPattern",
+        "chooseWhen": "沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。"
+      },
+      {
         "id": "body.align",
         "chooseWhen": "执行沿世界轴的实体平移对齐，提交几何历史。"
       },
@@ -346,5 +350,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:20132ff68d3a4e3232c1fd7d215b0a472345e16fdb1537627ed59108456ab1ae"
+  "docsHash": "sha256:5e6e2328fa1f0d9cd13a4cea51cbf6d9d216cabea70eff0fcfab2f9b939f5209"
 }

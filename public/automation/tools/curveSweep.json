@@ -281,9 +281,11 @@
                 "type": "string",
                 "enum": [
                   "uniform",
-                  "curvature"
+                  "curvature",
+                  "arcLength"
                 ],
-                "default": "uniform"
+                "default": "uniform",
+                "description": "Spine only. arcLength uses normalized distance s on the modeled path for station placement, width, depth, roll and nearest profile. preserveKnots reserves mandatory stations first. Omission, uniform and curvature keep their original parameterization."
               }
             },
             "required": [
@@ -717,6 +719,29 @@
         "type": "number",
         "exclusiveMinimum": 0
       },
+      "planeNormal": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "unit": "1",
+          "quantityKind": "direction",
+          "quantizationPolicy": "none"
+        },
+        "minItems": 3,
+        "maxItems": 3,
+        "not": {
+          "const": [
+            0,
+            0,
+            0
+          ],
+          "description": "路径平面法向不能为零。"
+        },
+        "description": "Optional nonzero path plane normal before placement. Use only with coplanar arc, spline or segments and a non-round section. Maximum point deviation from the plane through the first point is 0.000001 mm. Omit to retain the original frame rules.",
+        "unit": "1",
+        "quantityKind": "direction",
+        "quantizationPolicy": "none"
+      },
       "sectionWidth": {
         "type": "number",
         "exclusiveMinimum": 0
@@ -803,6 +828,69 @@
             ]
           }
         ]
+      },
+      {
+        "anyOf": [
+          {
+            "not": {
+              "required": [
+                "planeNormal"
+              ]
+            }
+          },
+          {
+            "required": [
+              "section"
+            ],
+            "properties": {
+              "pathType": {
+                "enum": [
+                  "arc",
+                  "spline",
+                  "segments"
+                ]
+              },
+              "section": {
+                "enum": [
+                  "ellipse",
+                  "roundedRectangle",
+                  "chamferedSquare"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "anyOf": [
+          {
+            "properties": {
+              "pathType": {
+                "const": "spine"
+              },
+              "stations": {
+                "type": "object"
+              }
+            }
+          },
+          {
+            "properties": {
+              "pathType": {
+                "const": "sections"
+              },
+              "stations": {
+                "type": "array"
+              }
+            }
+          },
+          {
+            "not": {
+              "required": [
+                "stations"
+              ]
+            }
+          }
+        ]
       }
     ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
@@ -836,7 +924,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature/arcLength distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. In arcLength mode read bodies[].loftReport.spineSampling.totalLengthMm and spineFrames[].distanceMm in the original modeling frame. For explicit planeNormal N and tangent T the radial direction is T cross N. roundedRectangle width is along N and depth is radial. ellipse width is radial and depth is along N. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path.",
   "title": "Sweep a constant section along a curve, loft up to 64 ordered custom sections, or generate sections on a rotation-minimizing spine",
   "category": "creation",
   "synonyms": [
@@ -853,10 +941,16 @@
     "沿路径圆管",
     "弯曲渐缩体",
     "变截面弯曲",
-    "滚转"
+    "滚转",
+    "按弧长",
+    "弧长布站",
+    "斜面扫掠",
+    "路径平面法向",
+    "arcLength",
+    "tilted sweep"
   ],
   "description": "Sweep a constant section along a curve, loft up to 64 ordered custom sections, or generate sections on a rotation-minimizing spine",
-  "schemaHash": "sha256:6e51973f0b9d7a5b4af44ab1e325ca4372466a55228f876d37fb4f35e06c4348",
+  "schemaHash": "sha256:6dac12a8b8331753a38762f5089b3714fdf6bbfde12dcb70a78ccd38a267fb11",
   "apiCompatibility": [
     "page-advisory"
   ],
@@ -878,6 +972,10 @@
           "failed",
           "unknown"
         ]
+      },
+      "loftReport": {
+        "type": "object",
+        "description": "getState().bodies[].loftReport for spine or sections. For arcLength, read spineSampling.totalLengthMm, coordinateSpace and spineFrames[].t, distanceMm, centerMm, normal, widthDirection, widthMm, depthMm. Zero-width or zero-depth tips appear in tipPoints."
       }
     }
   },
@@ -885,7 +983,8 @@
     "Use explicit empty refs for independent creation."
   ],
   "postconditions": [
-    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
+    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit.",
+    "按弧长布站时读回 loftReport.spineSampling 和 spineFrames，另测实际截面。斜平面扫掠须核对首、中、尾两轴尺寸。"
   ],
   "resultShapeTypes": [
     "solid",
@@ -917,7 +1016,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path.",
+    "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature/arcLength distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. In arcLength mode read bodies[].loftReport.spineSampling.totalLengthMm and spineFrames[].distanceMm in the original modeling frame. For explicit planeNormal N and tangent T the radial direction is T cross N. roundedRectangle width is along N and depth is radial. ellipse width is radial and depth is along N. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path.",
     "The page validates the listed parameter schema. Specialized normalization and all geometric prerequisites are not certified; inspect the actual result."
   ],
   "exampleNotes": {
@@ -952,25 +1051,52 @@
   "normalExample": {
     "op": "curveSweep",
     "params": {
-      "pathType": "arc",
-      "points": [
-        [
-          10,
-          0,
-          0
-        ],
-        [
-          7.071,
-          7.071,
-          0
-        ],
-        [
-          0,
-          10,
-          0
+      "pathType": "spine",
+      "spine": {
+        "kind": "polyline",
+        "pointsMm": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            0
+          ]
         ]
-      ],
-      "radius": 1
+      },
+      "stations": {
+        "count": 5,
+        "distribution": "arcLength"
+      },
+      "widthLaw": {
+        "kind": "spline",
+        "samples": [
+          [
+            0,
+            2
+          ],
+          [
+            0.5,
+            4
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "depthLaw": 1,
+      "loftDegree": 2,
+      "rollMode": "absolute",
+      "lawSampling": "preserveKnots"
     },
     "refs": []
   },
@@ -980,6 +1106,91 @@
         "__invalid": true
       },
       "errorCode": "PARAM_SCHEMA_INVALID"
+    },
+    {
+      "params": {
+        "pathType": "spine",
+        "spine": {
+          "kind": "polyline",
+          "pointsMm": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0
+            ],
+            [
+              30,
+              0,
+              0
+            ]
+          ]
+        },
+        "stations": {
+          "count": 65,
+          "distribution": "arcLength"
+        },
+        "widthLaw": {
+          "kind": "spline",
+          "samples": [
+            [
+              0,
+              2
+            ],
+            [
+              0.5,
+              4
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "depthLaw": 1,
+        "loftDegree": 2,
+        "rollMode": "absolute",
+        "lawSampling": "preserveKnots"
+      },
+      "errorCode": "PARAM_SCHEMA_INVALID",
+      "explanation": "脊线站数含首尾，最多 64 站。"
+    },
+    {
+      "params": {
+        "pathType": "arc",
+        "points": [
+          [
+            20,
+            0,
+            0
+          ],
+          [
+            14.142135623730951,
+            11.313708498984761,
+            8.485281374238571
+          ],
+          [
+            0,
+            16,
+            12
+          ]
+        ],
+        "planeNormal": [
+          0,
+          0,
+          0
+        ],
+        "section": "roundedRectangle",
+        "sectionWidth": 4,
+        "sectionDepth": 2,
+        "sectionCornerRadius": 0.5
+      },
+      "errorCode": "PARAM_SCHEMA_INVALID",
+      "explanation": "路径平面法向不可为零。"
     }
   ],
   "errorCodes": [
@@ -1014,6 +1225,10 @@
   ],
   "recipes": [],
   "testIds": [
+    "tests/spine-arc-length.test.mjs",
+    "tests/tilted-curve-sweep.test.mjs",
+    "tests/curve-sweep-contract.test.mjs",
+    "tests/path-tools-history.test.mjs",
     "tests/operation-contract.test.mjs",
     "tests/local-checkpoint.test.mjs",
     "tests/rebuild-pool.test.mjs"
@@ -1022,10 +1237,97 @@
     "contract": "not_migrated",
     "kernel": "See test run report; card generation is not proof of kernel execution."
   },
+  "shapingExamples": [
+    {
+      "op": "curveSweep",
+      "params": {
+        "pathType": "spine",
+        "spine": {
+          "kind": "polyline",
+          "pointsMm": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0
+            ],
+            [
+              30,
+              0,
+              0
+            ]
+          ]
+        },
+        "stations": {
+          "count": 5,
+          "distribution": "arcLength"
+        },
+        "widthLaw": {
+          "kind": "spline",
+          "samples": [
+            [
+              0,
+              2
+            ],
+            [
+              0.5,
+              4
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "depthLaw": 1,
+        "loftDegree": 2,
+        "rollMode": "absolute",
+        "lawSampling": "preserveKnots"
+      },
+      "refs": []
+    },
+    {
+      "op": "curveSweep",
+      "params": {
+        "pathType": "arc",
+        "points": [
+          [
+            20,
+            0,
+            0
+          ],
+          [
+            14.142135623730951,
+            11.313708498984761,
+            8.485281374238571
+          ],
+          [
+            0,
+            16,
+            12
+          ]
+        ],
+        "planeNormal": [
+          0,
+          -0.6,
+          0.8
+        ],
+        "section": "roundedRectangle",
+        "sectionWidth": 4,
+        "sectionDepth": 2,
+        "sectionCornerRadius": 0.5
+      },
+      "refs": []
+    }
+  ],
   "contract": {
     "purpose": "Sweep a constant section along a curve, loft up to 64 ordered custom sections, or generate sections on a rotation-minimizing spine",
     "whenToUse": [
-      "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path."
+      "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature/arcLength distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. In arcLength mode read bodies[].loftReport.spineSampling.totalLengthMm and spineFrames[].distanceMm in the original modeling frame. For explicit planeNormal N and tangent T the radial direction is T cross N. roundedRectangle width is along N and depth is radial. ellipse width is radial and depth is along N. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path."
     ],
     "whenNotToUse": [
       {
@@ -1309,6 +1611,17 @@
           "behavior": "omitted; retain the operation source default"
         }
       },
+      "planeNormal": {
+        "meaning": "Optional nonzero path plane normal before placement. Use only with coplanar arc, spline or segments and a non-round section. Maximum point deviation from the plane through the first point is 0.000001 mm. Omit to retain the original frame rules.",
+        "unit": "1",
+        "range": [
+          3,
+          3
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
       "sectionWidth": {
         "meaning": "sectionWidth: Sweep a constant section along a curve, loft up to 64 ordered custom sections, or generate sections on a rotation-minimizing spine",
         "unit": "dimensionless",
@@ -1407,7 +1720,11 @@
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "evidence": {
+        "committed": "getState().bodies[].loftReport (spine or sections)",
+        "measurement": "measureRelation + measure"
+      }
     },
     "errors": [
       {
@@ -1442,8 +1759,8 @@
       },
       {
         "code": "GEOMETRY_INVALID",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "路径离面、切线退化或扫掠无效",
+        "recovery": "核对报错点、路径法向及截面大小，保持原造型坐标。"
       },
       {
         "code": "SIZE_LIMIT",
@@ -1520,25 +1837,52 @@
       "normal": {
         "op": "curveSweep",
         "params": {
-          "pathType": "arc",
-          "points": [
-            [
-              10,
-              0,
-              0
-            ],
-            [
-              7.071,
-              7.071,
-              0
-            ],
-            [
-              0,
-              10,
-              0
+          "pathType": "spine",
+          "spine": {
+            "kind": "polyline",
+            "pointsMm": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                3,
+                0,
+                0
+              ],
+              [
+                30,
+                0,
+                0
+              ]
             ]
-          ],
-          "radius": 1
+          },
+          "stations": {
+            "count": 5,
+            "distribution": "arcLength"
+          },
+          "widthLaw": {
+            "kind": "spline",
+            "samples": [
+              [
+                0,
+                2
+              ],
+              [
+                0.5,
+                4
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          },
+          "depthLaw": 1,
+          "loftDegree": 2,
+          "rollMode": "absolute",
+          "lawSampling": "preserveKnots"
         },
         "refs": []
       },
@@ -1548,6 +1892,91 @@
             "__invalid": true
           },
           "errorCode": "PARAM_SCHEMA_INVALID"
+        },
+        {
+          "params": {
+            "pathType": "spine",
+            "spine": {
+              "kind": "polyline",
+              "pointsMm": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  0,
+                  0
+                ],
+                [
+                  30,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "stations": {
+              "count": 65,
+              "distribution": "arcLength"
+            },
+            "widthLaw": {
+              "kind": "spline",
+              "samples": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  0.5,
+                  4
+                ],
+                [
+                  1,
+                  2
+                ]
+              ]
+            },
+            "depthLaw": 1,
+            "loftDegree": 2,
+            "rollMode": "absolute",
+            "lawSampling": "preserveKnots"
+          },
+          "errorCode": "PARAM_SCHEMA_INVALID",
+          "explanation": "脊线站数含首尾，最多 64 站。"
+        },
+        {
+          "params": {
+            "pathType": "arc",
+            "points": [
+              [
+                20,
+                0,
+                0
+              ],
+              [
+                14.142135623730951,
+                11.313708498984761,
+                8.485281374238571
+              ],
+              [
+                0,
+                16,
+                12
+              ]
+            ],
+            "planeNormal": [
+              0,
+              0,
+              0
+            ],
+            "section": "roundedRectangle",
+            "sectionWidth": 4,
+            "sectionDepth": 2,
+            "sectionCornerRadius": 0.5
+          },
+          "errorCode": "PARAM_SCHEMA_INVALID",
+          "explanation": "路径平面法向不可为零。"
         }
       ]
     },
@@ -1570,12 +1999,15 @@
     ],
     "status": "experimental",
     "sourcePaths": [
-      "src/section-curve-loft.js"
+      "src/section-curve-loft.js",
+      "src/curve-sweep.js",
+      "src/loft-spine.js",
+      "src/arc-length.js"
     ]
   },
   "purpose": "Sweep a constant section along a curve, loft up to 64 ordered custom sections, or generate sections on a rotation-minimizing spine",
   "whenToUse": [
-    "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path."
+    "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature/arcLength distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. In arcLength mode read bodies[].loftReport.spineSampling.totalLengthMm and spineFrames[].distanceMm in the original modeling frame. For explicit planeNormal N and tangent T the radial direction is T cross N. roundedRectangle width is along N and depth is radial. ellipse width is radial and depth is along N. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path."
   ],
   "whenNotToUse": [
     {
@@ -1595,7 +2027,11 @@
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "evidence": {
+      "committed": "getState().bodies[].loftReport (spine or sections)",
+      "measurement": "measureRelation + measure"
+    }
   },
   "errors": [
     {
@@ -1630,8 +2066,8 @@
     },
     {
       "code": "GEOMETRY_INVALID",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "路径离面、切线退化或扫掠无效",
+      "recovery": "核对报错点、路径法向及截面大小，保持原造型坐标。"
     },
     {
       "code": "SIZE_LIMIT",
@@ -1916,7 +2352,8 @@
   "runtimeAvailability": "requires_ready_page",
   "additionalDocs": [
     "api.modeling-pitfalls",
-    "api.placement"
+    "api.placement",
+    "api.guide.path-tools"
   ],
   "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
@@ -1936,7 +2373,7 @@
   "selectionGuide": {
     "groupId": "sweep-loft",
     "groupTitle": "扫掠、放样及导向曲面",
-    "chooseWhen": "沿解析/曲线脊线扫掠恒截面或有序自定义截面，可用旋转最小标架。",
+    "chooseWhen": "沿斜平面线弧扫掠非圆截面，沿脊线按弧长布站变截面，或放样有序自定义截面。",
     "alternatives": [
       {
         "id": "sweep",
@@ -1970,5 +2407,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:054e22fc8d15c35b31ad54d5f29dd73221c226ea78c10459c6e0fffb4f7c166a"
+  "docsHash": "sha256:72f779d3c4b6d335aa06787f530b3a488edf79f2ff838e428c42f10453fe5e62"
 }

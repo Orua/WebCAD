@@ -834,7 +834,7 @@
       },
       {
         "id": "profileExtrude",
-        "chooseWhen": "对已保存定位轮廓拉伸，明确新建、并、减或交材料结果。"
+        "chooseWhen": "将定位轮廓拉伸指定距离或到世界目标平面（含斜面），明确新建、并、减或交材料结果。"
       },
       {
         "id": "faceExtrude",
@@ -848,5 +848,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4992ae7fd83407a27e0bea5f79e2b3cb5897f061833a1a22d88c0ded4691600e"
+  "docsHash": "sha256:dd96ee51d969e03e982d9dd78ac0d65198a57c6aba497918585a39fd1d96190b"
 }

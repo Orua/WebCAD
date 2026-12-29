@@ -97,6 +97,7 @@
                     "mirror",
                     "linearPattern",
                     "circularPattern",
+                    "pathPattern",
                     "union",
                     "cut",
                     "intersect",
@@ -410,6 +411,7 @@
                 "mirror",
                 "linearPattern",
                 "circularPattern",
+                "pathPattern",
                 "union",
                 "cut",
                 "intersect",
@@ -716,6 +718,7 @@
                     "mirror",
                     "linearPattern",
                     "circularPattern",
+                    "pathPattern",
                     "union",
                     "cut",
                     "intersect",
@@ -1000,5 +1003,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:caf889cfb8e067ac70572379f3ef304262039287a751cd6f4229506091388488"
+  "docsHash": "sha256:c5edb707989bc005c3bb49034e6bf491b02fbdf93bc668a5462374261dc04a33"
 }

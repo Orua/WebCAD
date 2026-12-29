@@ -86,6 +86,48 @@
       "direction"
     ],
     "additionalProperties": false,
+    "anyOf": [
+      {
+        "properties": {
+          "extent": {
+            "enum": [
+              "distance",
+              "throughSelected"
+            ]
+          }
+        }
+      },
+      {
+        "required": [
+          "planePoint",
+          "planeNormal"
+        ],
+        "properties": {
+          "extent": {
+            "const": "toPlane"
+          },
+          "planeNormal": {
+            "not": {
+              "const": [
+                0,
+                0,
+                0
+              ]
+            },
+            "unit": "1",
+            "quantityKind": "direction",
+            "quantizationPolicy": "none"
+          },
+          "allowanceMm": {
+            "minimum": -10000,
+            "maximum": 10000,
+            "unit": "mm",
+            "quantityKind": "length",
+            "quantizationPolicy": "none"
+          }
+        }
+      }
+    ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
   },
   "refsSchema": {
@@ -117,7 +159,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane supports only a fixed world plane parallel to the source profile plus signed allowance; oblique end planes are explicitly rejected. It uses an infinite world plane; it does not claim the cutter stops at a finite face boundary. No active anchor transform is applied again.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane uses an infinite fixed world plane, including oblique end planes. For each profile point p and signed unit extrusion direction d, travel is dot(planeNormal,planePoint-p)/dot(planeNormal,d) + allowanceMm. Travel must stay positive and within limits throughout the profile, including hole boundaries. A zero normal or a direction nearly parallel to the target plane is invalid. No active anchor transform is applied again.",
   "title": "Extrude a placed exact profile into a new solid, join, cut or intersection",
   "category": "reference",
   "synonyms": [
@@ -125,10 +167,15 @@
     "Extrude a placed exact profile into a new solid, join, cut or intersection",
     "profile Extrude operation",
     "轮廓拉伸",
-    "加工"
+    "加工",
+    "拉伸到斜面",
+    "到指定平面",
+    "到平面",
+    "toPlane",
+    "extrude to plane"
   ],
   "description": "Extrude a placed exact profile into a new solid, join, cut or intersection",
-  "schemaHash": "sha256:99b07e77b0ddb43513a66ce969f974cf519a6e98585cce0fb329fe861a482cff",
+  "schemaHash": "sha256:67c45f94b83423a13b2de35f62369f732245dbb9c5087556dc86c12d4ef24463",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -157,14 +204,15 @@
     "Use current referenced bodies in the same document instance and revision."
   ],
   "postconditions": [
-    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
+    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit.",
+    "用 queryGeometry 和 measure 核对端面法向、边高、通孔与净体积。保留来源轮廓，加减料和交集只替换引用目标。"
   ],
   "resultShapeTypes": [
     "solid",
     "compound (operation-dependent)"
   ],
   "consumesInputs": true,
-  "preservesInputs": false,
+  "preservesInputs": "Preserves section/path sources; replaces only the last target for join/cut/intersect.",
   "createsResults": true,
   "sideEffects": [
     "Updates active document history and derived view on commit."
@@ -189,11 +237,12 @@
     }
   ],
   "knownUnsupportedCases": [
-    "refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane supports only a fixed world plane parallel to the source profile plus signed allowance; oblique end planes are explicitly rejected. It uses an infinite world plane; it does not claim the cutter stops at a finite face boundary. No active anchor transform is applied again."
+    "refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane uses an infinite fixed world plane, including oblique end planes. For each profile point p and signed unit extrusion direction d, travel is dot(planeNormal,planePoint-p)/dot(planeNormal,d) + allowanceMm. Travel must stay positive and within limits throughout the profile, including hole boundaries. A zero normal or a direction nearly parallel to the target plane is invalid. No active anchor transform is applied again."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
-    "validation": "strict-parameter-schema"
+    "validation": "strict-parameter-schema",
+    "normalExampleNote": "适用于 XY 面上 Y=0..8 mm 的有孔轮廓，边高应为 3 和 9 mm。余量加 1 后为 4 和 10 mm。"
   },
   "minimalExample": {
     "op": "profileExtrude",
@@ -211,9 +260,19 @@
     "op": "profileExtrude",
     "params": {
       "operation": "newBody",
-      "extent": "distance",
-      "distanceMm": 3,
-      "direction": 1
+      "extent": "toPlane",
+      "direction": 1,
+      "planePoint": [
+        0,
+        0,
+        3
+      ],
+      "planeNormal": [
+        0,
+        -0.6,
+        0.8
+      ],
+      "allowanceMm": 0
     },
     "refs": [
       "<current-bodyId-1>"
@@ -230,6 +289,26 @@
       },
       "errorCode": "PARAM_SCHEMA_INVALID",
       "explanation": "Rejected before kernel execution."
+    },
+    {
+      "params": {
+        "operation": "newBody",
+        "extent": "toPlane",
+        "direction": 1,
+        "planePoint": [
+          0,
+          0,
+          3
+        ],
+        "planeNormal": [
+          0,
+          0,
+          0
+        ],
+        "allowanceMm": 0
+      },
+      "errorCode": "PARAM_SCHEMA_INVALID",
+      "explanation": "世界目标平面须有非零法向。"
     }
   ],
   "errorCodes": [
@@ -240,7 +319,8 @@
     "SCHEMA_MISMATCH",
     "CAPABILITY_UNAVAILABLE",
     "GEOMETRY_INVALID",
-    "SIZE_LIMIT"
+    "SIZE_LIMIT",
+    "PROFILE_EXTRUDE_INVALID"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -256,7 +336,10 @@
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/oblique-profile-extrude.test.mjs",
+    "tests/path-tools-history.test.mjs",
+    "tests/operation-contract.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -265,7 +348,7 @@
   "contract": {
     "purpose": "Extrude a placed exact profile into a new solid, join, cut or intersection",
     "whenToUse": [
-      "refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane supports only a fixed world plane parallel to the source profile plus signed allowance; oblique end planes are explicitly rejected. It uses an infinite world plane; it does not claim the cutter stops at a finite face boundary. No active anchor transform is applied again."
+      "refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane uses an infinite fixed world plane, including oblique end planes. For each profile point p and signed unit extrusion direction d, travel is dot(planeNormal,planePoint-p)/dot(planeNormal,d) + allowanceMm. Travel must stay positive and within limits throughout the profile, including hole boundaries. A zero normal or a direction nearly parallel to the target plane is invalid. No active anchor transform is applied again."
     ],
     "whenNotToUse": [
       {
@@ -345,8 +428,8 @@
     },
     "refs": {
       "min": 1,
-      "max": 1,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "max": 2,
+      "meaning": "refs[0] 为来源轮廓。newBody 只引用轮廓，加减料和交集还需 refs[1] 明确指定加工目标。"
     },
     "limits": [
       {
@@ -374,7 +457,11 @@
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "evidence": {
+        "committed": "getState().bodies[]",
+        "measurement": "queryGeometry + measure"
+      }
     },
     "errors": [
       {
@@ -416,6 +503,11 @@
         "code": "SIZE_LIMIT",
         "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
         "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "PROFILE_EXTRUDE_INVALID",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -435,9 +527,19 @@
         "op": "profileExtrude",
         "params": {
           "operation": "newBody",
-          "extent": "distance",
-          "distanceMm": 3,
-          "direction": 1
+          "extent": "toPlane",
+          "direction": 1,
+          "planePoint": [
+            0,
+            0,
+            3
+          ],
+          "planeNormal": [
+            0,
+            -0.6,
+            0.8
+          ],
+          "allowanceMm": 0
         },
         "refs": [
           "<current-bodyId-1>"
@@ -454,6 +556,26 @@
           },
           "errorCode": "PARAM_SCHEMA_INVALID",
           "explanation": "Rejected before kernel execution."
+        },
+        {
+          "params": {
+            "operation": "newBody",
+            "extent": "toPlane",
+            "direction": 1,
+            "planePoint": [
+              0,
+              0,
+              3
+            ],
+            "planeNormal": [
+              0,
+              0,
+              0
+            ],
+            "allowanceMm": 0
+          },
+          "errorCode": "PARAM_SCHEMA_INVALID",
+          "explanation": "世界目标平面须有非零法向。"
         }
       ]
     },
@@ -480,11 +602,14 @@
       "profile Extrude operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/profiles/profile-extrude.js",
+      "src/modeling/profiles/material-validation.js"
+    ]
   },
   "purpose": "Extrude a placed exact profile into a new solid, join, cut or intersection",
   "whenToUse": [
-    "refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane supports only a fixed world plane parallel to the source profile plus signed allowance; oblique end planes are explicitly rejected. It uses an infinite world plane; it does not claim the cutter stops at a finite face boundary. No active anchor transform is applied again."
+    "refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane uses an infinite fixed world plane, including oblique end planes. For each profile point p and signed unit extrusion direction d, travel is dot(planeNormal,planePoint-p)/dot(planeNormal,d) + allowanceMm. Travel must stay positive and within limits throughout the profile, including hole boundaries. A zero normal or a direction nearly parallel to the target plane is invalid. No active anchor transform is applied again."
   ],
   "whenNotToUse": [
     {
@@ -504,7 +629,11 @@
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "evidence": {
+      "committed": "getState().bodies[]",
+      "measurement": "queryGeometry + measure"
+    }
   },
   "errors": [
     {
@@ -546,6 +675,11 @@
       "code": "SIZE_LIMIT",
       "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
       "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "PROFILE_EXTRUDE_INVALID",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -787,7 +921,8 @@
   "runtimeAvailability": "requires_ready_page",
   "additionalDocs": [
     "api.modeling-pitfalls",
-    "api.placement"
+    "api.placement",
+    "api.guide.path-tools"
   ],
   "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
@@ -807,7 +942,7 @@
   "selectionGuide": {
     "groupId": "extrusion",
     "groupTitle": "拉伸与旋转成型",
-    "chooseWhen": "对已保存定位轮廓拉伸，明确新建、并、减或交材料结果。",
+    "chooseWhen": "将定位轮廓拉伸指定距离或到世界目标平面（含斜面），明确新建、并、减或交材料结果。",
     "alternatives": [
       {
         "id": "extrude",
@@ -845,5 +980,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fd9e5707730ca2bc6d2175f882914d7868a7178f41aeee50c4dd485ebb4944ad"
+  "docsHash": "sha256:894a8d2cd25f23a37039d035100aaf01573f8b54a3924981730a3a001c020711"
 }

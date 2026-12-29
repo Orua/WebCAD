@@ -400,6 +400,7 @@
       "copy",
       "mirror",
       "circularPattern",
+      "pathPattern",
       "group",
       "extractSolid",
       "queryGeometry",
@@ -757,6 +758,10 @@
         "chooseWhen": "按中心轴和角度圆周阵列，显式复合或融合。"
       },
       {
+        "id": "pathPattern",
+        "chooseWhen": "沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。"
+      },
+      {
         "id": "body.align",
         "chooseWhen": "执行沿世界轴的实体平移对齐，提交几何历史。"
       },
@@ -780,5 +785,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:efe7df1ed554cb75ba3c64f3f317cf7617ffcc98adf8b9dba87066357743aaee"
+  "docsHash": "sha256:2cf4d5f96b512504d5035468fc253dc284b5fb18458aa748453f7eaf88b347dd"
 }

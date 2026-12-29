@@ -446,6 +446,7 @@
       "copy",
       "mirror",
       "linearPattern",
+      "pathPattern",
       "group",
       "extractSolid",
       "queryGeometry",
@@ -803,6 +804,10 @@
         "chooseWhen": "按直线方向和间距阵列，显式复合或融合。"
       },
       {
+        "id": "pathPattern",
+        "chooseWhen": "沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。"
+      },
+      {
         "id": "body.align",
         "chooseWhen": "执行沿世界轴的实体平移对齐，提交几何历史。"
       },
@@ -826,5 +831,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:39fdde36cd6422a10ef836a3a6145d6ca1516f649b556ba82813440f27c3153e"
+  "docsHash": "sha256:9ef9e4c9129a6c32a1462c6ccda0341f5a21413d2ef547fcf6b602fb1c1f5a46"
 }

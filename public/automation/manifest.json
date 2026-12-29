@@ -1,9 +1,9 @@
 {
   "version": "2.2.0",
-  "buildId": "3867df93c78b5bcc265ce37cfc32b22f3066954a-src-b2ba9be968e0fd19",
+  "buildId": "5cbefc8ea9fef71c33959945ca9f58fcc3c1fe05-src-15686e63ac699e0d",
   "searchVersion": "2",
-  "catalogHash": "sha256:d9df2ef309a1c461ff6dbf01eb507af14c2527621531c9270a1da074d351f8af",
-  "docsHash": "sha256:ff55981169827ef6833273cb8dcef93d5324933660881c5a3a6f02413edc2ecb",
+  "catalogHash": "sha256:3784a23ba3ffcd54e02cf2801427b5442869de2105561a7fc8f246b90f0335b1",
+  "docsHash": "sha256:6ba0a8bd8f38aa58cb0f053c327a9d92d306d73bfc70860c74453bdf69ec701d",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -111,7 +111,7 @@
       "label": "高级放样",
       "category": "surface",
       "version": "legacy-1",
-      "docsHash": "sha256:a862191a5d0ca4dcb98ed7042db3c0b0be473cda251aceacde63775867a93344",
+      "docsHash": "sha256:af2014232356cc93aa659467b1a11770a380179f64fb365cee2632519092fa3a",
       "url": "tools/advancedLoft.json"
     },
     {
@@ -120,7 +120,7 @@
       "label": "解析线弧轮廓",
       "category": "creation",
       "version": "legacy-1",
-      "docsHash": "sha256:f3d5d0e9bece0adf1b4bab9669e264697fced505476a85365ad40b418be3f8c3",
+      "docsHash": "sha256:58da2683729dec6306732062c20a441348b8f1702cbbc34e7cc5184c14b69d4c",
       "url": "tools/arcProfile.json"
     },
     {
@@ -201,7 +201,7 @@
       "label": "环形阵列",
       "category": "organization",
       "version": "1.1.0",
-      "docsHash": "sha256:39fdde36cd6422a10ef836a3a6145d6ca1516f649b556ba82813440f27c3153e",
+      "docsHash": "sha256:9ef9e4c9129a6c32a1462c6ccda0341f5a21413d2ef547fcf6b602fb1c1f5a46",
       "url": "tools/circularPattern.json"
     },
     {
@@ -228,7 +228,7 @@
       "label": "复制",
       "category": "organization",
       "version": "1.0.0",
-      "docsHash": "sha256:b18968fed5dc295e17f0d042d6d16f49ea70a0afa9663e87fadcb3d3beeba378",
+      "docsHash": "sha256:b46dde9bc848b6119de3c274b4a9493cdf74291e15016da0e5710ea8de9f54f7",
       "url": "tools/copy.json"
     },
     {
@@ -246,7 +246,7 @@
       "label": "曲线扫掠",
       "category": "creation",
       "version": "legacy-1",
-      "docsHash": "sha256:054e22fc8d15c35b31ad54d5f29dd73221c226ea78c10459c6e0fffb4f7c166a",
+      "docsHash": "sha256:72f779d3c4b6d335aa06787f530b3a488edf79f2ff838e428c42f10453fe5e62",
       "url": "tools/curveSweep.json"
     },
     {
@@ -345,7 +345,7 @@
       "label": "提取实体",
       "category": "organization",
       "version": "legacy-1",
-      "docsHash": "sha256:523b7437adc125bb228110905979b5691aac3aafde7222a70b382d3b25bf8dbf",
+      "docsHash": "sha256:f9b9bb6bdaa27cc3319845ba6473e4f2cd133874d93bdd20e88de5efc3752459",
       "url": "tools/extractSolid.json"
     },
     {
@@ -354,7 +354,7 @@
       "label": "拉伸",
       "category": "creation",
       "version": "legacy-1",
-      "docsHash": "sha256:b614fd3a1e18d74e2b8829fb8ac734703d9e22c3f15fcae6004e8ad52306b72a",
+      "docsHash": "sha256:e224c46bd4cd7b6bd743fd6d2d7b825acfadb6ad955b47cf78684e3428f7add8",
       "url": "tools/extrude.json"
     },
     {
@@ -372,7 +372,7 @@
       "label": "面上拉伸",
       "category": "modification",
       "version": "legacy-1",
-      "docsHash": "sha256:f2b82bfc438cb07da6b3379357c9f4cefdcb5c475459f224b8ae6386cda666f3",
+      "docsHash": "sha256:f050f8d66c4230b0dbc4797d034c5e080dc69ff20ce0a4149a79115ed8ede8d8",
       "url": "tools/faceExtrude.json"
     },
     {
@@ -435,7 +435,7 @@
       "label": "组合",
       "category": "organization",
       "version": "legacy-1",
-      "docsHash": "sha256:7f44940188d8ff56a54da40dff87d9fe82c4d070bd3bdf526f41c6a7d6ffd7f8",
+      "docsHash": "sha256:8a264f48a5f56632a43180530bbe9b1cde478c1bd4877417f767c8544e43630f",
       "url": "tools/group.json"
     },
     {
@@ -453,7 +453,7 @@
       "label": "导向放样",
       "category": "surface",
       "version": "1.0.0",
-      "docsHash": "sha256:4c1111ff7c7a9e50d47255740b125f12342a522d00ef3b73c58c64de66e95ffa",
+      "docsHash": "sha256:b6135aed8c986db0e04f0c2dfc2b73b82466baac81f4f3d75e51978af1e0903f",
       "url": "tools/guidedLoft.json"
     },
     {
@@ -552,7 +552,7 @@
       "label": "直线阵列",
       "category": "organization",
       "version": "1.1.0",
-      "docsHash": "sha256:efe7df1ed554cb75ba3c64f3f317cf7617ffcc98adf8b9dba87066357743aaee",
+      "docsHash": "sha256:2cf4d5f96b512504d5035468fc253dc284b5fb18458aa748453f7eaf88b347dd",
       "url": "tools/linearPattern.json"
     },
     {
@@ -561,7 +561,7 @@
       "label": "放样",
       "category": "creation",
       "version": "legacy-1",
-      "docsHash": "sha256:4bb3f2f3290cb24a3590a51808862769c1530b16991c73635cefd9270284d205",
+      "docsHash": "sha256:ee921294e3bf751da75444fbf950c96dd1cbd8acf82e4d0ace8ef446feb20300",
       "url": "tools/loft.json"
     },
     {
@@ -624,7 +624,7 @@
       "label": "镜像",
       "category": "organization",
       "version": "1.2.0",
-      "docsHash": "sha256:98023bd5dbb207127835f5dad2c4ca494dd3f43754338d9da1847e63ea356873",
+      "docsHash": "sha256:b0ea0b4c09e4e1e6f37c1abb67262048df7255225eaaf92a5705b0d2c5c2fa2f",
       "url": "tools/mirror.json"
     },
     {
@@ -709,6 +709,15 @@
       "url": "tools/patchOpening.json"
     },
     {
+      "id": "pathPattern",
+      "title": "路径阵列 / Equal arc-length path pattern",
+      "label": "路径阵列",
+      "category": "organization",
+      "version": "1.0.0",
+      "docsHash": "sha256:e28c48d087581f38d3cbd63c59f033cfa9a6faebb26614ca53f972ce0d29c15d",
+      "url": "tools/pathPattern.json"
+    },
+    {
       "id": "planeSection",
       "title": "选择一个源对象，提取与指定平面的真实交线，保留原对象。XY 的坐标为 Z，XZ 为 Y，YZ 为 X。结果是精确线框，不是实体。result 默认 edges（保持原样的精确交线复合体，曲面放样上可能碎成几十条短边）；wire 把首尾相接的交线连成少量精确线框；polyline 按 samples（默认 64，4–512）每个环采样成直线折线，只作参考、不是精确交线。只读测量请改用 measureRelation mode:\"planeSample\"，不会留下特征。",
       "label": "提取真实截面",
@@ -732,7 +741,7 @@
       "label": "轮廓拉伸 / 加工",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:fd9e5707730ca2bc6d2175f882914d7868a7178f41aeee50c4dd485ebb4944ad",
+      "docsHash": "sha256:894a8d2cd25f23a37039d035100aaf01573f8b54a3924981730a3a001c020711",
       "url": "tools/profileExtrude.json"
     },
     {
@@ -741,7 +750,7 @@
       "label": "轮廓放样",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:79a8be3fa5900eebc91e37a1feaf18cc20328bb4d2922a4b4b542acf6006d9ed",
+      "docsHash": "sha256:459eaabea26de3d1b41650698eddd894ce721a750e389db3d2877068c096d169",
       "url": "tools/profileLoft.json"
     },
     {
@@ -768,7 +777,7 @@
       "label": "轮廓旋转",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:4992ae7fd83407a27e0bea5f79e2b3cb5897f061833a1a22d88c0ded4691600e",
+      "docsHash": "sha256:dd96ee51d969e03e982d9dd78ac0d65198a57c6aba497918585a39fd1d96190b",
       "url": "tools/profileRevolve.json"
     },
     {
@@ -777,7 +786,7 @@
       "label": "轮廓扫掠",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:cb4cff2b4ed4010a154189c2b599cde9c3d9bd983ab97691ca669996fa99c904",
+      "docsHash": "sha256:7efd97993ee228eac0792b610a714825f62b5e630081b221241b18365ef8f767",
       "url": "tools/profileSweep.json"
     },
     {
@@ -822,7 +831,7 @@
       "label": "参考轮廓拉伸",
       "category": "reference",
       "version": "legacy-1",
-      "docsHash": "sha256:6633ad60b2a374761094f05ae13c554354a81a2ebb244de8d45f3348af99a4d3",
+      "docsHash": "sha256:069b289d0e0e19ee9b9a1c947f7b7384e4d3511878014e896244e5483da85506",
       "url": "tools/referenceExtrude.json"
     },
     {
@@ -831,7 +840,7 @@
       "label": "参考截面放样",
       "category": "reference",
       "version": "legacy-1",
-      "docsHash": "sha256:525d748287ba8cc22182179b5543e480ebc1782317a13dd32b63aebdbd99dd05",
+      "docsHash": "sha256:88c68cd7821f70c6bf968470ac0403189754ed857fc763bf4701eb19b917c0ab",
       "url": "tools/referenceLoft.json"
     },
     {
@@ -894,7 +903,7 @@
       "label": "旋转成型",
       "category": "creation",
       "version": "legacy-1",
-      "docsHash": "sha256:5c75a472cb0d81b789d63678845288bf8d8d2b513c2af70ce38be7740bca085f",
+      "docsHash": "sha256:98e6abe736862ecb6a1c84a1ee84bd85029ae62afb83544bcde23c4d4d7cabd1",
       "url": "tools/revolve.json"
     },
     {
@@ -975,7 +984,7 @@
       "label": "绘制轮廓",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:dc41b37a546872682052856861911dcd85f1ae6bc1bc6e248daef6ad5d987c48",
+      "docsHash": "sha256:be5c8fb75f3d8a96d6f224264e9fca38bece5d8a64d9a38a796b596d92f04004",
       "url": "tools/sketchProfile.json"
     },
     {
@@ -1110,7 +1119,7 @@
       "label": "扫掠",
       "category": "creation",
       "version": "legacy-1",
-      "docsHash": "sha256:dd7b2ca3208e71da5be66c5fc16bc900e9bc7ed04c36622d310cb1f0fa3ffc25",
+      "docsHash": "sha256:382614bed400adba03214d5d6ef7c6994f6b719a98dce98d7b81956a9f68258d",
       "url": "tools/sweep.json"
     },
     {
@@ -1155,7 +1164,7 @@
       "label": "移动 / 旋转",
       "category": "organization",
       "version": "1.0.0",
-      "docsHash": "sha256:ade1b2ac2e0731052fdfce9baaaa45c648164828e7a3e0e2b6fe270900fb92b8",
+      "docsHash": "sha256:4e10bb5f4a684900854b4c4e84f096161f6b1b29119d27eea619bfe1056ecdf7",
       "url": "tools/transform.json"
     },
     {
@@ -1182,7 +1191,7 @@
       "label": "导入路径",
       "category": "creation",
       "version": "legacy-1",
-      "docsHash": "sha256:e35ed8197a3d41b2935cf4ccef66936aad8b350e3f6a39bfa7d30cd37c72e7c5",
+      "docsHash": "sha256:f4283a3c6945e85f50509293d7b503352e965f413055055502f40d44281ba339",
       "url": "tools/vectorProfile.json"
     },
     {
@@ -2003,7 +2012,7 @@
       "title": "planAlignment",
       "category": "page-method",
       "version": "2.2.0",
-      "docsHash": "sha256:76f635b33a53159cd8eb53f2e18e4f7f3b4969242a0ec59682044f73d73904dc",
+      "docsHash": "sha256:5db22111e9c057ca51906429f4b727837299fd34482bd38139b72e9d07a13dcc",
       "url": "tools/planAlignment.json"
     },
     {
@@ -2043,7 +2052,7 @@
       "title": "copySelection",
       "category": "page-method",
       "version": "2.2.0",
-      "docsHash": "sha256:fd53a0890be99df95249da9e3cbde23cc97a212fde5379cc0cba53b76852c395",
+      "docsHash": "sha256:a737e3867a9ccfd2d68660a80bd8457f5d7693848628385918b41c559888a8ce",
       "url": "tools/copySelection.json"
     },
     {
@@ -2051,7 +2060,7 @@
       "title": "pasteSelection",
       "category": "page-method",
       "version": "2.2.0",
-      "docsHash": "sha256:08a0038ab58646b0522fafa4cb8e7c16c6aa797136d474b4e29d7f43976f4cbc",
+      "docsHash": "sha256:11342c95d52058ee4301eeb2c8e2b3680857796a51c8fb4663d1bef47ed0cd16",
       "url": "tools/pasteSelection.json"
     },
     {
@@ -2203,7 +2212,7 @@
       "title": "resolvePlacement",
       "category": "page-method",
       "version": "2.2.0",
-      "docsHash": "sha256:20132ff68d3a4e3232c1fd7d215b0a472345e16fdb1537627ed59108456ab1ae",
+      "docsHash": "sha256:5e6e2328fa1f0d9cd13a4cea51cbf6d9d216cabea70eff0fcfab2f9b939f5209",
       "url": "tools/resolvePlacement.json"
     },
     {
@@ -2531,7 +2540,7 @@
       "title": "快速对齐",
       "category": "command",
       "version": "2.2.0",
-      "docsHash": "sha256:1b482e65ba11ba0b5a22c7c44a1b6d68da3b6c895a24332afa039fc20de51dd4",
+      "docsHash": "sha256:f7431ebefaeaed1cbdb534e3cea943d88e49656047c690d1956fe703dc0a7301",
       "url": "tools/body.align.json"
     },
     {
@@ -2683,7 +2692,7 @@
       "title": "一次提交多特征",
       "category": "command",
       "version": "2.2.0",
-      "docsHash": "sha256:caf889cfb8e067ac70572379f3ef304262039287a751cd6f4229506091388488",
+      "docsHash": "sha256:c5edb707989bc005c3bb49034e6bf491b02fbdf93bc668a5462374261dc04a33",
       "url": "tools/feature.addMany.json"
     },
     {
@@ -3168,7 +3177,7 @@
     },
     {
       "id": "api.feature-plan",
-      "docsHash": "sha256:e8af1556393c726e98c856084d2666a9a055a427101cd37469caced7fb3f97d9",
+      "docsHash": "sha256:931278273d89c00350da9b31a32532320e640976515709f917e0c769ee2efbc9",
       "url": "docs/api.feature-plan.md"
     },
     {
@@ -3197,6 +3206,11 @@
       "url": "docs/api.guide.files.md"
     },
     {
+      "id": "api.guide.path-tools",
+      "docsHash": "sha256:f6b8bbf65602cc53328c437e3dc32c0a4dd469d6e027f38b4c02da0f2e0dcf6c",
+      "url": "docs/api.guide.path-tools.md"
+    },
+    {
       "id": "api.guide.pattern",
       "docsHash": "sha256:ec18c2f6dedfde511180aab72a0108e1f1ddbad07c2ec05115d643fb3e0c2922",
       "url": "docs/api.guide.pattern.md"
@@ -3213,7 +3227,7 @@
     },
     {
       "id": "api.guide.sweep-loft",
-      "docsHash": "sha256:b2c9a9114e7b666f24de75d2175b07311aaca3642c71f14ac8a3479babbc10dc",
+      "docsHash": "sha256:facb628d6373b6c8babcdc52f91d00cf7b446d661358fe0e324e3c166874f45d",
       "url": "docs/api.guide.sweep-loft.md"
     },
     {
@@ -3278,7 +3292,7 @@
     },
     {
       "id": "api.modeling-pitfalls",
-      "docsHash": "sha256:f62ab558b517e3ca4605eac3985553677cfc702bb9cdc9990d0e2a2a97d3ec6c",
+      "docsHash": "sha256:66e39480d8146b09281e69435fad5a3d20ed10867e697875f8f70ba9cd2639de",
       "url": "docs/api.modeling-pitfalls.md"
     },
     {
@@ -3353,7 +3367,7 @@
     },
     {
       "id": "api.modeling.methods.parts-and-repetition",
-      "docsHash": "sha256:1296829e162fa62f58d6cb3dbdc2a99c5a460bdd8ac5a8bcaa964507f57ffcad",
+      "docsHash": "sha256:cbb7e75558f97252d5a7c537762968e28c3e75ac3612d32e5afe6eff6234b057",
       "url": "docs/api.modeling.methods.parts-and-repetition.md"
     },
     {
@@ -3478,12 +3492,12 @@
     },
     {
       "id": "api.modeling.workflows.part-reuse",
-      "docsHash": "sha256:afe91273f0ddf33c785e86c4993382ff17247615e205b725ea288e882c583be6",
+      "docsHash": "sha256:e36dcf90f60aa1e7046d0e78f9007469e8a599bad3057be2bc0d66972813f56e",
       "url": "docs/api.modeling.workflows.part-reuse.md"
     },
     {
       "id": "api.modeling.workflows.path-section",
-      "docsHash": "sha256:381fa5362c4c98b77d4f0fd9a58d2f918eec666383a17d78aa32c57fefedd4d8",
+      "docsHash": "sha256:ff6d333d5234f1fa149d4a31f49462f89dc65124260eb08e7940983dc4d6d4e0",
       "url": "docs/api.modeling.workflows.path-section.md"
     },
     {
@@ -3503,7 +3517,7 @@
     },
     {
       "id": "api.modeling.workflows.solid-section",
-      "docsHash": "sha256:98a47480a890591f53ce614552e82416aeed97a9711aa8280a41ea4ceed200ad",
+      "docsHash": "sha256:d260ed77b9add49e3f130828d1b1df450dd4b11c819118ef6f087926df1a3ad3",
       "url": "docs/api.modeling.workflows.solid-section.md"
     },
     {
@@ -3688,12 +3702,12 @@
     },
     {
       "id": "api.tool-selection",
-      "docsHash": "sha256:34b8b8e39cc527050c1e0122f3f1b378505d4a1a133f5c30dfdbee38f12bf6ae",
+      "docsHash": "sha256:7572d6be8dffe88894b820b06bcb7d0b9d38ada489d41ba9e422266017afe165",
       "url": "docs/api.tool-selection.md"
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:ab492608fa2a741f1c0e258b4015080e0ac6f5150872eaa2470c18336ec496f0",
+      "docsHash": "sha256:2b1f87341b63d304c99e7dc94c3072e1154da10099e2554e346829f210a81c41",
       "url": "docs/api.ui-coverage.md"
     },
     {

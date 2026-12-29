@@ -1,6 +1,7 @@
 # api.guide.sweep-loft
 
 # 扫掠与放样
+路径法向与按弧长布站的选择、实例和验收见 api.guide.path-tools。
 选型：扫掠由截面加路径控制；放样由有序截面控制。curveSweep 用曲线脊线；profileSweep 复用已保存截面和精确路径；advancedLoft 是手工 XY 截面序列；referenceLoft 复用精确截面；guidedLoft 还要求明确的导引及接合条件。
 准备：核对截面顺序、闭合性、内外环、截面标架、路径方向与尺寸单位。referenceLoft 的已公布范围为 2–12 个单外环截面，不支持截面内孔；不能从其它放样工具推断它支持孔。来源只读，引用来自当前工程。
 操作：先 inspectProfile/readVector/queryGeometry 取得所需证据，再读选定工具完整卡和 api.run。按卡片要求提供 refs 与 params；截面点、路径点、截面站不是可互换字段。不要把 stations/sections 等相似名称在工具间照搬。

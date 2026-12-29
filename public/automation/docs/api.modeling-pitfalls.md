@@ -31,10 +31,10 @@ WASM 内存越界不能靠在损坏实例上继续 try/catch 恢复。重建故�
 blendRadiusMm 必须正值；可行半径取决于真实拓扑，不能凭包围盒比例承诺安全上限。失败报告不等于具备内存快照回滚能力。
 
 ## 扫掠与 SubD
-curveSweep 的截面站模式是 pathType:'sections'，数据字段也是 sections；stations 是自然语言同义词，不是 pathType 枚举。不同工具 guidedLoft 的 stations 字段不要混用。
+curveSweep 的截面站模式是 pathType:'sections'，截面数据放在 stations 数组。pathType:'spine' 的 stations 则是带 count 的对象。不同工具 guidedLoft 的 stations 字段不要混用。
 curveSweep 的 pathType:'spine' 新特征默认写入 rollMode:'absolute'。rollLawDeg 是相对该站无额外滚转标架的角度，恒定 30° 换站数仍保持 +30°；显式 incremental 才逐站累加。已有配方缺少 rollMode 时保留旧语义。修改旧件前读取参数及 loftReport.rollMode，不自动迁移。
 新建全椭圆脊线扫掠默认 autoAlign:false，按标架保留各站椭圆对应，不让内核重排截面接缝；混合轮廓沿用原兼容策略。旧特征参数及显式 autoAlign 保留。看到局部折颈或体积异常时，核对 loftReport.ratio、warning 和 diagnostics.correspondence；验收样件可预先指定 volumeCheck:'error'。
-sections[].normal 与 widthDirection 必须接近垂直，容差 5°；normal 有非零 Y 不代表必失败，判断是归一化点积。需要修正方向时令 n=normal/|normal|，w'=normalize(w-dot(w,n)*n)，核实意图后显式提交；平行时投影为零不能自动猜方向。
+stations[].normal 与 widthDirection 必须接近垂直，容差 5°；normal 有非零 Y 不代表必失败，判断是归一化点积。需要修正方向时令 n=normal/|normal|，w'=normalize(w-dot(w,n)*n)，核实意图后显式提交；平行时投影为零不能自动猜方向。
 SubD 笔刷作用于控制笼顶点，不是细分后的曲面采样点。push/inflate strength 为带符号毫米位移上限，乘距离衰减；smooth strength 为 [0,1] 无量纲插值比例。
 当目标是把果窝、眼窝或一片体块侧向移动时，选 mode:'move'，用 deltaMm:[dx,dy,dz] 直接表达控制笼坐标系中的毫米位移；不要填 strength。先用影响半径圈定控制点，再检查实际命中、保持区和曲面。如需改导入实体或通用闭合网格，先发现对应工具，不能把这一步当成全实体自由变形。
 每笔的命中控制点数和最大实际位移见 bodies[].subdApproximation.brushReport；零命中仍可创建有效未变形实体，但回执 warnings 包含 SUBD_BRUSH_NO_HIT，不能宣称雕刻生效。protectVertexIds 只固定列出的控制笼顶点；范围内全部被钉住时警告为 SUBD_BRUSH_PROTECTED_ONLY。相邻未列出顶点仍可移动，拟合或极限曲面可以继续变化，不能把它当成曲面锁定或区域蒙版。

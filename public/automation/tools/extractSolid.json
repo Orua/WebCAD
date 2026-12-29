@@ -332,6 +332,7 @@
       "mirror",
       "linearPattern",
       "circularPattern",
+      "pathPattern",
       "group",
       "queryGeometry",
       "measure",
@@ -720,5 +721,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:523b7437adc125bb228110905979b5691aac3aafde7222a70b382d3b25bf8dbf"
+  "docsHash": "sha256:f9b9bb6bdaa27cc3319845ba6473e4f2cd133874d93bdd20e88de5efc3752459"
 }

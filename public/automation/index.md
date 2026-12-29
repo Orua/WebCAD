@@ -1,10 +1,10 @@
 # WebCAD 页面 API 索引
 
-API 2.2.0 · 操作目录 sha256:d9df2ef309a1c461ff6dbf01eb507af14c2527621531c9270a1da074d351f8af
+API 2.2.0 · 操作目录 sha256:3784a23ba3ffcd54e02cf2801427b5442869de2105561a7fc8f246b90f0335b1
 
 入口：`window.webcad.api.connect({queries:[能力关键词]})`，再批量 `getTools`。完整目录供按需查阅，页面 JS 执行取决于获授权的客户端能力。
 
-长度 mm、角度 degrees、体积 mm³。严格契约：deform、raisedSpan、groupedCut、boundedFillet、patchOpening、meshReconstruct、scultaPart、ellipsoid、guidedLoft、subdBody、bumpSet、badge、meshHeightfieldRelief、meshBoolean、logo、union、cut、intersect、transform、copy、reliefShoulder、meshReliefPlate、meshReliefEdit、box、cylinder、sphere、cone、torus、mirror、linearPattern、circularPattern、hole、holeWizard、draftFaces、multiHole、multiPocket、multiBoss、tap、faceHole、round、roundEnd、rounding、fillet、chamfer、shell、smoothTransition、autoRound、extractFaces、extractShell、sketchProfile、profileOffset、profileRepair、profileExtrude、profileRevolve、profileSweep、profileLoft、rodJunction、offsetSolid、offsetSurface、draftByPlane、helix、coil、thread、profileConstraints、faceGroove、innerTurn、outerTurn、refineShape、surfaceFairing、surfaceSculpt、surfaceFill、blendSolid、variableBridge、reflectLines、gordonSurface、rotationSweep、splitSurface、joinSurfaces、curveOnSurface、waterlines、flattenFace、blendCurve、joinCurves、extendCurve、splitCurve、mixedCurve、isoCurve、wrapCurveOnFace、spatialSpline、networkSurface、projectCurveOnFace、surfaceBridge、slopeContinue、replaceSurfacePatch、relief；其余操作为 advisory。
+长度 mm、角度 degrees、体积 mm³。严格契约：deform、raisedSpan、groupedCut、boundedFillet、patchOpening、meshReconstruct、scultaPart、ellipsoid、guidedLoft、subdBody、bumpSet、badge、meshHeightfieldRelief、meshBoolean、logo、union、cut、intersect、transform、copy、reliefShoulder、meshReliefPlate、meshReliefEdit、box、cylinder、sphere、cone、torus、mirror、linearPattern、circularPattern、pathPattern、hole、holeWizard、draftFaces、multiHole、multiPocket、multiBoss、tap、faceHole、round、roundEnd、rounding、fillet、chamfer、shell、smoothTransition、autoRound、extractFaces、extractShell、sketchProfile、profileOffset、profileRepair、profileExtrude、profileRevolve、profileSweep、profileLoft、rodJunction、offsetSolid、offsetSurface、draftByPlane、helix、coil、thread、profileConstraints、faceGroove、innerTurn、outerTurn、refineShape、surfaceFairing、surfaceSculpt、surfaceFill、blendSolid、variableBridge、reflectLines、gordonSurface、rotationSweep、splitSurface、joinSurfaces、curveOnSurface、waterlines、flattenFace、blendCurve、joinCurves、extendCurve、splitCurve、mixedCurve、isoCurve、wrapCurveOnFace、spatialSpline、networkSurface、projectCurveOnFace、surfaceBridge、slopeContinue、replaceSurfacePatch、relief；其余操作为 advisory。
 
 ## 页面方法
 
@@ -217,6 +217,7 @@ API 2.2.0 · 操作目录 sha256:d9df2ef309a1c461ff6dbf01eb507af14c2527621531c92
 - `offsetSurface` · migrated · Create one exact normal-offset face while preserving its source body
 - `outerTurn` · migrated · Turn the outside of a selected planar section to diameter
 - `patchOpening` · migrated · 跨面补口 / Patch opening
+- `pathPattern` · migrated · 路径阵列 / Equal arc-length path pattern
 - `planeSection` · advisory · 选择一个源对象，提取与指定平面的真实交线，保留原对象。XY 的坐标为 Z，XZ 为 Y，YZ 为 X。结果是精确线框，不是实体。result 默认 edges（保持原样的精确交线复合体，曲面放样上可能碎成几十条短边）；wire 把首尾相接的交线连成少量精确线框；polyline 按 samples（默认 64，4–512）每个环采样成直线折线，只作参考、不是精确交线。只读测量请改用 measureRelation mode:"planeSample"，不会留下特征。
 - `profileConstraints` · migrated · Solve common saved line/circle profile constraints and derive a new profile while preserving the source, entity IDs and ordered paths
 - `profileExtrude` · migrated · Extrude a placed exact profile into a new solid, join, cut or intersection

@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:d9df2ef309a1c461ff6dbf01eb507af14c2527621531c9270a1da074d351f8af
+API 2.2.0 · sha256:3784a23ba3ffcd54e02cf2801427b5442869de2105561a7fc8f246b90f0335b1
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -2940,7 +2940,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 快速多特征事务
 execute action feature.addMany 的 args 为 {features:[{key,op,opVersion,schemaHash,params,refs,name?,placement?}]}，1–64项。或在run里用 method:addMany，args:{features:[{key,op,params,refs,placement?}]}，由当前工具卡补版本/哈希。refs中的当前bodyId字符串引用现存对象；{feature:"earlierKey"}引用本事务前序特征。成功返回featurePlan:{atomic:true,featureIds,featureCount}，整个计划一次重建、一次revision和一个撤销步骤，保留每项参数历史。run整体仍atomic:false；addMany这个单独步骤失败时全部不提交。
-先完成来源/尺寸/空间结构判断再批量提交。支持的操作：box, cylinder, sphere, cone, torus, extrude, revolve, sweep, loft, quickModel, vectorProfile, arcProfile, sketchProfile, curveSweep, advancedLoft, transform, copy, mirror, linearPattern, circularPattern, union, cut, intersect, group, fillet, chamfer, hole, multiHole, multiPocket, multiBoss。只使用完整工具卡中明确的参数，独立创建省略placement默认当前work frame，需要世界坐标时显式world frame；所有定位使用事务开始的参考锚点快照，不在中间自动移动锚点。圆角/倒角仅allEdges:true；面/边编号、选择token、Logo、导入、检查、文件和不在清单内的操作另行执行。需要当前面/边时把计划分段，提交后查询新拓扑。不得把不适用模板或假设尺寸塞进事务。失败返回实际featureId及featureKey，先定位该项再修订，不重复盲试。
+先完成来源/尺寸/空间结构判断再批量提交。支持的操作：box, cylinder, sphere, cone, torus, extrude, revolve, sweep, loft, quickModel, vectorProfile, arcProfile, sketchProfile, curveSweep, advancedLoft, transform, copy, mirror, linearPattern, circularPattern, pathPattern, union, cut, intersect, group, fillet, chamfer, hole, multiHole, multiPocket, multiBoss。只使用完整工具卡中明确的参数，独立创建省略placement默认当前work frame，需要世界坐标时显式world frame；所有定位使用事务开始的参考锚点快照，不在中间自动移动锚点。圆角/倒角仅allEdges:true；面/边编号、选择token、Logo、导入、检查、文件和不在清单内的操作另行执行。需要当前面/边时把计划分段，提交后查询新拓扑。不得把不适用模板或假设尺寸塞进事务。失败返回实际featureId及featureKey，先定位该项再修订，不重复盲试。
 几何提交后可用{$ref:"build.featurePlan.featureIds.finalKey"}检查或导出；仅最终仍存在的bodyId可做后续操作。检查关键材料/尺寸及displayMatchesContext，一次通过即交付。速度统计必须注明WASM启动、计划编写/读图、计算/网格、检查、导出与传输是否计入；单事务速度不代表整件已经正确。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
@@ -3854,6 +3854,164 @@ workbench.listExtensions: contextPolicy=identity
 workbench.getExtension: contextPolicy=identity
 workbench.invokeExtension: contextPolicy=revision
 
+## api.guide.path-tools
+
+# 弯带、路径阵列与到面拉伸
+先用 getTools 读取当前完整卡。用 run 的 add 步骤提交 op、refs 与 params。以下坐标单位为 mm，角度为度。核对工作基准，避免重复应用 placement。
+
+## 按弧长指定变宽位置
+curveSweep 用空 refs。pathType 为 spine 时，stations 是对象，sections 模式则用有序截面数组。
+示例参数 {"pathType":"spine","spine":{"kind":"polyline","pointsMm":[[0,0,0],[3,0,0],[30,0,0]]},"stations":{"count":5,"distribution":"arcLength"},"widthLaw":{"kind":"spline","samples":[[0,2],[0.5,4],[1,2]]},"depthLaw":1,"loftDegree":2,"rollMode":"absolute","lawSampling":"preserveKnots"}。
+arcLength 用造型曲线的行程比例 s 控制宽、厚、滚转和最近剖面。此例半程在 X=15。省略分布、uniform 或 curvature 保持原参数意义。preserveKnots 先保留三条数值规律的节点及端点，剩余位置可能不等距。所需站数超过 count 时拒绝，预算 2–64。检查 bodies[].loftReport 的 spineSampling、spineFrames 中的 t、distanceMm、中心和方向。零径端点看 tipPoints。用 measureRelation 的 planeSample 实测截面。
+
+## 斜平面非圆截面
+curveSweep 的 arc、spline 或 segments 可在 placement 前给出非零 planeNormal。所有点相对首点的离面量不得超过 0.000001 mm。round、spine 与 sections 禁传此字段。沿单位法向 N 和单位切向 T 构造截面，径向为 T×N。roundedRectangle 沿 N 取宽，沿径向取厚。ellipse 沿径向取宽，沿 N 取深。chamferedSquare 用 sectionSize 和 sectionChamfer。首、中、尾均要核对方向与尺寸。
+
+## 沿弯边排布
+pathPattern 的 refs 只给一个精确单实体。segments 为 1–64 段，line 给首尾，arc 给首、中、尾，接点误差不超过 0.000001 mm。可复用扁带的路径和工作基准。count 为 2–100 的整数，含原件。开路含两端，节距 L/(count−1)。闭环须设 closed=true，节距 L/count，不重复放置末件。
+默认 fixed 只平移，可走空间路径，禁传法向。tangent 须给路径平面法向，平面误差同上，所有接头含闭合处的切向偏角须 ≤0.001°。从首点旋转原件偏移再平移到各站。默认 compound 保留独立实体，fuse 必须得到单一实体。活动来源由结果替代，原件保留在历史。核对 bodies[].pathPatternReport 的世界坐标站点、角度、弧长与节距，再用实际几何核对偏心量、长边方向及总量。站点不代表质心。
+
+## 带孔轮廓到目标斜面
+profileExtrude 的 refs[0] 为定位轮廓。newBody 仅引用轮廓。join、cut、intersect 还需 refs[1] 指定加工目标。extent=toPlane 使用世界坐标 planePoint 和非零 planeNormal，目标平面无限延伸。direction 为 1 或 -1，allowanceMm 沿拉伸方向增加行程。近乎平行于拉伸方向的目标面、外环或孔环任一处行程无效均拒绝。检查两侧高度、端面法向和通孔。平顶与斜顶可能等体积。
+
+## 编辑与失败
+用 feature.edit 修改原特征。替换嵌套对象或数组时给完整值，切换模式须移除不适用字段。先读取错误 code、path 和 message。核对 getState().context.revision、当前实体与 display.rendered.revision，失败步骤不应改动模型。批次中先前成功的步骤仍保留。
+
+Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
+inspectStages: contextPolicy=identity
+inspectMeshReconstruction: contextPolicy=identity
+reliefWizard: contextPolicy=identity
+prepareToolCall: contextPolicy=identity
+prepareOperation: contextPolicy=identity
+applyPreparedOperation: contextPolicy=identity
+getDebugReport: contextPolicy=none
+setDebugPanel: contextPolicy=identity
+getMetalMaterials: contextPolicy=none
+setMetalMaterials: contextPolicy=identity
+getMaterials: contextPolicy=none
+measureMass: contextPolicy=identity
+reliefDesignFit: contextPolicy=revision
+prepareReliefDesignRelief: contextPolicy=revision
+reliefDesignReference: contextPolicy=revision
+reliefDesignField: contextPolicy=revision
+readLogo: contextPolicy=identity
+reviewLogo: contextPolicy=identity
+logoWizard: contextPolicy=identity
+getBatchReceipt: contextPolicy=none
+probeBlendRadius: contextPolicy=identity
+recoverUnsaved: contextPolicy=revision
+recoverKernel: contextPolicy=revision
+sampleMeshRelief: contextPolicy=identity
+getModelLibrary: contextPolicy=none
+updateModelLibrary: contextPolicy=revision
+resolveModelLibrary: contextPolicy=identity
+planPatternMachining: contextPolicy=identity
+prepareReliefTopologyUpgrade: contextPolicy=identity
+sampleReliefHeight: contextPolicy=identity
+prepareReliefSculpt: contextPolicy=identity
+readRelief: contextPolicy=identity
+getHistory: contextPolicy=none
+planAlignment: contextPolicy=identity
+selectRectangle: contextPolicy=identity
+createDrawing: contextPolicy=revision
+exportDrawing: contextPolicy=revision
+getQuickModelUsage: contextPolicy=none
+copySelection: contextPolicy=revision
+pasteSelection: contextPolicy=revision
+createRequestContext: contextPolicy=none
+getUILayout: contextPolicy=none
+setRenderQuality: contextPolicy=identity
+invoke: contextPolicy=none
+submit: contextPolicy=none
+getJob: contextPolicy=none
+cancelJob: contextPolicy=none
+waitFor: contextPolicy=none
+awaitJob: contextPolicy=revision
+connect: contextPolicy=none
+info: contextPolicy=none
+getState: contextPolicy=none
+searchTools: contextPolicy=none
+getTools: contextPolicy=none
+getTool: contextPolicy=none
+readDocs: contextPolicy=none
+queryGeometry: contextPolicy=identity
+queryReferences: contextPolicy=identity
+resolvePlacement: contextPolicy=identity
+execute: contextPolicy=revision
+measure: contextPolicy=identity
+measureRelation: contextPolicy=identity
+inspectDesign: contextPolicy=identity
+inspectPrintability: contextPolicy=identity
+inspectProfile: contextPolicy=identity
+prepareCageEdit: contextPolicy=revision
+prepareProfileEdit: contextPolicy=identity
+inspectConstraints: contextPolicy=identity
+projectProfile: contextPolicy=identity
+inspectFit: contextPolicy=identity
+surfaceAnalysis: contextPolicy=revision
+analyzeSlopeContinue: contextPolicy=revision
+inspectThickness: contextPolicy=identity
+inspectDraft: contextPolicy=identity
+inspectRound: contextPolicy=identity
+readVector: contextPolicy=identity
+connectVector: contextPolicy=none
+fitProfile: contextPolicy=identity
+traceTwinWindow: contextPolicy=identity
+executeText: contextPolicy=revision
+setDisplayPreferences: contextPolicy=identity
+getAgentPanel: contextPolicy=none
+configureAgentPanel: contextPolicy=revision
+setAgentPanel: contextPolicy=revision
+markLocation: contextPolicy=revision
+getLocalCalculation: contextPolicy=none
+setLocalCalculation: contextPolicy=revision
+getLogoConverter: contextPolicy=none
+setLogoConverter: contextPolicy=revision
+convertLogoPdf: contextPolicy=revision
+setView: contextPolicy=identity
+redraw: contextPolicy=identity
+capture: contextPolicy=identity
+getEvidenceImage: contextPolicy=revision
+run: contextPolicy=revision
+getPerformanceState: contextPolicy=none
+configurePerformance: contextPolicy=identity
+acknowledgePerformanceAdvisory: contextPolicy=identity
+files.capabilities: contextPolicy=none
+files.register: contextPolicy=none
+files.new: contextPolicy=revision
+files.open: contextPolicy=revision
+files.import: contextPolicy=revision
+files.inspectInsert: contextPolicy=none
+files.save: contextPolicy=revision
+files.export: contextPolicy=revision
+files.reattach: contextPolicy=none
+files.read: contextPolicy=none
+files.download: contextPolicy=none
+files.write: contextPolicy=none
+files.confirmWritten: contextPolicy=none
+files.release: contextPolicy=none
+workbench.modelCapabilities: contextPolicy=identity
+workbench.list: contextPolicy=identity
+workbench.read: contextPolicy=identity
+workbench.putScript: contextPolicy=revision
+workbench.setParameters: contextPolicy=revision
+workbench.preview: contextPolicy=revision
+workbench.status: contextPolicy=identity
+workbench.cancel: contextPolicy=revision
+workbench.apply: contextPolicy=revision
+workbench.resolveSelection: contextPolicy=identity
+workbench.locateSource: contextPolicy=identity
+workbench.locateParameters: contextPolicy=identity
+workbench.listDefinitions: contextPolicy=identity
+workbench.readDefinition: contextPolicy=identity
+workbench.exportDefinition: contextPolicy=identity
+workbench.importDefinition: contextPolicy=revision
+workbench.previewUpgrade: contextPolicy=identity
+workbench.applyUpgrade: contextPolicy=revision
+workbench.listExtensions: contextPolicy=identity
+workbench.getExtension: contextPolicy=identity
+workbench.invokeExtension: contextPolicy=revision
+
 ## api.guide.pattern
 
 # LOGO、连续浮雕与网格
@@ -4290,6 +4448,7 @@ workbench.invokeExtension: contextPolicy=revision
 ## api.guide.sweep-loft
 
 # 扫掠与放样
+路径法向与按弧长布站的选择、实例和验收见 api.guide.path-tools。
 选型：扫掠由截面加路径控制；放样由有序截面控制。curveSweep 用曲线脊线；profileSweep 复用已保存截面和精确路径；advancedLoft 是手工 XY 截面序列；referenceLoft 复用精确截面；guidedLoft 还要求明确的导引及接合条件。
 准备：核对截面顺序、闭合性、内外环、截面标架、路径方向与尺寸单位。referenceLoft 的已公布范围为 2–12 个单外环截面，不支持截面内孔；不能从其它放样工具推断它支持孔。来源只读，引用来自当前工程。
 操作：先 inspectProfile/readVector/queryGeometry 取得所需证据，再读选定工具完整卡和 api.run。按卡片要求提供 refs 与 params；截面点、路径点、截面站不是可互换字段。不要把 stations/sections 等相似名称在工具间照搬。
@@ -6063,10 +6222,10 @@ WASM 内存越界不能靠在损坏实例上继续 try/catch 恢复。重建故�
 blendRadiusMm 必须正值；可行半径取决于真实拓扑，不能凭包围盒比例承诺安全上限。失败报告不等于具备内存快照回滚能力。
 
 ## 扫掠与 SubD
-curveSweep 的截面站模式是 pathType:'sections'，数据字段也是 sections；stations 是自然语言同义词，不是 pathType 枚举。不同工具 guidedLoft 的 stations 字段不要混用。
+curveSweep 的截面站模式是 pathType:'sections'，截面数据放在 stations 数组。pathType:'spine' 的 stations 则是带 count 的对象。不同工具 guidedLoft 的 stations 字段不要混用。
 curveSweep 的 pathType:'spine' 新特征默认写入 rollMode:'absolute'。rollLawDeg 是相对该站无额外滚转标架的角度，恒定 30° 换站数仍保持 +30°；显式 incremental 才逐站累加。已有配方缺少 rollMode 时保留旧语义。修改旧件前读取参数及 loftReport.rollMode，不自动迁移。
 新建全椭圆脊线扫掠默认 autoAlign:false，按标架保留各站椭圆对应，不让内核重排截面接缝；混合轮廓沿用原兼容策略。旧特征参数及显式 autoAlign 保留。看到局部折颈或体积异常时，核对 loftReport.ratio、warning 和 diagnostics.correspondence；验收样件可预先指定 volumeCheck:'error'。
-sections[].normal 与 widthDirection 必须接近垂直，容差 5°；normal 有非零 Y 不代表必失败，判断是归一化点积。需要修正方向时令 n=normal/|normal|，w'=normalize(w-dot(w,n)*n)，核实意图后显式提交；平行时投影为零不能自动猜方向。
+stations[].normal 与 widthDirection 必须接近垂直，容差 5°；normal 有非零 Y 不代表必失败，判断是归一化点积。需要修正方向时令 n=normal/|normal|，w'=normalize(w-dot(w,n)*n)，核实意图后显式提交；平行时投影为零不能自动猜方向。
 SubD 笔刷作用于控制笼顶点，不是细分后的曲面采样点。push/inflate strength 为带符号毫米位移上限，乘距离衰减；smooth strength 为 [0,1] 无量纲插值比例。
 当目标是把果窝、眼窝或一片体块侧向移动时，选 mode:'move'，用 deltaMm:[dx,dy,dz] 直接表达控制笼坐标系中的毫米位移；不要填 strength。先用影响半径圈定控制点，再检查实际命中、保持区和曲面。如需改导入实体或通用闭合网格，先发现对应工具，不能把这一步当成全实体自由变形。
 每笔的命中控制点数和最大实际位移见 bodies[].subdApproximation.brushReport；零命中仍可创建有效未变形实体，但回执 warnings 包含 SUBD_BRUSH_NO_HIT，不能宣称雕刻生效。protectVertexIds 只固定列出的控制笼顶点；范围内全部被钉住时警告为 SUBD_BRUSH_PROTECTED_ONLY。相邻未列出顶点仍可移动，拟合或极限曲面可以继续变化，不能把它当成曲面锁定或区域蒙版。
@@ -6587,7 +6746,7 @@ WebCAD的addMany仅用于其当前允许的操作：读api.feature-plan和featur
 
 使用已选模型时记录来源ID/版本、单位、原点、实际文件字节和可用哈希；下载后核对，导入后测实际尺寸与接口。不要覆盖原始供应商文件。只能用占位体时必须注明包络/简化/未验证接口，不能让占位体进入精确配合验收。
 
-重复结构由确定性坐标生成：等距阵列用linearPattern，共轴周向用circularPattern，非规则可copy/transform。先说明重复的是独立实体、独立孔还是连续材料，合并与否按设计决定。count、间距/总角、首末项是否重复、局部轴/世界轴和相位均核对；全圆阵列不要首尾重复成count+1。
+重复结构由确定性坐标生成：直线等距用linearPattern，共轴周向用circularPattern，沿线弧组合按弧长等距用pathPattern，非规则可copy/transform。先说明重复的是独立实体、独立孔还是连续材料，合并与否按设计决定。count、间距/总角、首末项是否重复、局部轴/世界轴和相位均核对；全圆阵列不要首尾重复成count+1。
 
 同一个模型的不同参数变体不是新的独立产品覆盖证据。重复件可以复用经核验静态构造，但实体ID、面边编号和当前状态不得复用。模板只有完整结构匹配才进入执行分支；原点/截面/孔数/内腔不一致时退回显式构造。
 
@@ -7085,7 +7244,7 @@ connect({queries:[本次能力]})或connect({toolIds:[已选ID]})获得当前状
 
 # 标准件、模板与重复结构
 
-路线part-reuse，来源是整库方法的WebCAD改写，非新增产品能力。完整判断过程见[方法正文](api.modeling.methods.parts-and-repetition)。
+沿弯边等距排饰件选pathPattern。路径起点作为旋转基准，保留原件偏心量。核对[切向与闭环](api.guide.path-tools)。路线part-reuse，来源是整库方法的WebCAD改写，非新增产品能力。完整判断过程见[方法正文](api.modeling.methods.parts-and-repetition)。
 
 先确定输入源、单位/基准、实际几何角色、要保持的结构和输出用途，再根据正文选择分支。agent-routing.json中对应modeling.*路线的branches列工具候选；外部检索、切片、打印、展开、机器人等能力有明确边界，不编造页面工具或参数。
 
@@ -7104,7 +7263,7 @@ connect({queries:[本次能力]})或connect({toolIds:[已选ID]})获得当前状
 
 所需输入：源尺寸/坐标、目标部件、单位、用户指定的结构与要保持的部分；缺失会改变结果时先问清，不能借模板默认。前置状态：当前页面可执行、目标body及revision已知；改形后重查面边，选择集不能代替refs。
 
-方案选择：先识别截面是圆/方/扁带，路径是中心线还是外轮廓；保存两者，确认路径起点切向与截面法向后profileSweep。
+方案选择：先识别截面是圆/方/扁带，路径是中心线还是外轮廓；可用已保存截面和路径做profileSweep。显式线弧与非圆截面用curveSweep，可指定路径平面法向。沿程变宽用spine与stations.distribution=arcLength，见[布站与斜平面](api.guide.path-tools)。
 
 容易走错：圆截面转弯外轮廓不能直接当中心路径；方线D扣不能用圆线torus或通用D模板代替。
 
@@ -7168,7 +7327,7 @@ connect({queries:[本次能力]})或connect({toolIds:[已选ID]})获得当前状
 
 所需输入：源尺寸/坐标、目标部件、单位、用户指定的结构与要保持的部分；缺失会改变结果时先问清，不能借模板默认。前置状态：当前页面可执行、目标body及revision已知；改形后重查面边，选择集不能代替refs。
 
-方案选择：普通矩形用box；圆片用cylinder；解析闭合轮廓先sketchProfile再profileExtrude；只有图像则先确认比例/轮廓来源。
+方案选择：普通矩形用box；圆片用cylinder；解析闭合轮廓先sketchProfile再profileExtrude。到斜面用extent=toPlane，世界平面点和法向确定终面，检查边界最短行程、两侧高度与通孔。见[到面拉伸](api.guide.path-tools)。只有图像则先确认比例/轮廓来源。
 
 容易走错：不要从box切掉所有东西来拟合已有准确轮廓；轮廓带孔必须保留内环；拉伸方向和基准由源图决定。
 
@@ -12262,14 +12421,14 @@ workbench.invokeExtension: contextPolicy=revision
 ## 拉伸与旋转成型
 - extrude：按参数定义的闭合轮廓及所选平面法向拉伸。
 - referenceExtrude：复用已有闭合精确线框/平面面，按世界向量拉伸，保留来源；带孔须用面。
-- profileExtrude：对已保存定位轮廓拉伸，明确新建、并、减或交材料结果。
+- profileExtrude：将定位轮廓拉伸指定距离或到世界目标平面（含斜面），明确新建、并、减或交材料结果。
 - faceExtrude：推拉已有实体的一张平面面，沿其法向改体；不是独立轮廓拉伸。
 - revolve：旋转参数闭合轮廓，按工具定义的轴及角度创建。
 - profileRevolve：绕显式世界轴旋转已有精确截面，保留来源并指定材料运算。
 
 ## 扫掠、放样及导向曲面
 - sweep：参数截面沿显式三维折线路径扫掠；折线路径不同于精确曲线来源。
-- curveSweep：沿解析/曲线脊线扫掠恒截面或有序自定义截面，可用旋转最小标架。
+- curveSweep：沿斜平面线弧扫掠非圆截面，沿脊线按弧长布站变截面，或放样有序自定义截面。
 - profileSweep：复用已保存截面及精确路径；保留面孔，显式决定新建/加减料。
 - loft：平行 XY 参数轮廓间的直纹放样。
 - referenceLoft：复用 2–12 个有序精确单外环截面，保留来源；不支持截面内孔。
@@ -12340,6 +12499,7 @@ workbench.invokeExtension: contextPolicy=revision
 - mirror：关于指定坐标平面及偏置镜像；不是绕轴旋转。
 - linearPattern：按直线方向和间距阵列，显式复合或融合。
 - circularPattern：按中心轴和角度圆周阵列，显式复合或融合。
+- pathPattern：沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。
 - body.align：执行沿世界轴的实体平移对齐，提交几何历史。
 - planAlignment：只计算对齐位移方案；需 body.align 才执行。
 - copySelection：复制当前明确实体到页面剪贴板；尚未新增对象。
@@ -12912,10 +13072,15 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "curveSweep": {
     "tools": [
-      "curveSweep"
+      "curveSweep",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel",
+      "feature.edit",
+      "getState"
     ],
     "method": "execute",
-    "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+    "usage": "创建→曲线扫掠。脊线用 spine.pointsMm、stations 对象和宽厚、滚转规律，distribution=arcLength 按弧长布站。sections 用截面数组。非圆恒截面可给造型坐标 planeNormal。回读 loftReport.spineSampling、spineFrames 和实体尺寸。"
   },
   "curvedLogo": {
     "tools": [
@@ -13352,6 +13517,18 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "execute",
     "usage": "曲面 → 跨面补口。rim 用闭合平背件，bridge 用两张独立来源面。默认直纹，G1 或 G2 可自动或手动分界、独立配对和指定对应点，预览检查实测接缝。空间双面补口按三维间距建壳或只输出补片。多边补面按来源与边号围出闭环，可选单面裁剪或指定相邻支承面做外围过渡带、联合光顺内外缝。允许改变补片外缘时可指定每端退让和控制中心。联合网络可按分片质量局部修整。双面跨接封底可审查曲率或限量光顺。"
   },
+  "pathPattern": {
+    "tools": [
+      "pathPattern",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel",
+      "feature.edit",
+      "getState"
+    ],
+    "method": "execute",
+    "usage": "编辑→阵列→路径阵列。refs 指定一个精确单实体。segments 指定线弧段，count 含原件，closed 控制闭环，orientation=tangent 须传 planeNormal，fixed 不传。outputMode 选 compound 或 fuse。回读 pathPatternReport 和实际实体。"
+  },
   "planeSection": {
     "tools": [
       "planeSection"
@@ -13371,10 +13548,15 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "profileExtrude": {
     "tools": [
-      "profileExtrude"
+      "profileExtrude",
+      "preview.start",
+      "preview.commit",
+      "preview.cancel",
+      "feature.edit",
+      "getState"
     ],
     "method": "execute",
-    "usage": "feature.add；按工具卡传显式 params/refs，或 run 的 add。"
+    "usage": "创建→轮廓加工→到指定平面。refs 为轮廓和可选加工目标，extent=toPlane，planePoint 和 planeNormal 使用世界坐标，allowanceMm 沿拉伸方向。目标斜面须使全轮廓行程有效。回读原特征、实体尺寸和体积。"
   },
   "profileLoft": {
     "tools": [
@@ -27940,7 +28122,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "curveSweep",
-        "chooseWhen": "沿解析/曲线脊线扫掠恒截面或有序自定义截面，可用旋转最小标架。"
+        "chooseWhen": "沿斜平面线弧扫掠非圆截面，沿脊线按弧长布站变截面，或放样有序自定义截面。"
       },
       {
         "id": "profileSweep",
@@ -27966,7 +28148,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:a862191a5d0ca4dcb98ed7042db3c0b0be473cda251aceacde63775867a93344"
+  "docsHash": "sha256:af2014232356cc93aa659467b1a11770a380179f64fb365cee2632519092fa3a"
 }
 ```
 
@@ -29026,13 +29208,13 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "profileExtrude",
-        "chooseWhen": "对已保存定位轮廓拉伸，明确新建、并、减或交材料结果。"
+        "chooseWhen": "将定位轮廓拉伸指定距离或到世界目标平面（含斜面），明确新建、并、减或交材料结果。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f3d5d0e9bece0adf1b4bab9669e264697fced505476a85365ad40b418be3f8c3"
+  "docsHash": "sha256:58da2683729dec6306732062c20a441348b8f1702cbbc34e7cc5184c14b69d4c"
 }
 ```
 
@@ -37889,6 +38071,7 @@ workbench.invokeExtension: contextPolicy=revision
       "copy",
       "mirror",
       "linearPattern",
+      "pathPattern",
       "group",
       "extractSolid",
       "queryGeometry",
@@ -38246,6 +38429,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "按直线方向和间距阵列，显式复合或融合。"
       },
       {
+        "id": "pathPattern",
+        "chooseWhen": "沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。"
+      },
+      {
         "id": "body.align",
         "chooseWhen": "执行沿世界轴的实体平移对齐，提交几何历史。"
       },
@@ -38269,7 +38456,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:39fdde36cd6422a10ef836a3a6145d6ca1516f649b556ba82813440f27c3153e"
+  "docsHash": "sha256:9ef9e4c9129a6c32a1462c6ccda0341f5a21413d2ef547fcf6b602fb1c1f5a46"
 }
 ```
 
@@ -40677,6 +40864,7 @@ workbench.invokeExtension: contextPolicy=revision
       "mirror",
       "linearPattern",
       "circularPattern",
+      "pathPattern",
       "group",
       "extractSolid",
       "queryGeometry",
@@ -41034,6 +41222,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "按中心轴和角度圆周阵列，显式复合或融合。"
       },
       {
+        "id": "pathPattern",
+        "chooseWhen": "沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。"
+      },
+      {
         "id": "body.align",
         "chooseWhen": "执行沿世界轴的实体平移对齐，提交几何历史。"
       },
@@ -41057,7 +41249,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b18968fed5dc295e17f0d042d6d16f49ea70a0afa9663e87fadcb3d3beeba378"
+  "docsHash": "sha256:b46dde9bc848b6119de3c274b4a9493cdf74291e15016da0e5710ea8de9f54f7"
 }
 ```
 
@@ -42460,9 +42652,11 @@ workbench.invokeExtension: contextPolicy=revision
                 "type": "string",
                 "enum": [
                   "uniform",
-                  "curvature"
+                  "curvature",
+                  "arcLength"
                 ],
-                "default": "uniform"
+                "default": "uniform",
+                "description": "Spine only. arcLength uses normalized distance s on the modeled path for station placement, width, depth, roll and nearest profile. preserveKnots reserves mandatory stations first. Omission, uniform and curvature keep their original parameterization."
               }
             },
             "required": [
@@ -42896,6 +43090,29 @@ workbench.invokeExtension: contextPolicy=revision
         "type": "number",
         "exclusiveMinimum": 0
       },
+      "planeNormal": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "unit": "1",
+          "quantityKind": "direction",
+          "quantizationPolicy": "none"
+        },
+        "minItems": 3,
+        "maxItems": 3,
+        "not": {
+          "const": [
+            0,
+            0,
+            0
+          ],
+          "description": "路径平面法向不能为零。"
+        },
+        "description": "Optional nonzero path plane normal before placement. Use only with coplanar arc, spline or segments and a non-round section. Maximum point deviation from the plane through the first point is 0.000001 mm. Omit to retain the original frame rules.",
+        "unit": "1",
+        "quantityKind": "direction",
+        "quantizationPolicy": "none"
+      },
       "sectionWidth": {
         "type": "number",
         "exclusiveMinimum": 0
@@ -42982,6 +43199,69 @@ workbench.invokeExtension: contextPolicy=revision
             ]
           }
         ]
+      },
+      {
+        "anyOf": [
+          {
+            "not": {
+              "required": [
+                "planeNormal"
+              ]
+            }
+          },
+          {
+            "required": [
+              "section"
+            ],
+            "properties": {
+              "pathType": {
+                "enum": [
+                  "arc",
+                  "spline",
+                  "segments"
+                ]
+              },
+              "section": {
+                "enum": [
+                  "ellipse",
+                  "roundedRectangle",
+                  "chamferedSquare"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "anyOf": [
+          {
+            "properties": {
+              "pathType": {
+                "const": "spine"
+              },
+              "stations": {
+                "type": "object"
+              }
+            }
+          },
+          {
+            "properties": {
+              "pathType": {
+                "const": "sections"
+              },
+              "stations": {
+                "type": "array"
+              }
+            }
+          },
+          {
+            "not": {
+              "required": [
+                "stations"
+              ]
+            }
+          }
+        ]
       }
     ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
@@ -43015,7 +43295,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature/arcLength distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. In arcLength mode read bodies[].loftReport.spineSampling.totalLengthMm and spineFrames[].distanceMm in the original modeling frame. For explicit planeNormal N and tangent T the radial direction is T cross N. roundedRectangle width is along N and depth is radial. ellipse width is radial and depth is along N. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path.",
   "title": "Sweep a constant section along a curve, loft up to 64 ordered custom sections, or generate sections on a rotation-minimizing spine",
   "category": "creation",
   "synonyms": [
@@ -43032,10 +43312,16 @@ workbench.invokeExtension: contextPolicy=revision
     "沿路径圆管",
     "弯曲渐缩体",
     "变截面弯曲",
-    "滚转"
+    "滚转",
+    "按弧长",
+    "弧长布站",
+    "斜面扫掠",
+    "路径平面法向",
+    "arcLength",
+    "tilted sweep"
   ],
   "description": "Sweep a constant section along a curve, loft up to 64 ordered custom sections, or generate sections on a rotation-minimizing spine",
-  "schemaHash": "sha256:6e51973f0b9d7a5b4af44ab1e325ca4372466a55228f876d37fb4f35e06c4348",
+  "schemaHash": "sha256:6dac12a8b8331753a38762f5089b3714fdf6bbfde12dcb70a78ccd38a267fb11",
   "apiCompatibility": [
     "page-advisory"
   ],
@@ -43057,6 +43343,10 @@ workbench.invokeExtension: contextPolicy=revision
           "failed",
           "unknown"
         ]
+      },
+      "loftReport": {
+        "type": "object",
+        "description": "getState().bodies[].loftReport for spine or sections. For arcLength, read spineSampling.totalLengthMm, coordinateSpace and spineFrames[].t, distanceMm, centerMm, normal, widthDirection, widthMm, depthMm. Zero-width or zero-depth tips appear in tipPoints."
       }
     }
   },
@@ -43064,7 +43354,8 @@ workbench.invokeExtension: contextPolicy=revision
     "Use explicit empty refs for independent creation."
   ],
   "postconditions": [
-    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
+    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit.",
+    "按弧长布站时读回 loftReport.spineSampling 和 spineFrames，另测实际截面。斜平面扫掠须核对首、中、尾两轴尺寸。"
   ],
   "resultShapeTypes": [
     "solid",
@@ -43096,7 +43387,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path.",
+    "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature/arcLength distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. In arcLength mode read bodies[].loftReport.spineSampling.totalLengthMm and spineFrames[].distanceMm in the original modeling frame. For explicit planeNormal N and tangent T the radial direction is T cross N. roundedRectangle width is along N and depth is radial. ellipse width is radial and depth is along N. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path.",
     "The page validates the listed parameter schema. Specialized normalization and all geometric prerequisites are not certified; inspect the actual result."
   ],
   "exampleNotes": {
@@ -43131,25 +43422,52 @@ workbench.invokeExtension: contextPolicy=revision
   "normalExample": {
     "op": "curveSweep",
     "params": {
-      "pathType": "arc",
-      "points": [
-        [
-          10,
-          0,
-          0
-        ],
-        [
-          7.071,
-          7.071,
-          0
-        ],
-        [
-          0,
-          10,
-          0
+      "pathType": "spine",
+      "spine": {
+        "kind": "polyline",
+        "pointsMm": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            0
+          ]
         ]
-      ],
-      "radius": 1
+      },
+      "stations": {
+        "count": 5,
+        "distribution": "arcLength"
+      },
+      "widthLaw": {
+        "kind": "spline",
+        "samples": [
+          [
+            0,
+            2
+          ],
+          [
+            0.5,
+            4
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "depthLaw": 1,
+      "loftDegree": 2,
+      "rollMode": "absolute",
+      "lawSampling": "preserveKnots"
     },
     "refs": []
   },
@@ -43159,6 +43477,91 @@ workbench.invokeExtension: contextPolicy=revision
         "__invalid": true
       },
       "errorCode": "PARAM_SCHEMA_INVALID"
+    },
+    {
+      "params": {
+        "pathType": "spine",
+        "spine": {
+          "kind": "polyline",
+          "pointsMm": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0
+            ],
+            [
+              30,
+              0,
+              0
+            ]
+          ]
+        },
+        "stations": {
+          "count": 65,
+          "distribution": "arcLength"
+        },
+        "widthLaw": {
+          "kind": "spline",
+          "samples": [
+            [
+              0,
+              2
+            ],
+            [
+              0.5,
+              4
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "depthLaw": 1,
+        "loftDegree": 2,
+        "rollMode": "absolute",
+        "lawSampling": "preserveKnots"
+      },
+      "errorCode": "PARAM_SCHEMA_INVALID",
+      "explanation": "脊线站数含首尾，最多 64 站。"
+    },
+    {
+      "params": {
+        "pathType": "arc",
+        "points": [
+          [
+            20,
+            0,
+            0
+          ],
+          [
+            14.142135623730951,
+            11.313708498984761,
+            8.485281374238571
+          ],
+          [
+            0,
+            16,
+            12
+          ]
+        ],
+        "planeNormal": [
+          0,
+          0,
+          0
+        ],
+        "section": "roundedRectangle",
+        "sectionWidth": 4,
+        "sectionDepth": 2,
+        "sectionCornerRadius": 0.5
+      },
+      "errorCode": "PARAM_SCHEMA_INVALID",
+      "explanation": "路径平面法向不可为零。"
     }
   ],
   "errorCodes": [
@@ -43193,6 +43596,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
+    "tests/spine-arc-length.test.mjs",
+    "tests/tilted-curve-sweep.test.mjs",
+    "tests/curve-sweep-contract.test.mjs",
+    "tests/path-tools-history.test.mjs",
     "tests/operation-contract.test.mjs",
     "tests/local-checkpoint.test.mjs",
     "tests/rebuild-pool.test.mjs"
@@ -43201,10 +43608,97 @@ workbench.invokeExtension: contextPolicy=revision
     "contract": "not_migrated",
     "kernel": "See test run report; card generation is not proof of kernel execution."
   },
+  "shapingExamples": [
+    {
+      "op": "curveSweep",
+      "params": {
+        "pathType": "spine",
+        "spine": {
+          "kind": "polyline",
+          "pointsMm": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0
+            ],
+            [
+              30,
+              0,
+              0
+            ]
+          ]
+        },
+        "stations": {
+          "count": 5,
+          "distribution": "arcLength"
+        },
+        "widthLaw": {
+          "kind": "spline",
+          "samples": [
+            [
+              0,
+              2
+            ],
+            [
+              0.5,
+              4
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "depthLaw": 1,
+        "loftDegree": 2,
+        "rollMode": "absolute",
+        "lawSampling": "preserveKnots"
+      },
+      "refs": []
+    },
+    {
+      "op": "curveSweep",
+      "params": {
+        "pathType": "arc",
+        "points": [
+          [
+            20,
+            0,
+            0
+          ],
+          [
+            14.142135623730951,
+            11.313708498984761,
+            8.485281374238571
+          ],
+          [
+            0,
+            16,
+            12
+          ]
+        ],
+        "planeNormal": [
+          0,
+          -0.6,
+          0.8
+        ],
+        "section": "roundedRectangle",
+        "sectionWidth": 4,
+        "sectionDepth": 2,
+        "sectionCornerRadius": 0.5
+      },
+      "refs": []
+    }
+  ],
   "contract": {
     "purpose": "Sweep a constant section along a curve, loft up to 64 ordered custom sections, or generate sections on a rotation-minimizing spine",
     "whenToUse": [
-      "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path."
+      "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature/arcLength distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. In arcLength mode read bodies[].loftReport.spineSampling.totalLengthMm and spineFrames[].distanceMm in the original modeling frame. For explicit planeNormal N and tangent T the radial direction is T cross N. roundedRectangle width is along N and depth is radial. ellipse width is radial and depth is along N. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path."
     ],
     "whenNotToUse": [
       {
@@ -43488,6 +43982,17 @@ workbench.invokeExtension: contextPolicy=revision
           "behavior": "omitted; retain the operation source default"
         }
       },
+      "planeNormal": {
+        "meaning": "Optional nonzero path plane normal before placement. Use only with coplanar arc, spline or segments and a non-round section. Maximum point deviation from the plane through the first point is 0.000001 mm. Omit to retain the original frame rules.",
+        "unit": "1",
+        "range": [
+          3,
+          3
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
       "sectionWidth": {
         "meaning": "sectionWidth: Sweep a constant section along a curve, loft up to 64 ordered custom sections, or generate sections on a rotation-minimizing spine",
         "unit": "dimensionless",
@@ -43586,7 +44091,11 @@ workbench.invokeExtension: contextPolicy=revision
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "evidence": {
+        "committed": "getState().bodies[].loftReport (spine or sections)",
+        "measurement": "measureRelation + measure"
+      }
     },
     "errors": [
       {
@@ -43621,8 +44130,8 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "code": "GEOMETRY_INVALID",
-        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-        "recovery": "读取当前工具卡并修正参数或来源"
+        "when": "路径离面、切线退化或扫掠无效",
+        "recovery": "核对报错点、路径法向及截面大小，保持原造型坐标。"
       },
       {
         "code": "SIZE_LIMIT",
@@ -43699,25 +44208,52 @@ workbench.invokeExtension: contextPolicy=revision
       "normal": {
         "op": "curveSweep",
         "params": {
-          "pathType": "arc",
-          "points": [
-            [
-              10,
-              0,
-              0
-            ],
-            [
-              7.071,
-              7.071,
-              0
-            ],
-            [
-              0,
-              10,
-              0
+          "pathType": "spine",
+          "spine": {
+            "kind": "polyline",
+            "pointsMm": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                3,
+                0,
+                0
+              ],
+              [
+                30,
+                0,
+                0
+              ]
             ]
-          ],
-          "radius": 1
+          },
+          "stations": {
+            "count": 5,
+            "distribution": "arcLength"
+          },
+          "widthLaw": {
+            "kind": "spline",
+            "samples": [
+              [
+                0,
+                2
+              ],
+              [
+                0.5,
+                4
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          },
+          "depthLaw": 1,
+          "loftDegree": 2,
+          "rollMode": "absolute",
+          "lawSampling": "preserveKnots"
         },
         "refs": []
       },
@@ -43727,6 +44263,91 @@ workbench.invokeExtension: contextPolicy=revision
             "__invalid": true
           },
           "errorCode": "PARAM_SCHEMA_INVALID"
+        },
+        {
+          "params": {
+            "pathType": "spine",
+            "spine": {
+              "kind": "polyline",
+              "pointsMm": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  0,
+                  0
+                ],
+                [
+                  30,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "stations": {
+              "count": 65,
+              "distribution": "arcLength"
+            },
+            "widthLaw": {
+              "kind": "spline",
+              "samples": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  0.5,
+                  4
+                ],
+                [
+                  1,
+                  2
+                ]
+              ]
+            },
+            "depthLaw": 1,
+            "loftDegree": 2,
+            "rollMode": "absolute",
+            "lawSampling": "preserveKnots"
+          },
+          "errorCode": "PARAM_SCHEMA_INVALID",
+          "explanation": "脊线站数含首尾，最多 64 站。"
+        },
+        {
+          "params": {
+            "pathType": "arc",
+            "points": [
+              [
+                20,
+                0,
+                0
+              ],
+              [
+                14.142135623730951,
+                11.313708498984761,
+                8.485281374238571
+              ],
+              [
+                0,
+                16,
+                12
+              ]
+            ],
+            "planeNormal": [
+              0,
+              0,
+              0
+            ],
+            "section": "roundedRectangle",
+            "sectionWidth": 4,
+            "sectionDepth": 2,
+            "sectionCornerRadius": 0.5
+          },
+          "errorCode": "PARAM_SCHEMA_INVALID",
+          "explanation": "路径平面法向不可为零。"
         }
       ]
     },
@@ -43749,12 +44370,15 @@ workbench.invokeExtension: contextPolicy=revision
     ],
     "status": "experimental",
     "sourcePaths": [
-      "src/section-curve-loft.js"
+      "src/section-curve-loft.js",
+      "src/curve-sweep.js",
+      "src/loft-spine.js",
+      "src/arc-length.js"
     ]
   },
   "purpose": "Sweep a constant section along a curve, loft up to 64 ordered custom sections, or generate sections on a rotation-minimizing spine",
   "whenToUse": [
-    "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path."
+    "Arc needs exactly 3 noncollinear points. Spline approximates 3–30 ordered points. Segments use line endpoints or arc start/middle/end, with exact shared endpoints. Sections mode accepts 2–64 explicit stations, custom ellipse/superellipse/asymmetric/NACA airfoil/closed spline profiles, seamAngleDeg and station startAngleDeg. Legacy profiles are sampled into 64 corresponding points. Explicit spline interpolation:polyline instead preserves each ordered input vertex and corner; use consistent vertex correspondence across stations. loftReport.stationsResolved reports profileSampleCount and preservesPolylineVertices. Section lofts check IsDone before Shape: LOFT_BUILD_FAILED means construction did not finish and no geometry was committed; LOFT_SHAPE_EMPTY means the returned shape was null. Error report.diagnostics exposes phase, stage timings, stationCount, profileKinds, degree, capKinds, buildElapsedMs and available nativeStatus. nativeStatusUnavailable is explicit when the shipped binding cannot marshal its enum; no numeric cause is inferred. Successful loftReport.diagnostics contains validity, solidCount and timing readback. Custom spline points2d default to literal millimetres and legacy polyline interpolation; station widthMm/depthMm do not rescale that mode. Set coordinateMode:normalized to fit the profile bounds to the station width/depth. Set interpolation:periodicSpline for a true smooth closed periodic B-spline; default polyline retains historical geometry. Normalized profiles must have nonzero extent on both axes. For homogeneous superellipse/asymmetric/airfoil polygon sections with matching actual edge counts, the fixed generated vertex order is retained without native splitting/remapping. Diagnostics correspondence, profileEdgeCounts and nativeCompatibility report the selected path; this is one deterministic build, not a retry. Other profiles retain native compatibility. autoAlign defaults true; false disables OCCT compatibility reordering. volumeCheck defaults warn and reports measured/estimated volume and suspect stations; error rejects ratios outside 0.85–1.15. Flat caps are the default; point caps use OCCT AddVertex; round caps insert three shrinking sections. Spine mode accepts pointsMm, count 2–64, uniform/curvature/arcLength distribution, spline width/depth/roll laws and upHint; it constructs a discrete rotation-minimizing frame. In arcLength mode read bodies[].loftReport.spineSampling.totalLengthMm and spineFrames[].distanceMm in the original modeling frame. For explicit planeNormal N and tangent T the radial direction is T cross N. roundedRectangle width is along N and depth is radial. ellipse width is radial and depth is along N. Current ThruSections OCCT build cannot constrain guide curves or G1/G2 continuity; those requests fail explicitly. Result must be one valid positive-volume solid. pathType:sections does not accept closed:true；开放 stations 可以，首尾重合且 closed:false 是伪闭，恒径闭环用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。闭合非平面折线若在折角处切向不连续，会拒绝并说明分段扫掠拓扑无效；同一平面、对边整体抬起、以及圆滑非平面闭合可以。segments 至少需要 2 段。widthLaw、depthLaw、rollLawDeg、lawSampling 仅用于 spine。Round sections are centered on the path: before placement, a planar path at constant Z=z and radius r spans z±r. profileSweep does not move a saved section onto the path."
   ],
   "whenNotToUse": [
     {
@@ -43774,7 +44398,11 @@ workbench.invokeExtension: contextPolicy=revision
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "evidence": {
+      "committed": "getState().bodies[].loftReport (spine or sections)",
+      "measurement": "measureRelation + measure"
+    }
   },
   "errors": [
     {
@@ -43809,8 +44437,8 @@ workbench.invokeExtension: contextPolicy=revision
     },
     {
       "code": "GEOMETRY_INVALID",
-      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
-      "recovery": "读取当前工具卡并修正参数或来源"
+      "when": "路径离面、切线退化或扫掠无效",
+      "recovery": "核对报错点、路径法向及截面大小，保持原造型坐标。"
     },
     {
       "code": "SIZE_LIMIT",
@@ -44095,7 +44723,8 @@ workbench.invokeExtension: contextPolicy=revision
   "runtimeAvailability": "requires_ready_page",
   "additionalDocs": [
     "api.modeling-pitfalls",
-    "api.placement"
+    "api.placement",
+    "api.guide.path-tools"
   ],
   "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Schema is advisory; kernel prerequisites and result verification still apply.",
   "batchCapable": false,
@@ -44115,7 +44744,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "sweep-loft",
     "groupTitle": "扫掠、放样及导向曲面",
-    "chooseWhen": "沿解析/曲线脊线扫掠恒截面或有序自定义截面，可用旋转最小标架。",
+    "chooseWhen": "沿斜平面线弧扫掠非圆截面，沿脊线按弧长布站变截面，或放样有序自定义截面。",
     "alternatives": [
       {
         "id": "sweep",
@@ -44149,7 +44778,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:054e22fc8d15c35b31ad54d5f29dd73221c226ea78c10459c6e0fffb4f7c166a"
+  "docsHash": "sha256:72f779d3c4b6d335aa06787f530b3a488edf79f2ff838e428c42f10453fe5e62"
 }
 ```
 
@@ -53788,6 +54417,7 @@ workbench.invokeExtension: contextPolicy=revision
       "mirror",
       "linearPattern",
       "circularPattern",
+      "pathPattern",
       "group",
       "queryGeometry",
       "measure",
@@ -54176,7 +54806,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:523b7437adc125bb228110905979b5691aac3aafde7222a70b382d3b25bf8dbf"
+  "docsHash": "sha256:f9b9bb6bdaa27cc3319845ba6473e4f2cd133874d93bdd20e88de5efc3752459"
 }
 ```
 
@@ -55147,7 +55777,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "profileExtrude",
-        "chooseWhen": "对已保存定位轮廓拉伸，明确新建、并、减或交材料结果。"
+        "chooseWhen": "将定位轮廓拉伸指定距离或到世界目标平面（含斜面），明确新建、并、减或交材料结果。"
       },
       {
         "id": "faceExtrude",
@@ -55177,7 +55807,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:b614fd3a1e18d74e2b8829fb8ac734703d9e22c3f15fcae6004e8ad52306b72a"
+  "docsHash": "sha256:e224c46bd4cd7b6bd743fd6d2d7b825acfadb6ad955b47cf78684e3428f7add8"
 }
 ```
 
@@ -56608,7 +57238,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "profileExtrude",
-        "chooseWhen": "对已保存定位轮廓拉伸，明确新建、并、减或交材料结果。"
+        "chooseWhen": "将定位轮廓拉伸指定距离或到世界目标平面（含斜面），明确新建、并、减或交材料结果。"
       },
       {
         "id": "revolve",
@@ -56622,7 +57252,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f2b82bfc438cb07da6b3379357c9f4cefdcb5c475459f224b8ae6386cda666f3"
+  "docsHash": "sha256:f050f8d66c4230b0dbc4797d034c5e080dc69ff20ce0a4149a79115ed8ede8d8"
 }
 ```
 
@@ -63157,6 +63787,7 @@ workbench.invokeExtension: contextPolicy=revision
       "mirror",
       "linearPattern",
       "circularPattern",
+      "pathPattern",
       "extractSolid",
       "queryGeometry",
       "measure",
@@ -63549,7 +64180,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:7f44940188d8ff56a54da40dff87d9fe82c4d070bd3bdf526f41c6a7d6ffd7f8"
+  "docsHash": "sha256:8a264f48a5f56632a43180530bbe9b1cde478c1bd4877417f767c8544e43630f"
 }
 ```
 
@@ -65926,7 +66557,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "curveSweep",
-        "chooseWhen": "沿解析/曲线脊线扫掠恒截面或有序自定义截面，可用旋转最小标架。"
+        "chooseWhen": "沿斜平面线弧扫掠非圆截面，沿脊线按弧长布站变截面，或放样有序自定义截面。"
       },
       {
         "id": "profileSweep",
@@ -65952,7 +66583,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:4c1111ff7c7a9e50d47255740b125f12342a522d00ef3b73c58c64de66e95ffa"
+  "docsHash": "sha256:b6135aed8c986db0e04f0c2dfc2b73b82466baac81f4f3d75e51978af1e0903f"
 }
 ```
 
@@ -75606,6 +76237,7 @@ workbench.invokeExtension: contextPolicy=revision
       "copy",
       "mirror",
       "circularPattern",
+      "pathPattern",
       "group",
       "extractSolid",
       "queryGeometry",
@@ -75963,6 +76595,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "按中心轴和角度圆周阵列，显式复合或融合。"
       },
       {
+        "id": "pathPattern",
+        "chooseWhen": "沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。"
+      },
+      {
         "id": "body.align",
         "chooseWhen": "执行沿世界轴的实体平移对齐，提交几何历史。"
       },
@@ -75986,7 +76622,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:efe7df1ed554cb75ba3c64f3f317cf7617ffcc98adf8b9dba87066357743aaee"
+  "docsHash": "sha256:2cf4d5f96b512504d5035468fc253dc284b5fb18458aa748453f7eaf88b347dd"
 }
 ```
 
@@ -76816,7 +77452,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "curveSweep",
-        "chooseWhen": "沿解析/曲线脊线扫掠恒截面或有序自定义截面，可用旋转最小标架。"
+        "chooseWhen": "沿斜平面线弧扫掠非圆截面，沿脊线按弧长布站变截面，或放样有序自定义截面。"
       },
       {
         "id": "profileSweep",
@@ -76842,7 +77478,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:4bb3f2f3290cb24a3590a51808862769c1530b16991c73635cefd9270284d205"
+  "docsHash": "sha256:ee921294e3bf751da75444fbf950c96dd1cbd8acf82e4d0ace8ef446feb20300"
 }
 ```
 
@@ -85446,6 +86082,7 @@ workbench.invokeExtension: contextPolicy=revision
       "copy",
       "linearPattern",
       "circularPattern",
+      "pathPattern",
       "group",
       "extractSolid",
       "queryGeometry",
@@ -85803,6 +86440,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "按中心轴和角度圆周阵列，显式复合或融合。"
       },
       {
+        "id": "pathPattern",
+        "chooseWhen": "沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。"
+      },
+      {
         "id": "body.align",
         "chooseWhen": "执行沿世界轴的实体平移对齐，提交几何历史。"
       },
@@ -85826,7 +86467,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:98023bd5dbb207127835f5dad2c4ca494dd3f43754338d9da1847e63ea356873"
+  "docsHash": "sha256:b0ea0b4c09e4e1e6f37c1abb67262048df7255225eaaf92a5705b0d2c5c2fa2f"
 }
 ```
 
@@ -95839,6 +96480,1295 @@ workbench.invokeExtension: contextPolicy=revision
 }
 ```
 
+## 工具 pathPattern · 路径阵列 / Equal arc-length path pattern
+
+```json
+{
+  "id": "pathPattern",
+  "version": "1.0.0",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "segments",
+      "count"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "segments": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 64,
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "points"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "line"
+                },
+                "points": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    },
+                    "unit": "mm",
+                    "quantityKind": "length",
+                    "quantizationPolicy": "none"
+                  },
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                }
+              },
+              "unit": "1",
+              "quantityKind": "scalar",
+              "quantizationPolicy": "none"
+            },
+            {
+              "type": "object",
+              "required": [
+                "type",
+                "points"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "const": "arc"
+                },
+                "points": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "unit": "mm",
+                      "quantityKind": "length",
+                      "quantizationPolicy": "none"
+                    },
+                    "unit": "mm",
+                    "quantityKind": "length",
+                    "quantizationPolicy": "none"
+                  },
+                  "unit": "mm",
+                  "quantityKind": "length",
+                  "quantizationPolicy": "none"
+                }
+              },
+              "unit": "1",
+              "quantityKind": "scalar",
+              "quantizationPolicy": "none"
+            }
+          ],
+          "unit": "1",
+          "quantityKind": "scalar",
+          "quantizationPolicy": "none"
+        },
+        "description": "按顺序给出相接的直线（首尾）或经过中间点的三点圆弧（首、中、尾），坐标为放置前的 XYZ，单位 mm。",
+        "unit": "1",
+        "quantityKind": "scalar",
+        "quantizationPolicy": "none"
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 100,
+        "description": "总件数，含起点原件。",
+        "unit": "1",
+        "quantityKind": "scalar",
+        "quantizationPolicy": "none"
+      },
+      "closed": {
+        "type": "boolean",
+        "default": false,
+        "description": "开路含两端，闭环首尾须相接且不重复末件。"
+      },
+      "orientation": {
+        "type": "string",
+        "enum": [
+          "fixed",
+          "tangent"
+        ],
+        "default": "fixed",
+        "description": "fixed 只平移，tangent 使起点切向转到各站切向。"
+      },
+      "planeNormal": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "type": "number",
+          "unit": "1",
+          "quantityKind": "direction",
+          "quantizationPolicy": "none"
+        },
+        "description": "仅 tangent 必填，放置前的非零路径平面法向。",
+        "unit": "1",
+        "quantityKind": "direction",
+        "quantizationPolicy": "none"
+      },
+      "outputMode": {
+        "type": "string",
+        "enum": [
+          "compound",
+          "fuse"
+        ],
+        "default": "compound",
+        "description": "compound 保持各件独立，fuse 须融合成一个实体。"
+      }
+    },
+    "not": {
+      "description": "tangent 必须给出 planeNormal，fixed 禁止给出 planeNormal。",
+      "anyOf": [
+        {
+          "required": [
+            "planeNormal"
+          ],
+          "properties": {
+            "orientation": {
+              "const": "fixed"
+            }
+          }
+        },
+        {
+          "required": [
+            "orientation"
+          ],
+          "properties": {
+            "orientation": {
+              "const": "tangent"
+            }
+          },
+          "not": {
+            "required": [
+              "planeNormal"
+            ]
+          }
+        }
+      ]
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "refsSchema": {
+    "type": "array",
+    "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 150
+    },
+    "uniqueItems": true,
+    "minItems": 1,
+    "maxItems": 1
+  },
+  "numericInputPolicy": {
+    "explicitValues": "exact",
+    "interactiveValues": "pointer-step",
+    "quantizationPolicy": "none",
+    "displayPreferencesAffectGeometry": false,
+    "kernelTolerance": "operation-specific; independent of display and pointer steps"
+  },
+  "defaults": {
+    "closed": false,
+    "orientation": "fixed",
+    "outputMode": "compound"
+  },
+  "selectionTokenSupport": {
+    "supported": false
+  },
+  "editRule": "Patch replaces the full segments list when supplied. Switching to fixed clears the previous planeNormal. Explicit planeNormal is only allowed and required with tangent.",
+  "units": {
+    "length": "mm",
+    "angle": "degrees",
+    "volume": "mm^3",
+    "scale": "dimensionless"
+  },
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. refs[0] 为一个精确封闭实体。按整条路径的弧长等距排列，首件原位，以路径起点为旋转和位移基准，保留种子偏心。结果替代活动来源，原件保留在历史中。开路节距 L/(count−1)，闭环 L/count。段间与首尾相接容差 0.000001 mm。fixed 可用空间路径。tangent 必须共面（0.000001 mm），包括闭合处在内的接头切向偏角最多 0.001°。placement 将路径点转为世界点、法向转为世界方向。融合不连通则不提交。读取 bodies[].pathPatternReport 的 totalLengthMm、pitchMm、count、orientation、outputMode、solidCount、coordinateSpace=world 和 stations（index 从 0 开始、distanceMm、pointMm、angleDeg）。",
+  "title": "路径阵列 / Equal arc-length path pattern",
+  "category": "organization",
+  "synonyms": [
+    "路径阵列",
+    "沿路径阵列",
+    "等距阵列",
+    "曲线阵列",
+    "path pattern",
+    "pathPattern",
+    "沿线阵列",
+    "沿弧排布",
+    "顺弯边排饰件",
+    "沿路径复制",
+    "切向阵列",
+    "pattern along path"
+  ],
+  "description": "路径阵列 / Equal arc-length path pattern",
+  "schemaHash": "sha256:1dfb0dc87fbacac557146b20aab7c152d5bc3bd7f910cad82e8e6dcdf11eb589",
+  "apiCompatibility": [
+    "page-v2"
+  ],
+  "implementationStatus": "implemented",
+  "availability": "requires_browser",
+  "unavailableReason": null,
+  "strictContract": true,
+  "v2Executable": true,
+  "contractStatus": "migrated",
+  "outputSchema": {
+    "type": "object",
+    "description": "Operation runs through the shared command result envelope; see api.execute-v2. Shape geometry and history remain authoritative in the browser.",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": [
+          "committed",
+          "no_change",
+          "failed",
+          "unknown"
+        ]
+      },
+      "pathPatternReport": {
+        "type": "object",
+        "description": "getState().bodies[].pathPatternReport，站点是世界路径基准点，非副本质心。",
+        "required": [
+          "totalLengthMm",
+          "pitchMm",
+          "count",
+          "orientation",
+          "outputMode",
+          "solidCount",
+          "coordinateSpace",
+          "stations"
+        ],
+        "properties": {
+          "totalLengthMm": {
+            "type": "number",
+            "unit": "mm"
+          },
+          "pitchMm": {
+            "type": "number",
+            "unit": "mm"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "orientation": {
+            "enum": [
+              "fixed",
+              "tangent"
+            ]
+          },
+          "outputMode": {
+            "enum": [
+              "compound",
+              "fuse"
+            ]
+          },
+          "solidCount": {
+            "type": "integer"
+          },
+          "coordinateSpace": {
+            "const": "world"
+          },
+          "stations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "index",
+                "distanceMm",
+                "pointMm",
+                "angleDeg"
+              ],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "distanceMm": {
+                  "type": "number",
+                  "unit": "mm"
+                },
+                "pointMm": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "unit": "mm"
+                  }
+                },
+                "angleDeg": {
+                  "type": "number",
+                  "unit": "deg",
+                  "description": "相对首件绕路径法向的有符号转角，fixed 恒为 0。"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "preconditions": [
+    "Use current referenced bodies in the same document instance and revision.",
+    "refs[0] 必须为一个精确封闭实体。"
+  ],
+  "postconditions": [
+    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit.",
+    "首件保持原位，组合包含 count 个实体，融合结果仅一个实体。读回 bodies[].pathPatternReport。"
+  ],
+  "resultShapeTypes": [
+    "solid",
+    "compound (operation-dependent)"
+  ],
+  "consumesInputs": true,
+  "preservesInputs": false,
+  "createsResults": true,
+  "sideEffects": [
+    "Updates active document history and derived view on commit."
+  ],
+  "permissions": [
+    "Authorized local modeling session; no external upload."
+  ],
+  "undoBehavior": "One successful feature operation is one undo step. Legacy refresh is separately documented.",
+  "idempotency": "Current documentInstanceId in-memory receipts only; no cross-reload guarantee.",
+  "limits": [
+    {
+      "name": "maxFeatures",
+      "value": 2000,
+      "unit": "count",
+      "source": "src/limits.js#document.maxFeatures"
+    },
+    {
+      "name": "maxBytes",
+      "value": 20971520,
+      "unit": "count",
+      "source": "src/limits.js#document.maxBytes"
+    }
+  ],
+  "knownUnsupportedCases": [
+    "refs[0] 为一个精确封闭实体。按整条路径的弧长等距排列，首件原位，以路径起点为旋转和位移基准，保留种子偏心。结果替代活动来源，原件保留在历史中。开路节距 L/(count−1)，闭环 L/count。段间与首尾相接容差 0.000001 mm。fixed 可用空间路径。tangent 必须共面（0.000001 mm），包括闭合处在内的接头切向偏角最多 0.001°。placement 将路径点转为世界点、法向转为世界方向。融合不连通则不提交。读取 bodies[].pathPatternReport 的 totalLengthMm、pitchMm、count、orientation、outputMode、solidCount、coordinateSpace=world 和 stations（index 从 0 开始、distanceMm、pointMm、angleDeg）。"
+  ],
+  "exampleNotes": {
+    "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
+    "validation": "strict-parameter-schema"
+  },
+  "minimalExample": {
+    "op": "pathPattern",
+    "params": {
+      "segments": [
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              40,
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "count": 5
+    },
+    "refs": [
+      "<current-bodyId-1>"
+    ]
+  },
+  "normalExample": {
+    "op": "pathPattern",
+    "params": {
+      "count": 5,
+      "orientation": "tangent",
+      "planeNormal": [
+        0,
+        0,
+        1
+      ],
+      "segments": [
+        {
+          "type": "line",
+          "points": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              20,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "type": "arc",
+          "points": [
+            [
+              20,
+              0,
+              0
+            ],
+            [
+              40,
+              20,
+              0
+            ],
+            [
+              20,
+              40,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    "refs": [
+      "<current-bodyId-1>"
+    ]
+  },
+  "invalidExamples": [
+    {
+      "params": {
+        "segments": [
+          {
+            "type": "line",
+            "points": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                40,
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "count": 5,
+        "__unknownField": true
+      },
+      "errorCode": "PARAM_SCHEMA_INVALID",
+      "explanation": "Rejected before kernel execution."
+    },
+    {
+      "params": {
+        "segments": [
+          {
+            "type": "line",
+            "points": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                40,
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "count": 5,
+        "orientation": "tangent"
+      },
+      "errorCode": "PARAM_SCHEMA_INVALID",
+      "explanation": "跟随切向必须提供路径平面法向。"
+    },
+    {
+      "params": {
+        "segments": [
+          {
+            "type": "line",
+            "points": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                40,
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "count": 5,
+        "closed": true
+      },
+      "errorCode": "PARAM_RANGE_INVALID",
+      "explanation": "闭环要求末段终点与首段起点相接。"
+    }
+  ],
+  "errorCodes": [
+    "PARAM_SCHEMA_INVALID",
+    "PARAM_RANGE_INVALID",
+    "UNKNOWN_OPERATION",
+    "OPERATION_VERSION_UNSUPPORTED",
+    "SCHEMA_MISMATCH",
+    "CAPABILITY_UNAVAILABLE",
+    "GEOMETRY_INVALID",
+    "SIZE_LIMIT"
+  ],
+  "recoveryActions": [
+    "CORRECT_PARAMETERS",
+    "READ_STATE_AND_REPLAN",
+    "READ_TOOL_CONTRACT",
+    "NONE"
+  ],
+  "relatedTools": [
+    "getState",
+    "getTool",
+    "queryGeometry",
+    "execute"
+  ],
+  "recipes": [],
+  "testIds": [
+    "tests/operation-registry.test.mjs",
+    "tests/path-pattern.test.mjs",
+    "tests/path-tools-contract.test.mjs",
+    "tests/path-tools-history.test.mjs",
+    "tests/pattern-and-section-regression.test.mjs"
+  ],
+  "verification": {
+    "contract": "covered-by-contract-tests",
+    "kernel": "See test run report; card generation is not proof of kernel execution."
+  },
+  "contract": {
+    "purpose": "路径阵列 / Equal arc-length path pattern",
+    "whenToUse": [
+      "沿首尾相接的直线和三点圆弧按全程弧长等距排列同一实体"
+    ],
+    "whenNotToUse": [
+      {
+        "case": "绕一个已知轴按角度阵列",
+        "use": "circularPattern"
+      }
+    ],
+    "params": {
+      "segments": {
+        "meaning": "按顺序给出相接的直线（首尾）或经过中间点的三点圆弧（首、中、尾），坐标为放置前的 XYZ，单位 mm。",
+        "unit": "1",
+        "range": [
+          1,
+          64
+        ]
+      },
+      "count": {
+        "meaning": "总件数，含起点原件。",
+        "unit": "1",
+        "range": [
+          2,
+          100
+        ]
+      },
+      "closed": {
+        "meaning": "开路含两端，闭环首尾须相接且不重复末件。",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": false
+      },
+      "orientation": {
+        "meaning": "fixed 只平移，tangent 使起点切向转到各站切向。",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": "fixed"
+      },
+      "planeNormal": {
+        "meaning": "仅 tangent 必填，放置前的非零路径平面法向。",
+        "unit": "1",
+        "range": [
+          3,
+          3
+        ],
+        "default": {
+          "behavior": "omitted; retain the operation source default"
+        }
+      },
+      "outputMode": {
+        "meaning": "compound 保持各件独立，fuse 须融合成一个实体。",
+        "unit": "none",
+        "range": [
+          null,
+          null
+        ],
+        "default": "compound"
+      }
+    },
+    "refs": {
+      "min": 1,
+      "max": 1,
+      "meaning": "refs[0] 是唯一的精确封闭单实体。替代活动来源，保留其历史。"
+    },
+    "limits": [
+      {
+        "name": "maxFeatures",
+        "value": 2000,
+        "unit": "count",
+        "source": "src/limits.js#document.maxFeatures"
+      },
+      {
+        "name": "maxBytes",
+        "value": 20971520,
+        "unit": "count",
+        "source": "src/limits.js#document.maxBytes"
+      }
+    ],
+    "outputs": {
+      "geometryType": "brep",
+      "exportFormats": [
+        "step",
+        "brep",
+        "stl"
+      ],
+      "consumesRefs": true,
+      "metrics": [
+        "bounds",
+        "area",
+        "volume (when available)"
+      ],
+      "evidence": {
+        "committed": "getState().bodies[].pathPatternReport"
+      },
+      "resultShapeTypes": [
+        "compound of solids",
+        "solid"
+      ]
+    },
+    "errors": [
+      {
+        "code": "PARAM_SCHEMA_INVALID",
+        "when": "段格式、字段、姿态或法向组合错误",
+        "recovery": "按首尾两点给 line、首中尾三点给 arc，仅 tangent 指定 planeNormal。"
+      },
+      {
+        "code": "PARAM_RANGE_INVALID",
+        "when": "件数或段数越界、路径退化、断链、开闭不符，或跟随切向时不共面或不相切",
+        "recovery": "核对 2–100 件、1–64 段、0.000001 mm 接头与共面容差、0.001° 切向偏角及闭合接头。"
+      },
+      {
+        "code": "UNKNOWN_OPERATION",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "OPERATION_VERSION_UNSUPPORTED",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "SCHEMA_MISMATCH",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "CAPABILITY_UNAVAILABLE",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "GEOMETRY_INVALID",
+        "when": "来源不是单一封闭实体，或要求融合但未连为一个实体",
+        "recovery": "检查精确来源、实际间距和材料相交情况。保留独立件时选择 compound。"
+      },
+      {
+        "code": "SIZE_LIMIT",
+        "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+        "recovery": "读取当前工具卡并修正参数或来源"
+      }
+    ],
+    "examples": {
+      "minimal": {
+        "op": "pathPattern",
+        "params": {
+          "segments": [
+            {
+              "type": "line",
+              "points": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  40,
+                  0,
+                  0
+                ]
+              ]
+            }
+          ],
+          "count": 5
+        },
+        "refs": [
+          "<current-bodyId-1>"
+        ]
+      },
+      "normal": {
+        "op": "pathPattern",
+        "params": {
+          "count": 5,
+          "orientation": "tangent",
+          "planeNormal": [
+            0,
+            0,
+            1
+          ],
+          "segments": [
+            {
+              "type": "line",
+              "points": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  20,
+                  0,
+                  0
+                ]
+              ]
+            },
+            {
+              "type": "arc",
+              "points": [
+                [
+                  20,
+                  0,
+                  0
+                ],
+                [
+                  40,
+                  20,
+                  0
+                ],
+                [
+                  20,
+                  40,
+                  0
+                ]
+              ]
+            }
+          ]
+        },
+        "refs": [
+          "<current-bodyId-1>"
+        ]
+      },
+      "invalid": [
+        {
+          "params": {
+            "segments": [
+              {
+                "type": "line",
+                "points": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    40,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "count": 5,
+            "__unknownField": true
+          },
+          "errorCode": "PARAM_SCHEMA_INVALID",
+          "explanation": "Rejected before kernel execution."
+        },
+        {
+          "params": {
+            "segments": [
+              {
+                "type": "line",
+                "points": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    40,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "count": 5,
+            "orientation": "tangent"
+          },
+          "errorCode": "PARAM_SCHEMA_INVALID",
+          "explanation": "跟随切向必须提供路径平面法向。"
+        },
+        {
+          "params": {
+            "segments": [
+              {
+                "type": "line",
+                "points": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    40,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "count": 5,
+            "closed": true
+          },
+          "errorCode": "PARAM_RANGE_INVALID",
+          "explanation": "闭环要求末段终点与首段起点相接。"
+        }
+      ]
+    },
+    "routing": {
+      "class": "local-only",
+      "reason": "在浏览器本地计算，输入规模仅用于资源估计"
+    },
+    "related": [
+      "linearPattern",
+      "circularPattern",
+      "copy",
+      "queryGeometry",
+      "measure"
+    ],
+    "synonyms": [
+      "路径阵列",
+      "沿路径阵列",
+      "等距阵列",
+      "曲线阵列",
+      "path pattern",
+      "pathPattern"
+    ],
+    "status": "experimental",
+    "sourcePaths": [
+      "src/modeling/organization/path-pattern.js",
+      "src/modeling/organization/path-pattern-output.js",
+      "src/modeling/organization/pattern-output.js"
+    ]
+  },
+  "purpose": "路径阵列 / Equal arc-length path pattern",
+  "whenToUse": [
+    "沿首尾相接的直线和三点圆弧按全程弧长等距排列同一实体"
+  ],
+  "whenNotToUse": [
+    {
+      "case": "绕一个已知轴按角度阵列",
+      "use": "circularPattern"
+    }
+  ],
+  "outputs": {
+    "geometryType": "brep",
+    "exportFormats": [
+      "step",
+      "brep",
+      "stl"
+    ],
+    "consumesRefs": true,
+    "metrics": [
+      "bounds",
+      "area",
+      "volume (when available)"
+    ],
+    "evidence": {
+      "committed": "getState().bodies[].pathPatternReport"
+    },
+    "resultShapeTypes": [
+      "compound of solids",
+      "solid"
+    ]
+  },
+  "errors": [
+    {
+      "code": "PARAM_SCHEMA_INVALID",
+      "when": "段格式、字段、姿态或法向组合错误",
+      "recovery": "按首尾两点给 line、首中尾三点给 arc，仅 tangent 指定 planeNormal。"
+    },
+    {
+      "code": "PARAM_RANGE_INVALID",
+      "when": "件数或段数越界、路径退化、断链、开闭不符，或跟随切向时不共面或不相切",
+      "recovery": "核对 2–100 件、1–64 段、0.000001 mm 接头与共面容差、0.001° 切向偏角及闭合接头。"
+    },
+    {
+      "code": "UNKNOWN_OPERATION",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "OPERATION_VERSION_UNSUPPORTED",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "SCHEMA_MISMATCH",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "CAPABILITY_UNAVAILABLE",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "GEOMETRY_INVALID",
+      "when": "来源不是单一封闭实体，或要求融合但未连为一个实体",
+      "recovery": "检查精确来源、实际间距和材料相交情况。保留独立件时选择 compound。"
+    },
+    {
+      "code": "SIZE_LIMIT",
+      "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
+      "recovery": "读取当前工具卡并修正参数或来源"
+    }
+  ],
+  "routing": {
+    "class": "local-only",
+    "reason": "在浏览器本地计算，输入规模仅用于资源估计"
+  },
+  "status": "experimental",
+  "availabilityGuidance": "implementationStatus describes implementation; status (including experimental) describes maturity, not executability. Discover on the current page and check canExecute/blockers. requires_browser means the local modeling kernel.",
+  "label": "路径阵列",
+  "validationMode": "strict-normalization",
+  "documentLimits": {
+    "maxFeatures": 2000,
+    "maxBytes": 209715200,
+    "preflightReserveBytes": 4096
+  },
+  "placementPolicy": {
+    "mode": "spatial-operation",
+    "placementSupported": true,
+    "originUsage": "axis-plane-pivot-or-vector",
+    "orientationUsage": "declared-transform-or-direction",
+    "omittedPlacement": "legacy-world",
+    "legacyCoordinates": "world",
+    "newCoordinates": "frame-local",
+    "sourceAnchorRequired": false,
+    "defaultInsertionAnchor": null,
+    "automaticArrangement": false,
+    "historyBinding": "snapshot",
+    "previewSupported": true
+  },
+  "placementSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "version": {
+        "const": 1
+      },
+      "frame": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "world"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "snapshot"
+              },
+              "origin": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "quaternion": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                },
+                "description": "Normalized quaternion [x,y,z,w]; runtime verifies unit length."
+              }
+            },
+            "required": [
+              "kind",
+              "origin",
+              "quaternion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "work"
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "expectedFrameVersion"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "saved"
+              },
+              "frameId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expectedFrameVersion": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "frameId",
+              "expectedFrameVersion"
+            ]
+          }
+        ]
+      },
+      "sourceAnchor": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "model-origin",
+                  "bottom-center",
+                  "bounds-center"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "point"
+              },
+              "point": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "point"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "named"
+              },
+              "anchorId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind",
+              "anchorId"
+            ]
+          }
+        ]
+      }
+    },
+    "required": [
+      "version",
+      "frame"
+    ]
+  },
+  "callSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "op": {
+        "const": "pathPattern"
+      },
+      "params": {
+        "type": "object",
+        "description": "Use this card inputSchema"
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "placement": {
+        "type": "object",
+        "description": "Use this card placementSchema"
+      },
+      "selectionToken": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048
+      }
+    },
+    "required": [
+      "op",
+      "params"
+    ]
+  },
+  "schemaRefs": {
+    "params": "inputSchema",
+    "placement": "placementSchema"
+  },
+  "mcpCall": {
+    "tool": "webcad_submit",
+    "method": "run",
+    "step": {
+      "method": "add",
+      "args": "Use callSchema; opVersion/schemaHash filled by run"
+    }
+  },
+  "runtimeAvailability": "requires_ready_page",
+  "additionalDocs": [
+    "api.modeling-pitfalls",
+    "api.placement",
+    "api.guide.path-tools"
+  ],
+  "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Explicit placement version 1 is enabled; read api.references. Strict v2 validation applies.",
+  "batchCapable": false,
+  "preparation": {
+    "method": "prepareOperation",
+    "readOnly": true,
+    "geometryComputed": false,
+    "missingParameters": "needs_input/questions/answerPath",
+    "callShape": "prepareOperation({context,op,params})",
+    "example": {
+      "op": "pathPattern",
+      "params": {}
+    },
+    "docs": "api.prepare-tools",
+    "validation": "Published input structure only; original target retains source, permission, lifecycle and geometry checks."
+  },
+  "selectionGuide": {
+    "groupId": "transform",
+    "groupTitle": "实体、相机与对齐",
+    "chooseWhen": "沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。",
+    "alternatives": [
+      {
+        "id": "transform",
+        "chooseWhen": "按约定顺序缩放/绕原点旋转/平移已有实体；不是移动相机或插入锚点。"
+      },
+      {
+        "id": "copy",
+        "chooseWhen": "复制实体后施加变换，原件保留；不是直接移动。"
+      },
+      {
+        "id": "mirror",
+        "chooseWhen": "关于指定坐标平面及偏置镜像；不是绕轴旋转。"
+      },
+      {
+        "id": "linearPattern",
+        "chooseWhen": "按直线方向和间距阵列，显式复合或融合。"
+      },
+      {
+        "id": "circularPattern",
+        "chooseWhen": "按中心轴和角度圆周阵列，显式复合或融合。"
+      },
+      {
+        "id": "body.align",
+        "chooseWhen": "执行沿世界轴的实体平移对齐，提交几何历史。"
+      },
+      {
+        "id": "planAlignment",
+        "chooseWhen": "只计算对齐位移方案；需 body.align 才执行。"
+      },
+      {
+        "id": "copySelection",
+        "chooseWhen": "复制当前明确实体到页面剪贴板；尚未新增对象。"
+      },
+      {
+        "id": "pasteSelection",
+        "chooseWhen": "将页面剪贴板实体粘贴进当前工程；不是读取磁盘文件。"
+      },
+      {
+        "id": "resolvePlacement",
+        "chooseWhen": "只解析来源锚点到目标定位的变换；尚未添加或移动实体。"
+      }
+    ],
+    "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
+  },
+  "readingGuide": "api.reading-map",
+  "docsHash": "sha256:e28c48d087581f38d3cbd63c59f033cfa9a6faebb26614ca53f972ce0d29c15d"
+}
+```
+
 ## 工具 planeSection · 选择一个源对象，提取与指定平面的真实交线，保留原对象。XY 的坐标为 Z，XZ 为 Y，YZ 为 X。结果是精确线框，不是实体。result 默认 edges（保持原样的精确交线复合体，曲面放样上可能碎成几十条短边）；wire 把首尾相接的交线连成少量精确线框；polyline 按 samples（默认 64，4–512）每个环采样成直线折线，只作参考、不是精确交线。只读测量请改用 measureRelation mode:"planeSample"，不会留下特征。
 
 ```json
@@ -98379,6 +100309,48 @@ workbench.invokeExtension: contextPolicy=revision
       "direction"
     ],
     "additionalProperties": false,
+    "anyOf": [
+      {
+        "properties": {
+          "extent": {
+            "enum": [
+              "distance",
+              "throughSelected"
+            ]
+          }
+        }
+      },
+      {
+        "required": [
+          "planePoint",
+          "planeNormal"
+        ],
+        "properties": {
+          "extent": {
+            "const": "toPlane"
+          },
+          "planeNormal": {
+            "not": {
+              "const": [
+                0,
+                0,
+                0
+              ]
+            },
+            "unit": "1",
+            "quantityKind": "direction",
+            "quantizationPolicy": "none"
+          },
+          "allowanceMm": {
+            "minimum": -10000,
+            "maximum": 10000,
+            "unit": "mm",
+            "quantityKind": "length",
+            "quantizationPolicy": "none"
+          }
+        }
+      }
+    ],
     "$schema": "https://json-schema.org/draft/2020-12/schema"
   },
   "refsSchema": {
@@ -98410,7 +100382,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane supports only a fixed world plane parallel to the source profile plus signed allowance; oblique end planes are explicitly rejected. It uses an infinite world plane; it does not claim the cutter stops at a finite face boundary. No active anchor transform is applied again.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane uses an infinite fixed world plane, including oblique end planes. For each profile point p and signed unit extrusion direction d, travel is dot(planeNormal,planePoint-p)/dot(planeNormal,d) + allowanceMm. Travel must stay positive and within limits throughout the profile, including hole boundaries. A zero normal or a direction nearly parallel to the target plane is invalid. No active anchor transform is applied again.",
   "title": "Extrude a placed exact profile into a new solid, join, cut or intersection",
   "category": "reference",
   "synonyms": [
@@ -98418,10 +100390,15 @@ workbench.invokeExtension: contextPolicy=revision
     "Extrude a placed exact profile into a new solid, join, cut or intersection",
     "profile Extrude operation",
     "轮廓拉伸",
-    "加工"
+    "加工",
+    "拉伸到斜面",
+    "到指定平面",
+    "到平面",
+    "toPlane",
+    "extrude to plane"
   ],
   "description": "Extrude a placed exact profile into a new solid, join, cut or intersection",
-  "schemaHash": "sha256:99b07e77b0ddb43513a66ce969f974cf519a6e98585cce0fb329fe861a482cff",
+  "schemaHash": "sha256:67c45f94b83423a13b2de35f62369f732245dbb9c5087556dc86c12d4ef24463",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -98450,14 +100427,15 @@ workbench.invokeExtension: contextPolicy=revision
     "Use current referenced bodies in the same document instance and revision."
   ],
   "postconditions": [
-    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit."
+    "A successful modeling operation commits one undoable history transaction; invalid geometry must not commit.",
+    "用 queryGeometry 和 measure 核对端面法向、边高、通孔与净体积。保留来源轮廓，加减料和交集只替换引用目标。"
   ],
   "resultShapeTypes": [
     "solid",
     "compound (operation-dependent)"
   ],
   "consumesInputs": true,
-  "preservesInputs": false,
+  "preservesInputs": "Preserves section/path sources; replaces only the last target for join/cut/intersect.",
   "createsResults": true,
   "sideEffects": [
     "Updates active document history and derived view on commit."
@@ -98482,11 +100460,12 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane supports only a fixed world plane parallel to the source profile plus signed allowance; oblique end planes are explicitly rejected. It uses an infinite world plane; it does not claim the cutter stops at a finite face boundary. No active anchor transform is applied again."
+    "refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane uses an infinite fixed world plane, including oblique end planes. For each profile point p and signed unit extrusion direction d, travel is dot(planeNormal,planePoint-p)/dot(planeNormal,d) + allowanceMm. Travel must stay positive and within limits throughout the profile, including hole boundaries. A zero normal or a direction nearly parallel to the target plane is invalid. No active anchor transform is applied again."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
-    "validation": "strict-parameter-schema"
+    "validation": "strict-parameter-schema",
+    "normalExampleNote": "适用于 XY 面上 Y=0..8 mm 的有孔轮廓，边高应为 3 和 9 mm。余量加 1 后为 4 和 10 mm。"
   },
   "minimalExample": {
     "op": "profileExtrude",
@@ -98504,9 +100483,19 @@ workbench.invokeExtension: contextPolicy=revision
     "op": "profileExtrude",
     "params": {
       "operation": "newBody",
-      "extent": "distance",
-      "distanceMm": 3,
-      "direction": 1
+      "extent": "toPlane",
+      "direction": 1,
+      "planePoint": [
+        0,
+        0,
+        3
+      ],
+      "planeNormal": [
+        0,
+        -0.6,
+        0.8
+      ],
+      "allowanceMm": 0
     },
     "refs": [
       "<current-bodyId-1>"
@@ -98523,6 +100512,26 @@ workbench.invokeExtension: contextPolicy=revision
       },
       "errorCode": "PARAM_SCHEMA_INVALID",
       "explanation": "Rejected before kernel execution."
+    },
+    {
+      "params": {
+        "operation": "newBody",
+        "extent": "toPlane",
+        "direction": 1,
+        "planePoint": [
+          0,
+          0,
+          3
+        ],
+        "planeNormal": [
+          0,
+          0,
+          0
+        ],
+        "allowanceMm": 0
+      },
+      "errorCode": "PARAM_SCHEMA_INVALID",
+      "explanation": "世界目标平面须有非零法向。"
     }
   ],
   "errorCodes": [
@@ -98533,7 +100542,8 @@ workbench.invokeExtension: contextPolicy=revision
     "SCHEMA_MISMATCH",
     "CAPABILITY_UNAVAILABLE",
     "GEOMETRY_INVALID",
-    "SIZE_LIMIT"
+    "SIZE_LIMIT",
+    "PROFILE_EXTRUDE_INVALID"
   ],
   "recoveryActions": [
     "CORRECT_PARAMETERS",
@@ -98549,7 +100559,10 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "recipes": [],
   "testIds": [
-    "tests/operation-registry.test.mjs"
+    "tests/operation-registry.test.mjs",
+    "tests/oblique-profile-extrude.test.mjs",
+    "tests/path-tools-history.test.mjs",
+    "tests/operation-contract.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -98558,7 +100571,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "Extrude a placed exact profile into a new solid, join, cut or intersection",
     "whenToUse": [
-      "refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane supports only a fixed world plane parallel to the source profile plus signed allowance; oblique end planes are explicitly rejected. It uses an infinite world plane; it does not claim the cutter stops at a finite face boundary. No active anchor transform is applied again."
+      "refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane uses an infinite fixed world plane, including oblique end planes. For each profile point p and signed unit extrusion direction d, travel is dot(planeNormal,planePoint-p)/dot(planeNormal,d) + allowanceMm. Travel must stay positive and within limits throughout the profile, including hole boundaries. A zero normal or a direction nearly parallel to the target plane is invalid. No active anchor transform is applied again."
     ],
     "whenNotToUse": [
       {
@@ -98638,8 +100651,8 @@ workbench.invokeExtension: contextPolicy=revision
     },
     "refs": {
       "min": 1,
-      "max": 1,
-      "meaning": "引用当前工程中的来源实体；数量和选择顺序按schema"
+      "max": 2,
+      "meaning": "refs[0] 为来源轮廓。newBody 只引用轮廓，加减料和交集还需 refs[1] 明确指定加工目标。"
     },
     "limits": [
       {
@@ -98667,7 +100680,11 @@ workbench.invokeExtension: contextPolicy=revision
         "bounds",
         "area",
         "volume (when available)"
-      ]
+      ],
+      "evidence": {
+        "committed": "getState().bodies[]",
+        "measurement": "queryGeometry + measure"
+      }
     },
     "errors": [
       {
@@ -98709,6 +100726,11 @@ workbench.invokeExtension: contextPolicy=revision
         "code": "SIZE_LIMIT",
         "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
         "recovery": "读取当前工具卡并修正参数或来源"
+      },
+      {
+        "code": "PROFILE_EXTRUDE_INVALID",
+        "when": "输入违反该操作源码的校验或几何约束",
+        "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
       }
     ],
     "examples": {
@@ -98728,9 +100750,19 @@ workbench.invokeExtension: contextPolicy=revision
         "op": "profileExtrude",
         "params": {
           "operation": "newBody",
-          "extent": "distance",
-          "distanceMm": 3,
-          "direction": 1
+          "extent": "toPlane",
+          "direction": 1,
+          "planePoint": [
+            0,
+            0,
+            3
+          ],
+          "planeNormal": [
+            0,
+            -0.6,
+            0.8
+          ],
+          "allowanceMm": 0
         },
         "refs": [
           "<current-bodyId-1>"
@@ -98747,6 +100779,26 @@ workbench.invokeExtension: contextPolicy=revision
           },
           "errorCode": "PARAM_SCHEMA_INVALID",
           "explanation": "Rejected before kernel execution."
+        },
+        {
+          "params": {
+            "operation": "newBody",
+            "extent": "toPlane",
+            "direction": 1,
+            "planePoint": [
+              0,
+              0,
+              3
+            ],
+            "planeNormal": [
+              0,
+              0,
+              0
+            ],
+            "allowanceMm": 0
+          },
+          "errorCode": "PARAM_SCHEMA_INVALID",
+          "explanation": "世界目标平面须有非零法向。"
         }
       ]
     },
@@ -98773,11 +100825,14 @@ workbench.invokeExtension: contextPolicy=revision
       "profile Extrude operation"
     ],
     "status": "experimental",
-    "sourcePaths": []
+    "sourcePaths": [
+      "src/modeling/profiles/profile-extrude.js",
+      "src/modeling/profiles/material-validation.js"
+    ]
   },
   "purpose": "Extrude a placed exact profile into a new solid, join, cut or intersection",
   "whenToUse": [
-    "refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane supports only a fixed world plane parallel to the source profile plus signed allowance; oblique end planes are explicitly rejected. It uses an infinite world plane; it does not claim the cutter stops at a finite face boundary. No active anchor transform is applied again."
+    "refs[0] is the placed planar profile. newBody requires only that ref; join/cut/intersect require refs[1] as one explicit solid target. The profile remains in history and the target is replaced. throughSelected computes depth from that target only and refuses a cutter starting inside it. toPlane uses an infinite fixed world plane, including oblique end planes. For each profile point p and signed unit extrusion direction d, travel is dot(planeNormal,planePoint-p)/dot(planeNormal,d) + allowanceMm. Travel must stay positive and within limits throughout the profile, including hole boundaries. A zero normal or a direction nearly parallel to the target plane is invalid. No active anchor transform is applied again."
   ],
   "whenNotToUse": [
     {
@@ -98797,7 +100852,11 @@ workbench.invokeExtension: contextPolicy=revision
       "bounds",
       "area",
       "volume (when available)"
-    ]
+    ],
+    "evidence": {
+      "committed": "getState().bodies[]",
+      "measurement": "queryGeometry + measure"
+    }
   },
   "errors": [
     {
@@ -98839,6 +100898,11 @@ workbench.invokeExtension: contextPolicy=revision
       "code": "SIZE_LIMIT",
       "when": "该操作源码或共享执行流程拒绝输入；核对来源与参数限制",
       "recovery": "读取当前工具卡并修正参数或来源"
+    },
+    {
+      "code": "PROFILE_EXTRUDE_INVALID",
+      "when": "输入违反该操作源码的校验或几何约束",
+      "recovery": "核对当前工具schema、来源和限制，修改参数后重试"
     }
   ],
   "routing": {
@@ -99080,7 +101144,8 @@ workbench.invokeExtension: contextPolicy=revision
   "runtimeAvailability": "requires_ready_page",
   "additionalDocs": [
     "api.modeling-pitfalls",
-    "api.placement"
+    "api.placement",
+    "api.guide.path-tools"
   ],
   "usage": "Prefer run steps with method:add and args:{op,params,refs,name?,placement?,selectionToken?}; run fills version/schemaHash from this catalog. Placement is not enabled for this operation. Strict v2 validation applies.",
   "batchCapable": false,
@@ -99100,7 +101165,7 @@ workbench.invokeExtension: contextPolicy=revision
   "selectionGuide": {
     "groupId": "extrusion",
     "groupTitle": "拉伸与旋转成型",
-    "chooseWhen": "对已保存定位轮廓拉伸，明确新建、并、减或交材料结果。",
+    "chooseWhen": "将定位轮廓拉伸指定距离或到世界目标平面（含斜面），明确新建、并、减或交材料结果。",
     "alternatives": [
       {
         "id": "extrude",
@@ -99138,7 +101203,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fd9e5707730ca2bc6d2175f882914d7868a7178f41aeee50c4dd485ebb4944ad"
+  "docsHash": "sha256:894a8d2cd25f23a37039d035100aaf01573f8b54a3924981730a3a001c020711"
 }
 ```
 
@@ -99866,7 +101931,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "curveSweep",
-        "chooseWhen": "沿解析/曲线脊线扫掠恒截面或有序自定义截面，可用旋转最小标架。"
+        "chooseWhen": "沿斜平面线弧扫掠非圆截面，沿脊线按弧长布站变截面，或放样有序自定义截面。"
       },
       {
         "id": "profileSweep",
@@ -99892,7 +101957,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:79a8be3fa5900eebc91e37a1feaf18cc20328bb4d2922a4b4b542acf6006d9ed"
+  "docsHash": "sha256:459eaabea26de3d1b41650698eddd894ce721a750e389db3d2877068c096d169"
 }
 ```
 
@@ -102290,7 +104355,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "profileExtrude",
-        "chooseWhen": "对已保存定位轮廓拉伸，明确新建、并、减或交材料结果。"
+        "chooseWhen": "将定位轮廓拉伸指定距离或到世界目标平面（含斜面），明确新建、并、减或交材料结果。"
       },
       {
         "id": "faceExtrude",
@@ -102304,7 +104369,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4992ae7fd83407a27e0bea5f79e2b3cb5897f061833a1a22d88c0ded4691600e"
+  "docsHash": "sha256:dd96ee51d969e03e982d9dd78ac0d65198a57c6aba497918585a39fd1d96190b"
 }
 ```
 
@@ -103071,7 +105136,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "curveSweep",
-        "chooseWhen": "沿解析/曲线脊线扫掠恒截面或有序自定义截面，可用旋转最小标架。"
+        "chooseWhen": "沿斜平面线弧扫掠非圆截面，沿脊线按弧长布站变截面，或放样有序自定义截面。"
       },
       {
         "id": "loft",
@@ -103097,7 +105162,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:cb4cff2b4ed4010a154189c2b599cde9c3d9bd983ab97691ca669996fa99c904"
+  "docsHash": "sha256:7efd97993ee228eac0792b610a714825f62b5e630081b221241b18365ef8f767"
 }
 ```
 
@@ -119316,7 +121381,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "profileExtrude",
-        "chooseWhen": "对已保存定位轮廓拉伸，明确新建、并、减或交材料结果。"
+        "chooseWhen": "将定位轮廓拉伸指定距离或到世界目标平面（含斜面），明确新建、并、减或交材料结果。"
       },
       {
         "id": "faceExtrude",
@@ -119334,7 +121399,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:6633ad60b2a374761094f05ae13c554354a81a2ebb244de8d45f3348af99a4d3"
+  "docsHash": "sha256:069b289d0e0e19ee9b9a1c947f7b7384e4d3511878014e896244e5483da85506"
 }
 ```
 
@@ -120005,7 +122070,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "curveSweep",
-        "chooseWhen": "沿解析/曲线脊线扫掠恒截面或有序自定义截面，可用旋转最小标架。"
+        "chooseWhen": "沿斜平面线弧扫掠非圆截面，沿脊线按弧长布站变截面，或放样有序自定义截面。"
       },
       {
         "id": "profileSweep",
@@ -120031,7 +122096,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:525d748287ba8cc22182179b5543e480ebc1782317a13dd32b63aebdbd99dd05"
+  "docsHash": "sha256:88c68cd7821f70c6bf968470ac0403189754ed857fc763bf4701eb19b917c0ab"
 }
 ```
 
@@ -128094,7 +130159,7 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "profileExtrude",
-        "chooseWhen": "对已保存定位轮廓拉伸，明确新建、并、减或交材料结果。"
+        "chooseWhen": "将定位轮廓拉伸指定距离或到世界目标平面（含斜面），明确新建、并、减或交材料结果。"
       },
       {
         "id": "faceExtrude",
@@ -128108,7 +130173,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:5c75a472cb0d81b789d63678845288bf8d8d2b513c2af70ce38be7740bca085f"
+  "docsHash": "sha256:98e6abe736862ecb6a1c84a1ee84bd85029ae62afb83544bcde23c4d4d7cabd1"
 }
 ```
 
@@ -137897,13 +139962,13 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "profileExtrude",
-        "chooseWhen": "对已保存定位轮廓拉伸，明确新建、并、减或交材料结果。"
+        "chooseWhen": "将定位轮廓拉伸指定距离或到世界目标平面（含斜面），明确新建、并、减或交材料结果。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:dc41b37a546872682052856861911dcd85f1ae6bc1bc6e248daef6ad5d987c48"
+  "docsHash": "sha256:be5c8fb75f3d8a96d6f224264e9fca38bece5d8a64d9a38a796b596d92f04004"
 }
 ```
 
@@ -155597,7 +157662,7 @@ workbench.invokeExtension: contextPolicy=revision
     "alternatives": [
       {
         "id": "curveSweep",
-        "chooseWhen": "沿解析/曲线脊线扫掠恒截面或有序自定义截面，可用旋转最小标架。"
+        "chooseWhen": "沿斜平面线弧扫掠非圆截面，沿脊线按弧长布站变截面，或放样有序自定义截面。"
       },
       {
         "id": "profileSweep",
@@ -155627,7 +157692,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.sweep-loft",
-  "docsHash": "sha256:dd7b2ca3208e71da5be66c5fc16bc900e9bc7ed04c36622d310cb1f0fa3ffc25"
+  "docsHash": "sha256:382614bed400adba03214d5d6ef7c6994f6b719a98dce98d7b81956a9f68258d"
 }
 ```
 
@@ -159917,6 +161982,7 @@ workbench.invokeExtension: contextPolicy=revision
       "mirror",
       "linearPattern",
       "circularPattern",
+      "pathPattern",
       "group",
       "extractSolid",
       "queryGeometry",
@@ -160275,6 +162341,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "按中心轴和角度圆周阵列，显式复合或融合。"
       },
       {
+        "id": "pathPattern",
+        "chooseWhen": "沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。"
+      },
+      {
         "id": "body.align",
         "chooseWhen": "执行沿世界轴的实体平移对齐，提交几何历史。"
       },
@@ -160306,7 +162376,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:ade1b2ac2e0731052fdfce9baaaa45c648164828e7a3e0e2b6fe270900fb92b8"
+  "docsHash": "sha256:4e10bb5f4a684900854b4c4e84f096161f6b1b29119d27eea619bfe1056ecdf7"
 }
 ```
 
@@ -163688,13 +165758,13 @@ workbench.invokeExtension: contextPolicy=revision
       },
       {
         "id": "profileExtrude",
-        "chooseWhen": "对已保存定位轮廓拉伸，明确新建、并、减或交材料结果。"
+        "chooseWhen": "将定位轮廓拉伸指定距离或到世界目标平面（含斜面），明确新建、并、减或交材料结果。"
       }
     ],
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e35ed8197a3d41b2935cf4ccef66936aad8b350e3f6a39bfa7d30cd37c72e7c5"
+  "docsHash": "sha256:f4283a3c6945e85f50509293d7b503352e965f413055055502f40d44281ba339"
 }
 ```
 
@@ -213996,6 +216066,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "按中心轴和角度圆周阵列，显式复合或融合。"
       },
       {
+        "id": "pathPattern",
+        "chooseWhen": "沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。"
+      },
+      {
         "id": "body.align",
         "chooseWhen": "执行沿世界轴的实体平移对齐，提交几何历史。"
       },
@@ -214015,7 +216089,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:76f635b33a53159cd8eb53f2e18e4f7f3b4969242a0ec59682044f73d73904dc"
+  "docsHash": "sha256:5db22111e9c057ca51906429f4b727837299fd34482bd38139b72e9d07a13dcc"
 }
 ```
 
@@ -215088,6 +217162,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "按中心轴和角度圆周阵列，显式复合或融合。"
       },
       {
+        "id": "pathPattern",
+        "chooseWhen": "沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。"
+      },
+      {
         "id": "body.align",
         "chooseWhen": "执行沿世界轴的实体平移对齐，提交几何历史。"
       },
@@ -215119,7 +217197,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:fd53a0890be99df95249da9e3cbde23cc97a212fde5379cc0cba53b76852c395"
+  "docsHash": "sha256:a737e3867a9ccfd2d68660a80bd8457f5d7693848628385918b41c559888a8ce"
 }
 ```
 
@@ -215300,6 +217378,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "按中心轴和角度圆周阵列，显式复合或融合。"
       },
       {
+        "id": "pathPattern",
+        "chooseWhen": "沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。"
+      },
+      {
         "id": "body.align",
         "chooseWhen": "执行沿世界轴的实体平移对齐，提交几何历史。"
       },
@@ -215319,7 +217401,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:08a0038ab58646b0522fafa4cb8e7c16c6aa797136d474b4e29d7f43976f4cbc"
+  "docsHash": "sha256:11342c95d52058ee4301eeb2c8e2b3680857796a51c8fb4663d1bef47ed0cd16"
 }
 ```
 
@@ -218467,6 +220549,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "按中心轴和角度圆周阵列，显式复合或融合。"
       },
       {
+        "id": "pathPattern",
+        "chooseWhen": "沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。"
+      },
+      {
         "id": "body.align",
         "chooseWhen": "执行沿世界轴的实体平移对齐，提交几何历史。"
       },
@@ -218494,7 +220580,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:20132ff68d3a4e3232c1fd7d215b0a472345e16fdb1537627ed59108456ab1ae"
+  "docsHash": "sha256:5e6e2328fa1f0d9cd13a4cea51cbf6d9d216cabea70eff0fcfab2f9b939f5209"
 }
 ```
 
@@ -230029,6 +232115,10 @@ workbench.invokeExtension: contextPolicy=revision
         "chooseWhen": "按中心轴和角度圆周阵列，显式复合或融合。"
       },
       {
+        "id": "pathPattern",
+        "chooseWhen": "沿相接直线与圆弧按弧长排布一个精确实体。可保持姿态，或在相切的平面路径上随切向转动。"
+      },
+      {
         "id": "planAlignment",
         "chooseWhen": "只计算对齐位移方案；需 body.align 才执行。"
       },
@@ -230048,7 +232138,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:1b482e65ba11ba0b5a22c7c44a1b6d68da3b6c895a24332afa039fc20de51dd4"
+  "docsHash": "sha256:f7431ebefaeaed1cbdb534e3cea943d88e49656047c690d1956fe703dc0a7301"
 }
 ```
 
@@ -235679,6 +237769,7 @@ workbench.invokeExtension: contextPolicy=revision
                     "mirror",
                     "linearPattern",
                     "circularPattern",
+                    "pathPattern",
                     "union",
                     "cut",
                     "intersect",
@@ -235992,6 +238083,7 @@ workbench.invokeExtension: contextPolicy=revision
                 "mirror",
                 "linearPattern",
                 "circularPattern",
+                "pathPattern",
                 "union",
                 "cut",
                 "intersect",
@@ -236298,6 +238390,7 @@ workbench.invokeExtension: contextPolicy=revision
                     "mirror",
                     "linearPattern",
                     "circularPattern",
+                    "pathPattern",
                     "union",
                     "cut",
                     "intersect",
@@ -236582,7 +238675,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:caf889cfb8e067ac70572379f3ef304262039287a751cd6f4229506091388488"
+  "docsHash": "sha256:c5edb707989bc005c3bb49034e6bf491b02fbdf93bc668a5462374261dc04a33"
 }
 ```
 
