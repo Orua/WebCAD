@@ -1,6 +1,7 @@
 // 有界曲线扫掠：路径由三点圆弧、BSpline 或连续直线/圆弧段生成。
 import {buildSectionCurveLoft} from './section-curve-loft.js';
 import {buildSpineLoft} from './loft-spine.js';
+import {checkSweepIntersections} from './modeling/sweep-intersections.js';
 import {maxSegmentCornerDegrees, SHARP_CORNER_DEGREES, sharpSweepMessage} from './modeling/sweep-continuity.js';
 const MIN_TOLERANCE = 1e-5;
 const MAX_TOLERANCE = 0.5;
@@ -177,6 +178,7 @@ export function buildCurveSweep(params, cad) {
       finally { dispose(checker); }
     }
     if (!(cad.measureVolume(solid) > 1e-6)) fail(params.closed===true ? `分段扫掠拓扑无效。${sharpSweepMessage(maxSegmentCornerDegrees(segments||[], {closed:true}), transitionMode, {closed:true})}` : 'CAD 内核未生成正体积实体');
+    if (pathType === 'segments' && section !== 'round') checkSweepIntersections(solid, cad);
     const result=solid;solid=null;return result;
   } catch (error) {
     if (error?.message?.startsWith('曲线扫掠失败：')) throw error;

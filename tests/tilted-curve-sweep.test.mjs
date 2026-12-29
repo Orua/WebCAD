@@ -21,6 +21,42 @@ const scale = (vector, factor) => vector.map(value => value * factor);
 const cross = ([x, y, z], [a, b, c]) => [y * c - z * b, z * a - x * c, x * b - y * a];
 const quarterAngles = [0, Math.PI / 4, Math.PI / 2];
 
+const bandEllipse = {section:'ellipse',sectionWidth:3.2,sectionDepth:1.1};
+function rotatePath(angle) {
+  const r = angle*Math.PI/180, sin = Math.sin(r), cos = Math.cos(r);
+  return ([x,y,z=0]) => [x, y*cos-z*sin, y*sin+z*cos];
+}
+
+test('swept spans cannot intersect away from the shared seam, even on a single returning arc', async () => {
+  const {CadKernel} = await import('../src/cad-kernel.js');
+  const kernel = new CadKernel(oc);
+  const sweep = params => kernel.rebuild({version:4,documentId:'check-spans',imports:{},features:[
+    {id:'s',op:'curveSweep',refs:[],params},
+  ]},{headless:true});
+  const tilt = rotatePath(55);
+  const returning = end => ({...bandEllipse, pathType:'segments',planeNormal:tilt([0,0,1]),segments:[
+    {type:'line',points:[[13,-13],[13,0]].map(tilt)},
+    {type:'arc',points:[0,end/2,end].map(deg=>{
+      const a=deg*Math.PI/180;
+      return tilt([13*Math.cos(a),13*Math.sin(a)]);
+    })},
+  ]});
+  const rotate = rotatePath(47);
+  const points = [[-10,-6],[10,6],[-10,6],[10,-6]].map(rotate);
+  const crossing = {...bandEllipse,pathType:'segments',planeNormal:rotate([0,0,1]),transitionMode:'right',
+    segments:points.slice(1).map((p,i)=>({type:'line',points:[points[i],p]}))};
+  try {
+    await sweep(returning(242));
+    const source = kernel.activeShape('s'), saved = source.serialize();
+    near(closedSolidVolume(source), Math.PI*1.6*.55*13*(1+242*Math.PI/180), .001, 'major arc material');
+    for (const candidate of [returning(345),crossing]) {
+      await assert.rejects(sweep(candidate), /接缝外自交/);
+      assert.equal(kernel.activeShape('s'), source);
+      assert.equal(source.serialize(), saved);
+    }
+  } finally { kernel.dispose(); }
+});
+
 function useGeometry(run) {
   const owned = [];
   const hold = value => { owned.push(value); return value; };

@@ -3817,6 +3817,7 @@
         "src/loft-spine.js",
         "src/spine-pipe-policy.js",
         "src/curve-sweep.js",
+        "src/modeling/sweep-intersections.js",
         "src/advanced-operation-catalog.js",
         "src/cad-kernel.js",
         "src/operation-catalog.js",
