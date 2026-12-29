@@ -113,7 +113,7 @@ check('removing a selected instance cannot transfer its fillet to a coincident r
 // x=53 is member 3 at 14 mm pitch, then member 2 at 21 mm pitch. Either
 // feature can remain geometrically valid, so inspect both physical rims.
 check('a carrier preserves the machined member through movement, reflection and either side of a union',async k=>{
-  for(const variant of ['transform','copy','mirror','union','nested']){
+  for(const variant of ['transform','copy','mirror','union','nested','hole','cut','multiPocket']){
     const seed=f('base','hole',{axis:'Z',x:11,y:5,z:7,direction:-1,radius:2,depth:9},['stock']);
     const arr=f('arr','pathPattern',{segments:[{type:'line',points:[[0,0,0],[42,0,0]]}],count:4,outputMode:'fuse'},['base']);
     const fs=[f('stock','box',{width:22,depth:10,height:6}),seed,arr];
@@ -121,6 +121,14 @@ check('a carrier preserves the machined member through movement, reflection and 
     if(variant==='union'){
       fs.push(f('tab','box',{width:2,depth:1,height:1}),f('move','transform',{x:-1},['tab']),
         f('carrier','union',{},['move','arr']));
+    }else if(variant==='hole'){
+      fs.push(f('carrier','hole',{x:4,y:3,z:7,radius:1,depth:3,axis:'Z',direction:-1},['arr']));
+    }else if(variant==='cut'){
+      fs.push(f('tool','box',{width:2,depth:2,height:5}),f('move','transform',{x:3,y:2,z:3},['tool']),
+        f('carrier','cut',{},['arr','move']));
+    }else if(variant==='multiPocket'){
+      fs.push(f('carrier','multiPocket',{depth:.6,axis:'Z',direction:-1,
+        pockets:[3,7].map(y=>({x:4,y,z:6,width:2,height:2}))},['arr']));
     }else if(variant==='nested'){
       fs.push(f('carrier','linearPattern',{count:2,dy:8,outputMode:'fuse'},['arr']));
       y+=8;

@@ -307,6 +307,7 @@ import {encodeMesh} from './mesh/mesh-codec.js';
 import {LOCAL_KERNEL_BUILD_ID,LOCAL_REBUILD_SEMANTICS,GEOMETRY_CODEC,localCheckpointFingerprint} from './services/geometry-exchange.js';
 import {recordTimeline} from './document-timeline.js';
 import {checkpointReports,restoreCheckpointReports,hasSurfaceSolveReport} from './local-checkpoint-reports.js';
+import {isPatternSource} from './modeling/feature-references/pattern-roles.js';
 import {buildRodJunction} from './modeling/rounding/rod-junction-tool.js';
 import {assertBoundsAlignment,boundsAlignment} from './bounds-alignment.js';
 import {rebuildFingerprints} from './rebuild-cache.js';
@@ -1717,7 +1718,7 @@ export class CadKernel {
       this.shapes.forEach((shape, id) => { if (!reused.has(id) && !next.has(id)) dispose(shape); });
       this.shapes.forEach((shape, id) => { if (next.has(id) && next.get(id) !== shape && !reused.has(id)) dispose(shape); });
       this.workbenchPrefix=workbenchStore;
-      this.patternSources=new Map(features.filter(f=>['linearPattern','circularPattern','pathPattern','transform','copy','mirror','union','sketchProfile','profileExtrude'].includes(f.op))
+      this.patternSources=new Map(features.filter(f=>isPatternSource(f.op))
         .map(f=>[f.id,structuredClone({op:f.op,params:f.params,refs:f.refs,placement:f.placement})]));
       this.shapes = next; this.active = active; this.historySignature = signatures; this.importsSignature = importsSignature; this.renderCache = nextRenderCache;
       this.featureFingerprints=fingerprints;

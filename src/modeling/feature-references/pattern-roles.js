@@ -11,7 +11,9 @@ const cross=(a,b)=>a.map((_,i)=>a[(i+1)%3]*b[(i+2)%3]-a[(i+2)%3]*b[(i+1)%3]);
 const zero=[0,0,0];
 const identity={point:v=>v,direction:v=>v};
 const patterns=new Set(['linearPattern','circularPattern','pathPattern']);
-const carriers=new Set(['transform','copy','mirror','union']);
+const subtractive=new Set(['hole','cut','multiPocket','faceHole']);
+const carriers=new Set(['transform','copy','mirror','union',...subtractive]);
+export const isPatternSource=op=>patterns.has(op)||carriers.has(op)||op==='sketchProfile'||op==='profileExtrude';
 
 // Only follow operations whose unchanged primitives can be checked against the
 // actual intermediate BReps. A union can carry a pattern on *either* side.
@@ -54,7 +56,7 @@ function transfers(source){
     const count=p.count??3;
     return source.refs.length===1&&Number.isInteger(count)&&count>=2&&count<=100?instances(source,count):[];
   }
-  if(op==='union')return [identity];
+  if(op==='union'||subtractive.has(op))return [identity];
   if(op==='mirror'){
     if(p.variation||p.linkedOverrides)return [];
     const n=({XY:[0,0,1],XZ:[0,1,0],YZ:[1,0,0]})[p.plane??'XY'];
@@ -177,12 +179,16 @@ export function patternRoles(geometry,shape,cad,source,inputs,history){
         return data;
       }
       const transforms=transfers(feature);
-      for(const id of feature.refs){
+      // An intervening cut can carry unchanged rims of the original stock.
+      // Its tools remove material; they cannot confer a stock member ID on
+      // newly generated edges just because their coordinates coincide.
+      const refs=subtractive.has(feature.op)?feature.refs.slice(0,1):feature.refs;
+      for(const id of refs){
         const base=inputs?.get(id),parent=history?.get(id);
         if(!base?.wrapped)return {items,actual,roles:keys.map(()=>null)};
         const patterned=patternLineage(parent,history);
         const traceSeed=kind==='edges'&&(seed||feature.op==='pathPattern')&&
-          (parent?.op==='profileExtrude'||carriers.has(parent?.op));
+          (parent?.op==='profileExtrude'||carriers.has(parent?.op)&&!subtractive.has(parent.op));
         const prior=patterned||traceSeed?derive(parent,base,!patterned):null;
         const raw=prior?.items??base[kind].map(hold);
         const prototypes=prior?.actual??raw.map(item=>descriptor(item,cad));
