@@ -86,6 +86,8 @@ function wrapKernelFailure(error,message){if(error?.code)throw error;fail(messag
 
 /** Replace one solid with a true equidistant B-Rep offset; never scale it. */
 export function buildOffsetSolid(source,p,oc,cad,unionMembers){
+  const withCavities=offsetClosedCavities(source,p,oc,cad);
+  if(withCavities)return withCavities;
   try{return offsetBoundary(source,p,oc,cad,false);}
   catch(error){
     if(error?.code!=='GEOMETRY_INVALID'||!(p.distanceMm>0))throw error;
@@ -115,6 +117,62 @@ export function buildOffsetSolid(source,p,oc,cad,unionMembers){
       return result.clone();
     }finally{held.reverse().forEach(dispose);}
   }
+}
+
+function offsetClosedCavities(source,p,oc,cad){
+  const owned=[],keep=value=>(owned.push(value),value);
+  try{
+    const solids=source.solids.map(keep);
+    if(solids.length!==1)return null;
+    const shells=Array.from(cad.iterTopo(solids[0].wrapped,'shell'),keep);
+    if(shells.length<2)return null;
+    paramsFor('offsetSolid',p);
+    const before=requireOneSolid(source,oc);
+    let exterior;
+    const cavities=[];
+    for(const shell of shells){
+      if(!oc.BRep_Tool.IsClosed(shell))fail('独立内外壳必须封闭才能整体偏置');
+      const builder=keep(new oc.BRepBuilderAPI_MakeSolid(shell));
+      const solid=keep(cad.cast(builder.Solid()));
+      const props=keep(new oc.GProp_GProps());
+      const error=oc.BRepGProp.VolumePropertiesGK(solid.wrapped,props,1e-8,true,true,false,false,false);
+      const signed=props.Mass();
+      if(!Number.isFinite(error)||error<0||error>1e-5||!Number.isFinite(signed)||Math.abs(signed)<=1e-10||
+         !oc.BRepLib.OrientClosedSolid(solid.wrapped))fail('无法确定封闭内外壳的材料侧');
+      if(signed>0){
+        if(exterior)fail('整体偏置需要唯一外壳');
+        exterior=solid;
+      }else cavities.push(solid);
+    }
+    if(!exterior)fail('整体偏置需要一个向外定向的封闭外壳');
+    // Once a cavity is oriented as a temporary solid its outward normal
+    // points into the source material. Offer it the opposite signed offset.
+    let current=keep(buildOffsetSolid(exterior,p,oc,cad));
+    for(const cavity of cavities){
+      const hole=keep(buildOffsetSolid(cavity,{...p,distanceMm:-p.distanceMm},oc,cad));
+      const holeShells=Array.from(cad.iterTopo(hole.wrapped,'shell'),keep);
+      const currentShells=Array.from(cad.iterTopo(current.wrapped,'shell'),keep);
+      if(holeShells.length!==1)fail('偏置使封闭内腔分裂');
+      const wall=keep(cad.cast(oc.TopoDS.Shell(holeShells[0])));
+      for(const boundary of currentShells){
+        const skin=keep(cad.cast(oc.TopoDS.Shell(boundary)));
+        if(!(cad.measureDistanceBetween(skin,wall)>1e-7))fail('偏置使封闭内腔接触其他内腔或外壁');
+      }
+      const volume=exactMeasures(current,oc,true).volume;
+      const expected=volume-exactMeasures(hole,oc,true).volume;
+      const raw=keep(current.cut(hole));
+      const next=keep(orientedResult(raw,oc,cad));
+      const actual=exactMeasures(next,oc,true).volume;
+      const resultShells=Array.from(cad.iterTopo(next.wrapped,'shell'),keep);
+      if(Math.abs(actual-expected)>Math.max(1e-7,volume*1e-8)||resultShells.length!==currentShells.length+1)
+        fail('偏置后不能完整保留封闭内腔');
+      current=next;
+    }
+    if((exactMeasures(current,oc,true).volume-before.volume)*Math.sign(p.distanceMm)<=Math.max(1e-9,before.volume*1e-12))
+      fail('偏置未产生符合方向的体积变化；拒绝塌陷或未改变的结果');
+    return current.clone();
+  }catch(error){wrapKernelFailure(error,'实体偏置无法重建封闭内外壳，原对象保持不变');}
+  finally{owned.reverse().forEach(dispose);}
 }
 
 function offsetBoundary(source,p,oc,cad,intersectAll){

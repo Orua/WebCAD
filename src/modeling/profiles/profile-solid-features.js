@@ -3,6 +3,7 @@ import { maxWireCornerDegrees, SHARP_CORNER_DEGREES, sharpSweepMessage } from '.
 import { checkSweepIntersections } from '../sweep-intersections.js';
 import { buildReferenceLoft } from '../../reference-profile-loft.js';
 import { validMaterialSolid as validSolid, validateMaterialChange } from './material-validation.js';
+import { restoreToroidalSolidSeams } from '../periodic-solid-seams.js';
 
 // Inputs are borrowed history shapes. These builders never relocate or delete them.
 const dispose = value => { try { value?.delete?.(); } catch {} };
@@ -153,6 +154,8 @@ function sweepProfileWithHoles(profile, path, cad, options) {
       dispose(tool); tool = hollow; hollow = null;
       dispose(cavity); cavity = null;
     }
+    const repaired = path.closed ? restoreToroidalSolidSeams(tool, cad) : null;
+    if (repaired) return repaired;
     const complete = tool; tool = null; return complete;
   } finally { [hollow, cavity, tool, ...wires].forEach(dispose); }
 }

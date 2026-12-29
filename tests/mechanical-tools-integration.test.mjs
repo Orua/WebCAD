@@ -106,6 +106,40 @@ kernelTest('solid offset replaces its source while face offset preserves source 
   const bounds = kernel.measure('face').bounds; near(bounds.min[2], 8); near(bounds.max[2], 8);
 });
 
+kernelTest('solid offset moves an enclosed spherical cavity opposite to the outer boundary', async kernel => {
+  const center = [0, 0, 6];
+  const voidParams = { radius: 3.2 };
+  const hole = feature('hole', 'sphere', voidParams, [], placement('sphere', voidParams, center));
+  const cut = feature('cavity', 'cut', {}, ['stock', 'hole']);
+  const boxParams = { width: 22, depth: 16, height: 12 };
+  const box = feature('stock', 'box', boxParams, [], placement('box', boxParams, [-11, -8, 0]));
+  const roundOuter = 22 * 16 * 12 + 2 * .6 * (22 * 16 + 22 * 12 + 16 * 12) +
+    Math.PI * .6 ** 2 * (22 + 16 + 12) + 4 * Math.PI * .6 ** 3 / 3;
+  const volumeOfSphere = radius => 4 * Math.PI * radius ** 3 / 3;
+  const offset = (distanceMm, join) => feature('offset', 'offsetSolid', { distanceMm, join }, ['cavity']);
+  for (const [distance, join, exteriorVolume] of [
+    [.6, 'intersection', 23.2 * 17.2 * 13.2], [.6, 'round', roundOuter],
+    [-.6, 'intersection', 20.8 * 14.8 * 10.8], [-.6, 'round', 20.8 * 14.8 * 10.8],
+  ]) {
+    await kernel.rebuild(documentFor([box, hole, cut, offset(distance, join)]));
+    const result = kernel.measure('offset');
+    assert.equal(result.solidCount, 1);
+    assert.equal(result.shellCount, 2);
+    near(result.volume, exteriorVolume - volumeOfSphere(3.2 - distance));
+  }
+  const base = documentFor([box, hole, cut]);
+  await kernel.rebuild(base);
+  for (const distance of [3.3, -1.5]) await checkAtomic(kernel, base, offset(distance, 'intersection'));
+  const outerParams = { radius: 7 };
+  const outer = feature('stock', 'sphere', outerParams, [], placement('sphere', outerParams, center));
+  for (const distance of [.6, -.6]) {
+    await kernel.rebuild(documentFor([outer, hole, cut, offset(distance, 'intersection')]));
+    const result = kernel.measure('offset');
+    assert.equal(result.shellCount, 2);
+    near(result.volume, volumeOfSphere(7 + distance) - volumeOfSphere(3.2 - distance));
+  }
+});
+
 kernelTest('arbitrary-neutral-plane draft is connected to kernel and replaces a real analytic source', async kernel => {
   const box = feature('box', 'box', { width: 10, depth: 8, height: 6 }); await kernel.rebuild(documentFor([box]));
   const faces = kernel.activeShape('box').faces; let sideIds;

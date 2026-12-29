@@ -19,15 +19,18 @@ export async function buildPlateWithNamedParameters(api = window.webcad.api) {
   const execute = (action, args) => api.execute({
     context: context(), idempotencyKey: crypto.randomUUID(), action, args,
   }).then(committed);
-  const add = (card, params, refs) => execute('feature.add', {
+  const add = (card, params, refs, placement) => execute('feature.add', {
     op: card.id, opVersion: card.version, schemaHash: card.schemaHash, params, refs,
+    ...(placement && { placement }),
   });
 
   // Page API refuses a dirty replacement. Save the current project before running.
   await api.files.new({ context: context() });
   const plateTool = api.getTool({ id: 'box' });
   const holesTool = api.getTool({ id: 'multiHole' });
-  const plate = await add(plateTool, { width: 50, depth: 30, height: 3 }, []);
+  const plate = await add(plateTool, { width: 50, depth: 30, height: 3 }, [], {
+    version: 1, frame: { kind: 'world' }, sourceAnchor: { kind: 'model-origin' },
+  });
   const plateFeatureId = plate.createdFeatureIds?.[0];
   const plateBodyId = plate.createdBodyIds?.[0];
   if (!plateFeatureId || !plateBodyId) throw new Error('Plate IDs missing from committed result');

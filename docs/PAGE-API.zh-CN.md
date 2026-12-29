@@ -63,9 +63,9 @@ await api.execute({context,idempotencyKey:crypto.randomUUID(),action:'feature.ed
 
 ### 常用工具补强（契约 1.1.0）
 
-`mirror`、`linearPattern`、`circularPattern` 已迁移到严格参数契约；它们与 `chamfer`、`holeWizard`、`profileConstraints` 的当前工具版本均为 `1.1.0`。执行前从当前页面读取版本和哈希；`api.run` 的 `add` 自动携带当前契约。旧工程省略新增字段时保留原有几何语义。
+`mirror`、`linearPattern`、`circularPattern`、`chamfer`、`holeWizard`、`profileConstraints` 使用严格参数契约。`mirror` 当前为 `1.2.0`。执行前从当前页面读取各工具的版本和哈希；`api.run` 的 `add` 自动携带当前契约。旧工程省略新增字段时保留原有几何语义。
 
-- `mirror`: 新增 `offsetMm`，XY 为 Z 坐标、XZ 为 Y 坐标、YZ 为 X 坐标，可正可负。默认 0；`keepOriginal` 默认 true。显式 placement 使用保存的局部平面。
+- `mirror` 的 `offsetMm` 为镜像平面的有符号坐标，XY 对应 Z、XZ 对应 Y、YZ 对应 X，默认 0。新建镜像省略 `keepOriginal` 时以镜像件替换活动原件。需要保留一对时显式传 `keepOriginal:true`。显式 placement 使用保存的局部平面。
 - 线性、圆周与路径阵列都可指定 `outputMode:'compound'|'fuse'`，默认 compound。fuse 精确融合副本，结果必须为单实体。不连通报 `GEOMETRY_INVALID`，不提交。线性步进至少一个分量非零。数量 2–100，包含原件。
 - `pathPattern` 是严格参数操作。只传一个精确单实体 ID 作为 `refs[0]`。给定 `count` 及 1–64 个依次相接的 `segments`，每段为 `{type:'line',points:[A,B]}` 或 `{type:'arc',points:[A,M,B]}`。开路径含两端，按 L/(count−1) 布置。闭环传 `closed:true`，节距为 L/count。接点容差 0.000001 mm。
 - `orientation:'fixed'` 只平移，禁止指定法向。`orientation:'tangent'` 需给出非零 `planeNormal`，共面误差不得超过 0.000001 mm，所有接头切向夹角不超过 0.001°。placement 同时变换路径点和方向。相对起点的偏移随切向旋转。用 `getState().bodies[].pathPatternReport` 核对总长、节距和每站的世界基准点、弧长与转角。另测实际副本的质心和方向。
@@ -821,7 +821,7 @@ const coordinates = api.readDocs({ docId: 'coordinates' });
 }
 ```
 
-示例中的上下文字段须取自当前 `getState()`，不得照抄或自行增加 revision。下一次修改读取本次真实提交结果或新状态。`box` 从世界坐标原点沿 +X/+Y/+Z 延伸，尺寸是宽、深、高，单位 mm。`hole` 和 `multiHole` 使用**半径**与世界 XYZ 刀具起点，不接受 `diameter` 或直接把二维 XY 点代入。工具卡的 `schemaHash` 必须与执行请求一致。严格 v2 参数契约还包括 `sketchProfile`、`profileOffset`、`profileExtrude`；具体清单以当前工具目录为准。可复现的四孔板脚本见 [页面 API 示例](examples/page-api-plate.js)，按实际提交结果取特征与实体 ID。
+示例中的上下文字段须取自当前 `getState()`，不得照抄或自行增加 revision。下一次修改读取本次真实提交结果或新状态。四孔板显式用 `placement:{version:1,frame:{kind:'world'},sourceAnchor:{kind:'model-origin'}}` 把 `box` 源原点放在世界原点，因此板件沿 +X/+Y/+Z 延伸。省略定位则以底面中心插入当前工作锚点。`hole` 和 `multiHole` 使用**半径**与世界 XYZ 刀具起点，不接受 `diameter` 或直接把二维 XY 点代入。工具卡的 `schemaHash` 必须与执行请求一致。严格 v2 参数契约还包括 `sketchProfile`、`profileOffset`、`profileExtrude`；具体清单以当前工具目录为准。可复现的四孔板脚本见 [页面 API 示例](examples/page-api-plate.js)，按实际提交结果取特征与实体 ID。
 
 ## 可编辑轮廓操作
 

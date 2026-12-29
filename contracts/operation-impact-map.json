@@ -3244,13 +3244,15 @@
     {
       "operation": "mirror",
       "sourcePaths": [
-        "src/work-frame.js"
+        "src/work-frame.js",
+        "src/operation-catalog.js",
+        "docs/PAGE-API.zh-CN.md"
       ],
       "semanticVersion": "1.2.0",
       "localImpact": "Deterministic seed perturbation and source-linked numeric recipe overrides, preserving creation placement",
       "servicesImpact": "none; local mirror operation unchanged in routing",
       "logoImpact": "none; no conversion change",
-      "contractImpact": "variation seed/ranges and linkedOverrides strict fields; actual variationReport",
+      "contractImpact": "variation seed/ranges and linkedOverrides strict fields, actual variationReport, and documentation of the 1.2.0 keepOriginal default for new requests",
       "documentImpact": "Seed and overrides replay from current source recipe; undo/save retain params",
       "cacheImpact": "Full params and source geometry signature invalidate derived mirror",
       "requiredTests": [
@@ -4194,9 +4196,12 @@
         "src/operation-catalog.js",
         "src/operation-registry.js",
         "src/modeling/profiles/profile-solid-features.js",
+        "src/modeling/periodic-solid-seams.js",
+        "src/modeling/inspection/region-volume.js",
+        "src/geometry-query.js",
         "src/modeling/sweep-intersections.js"
       ],
-      "localImpact": "Sweep a saved exact planar section, retaining Face holes, along one saved exact open or closed path, with explicit material result",
+      "localImpact": "Sweep exact sections along an open or closed path and retain holes. Restore the natural seam edges of complete toroidal solids for exact topology and region queries, including readback of existing seamless BReps.",
       "servicesImpact": "Shared Services routing and capability checks apply",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card",
@@ -4231,16 +4236,19 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/manufacturing/direct-modeling-contracts.js",
+        "src/modeling/manufacturing/direct-modeling-tools.js"
       ],
-      "localImpact": "Exact signed offset of all boundary faces of one solid",
+      "localImpact": "Exact signed offset of all boundaries of one solid, including closed cavities. Certify the material balance and reject cavity contact and breakthrough.",
       "servicesImpact": "Shared Services routing and capability checks apply",
       "logoImpact": "none: unrelated to logo conversion",
-      "contractImpact": "Source operation schema, shared command execution and generated tool card",
+      "contractImpact": "The tool card explains the signed movement of outer and enclosed cavity boundaries and rejection on contact or breakthrough.",
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/mechanical-tools-integration.test.mjs"
       ],
       "manualChecks": []
     },

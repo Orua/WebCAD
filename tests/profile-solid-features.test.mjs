@@ -7,6 +7,8 @@ import { buildSketchProfile } from '../src/modeling/profiles/profile-model.js';
 import { buildProfileRevolve, buildProfileSweep, buildProfileLoft } from '../src/modeling/profiles/profile-solid-features.js';
 import { profileSolidOperations, profileSolidExamples, profileSolidRefCounts } from '../src/modeling/profiles/profile-solid-contracts.js';
 import { validateSchema } from '../src/contracts/operation-schema.js';
+import { queryShapeGeometry } from '../src/geometry-query.js';
+import { measureRegionVolume } from '../src/modeling/inspection/region-volume.js';
 
 const oc = await init({ wasmBinary: fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm', import.meta.url)) });
 cad.setOC(oc);
@@ -34,12 +36,45 @@ const materialAt = (shape, point) => {
   try { common = copy.intersect(vertex); return Array.from(cad.iterTopo(common.wrapped, 'vertex')).length > 0; }
   finally { [common, vertex, copy].forEach(dispose); }
 };
-const annulus = (origin = [0, 0, 0], normal = [0, 0, 1]) => {
-  const outerEdge = cad.makeCircle(2, origin, normal), innerEdge = cad.makeCircle(1, origin, normal);
+const annulus = (origin = [0, 0, 0], normal = [0, 0, 1], outerRadius = 2, innerRadius = 1) => {
+  const outerEdge = cad.makeCircle(outerRadius, origin, normal), innerEdge = cad.makeCircle(innerRadius, origin, normal);
   const outer = cad.assembleWire([outerEdge]), innerForward = cad.assembleWire([innerEdge]), inner = innerForward.flipOrientation();
   try { return cad.makeFace(outer, [inner]); }
   finally { [inner, innerForward, outer, innerEdge, outerEdge].forEach(dispose); }
 };
+
+test('closed hollow circular sweep and legacy seam-free BReps support exact face and material queries', () => {
+  const path = circle(0, 9), section = annulus([0, 0, 0], [0, 0, 1], 2.3, 1.4);
+  const aligned = annulus([9, 0, 0], [0, 1, 0], 2.3, 1.4), wires = aligned.wires;
+  let result, outer, inner, legacy;
+  try {
+    result = buildProfileSweep([section, path], { alignProfileToPath: true }, cad);
+    outer = cad.genericSweep(wires[0], path);
+    inner = cad.genericSweep(wires[1], path);
+    legacy = outer.cut(inner);
+    const edges = legacy.edges;
+    try { assert.equal(edges.length, 0, 'legacy fixture requires a seam-free torus'); }
+    finally { edges.forEach(dispose); }
+    for (const shape of [result, legacy]) {
+      valid(shape);
+      near(cad.measureVolume(shape), 2 * Math.PI ** 2 * 9 * (2.3 ** 2 - 1.4 ** 2));
+      const before = shape.serialize();
+      const rows = queryShapeGeometry(shape, oc, 'face', { surfaceType: 'torus' }).items;
+      assert.equal(rows.length, 2);
+      assert.ok(rows.every(row => row.pointOnFace.every(Number.isFinite)));
+      const center = (radius, angle) => [radius * Math.cos(angle), radius * Math.sin(angle), 0];
+      const probe = (position, span) => measureRegionVolume(shape,
+        position.map(x => x - span / 2), position.map(x => x + span / 2), cad);
+      for (const angle of [0, Math.PI / 2, 35 * Math.PI / 180]) {
+        near(probe(center(10.9, angle), .04).volume, .04 ** 3, 1e-9);
+        near(probe(center(9, angle), .04).volume, 0, 1e-12);
+        near(probe(center(11.6, angle), .04).volume, 0, 1e-12);
+      }
+      near(probe(center(10.9, 35 * Math.PI / 180), .3).volume, .3 ** 3, 1e-9);
+      assert.equal(shape.serialize(), before);
+    }
+  } finally { [legacy, inner, outer, result, ...wires, aligned, path, section].forEach(dispose); }
+});
 
 test('contracts expose explicit world axis, true source ref counts and valid minimal params', () => {
   for (const [id, operation] of Object.entries(profileSolidOperations)) {

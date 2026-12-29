@@ -1,4 +1,5 @@
 import {releaseNativeBoolean} from '../io/native-boolean-lifetime.js';
+import {restoreToroidalSolidSeams} from '../periodic-solid-seams.js';
 // Read-only AABB ∩ solid volume. Isolates a BREP copy so inspection cannot
 // mutate the authoritative shape the way a live intersect can.
 const fail=(code,message)=>{throw Object.assign(new Error(message),{code});};
@@ -18,14 +19,15 @@ export function assertRegionBox(minMm,maxMm){
 export function measureRegionVolume(shape,minMm,maxMm,cad,{geometryType,isAssembly=false}={}){
   if(isAssembly||geometryType==='mesh')fail('CAPABILITY_UNAVAILABLE','区域体积目前只支持单一精确实体，不支持网格或装配整体');
   const box=assertRegionBox(minMm,maxMm);
-  let work,probe,common,bounds,builder,raw,solids=[];
+  let work,seamed,probe,common,bounds,builder,raw,solids=[];
   try{
     work=cad.deserializeShape(shape.serialize());
+    seamed=restoreToroidalSolidSeams(work,cad);
     probe=cad.makeBox(box.minMm,box.maxMm);
     const empty=()=>({kind:'region',...box,volume:0,solidCount:0,empty:true,overlap:false,bounds:null,method:'exact-brep-aabb-intersection',source:'exact-brep-aabb-intersection'});
     // replicad.intersect hides a native Common builder behind deferred JS GC.
     // Dense material audits must own/release that large BOP DS synchronously.
-    builder=new (cad.getOC().BRepAlgoAPI_Common)(work.wrapped,probe.wrapped);builder.Build();
+    builder=new (cad.getOC().BRepAlgoAPI_Common)((seamed??work).wrapped,probe.wrapped);builder.Build();
     if(!builder.IsDone())fail('GEOMETRY_INVALID','区域交集内核计算未完成，不能作为零材料');
     raw=builder.Shape();if(raw.IsNull())return empty();raw.delete();raw=null;
     builder.SimplifyResult(true,true,.001);raw=builder.Shape();
@@ -38,5 +40,5 @@ export function measureRegionVolume(shape,minMm,maxMm,cad,{geometryType,isAssemb
     bounds=common.boundingBox;
     const [bmin,bmax]=bounds.bounds;
     return {kind:'region',...box,volume,solidCount:solids.length,empty:false,overlap:true,bounds:{min:bmin,max:bmax},method:'exact-brep-aabb-intersection',source:'exact-brep-aabb-intersection'};
-  }finally{try{releaseNativeBoolean(builder);}finally{[bounds,...solids,common,raw,probe,work].forEach(shape=>{try{shape?.delete?.();}catch{}});}}
+  }finally{try{releaseNativeBoolean(builder);}finally{[bounds,...solids,common,raw,probe,seamed,work].forEach(shape=>{try{shape?.delete?.();}catch{}});}}
 }

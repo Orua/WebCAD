@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:c5ca50f5cda391777b3872c081620384e640f47c82401ab52a6793586cfa6e47
+API 2.2.0 · sha256:fbd954c638d1af06e9c610525fbcfca67db29f68d1c6f6df9cf2fe0991c017ee
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -92605,7 +92605,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 选一个封闭实体，对全部边界面作等距偏置。正值向外，负值向内；交角保留尖角，圆接生成圆角过渡。替换来源。首版仅解析平面、圆柱、圆台、球面和环面；尖锥退化点、样条面、曲率半径塌陷、局部自交和分裂结果拒绝，不自动减小距离或放宽公差。结果检查有效性、面积、体积及解析局部曲率域；复杂多面不保证任意全局自交均能诊断。不是按比例缩放，也不是抽壳。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 选一个封闭实体，对全部边界面作等距偏置。正值扩外壳并缩小封闭内腔，负值收外壳并扩大封闭内腔；交角保留尖角，圆接生成圆角过渡。替换来源。仅解析平面、圆柱、圆台、球面和环面；尖锥退化点、样条面、曲率半径塌陷、内腔相碰或穿壁、局部自交和分裂结果拒绝，不自动减小距离或放宽公差。结果检查有效性、面积、体积及解析局部曲率域；复杂多面不保证任意全局自交均能诊断。不是按比例缩放，也不是抽壳。",
   "title": "Exact signed offset of all boundary faces of one solid",
   "category": "modification",
   "synonyms": [
@@ -92615,7 +92615,7 @@ workbench.invokeExtension: contextPolicy=revision
     "实体偏置"
   ],
   "description": "Exact signed offset of all boundary faces of one solid",
-  "schemaHash": "sha256:29a51000f527c78457e61343ae508c6aa80220b7f86f9e7085479b1ce5f4c2e3",
+  "schemaHash": "sha256:17d285a2f250108bc6ec1f3273a07c3c2779ef73d71015cb2e06fa8bfbc7780a",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -92675,7 +92675,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "选一个封闭实体，对全部边界面作等距偏置。正值向外，负值向内；交角保留尖角，圆接生成圆角过渡。替换来源。首版仅解析平面、圆柱、圆台、球面和环面；尖锥退化点、样条面、曲率半径塌陷、局部自交和分裂结果拒绝，不自动减小距离或放宽公差。结果检查有效性、面积、体积及解析局部曲率域；复杂多面不保证任意全局自交均能诊断。不是按比例缩放，也不是抽壳。"
+    "选一个封闭实体，对全部边界面作等距偏置。正值扩外壳并缩小封闭内腔，负值收外壳并扩大封闭内腔；交角保留尖角，圆接生成圆角过渡。替换来源。仅解析平面、圆柱、圆台、球面和环面；尖锥退化点、样条面、曲率半径塌陷、内腔相碰或穿壁、局部自交和分裂结果拒绝，不自动减小距离或放宽公差。结果检查有效性、面积、体积及解析局部曲率域；复杂多面不保证任意全局自交均能诊断。不是按比例缩放，也不是抽壳。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -92746,7 +92746,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "Exact signed offset of all boundary faces of one solid",
     "whenToUse": [
-      "选一个封闭实体，对全部边界面作等距偏置。正值向外，负值向内；交角保留尖角，圆接生成圆角过渡。替换来源。首版仅解析平面、圆柱、圆台、球面和环面；尖锥退化点、样条面、曲率半径塌陷、局部自交和分裂结果拒绝，不自动减小距离或放宽公差。结果检查有效性、面积、体积及解析局部曲率域；复杂多面不保证任意全局自交均能诊断。不是按比例缩放，也不是抽壳。"
+      "选一个封闭实体，对全部边界面作等距偏置。正值扩外壳并缩小封闭内腔，负值收外壳并扩大封闭内腔；交角保留尖角，圆接生成圆角过渡。替换来源。仅解析平面、圆柱、圆台、球面和环面；尖锥退化点、样条面、曲率半径塌陷、内腔相碰或穿壁、局部自交和分裂结果拒绝，不自动减小距离或放宽公差。结果检查有效性、面积、体积及解析局部曲率域；复杂多面不保证任意全局自交均能诊断。不是按比例缩放，也不是抽壳。"
     ],
     "whenNotToUse": [
       {
@@ -92907,7 +92907,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "Exact signed offset of all boundary faces of one solid",
   "whenToUse": [
-    "选一个封闭实体，对全部边界面作等距偏置。正值向外，负值向内；交角保留尖角，圆接生成圆角过渡。替换来源。首版仅解析平面、圆柱、圆台、球面和环面；尖锥退化点、样条面、曲率半径塌陷、局部自交和分裂结果拒绝，不自动减小距离或放宽公差。结果检查有效性、面积、体积及解析局部曲率域；复杂多面不保证任意全局自交均能诊断。不是按比例缩放，也不是抽壳。"
+    "选一个封闭实体，对全部边界面作等距偏置。正值扩外壳并缩小封闭内腔，负值收外壳并扩大封闭内腔；交角保留尖角，圆接生成圆角过渡。替换来源。仅解析平面、圆柱、圆台、球面和环面；尖锥退化点、样条面、曲率半径塌陷、内腔相碰或穿壁、局部自交和分裂结果拒绝，不自动减小距离或放宽公差。结果检查有效性、面积、体积及解析局部曲率域；复杂多面不保证任意全局自交均能诊断。不是按比例缩放，也不是抽壳。"
   ],
   "whenNotToUse": [
     {
@@ -93396,7 +93396,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:e2349f929dfcac2904c3d07f779184e637e681486dcbd055f16e5c0f9732cd29"
+  "docsHash": "sha256:4dd56ac15192660d740203245bd490e8a295874be987aa3202db1b55cbb9539e"
 }
 ```
 
