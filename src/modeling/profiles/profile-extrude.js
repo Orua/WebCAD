@@ -31,16 +31,37 @@ function planeTravel(point, origin, normal, direction) {
   return Number((offset << 80n) / slope) / 2 ** 80;
 }
 
+function projectionFrame(origin, direction, oc, hold) {
+  const point = hold(new oc.gp_Pnt(...origin));
+  const axis = hold(new oc.gp_Dir(...direction));
+  const frame = hold(new oc.gp_Ax3(point, axis));
+  const transform = hold(new oc.gp_Trsf());
+  transform.SetTransformation(frame);
+  return transform;
+}
+
+// Project the actual BRep, not the corners of its world bounding box.
+// Include face interiors, since a support point may lie off all edges.
+function throughDepth(target, origin, direction, cad) {
+  const oc = cad.getOC(), [hold, release] = cad.localGC();
+  try {
+    const transform = projectionFrame(origin, direction, oc, hold);
+    const moved = hold(new oc.BRepBuilderAPI_Transform(target.wrapped, transform, false, false));
+    const box = hold(new oc.Bnd_Box());
+    oc.BRepBndLib.AddOptimal(hold(moved.Shape()), box, false, false);
+    const near = hold(box.CornerMin()).Z(), far = hold(box.CornerMax()).Z();
+    if (!Number.isFinite(near) || !Number.isFinite(far) || near < -1e-5 || far <= 1e-8)
+      fail('轮廓平面须位于目标实体外侧或边界，方向须指向目标；不能从实体内部只切一半却称贯穿');
+    return far + Math.max(0.05, (far-near) * 0.01);
+  } finally { release(); }
+}
+
 // In the target frame the remaining travel is -Z / (n·d). Its extrema
 // occur on the trimming wires, including along curved edges between vertices.
 function obliqueDepth(faces, plane, cosine, cad) {
   const oc = cad.getOC(), [hold, release] = cad.localGC();
   try {
-    const point = hold(new oc.gp_Pnt(...plane.origin.toTuple()));
-    const axis = hold(new oc.gp_Dir(...plane.zDir.toTuple()));
-    const frame = hold(new oc.gp_Ax3(point, axis));
-    const transform = hold(new oc.gp_Trsf());
-    transform.SetTransformation(frame);
+    const transform = projectionFrame(plane.origin.toTuple(), plane.zDir.toTuple(), oc, hold);
     const box = hold(new oc.Bnd_Box());
     for (const face of faces) {
       const wires = face.wires;
@@ -89,7 +110,7 @@ function buildIsolatedProfileExtrude(shapes, params, cad, savedPlaneNormal) {
   if (![1, -1].includes(params.direction)) fail('请选择沿轮廓法向正向或反向');
   if (params.extent === 'distance' && (typeof params.distanceMm !== 'number' || !Number.isFinite(params.distanceMm) || params.distanceMm <= 0 || params.distanceMm > 1e6)) fail('拉伸距离须为有效正毫米数');
   const [profile, target] = shapes, faces = profile.faces;
-  let normal, center, bounds, tool, result, endPlane;
+  let normal, center, tool, result, endPlane;
   const profileTools = [];
   try {
     if (!faces.length || faces.length > 16 || faces.some(face => face.geomType !== 'PLANE')) fail('请选择 1–16 个共面的闭合轮廓区域');
@@ -123,14 +144,7 @@ function buildIsolatedProfileExtrude(shapes, params, cad, savedPlaneNormal) {
         distance = obliqueDepth(faces, endPlane, cosine, cad);
       }
     }
-    if (params.extent === 'throughSelected') {
-      bounds = target.boundingBox;
-      const [min, max] = bounds.bounds, projections = [];
-      for (const x of [min[0], max[0]]) for (const y of [min[1], max[1]]) for (const z of [min[2], max[2]]) projections.push(dot([x-origin[0],y-origin[1],z-origin[2]],vector));
-      const near = Math.min(...projections), far = Math.max(...projections);
-      if (near < -1e-5 || far <= 1e-8) fail('轮廓平面须位于目标实体外侧或边界，方向须指向目标；不能从实体内部只切一半却称贯穿');
-      distance = far + Math.max(0.05, (far-near) * 0.01);
-    }
+    if (params.extent === 'throughSelected') distance = throughDepth(target, origin, vector, cad);
     for (const face of faces) profileTools.push(extrudeRegion(face, vector, distance, endPlane, cad));
     tool = profileTools.length === 1 ? profileTools.pop() : cad.makeCompound(profileTools);
     if (params.operation === 'newBody') { validMaterialSolid(tool,cad,'拉伸结果'); result = tool; tool = null; return result; }
@@ -146,5 +160,5 @@ function buildIsolatedProfileExtrude(shapes, params, cad, savedPlaneNormal) {
     finally { solids.forEach(dispose); }
     return result;
   } catch (error) { dispose(result); throw Object.assign(error,{code:'PROFILE_EXTRUDE_INVALID'}); }
-  finally { faces.forEach(dispose); profileTools.forEach(dispose); [normal, center, bounds, tool, endPlane].forEach(dispose); }
+  finally { faces.forEach(dispose); profileTools.forEach(dispose); [normal, center, tool, endPlane].forEach(dispose); }
 }

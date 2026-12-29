@@ -172,6 +172,42 @@ const disks = centers => ({
   },
 });
 
+test('throughSelected checks cylinder support along the placed cutter, including the tangent plane', async () => {
+  const kernel = new CadKernel(oc);
+  const cylinder = {id:'stock',op:'cylinder',params:{radius:10,height:20},refs:[]};
+  const source = disks([[0,0]]);
+  const tool = (extent,direction=1) => ({
+    id:'solid',op:'profileExtrude',refs:['p','stock'],
+    params:{operation:'cut',extent,direction,...(extent==='distance'?{distanceMm:30}:{})},
+  });
+  function positioned(start, axial=false) {
+    const origin = axial?[start,0,10]:[start*Math.SQRT1_2,start*Math.SQRT1_2,10];
+    const quaternion = axial?[0,Math.SQRT1_2,0,Math.SQRT1_2]:[-.5,.5,0,Math.SQRT1_2];
+    const placement = resolvePlacement({
+      version:1,sourceAnchor:{kind:'model-origin'},frame:{kind:'snapshot',origin,quaternion},
+    },createReferenceSystem(),source.op,source.params);
+    return {...source,placement};
+  }
+  try {
+    // The diagonal projection of the world box starts at -10√2; the
+    // cylinder itself starts at -10. Compare against a 30 mm long cut.
+    const control = await build(kernel,positioned(-10.1),cylinder,tool('distance'));
+    const expected = control.bodies.find(item=>item.id==='solid').volume;
+    for(const [start,axial] of [[-10.1,false],[-14.3,false],[-10.1,true],[-10,false]]){
+      const result = await build(kernel,positioned(start,axial),cylinder,tool('throughSelected'));
+      const body = result.bodies.find(item=>item.id==='solid');
+      assert.equal(body.solidCount,1);
+      close(body.volume,expected,1e-4);
+      const [x,y]=axial?[40,0]:[40*Math.SQRT1_2,40*Math.SQRT1_2];
+      const axis=cad.makeLine([-x,-y,10],[x,y,10]);
+      try{close(cad.measureDistanceBetween(kernel.activeShape('solid'),axis),2,1e-5);}
+      finally{axis.delete();}
+    }
+    await rejectUnchanged(kernel,[positioned(-9.9),cylinder,tool('throughSelected')],/轮廓平面/);
+    await rejectUnchanged(kernel,[positioned(-10.1),cylinder,tool('throughSelected',-1)],/轮廓平面/);
+  } finally { kernel.dispose(); }
+});
+
 test('circle extrema between vertices decide travel, without using world box corners', async () => {
   const kernel = new CadKernel(oc);
   const disk = disks([[0,0]]);
