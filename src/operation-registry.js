@@ -475,9 +475,20 @@ export function ignoredSweepLaws(params) {
     ? sweepLawFields.filter(field => Object.hasOwn(params, field)) : [];
 }
 
+// The public card describes several constructors. A constant section pipe
+// consumes only one path and never applies the loft or spine controls.
+function unusedSweepFields(params) {
+  const fields=ignoredSweepLaws(params);
+  if(!['arc','spline','segments'].includes(params?.pathType))return fields;
+  const extras=[params.pathType==='segments'?'points':'segments','spine','guides','matchTo',
+    'startCondition','endCondition','startCap','endCap','profileLaw','rollMode','upHint',
+    'loftDegree','seamAngleDeg','autoAlign','volumeCheck'];
+  return fields.concat(extras.filter(field=>Object.hasOwn(params,field)));
+}
+
 export function legacySweepWarnings(features) {
   return features.filter(feature => feature.op === 'curveSweep').flatMap(feature => {
-    const fields = ignoredSweepLaws(feature.params);
+    const fields = unusedSweepFields(feature.params);
     return fields.length ? [{
       code: 'CURVE_SWEEP_LEGACY_LAW_IGNORED', featureId: feature.id, bodyId: feature.id,
       fields: fields.map(field => 'params.' + field),
@@ -501,7 +512,7 @@ function validateInheritedSweep(params, inheritedSweepLaws, keepStations) {
 }
 
 export function validateStoredOperation(op, params) {
-  return op==='curveSweep' ? validateInheritedSweep(params,ignoredSweepLaws(params),true) : validateOperationExample(op,params);
+  return op==='curveSweep' ? validateInheritedSweep(params,unusedSweepFields(params),true) : validateOperationExample(op,params);
 }
 
 export function validateEditedOperation(op, previous, patch, params) {
@@ -510,7 +521,7 @@ export function validateEditedOperation(op, previous, patch, params) {
   if(op==='curveSweep'&&['arc','spline','segments'].includes(previous.pathType)&&(previous.section??'round')!==(params.section??'round'))
     contractError('PARAM_SCHEMA_INVALID','params.section','更换截面类型会遗留原截面参数，请新建曲线扫掠。');
   if(op!=='curveSweep')return validateOperationExample(op,params);
-  const inheritedSweepLaws=ignoredSweepLaws(previous).filter(field=>!Object.hasOwn(patch??{},field));
+  const inheritedSweepLaws=unusedSweepFields(previous).filter(field=>!Object.hasOwn(patch??{},field));
   return validateInheritedSweep(params,inheritedSweepLaws,Object.hasOwn(previous,'stations')&&!Object.hasOwn(patch??{},'stations'));
 }
 
@@ -527,7 +538,9 @@ export function validateOperationExample(op, params, { inheritedSweepLaws = [] }
     }
     if(params?.stations!==undefined&&(Array.isArray(params.stations)?params.pathType!=='sections':params.pathType!=='spine'))
       contractError('PARAM_SCHEMA_INVALID','params.stations','spine 使用带 count 的站位对象，sections 使用有序截面数组，其他路径不使用 stations。');
-    const field = ignoredSweepLaws(params).find(key => !inheritedSweepLaws.includes(key));
+    const field = unusedSweepFields(params).find(key => !inheritedSweepLaws.includes(key));
+    if(field&&!sweepLawFields.includes(field))contractError('PARAM_SCHEMA_INVALID','params.'+field,
+      `pathType:${params.pathType} 不使用 ${field}。请只提供一条路径，移除无效字段。变截面请用 spine 或 sections，导轨和 G1/G2 约束不受支持。`);
     if (field) contractError('PARAM_SCHEMA_INVALID', 'params.' + field,
       `pathType:${params.pathType} 不使用 ${field}。恒径闭环请用 segments；开放变径用 spine；闭合变径可将两个开放 sections 求并，再实测接头。`);
   }

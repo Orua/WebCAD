@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {getOperation,validateOperationExample} from '../src/operation-registry.js';
+import {getOperation,validateOperationExample,validateStoredOperation,validateEditedOperation,legacySweepWarnings} from '../src/operation-registry.js';
 import {validateSchema} from '../src/contracts/operation-schema.js';
 import {createCommandService} from '../src/command-service.js';
 import {createReferenceSystem} from '../src/work-frame.js';
@@ -61,6 +61,22 @@ const developmentInputs = [
   ring, sections,
 ];
 
+const pipeExtras={guides:[{role:'lateral',pointsMm:[[6,0,0],[8,8,10],[2,13,16]]}],
+  startCondition:'G1',endCondition:'G2',matchTo:{featureId:'other',end:'end'},
+  startCap:{kind:'round'},endCap:{kind:'point'},spine:{pointsMm:[[0,0,0],[1,1,1]]}};
+
+test('old pipe extras survive reopen and size edits with a warning but cannot be written anew',()=>{
+  const op='curveSweep',old={...ring,points,...pipeExtras};
+  assert.equal(validateStoredOperation(op,old),old);
+  const edited={...old,radius:2};
+  assert.equal(validateEditedOperation(op,old,{radius:2},edited),edited);
+  const [warning]=legacySweepWarnings([{id:'s',op,params:old}]);
+  for(const key of ['points',...Object.keys(pipeExtras)]){
+    assert.ok(warning.fields.includes('params.'+key));
+    assert.throws(()=>validateEditedOperation(op,old,{[key]:old[key]},old),e=>e.path==='params.'+key);
+  }
+});
+
 test('new, edited and previewed sweep requests reject unused fields before commit',async()=>{
   const state={sessionId:'s',documentId:'d',documentInstanceId:'i',revision:1,
     kernelReady:true,busy:false,referenceSystem:createReferenceSystem(),
@@ -78,7 +94,8 @@ test('new, edited and previewed sweep requests reject unused fields before commi
     state.features[1]={id:'sweep',op:'curveSweep',refs:[],params:base};
     const prior=structuredClone(state);
     const laws={widthLaw:{kind:'spline',samples:[[0,2],[.5,4],[1,2]]},depthLaw:4,rollLawDeg:20,lawSampling:'stations'};
-    for(const [field,value] of Object.entries(laws)){
+    const ignored=base===sections?laws:{...laws,...pipeExtras,...(base===ring?{points}:{segments:ring.segments})};
+    for(const [field,value] of Object.entries(ignored)){
       const params={[field]:value};
       const add=card({...base,...params});
       const edit={featureId:'sweep',params};
