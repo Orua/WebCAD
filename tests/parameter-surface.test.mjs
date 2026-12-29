@@ -5,6 +5,7 @@ import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import {buildFittedSurface} from '../src/fitted-surface.js';
 import {interpolateStations, parameterSurfaceGrid, uniformSurfaceGrid} from '../src/uniform-surface-grid.js';
+import {hasSurfaceSolveReport} from '../src/local-checkpoint-reports.js';
 
 const oc = await init({wasmBinary: fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm', import.meta.url))});
 cad.setOC(oc);
@@ -102,6 +103,36 @@ test('existing uniform tensor and multi-channel station interpolation retain uni
     const restored = matrix[i].reduce((sum, w, k) => sum + w*values[k][j], 0);
     assert.ok(Math.abs(restored - target) < 1e-10);
   }
+});
+
+test('reject tensor foldbacks between probes, including locked fairing and rotated grids', () => {
+  const profiles=[[0,1,10],[0,2,10],[0,4,10],[0,5,10],[0,9,10],[0,1,9,10],[0,4.8,5.2,10],[0,3,3.2,6,10]];
+  const reject=cfg=>assert.throws(()=>buildFittedSurface(cfg,cad),
+    e=>e.code==='FREEFORM_TOLERANCE'&&/折返/.test(e.message));
+  for(const [index,xs] of profiles.entries()){
+    const points=xs.map(x=>[0,4,8].map(y=>[x,y,0]));
+    const grid={points,interpolation:'parameterCubic',uParameters:xs.map((_,i)=>i/(xs.length-1)),vParameters:[0,.5,1]};
+    const fair={points,interpolation:'fairCubic',lockedNodes:xs.slice(1,-1).map((_,i)=>[i+1,1])};
+    const uniform={points,interpolation:'uniformCubic'};
+    if([0,1,4,5,7].includes(index)){
+      for(const p of [grid,fair,uniform])reject(p);
+      reject({...uniform,points:points[0].map((_,j)=>points.map(row=>[80,row[j][1],-row[j][0]]))});
+    }else for(const p of [grid,fair,uniform])inspect(p,()=>{});
+    inspect({...grid,uParameters:xs.map(x=>x/10)},(s,p,du,dv,r)=>{
+      assert.equal(r.regularity.method,'tensor-jacobian-v1');
+      const feature={op:'fittedSurface',params:grid};
+      assert.ok(hasSurfaceSolveReport(feature,{freeformReport:r}));
+      assert.ok(!hasSurfaceSolveReport(feature,{freeformReport:{...r,regularity:undefined}}));
+      for(const u of [.01,.1875,.203,.774,.999]){
+        s.D1(u,.5,p,du,dv);
+        assert.ok(Math.abs(p.X()-10*u)<1e-9 && Math.abs(du.X()-10)<1e-8);
+      }
+    });
+  }
+  // The two derivative roots lie within one ordinary sampling interval.
+  reject(input((u,v)=>[(u-.531)**3-1e-8*(u-.531),v,0]));
+  // Smooth turn past a vertical tangent, without a local singularity.
+  inspect(input((u,v)=>[(u-.48)**2,v,u*.05]),()=>{});
 });
 
 test('fairCubic reports actual UV displacement including tangential motion on a plane', () => {

@@ -1,5 +1,6 @@
 import {cross, distance, norm, scope, tuple} from './modeling/freeform/exact-input.js';
 import {uniformParameters} from './uniform-surface-grid.js';
+import {checkGridRegularity} from './grid-regularity.js';
 
 // Retain every supplied station and probe small intervals even when they lie
 // entirely between two of the 41 regular samples.
@@ -16,7 +17,7 @@ function direction(vector, u, v) {
 }
 
 // The supplied points and the completed face are in the same pre-placement frame.
-export function parameterSurfaceReport(shape, oc, config) {
+export function parameterSurfaceReport(shape, oc, config, grid) {
   const {points, interpolation, tolerance, uParameters, vParameters, solution, fairness, lockedNodes} = config;
   const {hold, close} = scope();
   try {
@@ -55,6 +56,7 @@ export function parameterSurfaceReport(shape, oc, config) {
       kind: 'fittedSurface', interpolation, basis: 'sampled', frame: 'prePlacement',
       uParameters: [...uParameters], vParameters: [...vParameters], toleranceMm: tolerance,
       maxCorrespondenceErrorMm, nodeCount, minNormalizedJacobian, sampleCount,
+      regularity:checkGridRegularity(surface,grid,{p,du,dv}),
     };
     if (solution) {
       Object.assign(report, {
@@ -66,7 +68,7 @@ export function parameterSurfaceReport(shape, oc, config) {
         throw Object.assign(Error(`fairCubic 最大对应位移 ${maxCorrespondenceErrorMm} mm 超过 tolerance ${tolerance} mm`),
           {code: 'FREEFORM_TOLERANCE', report});
       }
-    } else if (maxCorrespondenceErrorMm > 1e-5) throw Error('parameterCubic 参数对应误差超过 0.00001 mm');
+    } else if (maxCorrespondenceErrorMm > 1e-5) throw Error(interpolation+' 参数对应误差超过 0.00001 mm');
     return report;
   } finally { close(); }
 }

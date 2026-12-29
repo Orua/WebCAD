@@ -29,7 +29,7 @@ function xyz(text) {
 
 export function freeformPreviewSummary(report) {
   if(report.kind==='fittedSurface'){
-    const stats=[report.interpolation==='fairCubic'?'锁点修顺':'指定参数插值'];
+    const stats=[report.interpolation==='fairCubic'?'锁点修顺':report.interpolation==='uniformCubic'?'等距插值':'指定参数插值'];
     if(Number.isFinite(report.maxCorrespondenceErrorMm))stats.push('最大对应误差 '+report.maxCorrespondenceErrorMm.toPrecision(4)+' mm');
     if(Number.isFinite(report.sampleCount))stats.push('采样 '+report.sampleCount+' 点');
     if(Number.isFinite(report.energyAfter))stats.push('修顺后二阶差分能量 '+report.energyAfter.toPrecision(5));

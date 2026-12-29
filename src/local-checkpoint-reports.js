@@ -23,8 +23,9 @@ export function restoreCheckpointReports(shape,bundle){
 // A bare BRep cannot recover the measured deviations to the original
 // samples or guides. Only the explicit new modes require these witnesses.
 export function hasSurfaceSolveReport({op,params:p},{freeformReport:r}){
- if(op==='fittedSurface'&&['parameterCubic','fairCubic'].includes(p.interpolation))
-  return r?.kind===op&&r.interpolation===p.interpolation&&Number.isFinite(r.maxCorrespondenceErrorMm);
+ if(op==='fittedSurface'&&['parameterCubic','fairCubic','uniformCubic'].includes(p.interpolation))
+  return r?.kind===op&&r.interpolation===p.interpolation&&Number.isFinite(r.maxCorrespondenceErrorMm)
+    &&r.regularity?.method==='tensor-jacobian-v1';
  if(op==='gordonSurface'&&p.weightMode==='homogeneous')
   return r?.kind===op&&r.weightMode===p.weightMode&&r.minWeight>0&&Number.isFinite(r.maxDeviationMm);
  if(op==='variableBridge'&&p.midGuides?.length)

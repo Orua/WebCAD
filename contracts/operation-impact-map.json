@@ -3864,6 +3864,7 @@
         "src/local-checkpoint-reports.js",
         "src/fitted-surface.js",
         "src/parameter-surface-report.js",
+        "src/grid-regularity.js",
         "src/uniform-surface-grid.js",
         "src/fair-surface-grid.js",
         "src/surface-solve-contract.js",

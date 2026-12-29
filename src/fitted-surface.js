@@ -71,9 +71,14 @@ export function buildFittedSurface(params, cad) {
     wrapped = null; // makeCompound consumes its input wrappers.
     const area = cad.measureArea(result);
     if (!Number.isFinite(area) || area <= 1e-9) throw new Error('点阵退化，无法生成有面积的曲面');
-    if (interpolation === 'parameterCubic' || interpolation === 'fairCubic') {
-      result.freeformReport = parameterSurfaceReport(result, oc, config);
-    } else {
+    if (grid) {
+      if(interpolation==='uniformCubic'){
+        config.uParameters=uniformParameters(rows);
+        config.vParameters=uniformParameters(cols);
+      }
+      result.freeformReport = parameterSurfaceReport(result, oc, config, grid);
+    }
+    if (!grid || interpolation==='uniformCubic') {
       for (const row of points) for (const xyz of row) {
         const vertex = cad.makeVertex(xyz);
         try {

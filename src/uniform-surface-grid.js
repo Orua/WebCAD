@@ -1,8 +1,7 @@
 // Global tensor B-spline interpolation. Legacy callers use uniform stations.
 // Standard clamped averaged knots; only the interpolation linear systems live here.
 export const uniformParameters=count=>Array.from({length:count},(_,i)=>i/(count-1));
-function axis(count,parameters=uniformParameters(count)){
- const degree=Math.min(3,count-1);
+function axis(count,parameters=uniformParameters(count),degree=Math.min(3,count-1)){
  const knots=[...Array(degree+1).fill(0)];
  for(let j=1;j<count-degree;j++)knots.push(parameters.slice(j,j+degree).reduce((a,b)=>a+b,0)/degree);
  knots.push(...Array(degree+1).fill(1));
@@ -31,6 +30,12 @@ export function interpolateStations(rows){
 }
 export function uniformSurfaceGrid(points){
  return tensorGrid(points,axis(points.length),axis(points[0].length));
+}
+// A single clamped degree-five span has the Bernstein basis. Interpolating
+// the 6x6 values of a biquintic polynomial recovers its control coefficients.
+const quintic=axis(6,uniformParameters(6),5);
+export function biquinticPoles(values){
+ return tensorGrid(values,quintic,quintic).poles;
 }
 function tensorGrid(points,u,v){
  const rows=points.length,cols=points[0].length;

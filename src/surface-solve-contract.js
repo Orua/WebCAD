@@ -39,7 +39,7 @@ export function validateSolveFields(op, p) {
 }
 
 const reportDescriptions = {
-  fittedSurface: 'parameterCubic 和 fairCubic 在放置前按 uParameters、vParameters 复核。读 maxCorrespondenceErrorMm、nodeCount、sampleCount 和 minNormalizedJacobian。修顺另读离散二阶差分 energyBefore、energyAfter、lockedNodeCount 和 maxLockedErrorMm。',
+  fittedSurface: 'parameterCubic、fairCubic 和 uniformCubic 在放置前按 uParameters、vParameters 复核。读 maxCorrespondenceErrorMm、nodeCount、sampleCount 和 minNormalizedJacobian。regularity 记录各节点区间内的局部退化检查，无法排除折返时拒绝；不证明全域无自交。修顺另读离散二阶差分 energyBefore、energyAfter、lockedNodeCount 和 maxLockedErrorMm。',
   gordonSurface: '读 weightMode、grid、degrees、minWeight、maxWeight。沿 U 的导线固定 vStations，沿 V 的导线固定 uStations。uWorst、vWorst 给出 uDeviationMm、vDeviationMm 对应的最差采样站与检测方向。',
   variableBridge: '读 controls.midGuides 的 targetMm、pointMm、errorMm 和 controls.maxMidGuideErrorMm、controls.sampling。seamQuality 记录真实裁剪边间隙、角差及横向法曲率差。',
 };
