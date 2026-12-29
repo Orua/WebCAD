@@ -27,29 +27,31 @@ function unit(v) {
   return v.map((x) => x / len);
 }
 
-export function findSeamEdgeByAnchor(shape, cad, oc, anchorMm, {sampleCount = 32} = {}) {
+export function findSeamEdgeByAnchor(shape, cad, oc, anchorMm) {
   const edges = Array.from(cad.iterTopo(shape.wrapped, 'edge'), (item) => cad.cast(item));
-  let best = null;
+  let best = null, anchor, query;
   try {
+    // Use the bounded edge (including its endpoints), not its infinite
+    // support or a parameter grid whose spacing can exceed the tolerance.
+    anchor = cad.makeVertex(anchorMm);
+    query = new oc.BRepExtrema_DistShapeShape();
+    query.LoadS1(anchor.wrapped);
     for (let edgeId = 0; edgeId < edges.length; edgeId++) {
       const edge = edges[edgeId];
-      let curve;
-      try {
-        curve = new oc.BRepAdaptor_Curve(edge.wrapped);
-        const first = curve.FirstParameter();
-        const last = curve.LastParameter();
-        for (let i = 0; i <= sampleCount; i++) {
-          const p = curve.Value(first + (last - first) * (i / sampleCount));
-          const xyz = [p.X(), p.Y(), p.Z()];
-          dispose(p);
-          const d = dist3(xyz, anchorMm);
-          if (!best || d < best.distanceMm) best = {edgeId, distanceMm: d, pointMm: xyz};
-        }
-      } finally {
-        dispose(curve);
+      query.LoadS2(edge.wrapped);
+      query.Perform();
+      if (!query.IsDone() || !query.NbSolution())
+        throw Object.assign(new Error('无法确认锚点到有限边的距离。'), {code:'FREEFORM_REFERENCE'});
+      for(let i=1;i<=query.NbSolution();i++){
+        const p=query.PointOnShape2(i);
+        try {
+          const xyz=[p.X(),p.Y(),p.Z()],d=dist3(xyz,anchorMm);
+          if (!best || d<best.distanceMm) best={edgeId,distanceMm:d,pointMm:xyz};
+        } finally {dispose(p);}
       }
     }
   } finally {
+    dispose(query);dispose(anchor);
     edges.forEach(dispose);
   }
   if (!best) throw Object.assign(new Error('No edge near seam anchor'), {code: 'FREEFORM_REFERENCE'});

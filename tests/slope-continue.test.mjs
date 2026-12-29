@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {analyzeSlopeContinue, buildSlopeContinue} from '../src/modeling/freeform/slope-continue.js';
+import {analyzeSlopeContinue, buildSlopeContinue,findSeamEdgeByAnchor} from '../src/modeling/freeform/slope-continue.js';
 
 const checkout = fileURLToPath(new URL('../', import.meta.url));
 const cases = process.env.WEBCAD_SLOPE_CASES;
@@ -46,6 +46,26 @@ test('portable continuation locates a real seam, builds a descending face and re
     assert.throws(() => buildSlopeContinue([stock], {...settings, seamAnchorMm:[4, 2, 6]}, cad),
       {code:'SLOPE_SEAM_NO_MATCH'});
   } finally { stock.delete(); }
+});
+
+test('the nearest finite edge wins even when its closest point is between old sample stations',async()=>{
+  const {cad,oc}=await loadKernel();cad.setOC(oc);
+  const narrow=cad.draw([0,0]).lineTo([64,0]).lineTo([62.4,.18]).lineTo([0,.18]).close().sketchOnPlane('XY').extrude(3);
+  const a=28*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  const stock=cad.makeBox([0,0,0],[10.6,5.4,3.35]).rotate(28,[0,0,0],[0,0,1]).translate(6,-4,2);
+  try{
+    const p=[31.2,0,3],nearest=findSeamEdgeByAnchor(narrow,cad,oc,p);
+    assert.ok(nearest.distanceMm<1e-8);
+    assert.ok(findSeamEdgeByAnchor(narrow,cad,oc,[-2,0,3]).distanceMm>1.99);
+    const seamAnchorMm=[6+10.6*.42*c,-4+10.6*.42*s,5.35];
+    const cfg={output:'surface',seamAnchorMm,descentDirectionMm:[-s,c,-.44],
+      neighborAnchorMm:[seamAnchorMm[0]-5.4*s,seamAnchorMm[1]+5.4*c,2],sectionLengthMm:2.16,maxAnchorDistanceMm:.025};
+    const read=analyzeSlopeContinue(stock,cad,oc,cfg);
+    assert.ok(read.matched&&read.seam.distanceMm<1e-8);
+    const patch=buildSlopeContinue([stock],cfg,cad),v=cad.makeVertex(seamAnchorMm);
+    try{assert.ok(cad.measureDistanceBetween(patch,v)<1e-6);}
+    finally{patch.delete();v.delete();}
+  }finally{stock.delete();narrow.delete();}
 });
 
 test('candidate with vanished seam returns matched:false instead of distant crop edge', cropOptions, async () => {
