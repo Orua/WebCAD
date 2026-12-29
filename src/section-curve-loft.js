@@ -59,7 +59,7 @@ function fitProfileBounds(points,width,depth){
  if(max.some((v,k)=>v-min[k]<1e-10))throw new Error('normalized spline 截面两轴范围必须大于零');
  return points.map(p=>p.map((v,k)=>(v-(min[k]+max[k])/2)/(max[k]-min[k])*[width,depth][k]));
 }
-function makePeriodicWire(station,cad,hold){
+function makePeriodicWire(station,cad,hold,splitSeam){
  const oc=cad.getOC(),profile=station.profile;
  let points=profile.points2d.slice();
  if(Math.hypot(...points[0].map((v,k)=>v-points.at(-1)[k]))<1e-10)points.pop();
@@ -82,7 +82,18 @@ function makePeriodicWire(station,cad,hold){
   const v=station.centerMm.map((c,k)=>c+xy[0]*station.widthDirection[k]+xy[1]*y[k]);
   curve.SetPole(i,hold(new oc.gp_Pnt(...v)));
  }
- return makeWire();
+ if(!splitSeam)return makeWire();
+ // A one-edge closed wire gives ThruSections no second landmark. Native
+ // compatibility can reverse isolated stations, pinching the sweep between
+ // otherwise correct sections. Trim the same curve into two exact halves;
+ // distinct sides also keep a downstream intersection off a closed patch.
+ const first=curve.FirstParameter(),last=curve.LastParameter(),mid=(first+last)/2;
+ const writer=hold(new oc.BRepBuilderAPI_MakeWire());
+ for(const [a,b] of [[first,mid],[mid,last]]){
+  const edge=hold(new oc.BRepBuilderAPI_MakeEdge(curve,a,b));
+  writer.Add(hold(edge.Edge()));
+ }
+ return hold(cad.cast(writer.Wire()));
 }
 function resampleClosed(points,count){
  const pts=points.slice();if(pts.length>1&&Math.hypot(pts[0][0]-pts.at(-1)[0],pts[0][1]-pts.at(-1)[1])<1e-10)pts.pop();
@@ -198,15 +209,21 @@ export function buildSectionCurveLoft(params,cad,rail=null,transition=null){
  try{
   const sampled=resolved.map(s=>profilePoints(s));
   mark('wires');
-  const wires=resolved.map((s,i)=>isEllipse(s)?makeEllipseWire(s,cad,hold):isPeriodic(s)?makePeriodicWire(s,cad,hold):makeWire(s,sampled[i],cad,hold));
+  // A repeated spine profile has a shared parameterization before scaling
+  // and roll. Do not infer this for unrelated hand-drawn sections.
+  const reference=resolved[0].profile;
+  const orderedPeriodic=!!params.spine&&resolved.every(s=>Number.isFinite(s.t)&&isPeriodic(s)&&
+   s.profile.coordinateMode===reference.coordinateMode&&s.profile.points2d.length===reference.points2d.length&&
+   s.profile.points2d.every(([x,y],i)=>x===reference.points2d[i][0]&&y===reference.points2d[i][1]));
+  const wires=resolved.map((s,i)=>isEllipse(s)?makeEllipseWire(s,cad,hold):isPeriodic(s)?makePeriodicWire(s,cad,hold,orderedPeriodic):makeWire(s,sampled[i],cad,hold));
   // These generated profiles already share the same angular vertex order.
   // Native compatibility remaps/splits their vertices and can destroy that
   // correspondence as aspect ratios change. Keep it only for other profiles.
   const profileKind=resolved[0].profile?.kind;
   const edgeCounts=wires.map(w=>{const edges=w.edges;try{return edges.length;}finally{edges.forEach(dispose);}});
   const orderedProfiles=['superellipse','asymmetric','airfoil'].includes(profileKind)&&resolved.every((s,i)=>s.profile?.kind===profileKind&&sampled[i].length===sampled[0].length&&edgeCounts[i]===sampled[i].length);
-  const nativeCompatibility=!transition&&params.autoAlign!==false&&!orderedProfiles;
-  diagnostics.correspondence=transition?'coaxial-ellipses':orderedProfiles?'ordered-parametric-vertices':nativeCompatibility?'native-compatibility':'explicit-order';
+  const nativeCompatibility=!transition&&params.autoAlign!==false&&!orderedProfiles&&!orderedPeriodic;
+  diagnostics.correspondence=transition?'coaxial-ellipses':orderedPeriodic?'ordered-periodic-halves':orderedProfiles?'ordered-parametric-vertices':nativeCompatibility?'native-compatibility':'explicit-order';
   diagnostics.profileEdgeCounts=edgeCounts;diagnostics.nativeCompatibility=nativeCompatibility;
   mark('builder');
   const oc=cad.getOC();

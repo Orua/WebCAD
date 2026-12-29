@@ -8,6 +8,7 @@ import {verifyUnionMaterial} from '../src/modeling/union-material.js';
 import {getOperation} from '../src/operation-registry.js';
 import {assertCompilableFeature} from '../src/services/geometry-exchange.js';
 import {usesOrdinalTopology} from '../src/legacy-topology-policy.js';
+import {buildSpineLoft} from '../src/loft-spine.js';
 test('saved ordinal selections disable reordered Boolean recipes; semantic selections keep the optimized route',()=>{
   assert.equal(usesOrdinalTopology([{params:{faceIds:[3,4,6,7]}}]),true);
   assert.equal(usesOrdinalTopology([{params:{edgeIds:[0]}}]),true);
@@ -15,6 +16,35 @@ test('saved ordinal selections disable reordered Boolean recipes; semantic selec
 });
 const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});cad.setOC(oc);
 const volume=shape=>{const props=new oc.GProp_GProps();try{oc.BRepGProp.VolumePropertiesGK(shape.wrapped,props,1e-9,true,true,false,false,false);return Math.abs(props.Mass());}finally{props.delete();}};
+test('rolling the same periodic profile preserves material between stations and fuses to a round tab',()=>{
+  const law=(a,b,c)=>({kind:'spline',samples:[[0,a],[.37,b],[1,c]]});
+  const profile={kind:'spline',closed:true,coordinateMode:'normalized',interpolation:'periodicSpline',
+    points2d:[[-1,-.45],[-.58,-1],[.58,-1],[1,-.45],[1,.45],[.58,1],[-.58,1],[-1,.45]]};
+  const params={pathType:'spine',spine:{kind:'bspline',pointsMm:[[0,0],[3,.08],[9,.5],[16,2],[22,5],[26,10],[27,15]].map(([x,y])=>[x*1.12,y,0])},
+    stations:{count:7,distribution:'arcLength'},lawSampling:'preserveKnots',rollMode:'absolute',loftDegree:2,
+    profileLaw:[[0,profile],[1,structuredClone(profile)]],tolerance:.001,endCap:{kind:'round',lengthMm:4.1},
+    widthLaw:law(4.6,3.6,1.6),depthLaw:law(2.35,1.5,.8),rollLawDeg:law(0,-21,0),volumeCheck:'error'};
+  const hook=buildSpineLoft(params,cad),tab=cad.makeCylinder(3.1,2.9,[.1,0,-1.45]);
+  try{
+    assert.equal(hook.loftReport.diagnostics.correspondence,'ordered-periodic-halves');
+    assert.ok(Math.abs(volume(hook)-149.86957)<.001);
+    const probe=cad.makeVertex([8,.25,.7]);
+    try{assert.ok(cad.measureDistanceBetween(hook,probe)<1e-7);}finally{probe.delete();}
+    for(const angle of [0,.47]){
+      const copy=s=>s.clone().rotate(angle*180/Math.PI).translate(11,-8,7);
+      const a=copy(hook),b=copy(tab);
+      let joined,strict;
+      try{
+        joined=robustUnion([a,b],{measure:volume,requireConnected:true,verifyMaterial:true});
+        strict=new oc.BRepCheck_Analyzer(joined.wrapped,true,false,true);
+        assert.ok(strict.IsValid());
+        assert.equal(joined.booleanReport.solidCount,1);
+        assert.equal(joined.booleanReport.materialCoverage.status,'verified');
+        assert.ok(Math.abs(volume(joined)-212.70834)<.001);
+      }finally{strict?.delete();joined?.delete();a.delete();b.delete();}
+    }
+  }finally{hook.delete();tab.delete();}
+});
 test('union extent validation detects a missing lobe even when BRep and volume checks pass',()=>{
   const trunk=cad.makeBox([0,0,0],[10,10,10]);
   const lobe=cad.makeBox([6,3,7],[9,7,14]);
