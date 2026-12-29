@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:683b1596f13387f7fd9b331c6b42305a630060ef8efa94b78facbfa6ec26ad92
+API 2.2.0 · sha256:5aea9edc2ff712472d2ca459ccac70dace1fbd85e30d5ea7f1fff72a84cc4e97
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -73757,7 +73757,8 @@ workbench.invokeExtension: contextPolicy=revision
   "recipes": [],
   "testIds": [
     "tests/operation-registry.test.mjs",
-    "tests/space-curves.test.mjs"
+    "tests/space-curves.test.mjs",
+    "tests/local-checkpoint.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -74524,7 +74525,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2d94a2725a9d22b742b9bdfa0e34f2653d6275539b6ef1295e48862a47b29e07"
+  "docsHash": "sha256:bce5b4344c887e1d0046c73de18425dc50fc0f7ce2ea9da99bd3d7f66f7a8420"
 }
 ```
 

@@ -1,9 +1,9 @@
 {
   "version": "2.2.0",
-  "buildId": "2b379ee8b3eeb0a77e9bda334cfe78bfaf029f04-src-f0d9e05fc5b841bd-working",
+  "buildId": "1216605e9a5e0ca37e7d634eea93cce2a2f99f35-src-a80545a57890befc-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:683b1596f13387f7fd9b331c6b42305a630060ef8efa94b78facbfa6ec26ad92",
-  "docsHash": "sha256:266ef8d30967a9fcea0ebbfa985c94e4c65d6aeccf7d7ff455a7786f638019f4",
+  "catalogHash": "sha256:5aea9edc2ff712472d2ca459ccac70dace1fbd85e30d5ea7f1fff72a84cc4e97",
+  "docsHash": "sha256:090d48b7269c2ca9829abf67126b323eca25d374b2c5f273268497a54d463458",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -525,7 +525,7 @@
       "label": "拼接空间曲线",
       "category": "reference",
       "version": "1.0.0",
-      "docsHash": "sha256:2d94a2725a9d22b742b9bdfa0e34f2653d6275539b6ef1295e48862a47b29e07",
+      "docsHash": "sha256:bce5b4344c887e1d0046c73de18425dc50fc0f7ce2ea9da99bd3d7f66f7a8420",
       "url": "tools/joinCurves.json"
     },
     {

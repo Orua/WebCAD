@@ -473,7 +473,8 @@
       "src/modeling/freeform/exact-input.js"
     ],
     "testIds": [
-      "tests/space-curves.test.mjs"
+      "tests/space-curves.test.mjs",
+      "tests/local-checkpoint.test.mjs"
     ],
     "codes": [
       "FREEFORM_CURVE",

@@ -244,7 +244,8 @@
   "recipes": [],
   "testIds": [
     "tests/operation-registry.test.mjs",
-    "tests/space-curves.test.mjs"
+    "tests/space-curves.test.mjs",
+    "tests/local-checkpoint.test.mjs"
   ],
   "verification": {
     "contract": "covered-by-contract-tests",
@@ -1011,5 +1012,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2d94a2725a9d22b742b9bdfa0e34f2653d6275539b6ef1295e48862a47b29e07"
+  "docsHash": "sha256:bce5b4344c887e1d0046c73de18425dc50fc0f7ce2ea9da99bd3d7f66f7a8420"
 }
