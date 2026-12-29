@@ -6,9 +6,30 @@ const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
 const pointOnRay=(origin,axis,t)=>origin.map((v,i)=>v+axis[i]*t);
 const axisByName={X:[1,0,0],Y:[0,1,0],Z:[0,0,1]};
 const radial=axis=>{const seed=Math.abs(axis[0])<0.9?[1,0,0]:[0,1,0],cross=[axis[1]*seed[2]-axis[2]*seed[1],axis[2]*seed[0]-axis[0]*seed[2],axis[0]*seed[1]-axis[1]*seed[0]],m=Math.hypot(...cross);return cross.map(v=>v/m);};
-function exactCenterMaterialDepth(shape,cad,start,axis){
+function materialDepths(shape,cad,start,axis){
   const box=shape.boundingBox;let line,common;
-  try{const [min,max]=box.bounds,length=Math.hypot(...max.map((v,i)=>v-min[i]))*2+10;line=cad.makeLine(start,pointOnRay(start,axis,length));common=shape.intersect(line);const edges=common.edges,intervals=[];try{for(const edge of edges){const a=edge.startPoint,b=edge.endPoint;try{const ta=dot(a.toTuple().map((v,i)=>v-start[i]),axis),tb=dot(b.toTuple().map((v,i)=>v-start[i]),axis);intervals.push([Math.min(ta,tb),Math.max(ta,tb)]);}finally{dispose(a);dispose(b);}}}finally{edges.forEach(dispose);}const entry=intervals.find(([lo,hi])=>Math.abs(lo)<1e-5&&hi>1e-5);if(!entry)throw new Error('孔中心未从选定位置进入连续材料');return {firstDepth:entry[1],throughDepth:Math.max(...intervals.map(([,hi])=>hi))};}finally{[box,line,common].forEach(dispose);}
+  try{
+    // The last center-line exit can be short of the far lip. Project the
+    // entire stock bounds onto the signed world-space tool axis instead.
+    const [min,max]=box.bounds;
+    const far=axis.map((v,i)=>(v<0?min[i]:max[i])-start[i]);
+    const throughDepth=dot(far,axis);
+    if(!(throughDepth>0))throw new Error('孔中心未从选定位置进入连续材料');
+    line=cad.makeLine(start,pointOnRay(start,axis,throughDepth+1));
+    common=shape.intersect(line);
+    const edges=common.edges;
+    try{
+      for(const edge of edges){
+        const a=edge.startPoint,b=edge.endPoint;
+        try{
+          const ta=dot(a.toTuple().map((v,i)=>v-start[i]),axis),tb=dot(b.toTuple().map((v,i)=>v-start[i]),axis);
+          const firstDepth=Math.max(ta,tb);
+          if(Math.abs(Math.min(ta,tb))<1e-5&&firstDepth>1e-5)return {firstDepth,throughDepth};
+        }finally{dispose(a);dispose(b);}
+      }
+    }finally{edges.forEach(dispose);}
+    throw new Error('孔中心未从选定位置进入连续材料');
+  }finally{[box,line,common].forEach(dispose);}
 }
 // A center ray does not see the low side of a sloped exit or a nearby
 // cavity. Test the complete finite cutter against the trimmed stock faces.
@@ -36,7 +57,7 @@ export function buildHoleWizard(shape,p,cad,frame){
   if(!axisByName[axisName]||![1,-1].includes(direction))throw new Error('孔轴或钻孔方向无效');
   if(![p.x,p.y,p.z].every(Number.isFinite))throw new Error('钻孔起点必须为有限世界/基准坐标');
   const localAxis=axisByName[axisName].map(v=>v*direction),axis=frame?rotateVector(frame.quaternion,localAxis):localAxis,start=frame?worldPoint(frame,[p.x,p.y,p.z]):[p.x,p.y,p.z];
-  const material=exactCenterMaterialDepth(shape,cad,start,axis),interval=material.firstDepth,through=p.through===true,depth=through?material.throughDepth+1:valid(p.depthMm,'孔深');
+  const material=materialDepths(shape,cad,start,axis),interval=material.firstDepth,through=p.through===true,depth=through?material.throughDepth+1:valid(p.depthMm,'孔深');
   const drillPoint=p.drillPoint||'flat',depthReference=p.depthReference||'cylindricalLength';
   if(!['flat','angled'].includes(drillPoint)||!['cylindricalLength','tipDepth'].includes(depthReference))throw new Error('钻尖或孔深基准无效');
   if(through&&drillPoint==='angled')throw new Error('贯穿孔不支持盲孔钻尖');
