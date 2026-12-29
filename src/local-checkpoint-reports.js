@@ -31,8 +31,9 @@ export function hasSurfaceSolveReport({op,params:p},{freeformReport:r,loftReport
  if(op==='fittedSurface'&&['parameterCubic','fairCubic','uniformCubic'].includes(p.interpolation))
   return r?.kind===op&&r.interpolation===p.interpolation&&Number.isFinite(r.maxCorrespondenceErrorMm)
     &&r.regularity?.method==='tensor-jacobian-v1';
- if(op==='gordonSurface'&&p.weightMode==='homogeneous')
-  return r?.kind===op&&r.weightMode===p.weightMode&&r.minWeight>0&&Number.isFinite(r.maxDeviationMm);
+ if(op==='gordonSurface'&&!p.closedU&&!p.closedV)
+  return r?.kind===op&&r.weightMode===(p.weightMode??'compatible')&&r.minWeight>0&&Number.isFinite(r.maxDeviationMm)
+    &&r.orientationCheck==='adjacent-uv-v1';
  if(op==='variableBridge'&&p.midGuides?.length)
   return r?.kind===op&&r.controls?.midGuides?.length===p.midGuides.length&&r.seamQuality?.reached===true;
  return true;

@@ -16,6 +16,29 @@ const ref=refIndex=>({refIndex,edgeId:0});
 const params={uEdges:[0,1,2].map(ref),vEdges:[3,4].map(ref),closedU:false,closedV:false,toleranceMm:.001};
 const run=(edges,p)=>construct('gordonSurface',gordonSurface,edges,p,cad);
 const closeTo=(a,b,tol=1e-5)=>assert.ok(Math.abs(a-b)<=tol,`${a} vs ${b}`);
+test('opposing parameterizations of a planar frame cannot produce a triply covered face',()=>{
+  const {hold,close}=scope();
+  try{
+    const build=(low,mode)=>{
+      const high=low.map((_,i)=>1-low[4-i]);
+      const edges=[0,1,2,3].map(i=>{
+        const h=i%2?12:0;
+        const pts=(i%2?high:low).map(t=>hold(new oc.gp_Pnt(...(i<2?[t*12,h,0]:[h,t*12,0]))));
+        const c=hold(new oc.Geom_BSplineCurve(array(oc.NCollection_Array1_gp_Pnt,pts,hold),
+          array(oc.NCollection_Array1_double,[1,1.15,1.15,1.15,1],hold),
+          array(oc.NCollection_Array1_double,[0,1],hold),array(oc.NCollection_Array1_int,[5,5],hold),4,false,true));
+        return edgeOf(c,{oc,hold,cad});
+      });
+      return hold(run(edges,{...params,uEdges:[0,1].map(ref),vEdges:[2,3].map(ref),weightMode:mode}));
+    };
+    for(const mode of ['compatible','homogeneous']){
+      assert.throws(()=>build([0,.001,.002,.003,1],mode),e=>e.code==='FREEFORM_NETWORK'&&/折返|退化/.test(e.message));
+      const flat=build([0,.25,.5,.75,1],mode);
+      closeTo(flat.freeformReport.areaMm2,144);
+      assert.equal(flat.freeformReport.orientationCheck,'adjacent-uv-v1');
+    }
+  }finally{close();}
+});
 function guides(hold,heights=[1,2,3],reverse=-1){
   const arcs=heights.map((h,i)=>{
     const x=i===reverse?6:-6,y=i*5;
