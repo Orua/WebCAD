@@ -1,5 +1,6 @@
 import { prepareReferenceProfile, checkShape } from '../../reference-profile-wires.js';
 import { maxWireCornerDegrees, SHARP_CORNER_DEGREES, sharpSweepMessage } from '../sweep-continuity.js';
+import { checkSweepIntersections } from '../sweep-intersections.js';
 import { buildReferenceLoft } from '../../reference-profile-loft.js';
 import { validMaterialSolid as validSolid, validateMaterialChange } from './material-validation.js';
 
@@ -123,7 +124,7 @@ function prepareSweepPath(shape, cad) {
     }
     finally { dispose(curve); }
     const length = Math.hypot(...tangent); if (!Number.isFinite(length) || length <= 1e-12) fail('路径起点切线无效');
-    return { wire, closed, maxCornerDeg: maxWireCornerDegrees(wire, {closed}), start, tangent: tangent.map(value => value / length), release: () => resources.reverse().forEach(dispose) };
+    return { wire, closed, segmented: edges.length > 1, maxCornerDeg: maxWireCornerDegrees(wire, {closed}), start, tangent: tangent.map(value => value / length), release: () => resources.reverse().forEach(dispose) };
   } catch (error) { resources.reverse().forEach(dispose); throw error; }
 }
 
@@ -132,10 +133,14 @@ function sweepProfileWithHoles(profile, path, cad, options) {
   let tool, cavity, hollow;
   try {
     tool = cad.genericSweep(profile.wire, path.wire, options);
+    // A returning span can cross the previous one away from their shared
+    // seam. Validate each transported boundary before any material change.
+    if (path.segmented) checkSweepIntersections(tool, cad);
     for (const wire of wires) {
       if (wire.isSame(profile.wire)) continue;
       const before = validSolid(tool, cad, '外部扫掠');
       cavity = cad.genericSweep(wire, path.wire, options);
+      if (path.segmented) checkSweepIntersections(cavity, cad);
       const cavityVolume = validSolid(cavity, cad, '内孔扫掠');
       hollow = tool.cut(cavity);
       const after = validSolid(hollow, cad, '保留内孔的扫掠');

@@ -106,6 +106,28 @@ test('saved circular arc path remains exact and produces measured curved sweep',
   } finally { [result, path, section, sectionEdge].forEach(dispose); }
 });
 
+test('returning arc cannot double count an earlier span of a tilted saved rectangle', () => {
+  const [hold,release]=cad.localGC();
+  try {
+    const polar=d=>[13*Math.cos(d*Math.PI/180),13*Math.sin(d*Math.PI/180),0];
+    const route=d=>{
+      const line=hold(cad.makeLine([13,-13,0],polar(0)));
+      const arc=hold(cad.makeThreePointArc(polar(0),polar(d/2),polar(d)));
+      return hold(cad.assembleWire([line,arc]).rotate(55,[0,0,0],[1,0,0]));
+    };
+    const section=hold(rectangle([11.4,-1.4],3.5,2.8).rotate(90,[0,0,0],[1,0,0]).translate(0,-13,0)
+      .rotate(55,[0,0,0],[1,0,0]));
+    const sources=[section,route(345)],before=snapshot(sources);
+    assert.throws(()=>buildProfileSweep(sources,{},cad),
+      error=>error.code==='PROFILE_SWEEP_INVALID'&&/自交/.test(error.message));
+    assert.deepEqual(snapshot(sources),before);
+    const good=hold(buildProfileSweep([section,route(242)],{},cad));
+    valid(good);
+    // The uncentred section follows a centroid radius of 13.15 mm.
+    near(cad.measureVolume(good),3.5*2.8*(13+13.15*242*Math.PI/180));
+  } finally { release(); }
+});
+
 test('saved B-spline path sweeps without replacing it with polyline geometry', () => {
   const path = cad.makeBSplineApproximation([[0, 0, 0], [0, 0, 4], [2, 1, 8], [3, 2, 12]], { tolerance: 0.001 });
   const curve = path.curve; let origin, normal;
