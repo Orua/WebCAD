@@ -210,6 +210,28 @@ test('reject transverse and longitudinal folds even when the hard constraints we
   assert.deepEqual(sources.map(s=>s.serialize()),saved);
 });
 
+test('a guided bridge must remain regular along the rail between successive U checks',t=>{
+  const {make,reader,hold}=setup(t);
+  const parts=polys.map(poly=>hold(cad.makePolygon(poly.map(([x,y])=>[x,y,0]))));
+  const saved=parts.map(s=>s.serialize());
+  const bridge=(d,order)=>make({orderA:order,orderB:order,
+    midGuides:[.267,.306,.437,.532,.648].map((u,i)=>[u,12*(1-u)+d*[1,1,0,1,-1][i],4,0])
+  },parts);
+  // At d=.824 the old input grid showed positive signed area while three
+  // parameters near (.4795,.5) mapped to the same point on the finished face.
+  for(const order of ['G0','G1','G2']){
+    assert.throws(()=>bridge(.824,order),e=>{
+      const r=e.report?.regularity;
+      return e.code==='FREEFORM_TOLERANCE'&&r?.method==='surface-jacobian-hull-v1'&&
+        r.uRange[0]>.45&&r.uRange[1]<.51&&r.vRange[0]>.4&&r.vRange[1]<.6;
+    });
+    const valid=bridge(.81,order);
+    assert.ok(valid.freeformReport.controls.regularity.patches>0);
+    near(reader(valid).jet(.4795,.5)[1][0],-.182678805576,1e-6);
+  }
+  assert.deepEqual(parts.map(s=>s.serialize()),saved);
+});
+
 test('reject double G2 bridges reversing between V samples on the final guided surface',t=>{
   const {make,reader,hold}=setup(t),parts=flatSupports(hold),saved=parts.map(s=>s.serialize());
   const bridge=(k,y)=>make({reverse:false,tensionsA:[k],tensionsB:[k],midGuides:[[.5,6,y,0]]},parts);

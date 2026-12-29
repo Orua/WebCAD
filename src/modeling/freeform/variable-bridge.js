@@ -1,6 +1,7 @@
 import {connectorJet} from './surface-bridge.js';
 import {applyMidGuides,bridgeCheckStations,readMidGuides} from './bridge-guides.js';
 import {bridgeProgressGuard,bridgeTensionGuard,validBridgeTension} from './bridge-regularity.js';
+import {surfaceRegularity} from './surface-regularity.js';
 import {bridgeSeamQuality} from './continuity/bridge-seams.js';
 import {interpolateStations} from '../../uniform-surface-grid.js';
 import {makeSurface} from '../../workbench/bspline-solid.js';
@@ -212,6 +213,7 @@ export function variableBridge(p,ctx){
       '过渡截面可能在采样站之间折返或退化，请调整 midGuides 内点或张力。'),
       {code:'FREEFORM_TOLERANCE',report:{controls:controlReport,seamQuality}});
   }
+  controlReport.regularity=surfaceRegularity(surface,ctx,'FREEFORM_TOLERANCE');
   return {shapes:[face],report:{maxGapMm,
     maxAngleDeg:pureG0?null:maxAngleDeg,
     curvatureErrorPerMm:first.continuity==='G2'||second.continuity==='G2'?curvatureErrorPerMm:null,
