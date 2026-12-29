@@ -109,6 +109,61 @@ test('open thin plate accepts a valid inward wall thicker than half its height',
   }finally{faces.forEach(dispose);dispose(result);dispose(source);}
 });
 
+test('a shallow circular shell keeps its floor unless both caps are removed',()=>{
+  const radius=6.5,height=.85,angle=31*Math.PI/180;
+  for(const axis of [[0,0,1],[Math.sin(angle),0,Math.cos(angle)]]){
+    const source=cad.makeCylinder(radius,height,[0,0,0],axis),faces=source.faces;
+    const axial=face=>{
+      const center=face.center;
+      try{return center.toTuple().reduce((sum,v,i)=>sum+v*axis[i],0);}
+      finally{dispose(center);}
+    };
+    try{
+      const top=faces.findIndex(face=>face.geomType==='PLANE'&&axial(face)>height/2);
+      const bottom=faces.findIndex(face=>face.geomType==='PLANE'&&axial(face)<height/2);
+      assert.ok(top>=0&&bottom>=0);
+      const before=source.serialize();
+      for(const faceId of [top,bottom]){
+        for(const thickness of [height,1.1])
+          assert.throws(()=>buildShell(source,{thickness,faceIds:[faceId]},oc,cad),
+            error=>error.code==='GEOMETRY_INVALID'&&/开口.*底面/.test(error.message));
+      }
+      assert.throws(()=>buildShell(source,{thickness:1.1,faceIds:[top,top]},oc,cad),
+        error=>error.code==='GEOMETRY_INVALID'&&/开口.*底面/.test(error.message));
+      assert.equal(source.serialize(),before);
+      for(const thickness of [.3,.65,-1.1]){
+        const result=buildShell(source,{thickness,faceIds:[top]},oc,cad),walls=result.faces;
+        try{
+          const floor=walls.filter(face=>face.geomType==='PLANE'&&Math.abs(axial(face)-thickness)<1e-6);
+          assert.equal(floor.length,1);
+          if(thickness>0){
+            const expected=Math.PI*(radius**2*height-(radius-thickness)**2*(height-thickness));
+            assert.ok(Math.abs(volume(result)-expected)<1e-6);
+          }
+        }finally{walls.forEach(dispose);dispose(result);}
+      }
+      const tube=buildShell(source,{thickness:1.1,faceIds:[top,bottom]},oc,cad);
+      try{assert.ok(Math.abs(volume(tube)-Math.PI*(radius**2-(radius-1.1)**2)*height)<1e-6);}
+      finally{dispose(tube);}
+    }finally{faces.forEach(dispose);dispose(source);}
+  }
+});
+
+test('a shallow frustum rejects inward thickness that consumes the retained floor',()=>{
+  const profile=cad.makePolygon([[0,0,0],[6.5,0,0],[6.2,0,.85],[0,0,.85]]);
+  const source=cad.revolution(profile,[0,0,0],[0,0,1],360),faces=source.faces;
+  try{
+    const top=faces.findIndex(face=>face.geomType==='PLANE'&&face.center.z>.8);
+    assert.ok(top>=0);
+    for(const thickness of [.85,1.1])
+      assert.throws(()=>buildShell(source,{thickness,faceIds:[top]},oc,cad),
+        error=>error.code==='GEOMETRY_INVALID'&&/开口.*底面/.test(error.message));
+    const result=buildShell(source,{thickness:.65,faceIds:[top]},oc,cad),walls=result.faces;
+    try{assert.ok(walls.some(face=>face.geomType==='PLANE'&&Math.abs(face.center.z-.65)<1e-6));}
+    finally{walls.forEach(dispose);dispose(result);}
+  }finally{faces.forEach(dispose);dispose(source);dispose(profile);}
+});
+
 test('valid explicit chamfer may remove more than 65 percent of a body',()=>{
   const source=cad.makeBox([0,0,0],[10,10,10]),before=source.serialize();
   let result;

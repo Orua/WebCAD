@@ -13,30 +13,60 @@ function preciseVolume(shape,oc){
     return volume;
   }finally{dispose(properties);}
 }
+
+// With one axial cap open, the retained cap offsets by one thickness.
+// OCCT can still return a topologically valid through-wall when it consumes
+// the remaining cavity height. Use the two cap planes in the part's frame.
+function requireCircularShellFloor(shape,params){
+  const thickness=Number(params?.thickness);
+  if(!Number.isFinite(thickness)||thickness<=0||!Array.isArray(params.faceIds))return;
+  const openings=new Set(params.faceIds),id=params.faceIds[0];
+  if(openings.size!==1||!Number.isInteger(id))return;
+  const held=[],hold=value=>{held.push(value);return value;};
+  try{
+    const faces=shape.faces.map(hold),opening=faces[id];
+    if(faces.length!==3||opening?.geomType!=='PLANE')return;
+    const caps=faces.filter(face=>face.geomType==='PLANE');
+    if(caps.length!==2||!faces.some(face=>['CYLINDRE','CONE'].includes(face.geomType)))return;
+    const bottom=caps.find(face=>face!==opening);
+    const n=hold(opening.normalAt()).toTuple(),b=hold(bottom.normalAt()).toTuple();
+    if(Math.hypot(...n.map((v,i)=>v+b[i]))>1e-8)return;
+    const rim=hold(opening.center).toTuple(),floor=hold(bottom.center).toTuple();
+    const delta=rim.map((v,i)=>v-floor[i]),height=delta.reduce((sum,v,i)=>sum+v*n[i],0);
+    if(height<=0||Math.hypot(...delta.map((v,i)=>v-height*n[i]))>1e-6)return;
+    if(thickness>=height-1e-7)
+      invalid(`向内抽壳的壁厚必须小于开口到保留底面的距离（${Number(height.toFixed(7))} mm）。`);
+  }finally{held.reverse().forEach(dispose);}
+}
+
 export function buildShell(shape,params,oc,cad,finish,profileLoft=false){
   const stock=Array.isArray(params?.faceIds)&&circularStock(shape,params.faceIds,'cap',cad);
-  if(!stock){
-    try{return shellOnSupport(shape,params,oc,cad);}
-    catch(error){
-      if(params?.faceIds?.length!==1||!Number.isFinite(params.thickness)||!params.thickness||
-          error instanceof WebAssembly.RuntimeError||error instanceof RangeError)throw error;
-      if(params.thickness<0){
-        const faces=shape.faces;
-        try{
-          if(faces.length&&faces.every(face=>face.geomType==='PLANE'))
-            return shellOnSupport(shape,params,oc,cad,true);
-        }finally{faces.forEach(dispose);}
-      }
-      const fallback=(finish&&shellBeforeFinish(shape,params,finish,oc,cad))??roundedShell(shape,params,oc,cad,profileLoft);
-      if(!fallback){
-        if(error.message?.includes('shape has not type'))invalid('抽壳未生成有效实体，原件已保留。请检查壁厚、开口与相邻圆角。');
-        throw error;
-      }
-      return fallback;
-    }
+  if(stock){
+    try{
+      const normalized={...params,faceIds:stock.faceIds};
+      requireCircularShellFloor(stock.shape,normalized);
+      return shellOnSupport(stock.shape,normalized,oc,cad);
+    }finally{dispose(stock.shape);}
   }
-  try{return shellOnSupport(stock.shape,{...params,faceIds:stock.faceIds},oc,cad);}
-  finally{dispose(stock.shape);}
+  requireCircularShellFloor(shape,params);
+  try{return shellOnSupport(shape,params,oc,cad);}
+  catch(error){
+    if(params?.faceIds?.length!==1||!Number.isFinite(params.thickness)||!params.thickness||
+        error instanceof WebAssembly.RuntimeError||error instanceof RangeError)throw error;
+    if(params.thickness<0){
+      const faces=shape.faces;
+      try{
+        if(faces.length&&faces.every(face=>face.geomType==='PLANE'))
+          return shellOnSupport(shape,params,oc,cad,true);
+      }finally{faces.forEach(dispose);}
+    }
+    const fallback=(finish&&shellBeforeFinish(shape,params,finish,oc,cad))??roundedShell(shape,params,oc,cad,profileLoft);
+    if(!fallback){
+      if(error.message?.includes('shape has not type'))invalid('抽壳未生成有效实体，原件已保留。请检查壁厚、开口与相邻圆角。');
+      throw error;
+    }
+    return fallback;
+  }
 }
 
 // On a loft with a small exterior round, offsetting the round itself can

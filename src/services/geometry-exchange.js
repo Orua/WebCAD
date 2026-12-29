@@ -165,13 +165,17 @@ export function localCheckpointFingerprint(document,featureId,consumerKernelBuil
  const rows=[...seen].map(id=>byId.get(id));
  const ops=rows.map(row=>row.op);
  const chain=new Set(ops);
+ const inwardSingleOpening=rows.some(({op,params})=>op==='shell'&&params?.thickness>0&&
+   Array.isArray(params.faceIds)&&new Set(params.faceIds).size===1);
  const solverRevision=rows.some(row=>row.op==='surfaceFill'&&usesUnconstrainedSmoothBoundary(row.params))?'planar-spline-boundary-1':
    needsGeometryChecks(chain)?'geometry-checks-5':
    needsSupportRevision(chain)?'surface-support-4':
    ops.some(op=>checkedSolvers.has(op))?'bounded-surface-3':
    ops.some(op=>revisedSolvers.has(op))?'path-surface-2':null;
  return contractHash({recipe:geometryRecipeFingerprint(document,featureId,consumerKernelBuildId),upstreamArtifacts:artifacts,
-  semanticVersion:LOCAL_REBUILD_SEMANTICS,...(solverRevision?{solverRevision}:{})});
+  semanticVersion:LOCAL_REBUILD_SEMANTICS,...(solverRevision?{solverRevision}:{}),
+  // Analytic cap topology is only known after rebuilding the source body.
+  ...(inwardSingleOpening?{shellFloorRevision:1}:{})});
 }
 export function compiledCheckpointBytes(document,feature,sourceBytes){
  const c=feature.compiledCheckpoint;if(!c)return null;

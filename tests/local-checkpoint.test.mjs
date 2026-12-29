@@ -75,6 +75,25 @@ test('older smooth point fill and downstream cut checkpoints expire without chan
   }
 });
 
+test('old single-opening inward shell checkpoints and descendants are rebuilt',()=>{
+  const shell={id:'cup',op:'shell',params:{},refs:['stock']};
+  const d={imports:{},features:[{id:'stock',op:'cylinder',params:{radius:6.5,height:.85},refs:[]},
+    shell,{id:'use',op:'cut',params:{},refs:['cup','tool']},{id:'tool',op:'box',params:{},refs:[]}]};
+  for(const [params,changed] of [
+    [{thickness:.85,faceIds:[1]},true],
+    [{thickness:1.1,faceIds:[1,1]},true],
+    [{thickness:1.1,faceIds:[1,2]},false],
+    [{thickness:-1.1,faceIds:[1]},false],
+  ]){
+    shell.params=params;
+    for(const [id,solverRevision] of [['stock',null],['cup',null],['use','geometry-checks-5']]){
+      const old=contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,
+        upstreamArtifacts:[],...(solverRevision?{solverRevision}:{})});
+      assert.equal(localCheckpointFingerprint(d,id)!==old,id!=='stock'&&changed);
+    }
+  }
+});
+
 test('pre-revision local BReps and their machined descendants rebuild without invalidating unrelated solids',async()=>{
   const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
   const a=new CadKernel(oc),b=new CadKernel(oc);
