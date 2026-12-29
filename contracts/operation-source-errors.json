@@ -543,6 +543,7 @@
       "src/modeling/freeform/construction-specs.js",
       "src/modeling/freeform/face-curves.js",
       "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/surface-area.js",
       "src/modeling/freeform/exact-input.js"
     ],
     "testIds": [
@@ -606,6 +607,7 @@
       "src/modeling/freeform/construction-specs.js",
       "src/modeling/freeform/face-curves.js",
       "src/modeling/freeform/shared-edge-bridge.js",
+      "src/modeling/surface-area.js",
       "src/modeling/freeform/exact-input.js"
     ],
     "testIds": [
@@ -753,10 +755,12 @@
     "sourcePaths": [
       "src/modeling/freeform/face-curves.js",
       "src/modeling/freeform/freeform-contracts.js",
+      "src/modeling/feature-references/sheet-support.js",
       "src/modeling/freeform/exact-input.js"
     ],
     "testIds": [
-      "tests/curve-construction.test.mjs"
+      "tests/curve-construction.test.mjs",
+      "tests/freeform-editor-references.test.mjs"
     ],
     "codes": [
       "FREEFORM_CURVE",

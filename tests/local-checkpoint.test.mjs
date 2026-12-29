@@ -21,6 +21,23 @@ test('solver guards reject old baked shapes and their descendants without expiri
   }
 });
 
+test('a new surface support invalidates previously checked cap and trim descendants only',()=>{
+  for(const [op,child,version,changed] of [
+    ['surfaceFill','replaceSurfacePatch','bounded-surface-3',true],
+    ['joinSurfaces','transform','bounded-surface-3',true],
+    ['gordonSurface','surfaceTrim','path-surface-2',true],
+    ['draftByPlane','shell',null,true],
+    ['pathPattern','faceHole','path-surface-2',true],
+    ['pathPattern','transform','path-surface-2',false],
+    ['curveSweep','transform','bounded-surface-3',false]
+  ]){
+    const d={imports:{},features:[{id:'base',op,params:{},refs:[]},{id:'use',op:child,params:{},refs:['base']}]};
+    const old=contractHash({recipe:geometryRecipeFingerprint(d,'use'),semanticVersion:LOCAL_REBUILD_SEMANTICS,
+      upstreamArtifacts:[],...(version?{solverRevision:version}:{})});
+    assert.equal(localCheckpointFingerprint(d,'use')!==old,changed,op+'/'+child);
+  }
+});
+
 test('pre-revision local BReps and their machined descendants rebuild without invalidating unrelated solids',async()=>{
   const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
   const a=new CadKernel(oc),b=new CadKernel(oc);

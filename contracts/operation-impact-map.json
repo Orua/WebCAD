@@ -2309,7 +2309,8 @@
         "src/modeling/freeform/construction-specs.js",
         "src/ui/forms/construction-fields.js",
         "src/modeling/freeform/face-curves.js",
-        "src/modeling/freeform/shared-edge-bridge.js"
+        "src/modeling/freeform/shared-edge-bridge.js",
+        "src/modeling/surface-area.js"
       ],
       "localImpact": "Merge full rectangular surfaces sharing compatible boundaries.",
       "servicesImpact": "Fixed local WASM. No native service change.",
@@ -2369,7 +2370,8 @@
         "src/modeling/freeform/construction-specs.js",
         "src/ui/forms/construction-fields.js",
         "src/modeling/freeform/face-curves.js",
-        "src/modeling/freeform/shared-edge-bridge.js"
+        "src/modeling/freeform/shared-edge-bridge.js",
+        "src/modeling/surface-area.js"
       ],
       "localImpact": "Develop a complete cylindrical or conical patch.",
       "servicesImpact": "Fixed local WASM. No native service change.",
@@ -2530,7 +2532,8 @@
       "sourcePaths": [
         "src/modeling/freeform/face-curves.js",
         "src/modeling/freeform/freeform-contracts.js",
-        "src/ui/forms/freeform-dialog.js"
+        "src/ui/forms/freeform-dialog.js",
+        "src/modeling/feature-references/sheet-support.js"
       ],
       "localImpact": "Trim parameter curves by the face and its holes.",
       "servicesImpact": "Fixed local; no Services or Native worker change.",
@@ -2539,7 +2542,8 @@
       "documentImpact": "Preserve sources and add exact edge geometry.",
       "cacheImpact": "All parameters and indexed source dependencies affect the result.",
       "requiredTests": [
-        "tests/curve-construction.test.mjs"
+        "tests/curve-construction.test.mjs",
+        "tests/freeform-editor-references.test.mjs"
       ]
     },
     {
@@ -3307,7 +3311,9 @@
         "src/rebuild-references.js",
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/feature-references/profile-support.js",
+        "src/modeling/feature-references/pattern-roles.js"
       ],
       "localImpact": "Drill inward from a planar face. Optional followFace is limited to verified parallel support planes with a recorded point.",
       "servicesImpact": "Local execution; no Services algorithm change",
@@ -3316,7 +3322,10 @@
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/oblique-profile-extrude.test.mjs",
+        "tests/pattern-and-section-regression.test.mjs",
+        "tests/freeform-editor-follow-face.test.mjs"
       ],
       "manualChecks": []
     },
@@ -3577,7 +3586,8 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/feature-references/profile-support.js"
       ],
       "localImpact": "Hollow body removing selected faces",
       "servicesImpact": "Shared Services routing and capability checks apply",
@@ -3586,7 +3596,8 @@
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/oblique-profile-extrude.test.mjs"
       ],
       "manualChecks": []
     },
@@ -3922,7 +3933,8 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/feature-references/sheet-support.js"
       ],
       "localImpact": "Normal offset of one face into a new solid",
       "servicesImpact": "Shared Services routing and capability checks apply",
@@ -3931,7 +3943,8 @@
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/freeform-editor-references.test.mjs"
       ],
       "manualChecks": []
     },
@@ -4054,7 +4067,8 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/feature-references/sheet-support.js"
       ],
       "localImpact": "按顺序选两个对象：第一个为待修剪面所在对象，第二个为实体刀具。填写第一对象的面编号；intersect 保留实体内部，cut 保留外部。保留源对象；不是任意曲线修剪或自动补面。",
       "servicesImpact": "Shared Services routing and capability checks apply",
@@ -4063,7 +4077,8 @@
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/freeform-editor-references.test.mjs"
       ],
       "manualChecks": []
     },
@@ -4367,7 +4382,8 @@
         "src/modeling/manufacturing/surface-fill.js",
         "src/modeling/manufacturing/surface-fill-contract.js",
         "src/ui/forms/surface-fill-dialog.js",
-        "src/cad-kernel.js"
+        "src/cad-kernel.js",
+        "src/modeling/feature-references/cap-support.js"
       ],
       "localImpact": "Build an exact elliptical plane or solve a closed boundary with points, guide edges and adjacent face continuity in local OCCT WASM. Check the finished surface before optional normal thickening.",
       "servicesImpact": "Fixed local execution for bounded input. No Services or Native worker dependency.",
@@ -4377,7 +4393,8 @@
       "cacheImpact": "Feature signatures bind parameters and source geometry. Regenerate the static catalog, docs and knowledge bundle together.",
       "requiredTests": [
         "tests/operation-contract.test.mjs",
-        "tests/surface-fill.test.mjs"
+        "tests/surface-fill.test.mjs",
+        "tests/freeform-editor-references-curves.test.mjs"
       ],
       "manualChecks": [
         "Use the localhost WebCAD tool to preview and apply samples driven by XYZ, guide edges and an adjacent face. Check precise geometry and rendered display."
