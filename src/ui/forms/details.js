@@ -133,7 +133,7 @@ export function detailDialog({op,state,openDialog,closeDialog,element,button,api
       retreat.parentElement.hidden=layout.value!=='setback';
       hub.parentElement.firstElementChild.textContent=layout.value==='setback'?'必填控制中心 X Y Z':'可选分区中心 X Y Z';
       boundaryGrade.parentElement.firstElementChild.textContent=layout.value!=='collar'?'内外连续性':'外圈连续性';
-      polygonHelp.textContent=layout.value==='setback'?'每条直边两端将按指定长度退让。选同向延伸的平面侧壁，中心应在所有端点高度之外。输出独立面壳，不裁原件。':layout.value==='network'?'指定每条边的支承面。联合求解内外缝，不达所选等级时不应用。':withBand()?'支承面必须与边相邻。第三列可在来源为单面时省略。外圈按指定等级验收，内缝单独报告。':'3–8 条边围成闭环，来源序号从 0 开始。整体裁剪保留外边及指定中心点，输出独立面。';
+      polygonHelp.textContent=layout.value==='setback'?'每条直边两端将按指定长度退让。选同向延伸的平面侧壁，中心应在所有端点高度之外。输出独立面壳，不裁原件。':layout.value==='network'?'指定每条边的支承面。联合求解内外缝，不达所选等级时不应用。':withBand()?'支承面必须与边相邻。第三列可在来源为单面时省略。外圈按指定等级验收，内缝单独报告。':layout.value==='single'?'3–8 条边围成闭环，来源序号从 0 开始。非共面整体裁剪只接受可投影成凸多边形的直线边；非共面曲边请用分片面壳。':'3–8 条边围成闭环，来源序号从 0 开始。分片面壳保留外边，只保证位置连续。';
     };layout.onchange();
     const faces=field('顶面与直壁面编号','','text',rim),center=field('中心 X Y','0 0','text',rim);
     const u=field('退让起点 U · 0.1–0.85',.5,'number',rim);

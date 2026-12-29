@@ -902,7 +902,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳，layout single 整体裁剪，collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补面。layout single 用于整体裁剪，非共面时只接收可稳定投影成凸多边形的直线边，非共面曲边可选 split 分片。collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。",
   "title": "跨面补口 / Patch opening",
   "category": "modification",
   "synonyms": [
@@ -912,7 +912,7 @@
     "patch Opening operation"
   ],
   "description": "跨面补口 / Patch opening",
-  "schemaHash": "sha256:531769ca484d4d656c1ff4e25a08b27f9f90d22fed2d32d2659c5041adc07fcd",
+  "schemaHash": "sha256:6e1827f77bcb83f5fcc883a9a9e28bc7c735f5d284aaca10555f7091cf76c40a",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -974,7 +974,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳，layout single 整体裁剪，collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。"
+    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补面。layout single 用于整体裁剪，非共面时只接收可稳定投影成凸多边形的直线边，非共面曲边可选 split 分片。collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -1130,7 +1130,7 @@
   "contract": {
     "purpose": "跨面补口 / Patch opening",
     "whenToUse": [
-      "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳，layout single 整体裁剪，collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。"
+      "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补面。layout single 用于整体裁剪，非共面时只接收可稳定投影成凸多边形的直线边，非共面曲边可选 split 分片。collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。"
     ],
     "whenNotToUse": [
       {
@@ -1707,7 +1707,7 @@
   },
   "purpose": "跨面补口 / Patch opening",
   "whenToUse": [
-    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳，layout single 整体裁剪，collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。"
+    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补面。layout single 用于整体裁剪，非共面时只接收可稳定投影成凸多边形的直线边，非共面曲边可选 split 分片。collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。"
   ],
   "whenNotToUse": [
     {
@@ -2299,5 +2299,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2c9539c0311b0d7c99802a693c67d420cd2fec98353c63a2afd9748f0009d90f"
+  "docsHash": "sha256:8380becfbd6b972e9ba28bbe8a7816038fd905ec278c18686b5b3f9959c6e2b9"
 }

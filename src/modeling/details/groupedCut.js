@@ -312,7 +312,9 @@ function solveGroup(stock, before, tools, p, cad, oc, report, emit) {
           closeVolume(tool.preparedVolumeMm3, tool.commonVolumeMm3, p, detail);
         }
         if (tool.removedVolumeMm3 <= p.minRemovedMm3) {
-          fail('NO_MATERIAL_REMOVED', 'Tool removes no new stock material.', {...detail, commonVolumeMm3: tool.commonVolumeMm3});
+          fail('NO_MATERIAL_REMOVED', `第 ${tool.tool} 把刀具（第 ${group} 组）未达到新增去料量。`, {
+            ...detail, commonVolumeMm3: tool.commonVolumeMm3, removedVolumeMm3: tool.removedVolumeMm3,
+          });
         }
       }
       if (remaining.size !== 1) fail('GEOMETRY_INVALID', 'Group must leave exactly one closed solid.', {group, solidCount: remaining.size});
@@ -358,7 +360,9 @@ export function build(sources, p, cad, oc, progress) {
       const time = now();
       const input = hold(copySolid(sources[i], cad, oc, i));
       const bounds = box(input, oc);
-      if (!overlaps(stockBox, bounds)) fail('NO_MATERIAL_REMOVED', 'Tool bounds are outside the stock.', {tool: i, commonVolumeMm3: 0});
+      if (!overlaps(stockBox, bounds)) fail('NO_MATERIAL_REMOVED', `第 ${i} 把刀具的包围盒与主体分离。`, {
+        tool: i, commonVolumeMm3: 0, removedVolumeMm3: 0,
+      });
       const originalVolumeMm3 = volume(input, oc);
       const split = splitSweep(input, cad, oc, cfg,stock);
       const shape = split ? hold(split.shape) : input;

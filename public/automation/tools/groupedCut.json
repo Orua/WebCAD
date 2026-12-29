@@ -69,7 +69,7 @@
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。检查 detailReport.groups 和 tools。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。成功时检查 detailReport.groups 和 tools。单把刀具因无新增去料被拒时，error.details 给出从 1 起算的 tool、toolId、已分组时的 group、与组初始主体的公共体积 commonVolumeMm3 和该刀具实际新增去料 removedVolumeMm3。",
   "title": "分组减料 / Grouped cut",
   "category": "modification",
   "synonyms": [
@@ -79,7 +79,7 @@
     "grouped Cut operation"
   ],
   "description": "分组减料 / Grouped cut",
-  "schemaHash": "sha256:775fbba4282e6bd1026ad63a0b1dc2586fa1293f2e626324f1155f8c641e8e3d",
+  "schemaHash": "sha256:ff9c26b348a3b5b1d5ea6d9043f3648f172434e165f8f45318be2607ceeb0158",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -140,7 +140,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。检查 detailReport.groups 和 tools。"
+    "第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。成功时检查 detailReport.groups 和 tools。单把刀具因无新增去料被拒时，error.details 给出从 1 起算的 tool、toolId、已分组时的 group、与组初始主体的公共体积 commonVolumeMm3 和该刀具实际新增去料 removedVolumeMm3。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -214,7 +214,7 @@
   "contract": {
     "purpose": "分组减料 / Grouped cut",
     "whenToUse": [
-      "第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。检查 detailReport.groups 和 tools。"
+      "第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。成功时检查 detailReport.groups 和 tools。单把刀具因无新增去料被拒时，error.details 给出从 1 起算的 tool、toolId、已分组时的 group、与组初始主体的公共体积 commonVolumeMm3 和该刀具实际新增去料 removedVolumeMm3。"
     ],
     "whenNotToUse": [
       {
@@ -415,7 +415,7 @@
   },
   "purpose": "分组减料 / Grouped cut",
   "whenToUse": [
-    "第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。检查 detailReport.groups 和 tools。"
+    "第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。成功时检查 detailReport.groups 和 tools。单把刀具因无新增去料被拒时，error.details 给出从 1 起算的 tool、toolId、已分组时的 group、与组初始主体的公共体积 commonVolumeMm3 和该刀具实际新增去料 removedVolumeMm3。"
   ],
   "whenNotToUse": [
     {
@@ -923,5 +923,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4f24f8ea58da28e8f46d2c19dd1707bcddfb8ae20ae362b1dbfbdd8018ba700f"
+  "docsHash": "sha256:78a758552a4311dc873c347efe9a47fc5424359e3605c077edbdd7dc9da08483"
 }

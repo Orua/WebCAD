@@ -1,9 +1,9 @@
 {
   "version": "2.2.0",
-  "buildId": "198db009a61acd4dc64c1c3a023dae92b1ed0239-src-458abfa701f37718-working",
+  "buildId": "5c76a46ab585f6315588f7cddaf8439fd79b5d07-src-5f7c6d6bade56f1f-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:fbd954c638d1af06e9c610525fbcfca67db29f68d1c6f6df9cf2fe0991c017ee",
-  "docsHash": "sha256:42f24a88000d9834e2649240bb5f101fa7503383db4461a5eb79f45d71f2993e",
+  "catalogHash": "sha256:af4604b4ba3ee1c7f408849645268ee3b740faaaec0884b540b97de47242b273",
+  "docsHash": "sha256:9e669cb77f4bedf19ecd686bf0167edb3f889ab3f8d33a49de3ac5e733aeef2e",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -165,7 +165,7 @@
       "label": "限界圆角",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:8ec754fc918020b642fd7e83542ecbb5b19cbc5c4d7d56b4920fe756814d1fdd",
+      "docsHash": "sha256:e3bece8941c290e5a5c37e6e53ad2c8973979e2cf7806f884e6ca4ab53724fed",
       "url": "tools/boundedFillet.json"
     },
     {
@@ -444,7 +444,7 @@
       "label": "分组减料",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:4f24f8ea58da28e8f46d2c19dd1707bcddfb8ae20ae362b1dbfbdd8018ba700f",
+      "docsHash": "sha256:78a758552a4311dc873c347efe9a47fc5424359e3605c077edbdd7dc9da08483",
       "url": "tools/groupedCut.json"
     },
     {
@@ -705,7 +705,7 @@
       "label": "跨面补口",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:2c9539c0311b0d7c99802a693c67d420cd2fec98353c63a2afd9748f0009d90f",
+      "docsHash": "sha256:8380becfbd6b972e9ba28bbe8a7816038fd905ec278c18686b5b3f9959c6e2b9",
       "url": "tools/patchOpening.json"
     },
     {
@@ -3707,7 +3707,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:eafeb96915d4433a0709863148ce5bb1c184aae1439e25d76080ce473d406111",
+      "docsHash": "sha256:c355bf4e44ad0b8fae71484a60fe7edde3876b86b78542ee5f14c02e1cfa43b2",
       "url": "docs/api.ui-coverage.md"
     },
     {

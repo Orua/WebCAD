@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:fbd954c638d1af06e9c610525fbcfca67db29f68d1c6f6df9cf2fe0991c017ee
+API 2.2.0 · sha256:af4604b4ba3ee1c7f408849645268ee3b740faaaec0884b540b97de47242b273
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -13022,7 +13022,7 @@ workbench.invokeExtension: contextPolicy=revision
       "getState"
     ],
     "method": "execute",
-    "usage": "修饰 → 限界圆角，整条直边、手动分段或按净空自动选段。单个内部区间可设置渐消或光顺收尾及单端占比，平面直边可输入多站半径。滚动球按指定区间验证主曲率。多棱交汇选择至少三条共顶点锐边，核对中心过渡。预览核对加工段、止口、扩链和保护面。"
+    "usage": "修饰 → 限界圆角，整条直边、手动分段或按净空自动选段。单个内部区间可设置渐消或光顺收尾及单端占比，平面直边可输入多站半径。滚动球按指定区间验证主曲率。多棱交汇选择至少三条共顶点锐边，核对中心过渡。预览核对加工段、止口、扩链和保护面。支承面冲突读 PROTECTED_SUPPORT，成形后保护面变化读 PROTECTED_FACE_CHANGED。"
   },
   "box": {
     "tools": [
@@ -13265,7 +13265,7 @@ workbench.invokeExtension: contextPolicy=revision
       "getState"
     ],
     "method": "execute",
-    "usage": "实体加工 → 分组减料。第一件为主体，随后 1–32 个独立刀具，整步原子提交。"
+    "usage": "实体加工 → 分组减料。第一件为主体，随后 1–32 个独立刀具，整步原子提交。刀具无新增去料时读错误中的序号、ID 及材料体积。"
   },
   "guidedLoft": {
     "tools": [
@@ -13536,7 +13536,7 @@ workbench.invokeExtension: contextPolicy=revision
       "getState"
     ],
     "method": "execute",
-    "usage": "曲面 → 跨面补口。rim 用闭合平背件，bridge 用两张独立来源面。默认直纹，G1 或 G2 可自动或手动分界、独立配对和指定对应点，预览检查实测接缝。空间双面补口按三维间距建壳或只输出补片。多边补面按来源与边号围出闭环，可选单面裁剪或指定相邻支承面做外围过渡带、联合光顺内外缝。允许改变补片外缘时可指定每端退让和控制中心。联合网络可按分片质量局部修整。双面跨接封底可审查曲率或限量光顺。"
+    "usage": "曲面 → 跨面补口。rim 用闭合平背件，bridge 用两张独立来源面。默认直纹，G1 或 G2 可自动或手动分界、独立配对和指定对应点，预览检查实测接缝。空间双面补口按三维间距建壳或只输出补片。多边补面按来源与边号围出闭环。非共面单面裁剪只收直线边，曲边可用分片面壳。可指定相邻支承面做外围过渡带、联合光顺内外缝。允许改变补片外缘时可指定每端退让和控制中心。联合网络可按分片质量局部修整。双面跨接封底可审查曲率或限量光顺。"
   },
   "pathPattern": {
     "tools": [
@@ -33344,7 +33344,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。固定半径倒圆超出支承范围时返回 BLEND_BUILD_FAILED，指定保护面受影响时返回 PROTECTED_FACE_CHANGED。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。固定半径倒圆超出支承范围时返回 BLEND_BUILD_FAILED。构造前发现所选支承面必须修剪且已指定保护时返回 PROTECTED_SUPPORT。成形复核发现指定保护面或其边界改变时返回 PROTECTED_FACE_CHANGED。",
   "title": "限界圆角 / Bounded fillet",
   "category": "modification",
   "synonyms": [
@@ -33354,7 +33354,7 @@ workbench.invokeExtension: contextPolicy=revision
     "bounded Fillet operation"
   ],
   "description": "限界圆角 / Bounded fillet",
-  "schemaHash": "sha256:85038f95073eaece104f693ebba942ef8f3cfc08ef979fee0106efc84be59973",
+  "schemaHash": "sha256:c47f88c596ea439c6e69cfc94d72b40034c57daea01dbd8ad5ed0ab40e6d0fda",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -33415,7 +33415,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。固定半径倒圆超出支承范围时返回 BLEND_BUILD_FAILED，指定保护面受影响时返回 PROTECTED_FACE_CHANGED。"
+    "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。固定半径倒圆超出支承范围时返回 BLEND_BUILD_FAILED。构造前发现所选支承面必须修剪且已指定保护时返回 PROTECTED_SUPPORT。成形复核发现指定保护面或其边界改变时返回 PROTECTED_FACE_CHANGED。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -33557,7 +33557,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "限界圆角 / Bounded fillet",
     "whenToUse": [
-      "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。固定半径倒圆超出支承范围时返回 BLEND_BUILD_FAILED，指定保护面受影响时返回 PROTECTED_FACE_CHANGED。"
+      "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。固定半径倒圆超出支承范围时返回 BLEND_BUILD_FAILED。构造前发现所选支承面必须修剪且已指定保护时返回 PROTECTED_SUPPORT。成形复核发现指定保护面或其边界改变时返回 PROTECTED_FACE_CHANGED。"
     ],
     "whenNotToUse": [
       {
@@ -34141,7 +34141,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "限界圆角 / Bounded fillet",
   "whenToUse": [
-    "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。固定半径倒圆超出支承范围时返回 BLEND_BUILD_FAILED，指定保护面受影响时返回 PROTECTED_FACE_CHANGED。"
+    "凸锐边用 autoRange 自动选段或 segments 明确范围。固定 R 默认平面止口，单段可显式选变径收尾 endMode 和 transitionFraction。严格球面接触选 radiusMode rolling 并指定 segments。双平面直边可用 radiusStations 多站变径。共顶点三条或更多完整边用 junction:true 等 R 交汇。核对区间、中心过渡和保护面。固定半径倒圆超出支承范围时返回 BLEND_BUILD_FAILED。构造前发现所选支承面必须修剪且已指定保护时返回 PROTECTED_SUPPORT。成形复核发现指定保护面或其边界改变时返回 PROTECTED_FACE_CHANGED。"
   ],
   "whenNotToUse": [
     {
@@ -34962,7 +34962,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8ec754fc918020b642fd7e83542ecbb5b19cbc5c4d7d56b4920fe756814d1fdd"
+  "docsHash": "sha256:e3bece8941c290e5a5c37e6e53ad2c8973979e2cf7806f884e6ca4ab53724fed"
 }
 ```
 
@@ -65185,7 +65185,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。检查 detailReport.groups 和 tools。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. 第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。成功时检查 detailReport.groups 和 tools。单把刀具因无新增去料被拒时，error.details 给出从 1 起算的 tool、toolId、已分组时的 group、与组初始主体的公共体积 commonVolumeMm3 和该刀具实际新增去料 removedVolumeMm3。",
   "title": "分组减料 / Grouped cut",
   "category": "modification",
   "synonyms": [
@@ -65195,7 +65195,7 @@ workbench.invokeExtension: contextPolicy=revision
     "grouped Cut operation"
   ],
   "description": "分组减料 / Grouped cut",
-  "schemaHash": "sha256:775fbba4282e6bd1026ad63a0b1dc2586fa1293f2e626324f1155f8c641e8e3d",
+  "schemaHash": "sha256:ff9c26b348a3b5b1d5ea6d9043f3648f172434e165f8f45318be2607ceeb0158",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -65256,7 +65256,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。检查 detailReport.groups 和 tools。"
+    "第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。成功时检查 detailReport.groups 和 tools。单把刀具因无新增去料被拒时，error.details 给出从 1 起算的 tool、toolId、已分组时的 group、与组初始主体的公共体积 commonVolumeMm3 和该刀具实际新增去料 removedVolumeMm3。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -65330,7 +65330,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "分组减料 / Grouped cut",
     "whenToUse": [
-      "第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。检查 detailReport.groups 和 tools。"
+      "第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。成功时检查 detailReport.groups 和 tools。单把刀具因无新增去料被拒时，error.details 给出从 1 起算的 tool、toolId、已分组时的 group、与组初始主体的公共体积 commonVolumeMm3 和该刀具实际新增去料 removedVolumeMm3。"
     ],
     "whenNotToUse": [
       {
@@ -65531,7 +65531,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "分组减料 / Grouped cut",
   "whenToUse": [
-    "第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。检查 detailReport.groups 和 tools。"
+    "第一件为主体，之后按顺序指定刀具体。逐组验证真实材料，全部通过后一次提交。成功时检查 detailReport.groups 和 tools。单把刀具因无新增去料被拒时，error.details 给出从 1 起算的 tool、toolId、已分组时的 group、与组初始主体的公共体积 commonVolumeMm3 和该刀具实际新增去料 removedVolumeMm3。"
   ],
   "whenNotToUse": [
     {
@@ -66039,7 +66039,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:4f24f8ea58da28e8f46d2c19dd1707bcddfb8ae20ae362b1dbfbdd8018ba700f"
+  "docsHash": "sha256:78a758552a4311dc873c347efe9a47fc5424359e3605c077edbdd7dc9da08483"
 }
 ```
 
@@ -96009,7 +96009,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳，layout single 整体裁剪，collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补面。layout single 用于整体裁剪，非共面时只接收可稳定投影成凸多边形的直线边，非共面曲边可选 split 分片。collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。",
   "title": "跨面补口 / Patch opening",
   "category": "modification",
   "synonyms": [
@@ -96019,7 +96019,7 @@ workbench.invokeExtension: contextPolicy=revision
     "patch Opening operation"
   ],
   "description": "跨面补口 / Patch opening",
-  "schemaHash": "sha256:531769ca484d4d656c1ff4e25a08b27f9f90d22fed2d32d2659c5041adc07fcd",
+  "schemaHash": "sha256:6e1827f77bcb83f5fcc883a9a9e28bc7c735f5d284aaca10555f7091cf76c40a",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -96081,7 +96081,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳，layout single 整体裁剪，collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。"
+    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补面。layout single 用于整体裁剪，非共面时只接收可稳定投影成凸多边形的直线边，非共面曲边可选 split 分片。collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。"
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -96237,7 +96237,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "跨面补口 / Patch opening",
     "whenToUse": [
-      "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳，layout single 整体裁剪，collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。"
+      "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补面。layout single 用于整体裁剪，非共面时只接收可稳定投影成凸多边形的直线边，非共面曲边可选 split 分片。collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。"
     ],
     "whenNotToUse": [
       {
@@ -96814,7 +96814,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "跨面补口 / Patch opening",
   "whenToUse": [
-    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补成独立面壳，layout single 整体裁剪，collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。"
+    "rim 使用闭合平背样条件。bridge 使用两张独立面，默认 G0。可用 continuity 选择 G1 或 G2，divisions 留空自动分段。可用 pairing 自适应配对并逐片求解，spatial 按三维间距补成曲面壳或独立补片，不封底。polygon 按 3–8 条闭环边补面。layout single 用于整体裁剪，非共面时只接收可稳定投影成凸多边形的直线边，非共面曲边可选 split 分片。collar 约束外圈，network 联合约束内外缝，显式 setback 允许补面边界退让。bridge 和 polygon 的联合网络可用 fairing 审查或限量优化。查接缝、漂移和输出类型。"
   ],
   "whenNotToUse": [
     {
@@ -97406,7 +97406,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:2c9539c0311b0d7c99802a693c67d420cd2fec98353c63a2afd9748f0009d90f"
+  "docsHash": "sha256:8380becfbd6b972e9ba28bbe8a7816038fd905ec278c18686b5b3f9959c6e2b9"
 }
 ```
 

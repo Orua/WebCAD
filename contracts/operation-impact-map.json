@@ -2073,6 +2073,9 @@
       "operation": "groupedCut",
       "semanticVersion": "1.0.0",
       "sourcePaths": [
+        "src/cad-kernel.js",
+        "src/operation-catalog.js",
+        "src/ui-api-coverage.js",
         "src/modeling/details/groupedCut.js",
         "src/ui/forms/details.js"
       ],
@@ -2080,7 +2083,7 @@
       "servicesImpact": "Local browser Worker only",
       "nativeImpact": "Existing bindings",
       "logoImpact": "None",
-      "contractImpact": "Typed feature, preview and detailReport plus local routing",
+      "contractImpact": "Preview and direct execution identify the cutter that failed to remove fresh stock, with its input index, body ID and measured material quantities. Success uses detailReport.",
       "documentImpact": "Keep editable parameters and report on replay",
       "cacheImpact": "Refresh public documentation and tool cards",
       "requiredTests": [
@@ -2095,6 +2098,8 @@
       "operation": "boundedFillet",
       "semanticVersion": "1.0.0",
       "sourcePaths": [
+        "src/operation-catalog.js",
+        "src/ui-api-coverage.js",
         "src/modeling/details/boundedFillet.js",
         "src/modeling/details/segmented-fillet.js",
         "src/modeling/details/soft-ends.js",
@@ -2107,7 +2112,7 @@
       "servicesImpact": "Local browser Worker only",
       "nativeImpact": "Existing bindings",
       "logoImpact": "None",
-      "contractImpact": "Typed feature, preview and detailReport plus local routing. A fixed radius that reaches beyond the support faces returns BLEND_BUILD_FAILED. Explicit protected face changes return PROTECTED_FACE_CHANGED.",
+      "contractImpact": "Document BLEND_BUILD_FAILED for a radius beyond the support, PROTECTED_SUPPORT when a protected support would be trimmed, and PROTECTED_FACE_CHANGED when validation detects a changed protected face or boundary.",
       "documentImpact": "Keep editable parameters and report on replay",
       "cacheImpact": "Refresh public documentation and tool cards",
       "requiredTests": [
@@ -2122,6 +2127,8 @@
       "operation": "patchOpening",
       "semanticVersion": "1.0.0",
       "sourcePaths": [
+        "src/operation-catalog.js",
+        "src/ui-api-coverage.js",
         "src/modeling/details/patchOpening.js",
         "src/modeling/details/smooth-bridge.js",
         "src/modeling/details/panel-bridge.js",
@@ -2136,7 +2143,7 @@
       "servicesImpact": "Local browser Worker only",
       "nativeImpact": "Existing bindings",
       "logoImpact": "None",
-      "contractImpact": "Typed feature, preview and detailReport plus local routing",
+      "contractImpact": "The card and form clarify that nonplanar single-face trimming requires straight edges. The split layout remains available for nonplanar curved boundaries.",
       "documentImpact": "Keep editable parameters and report on replay",
       "cacheImpact": "Refresh public documentation and tool cards",
       "requiredTests": [

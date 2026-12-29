@@ -324,10 +324,41 @@ test('grouped cut accounts for each tool and refuses an empty or cancelled step'
   const result=hold(cut([block,a,b],{},cad,oc));
   assert.equal(result.detailReport.groups.length,2);
   assert.ok(Math.abs(result.detailReport.removedVolumeMm3-8*Math.PI)<1e-6);
-  assert.throws(()=>cut([block,a,a],{},cad,oc),{code:'NO_MATERIAL_REMOVED'});
+  assert.throws(()=>cut([block,a,a],{},cad,oc),error=>{
+    assert.equal(error.code,'NO_MATERIAL_REMOVED');
+    assert.equal(error.details.tool,2);
+    assert.equal(error.details.group,1);
+    assert.ok(Math.abs(error.details.commonVolumeMm3-4*Math.PI)<1e-7);
+    assert.equal(error.details.removedVolumeMm3,0);
+    return true;
+  });
   assert.throws(()=>cut([block,a,b],{},cad,oc,phase=>{if(phase==='group-verified')throw Object.assign(Error('cancelled'),{code:'CANCELLED'});}),{code:'CANCELLED'});
   assert.equal(before,block.serialize());
 }));
+test('grouped cut failure ties the actual cutter back to its request reference',async()=>{
+  const kernel=new CadKernel(oc);
+  const block=cad.makeBox([0,0,0],[30,18,4]),a=cad.makeBox([7,6,-1],[12,12,5]);
+  const duplicate=cad.deserializeShape(a.serialize()),c=cad.makeCylinder(1.4,6,[22,9,-1]);
+  const outside=cad.makeBox([40,0,0],[42,2,5]);
+  const sources=new Map([['stock',block],['first',a],['separate',c],['repeat',duplicate],['outside',outside]]);
+  try{
+    const failure=async refs=>kernel.operation({op:'groupedCut',refs,params:{}},sources,{});
+    for(const refs of [['stock','first','repeat'],['stock','first','separate','repeat'],['stock','first','outside']]){
+      const index=refs.length-1,toolId=refs[index];
+      await assert.rejects(failure(refs),error=>{
+        assert.equal(error.code,'NO_MATERIAL_REMOVED');
+        assert.equal(error.path,`args.refs[${index}]`);
+        assert.ok(error.message.includes(`第 ${index} 把刀具`));
+        const expected={tool:index,commonVolumeMm3:toolId==='repeat'?120:0,removedVolumeMm3:0,toolId};
+        if(toolId==='repeat')expected.group=1;
+        assert.deepEqual(error.details,expected);
+        assert.equal(error.report.toolId,toolId);
+        return true;
+      });
+    }
+    assert.ok(Math.abs(cad.measureVolume(block)-2160)<1e-7);
+  }finally{[outside,c,duplicate,a,block].forEach(shape=>shape.delete());kernel.dispose();}
+});
 test('two independent loops can be bridged and sealed without moving the protected surface',()=>owned(hold=>{
   const ring=(r,center)=>hold(cad.assembleWire([hold(cad.makeCircle(r,center))]));
   const top=hold(cad.addHolesInFace(hold(cad.makeFace(ring(8,[0,0,4]))),[ring(3.4,[1,-.2,4])]));

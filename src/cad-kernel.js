@@ -370,7 +370,13 @@ export class CadKernel {
         }catch(error){
           if(isWasmMemoryError(error))throw error;
           const code=/^[A-Z][A-Z_0-9]+$/.test(error?.code)?error.code:'GEOMETRY_INVALID';
-          throw Object.assign(new Error(error.message||'精确造型未通过验证'),{code,report:{operation:feature.op,reason:error.code,...(error.detailReport||error.details)}});
+          const report={operation:feature.op,reason:error.code,...(error.detailReport||error.details)};
+          if(feature.op==='groupedCut'&&code==='NO_MATERIAL_REMOVED'&&Number.isInteger(report.tool)&&refs[report.tool]){
+            // refs[0] is stock. The one-based cutter number indexes refs directly.
+            const details={...error.details,toolId:refs[report.tool]};
+            throw Object.assign(new Error(error.message),{code,path:`args.refs[${report.tool}]`,details,report:{...report,toolId:details.toolId}});
+          }
+          throw Object.assign(new Error(error.message||'精确造型未通过验证'),{code,report});
         }
       }
       case 'meshReconstruct': return reconstructMesh(source(),p,cad);
