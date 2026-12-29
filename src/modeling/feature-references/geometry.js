@@ -341,7 +341,21 @@ export function revolutionRoles(geometry,shape,cad){
 // the current Boolean wall's producer and the actual cutter surface to agree.
 // The directed opening distinguishes the two ends of a through cut.
 export function cutRimRoles(geometry,shape,cad,source,inputs,history){
-  const tools=source.refs.slice(1).filter(id=>history?.get(id)?.op==='cylinder');
+  // A placement creates a separate tool instance but keeps its cylinder
+  // ancestry. Include both, so replacing the seed at unchanged coordinates
+  // cannot transfer a previously selected rim.
+  const paths=new Map();
+  for(const id of source.refs.slice(1)){
+    let f=history?.get(id);
+    const chain=[],seen=new Set();
+    while(f&&['transform','copy','mirror'].includes(f.op)&&f.refs?.length===1&&!seen.has(f)){
+      seen.add(f);
+      chain.push([f.op,f.refs[0]]);
+      f=history.get(f.refs[0]);
+    }
+    if(f?.op==='cylinder')paths.set(id,chain);
+  }
+  const tools=[...paths.keys()];
   if(!tools.length)return geometry;
   const origins=blendContext(shape).provenance.faceOrigins;
   const owned=[],hold=item=>{owned.push(item);return item;};
@@ -372,7 +386,9 @@ export function cutRimRoles(geometry,shape,cad,source,inputs,history){
         origin.role!=='side'||wall.wireCount!==1)return {...e,role:null,exact:null};
       // Include the producer even in the exact signature. A legacy position
       // alone cannot establish which cutter occupied a coincident opening.
-      const role=JSON.stringify(['cut-rim',source.refs[0],owners[0],plane.normal.map(quantize),wall.orientation]);
+      const chain=paths.get(owners[0]);
+      const role=JSON.stringify(['cut-rim',source.refs[0],owners[0],plane.normal.map(quantize),wall.orientation,
+        ...(chain.length?[contractHash(chain)]:[])]);
       return {...e,role,exact:contractHash([e.exact,role]),selectionGuard:contractHash([role,e.supportKinds])};
     });
     return {...geometry,edges};

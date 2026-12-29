@@ -99,13 +99,15 @@ test('a single Gordon support keeps its trim, wall and isocurve through guide an
 
 test('a circular cut rim follows its cylinder across moves and exact exchanges, never a replacement cutter',async()=>{
   const kernel=new CadKernel(oc),cold=new CadKernel(oc),frame=createReferenceSystem();
-  const tool=(id,x)=>{
+  const tool=(id,x,mode)=>{
+    if(mode)return [feature('raw-'+id,'cylinder',{radius:1,height:8}),
+      feature(id,mode,{x,y:4,z:-1},['raw-'+id])];
     const p={radius:1,height:8};
     return {...feature(id,'cylinder',p),placement:resolvePlacement({version:1,frame:{
       kind:'snapshot',origin:[x,4,-1],quaternion:[0,0,0,1]},sourceAnchor:{kind:'model-origin'}},frame,'cylinder',p)};
   };
   const stock=feature('stock','box',{width:24,depth:8,height:6});
-  const plan=(tools,finish)=>({...documentFor([stock,...tools,feature('holes','cut',{},['stock',...tools.map(t=>t.id)]),
+  const plan=(tools,finish)=>({...documentFor([stock,...tools.flat(),feature('holes','cut',{},['stock',...tools.map(t=>Array.isArray(t)?t.at(-1).id:t.id)]),
     ...(finish?[finish]:[])]),referenceSystem:frame,version:4});
   const commit=async(doc,engine=kernel)=>{
     const result=await engine.rebuild(doc,{headless:true,captureReferences:true});
@@ -124,8 +126,8 @@ test('a circular cut rim follows its cylinder across moves and exact exchanges, 
     });}finally{edges.forEach(e=>e.delete());}
   };
   try{
-    for(const pair of [false,true]){
-      const start=pair?[tool('a',5),tool('b',19)]:[tool('a',5)];
+    for(const [pair,mode] of [[false],[true],[true,'transform'],[true,'copy']]){
+      const start=pair?[tool('a',5,mode),tool('b',19,mode)]:[tool('a',5)];
       await commit(plan(start));
       const edgeIds=rim(kernel,'holes',5,1);
       assert.equal(edgeIds.length,1);
@@ -133,7 +135,7 @@ test('a circular cut rim follows its cylinder across moves and exact exchanges, 
       const original=await commit(plan(start,finish));
       const picked=original.features.at(-1);
       const x=pair?19:9;
-      const moved=await commit(plan(pair?[tool('a',x),tool('b',5)]:[tool('a',x)],picked));
+      const moved=await commit(plan(pair?[tool('a',x,mode),tool('b',5,mode)]:[tool('a',x)],picked));
       await commit(await decodeProject(encodeProjectV4(moved)),cold);
       for(const engine of [kernel,cold]){
         assert.equal(rim(engine,'finish',x,1.25).length,1);
@@ -142,6 +144,13 @@ test('a circular cut rim follows its cylinder across moves and exact exchanges, 
         assert.equal(rim(engine,'finish',5,1.25).length,0);
       }
       const prior=kernel.activeShape('finish');
+      if(mode){
+        const replacement=tool('a',x,mode);
+        replacement[0].id='replacement';
+        replacement[1].refs=['replacement'];
+        await assert.rejects(commit(plan([replacement,tool('b',5,mode)],picked)),{code:'STALE_REFERENCE'});
+        assert.equal(kernel.activeShape('finish'),prior);
+      }
       await assert.rejects(commit(plan([tool('b',5)],picked)),{code:'STALE_REFERENCE'});
       assert.equal(kernel.activeShape('finish'),prior);
     }
