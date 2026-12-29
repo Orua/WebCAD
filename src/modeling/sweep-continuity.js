@@ -19,24 +19,19 @@ export function turnDegrees(a, b) {
   const cosine = Math.max(-1, Math.min(1, dot(left, right)));
   return Math.acos(cosine) * 180 / Math.PI;
 }
-function circleCenter(a, b, c) {
-  const ab = sub(b, a), ac = sub(c, a), normal = cross(ab, ac), scale = 2 * dot(normal, normal);
-  if (!(scale > EPS)) return null;
-  return a.map((value, index) => value + (cross(ac, normal)[index] * dot(ab, ab) - cross(ab, normal)[index] * dot(ac, ac)) / scale);
-}
 function segmentTangent(segment, atEnd) {
   const points = segment.points;
   if (segment.type === 'line') return unit(sub(points[1], points[0]));
   const [start, mid, end] = points;
-  const center = circleCenter(start, mid, end);
-  if (!center) return null;
-  const point = atEnd ? end : start;
-  const travel = atEnd ? sub(end, mid) : sub(mid, start);
-  const normal = unit(cross(sub(mid, start), sub(end, start)));
-  const radial = unit(sub(point, center));
-  if (!normal || !radial) return null;
-  const tangent = cross(normal, radial);
-  return dot(tangent, travel) >= 0 ? unit(tangent) : unit(mul(tangent, -1));
+  // The turn between the two unit chords is half the arc sweep. Rotate
+  // the end-to-end chord by +/- that angle without computing a remote
+  // circumcenter or comparing a quantity in mm^4 to an angular tolerance.
+  const a = unit(sub(mid, start)), b = unit(sub(end, mid)), chord = unit(sub(end, start));
+  if (!a || !b || !chord) return null;
+  const sineAxis = cross(a, b), cosine = dot(a, b);
+  if (!(norm(sineAxis) > EPS)) return null;
+  const radial = cross(sineAxis, chord);
+  return unit(chord.map((value,i) => value * cosine + (atEnd ? radial[i] : -radial[i])));
 }
 export function maxSegmentCornerDegrees(segments, {closed = true} = {}) {
   if (!Array.isArray(segments) || segments.length < 2) return 0;
