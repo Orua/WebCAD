@@ -174,6 +174,7 @@ export function localCheckpointFingerprint(document,featureId,consumerKernelBuil
    ops.some(op=>revisedSolvers.has(op))?'path-surface-2':null;
  return contractHash({recipe:geometryRecipeFingerprint(document,featureId,consumerKernelBuildId),upstreamArtifacts:artifacts,
   semanticVersion:LOCAL_REBUILD_SEMANTICS,...(solverRevision?{solverRevision}:{}),
+  ...(chain.has('draftByPlane')?{draftApexRevision:1}:{}),
   // Analytic cap topology is only known after rebuilding the source body.
   ...(inwardSingleOpening?{shellFloorRevision:1}:{})});
 }

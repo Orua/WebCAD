@@ -135,6 +135,45 @@ test('existing cone uses the specified target draft angle, not an incremental an
   }finally{[result,offset,offsetFace,source,face].forEach(dispose);}
 });
 
+test('draft refuses to cross the cone apex for upright and tilted circular stock',()=>{
+  const theta=25*Math.PI/180,limit=Math.atan2(7.3,9.6)*180/Math.PI;
+  const profile=cad.makePolygon([[0,0,0],[7.3,0,0],[5.1,0,9.6],[0,0,9.6]]);
+  const frustum=cad.revolution(profile,[0,0,0],[0,0,1],360);
+  const tilted=frustum.clone().rotate(25,[0,0,0],[0,1,0]);
+  const cylinder=cad.makeCylinder(5.8,9.4);
+  try{
+    for(const [source,type,angles,axis] of [
+      [frustum,'CONE',[limit,44],[0,0,1]],
+      [tilted,'CONE',[44],[Math.sin(theta),0,Math.cos(theta)]],
+      [cylinder,'CYLINDRE',[35],[0,0,1]],
+    ]){
+      const before=source.serialize(),ids=faceIds(source,face=>face.geomType===type);
+      assert.equal(ids.length,1);
+      for(const angle of angles)
+        assert.throws(()=>buildDraftByPlane(source,draft(ids,angle,{pullDirection:axis,neutralNormal:axis}),oc,cad),
+          error=>error.code==='GEOMETRY_INVALID'&&(angle===limit||/锥尖/.test(error.message)));
+      assert.equal(source.serialize(),before);
+    }
+    for(const [source,type,radius,height,angle,neutralZ] of [
+      [frustum,'CONE',7.3,9.6,35,0],
+      [cylinder,'CYLINDRE',5.8,9.4,27,0],
+      [cylinder,'CYLINDRE',5.8,9.4,-35,0],
+      [cylinder,'CYLINDRE',5.8,9.4,44,4.7],
+    ]){
+      const ids=faceIds(source,face=>face.geomType===type),tan=Math.tan(angle*Math.PI/180);
+      const bottom=radius+neutralZ*tan,top=radius-(height-neutralZ)*tan;
+      const result=buildDraftByPlane(source,draft(ids,angle,{neutralPoint:[0,0,neutralZ]}),oc,cad);
+      const faces=result.faces;
+      try{
+        close(exact(result,1).volume,Math.PI*height/3*(bottom**2+bottom*top+top**2));
+        const caps=faces.filter(face=>face.geomType==='PLANE').sort((a,b)=>center(a)[2]-center(b)[2]);
+        assert.equal(caps.length,2);
+        for(const [i,r] of [bottom,top].entries())close(cad.measureArea(caps[i]),Math.PI*r**2);
+      }finally{[...faces,result].forEach(dispose);}
+    }
+  }finally{[cylinder,tilted,frustum,profile].forEach(dispose);}
+});
+
 test('tangent face propagation requires complete explicit selection, with failure preserving exact source',()=>{
   const drawing=cad.draw([0,0]).lineTo([5,0]).lineTo([10,0]).lineTo([10,8]).lineTo([0,8]).close(),sketch=drawing.sketchOnPlane('XY'),source=sketch.extrude(6),snapshot=source.serialize(),ids=faceIds(source,face=>{const c=center(face);return Math.abs(c[1])<1e-7&&Math.abs(c[2]-3)<1e-7;});let result;
   try{

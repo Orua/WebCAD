@@ -233,6 +233,29 @@ function modifiedFaceIds(builder,faces,oc){
   }finally{[copy,list].forEach(dispose);}
 }
 
+function checkDraftConeTrims(shape,oc){
+  const faces=shape.faces;
+  try{
+    for(const face of faces){
+      if(face.geomType!=='CONE')continue;
+      let adaptor,point,du,dv;
+      try{
+        adaptor=new oc.BRepAdaptor_Surface(face.wrapped,true);
+        point=new oc.gp_Pnt();du=new oc.gp_Vec();dv=new oc.gp_Vec();
+        const {uMin,uMax,vMin,vMax}=face.UVBounds,u=(uMin+uMax)/2;
+        adaptor.D1(u,vMin,point,du,dv);
+        const first=[du.X(),du.Y(),du.Z()];
+        adaptor.D1(u,vMax,point,du,dv);
+        const last=[du.X(),du.Y(),du.Z()];
+        // At fixed U the angular derivative is proportional to signed radius.
+        // Opposed derivatives prove the trim crosses the apex, which BRepCheck can miss.
+        if(Math.min(Math.hypot(...first),Math.hypot(...last))>1e-9&&dot(first,last)<0)
+          fail('拔模后的圆锥面跨过锥尖。请减小角度或调整中性平面，使整个侧面保留在锥尖同一侧。','params.angleDeg');
+      }finally{[adaptor,point,du,dv].forEach(dispose);}
+    }
+  }finally{faces.forEach(dispose);}
+}
+
 /** Draft analytic side faces about a fixed world plane, with explicit scope. */
 export function buildDraftByPlane(source,p,oc,cad){
   paramsFor('draftByPlane',p);
@@ -261,7 +284,7 @@ export function buildDraftByPlane(source,p,oc,cad){
     }
     if(modified.size!==selected.size)fail('内核未接受全部指定拔模面');
     builder.Build();if(!builder.IsDone())fail('拔模无法重建有效的相邻边界；不支持改变拓扑的拔模');
-    raw=cad.cast(builder.Shape());result=orientedResult(raw,oc,cad);
+    raw=cad.cast(builder.Shape());checkDraftConeTrims(raw,oc);result=orientedResult(raw,oc,cad);
     const after=exactMeasures(result,oc,true);
     if(Math.abs(after.volume-before.volume)<=Math.max(1e-9,before.volume*1e-12))fail('拔模未产生可验证的体积变化');
     const ready=result;result=null;return ready;

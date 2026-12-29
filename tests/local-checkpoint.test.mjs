@@ -94,6 +94,20 @@ test('old single-opening inward shell checkpoints and descendants are rebuilt',(
   }
 });
 
+test('old plane drafts and their machined descendants recheck conical trims',()=>{
+  const draft={id:'draft',op:'draftByPlane',params:{faceIds:[0],angleDeg:44},refs:['stock']};
+  const d={imports:{},features:[{id:'stock',op:'cylinder',params:{radius:5.8,height:9.4},refs:[]},
+    draft,{id:'cut',op:'cut',params:{},refs:['draft','tool']},{id:'tool',op:'box',params:{},refs:[]}]};
+  for(const op of ['draftByPlane','draftFaces']){
+    draft.op=op;
+    for(const [id,solverRevision] of [['stock',null],['draft',null],['cut','geometry-checks-5']]){
+      const old=contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,
+        upstreamArtifacts:[],...(solverRevision?{solverRevision}:{})});
+      assert.equal(localCheckpointFingerprint(d,id)!==old,id!=='stock'&&op==='draftByPlane');
+    }
+  }
+});
+
 test('pre-revision local BReps and their machined descendants rebuild without invalidating unrelated solids',async()=>{
   const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
   const a=new CadKernel(oc),b=new CadKernel(oc);

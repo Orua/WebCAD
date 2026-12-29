@@ -4294,16 +4294,19 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/manufacturing/direct-modeling-tools.js"
       ],
       "localImpact": "Draft explicitly selected analytic faces about an explicit neutral plane",
       "servicesImpact": "Local execution; no Services algorithm change",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card",
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
-      "cacheImpact": "Feature signature/render cache and static contract hashes",
+      "cacheImpact": "Local BRep checkpoints and downstream draft-dependent shapes revalidate conical trims",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/direct-modeling-tools.test.mjs",
+        "tests/local-checkpoint.test.mjs"
       ],
       "manualChecks": []
     },
