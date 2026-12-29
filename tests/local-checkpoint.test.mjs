@@ -7,6 +7,33 @@ import {rebuildWithPool} from '../src/rebuild-dispatch.js';
 import {CadKernel} from '../src/cad-kernel.js';
 import {encodeProjectV4,decodeProject} from '../src/project-container.js';
 import {hasSurfaceSolveReport} from '../src/local-checkpoint-reports.js';
+import {contractHash} from '../src/contracts/operation-schema.js';
+import {geometryRecipeFingerprint,localCheckpointFingerprint,LOCAL_REBUILD_SEMANTICS} from '../src/services/geometry-exchange.js';
+
+test('pre-revision local BReps and their machined descendants rebuild without invalidating unrelated solids',async()=>{
+  const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
+  const a=new CadKernel(oc),b=new CadKernel(oc);
+  const doc={version:2,imports:{},features:[
+    {id:'pipe',op:'curveSweep',params:{pathType:'arc',radius:1,points:[[10,0,0],[0,10,0],[-10,0,0]]},refs:[]},
+    {id:'moved',op:'transform',params:{z:5},refs:['pipe']},
+    {id:'other',op:'box',params:{width:3,depth:4,height:5},refs:[]}]};
+  try{
+    await a.rebuild(doc,{headless:true});
+    const saved=a.bakeProject(doc,{thresholdMs:0}).document;
+    const upstream=saved.features[0].compiledCheckpoint;
+    for(const feature of saved.features){
+      const oldHash=contractHash({recipe:geometryRecipeFingerprint(saved,feature.id),semanticVersion:LOCAL_REBUILD_SEMANTICS,
+        upstreamArtifacts:feature.refs.map(id=>[id,upstream.artifactSha256,upstream.kernelBuildId,upstream.semanticVersion])});
+      assert.equal(oldHash===localCheckpointFingerprint(saved,feature.id),feature.id==='other');
+      feature.compiledCheckpoint.recipeFingerprint=oldHash;
+    }
+    const loaded=await decodeProject(encodeProjectV4(saved));
+    const result=await b.rebuild(loaded,{headless:true});
+    assert.deepEqual(result.compiledInvalidated,['pipe','moved']);
+    assert.deepEqual(result.compiledReuse,['other']);
+    assert.ok(Math.abs(result.bodies.find(body=>body.id==='moved').volume-10*Math.PI**2)<1e-5);
+  }finally{a.dispose();b.dispose();}
+});
 test('spine checkpoints must match the rail solver and prove continuous rail coverage',()=>{
   const p={pathType:'spine',spine:{kind:'bspline',pointsMm:[[0,0,0],[3,1,0],[6,0,0]]},
     stations:{count:9,distribution:'arcLength'},widthLaw:1,depthLaw:.5};
