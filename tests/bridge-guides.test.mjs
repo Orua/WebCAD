@@ -7,6 +7,17 @@ import {buildFittedSurface} from '../src/fitted-surface.js';
 import {construct} from '../src/modeling/freeform/construction.js';
 import {scope,tuple,validShape} from '../src/modeling/freeform/exact-input.js';
 import {variableBridge} from '../src/modeling/freeform/variable-bridge.js';
+import {hasSurfaceSolveReport} from '../src/local-checkpoint-reports.js';
+
+test('weighted bridges with guides need both continuous checks on a saved result',()=>{
+  const op='variableBridge',midGuides=[[.5,1,2,3]],params={localWeights:[[.5,.1,1,1]],midGuides};
+  const keep=controls=>hasSurfaceSolveReport({op,params},{freeformReport:{kind:op,seamQuality:{reached:true},controls:{midGuides,...controls}}});
+  const foldGuard={method:'bridge-progress-bernstein-v1',patches:1};
+  const tensionGuard={method:'bridge-tension-bernstein-v1',intervals:1};
+  assert.equal(keep({foldGuard}),false);
+  assert.equal(keep({tensionGuard}),false);
+  assert.equal(keep({foldGuard,tensionGuard}),true);
+});
 
 let oc;
 before(async()=>{
@@ -226,5 +237,48 @@ test('reject double G2 bridges reversing between V samples on the final guided s
   near(read.at(.5)[1],6.20);
   assert.ok(read.jet(.5,.702)[2][1]>0);
   assert.throws(()=>bridge(1.2,6.23),e=>e.code==='FREEFORM_TOLERANCE'&&e.report.controls.minProgress<0);
+  assert.deepEqual(parts.map(s=>s.serialize()),saved);
+});
+
+test('weighted tensions are checked between stations, including overlaps and inclusive bounds',t=>{
+  const {make,reader,hold}=setup(t),parts=flatSupports(hold),saved=parts.map(s=>s.serialize());
+  const method='bridge-tension-bernstein-v1',mid=.50390625,width=1/16;
+  const bridge=p=>make({reverse:false,...p},parts);
+  const weight=(a,c=mid)=>({tensionsA:[a],localWeights:[[c,width,1.5,1]]});
+  function reject(p,side,check){
+    assert.throws(()=>bridge(p),e=>{
+      assert.equal(e.code,'FREEFORM_CURVE');
+      assert.match(e.message,/局部加权后的张力/);
+      const g=e.report.controls.tensionGuard;
+      assert.equal(g.method,method);
+      assert.equal(g.reason,'out-of-range');
+      assert.equal(g.side,side);
+      check(g.t,g.value);
+      return true;
+    });
+  }
+  for(const c of [mid,.5])reject(weight(1.335,c),'A',(u,v)=>{near(u,c);near(v,2.0025);});
+  const midGuides=[[mid,6.046875,5.498567614747834,0]];
+  reject({...weight(1.335),midGuides},'A',(u,v)=>{near(u,mid);near(v,2.0025);});
+  // The two weight centers are individually safe. Their product peaks
+  // halfway between them, on neither a center nor a sampled station.
+  const pair=(a,b)=>[.5,.5078125].map(c=>[c,width,a,b]);
+  reject({tensionsA:[1.191],localWeights:pair(1.3,1)},'A',(u,v)=>{near(u,mid);near(v,2.001960591260842);});
+  reject({tensionsB:[.155],localWeights:pair(1,.8)},'B',(u,v)=>{near(u,mid);near(v,.09977982725874865);});
+  // Even a single bump can peak off-center on a nonconstant base law.
+  reject({...weight(1,.5),tensionsA:[1.033,1.633]},'A',(u,v)=>{
+    assert.ok(u>.5&&u<.5078125&&v>2);
+    near(v,(1.033+.6*u*u*(3-2*u))*(1+.5*(1-((u-.5)/width)**2)**3));
+  });
+  const safe=bridge(weight(1.33)),boundary=bridge({
+    tensionsA:[4/3],tensionsB:[.2],localWeights:[[mid,width,1.5,.5]]
+  });
+  for(const face of [safe,boundary]){
+    checkG2(face);
+    const g=face.freeformReport.controls.tensionGuard;
+    assert.equal(g.method,method);
+    assert.ok(g.intervals>0&&!g.reason);
+  }
+  near(reader(safe).at(mid)[1],5.489209683606456);
   assert.deepEqual(parts.map(s=>s.serialize()),saved);
 });

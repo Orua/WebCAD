@@ -13,6 +13,70 @@ function bisect(row){
   return [left,right.reverse()];
 }
 
+function binomial(n){
+  const row=[1];
+  for(let i=1;i<=n;i++)row.push(row[i-1]*(n+1-i)/i);
+  return row;
+}
+
+// Product in the Bernstein basis, with no power-basis conversion even
+// when all eight sextic bumps overlap (maximum degree 3 + 8 * 6).
+function product(a,b){
+  const m=a.length-1,n=b.length-1,x=binomial(m),y=binomial(n),z=binomial(m+n);
+  const out=Array(m+n+1).fill(0);
+  for(let i=0;i<=m;i++)for(let j=0;j<=n;j++)out[i+j]+=a[i]*b[j]*x[i]*y[j]/z[i+j];
+  return out;
+}
+
+function tensionPoles(values,weights,side,a,b){
+  const n=values.length-1;
+  let poles=[values[0]];
+  if(n){
+    // Restrict the smoothstep law to [a,b] using endpoint values and jets.
+    const i=Math.min(n-1,Math.floor(n*(a+b)/2)),delta=values[i+1]-values[i];
+    const x=n*a-i,y=n*b-i,at=t=>values[i]+delta*t*t*(3-2*t);
+    const step=t=>2*delta*t*(1-t)*(y-x);
+    poles=[at(x),at(x)+step(x),at(y)-step(y),at(y)];
+  }
+  for(const row of weights){
+    const [center,width]=row,gain=row[2+side]-1;
+    if(!gain||b<=center-width||a>=center+width)continue;
+    const l=(a-center)/width,r=(b-center)/width;
+    const q=[1-l*l,1-l*r,1-r*r]; // 1 - ((t - center) / width)^2
+    const bump=product(product(q,q),q).map(x=>1+gain*x);
+    poles=product(poles,bump);
+  }
+  return poles;
+}
+
+export const validBridgeTension=x=>x>=.1-1e-12&&x<=2+1e-12;
+
+export function bridgeTensionGuard(laws,weights){
+  const report={method:'bridge-tension-bernstein-v1',intervals:0};
+  function check(poles,a,b,depth){
+    report.intervals++;
+    if(poles.every(validBridgeTension))return;
+    for(const [t,value] of [[a,poles[0]],[b,poles.at(-1)]]){
+      if(!validBridgeTension(value))return {reason:'out-of-range',t,value};
+    }
+    if(depth>=44||report.intervals>=16384)return {reason:'uncertified',tRange:[a,b]};
+    const [left,right]=bisect(poles),mid=(a+b)/2;
+    return check(left,a,mid,depth+1)||check(right,mid,b,depth+1);
+  }
+  for(const [side,values] of laws.entries()){
+    const stops=new Set([0,1]);
+    for(let i=1;i<values.length-1;i++)stops.add(i/(values.length-1));
+    for(const [c,w] of weights)stops.add(c-w).add(c).add(c+w);
+    const knots=[...stops].sort((a,b)=>a-b);
+    for(let i=1;i<knots.length;i++){
+      const a=knots[i-1],b=knots[i];
+      const failure=check(tensionPoles(values,weights,side,a,b),a,b,0);
+      if(failure)return {...report,side:side?'B':'A',...failure};
+    }
+  }
+  return report;
+}
+
 // Sign of Sv · (S(u,1) - S(u,0)) on one cubic × sextic Bezier patch.
 // Multiply the two cubic Bernstein bases in U. V differentiation lowers
 // degree six to five. The positive chord-length divisor does not affect sign.

@@ -1,6 +1,6 @@
 import {connectorJet} from './surface-bridge.js';
 import {applyMidGuides,bridgeCheckStations,readMidGuides} from './bridge-guides.js';
-import {bridgeProgressGuard} from './bridge-regularity.js';
+import {bridgeProgressGuard,bridgeTensionGuard,validBridgeTension} from './bridge-regularity.js';
 import {bridgeSeamQuality} from './continuity/bridge-seams.js';
 import {interpolateStations} from '../../uniform-surface-grid.js';
 import {makeSurface} from '../../workbench/bspline-solid.js';
@@ -33,7 +33,6 @@ function score(row,method){
   return curvature.slice(1).reduce((sum,k,i)=>sum+Math.abs(k-curvature[i]),0);
 }
 function law(values,t){
-  need(values.every(v=>v>=.1&&v<=2),'各站张力须在 0.1–2 之间。');
   if(values.length===1)return values[0];
   const x=t*(values.length-1),i=Math.min(values.length-2,Math.floor(x)),a=x-i;
   return values[i]+(values[i+1]-values[i])*a*a*(3-2*a);
@@ -48,16 +47,22 @@ function controls(p) {
   const guides=[startGuideMm,endGuideMm];
   need(guides.every(g=>Array.isArray(g)&&(!g.length||g.length===3&&g.every(Number.isFinite))),
     '端部定位点须为三个世界坐标。');
+  const laws=[p.tensionsA,p.tensionsB];
+  need(laws.every(values=>values.every(v=>v>=.1&&v<=2)),'各站张力须在 0.1–2 之间。');
+  const tensionGuard=localWeights.length?bridgeTensionGuard(laws,localWeights):null;
+  if(tensionGuard?.reason)throw Object.assign(new Error(tensionGuard.reason==='out-of-range'?
+    '局部加权后的张力超出 0.1–2。':'无法确认局部加权后的张力在 0.1–2 内。'),
+    {code:'FREEFORM_CURVE',report:{controls:{tensionGuard}}});
   function tension(values,t,side) {
     let value=law(values,t);
     for(const row of localWeights){
       const r=(t-row[0])/row[1];
       if(Math.abs(r)<1)value*=1+(row[2+side]-1)*(1-r*r)**3;
     }
-    need(value>=.1-1e-12&&value<=2+1e-12,'局部加权后的张力超出 0.1–2。');
+    need(validBridgeTension(value),'局部加权后的张力超出 0.1–2。');
     return value;
   }
-  return {guides,midGuides,localWeights,tension,enabled:midGuides.length>0||localWeights.length>0||guides.some(v=>v.length)};
+  return {guides,midGuides,localWeights,tension,tensionGuard,enabled:midGuides.length>0||localWeights.length>0||guides.some(v=>v.length)};
 }
 
 // Elevate the exact quintic before changing only the central Bernstein
@@ -200,6 +205,7 @@ export function variableBridge(p,ctx){
   const seamAngles=seamQuality.edges.map(edge=>edge.maxAngleDeg).filter(Number.isFinite);
   seamQuality.maxAngleDeg=seamAngles.length?Math.max(...seamAngles):null;
   const controlReport=checkControls(face,controlStations,config,seamQuality,ctx,originalEnds);
+  if(config.tensionGuard)controlReport.tensionGuard=config.tensionGuard;
   if(guided){
     controlReport.foldGuard=bridgeProgressGuard(surface,ctx);
     if(controlReport.foldGuard.reason)throw Object.assign(new Error(
