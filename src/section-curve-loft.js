@@ -250,7 +250,8 @@ export function buildSectionCurveLoft(params,cad,rail=null,transition=null){
    }
    builder.SetMaxDegree(degree);
    const addPoint=(side)=>{
-     const source=side==='start'?stations[0]:stations.at(-1),cap=capShape(params[`${side}Cap`]);
+     // Cap rings and their apex use the same oriented, unit-length section normal.
+     const source=side==='start'?prepared[0]:prepared.at(-1),cap=capShape(params[`${side}Cap`]);
      const sign=side==='start'?-1:1,roundLength=cap.kind==='round'?cap.lengthMm:0,step=roundLength||Math.max(1e-4,Math.hypot(...stations.at(side==='start'?1:-2).centerMm.map((v,i)=>v-source.centerMm[i]))*.5);
      const inferred=source.centerMm.map((v,i)=>v+sign*step*source.normal[i]);const p=cap.pointMm??inferred;if(!point(p))throw new Error(`${side}Cap.pointMm 必须是有限 XYZ`);
      if(typeof builder.AddVertex!=='function'||typeof cad.makeVertex!=='function')fail('LOFT_POINT_CAP_UNSUPPORTED','当前 OCCT 构建没有 AddVertex/makeVertex，无法生成点收尾',{capability:'AddVertex',supported:false});

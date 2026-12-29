@@ -108,6 +108,20 @@ test('old plane drafts and their machined descendants recheck conical trims',()=
   }
 });
 
+test('implicit section cap tips and downstream bodies rebuild with their unit normals',()=>{
+  const sweep={id:'sweep',op:'curveSweep',params:{pathType:'sections'},refs:[]};
+  const d={imports:{},features:[sweep,{id:'copy',op:'copy',params:{},refs:['sweep']}]};
+  for(const [cap,changed] of [[{kind:'round',lengthMm:.55},true],[{kind:'point'},true],
+    [{kind:'point',pointMm:[0,0,10]},false],[{kind:'flat'},false]]){
+    sweep.params.endCap=cap;
+    for(const id of ['sweep','copy']){
+      const old=contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,
+        upstreamArtifacts:[],solverRevision:'bounded-surface-3'});
+      assert.equal(localCheckpointFingerprint(d,id)!==old,changed);
+    }
+  }
+});
+
 test('pre-revision local BReps and their machined descendants rebuild without invalidating unrelated solids',async()=>{
   const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
   const a=new CadKernel(oc),b=new CadKernel(oc);

@@ -97,6 +97,43 @@ test('point cap estimates include the missing cone at either end and each positi
     e=>e.code==='LOFT_VOLUME_MISMATCH'&&e.report.ratio>1.15&&
        Math.abs(e.report.estimatedVolumeMm3-2*Math.PI*(10+(1+4)/3))<1e-10);
 });
+
+test('rounded section loft tips follow unit tangents and retain the requested length',()=>{
+  const turn=126*Math.PI/180,length=.55;
+  const stations=Array.from({length:10},(_,i)=>{
+    const t=i/9,theta=-34*Math.PI/180+turn*t,radius=5.75+4.05*t;
+    const c=Math.cos(theta),s=Math.sin(theta),q=Math.sin(Math.PI*t);
+    const dx=4.05*c-radius*turn*s,dy=4.05*s+radius*turn*c;
+    return {centerMm:[radius*c,radius*s,1.8+length*q],normal:[dx,dy,length*Math.PI*Math.cos(Math.PI*t)],
+      widthDirection:[dy,-dx,0],widthMm:1.15+1.18*q,depthMm:1.02+2.55*q};
+  });
+  const cap={kind:'round',lengthMm:length};
+  const shape=buildSectionCurveLoft({stations,startCap:cap,endCap:cap,loftDegree:4},cad);
+  const vertices=Array.from(cad.iterTopo(shape.wrapped,'vertex'),raw=>cad.cast(raw));
+  try{
+    assert.ok(Math.abs(shape.loftReport.volumeMm3-74.522425195)<1e-4);
+    assert.equal(shape.loftReport.warning,null);
+    assert.equal(shape.loftReport.envelopeWarning,null);
+    const positions=vertices.map(vertex=>vertex.asTuple());
+    for(const [station,sign] of [[stations[0],-1],[stations.at(-1),1]]){
+      const magnitude=Math.hypot(...station.normal);
+      const expected=station.centerMm.map((v,i)=>v+sign*length*station.normal[i]/magnitude);
+      assert.ok(positions.some(point=>Math.hypot(...point.map((v,i)=>v-expected[i]))<1e-6));
+    }
+  }finally{vertices.forEach(vertex=>vertex.delete());shape.delete();}
+});
+
+test('implicit point tips follow the oriented section sequence when normals differ in length and sign',()=>{
+  const stations=straight().map((station,i)=>({...station,normal:[0,0,i===0?5:-3]}));
+  const cap={kind:'point'};
+  const shape=buildSectionCurveLoft({stations,startCap:cap,endCap:cap,loftDegree:2},cad);
+  const bounds=shape.boundingBox;
+  try{
+    const [min,max]=bounds.bounds;
+    assert.ok(Math.abs(min[2]+2.5)<1e-6);
+    assert.ok(Math.abs(max[2]-12.5)<1e-6);
+  }finally{bounds.delete();shape.delete();}
+});
 test('both round ends scale literal and normalized sections exactly once',()=>{
   const round={kind:'round',lengthMm:8};
   for(const profile of [
