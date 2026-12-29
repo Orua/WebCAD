@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:12b1579ce6c0cd335077a24bcb025864bfa9311d32586fe1a04749b693b9cdf8
+API 2.2.0 · sha256:1b01d274beb0b1271a26dd17a1a064c5c5eebf169311528345674f25acd78c7c
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -9170,7 +9170,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## api.query-geometry
 
-queryGeometry({context,bodyId,kind:"face"|"edge",filter:{},requireUnique:false,limit:100}) 返回精确 BRep 候选、总数、分页及快照绑定令牌。face.surfaceType 筛选支持 plane/cylinder/cone/sphere/torus/bspline/bezier/revolution/extrusion/offset/other；edge.curveType 支持 line/circle/ellipse/hyperbola/parabola/bspline/bezier/offset/other，也兼容内核原始小写类型（cylindre、bspline_surface、bspline_curve 等）。返回 geomType/surfaceType/curveType 保留实际内核编码，并另给 surfaceClass（cylindre/CYLINDRE 规范为 cylinder，PLANE 规范为 plane）。面结果的 center 仍是面积重心，柱面重心在轴线上、不能当刻字落点；pointOnFace 与 closestPoint 默认是该重心到修剪面的最近点。若该点距周期接缝不超过 0.05 mm，则改到面参数域中点并设 periodicSeamAvoided:true，避免刻字中心压在接缝上。centerOnSurface 标明重心是否已在面上。边结果含 periodicSeam。targetSurfaceType 接受 cylinder 与 cylindre/CYLINDRE，仅大小写不同不算面类型改变。无 filter 或 filter 为空时默认 requireUnique:false、limit 100，便于列出全部边或面再做圆角/倒角。带筛选时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，同时附带本页 items 和 nextCursor（如还有剩余）且不生成 selectionToken；列出候选请传 requireUnique:false。fields 只接受已登记字段名，未知名（如 convexity、length、tangent）返回 PARAM_SCHEMA_INVALID，并给出允许列表；圆边和面有 center，边长是 lengthMm，凹凸用 sharp 与 normalAngleDeg。plane 另包含已证实共面的 BSpline（planar=true）。normal 和 atExtreme 仍仅适用于可识别平面；非平面不能伪造统一法向。BSpline 返回 spline 次数、控制点数量与节点数量，尚不返回完整控制网或 G0/G1/G2 认证。圆边返回 radiusMm/center/axis；radiusRangeMm 不适用于椭圆。拓扑编号和 selectionToken 只属于返回的工程实例与 revision。改模型后重新查询。 新筛选 bounds:{min:[x,y,z],max:[x,y,z],mode:"contained"|"intersects",toleranceMm?:0.000001} 使用世界坐标 BRep 包围盒；默认完整包含，不是实体体积相交证明。边支持 adjacentSurfaceTypes:["plane","cylinder"]，按实际相邻曲面类型匹配（两项要求两个邻面）。onFaceToken 限定当前面后可用 loopIndex，边返回 boundaryLoopIndices；面返回 outerLoopIndex 和 innerLoopCount，由 BRep 外环确定，无法确认时为 null。环索引仅当前修订有效。解析柱面返回 cylinder:{radiusMm,origin,axis}。expectedCount 为正整数，与匹配数量不符返回 SELECTION_COUNT_CHANGED（0 匹配为 NO_MATCH），报告 matchCount/expectedCount，且不创建选择令牌、不进入加工。
+queryGeometry({context,bodyId,kind:"face"|"edge",filter:{},requireUnique:false,limit:100}) 返回精确 BRep 候选、总数、分页及快照绑定令牌。face.surfaceType 筛选支持 plane/cylinder/cone/sphere/torus/bspline/bezier/revolution/extrusion/offset/other；edge.curveType 支持 line/circle/ellipse/hyperbola/parabola/bspline/bezier/offset/other，也兼容内核原始小写类型（cylindre、bspline_surface、bspline_curve 等）。返回 geomType/surfaceType/curveType 保留实际内核编码，并另给 surfaceClass（cylindre/CYLINDRE 规范为 cylinder，PLANE 规范为 plane）。面结果的 center 仍是面积重心，柱面重心在轴线上、不能当刻字落点；pointOnFace 与 closestPoint 默认是该重心到修剪面的最近点。若该点距周期接缝不超过 0.05 mm，则改到面参数域中点并设 periodicSeamAvoided:true，避免刻字中心压在接缝上。centerOnSurface 标明重心是否已在面上。边结果含 periodicSeam。targetSurfaceType 接受 cylinder 与 cylindre/CYLINDRE，仅大小写不同不算面类型改变。无 filter 或 filter 为空时默认 requireUnique:false、limit 100，便于列出全部边或面再做圆角/倒角。带筛选时默认 requireUnique:true；多个匹配返回 AMBIGUOUS_SELECTION，同时附带本页 items 和 nextCursor（如还有剩余）且不生成 selectionToken；列出候选请传 requireUnique:false。fields 只接受已登记字段名，未知名（如 convexity、length、tangent）返回 PARAM_SCHEMA_INVALID，并给出允许列表；圆边和面有 center，边长是 lengthMm，凹凸用 sharp 与 normalAngleDeg。plane 另包含已证实共面的 BSpline（planar=true）。normal 和 atExtreme 仍仅适用于可识别平面；非平面不能伪造统一法向。BSpline 返回 spline 次数、控制点数量与节点数量，尚不返回完整控制网或 G0/G1/G2 认证。圆边返回 radiusMm/center/axis；radiusRangeMm 不适用于椭圆。拓扑编号和 selectionToken 只属于返回的工程实例与 revision。改模型后重新查询。 新筛选 bounds:{min:[x,y,z],max:[x,y,z],mode:"contained"|"intersects",toleranceMm?:0.000001} 使用世界坐标 BRep 包围盒；默认完整包含，不是实体体积相交证明。边支持 adjacentSurfaceTypes:["plane","cylinder"]，按实际相邻曲面类型匹配（两项要求两个邻面）。onFaceToken 限定当前面后可用 loopIndex，边返回 boundaryLoopIndices；面返回 outerLoopIndex 和 innerLoopCount，由 BRep 外环确定，无法确认时为 null；可通过 fields 仅请求这两项。环索引仅当前修订有效。解析柱面返回 cylinder:{radiusMm,origin,axis}。expectedCount 为正整数，与匹配数量不符返回 SELECTION_COUNT_CHANGED（0 匹配为 NO_MATCH），报告 matchCount/expectedCount，且不创建选择令牌、不进入加工。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -13211,7 +13211,7 @@ workbench.invokeExtension: contextPolicy=revision
       "getState"
     ],
     "method": "execute",
-    "usage": "孔中心必须落在所选平面内。followFace:true 可随唯一的平行外平面沿法向更新孔心，默认关闭。若移动会改写已绑定坐标则拒绝。读取特征的 point 和 topologyReferences.holePointSupport。"
+    "usage": "孔中心必须落在所选平面内。固定孔心也支持控制点共面的 B 样条面，例如放样直壁。followFace:true 可随唯一的平行外平面沿法向更新孔心，默认关闭。若移动会改写已绑定坐标则拒绝。读取特征的 point 和 topologyReferences.holePointSupport。"
   },
   "fittedSurface": {
     "tools": [
@@ -26533,7 +26533,7 @@ workbench.invokeExtension: contextPolicy=revision
 
 ## recipes.source-faces
 
-源件参考建模：先 queryGeometry({context,bodyId,kind:"face",filter:{surfaceType:"plane"},requireUnique:false}) 找平面。planar=true 包括解析平面和全部控制点共面（1e-7 mm）的 BSpline；geomType/surfaceType 保留源编码，不伪装成解析 PLANE。未识别的 offset/revolution 等曲面不猜成平面。面结果的 wireCount 表示边界环数，outerLoopIndex 标识外环，innerLoopCount 为孔圈数量；面查询只计算边邻接，不计算全部边的锐角，要查锐边请查询 kind:"edge"。按面积、中心与法向选定当前 faceId，再 add extractFaces，params:{faceIds:[faceId]}，refs:[sourceId]；结果保留内孔并保留源对象，多个 faceIds 得到面复合体。提取结果不是实体。单张平面可再 referenceExtrude，指定世界 direction 与 distance；多截面可 referenceLoft。闭合轮廓端点偏差超过 1e-7 mm 会拒绝，即使源文件带闭合标志也不会自动补缝。识别成几何平面不代表 faceHole/faceExtrude 接受 BSpline 编码；这两个工具仍要求解析平面。所有结果仍须对照源件，局部成体、参考面加厚都不能计作完整产品重建。多壳源件先 sewFaces({tolerance:0.01,makeSolid:false})，从 getState().bodies 或 measure 读 shellCount，再 extractShell({shellIndex:0}) 提取当前零起始序号的壳（保留源对象）。按提取结果的边界、位置和尺寸识别部件，必要时 feature.edit 修改 shellIndex；重建可能重排序号，必须重新核对。已确认独立且闭合的壳可单独 sewFaces({tolerance:0.01,makeSolid:true})；开放壳报错，不自动补洞；内外嵌套壳可能表示空腔，不能逐壳实心化后当作原产品。缝合/提壳属于源件恢复，不是参数化产品重建。
+源件参考建模：先 queryGeometry({context,bodyId,kind:"face",filter:{surfaceType:"plane"},requireUnique:false}) 找平面。planar=true 包括解析平面和全部控制点共面（1e-7 mm）的 BSpline；geomType/surfaceType 保留源编码，不伪装成解析 PLANE。未识别的 offset/revolution 等曲面不猜成平面。面结果的 wireCount 表示边界环数，outerLoopIndex 标识外环，innerLoopCount 为孔圈数量；面查询只计算边邻接，不计算全部边的锐角，要查锐边请查询 kind:"edge"。按面积、中心与法向选定当前 faceId，再 add extractFaces，params:{faceIds:[faceId]}，refs:[sourceId]；结果保留内孔并保留源对象，多个 faceIds 得到面复合体。提取结果不是实体。单张平面可再 referenceExtrude，指定世界 direction 与 distance；多截面可 referenceLoft。闭合轮廓端点偏差超过 1e-7 mm 会拒绝，即使源文件带闭合标志也不会自动补缝。已证实控制点共面的 B 样条面可用于固定孔心的 faceHole。孔心跟随与 faceExtrude 仍要求可识别的解析平面。所有结果仍须对照源件，局部成体、参考面加厚都不能计作完整产品重建。多壳源件先 sewFaces({tolerance:0.01,makeSolid:false})，从 getState().bodies 或 measure 读 shellCount，再 extractShell({shellIndex:0}) 提取当前零起始序号的壳（保留源对象）。按提取结果的边界、位置和尺寸识别部件，必要时 feature.edit 修改 shellIndex；重建可能重排序号，必须重新核对。已确认独立且闭合的壳可单独 sewFaces({tolerance:0.01,makeSolid:true})；开放壳报错，不自动补洞；内外嵌套壳可能表示空腔，不能逐壳实心化后当作原产品。缝合/提壳属于源件恢复，不是参数化产品重建。
 
 Context policy: none = no document context; identity = sessionId/documentId/documentInstanceId (revision ignored); revision = sessionId/documentId/documentInstanceId plus current expectedRevision. For writes use api.createRequestContext(), connect().requestContext or the last successful receipt nextContext/requestContext. getState().context contains revision; do not pass it unchanged as a revision-protected write context.
 inspectStages: contextPolicy=identity
@@ -58380,7 +58380,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "Explicit world point required and must lie inside/on selected face; no automatic center. through=true computes sufficient depth from body bounds; otherwise supply depth."
+    "Explicit world point required and must lie inside/on selected face; no automatic center. through=true computes sufficient depth from body bounds; otherwise supply depth. Fixed-point drilling also accepts a B-spline face whose control poles are all coplanar, including ruled loft walls. followFace still requires a verified parallel extreme plane."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -58472,7 +58472,7 @@ workbench.invokeExtension: contextPolicy=revision
   "contract": {
     "purpose": "Drill inward from a planar face",
     "whenToUse": [
-      "Explicit world point required and must lie inside/on selected face; no automatic center. through=true computes sufficient depth from body bounds; otherwise supply depth."
+      "Explicit world point required and must lie inside/on selected face; no automatic center. through=true computes sufficient depth from body bounds; otherwise supply depth. Fixed-point drilling also accepts a B-spline face whose control poles are all coplanar, including ruled loft walls. followFace still requires a verified parallel extreme plane."
     ],
     "whenNotToUse": [
       {
@@ -58710,7 +58710,7 @@ workbench.invokeExtension: contextPolicy=revision
   },
   "purpose": "Drill inward from a planar face",
   "whenToUse": [
-    "Explicit world point required and must lie inside/on selected face; no automatic center. through=true computes sufficient depth from body bounds; otherwise supply depth."
+    "Explicit world point required and must lie inside/on selected face; no automatic center. through=true computes sufficient depth from body bounds; otherwise supply depth. Fixed-point drilling also accepts a B-spline face whose control poles are all coplanar, including ruled loft walls. followFace still requires a verified parallel extreme plane."
   ],
   "whenNotToUse": [
     {
@@ -59121,7 +59121,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8971ba45272826f898b46b8d670dfffd298ed58634dff988d6c80c67f5220b87"
+  "docsHash": "sha256:20a20c09ebb83a7b3edba7a39d10073d56e05e55ffd4bde12716da3bbc667321"
 }
 ```
 

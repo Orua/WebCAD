@@ -34,7 +34,7 @@ export function sameFeatureEdit(before,after){
 export const QUERY_GEOMETRY_ITEM_FIELDS=Object.freeze([
   'kind','topologyId','faceId','edgeId','geomType','surfaceType','surfaceClass','curveType',
   'areaMm2','lengthMm','center','axis','radiusMm','normal','normalConvention','outwardGuaranteed',
-  'planar','wireCount','pointOnFace','closestPoint','centerDistanceToFaceMm','centerOnSurface',
+  'planar','wireCount','outerLoopIndex','innerLoopCount','pointOnFace','closestPoint','centerDistanceToFaceMm','centerOnSurface',
   'periodicSeamAvoided','periodicSeam','startPoint','endPoint','lengthMidpoint','midpoint',
   'spline','poleCount','poleCountU','poleCountV','cylinder','edgeIds','adjacentFaceIds',
   'adjacentSurfaceTypes','bounds','boundaryLoopIndices','degenerate','normalAngleDeg','sharp'

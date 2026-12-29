@@ -105,6 +105,33 @@ await test('curved face rejection and analytic edge length/area/radius/snap cent
   assert.equal(circles.length,2);circles.forEach(c=>{near(c.radius,5);near(c.diameter,10);near(c.length,10*Math.PI);});
   const centers=result.bodies[0].snapPoints.filter(s=>s.type==='center');assert.equal(centers.length,2);centers.forEach(c=>{near(c.point[0],0);near(c.point[1],0);});
 });
+await test('fixed-point drilling accepts a planar loft spline and still rejects a twisted wall', async () => {
+  const base = [[-3, -1.4], [3, -1.4], [3, 1.4], [-3, 1.4]];
+  const top = [[-3, -1.1], [3, -1.1], [3, 1.1], [-3, 1.1]];
+  const loft = f('plug', 'advancedLoft', {
+    ruled: true,
+    sections: [{z: 0, points: base}, {z: 18, points: top}],
+  });
+  const before = await run([loft]);
+  const geometry = await kernel.queryGeometry('plug', 'face');
+  const wall = geometry.items.find(face => face.geomType === 'BSPLINE_SURFACE' && face.normal?.[0] > .999999);
+  assert.ok(wall, 'The planar side must retain its B-spline representation');
+  const bore = f('drill', 'faceHole', {faceId: wall.faceId, point: [3, 0, 9], radius: .4, depth: .5}, ['plug']);
+  const after = await run([loft, bore]);
+  assert.equal(after.stats.solids, 1);
+  near(before.stats.volume - after.stats.volume, Math.PI * .4 ** 2 * .5);
+
+  const angle = Math.PI / 12;
+  const twistedTop = top.map(([x, y]) => [
+    x * Math.cos(angle) - y * Math.sin(angle), x * Math.sin(angle) + y * Math.cos(angle),
+  ]);
+  const twisted = f('plug', 'advancedLoft', {...loft.params, sections: [{z: 0, points: base}, {z: 18, points: twistedTop}]});
+  await run([twisted]);
+  const twistedGeometry = await kernel.queryGeometry('plug', 'face');
+  const twistedWall = twistedGeometry.items.find(face => face.geomType === 'BSPLINE_SURFACE' && face.planar === false);
+  assert.ok(twistedWall, 'The twisted side must be present');
+  await assert.rejects(run([twisted, {...bore, params: {...bore.params, faceId: twistedWall.faceId}}]), /真实平面/);
+});
 await test('rounded rectangle and arc profiles use analytic curves and volume',async()=>{
   near((await run([f('r','extrude',{profile:'roundedRectangle',width:20,depth:10,cornerRadius:2,height:3})])).stats.volume,(200-(4-Math.PI)*4)*3);
   for(const angle of [90,180,270])for(const closure of ['sector','segment']){

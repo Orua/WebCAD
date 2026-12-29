@@ -585,7 +585,7 @@ export class CadKernel {
         try{return buildTap(shape,p,info,this.oc,cad);}finally{dispose(info.face);}
       }
       case 'faceHole': {
-        const shape=source(),info=this.planarFace(shape,p.faceId),normal=info.normal;
+        const shape=source(),info=this.planarFace(shape,p.faceId,{allowPlanarSpline:true}),normal=info.normal;
         let tool,result,vertex,bbox;
         try {
           if(p.frameNormal&&p.frameNormal.reduce((sum,v,i)=>sum+v*normal[i],0)<1-1e-6)throw Object.assign(new Error('工作基准法向与目标面外法向不一致'),{code:'FRAME_SURFACE_MISMATCH'});
@@ -1748,12 +1748,13 @@ export class CadKernel {
     if(!this.active.has(bodyId))throw new Error('找不到当前实体');
     return this.shapes.get(bodyId);
   }
-  planarFace(shape,faceId) {
+  planarFace(shape,faceId,{allowPlanarSpline=false}={}) {
     const all=shape.faces;
     if(!Number.isInteger(faceId)||faceId<0||faceId>=all.length){all.forEach(dispose);throw new Error('请选择有效的面');}
     const face=all[faceId];all.forEach((v,i)=>{if(i!==faceId)dispose(v);});let center,normal;
     try {
-      if(face.geomType!=='PLANE')throw new Error('此操作仅支持真实平面，请选择平面面片');
+      if(face.geomType!=='PLANE'&&!(allowPlanarSpline&&referencePlanarFace(face,cad)))
+        throw new Error('此操作仅支持真实平面，请选择平面面片');
       center=face.center;normal=face.normalAt();
       const coords=normal.toTuple(),length=Math.hypot(...coords);
       if(length<1e-12)throw new Error('无法确定平面法向');

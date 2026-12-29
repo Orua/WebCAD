@@ -1049,6 +1049,18 @@
       "One targeted localhost browser check"
     ]
   },
+  "queryGeometryLoopProjection": {
+    "sourcePaths": ["src/command-service.js", "src/page-api-docs.js"],
+    "publicToolIds": ["queryGeometry"],
+    "localImpact": "Project outerLoopIndex and innerLoopCount from existing exact face summaries.",
+    "servicesImpact": "None.",
+    "nativeImpact": "None.",
+    "logoImpact": "None.",
+    "contractImpact": "Allow both face loop fields in queryGeometry.fields without changing matching or selection tokens.",
+    "documentImpact": "Read only. No document migration.",
+    "cacheImpact": "Refresh the generated query documentation and knowledge hashes.",
+    "requiredTests": ["tests/command-service.test.mjs", "tests/geometry-query.test.mjs"]
+  },
   "pageApiProbeFixes20261104": {
     "localImpact": "Page API connect/queryGeometry/logo schema/error text only. Round curveSweep centering was already on the path; closed non-planar sweep, bendSolid, variable closed section and curved engrave robustness stay in the browser kernel and are not changed here.",
     "servicesImpact": "None. services/** was not modified. Deferred kernel work is listed in docs/UPGRADE-20261104-page-api-probe-fixes.zh-CN.md.",
@@ -3333,7 +3345,7 @@
         "src/modeling/feature-references/pattern-roles.js",
         "src/modeling/face-origins.js"
       ],
-      "localImpact": "Drill inward from a planar face. Optional followFace is limited to verified parallel support planes with a recorded point.",
+      "localImpact": "Drill inward from a planar face, including a coplanar B-spline face when the hole point is fixed. Optional followFace is limited to verified parallel support planes with a recorded point.",
       "servicesImpact": "Local execution; no Services algorithm change",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card",
@@ -3341,6 +3353,7 @@
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
         "tests/operation-contract.test.mjs",
+        "tests/advanced-kernel.test.mjs",
         "tests/oblique-profile-extrude.test.mjs",
         "tests/pattern-and-section-regression.test.mjs",
         "tests/freeform-editor-follow-face.test.mjs",

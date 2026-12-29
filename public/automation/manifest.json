@@ -1,9 +1,9 @@
 {
   "version": "2.2.0",
-  "buildId": "8db3e1a51849c9c3f1df0275addae79841d4929f-src-e6daa74e180bc642",
+  "buildId": "12dfb03a7140332e216a941382f6cd5728326045-src-776de0b803565edd-working",
   "searchVersion": "2",
-  "catalogHash": "sha256:12b1579ce6c0cd335077a24bcb025864bfa9311d32586fe1a04749b693b9cdf8",
-  "docsHash": "sha256:e2ab8d2fbd959636aaf1d48bbd421bd39d676d87c22c3db4b53c4d086dd8d409",
+  "catalogHash": "sha256:1b01d274beb0b1271a26dd17a1a064c5c5eebf169311528345674f25acd78c7c",
+  "docsHash": "sha256:0f36fdf1ce6b80b2d5246a6b212a49443226c57804f9293971f1707e325f5e98",
   "apiMethods": [
     "inspectStages",
     "inspectMeshReconstruction",
@@ -390,7 +390,7 @@
       "label": "面上打孔",
       "category": "modification",
       "version": "1.0.0",
-      "docsHash": "sha256:8971ba45272826f898b46b8d670dfffd298ed58634dff988d6c80c67f5220b87",
+      "docsHash": "sha256:20a20c09ebb83a7b3edba7a39d10073d56e05e55ffd4bde12716da3bbc667321",
       "url": "tools/faceHole.json"
     },
     {
@@ -3592,7 +3592,7 @@
     },
     {
       "id": "api.query-geometry",
-      "docsHash": "sha256:46077ac36d0ef317b53d538eea060b99a990cf7053f7027ce1c25ef5f3320dd7",
+      "docsHash": "sha256:d14be232c5986bc31a84600f56f1b6ec30162ddba8d43dae81a059a8dd5b1ba8",
       "url": "docs/api.query-geometry.md"
     },
     {
@@ -3707,7 +3707,7 @@
     },
     {
       "id": "api.ui-coverage",
-      "docsHash": "sha256:4a39072ee8bd754f746722e595568ddc6a4c014b67862f3013c9ab25eef27177",
+      "docsHash": "sha256:fa7c79504c393bd0f831befe8678557b43a2fbe59aff14bd7935e1a690860762",
       "url": "docs/api.ui-coverage.md"
     },
     {
@@ -4142,7 +4142,7 @@
     },
     {
       "id": "recipes.source-faces",
-      "docsHash": "sha256:15735e4507f7fef23c8bbd9108cb252e4400382a3278614d89f5e3015775c4fb",
+      "docsHash": "sha256:ceb20f13ff61c688bad92559da7240bb50d86d1f595769f3b95696dc0a682cb9",
       "url": "docs/recipes.source-faces.md"
     },
     {

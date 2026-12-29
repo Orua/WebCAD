@@ -340,7 +340,7 @@
       "getState"
     ],
     "method": "execute",
-    "usage": "孔中心必须落在所选平面内。followFace:true 可随唯一的平行外平面沿法向更新孔心，默认关闭。若移动会改写已绑定坐标则拒绝。读取特征的 point 和 topologyReferences.holePointSupport。"
+    "usage": "孔中心必须落在所选平面内。固定孔心也支持控制点共面的 B 样条面，例如放样直壁。followFace:true 可随唯一的平行外平面沿法向更新孔心，默认关闭。若移动会改写已绑定坐标则拒绝。读取特征的 point 和 topologyReferences.holePointSupport。"
   },
   "fittedSurface": {
     "tools": [

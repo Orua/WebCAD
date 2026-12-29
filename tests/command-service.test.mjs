@@ -342,6 +342,22 @@ test('queryGeometry rejects unknown fields and pages unique failures (Q-01)',asy
  assert.equal(ok.status,'read');
 });
 
+test('queryGeometry can project both face loop fields', async () => {
+ const {state, context} = setup();
+ state.bodies = [{id: 'letter'}];
+ const face = {kind: 'face', topologyId: 12, outerLoopIndex: 0, innerLoopCount: 1, areaMm2: 83.84};
+ const service = createCommandService({
+  snapshot: () => structuredClone(state),
+  query: async () => ({items: [face], matchCount: 1, geometryFingerprint: 'letter-fingerprint'}),
+ });
+ const result = await service.queryGeometry({
+  context: context(), bodyId: 'letter', kind: 'face', fields: ['outerLoopIndex', 'innerLoopCount'],
+ });
+ assert.equal(result.status, 'read');
+ assert.deepEqual(result.items, [{kind: 'face', topologyId: 12, outerLoopIndex: 0, innerLoopCount: 1}]);
+ assert.ok(result.selectionToken);
+});
+
 test('execute warnings exclude leftover union messages from unrelated bodies (W-01)',async()=>{
  const stale={code:'UNION_NOT_FUSED',message:'未融合、仍为 2 个实体。',bodyId:'old'};
  const s={sessionId:'s',documentId:'d',documentInstanceId:'i',revision:1,features:[{id:'old',op:'union',params:{},refs:[]}],bodies:[{id:'old',warnings:[stale]}],kernelReady:true,busy:false,warnings:[stale]};

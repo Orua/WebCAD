@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generatedFrom": "src/ui-api-coverage.js",
   "pageApiVersion": "2.2.0",
-  "buildId": "8db3e1a51849c9c3f1df0275addae79841d4929f-src-e6daa74e180bc642",
-  "catalogHash": "sha256:12b1579ce6c0cd335077a24bcb025864bfa9311d32586fe1a04749b693b9cdf8",
-  "docsHash": "sha256:e2ab8d2fbd959636aaf1d48bbd421bd39d676d87c22c3db4b53c4d086dd8d409",
+  "buildId": "12dfb03a7140332e216a941382f6cd5728326045-src-776de0b803565edd-working",
+  "catalogHash": "sha256:1b01d274beb0b1271a26dd17a1a064c5c5eebf169311528345674f25acd78c7c",
+  "docsHash": "sha256:0f36fdf1ce6b80b2d5246a6b212a49443226c57804f9293971f1707e325f5e98",
   "routes": {
     "advancedLoft": {
       "tools": [
@@ -475,7 +475,7 @@
         "getState"
       ],
       "method": "execute",
-      "usage": "孔中心必须落在所选平面内。followFace:true 可随唯一的平行外平面沿法向更新孔心，默认关闭。若移动会改写已绑定坐标则拒绝。读取特征的 point 和 topologyReferences.holePointSupport。"
+      "usage": "孔中心必须落在所选平面内。固定孔心也支持控制点共面的 B 样条面，例如放样直壁。followFace:true 可随唯一的平行外平面沿法向更新孔心，默认关闭。若移动会改写已绑定坐标则拒绝。读取特征的 point 和 topologyReferences.holePointSupport。"
     },
     "ffdControlEnvelope": {
       "tools": [

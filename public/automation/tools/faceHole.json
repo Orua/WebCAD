@@ -193,7 +193,7 @@
     }
   ],
   "knownUnsupportedCases": [
-    "Explicit world point required and must lie inside/on selected face; no automatic center. through=true computes sufficient depth from body bounds; otherwise supply depth."
+    "Explicit world point required and must lie inside/on selected face; no automatic center. through=true computes sufficient depth from body bounds; otherwise supply depth. Fixed-point drilling also accepts a B-spline face whose control poles are all coplanar, including ruled loft walls. followFace still requires a verified parallel extreme plane."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -285,7 +285,7 @@
   "contract": {
     "purpose": "Drill inward from a planar face",
     "whenToUse": [
-      "Explicit world point required and must lie inside/on selected face; no automatic center. through=true computes sufficient depth from body bounds; otherwise supply depth."
+      "Explicit world point required and must lie inside/on selected face; no automatic center. through=true computes sufficient depth from body bounds; otherwise supply depth. Fixed-point drilling also accepts a B-spline face whose control poles are all coplanar, including ruled loft walls. followFace still requires a verified parallel extreme plane."
     ],
     "whenNotToUse": [
       {
@@ -523,7 +523,7 @@
   },
   "purpose": "Drill inward from a planar face",
   "whenToUse": [
-    "Explicit world point required and must lie inside/on selected face; no automatic center. through=true computes sufficient depth from body bounds; otherwise supply depth."
+    "Explicit world point required and must lie inside/on selected face; no automatic center. through=true computes sufficient depth from body bounds; otherwise supply depth. Fixed-point drilling also accepts a B-spline face whose control poles are all coplanar, including ruled loft walls. followFace still requires a verified parallel extreme plane."
   ],
   "whenNotToUse": [
     {
@@ -934,5 +934,5 @@
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:8971ba45272826f898b46b8d670dfffd298ed58634dff988d6c80c67f5220b87"
+  "docsHash": "sha256:20a20c09ebb83a7b3edba7a39d10073d56e05e55ffd4bde12716da3bbc667321"
 }
