@@ -314,6 +314,55 @@ function checkSectionCorners(corners, interval) {
   }
 }
 
+// A sheared section can flatten to a line with all four corners still
+// distinct. If the longitudinal control rows lie in parallel planes,
+// integrate the oriented area of the four cubic arcs in each section.
+// The product of two quintic trajectories is degree ten in the station
+// parameter. Its Bernstein bounds also detect folds between sample stations.
+function checkPlanarSectionArea(patches, normal, interval) {
+  const origin = patches[0][0];
+  const relative = patches.map(patch => patch.map(row => row.map((p,i) => sub(p,origin[i]))));
+  // A rotating cross section can legitimately have zero projected area.
+  if (relative.some(patch => patch.some(row => row.some(p => Math.abs(dot(p,normal)) > 1e-8)))) return;
+  const c2=[1,2,1], c3=[1,3,3,1], c5=[1,5,10,10,5,1], c10=[1,10,45,120,210,252,210,120,45,10,1];
+  const area = Array(11).fill(0);
+  let magnitude = 0;
+  for (const patch of relative) {
+    for (let a=0;a<4;a++) for (let b=0;b<3;b++) {
+      // 1/2 integral(P x dP). The derivative contributes 3 and
+      // every degree-five basis function integrates to 1/6.
+      const factor = c3[a]*c2[b]/(4*c5[a+b]);
+      for (let j=0;j<6;j++) {
+        const tangent=sub(patch[b+1][j],patch[b][j]);
+        for (let i=0;i<6;i++) {
+          const weight=factor*c5[i]*c5[j]/c10[i+j];
+          const term=weight*dot(cross(patch[a][i],tangent),normal);
+          area[i+j]+=term;
+          magnitude+=Math.abs(term);
+        }
+      }
+    }
+  }
+  const margin=Math.max(1e-14,128*Number.EPSILON*magnitude);
+  const sign=Math.sign(area[0]);
+  let budget=2048;
+  function certify(row,lo,hi,depth) {
+    if (row.every(value=>sign*value>margin)) return;
+    if (!(sign*row[0]>margin && sign*row.at(-1)>margin) || depth>=48 || --budget<0)
+      throw coded('GUIDED_LOFT_INVALID_SOLID','导向放样截面面积退化或方向反转，请核对截面朝向并增加中间站。',
+        {report:{interval,parameterRange:[lo,hi],areaBoundsMm2:[Math.min(...row),Math.max(...row)]}});
+    const left=[row[0]],right=[row.at(-1)];
+    while (row.length>1) {
+      row=row.slice(1).map((x,i)=>(x+row[i])/2);
+      left.push(row[0]);right.push(row.at(-1));
+    }
+    const mid=(lo+hi)/2;
+    certify(left,lo,mid,depth+1);
+    certify(right.reverse(),mid,hi,depth+1);
+  }
+  certify(area,0,1,0);
+}
+
 function buildProfileLoft(input, cad, context) {
   const oc = cad?.getOC?.();
   if (!oc) throw coded('GUIDED_LOFT_NO_OCCT', 'OpenCascade runtime is not initialized');
@@ -353,6 +402,7 @@ function buildProfileLoft(input, cad, context) {
       const corners = patches.map(rows => rows[0]);
       for (const { edge, pole } of input.guides) corners[(edge + (pole === 3 ? 1 : 0)) % 4] = patches[edge][pole];
       checkSectionCorners(corners, intervalIndex);
+      checkPlanarSectionArea(patches,input.sections[intervalIndex].axes.normal,intervalIndex);
       for (const [edge, rows] of patches.entries()) {
         stage = `construct Geom_BSplineSurface for interval ${intervalIndex}, edge ${edge}`;
         const surface = makePatchSurface(rows, oc, hold);

@@ -282,6 +282,28 @@ test('parent dispatch helper binds a three-feature G2 chain across frozen creati
   } finally { [third, middleWorld, middle, worldSource, sourceLocal.shape].forEach(dispose); }
 });
 
+test('sheared quad lofts cannot pass through a line even when no pair of corners coincides',()=>{
+  const base=[[0,2],[3,0],[0,-2],[-3,0]];
+  const section=(points,z)=>({
+    frame:{centerMm:[0,0,z],normal:[0,0,1],widthDirection:[1,0,0]},
+    profile:{kind:'quad',edges:points.map((p,i)=>[0,1,2,3].map(j=>
+      p.map((v,k)=>v+(points[(i+1)%4][k]-v)*j/3)))},
+  });
+  function loft([a,b,c,d]){
+    const top=base.map(([x,y])=>[a*x+b*y,c*x+d*y]);
+    return buildGuidedLoft({sections:[section(base,0),section(top,12)],
+      guides:[{role:'dorsal',pointsMm:[[...base[0],0],[...top[0],12]]}]},cad);
+  }
+  // det((1-t)I+tA) vanishes twice. The second example's two roots
+  // are separated by less than 0.001 in the parameter domain.
+  for(const a of [[-1,-.6,-.2,-1.4],[-1,.003,.001,-1]])
+    assert.throws(()=>loft(a),e=>e.code==='GUIDED_LOFT_INVALID_SOLID'&&Array.isArray(e.report?.areaBoundsMm2));
+  for(const a of [[1,.2,0,1],[0,-1,1,0],[-1,1,-.001,-1]]){
+    const s=loft(a);
+    try{assert.ok(cad.measureVolume(s)>0);}finally{dispose(s);}
+  }
+});
+
 test('parent dispatch helper requires exact refs and frozen anchor points', () => {
   const sectionA = makeSection([0, 0, 0], 4, 2), sectionB = makeSection([0, 0, 5], 4, 2), params = { sections: [sectionA, sectionB], guides: [{ role: 'dorsal', pointsMm: rail([sectionA, sectionB]) }] };
   assert.throws(() => buildBoundGuidedLoft({ id: 'loft', op: 'guidedLoft', refs: ['wrong'], params: { ...params, matchTo: { featureId: 'source', end: 'end' }, startCondition: 'G1' }, placement: { frameSnapshot: { origin: [0, 0, 0], quaternion: [0, 0, 0, 1] }, sourcePoint: [0, 0, 0] } }, new Map(), [], cad), { code: 'GUIDED_LOFT_BINDING_REFS_INVALID' });
