@@ -1,5 +1,6 @@
 // Turn a selected open face into a solid using an actual normal offset.
 import { planarFace } from './reference-profile-wires.js';
+import { checkOffsetCurvature } from './modeling/offset-curvature.js';
 
 // A planar normal offset must preserve its footprint. Imported trimmed faces can
 // pass BRepCheck while their 3D curves and surface trimming disagree. Validate a
@@ -52,6 +53,7 @@ export function buildFaceThickness(source,params,cad) {
   let builder,result,checker;
   try {
     if(!Number.isInteger(params.faceId)||!faces[params.faceId])throw new Error('请选择一张有效面');
+    checkOffsetCurvature(faces[params.faceId],thickness,cad);
     result=sphericalWall(faces[params.faceId],thickness,cad);
     if(!result){
       builder=new (cad.getOC().BRepOffsetAPI_MakeThickSolid)();

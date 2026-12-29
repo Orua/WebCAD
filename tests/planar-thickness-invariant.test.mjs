@@ -5,6 +5,9 @@ import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import {buildFaceThickness,checkPlanarThickness} from '../src/surface-thickness.js';
 import {CadKernel} from '../src/cad-kernel.js';
+import {buildFittedSurface} from '../src/fitted-surface.js';
+import {surfaceTrim} from '../src/surface-repair.js';
+import {encodeProjectV4,decodeProject} from '../src/project-container.js';
 const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});cad.setOC(oc);
 
 test('planar normal thickness preserves footprint and holes in both directions',()=>{
@@ -25,4 +28,59 @@ test('planar footprint drift is rejected even if the proposed solid is valid',()
   const face=cad.sketchRectangle(10,8).face(),wrong=cad.makeBox([0,0,0],[10,9,1]);
   try{assert.throws(()=>checkPlanarThickness(face,wrong,1,cad),/平面增厚改变了轮廓.*未提交结果/);}
   finally{face.delete();wrong.delete();}
+});
+
+const grid=(u,v,fn)=>u.map(x=>v.map(y=>fn(x,y)));
+const stations=[0,.25,.5,.75,1];
+const bowl=(x0,y0)=>{
+  const u=[0,.08,.173,.87,1],v=[0,.195,.801,1];
+  return {interpolation:'parameterCubic',uParameters:u,vParameters:v,tolerance:.001,
+    points:grid(u,v,(a,b)=>{const x=10*a-x0,y=9*b-y0;return [x,y,(x*x+y*y)/4];})};
+};
+const thicken=(face,thickness)=>buildFaceThickness(face,{faceId:0,thickness},cad);
+
+test('signed curvature checks the interior, including the opposite saddle corner',()=>{
+  const points=grid(stations,stations,(u,v)=>{
+    const x=8*u-4;
+    return [x,14*v,x*x/4*(1-.72*(2*v-1)**2)];
+  });
+  const seed=buildFittedSurface({points,interpolation:'uniformCubic',tolerance:.001},cad);
+  try{
+    for(const h of [-3.5,-1.9,1.98])thicken(seed,h).delete();
+    // At the center k+=1/2. The corner has k-=-0.276119, so -4 also
+    // passes through a focal distance, though the center remains regular.
+    for(const h of [2,2.05,2.5,-4])assert.throws(()=>thicken(seed,h),/曲率中心/);
+  }finally{seed.delete();}
+});
+test('an off-grid double focal crossing is rejected in both face orientations and after V4 reopen',async()=>{
+  const params=bowl(4.32222,3.41235),seed=buildFittedSurface(params,cad);
+  const reversed=seed.faces[0],kernel=new CadKernel(oc);
+  const doc=h=>({version:4,documentId:'bowl',imports:{},binaryAssets:{},features:[
+    {op:'fittedSurface',params,id:'face',refs:[]},
+    {op:'thickenFace',params:{faceId:0,thickness:h},id:'wall',refs:['face']},
+  ]});
+  try{
+    reversed.wrapped.Reverse();
+    thicken(reversed,3).delete();
+    assert.throws(()=>thicken(reversed,-2.0001),/曲率中心/);
+    await kernel.rebuild(doc(1.98),{headless:true});
+    const old=kernel.activeShape('wall');
+    for(const h of [2,2.0001,2.2]){
+      await assert.rejects(kernel.rebuild(await decodeProject(encodeProjectV4(doc(h))),{headless:true}),
+        e=>e.code==='GEOMETRY_INVALID'&&/曲率中心/.test(e.message));
+      assert.equal(kernel.activeShape('wall'),old);
+    }
+    await kernel.rebuild(doc(-3),{headless:true});
+  }finally{kernel.dispose();reversed.delete();seed.delete();}
+});
+test('an interior focal region removed by trimming does not reject the remaining annulus',()=>{
+  const source=buildFittedSurface(bowl(5,4.5),cad),face=source.faces[0];
+  const tool=cad.makeCylinder(1.2,12,[0,0,-1]);
+  const cut=surfaceTrim({face,tool,mode:'cut'},cad);
+  try{
+    // The remaining minimum circumferential radius is sqrt(2²+1.2²).
+    assert.throws(()=>thicken(source,2.16),/曲率中心/);
+    thicken(cut,2.16).delete();
+    assert.throws(()=>thicken(cut,2.45),/曲率中心/);
+  }finally{cut.delete();tool.delete();face.delete();source.delete();}
 });
