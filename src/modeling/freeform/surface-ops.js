@@ -3,7 +3,7 @@ import {array,faceOf,need,samples} from './construction.js';
 import {clipped,extractIsoCurve,mappedEdge,targetSurface} from './face-curves.js';
 import {makeSurface} from '../../workbench/bspline-solid.js';
 import {mergeBasis} from './shared-edge-bridge.js';
-import {ownNativeBoolean} from '../io/native-boolean-lifetime.js';
+import {ownNativeBoolean,releaseNativeBoolean} from '../io/native-boolean-lifetime.js';
 
 function sameArea(expected,actual){
   const error=Math.abs(expected-actual);
@@ -187,11 +187,26 @@ function joinPair(left,right,ctx){
   while(remaining>0&&surface.RemoveUKnot(seam,remaining-1,1e-9))remaining--;
   return {surface,gap,remaining};
 }
+// Equal total area does not prove that adjacent charts have disjoint
+// interiors. A shared boundary is legal, a two-dimensional common is not.
+function checkChartOverlap(left,right,{oc,cad}){
+  const common=new oc.BRepAlgoAPI_Common(left.wrapped,right.wrapped);
+  let result;
+  try{
+    need(common.IsDone(),'无法确认合面区域没有重叠。','FREEFORM_TOLERANCE');
+    result=common.Shape();
+    for(const shared of cad.iterTopo(result,'face')){
+      shared.delete();
+      need(false,'两片曲面内部有重叠，不能沿共边折回并重复覆盖。','FREEFORM_TOLERANCE');
+    }
+  }finally{result?.delete();releaseNativeBoolean(common);}
+}
 function joinSurfaces(p,ctx){
   const faces=p.faces.map(ctx.face),{cad}=ctx,joins=[];
   let surface=chart(faces[0],ctx);
-  for(const face of faces.slice(1)){
-    const next=joinPair(surface,chart(face,ctx),ctx);
+  for(let i=1;i<faces.length;i++){
+    const next=joinPair(surface,chart(faces[i],ctx),ctx);
+    for(let j=0;j<i;j++)checkChartOverlap(faces[j],faces[i],ctx);
     surface=next.surface;joins.push({gapMm:next.gap,knotMultiplicity:next.remaining});
   }
   const result=faceOf(surface,ctx),areaMm2=cad.measureArea(result);

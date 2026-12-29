@@ -41,6 +41,22 @@ test('a tiny window is still a hole when joining surfaces or developing a cylind
     }
   }finally{dispose(base,...faces,cyl,left,right);}
 });
+test('joining saddle charts rejects a double cover and retains a spatial crease',()=>{
+  const patch=(x0,x1,slope=0)=>gridPatch((u,v)=>{
+    const x=x0+(x1-x0)*u,y=v*30;
+    return [x,y,.008*x*(y-15)+slope*x];
+  });
+  const l=patch(-40,0),r=patch(0,24),crease=patch(0,-24,.8),fold=patch(0,-24);
+  const join=other=>run('joinSurfaces',[l,other],{faces:[f(0),f(1)]});
+  try{
+    for(const other of [r,crease]){
+      const s=join(other);
+      try{near(cad.measureArea(s),cad.measureArea(l)+cad.measureArea(other),.01);}
+      finally{dispose(s);}
+    }
+    assert.throws(()=>join(fold),e=>e.code==='FREEFORM_TOLERANCE'&&/重叠/.test(e.message));
+  }finally{dispose(l,r,crease,fold);}
+});
 test('split a saddle along its V isocurve and recover one exact face, including its interior',()=>{
   const pt=(x,y)=>[x,y,.03*x*y],edges=[...[0,10].map(y=>cad.makeLine(pt(0,y),pt(16,y))),...[0,16].map(x=>cad.makeLine(pt(x,0),pt(x,10)))];
   const a=buildNetworkSurface(edges,{uEdges:[e(0),e(1)],vEdges:[e(2),e(3)]},cad);
