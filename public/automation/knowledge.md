@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:8089b23588094f834730db3387359786dc06988ba787e7d0ff920171c3ca51eb
+API 2.2.0 · sha256:10af3a4aa2d144db0fe02407656f3b68a1ca838baf7c6151085f44f2741e0ead
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -7537,7 +7537,7 @@ planPatternMachining({context,intent})只读规划。intent.version=1；requeste
 输入/目标 | 工具 | 输出 | 限制
 作者制作的灰度高度图，毛发/纹理、打印 | meshHeightfieldRelief | 封闭网格/STL | 2049/边，1900000采样
 高度图局部抬高/压低/平滑/压平 | heightfieldSculpt，feature.edit追加params.sculpt | 网格/STL | 512笔，20000点
-网格与实体合并/挖出 | transform定位，再meshBoolean | 网格/STL | 2–16封闭实体
+网格与实体合并/挖出 | transform定位，再meshBoolean | 网格，可导出STL或分面STEP | 2–16封闭实体，分面STEP要求朝外闭合壳
 恒深矢量LOGO | logo | BRep/STEP | 单精确面
 小图案或分层矢量、精确STEP | readRelief→relief | BRep/STEP | 4–65采样，32层
 精确浮雕局部修整 | reliefSculpt，prepareReliefSculpt→feature.edit | BRep | 7–65局部网格，128笔
@@ -10728,7 +10728,7 @@ workbench.invokeExtension: contextPolicy=revision
 输入/目标 | 工具 | 输出 | 限制
 作者制作的灰度高度图，毛发/纹理、打印 | meshHeightfieldRelief | 封闭网格/STL | 2049/边，1900000采样
 高度图局部抬高/压低/平滑/压平 | heightfieldSculpt，feature.edit追加params.sculpt | 网格/STL | 512笔，20000点
-网格与实体合并/挖出 | transform定位，再meshBoolean | 网格/STL | 2–16封闭实体
+网格与实体合并/挖出 | transform定位，再meshBoolean | 网格，可导出STL或分面STEP | 2–16封闭实体，分面STEP要求朝外闭合壳
 恒深矢量LOGO | logo | BRep/STEP | 单精确面
 小图案或分层矢量、精确STEP | readRelief→relief | BRep/STEP | 4–65采样，32层
 精确浮雕局部修整 | reliefSculpt，prepareReliefSculpt→feature.edit | BRep | 7–65局部网格，128笔
@@ -80079,7 +80079,7 @@ workbench.invokeExtension: contextPolicy=revision
     "volume": "mm^3",
     "scale": "dimensionless"
   },
-  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. refs: 2–16 bodies in order; subtract removes refs[1..] from refs[0]. Mesh bodies are used as-is (with placement); exact BRep bodies are tessellated at toleranceMm (default 0.05 mm). Every input must be a closed, manifold mesh. Result is a closed raw mesh (STL export), not a BRep/STEP; refs are consumed.",
+  "coordinateConvention": "faceId, faceIds and edgeIds are zero-based indices of the CURRENT referenced body. body.faceCount/edgeCount define the range. Use current selectedTopology (when available) to identify user-picked face/edge/point. queryGeometry or measure returns exact BRep face type and measures. Counts alone do not identify spatial meaning. Do not guess face orientation. Rebuild may renumber topology; do not reuse IDs across revisions without reinspection. Unified logo accepts one exact planar or supported curved face; faceHole and faceExtrude require planar faces. Use 2–16 bodies in order. Subtract removes refs[1..] from refs[0]. Mesh inputs use their current placement. Exact BRep inputs are tessellated at toleranceMm (default 0.05 mm). Every input must yield a closed manifold mesh. The editable result is a closed triangle mesh and consumes its inputs. Use files.export for STL or faceted STEP. STEP writes the original triangles of eligible outward-oriented closed manifold shells as faceted-brep. Analytic surfaces require an exact BRep source. A closed interior cavity shell fails faceted STEP export with MESH_FACETED_STEP_INVALID. STL remains available.",
   "title": "网格布尔合并 / Mesh boolean",
   "category": "modification",
   "synonyms": [
@@ -80090,7 +80090,7 @@ workbench.invokeExtension: contextPolicy=revision
     "网格布尔（STL）"
   ],
   "description": "网格布尔合并 / Mesh boolean",
-  "schemaHash": "sha256:3ee2f0933bf283738f65ada092be13c32bd99bc6bf3045bdf33d7335d246e88e",
+  "schemaHash": "sha256:ab3b863abf0d782e5d221b8022122372ee649ab206cf65c3229bbfdc02bc61de",
   "apiCompatibility": [
     "page-v2"
   ],
@@ -80169,7 +80169,7 @@ workbench.invokeExtension: contextPolicy=revision
     }
   ],
   "knownUnsupportedCases": [
-    "refs: 2–16 bodies in order; subtract removes refs[1..] from refs[0]. Mesh bodies are used as-is (with placement); exact BRep bodies are tessellated at toleranceMm (default 0.05 mm). Every input must be a closed, manifold mesh. Result is a closed raw mesh (STL export), not a BRep/STEP; refs are consumed."
+    "Use 2–16 bodies in order. Subtract removes refs[1..] from refs[0]. Mesh inputs use their current placement. Exact BRep inputs are tessellated at toleranceMm (default 0.05 mm). Every input must yield a closed manifold mesh. The editable result is a closed triangle mesh and consumes its inputs. Use files.export for STL or faceted STEP. STEP writes the original triangles of eligible outward-oriented closed manifold shells as faceted-brep. Analytic surfaces require an exact BRep source. A closed interior cavity shell fails faceted STEP export with MESH_FACETED_STEP_INVALID. STL remains available."
   ],
   "exampleNotes": {
     "referenceInstructions": "Resolve body IDs from getState(). Topology indices are snapshot-local; use queryGeometry().",
@@ -80252,7 +80252,7 @@ workbench.invokeExtension: contextPolicy=revision
     ],
     "whenNotToUse": [
       {
-        "case": "需要保留精确BRep和STEP输出",
+        "case": "需要在 STEP 中保留解析曲面或精确 BRep",
         "use": "union"
       }
     ],
@@ -80462,7 +80462,7 @@ workbench.invokeExtension: contextPolicy=revision
   ],
   "whenNotToUse": [
     {
-      "case": "需要保留精确BRep和STEP输出",
+      "case": "需要在 STEP 中保留解析曲面或精确 BRep",
       "use": "union"
     }
   ],
@@ -80854,7 +80854,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.guide.boolean",
-  "docsHash": "sha256:44812bdf023eb725478606214ee974e391aa86ad2047399ae3c701d63195481d"
+  "docsHash": "sha256:d569d439f600db7bc0c6f2863cc9189567771fe2e1e0260a3fb0b38f2a978fdd"
 }
 ```
 

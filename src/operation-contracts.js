@@ -5,7 +5,7 @@ import sourceErrors from '../contracts/operation-source-errors.json' with {type:
 const scenarios={
  pathPattern:{when:['沿首尾相接的直线和三点圆弧按全程弧长等距排列同一实体'],avoid:{case:'绕一个已知轴按角度阵列',use:'circularPattern'},related:['linearPattern','circularPattern','copy','queryGeometry','measure']},
  meshHeightfieldRelief:{when:['作者制作的白高黑低高度图，保留毛发或纹理细节并输出打印STL'],avoid:{case:'照片光影尚未人工转换成高度图，或目标必须为精确STEP',use:'relief'},related:['heightfieldSculpt','meshBoolean','files.export']},
- meshBoolean:{when:['已定位的封闭网格与网格或精确实体做并集、差集或交集'],avoid:{case:'需要保留精确BRep和STEP输出',use:'union'},related:['transform','meshHeightfieldRelief','meshReliefEdit','files.export']},
+ meshBoolean:{when:['已定位的封闭网格与网格或精确实体做并集、差集或交集'],avoid:{case:'需要在 STEP 中保留解析曲面或精确 BRep',use:'union'},related:['transform','meshHeightfieldRelief','meshReliefEdit','files.export']},
  meshReliefPlate:{when:['用明确圆形起伏点和网格间距制作参数化测试底板'],avoid:{case:'输入是作者制作的高度图',use:'meshHeightfieldRelief'},related:['meshReliefEdit','meshBoolean','files.export']},
  meshReliefEdit:{when:['对已有STL或网格做有明确支撑和保护区域的局部修高'],avoid:{case:'编辑保存的高度图笔刷配方',use:'meshHeightfieldRelief'},related:['sampleMeshRelief','meshReliefPlate','meshBoolean','files.export']},
  relief:{when:['小图案、分层矢量或外凸圆柱面，需要精确曲面与STEP'],avoid:{case:'百万采样高度图的毛发纹理用于打印',use:'meshHeightfieldRelief'},related:['readRelief','prepareReliefSculpt','reliefShoulder','logo','files.export']},

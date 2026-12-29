@@ -1,11 +1,11 @@
 // Mesh booleans through manifold-3d (Apache-2.0, wasm). Inputs are closed
 // triangle meshes (mesh bodies or tessellated exact BReps); the output is a
-// new closed Float64 mesh. Exact BRep/STEP is not produced.
+// new closed Float64 mesh. The STEP exporter builds a separate faceted representation.
 import {meshError} from './mesh-contract.js';
 export const meshBooleanExample={version:1,operation:'union',toleranceMm:.05};
 export const meshBooleanOperation={description:'网格布尔合并 / Mesh boolean',refs:{min:2,max:16},paramsSchema:{type:'object',additionalProperties:false,required:['version','operation'],properties:{
  version:{type:'integer',const:1},operation:{type:'string',enum:['union','subtract','intersect']},toleranceMm:{type:'number',minimum:.005,maximum:1}}},
- notes:'refs: 2–16 bodies in order; subtract removes refs[1..] from refs[0]. Mesh bodies are used as-is (with placement); exact BRep bodies are tessellated at toleranceMm (default 0.05 mm). Every input must be a closed, manifold mesh. Result is a closed raw mesh (STL export), not a BRep/STEP; refs are consumed.'};
+ notes:'Use 2–16 bodies in order. Subtract removes refs[1..] from refs[0]. Mesh inputs use their current placement. Exact BRep inputs are tessellated at toleranceMm (default 0.05 mm). Every input must yield a closed manifold mesh. The editable result is a closed triangle mesh and consumes its inputs. Use files.export for STL or faceted STEP. STEP writes the original triangles of eligible outward-oriented closed manifold shells as faceted-brep. Analytic surfaces require an exact BRep source. A closed interior cavity shell fails faceted STEP export with MESH_FACETED_STEP_INVALID. STL remains available.'};
 let modulePromise;
 // The host injects the wasm loader (worker: bundled wasm URL; Node tests: package default).
 export function defaultManifoldLoader(){if(!customLoader)throw meshError('MESH_BOOLEAN_UNAVAILABLE','Mesh boolean engine is not loaded in this host.');return modulePromise??=customLoader().then(w=>{w.setup();return w;});}

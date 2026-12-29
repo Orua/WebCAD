@@ -10,7 +10,7 @@ planPatternMachining({context,intent})只读规划。intent.version=1；requeste
 输入/目标 | 工具 | 输出 | 限制
 作者制作的灰度高度图，毛发/纹理、打印 | meshHeightfieldRelief | 封闭网格/STL | 2049/边，1900000采样
 高度图局部抬高/压低/平滑/压平 | heightfieldSculpt，feature.edit追加params.sculpt | 网格/STL | 512笔，20000点
-网格与实体合并/挖出 | transform定位，再meshBoolean | 网格/STL | 2–16封闭实体
+网格与实体合并/挖出 | transform定位，再meshBoolean | 网格，可导出STL或分面STEP | 2–16封闭实体，分面STEP要求朝外闭合壳
 恒深矢量LOGO | logo | BRep/STEP | 单精确面
 小图案或分层矢量、精确STEP | readRelief→relief | BRep/STEP | 4–65采样，32层
 精确浮雕局部修整 | reliefSculpt，prepareReliefSculpt→feature.edit | BRep | 7–65局部网格，128笔
