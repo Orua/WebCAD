@@ -1,5 +1,6 @@
 import { prepareReferenceProfile, checkShape } from './reference-profile-wires.js';
 import { releaseNativeBoolean } from './modeling/io/native-boolean-lifetime.js';
+import { hasNonSeamSections } from './modeling/sweep-intersections.js';
 
 const dispose = value => { try { value?.delete?.(); } catch {} };
 const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
@@ -73,7 +74,11 @@ export function buildReferenceLoft(shapes, params = {}, cad) {
     checkShape(result, cad, '放样结果');
     solids = result.solids;
     if (solids.length !== 1 || !(cad.measureVolume(result) > 1e-10)) throw new Error('放样必须生成一个有效正体积实体');
-    if (checkFold && hasAxialReturn(profiles)) checkReturnWalls(result, cad);
+    if (checkFold && hasAxialReturn(profiles)) {
+      checkReturnWalls(result, cad);
+      if (hasNonSeamSections(result, cad, '直纹放样折返'))
+        throw Object.assign(new Error('直纹放样折返产生接缝外自交，请调整截面顺序、位置或尺寸。'), { code: 'GEOMETRY_INVALID' });
+    }
     const complete = result; result = null; return complete;
   } finally {
     solids?.forEach(dispose); dispose(result);

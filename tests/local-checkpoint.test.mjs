@@ -122,7 +122,7 @@ test('implicit section cap tips and downstream bodies rebuild with their unit no
   }
 });
 
-test('older multi-section ruled reference and profile lofts recheck overlaps on load',()=>{
+test('ruled reference and profile loft checkpoints recheck both overlap and seam contacts on load',()=>{
   const sections=['a','b','c'].map(id=>({id,op:'sketchProfile',params:{},refs:[]}));
   const loft={id:'loft',op:'referenceLoft',params:{},refs:[]};
   const d={imports:{},features:[...sections,loft,{id:'copy',op:'copy',params:{},refs:['loft']}]};
@@ -134,7 +134,22 @@ test('older multi-section ruled reference and profile lofts recheck overlaps on 
     for(const id of ['a','loft','copy']){
       const old=contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,upstreamArtifacts:[]});
       assert.equal(localCheckpointFingerprint(d,id)!==old,id!=='a'&&changed);
+      if(id!=='a'&&changed){
+        const overlapOnly=contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,
+          upstreamArtifacts:[],ruledLoftOverlapRevision:1});
+        assert.notEqual(localCheckpointFingerprint(d,id),overlapOnly);
+      }
     }
+  }
+});
+
+test('rotation sweep and dependent copies recheck full path clearance on load',()=>{
+  const d={imports:{},features:[{id:'path',op:'spatialSpline',params:{},refs:[]},
+    {id:'sweep',op:'rotationSweep',params:{radialScale:true},refs:['path']},
+    {id:'copy',op:'copy',params:{},refs:['sweep']}]};
+  for(const id of ['path','sweep','copy']){
+    const old=contractHash({recipe:geometryRecipeFingerprint(d,id),semanticVersion:LOCAL_REBUILD_SEMANTICS,upstreamArtifacts:[]});
+    assert.equal(localCheckpointFingerprint(d,id)!==old,id!=='path');
   }
 });
 

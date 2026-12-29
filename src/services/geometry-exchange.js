@@ -180,7 +180,8 @@ export function localCheckpointFingerprint(document,featureId,consumerKernelBuil
   semanticVersion:LOCAL_REBUILD_SEMANTICS,...(solverRevision?{solverRevision}:{}),
   ...(chain.has('draftByPlane')?{draftApexRevision:1}:{}),
   ...(inferredSectionCap?{sectionCapAxisRevision:1}:{}),
-  ...(ruledReferenceLoft?{ruledLoftOverlapRevision:1}:{}),
+  ...(ruledReferenceLoft?{ruledLoftOverlapRevision:2}:{}),
+  ...(chain.has('rotationSweep')?{rotationSweepAxisRevision:1}:{}),
   // Analytic cap topology is only known after rebuilding the source body.
   ...(inwardSingleOpening?{shellFloorRevision:1}:{})});
 }

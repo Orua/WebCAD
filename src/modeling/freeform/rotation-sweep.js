@@ -1,13 +1,29 @@
-import {curveReader,distance,dot,cross,norm,unit,sub,add,scale,lerp,tuple} from './exact-input.js';
+import {curveReader,distance,dot,cross,norm,unit,sub,add,scale,lerp,tuple,joinMm} from './exact-input.js';
 import {samples,need,faceOf} from './construction.js';
 import {splineSurface} from './network-surface.js';
 import {gordonSurface} from './gordon.js';
 
+function checkAxisClearance(edge,pivot,axis,{oc,hold,cad}){
+  // The box's circumscribed sphere bounds all projections of the path onto the axis.
+  const [min,max]=hold(edge.boundingBox).bounds;
+  const projected=add(pivot,scale(axis,dot(sub(scale(add(min,max),.5),pivot),axis)));
+  const span=scale(axis,norm(sub(max,min))/2+1);
+  const axisEdge=hold(cad.makeLine(sub(projected,span),add(projected,span)));
+  const extrema=hold(new oc.BRepExtrema_DistShapeShape());
+  extrema.LoadS1(edge.wrapped);extrema.LoadS2(axisEdge.wrapped);extrema.Perform();
+  need(extrema.IsDone()&&extrema.NbSolution()>0,'无法计算路径与旋转轴的精确距离。');
+  const gap=extrema.Value();
+  need(Number.isFinite(gap),'无法计算路径与旋转轴的精确距离。');
+  need(gap>joinMm,'路径触及旋转中心或轴线，径向标架退化。');
+}
+
 function rotationSweep(p,ctx){
   const {oc,hold,cad}=ctx;
   const read=item=>curveReader(ctx.edge(item),oc,hold);
-  const path=read(p.path),axis=unit(p.axis),pivot=p.pivot;
+  const edge=ctx.edge(p.path),axis=unit(p.axis),pivot=p.pivot;
   need(axis,'旋转轴不能为零。');
+  checkAxisClearance(edge,pivot,axis,ctx);
+  const path=curveReader(edge,oc,hold);
   function frame(t){
     const origin=path.at(t),r=sub(origin,pivot),length=norm(r),x=unit(r),y=x&&unit(cross(axis,x));
     need(y&&length>1e-6,'路径触及旋转中心或轴线，径向标架退化。');

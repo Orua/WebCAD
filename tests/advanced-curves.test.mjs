@@ -50,6 +50,29 @@ test('rotating frame sweeps a section and honors a second end profile',()=>{
   assert.throws(()=>run('rotationSweep',[path,a],{...p,pivot:[5,0,0]}));
   dispose(path,a,b,fixed,variable);
 });
+
+test('rotation sweep checks exact axis contact before fitting either radial mode',()=>{
+  const cases=[
+    {path:cad.makeLine([-7,0,0],[11,0,0]),profile:cad.makeLine([-7,0,0],[-9,0,1.5])},
+    {path:cad.makeThreePointArc([-1,1,5],[0,0,5],[.8,.4,5]),profile:cad.makeLine([-1,1,5],[-2,2,6.5])},
+  ];
+  const p={path:e(0),profiles:[e(1)],pivot:[0,0,0],axis:[0,0,1],toleranceMm:.1};
+  try{
+    for(const {path,profile} of cases)for(const radialScale of [true,false])
+      assert.throws(()=>run('rotationSweep',[path,profile],{...p,radialScale}),
+        {code:'FREEFORM_CURVE',message:/路径触及旋转中心或轴线/});
+  }finally{for(const {path,profile} of cases)dispose(path,profile);}
+  const path=cad.makeLine([-7,1.2,0],[11,1.2,0]),profile=cad.makeLine([-7,1.2,0],[-9,1.2,1.5]);
+  let face;
+  try{
+    for(const radialScale of [true,false]){
+      face=run('rotationSweep',[path,profile],{...p,radialScale,toleranceMm:.001});
+      assert.ok(validShape(face,oc));
+      assert.ok(face.freeformReport.maxDeviationMm<=.001);
+      dispose(face);face=null;
+    }
+  }finally{dispose(path,profile,face);}
+});
 test('controlled spline comb matches rational kernel positions and local straight segment',()=>{
   const points=[[0,0,0],[4,0,0],[8,3,2],[10,0,0]],p={points,closed:false,method:'controlled',linearSegments:[0],pointTangents:[[2,1,0,0]],weights:[1,2,.75,1]};
   const edge=buildSpatialSpline([],p,cad),spans=cubicSpans(points,p),curve=new oc.BRepAdaptor_Curve(edge.wrapped);

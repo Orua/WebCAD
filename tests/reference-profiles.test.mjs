@@ -107,6 +107,26 @@ test('ruled loft keeps disjoint inner return walls, same-height steps and either
   }
 });
 
+test('ruled loft rejects a returning cap that crosses an earlier side wall', () => {
+  for (const [radius, offset, tilt] of [[5, 0, 0], [5, 0, 27], [3.6, 1.3, 0]]) {
+    const sources = [circle(0, 4), circle(8, 4), circle(4, radius).translate(offset, 0, 0)]
+      .map(shape => shape.rotate(tilt, [0, 0, 0], [0, 1, 0]));
+    const saved = sources.map(shape => shape.serialize());
+    try {
+      assert.throws(() => buildReferenceLoft(sources, { ruled: true }, cad),
+        error => error.code === 'GEOMETRY_INVALID' && /接缝外自交/.test(error.message));
+      assert.deepEqual(sources.map(shape => shape.serialize()), saved);
+    } finally { sources.forEach(dispose); }
+  }
+  const ordered = [circle(0, 4), circle(4, 4), circle(8, 3.6).translate(1.3, 0, 0)];
+  let result;
+  try {
+    result = buildReferenceLoft(ordered, { ruled: true }, cad);
+    assert.equal(solids(result), 1);
+    near(volume(result), 382.687873268634);
+  } finally { [result, ...ordered].forEach(dispose); }
+});
+
 test('rounded exact curves loft without polygon conversion', () => {
   const rounded = (z, width, height, radius) => {
     const drawing = cad.drawRoundedRectangle(width, height, radius), sketch = drawing.sketchOnPlane('XY', [0, 0, z]);
