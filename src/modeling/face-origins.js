@@ -17,6 +17,11 @@ function key(face,area){
     return JSON.stringify([face.geomType,...center.toTuple(),area??areaOf(face),...box.bounds.flat()].map(quantize));
   }finally{dispose(center);dispose(box);}
 }
+function surfaceKinds(shape){
+  const faces=shape.faces;
+  try{return new Set(faces.map(f=>f.geomType));}
+  finally{faces.forEach(dispose);}
+}
 function faceKeys(shape){
   const faces=shape.faces;
   try{return faces.map(face=>key(face));}finally{faces.forEach(dispose);}
@@ -148,18 +153,23 @@ export function orderedFuseWithFaceOrigins(target,tool){
     return booleanFaceOrigins([target,tool],result,builder);
   }finally{releaseNativeBoolean(builder);}
 }
+// A drill is one modeling feature, including all of its temporary cutters.
+// Use cutter provenance to verify the aperture, then let the kernel label
+// the result with the owning feature just as on an ordinary drilled block.
+export function cutDrill(target,tool){
+  return cutSolid(target,tool,true);
+}
 export function cutWithFaceOrigins(target,tool){
+  return cutSolid(target,tool,false);
+}
+function cutSolid(target,tool,drilling){
   const oc=cad.getOC();let builder,args,tools,progress,result;
   try{
-    let cutWalls;
-    const revolutionOperands=[target,tool].some(shape=>{
-      const faces=shape.faces;
-      try{
-        if(shape===target&&faces.some(f=>f.geomType==='OFFSET_SURFACE')&&faces.some(f=>f.geomType==='BSPLINE_SURFACE'))cutWalls=new Set();
-        return faces.some(face=>face.geomType==='REVOLUTION_SURFACE');
-      }
-      finally{faces.forEach(dispose);}
-    });
+    const kinds=surfaceKinds(target);
+    const splineSkin=kinds.has('OFFSET_SURFACE')&&kinds.has('BSPLINE_SURFACE');
+    if(drilling&&!splineSkin)return target.cut(tool);
+    const cutWalls=splineSkin?new Set():null;
+    const revolutionOperands=kinds.has('REVOLUTION_SURFACE')||surfaceKinds(tool).has('REVOLUTION_SURFACE');
     builder=new oc.BRepAlgoAPI_Cut();args=new oc.NCollection_List_TopoDS_Shape();tools=new oc.NCollection_List_TopoDS_Shape();args.Append(target.wrapped);tools.Append(tool.wrapped);builder.SetArguments(args);builder.SetTools(tools);builder.SetNonDestructive(true);builder.SetRunParallel(false);
     progress=new oc.Message_ProgressRange();builder.Build(progress);if(!builder.IsDone()||builder.HasErrors())throw Object.assign(new Error('切除运算未完成，原模型保留'),{code:'GEOMETRY_INVALID'});
     // Same-domain unification can reverse the periodic trim of a revolved
@@ -170,14 +180,15 @@ export function cutWithFaceOrigins(target,tool){
     // A drill intersects both the spline skin and its offset. The default
     // Boolean check samples too sparsely to certify their two aperture rims.
     // Only refit walls proven to come from this cutter, on a detached copy.
-    if(cutWalls?.size){
+    if(cutWalls&&(drilling||cutWalls.size)){
       const fixed=refineHoleRims(cad,result,{cutWalls});
       if(fixed){
-        fixed.shape.faceOrigins=fixed.sourceFaceIds.map(id=>result.faceOrigins[id]);
+        if(!drilling)fixed.shape.faceOrigins=fixed.sourceFaceIds.map(id=>result.faceOrigins[id]);
         fixed.shape.booleanReport={rimRefinement:fixed.report};
         return fixed.shape;
       }
     }
+    if(drilling)delete result.faceOrigins;
     const output=result;result=null;return output;
   }finally{try{releaseNativeBoolean(builder);}finally{[result,progress,tools,args].forEach(dispose);}}
 }

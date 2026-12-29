@@ -5,6 +5,58 @@ import init from 'replicad-opencascadejs';
 import * as cad from 'replicad';
 import {initializeFaceOrigins,originSignatures,restoreFaceOrigins} from '../src/modeling/face-origins.js';
 
+test('drilling a thickened saddle verifies every aperture on both supports and retains the drill owner',async()=>{
+  const {createKernel,measureExact}=await import('./freeform-exchange.mjs');
+  const k=await createKernel(),oc=k.oc;
+  const f=(id,op,params,refs=[])=>({id,op,params,refs});
+  const u=[0,.18,.7,1],v=[0,.31,.67,1];
+  const points=u.map(s=>v.map(t=>{const x=12*s-6,y=8*t-4;return [18+x,7+y,1.5+.048*x*y];}));
+  const base=[f('form','fittedSurface',{interpolation:'parameterCubic',uParameters:u,vParameters:v,points,tolerance:.001}),
+    f('skin','thickenFace',{faceId:0,thickness:.42},['form']),f('stock','transform',{x:3,y:2,z:.9},['skin'])];
+  const run=(op,params)=>k.rebuild({version:2,imports:{},features:[...base,f('drill',op,params,['stock'])]},{headless:true});
+  const bit={axis:'Z',direction:-1,radius:.61,depth:14},hole={...bit,x:23.7,y:10.9,z:9};
+  try{
+    for(const [op,params] of [
+      ['hole',hole],['multiHole',{...bit,points:[[23.7,10.9,9],[18.3,7.1,9]]}],
+      ['holeWizard',{kind:'plain',axis:'Z',direction:1,x:23.7,y:10.9,z:2.4+.048*2.7*1.9,through:true,diameterMm:1.22}],
+    ]){
+      await run(op,params);
+      const [hold,release]=cad.localGC();
+      try{
+        const body=k.activeShape('drill'),metrics=measureExact(k,body);
+        assert.ok(metrics.valid&&metrics.closed&&metrics.solidCount===1);
+        assert.ok(hold(new oc.BRepCheck_Analyzer(body.wrapped,true,false,true)).IsValid(),op);
+        assert.ok(body.faceOrigins.every(label=>label?.featureId==='drill'));
+        const faces=body.faces.map(hold),bounds=faces.map(face=>face.edges.map(hold));
+        const p=hold(new oc.gp_Pnt()),q=hold(new oc.gp_Pnt()),uv=hold(new oc.gp_Pnt2d());
+        let rims=0;
+        for(const edge of body.edges.map(hold)){
+          if(edge.geomType!=='BSPLINE_CURVE')continue;
+          const pair=faces.filter((f,i)=>bounds[i].some(e=>e.isSame(edge)));
+          if(!pair.some(f=>f.geomType==='CYLINDRE'))continue;
+          assert.equal(pair.length,2);rims++;
+          assert.ok(oc.BRep_Tool.SameParameter(edge.wrapped));
+          const c=hold(new oc.BRepAdaptor_Curve(edge.wrapped)),tol=oc.BRep_Tool.Tolerance(edge.wrapped);
+          const a=c.FirstParameter(),b=c.LastParameter();
+          for(const face of pair){
+            const trim=hold(new oc.BRepAdaptor_Curve2d(edge.wrapped,face.wrapped));
+            const surface=hold(new oc.BRepAdaptor_Surface(face.wrapped,false));
+            for(let i=0;i<=1200;i++){
+              const t=a+(b-a)*i/1200;
+              c.D0(t,p);trim.D0(t,uv);surface.D0(uv.X(),uv.Y(),q);
+              assert.ok(p.Distance(q)<=tol,op+' exceeds edge tolerance');
+            }
+          }
+        }
+        assert.ok(rims>=(op==='multiHole'?4:2));
+      }finally{release();}
+    }
+    const accepted=k.activeShape('drill');
+    await assert.rejects(run('hole',{...hole,x:0}),{code:'NO_MATERIAL_REMOVED'});
+    assert.equal(k.activeShape('drill'),accepted);
+  }finally{k.dispose();}
+});
+
 test('array cuts through a spline skin and its offset refine both trims and keep tool labels',async()=>{
   const {createKernel,measureExact}=await import('./freeform-exchange.mjs');
   const k=await createKernel(),oc=k.oc;

@@ -1,4 +1,5 @@
 import {rotateVector,worldPoint} from '../../work-frame.js';
+import {cutDrill} from '../face-origins.js';
 
 const dispose=value=>{try{value?.delete?.();}catch{}};
 const valid=(value,label)=>{if(!Number.isFinite(value)||value<=0)throw new Error(`${label}必须大于零`);return value;};
@@ -77,13 +78,13 @@ export function buildHoleWizard(shape,p,cad,frame){
     small=cad.makeCylinder(diameter/2,cylinderDepth,start,axis);
     if(tipLength){tip=frustum(cad,pointOnRay(start,axis,cylinderDepth),axis,diameter/2,0,tipLength);cutter=small.fuse(tip);}
     if(!through)requireBlindWall(shape,cutter||small,tip,cad,start,axis,cylinderDepth,'盲孔深度（含钻尖）');
-    first=shape.cut(cutter||small);
+    first=cutDrill(shape,cutter||small);
     const before=Math.abs(cad.measureVolume(shape)),afterSmall=first.isNull?0:Math.abs(cad.measureVolume(first));
     if(before-afterSmall<=Math.max(1e-8,before*1e-12))throw Object.assign(new Error('小孔未切入材料'),{code:'NO_MATERIAL_REMOVED'});
     if(kind==='plain'){result=first;first=null;return result;}
     large=kind==='counterbore'?cad.makeCylinder(largeDiameter/2,recessDepth,start,axis):frustum(cad,start,axis,largeDiameter/2,diameter/2,recessDepth);
     requireBlindWall(shape,large,null,cad,start,axis,recessDepth,'沉孔/沉头');
-    result=first.cut(large);const after=result.isNull?0:Math.abs(cad.measureVolume(result));
+    result=cutDrill(first,large);const after=result.isNull?0:Math.abs(cad.measureVolume(result));
     if(afterSmall-after<=Math.max(1e-8,before*1e-12))throw Object.assign(new Error('沉孔/沉头没有去除额外材料'),{code:'NO_MATERIAL_REMOVED'});
     return result;
   }catch(error){dispose(result);throw error;}finally{[small,tip,cutter,large,first].forEach(dispose);}

@@ -40,7 +40,7 @@ import {applyMirrorVariation,overriddenParams} from './mirror-variation.js';
 import {robustUnion} from './modeling/robust-union.js';
 import {verifyUnionMaterial} from './modeling/union-material.js';
 import {unionStrategy} from './legacy-topology-policy.js';
-import {initializeFaceOrigins,copyFaceOrigins,blendContext,originSignatures,restoreFaceOrigins,cutWithFaceOrigins,orderedFuseWithFaceOrigins} from './modeling/face-origins.js';
+import {initializeFaceOrigins,copyFaceOrigins,blendContext,originSignatures,restoreFaceOrigins,cutWithFaceOrigins,cutDrill,orderedFuseWithFaceOrigins} from './modeling/face-origins.js';
 import {buildBlendRadius} from './blend-radius.js';
 import {probeBlendRadius} from './blend-radius-search.js';
 import {rangedBlend} from './blend-radius-range.js';
@@ -598,7 +598,7 @@ export class CadKernel {
           if(p.through){bbox=shape.boundingBox;const [min,max]=bbox.bounds;depth=Math.hypot(...max.map((v,i)=>v-min[i]))+1;}
           else depth=positive(p,'depth');
           const epsilon=1e-4,start=point.map((v,i)=>v+normal[i]*epsilon);
-          tool=cad.makeCylinder(radius,depth+epsilon,start,normal.map(v=>-v));result=shape.cut(tool);
+          tool=cad.makeCylinder(radius,depth+epsilon,start,normal.map(v=>-v));result=cutDrill(shape,tool);
           if(Math.abs(cad.measureVolume(shape))-Math.abs(cad.measureVolume(result))<=1e-8)throw Object.assign(new Error('面钻孔未切入实体'),{code:'NO_MATERIAL_REMOVED'});
           return result;
         } catch(error){dispose(result);throw error;}finally{[info.face,tool,vertex,bbox].forEach(dispose);}
@@ -762,7 +762,7 @@ export class CadKernel {
           for(let index=0;index<points.length;index++){
             const tool=cad.makeCylinder(radius,depth,point(points[index]),axis);let next;
             try {
-              const before=Math.abs(cad.measureVolume(current));next=current.cut(tool);
+              const before=Math.abs(cad.measureVolume(current));next=cutDrill(current,tool);
               const after=next.isNull?0:Math.abs(cad.measureVolume(next));
               if(before-after<=Math.max(1e-8,before*1e-12))throw Object.assign(new Error(`第 ${index+1} 个孔未切入剩余材料，请检查起点、方向、深度或重复孔位`),{code:'NO_MATERIAL_REMOVED'});
               dispose(current);current=next;next=null;
@@ -834,7 +834,7 @@ export class CadKernel {
         let result;
         try {
           const before = Math.abs(cad.measureVolume(shape));
-          result = shape.cut(tool);
+          result = cutDrill(shape,tool);
           const after = result.isNull ? 0 : Math.abs(cad.measureVolume(result));
           if (before - after <= Math.max(1e-8, before * 1e-12)) throw Object.assign(new Error('钻孔未切入实体，请检查起点、轴方向和深度'),{code:'NO_MATERIAL_REMOVED'});
           return result;
