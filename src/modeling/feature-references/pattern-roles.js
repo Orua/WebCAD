@@ -1,5 +1,6 @@
 import {contractHash} from '../../contracts/operation-schema.js';
 import {rotateVector,worldPoint} from '../../work-frame.js';
+import {rigidCopyMatrix,rigidAlignmentMatrix,transformPoint} from '../../rigid-instance.js';
 import {placedPathPattern} from '../organization/path-pattern-output.js';
 
 const xyz=p=>p.map(x=>Math.round(x*1e5));
@@ -8,6 +9,18 @@ const plus=(p,d,t)=>p.map((x,i)=>x+t*d[i]);
 const times=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 const cross=(a,b)=>a.map((_,i)=>a[(i+1)%3]*b[(i+2)%3]-a[(i+2)%3]*b[(i+1)%3]);
 const zero=[0,0,0];
+const identity={point:v=>v,direction:v=>v};
+const patterns=new Set(['linearPattern','circularPattern','pathPattern']);
+const carriers=new Set(['transform','copy','mirror','union']);
+
+// Only follow operations whose unchanged primitives can be checked against the
+// actual intermediate BReps. A union can carry a pattern on *either* side.
+export function patternLineage(source,history,seen=new Set()){
+  if(!source||seen.has(source))return false;
+  if(patterns.has(source.op))return true;
+  seen.add(source);
+  return carriers.has(source.op)&&source.refs.some(id=>patternLineage(history?.get(id),history,seen));
+}
 
 function rotation(axis,theta,origin,destination){
   const c=Math.cos(theta),s=Math.sin(theta);
@@ -31,6 +44,36 @@ function instances(source,count){
   const center=[p.cx??0,p.cy??0,p.cz??0],origin=frame?worldPoint(frame,center):center;
   const sweep=p.angle??360;
   return Array.from({length:count},(_,i)=>rotation(axis,i*sweep*Math.PI/(180*(sweep===360?count:count-1)),origin,origin));
+}
+
+function transfers(source){
+  const {op,params:p}=source,frame=source.placement?.frameSnapshot;
+  const vector=v=>frame?rotateVector(frame.quaternion,v):v;
+  const point=v=>frame?worldPoint(frame,v):v;
+  if(patterns.has(op)){
+    const count=p.count??3;
+    return source.refs.length===1&&Number.isInteger(count)&&count>=2&&count<=100?instances(source,count):[];
+  }
+  if(op==='union')return [identity];
+  if(op==='mirror'){
+    if(p.variation||p.linkedOverrides)return [];
+    const n=({XY:[0,0,1],XZ:[0,1,0],YZ:[1,0,0]})[p.plane??'XY'];
+    if(!n)return [];
+    const axis=vector(n),offset=times(axis,point(n.map(v=>v*(p.offsetMm??0))));
+    return [{point:q=>plus(q,axis,2*(offset-times(axis,q))),direction:v=>plus(v,axis,-2*times(axis,v))}];
+  }
+  if(p.mode==='translate'){
+    const delta=vector(p.delta);
+    return [{point:q=>plus(q,delta,1),direction:identity.direction}];
+  }
+  if(p.mode==='rotate'){
+    const axis=vector(p.axisVector),origin=point(p.pivot);
+    return [rotation(axis.map(v=>v/Math.hypot(...axis)),p.angleDeg*Math.PI/180,origin,origin)];
+  }
+  // Non-rigid or unresolved placements cannot inherit a member by proximity.
+  if(p.positionMode==='absolute')return [];
+  const matrix=p.mode==='align'&&frame?rigidAlignmentMatrix(p,frame):rigidCopyMatrix(p);
+  return matrix?[{point:q=>transformPoint(matrix,q),direction:v=>transformPoint(matrix,v,true)}]:[];
 }
 
 function descriptor(item,cad){
@@ -59,51 +102,62 @@ function descriptor(item,cad){
 // A fused pattern can merge two semicircles into one edge and can reorder
 // faces. Match actual support geometry to copies of the original feature.
 // A shared support with multiple possible owners is never an instance key.
-export function patternRoles(geometry,shape,cad,source,inputs){
-  if(!['linearPattern','circularPattern','pathPattern'].includes(source?.op)||source.refs?.length!==1)return geometry;
+export function patternRoles(geometry,shape,cad,source,inputs,history){
+  if(!patternLineage(source,history))return geometry;
+  const inherited=source.refs.some(id=>patternLineage(history?.get(id),history));
   // A new station can occupy the precise coordinates of a removed one.
   // Without a unique source primitive and station, even an exact hit is unsafe.
-  const path=source.op==='pathPattern';
-  const unproven=row=>path?{...row,role:null,exact:null}:row;
-  const base=inputs?.get(source.refs[0]);
-  if(!base?.wrapped)return path?{...geometry,edges:geometry.edges.map(unproven),faces:geometry.faces.map(unproven)}:geometry;
-  const count=source.params.count??3;
-  if(!Number.isInteger(count)||count<2||count>100)return geometry;
-  const transforms=instances(source,count);
+  const unproven=row=>inherited||source.op==='pathPattern'?{...row,role:null,exact:null}:row;
   const owned=[],hold=v=>{owned.push(v);return v;};
-  const identity={point:v=>v,direction:v=>v};
-  function classify(prototypes,actual,rows){
-    const index=new Map();
-    const keys=actual.map(item=>descriptor(item,cad)).map(describe=>describe&&JSON.stringify(describe(identity)));
-    const present=new Set(keys);
-    for(const item of prototypes){
-      const describe=descriptor(item,cad);
-      if(!describe)continue;
-      const primitive=contractHash(describe(identity));
-      transforms.forEach((t,i)=>{
-        const key=JSON.stringify(describe(t));
-        if(!present.has(key))return;
-        const role='pattern:'+contractHash([source.op,source.refs[0],i,primitive]);
-        if(!index.has(key))index.set(key,role);
-        else if(path||index.get(key)!==role)index.set(key,null);
-      });
+  function classify(kind,rows){
+    const memo=new Map();
+    // Match once per level, including fused results. A parent role contains the
+    // inner member ID; the outer pattern appends its own index, never the
+    // intermediate world coordinates. Unsupported or non-unique matches stay null.
+    function derive(feature,result){
+      if(memo.has(feature))return memo.get(feature);
+      const actual=result[kind].map(hold).map(item=>descriptor(item,cad));
+      const keys=actual.map(describe=>describe&&JSON.stringify(describe(identity)));
+      const present=new Set(keys),index=new Map(),transforms=transfers(feature);
+      for(const id of feature.refs){
+        const base=inputs?.get(id),parent=history?.get(id);
+        if(!base?.wrapped)return {actual,roles:[]};
+        const prior=patternLineage(parent,history)?derive(parent,base):null;
+        const prototypes=prior?.actual??base[kind].map(hold).map(item=>descriptor(item,cad));
+        prototypes.forEach((describe,j)=>{
+          if(!describe)return;
+          const primitive=prior?prior.roles[j]:contractHash(describe(identity));
+          transforms.forEach((t,i)=>{
+            const key=JSON.stringify(describe(t));
+            if(!present.has(key))return;
+            const role=primitive?'pattern:'+contractHash([feature.op,id,i,primitive]):null;
+            if(!index.has(key))index.set(key,role);
+            else if(feature.op==='pathPattern'||index.get(key)!==role)index.set(key,null);
+          });
+        });
+      }
+      const roles=keys.map(key=>index.get(key)),seen=new Set(),duplicates=new Set();
+      for(const role of roles){
+        if(seen.has(role))duplicates.add(role);
+        seen.add(role);
+      }
+      const data={actual,roles:roles.map(r=>duplicates.has(r)?null:r)};
+      memo.set(feature,data);
+      return data;
     }
-    const tagged=rows.map(row=>{
-      const role=index.get(keys[row.id]);
+    const {roles}=derive(source,shape);
+    return rows.map(row=>{
+      const role=roles[row.id];
       if(!role)return unproven(row);
-      return {...row,role,selectionGuard:contractHash([role,row.type,row.wireCount??row.supportKinds?.length])};
+      // Legacy exact-only anchors do not prove which upstream member occupied
+      // these coordinates. Do not silently promote one to a new inherited role.
+      const exact=inherited&&row.exact?contractHash([row.exact,role]):row.exact;
+      return {...row,exact,role,selectionGuard:contractHash([role,row.type,row.wireCount??row.supportKinds?.length])};
     });
-    const seen=new Set(),duplicates=new Set();
-    for(const {role} of tagged){
-      if(!role?.startsWith('pattern:'))continue;
-      if(seen.has(role))duplicates.add(role);
-      seen.add(role);
-    }
-    return tagged.map((row,i)=>duplicates.has(row.role)?unproven(rows[i]):row);
   }
   try{
-    const edges=classify(base.edges.map(hold),shape.edges.map(hold),geometry.edges);
-    const mapped=classify(base.faces.map(hold),shape.faces.map(hold),geometry.faces);
+    const edges=classify('edges',geometry.edges);
+    const mapped=classify('faces',geometry.faces);
     const faces=mapped.map(face=>{
       // One merged plane can support every rim in a through-hole array.
       // It belongs to the array as a whole, not to an individual copy.

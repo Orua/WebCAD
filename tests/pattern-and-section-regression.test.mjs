@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as cad from 'replicad';
 import {applyReferenceUpdates} from '../src/apply-reference-updates.js';
+import {encodeProjectV4,decodeProject} from '../src/project-container.js';
 import {assertHistoryEditSafe} from '../src/history-edit-safety.js';
 import {inspectReferenceGeometry} from '../src/modeling/feature-references/geometry.js';
 import {captureViewportSelectionReferences,resolveViewportSelectionReferences} from '../src/modeling/feature-references/selection.js';
@@ -106,6 +107,66 @@ check('removing a selected instance cannot transfer its fillet to a coincident r
   const before=valid(k,k.activeShape('end'));
   await assert.rejects(edit(k,d,rows=>Object.assign(rows.at(-2).params,{count:3,dx:21})),{code:'STALE_REFERENCE'});
   near(valid(k,k.activeShape('end')),before);
+});
+
+// x=53 is member 3 at 14 mm pitch, then member 2 at 21 mm pitch. Either
+// feature can remain geometrically valid, so inspect both physical rims.
+check('a carrier preserves the machined member through movement, reflection and either side of a union',async k=>{
+  for(const variant of ['transform','copy','mirror','union','nested']){
+    const seed=f('base','hole',{axis:'Z',x:11,y:5,z:7,direction:-1,radius:2,depth:9},['stock']);
+    const arr=f('arr','pathPattern',{segments:[{type:'line',points:[[0,0,0],[42,0,0]]}],count:4,outputMode:'fuse'},['base']);
+    const fs=[f('stock','box',{width:22,depth:10,height:6}),seed,arr];
+    let dx=0,y=5,z=6;
+    if(variant==='union'){
+      fs.push(f('tab','box',{width:2,depth:1,height:1}),f('move','transform',{x:-1},['tab']),
+        f('carrier','union',{},['move','arr']));
+    }else if(variant==='nested'){
+      fs.push(f('carrier','linearPattern',{count:2,dy:8,outputMode:'fuse'},['arr']));
+      y+=8;
+    }else if(variant==='mirror'){
+      fs.push(f('carrier','mirror',{plane:'XZ'},['arr']));
+      y=-y;
+    }else{
+      fs.push(f('carrier',variant,{x:3,y:9,z:1},['arr']));
+      dx=3;y+=9;z+=1;
+    }
+    const rim=(id,x)=>edgeAt(k,id,x+dx,y,z,2);
+    await commit(k,doc(fs));
+    const edgeIds=[rim('carrier',53)];
+    assert.ok(edgeIds[0]>=0,variant);
+    const ticket=captureViewportSelectionReferences(k.activeShape('carrier'),cad,
+      {bodyId:'carrier',kind:'edge',ids:edgeIds},k);
+    assert.equal(ticket.status,'captured',variant);
+    const saved=await commit(k,doc([...fs,f('end','chamfer',{distance:.28,edgeIds},['carrier'])]));
+    const original=k.activeShape('end');
+    await assert.rejects(edit(k,saved,rows=>{rows[2].params.count=3;}),{code:'STALE_REFERENCE'});
+    assert.equal(k.activeShape('end'),original);
+    const updated=await edit(k,saved,rows=>{rows[2].params.segments[0].points[1][0]=63;});
+    const desired=rim('carrier',74);
+    assert.ok(desired>=0&&rim('carrier',53)>=0);
+    assert.equal(updated.features.at(-1).params.edgeIds[0],desired);
+    assert.deepEqual(resolveViewportSelectionReferences(k.shapes.get('carrier'),cad,ticket,k).selection.ids,[desired]);
+    assert.ok(rim('end',53)>=0);assert.equal(rim('end',74),-1);
+    valid(k,k.activeShape('end'));
+    if(variant==='nested'){
+      assert.ok(edgeAt(k,'end',74,5,6,2)>=0,'the other outer copy must remain sharp');
+      const reload=await decodeProject(encodeProjectV4({...updated,version:4,documentId:'nested',binaryAssets:{}}));
+      k.dispose();
+      await commit(k,reload);
+      assert.ok(rim('end',53)>=0);assert.equal(rim('end',74),-1);
+    }
+  }
+});
+
+check('a shared union edge cannot prove either pattern contributor',async k=>{
+  const fs=linear();
+  fs.push(f('second','copy',{x:0},['arr']),f('shared','union',{},['arr','second']));
+  await commit(k,doc(fs));
+  const id=edgeAt(k,'shared',53,5,6,2);
+  assert.ok(id>=0);
+  const picked=captureViewportSelectionReferences(k.activeShape('shared'),cad,
+    {bodyId:'shared',kind:'edge',ids:[id]},k);
+  assert.equal(picked.status,'cleared');
 });
 check('a repeated boss retains the selected top face on both groove and extrusion',async k=>{
   for(const op of ['faceGroove','faceExtrude']){

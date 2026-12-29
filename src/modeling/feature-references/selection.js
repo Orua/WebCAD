@@ -24,7 +24,7 @@ export function captureViewportSelectionReferences(shape, cad, intent, engine) {
   if (!shape) return cleared(intent, 'missing');
   if (shape.geometryType === 'mesh' || !shape.wrapped) return cleared(intent, 'unsupported');
   try {
-    const geometry = patternRoles(inspectReferenceGeometry(shape,cad),shape,cad,engine?.patternSources?.get(intent.bodyId),engine?.shapes);
+    const geometry = patternRoles(inspectReferenceGeometry(shape,cad),shape,cad,engine?.patternSources?.get(intent.bodyId),engine?.shapes,engine?.patternSources);
     const snapshot = captureTopologySelection(geometry, {
       sourceFeatureId: intent.bodyId, kind: intent.kind, ids: intent.ids, point: intent.point,
     });
@@ -39,7 +39,7 @@ export function resolveViewportSelectionReferences(shape, cad, ticket, engine) {
   if (!shape) return cleared(intent, 'missing');
   if (shape.geometryType === 'mesh' || !shape.wrapped) return cleared(intent, 'unsupported');
   try {
-    const geometry = patternRoles(inspectReferenceGeometry(shape,cad),shape,cad,engine?.patternSources?.get(intent.bodyId),engine?.shapes);
+    const geometry = patternRoles(inspectReferenceGeometry(shape,cad),shape,cad,engine?.patternSources?.get(intent.bodyId),engine?.shapes,engine?.patternSources);
     const { ids, bindings } = resolveTopologySelection(geometry, snapshot, { sourceFeatureId: intent.bodyId });
     const rows = intent.kind === 'face' ? geometry.faces : geometry.edges;
     const geomType = ids.length === 1 ? rows.find(row => row.id === ids[0])?.type : null;
