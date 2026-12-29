@@ -90,6 +90,11 @@ function resampleClosed(points,count){
 }
 function areaOf(points){let a=0;for(let i=0;i<points.length;i++){const p=points[i],q=points[(i+1)%points.length];a+=p[0]*q[1]-q[0]*p[1];}return Math.abs(a)/2;}
 const isPeriodic=s=>s.profile?.kind==='spline'&&s.profile.interpolation==='periodicSpline';
+const isEllipse=s=>(s.profile?.kind??'ellipse')==='ellipse';
+function tipVolume(station,area,tip){
+ // Only the perpendicular height contributes, even for an oblique tip.
+ return area*Math.abs(dot(tip.map((v,k)=>v-station.centerMm[k]),station.normal))/3;
+}
 function sectionArea(station,wire,samples,cad){
  if(!isPeriodic(station))return areaOf(samples);
  // Interpolation points define a periodic curve, not its polygonal boundary.
@@ -192,7 +197,7 @@ export function buildSectionCurveLoft(params,cad,rail=null){
  try{
   const sampled=resolved.map(s=>profilePoints(s));
   mark('wires');
-  const wires=resolved.map((s,i)=>(s.profile?.kind??'ellipse')==='ellipse'?makeEllipseWire(s,cad,hold):isPeriodic(s)?makePeriodicWire(s,cad,hold):makeWire(s,sampled[i],cad,hold));
+  const wires=resolved.map((s,i)=>isEllipse(s)?makeEllipseWire(s,cad,hold):isPeriodic(s)?makePeriodicWire(s,cad,hold):makeWire(s,sampled[i],cad,hold));
   // These generated profiles already share the same angular vertex order.
   // Native compatibility remaps/splits their vertices and can destroy that
   // correspondence as aspect ratios change. Keep it only for other profiles.
@@ -269,7 +274,8 @@ export function buildSectionCurveLoft(params,cad,rail=null){
    diagnostics.spineCovered=true;
   }
   mark('volume-estimate');
-  const areas=resolved.map((s,i)=>sectionArea(s,wires[i],sampled[i],cad));
+  const areas=resolved.map((s,i)=>capPoints.length&&isEllipse(s)?
+   Math.PI/4*s.widthMm*s.depthMm:sectionArea(s,wires[i],sampled[i],cad));
   let estimate=0;
   for(let i=0;i<resolved.length-1;i++){
    const a=resolved[i],b=resolved[i+1];
@@ -280,9 +286,19 @@ export function buildSectionCurveLoft(params,cad,rail=null){
    }else{
     const delta=b.centerMm.map((v,j)=>v-a.centerMm[j]);
     const projected=Math.abs(dot(unit(delta),unit(a.normal.map((v,j)=>v+b.normal[j]))));
-    estimate+=(areas[i]+areas[i+1])/2*norm(delta)*Math.max(projected,.05);
+    // A pointed ellipse taper has quadratic area even for linear dimensions.
+    // Simpson's rule integrates that frustum exactly. Keep the original
+    // station average for non-elliptic spans and flat-ended lofts.
+    const meanArea=capPoints.length&&isEllipse(a)&&isEllipse(b)?
+     (areas[i]+areas[i+1]+Math.PI/4*(a.widthMm+b.widthMm)*(a.depthMm+b.depthMm))/6:
+     (areas[i]+areas[i+1])/2;
+    estimate+=meanArea*norm(delta)*Math.max(projected,.05);
    }
   }
+  // Point vertices are outside the positive section list. For rounded caps
+  // the closest wire is the last synthetic station, not the original end.
+  if(diagnostics.capKinds.start!=='flat')estimate+=tipVolume(resolved[0],areas[0],capPoints[0]);
+  if(diagnostics.capKinds.end!=='flat')estimate+=tipVolume(resolved.at(-1),areas.at(-1),capPoints.at(-1));
   const ratio=estimate>1e-12?volume/estimate:null;let suspectStations=[];
   if(resolved.length>2){const turns=resolved.slice(1,-1).map((s,j)=>{const a=unit(resolved[j+1].centerMm.map((v,k)=>v-resolved[j].centerMm[k])),b=unit(resolved[j+2].centerMm.map((v,k)=>v-resolved[j+1].centerMm[k]));return {i:j+1,angleDeg:Math.acos(Math.max(-1,Math.min(1,dot(a,b))))*180/Math.PI};}).sort((a,b)=>b.angleDeg-a.angleDeg);suspectStations=turns.slice(0,3).filter(x=>x.angleDeg>0).map(x=>x.i);}
   const mismatch=ratio!==null&&(ratio<.85||ratio>1.15),report={volumeMm3:volume,estimatedVolumeMm3:estimate,ratio,suspectStations,stationsResolved:resolved.map((s,i)=>({i,startAngleDeg:s.startAngleDeg,directionSign:s.directionSign,profileKind:s.profile?.kind??'ellipse',profileSampleCount:sampled[i].length,preservesPolylineVertices:s.profile?.kind==='spline'&&s.profile.interpolation==='polyline'})),orthogonalizedStations,autoAlign:params.autoAlign!==false,warning:resolved.length>=32?{code:'LOFT_COMPLEXITY',stationCount:resolved.length,degree}:null};

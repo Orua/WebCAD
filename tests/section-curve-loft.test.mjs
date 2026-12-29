@@ -72,6 +72,31 @@ test('periodic loft volume is checked against the interpolated section, not its 
     }finally{faces.forEach(f=>f.delete());shape.delete();}
   }
 });
+test('point cap estimates include the missing cone at either end and each positive frustum',()=>{
+  const point=x=>({kind:'point',pointMm:[x,0,0]});
+  const station=(x,w)=>({...axial()[0],centerMm:[x,0,0],widthMm:w,depthMm:w/2});
+  for(const taper of [
+    {stations:[station(0,4),station(10,3)],endCap:point(40)},
+    {stations:[station(30,3),station(40,4)],startCap:point(0)}
+  ]){
+    const shape=buildSectionCurveLoft({...taper,loftDegree:2,volumeCheck:'error'},cad);
+    try{
+      const {estimatedVolumeMm3,volumeMm3,warning}=shape.loftReport;
+      const analytic=Math.PI*2*1*40/3;
+      assert.ok(Math.abs(estimatedVolumeMm3-analytic)<1e-10);
+      assert.ok(Math.abs(volumeMm3-analytic)<1e-5);
+      assert.equal(warning,null);
+      const [width,depth]=cutSize(shape,20);
+      assert.ok(Math.abs(width-2)<1e-5&&Math.abs(depth-1)<1e-5);
+    }finally{shape.delete();}
+  }
+  // Two short caps on a wide span genuinely overshoot. Counting both caps
+  // must not bypass the same strict independent volume comparison.
+  const params={stations:[station(0,4),station(10,4)],startCap:point(-1),endCap:point(14),loftDegree:2};
+  assert.throws(()=>buildSectionCurveLoft({...params,volumeCheck:'error'},cad),
+    e=>e.code==='LOFT_VOLUME_MISMATCH'&&e.report.ratio>1.15&&
+       Math.abs(e.report.estimatedVolumeMm3-2*Math.PI*(10+(1+4)/3))<1e-10);
+});
 test('both round ends scale literal and normalized sections exactly once',()=>{
   const round={kind:'round',lengthMm:8};
   for(const profile of [
