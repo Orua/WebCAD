@@ -1842,6 +1842,13 @@ export class CadKernel {
     const bytes = new TextEncoder().encode(shape.serialize());
     return 'brep-sha256:' + binaryHash(bytes).slice(7);
   }
+  async anchorGeometry(bodyId,placement){
+    // The source of a later plan step may already have been consumed.
+    const shape=this.shapes.get(bodyId);
+    if(!shape)throw Object.assign(new Error('来源特征几何已失效'),{code:'STALE_REFERENCE'});
+    if(placement)return {sourcePoint:sourcePointForShape(shape,placement)};
+    return {geometryFingerprint:await this.geometryFingerprint(shape)};
+  }
   async nearestGeometry(bodyId,kind,point,options={}){
     const shape=this.activeShape(bodyId),items=nearestBrepReferences(shape,this.oc,kind,point,options);
     return {bodyId,kind,items,geometryFingerprint:await this.geometryFingerprint(shape)};

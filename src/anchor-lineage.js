@@ -26,20 +26,50 @@ export function inheritedAnchorPose(anchor,feature,body){
   if(p.mode==='align'){const pose=resolveAlignPose(p,f);return {worldPoint:add(pose.targetPoint,rotateVector(pose.rotationQuaternion,sub(anchor.worldPoint,pose.sourcePoint))),quaternion:multiply(pose.rotationQuaternion,anchor.quaternion)};}
   return null;
 }
-export async function synchronizeBodyAnchors(previous,next,previousBodies,currentBodies,fingerprintOf){
+export async function synchronizeBodyAnchors(previous,next,previousBodies,currentBodies,readGeometry){
   const anchors=next.referenceSystem?.bodyAnchors;if(!anchors?.length)return;
-  const last=next.features.at(-1),newFeature=last&&next.features.length===previous.features.length+1&&last.id!==previous.features.at(-1)?.id;
-  if(newFeature&&['transform','copy'].includes(last.op)&&last.refs?.length===1&&currentBodies.some(body=>body.id===last.id)){
-    const sourceBody=previousBodies.find(body=>body.id===last.refs[0]);
-    if(sourceBody){const destinationFingerprint=await fingerprintOf(last.id);for(const anchor of previous.referenceSystem.bodyAnchors.filter(a=>a.bodyId===sourceBody.id&&a.status==='valid')){
-      const pose=inheritedAnchorPose(anchor,last,sourceBody);
-      if(pose)anchors.push({anchorId:crypto.randomUUID(),anchorVersion:1,bodyId:last.id,name:anchor.name,worldPoint:pose.worldPoint,quaternion:pose.quaternion,geometryFingerprint:destinationFingerprint,status:'valid'});
-    }}
-  }
   const active=new Set(currentBodies.map(body=>body.id)),fingerprints=new Map();
+  const fingerprintOf=async id=>{
+    if(!fingerprints.has(id))fingerprints.set(id,(await readGeometry(id)).geometryFingerprint);
+    return fingerprints.get(id);
+  };
+  const priorIds=new Set(previousBodies.map(body=>body.id));
+  const existingFeatures=new Set(previous.features.map(feature=>feature.id)),lineage=new Map();
+  for(const anchor of previous.referenceSystem?.bodyAnchors??[]){
+    if(anchor.status!=='valid'||!priorIds.has(anchor.bodyId))continue;
+    if(!lineage.has(anchor.bodyId))lineage.set(anchor.bodyId,[]);
+    lineage.get(anchor.bodyId).push(anchor);
+  }
+  for(const feature of next.features){
+    if(existingFeatures.has(feature.id)||!['transform','copy'].includes(feature.op)||
+       !feature.params?.mode||!feature.placement?.frameSnapshot||feature.refs?.length!==1)continue;
+    const [sourceId]=feature.refs;
+    let inherited=lineage.get(sourceId);
+    if(!inherited?.length)continue;
+    if(priorIds.has(sourceId)){
+      const sourceFingerprint=await fingerprintOf(sourceId);
+      inherited=inherited.filter(anchor=>anchor.geometryFingerprint===sourceFingerprint);
+      if(!inherited.length)continue;
+    }
+    let applied=feature;
+    if(feature.params.mode==='toPoint'&&feature.placement.sourcePoint===null){
+      const {sourcePoint}=await readGeometry(sourceId,feature.placement);
+      applied={...feature,placement:{...feature.placement,sourcePoint}};
+    }
+    const transferred=inherited.flatMap(anchor=>{
+      const pose=inheritedAnchorPose(anchor,applied);
+      return pose?[{name:anchor.name,...pose}]:[];
+    });
+    // A plan may consume an intermediate copy. Carry its pose through the
+    // plan, but save anchors only for objects that survive the transaction.
+    lineage.set(feature.id,transferred);
+    if(!active.has(feature.id)||!transferred.length)continue;
+    const geometryFingerprint=await fingerprintOf(feature.id);
+    for(const anchor of transferred)anchors.push({...anchor,anchorId:crypto.randomUUID(),anchorVersion:1,
+      bodyId:feature.id,geometryFingerprint,status:'valid'});
+  }
   for(const anchor of anchors){
     if(!active.has(anchor.bodyId)){anchor.status='stale';continue;}
-    if(!fingerprints.has(anchor.bodyId))fingerprints.set(anchor.bodyId,await fingerprintOf(anchor.bodyId));
-    if(anchor.geometryFingerprint!==fingerprints.get(anchor.bodyId))anchor.status='stale';
+    if(anchor.geometryFingerprint!==await fingerprintOf(anchor.bodyId))anchor.status='stale';
   }
 }

@@ -83,6 +83,7 @@ export function handleKernelRequest({data}) {
       else if(type==='logoTarget')result=await engine.logoTarget(data.bodyId,data.faceId);
       else if(type==='grooveSupport')result=engine.grooveSupport(data.bodyId,data.faceId,data.points);
       else if(type==='queryGeometry')result=await engine.queryGeometry(data.bodyId,data.kind,data.filter);
+      else if(type==='anchorGeometry')result=await engine.anchorGeometry(data.bodyId,data.placement);
       else if(type==='resolveProfileEdges')result=engine.resolveProfileEdges(data.bodyId,data.edgeIds,data.features);
       else if(type==='dragSnap')result=engine.dragSnap(data.input);
       else if(type==='nearestGeometry')result=await engine.nearestGeometry(data.bodyId,data.kind,data.point,data.options);

@@ -699,7 +699,7 @@ async function rebuild(next,{record=true,fit=false,select=null,save=true,signal,
       }catch(error){if(error.code!=='SIZE_LIMIT')throw error;}
     }
     try{checkTransaction(signal,expectedRevision);}catch(error){await request('rebuild',{document:documentModel});throw error;}
-    try{if(!restoring)await synchronizeBodyAnchors(documentModel,next,bodies,result.bodies,async bodyId=>(await request('queryGeometry',{bodyId,kind:'edge',filter:{}})).geometryFingerprint);checkTransaction(signal,expectedRevision);}catch(error){await request('rebuild',{document:documentModel});throw error;}
+    try{if(!restoring)await synchronizeBodyAnchors(documentModel,next,bodies,result.bodies,(bodyId,placement)=>request('anchorGeometry',{bodyId,placement}));checkTransaction(signal,expectedRevision);}catch(error){await request('rebuild',{document:documentModel});throw error;}
     // Automatic clearance belongs to the same geometry transaction. A locked
     // frame and a user-chosen empty point are left alone.
     // User inserts may lift the anchor so the next click does not overlap.

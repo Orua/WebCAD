@@ -3193,6 +3193,10 @@
       "operation": "transform",
       "sourcePaths": [
         "src/cad-kernel.js",
+        "src/cad-worker.js",
+        "src/anchor-lineage.js",
+        "src/feature-plan.js",
+        "src/main.js",
         "src/operation-catalog.js",
         "src/operation-registry.js"
       ],
@@ -3200,10 +3204,11 @@
       "servicesImpact": "No geometry transport.",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card",
-      "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
+      "documentImpact": "The document preserves verifiable anchor poses on surviving transformed objects, including chains through intermediate features in an atomic plan.",
       "cacheImpact": "Read compatible historical geometry and invalidate changed recipes.",
       "requiredTests": [
         "tests/browser-geometry.test.mjs",
+        "tests/anchor-lineage.test.mjs",
         "tests/operation-contract.test.mjs"
       ],
       "manualChecks": [],
@@ -3234,6 +3239,10 @@
       "operation": "copy",
       "sourcePaths": [
         "src/cad-kernel.js",
+        "src/cad-worker.js",
+        "src/anchor-lineage.js",
+        "src/feature-plan.js",
+        "src/main.js",
         "src/operation-catalog.js",
         "src/operation-registry.js"
       ],
@@ -3241,9 +3250,10 @@
       "servicesImpact": "Local execution; no Services algorithm change",
       "logoImpact": "none: unrelated to logo conversion",
       "contractImpact": "Source operation schema, shared command execution and generated tool card",
-      "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
+      "documentImpact": "The document inherits verifiable named anchors on surviving copies whether created in an individual command or anywhere in an atomic plan.",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
+        "tests/anchor-lineage.test.mjs",
         "tests/operation-contract.test.mjs"
       ],
       "manualChecks": []
