@@ -636,7 +636,7 @@ export class CadKernel {
           if(p.placementVersion===2){
             if(!Array.isArray(p.point)||p.point.length!==3||p.point.some(v=>!Number.isFinite(v)))throw new Error('请选择有效的 LOGO 放置点');
             anchor=cad.makeVertex(p.point);query=new cad.DistanceQuery(info.face);
-            if(query.distanceTo(anchor)>.1)throw new Error('LOGO 中心不在所选平面内（允许 0.1 mm 显示网格吸附）');
+            if(query.distanceTo(anchor)>.1)throw new Error('LOGO 放置点距所选面的实际修剪区域超过 0.1 mm。请在外轮廓以内、内孔以外的面上重新选点。');
             const projected=query.wrapped.PointOnShape1(1);center=[projected.X(),projected.Y(),projected.Z()];dispose(projected);
           }
           const origin=center.map((v,i)=>v+finite(p,'offsetX')*x[i]+finite(p,'offsetY')*y[i]);

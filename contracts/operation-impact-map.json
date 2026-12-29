@@ -2930,10 +2930,10 @@
         "src/svg-logo-input.js",
         "src/browser-vector-input.js"
       ],
-      "localImpact": "Unified reviewed LOGO on one exact face; SVG title/desc text is passive metadata and does not add contours",
+      "localImpact": "Unified reviewed LOGO on one exact face. Report placement outside its trimmed region. SVG title/desc stays passive metadata.",
       "servicesImpact": "Local execution; no Services algorithm change",
       "logoImpact": "Source-bound logo operation; original SVG bytes/hash and filled glyph contours/holes are preserved",
-      "contractImpact": "Source operation schema, shared command execution and generated tool card",
+      "contractImpact": "Generated tool card distinguishes a periodic seam on one face from an exterior or hole trim and explains the placement region.",
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
