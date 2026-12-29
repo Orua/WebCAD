@@ -99,7 +99,7 @@ function refit(edge,skin,wall,oc,hold){
   return report;
 }
 
-export function refineHoleRims(cad,body){
+export function refineHoleRims(cad,body,{cutWalls}={}){
   const {hold,close}=scope(),oc=cad.getOC();
   try{
     const test=hold(new oc.BRepCheck_Analyzer(body.wrapped,true,false,true));
@@ -116,18 +116,26 @@ export function refineHoleRims(cad,body){
       const adjacent=boundaries.flatMap((edges,i)=>edges.some(e=>e.isSame(edge))?[i]:[]);
       if(adjacent.length!==2||!adjacent.some(i=>bad[i]))continue;
       const pair=adjacent.map(i=>faces[i]);
-      const skin=pair.find(f=>f.geomType==='BSPLINE_SURFACE'),wall=pair.find(f=>['CYLINDRE','CYLINDER'].includes(f.geomType));
+      const skin=pair.find(f=>f.geomType==='BSPLINE_SURFACE'||(cutWalls&&f.geomType==='OFFSET_SURFACE'));
+      const wall=pair.find((f,j)=>(!cutWalls||cutWalls.has(adjacent[j]))&&['CYLINDRE','CYLINDER'].includes(f.geomType));
       if(!skin||!wall)continue;
       const rim=refit(edge,skin,wall,oc,hold);
       if(rim)rims.push({edgeId,...rim});
     }
     requireFit(rims.length&&hold(new oc.BRepCheck_Analyzer(shape.wrapped,true,false,true)).IsValid(),
       '切孔后的实体未通过严格边面复核。',{rims});
-    return {shape:shape.clone(),report:{rims,strictValid:true,refinementApplied:true}};
+    let sourceFaceIds;
+    if(cutWalls){
+      // Do not transfer a Boolean label by face index after copying a compound.
+      sourceFaceIds=shape.faces.map(hold).map(face=>faces.findIndex(mapped=>mapped.isSame(face)));
+      requireFit(sourceFaceIds.length===faces.length&&!sourceFaceIds.includes(-1)&&new Set(sourceFaceIds).size===faces.length,
+        '修正后的切孔面无法唯一对应原加工来源。');
+    }
+    return {shape:shape.clone(),sourceFaceIds,report:{rims,strictValid:true,refinementApplied:true}};
   }catch(error){
     // A failed optional refinement must not make an otherwise valid cut
     // unusable. Never retain the working copy or swallow kernel failures.
-    if(!error.rimFitFailed)throw error;
+    if(cutWalls||!error.rimFitFailed)throw error;
     const solids=body.solids.map(hold);
     const shells=Array.from(cad.iterTopo(body.wrapped,'shell'),hold);
     if(solids.length!==1||!shells.length||!shells.every(s=>oc.BRep_Tool.IsClosed(s))||

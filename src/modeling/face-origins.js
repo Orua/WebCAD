@@ -1,4 +1,5 @@
 import {releaseNativeBoolean} from './io/native-boolean-lifetime.js';
+import {refineHoleRims} from '../workbench/hole-rim.js';
 import * as cad from 'replicad';
 const dispose=v=>{try{v?.delete?.();}catch{}};
 const pendingOrigins=new WeakMap();
@@ -105,18 +106,25 @@ export function initializeFaceOrigins(shape,feature){
 }
 // This mapping exists only for the current BRep. Checkpoints store geometry
 // signatures and semantic labels, never topology indices or OCCT pointers.
-export function booleanFaceOrigins(inputs,result,builder){
+export function booleanFaceOrigins(inputs,result,builder,cutWalls){
   const faces=result.faces,labels=faces.map(()=>new Map()),oc=cad.getOC();
-  const match=(raw,origin)=>{for(let i=0;i<faces.length;i++)if(faces[i].wrapped.IsSame(raw)&&origin){for(const id of origin.featureIds||[origin.featureId])if(id)labels[i].set(id,origin.role||'side');}};
+  const match=(raw,origin,fromWall)=>{
+    for(let i=0;i<faces.length;i++)if(faces[i].wrapped.IsSame(raw)){
+      if(fromWall)cutWalls.add(i);
+      if(origin)for(const id of origin.featureIds||[origin.featureId])if(id)labels[i].set(id,origin.role||'side');
+    }
+  };
   try{
     for(const input of inputs){
       ensureOrigins(input);
       const originals=input.faces;
       try{originals.forEach((face,i)=>{
-        const origin=input.faceOrigins?.[i];match(face.wrapped,origin);
+        const origin=input.faceOrigins?.[i];
+        const fromWall=cutWalls&&input===inputs[1]&&face.geomType==='CYLINDRE';
+        match(face.wrapped,origin,fromWall);
         for(const method of ['Modified','Generated']){
           const history=builder[method](face.wrapped);let copy;
-          try{copy=new oc.NCollection_List_TopoDS_Shape(history);while(!copy.IsEmpty()){const item=copy.First();try{match(item,origin);}finally{dispose(item);}copy.RemoveFirst();}}
+          try{copy=new oc.NCollection_List_TopoDS_Shape(history);while(!copy.IsEmpty()){const item=copy.First();try{match(item,origin,fromWall);}finally{dispose(item);}copy.RemoveFirst();}}
           finally{dispose(copy);dispose(history);}
         }
       });}finally{originals.forEach(dispose);}
@@ -143,9 +151,13 @@ export function orderedFuseWithFaceOrigins(target,tool){
 export function cutWithFaceOrigins(target,tool){
   const oc=cad.getOC();let builder,args,tools,progress,result;
   try{
+    let cutWalls;
     const revolutionOperands=[target,tool].some(shape=>{
       const faces=shape.faces;
-      try{return faces.some(face=>face.geomType==='REVOLUTION_SURFACE');}
+      try{
+        if(shape===target&&faces.some(f=>f.geomType==='OFFSET_SURFACE')&&faces.some(f=>f.geomType==='BSPLINE_SURFACE'))cutWalls=new Set();
+        return faces.some(face=>face.geomType==='REVOLUTION_SURFACE');
+      }
       finally{faces.forEach(dispose);}
     });
     builder=new oc.BRepAlgoAPI_Cut();args=new oc.NCollection_List_TopoDS_Shape();tools=new oc.NCollection_List_TopoDS_Shape();args.Append(target.wrapped);tools.Append(tool.wrapped);builder.SetArguments(args);builder.SetTools(tools);builder.SetNonDestructive(true);builder.SetRunParallel(false);
@@ -153,6 +165,19 @@ export function cutWithFaceOrigins(target,tool){
     // Same-domain unification can reverse the periodic trim of a revolved
     // face, including a face shared with a non-destructive input.
     if(!revolutionOperands)builder.SimplifyResult(true,true,1e-7);
-    result=cad.cast(builder.Shape());booleanFaceOrigins([target,tool],result,builder);const output=result;result=null;return output;
+    result=cad.cast(builder.Shape());
+    booleanFaceOrigins([target,tool],result,builder,cutWalls);
+    // A drill intersects both the spline skin and its offset. The default
+    // Boolean check samples too sparsely to certify their two aperture rims.
+    // Only refit walls proven to come from this cutter, on a detached copy.
+    if(cutWalls?.size){
+      const fixed=refineHoleRims(cad,result,{cutWalls});
+      if(fixed){
+        fixed.shape.faceOrigins=fixed.sourceFaceIds.map(id=>result.faceOrigins[id]);
+        fixed.shape.booleanReport={rimRefinement:fixed.report};
+        return fixed.shape;
+      }
+    }
+    const output=result;result=null;return output;
   }finally{try{releaseNativeBoolean(builder);}finally{[result,progress,tools,args].forEach(dispose);}}
 }
