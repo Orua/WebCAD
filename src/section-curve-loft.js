@@ -3,6 +3,7 @@
 import {ownNativeBoolean} from './modeling/io/native-boolean-lifetime.js';
 import {integratedArea} from './modeling/surface-area.js';
 import {measureSignedVolume} from './signed-volume.js';
+import {buildSpinePlateau,plateauVolume} from './spine-plateau.js';
 const dispose=v=>{try{v?.delete?.()}catch{}};
 const point=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
 const norm=v=>Math.hypot(...v);
@@ -164,7 +165,7 @@ function checkSpineCoverage(edge,solid,cad,hold){
   fail('GEOMETRY_INVALID','成品在站间偏离脊线，未生成实体。请检查脊线的折返，增加站数或调整放样次数。');
  }
 }
-export function buildSectionCurveLoft(params,cad,rail=null){
+export function buildSectionCurveLoft(params,cad,rail=null,transition=null){
  const pipe=rail?.pipe===true;
  let stations=params.stations;
  if(!Array.isArray(stations)||stations.length<2||stations.length>64)throw new Error('多截面模式需要 2–64 个有序截面');
@@ -204,59 +205,67 @@ export function buildSectionCurveLoft(params,cad,rail=null){
   const profileKind=resolved[0].profile?.kind;
   const edgeCounts=wires.map(w=>{const edges=w.edges;try{return edges.length;}finally{edges.forEach(dispose);}});
   const orderedProfiles=['superellipse','asymmetric','airfoil'].includes(profileKind)&&resolved.every((s,i)=>s.profile?.kind===profileKind&&sampled[i].length===sampled[0].length&&edgeCounts[i]===sampled[i].length);
-  const nativeCompatibility=params.autoAlign!==false&&!orderedProfiles;
-  diagnostics.correspondence=orderedProfiles?'ordered-parametric-vertices':nativeCompatibility?'native-compatibility':'explicit-order';
+  const nativeCompatibility=!transition&&params.autoAlign!==false&&!orderedProfiles;
+  diagnostics.correspondence=transition?'coaxial-ellipses':orderedProfiles?'ordered-parametric-vertices':nativeCompatibility?'native-compatibility':'explicit-order';
   diagnostics.profileEdgeCounts=edgeCounts;diagnostics.nativeCompatibility=nativeCompatibility;
   mark('builder');
   const oc=cad.getOC();
-  let builder;
-  if(pipe){
-   // Build against the same fitted edge that supplied the arc-length
-   // stations. The solver can refine its spline spans, never the stations.
-   diagnostics.construction='spine-pipe';
-   const path=hold(cad.assembleWire([rail.edge]));
-   builder=hold(new oc.BRepOffsetAPI_MakePipeShell(path.wrapped));
-   builder.SetMode(false);
-   builder.SetMaxSegments(256);
-   builder.SetTolerance(1e-6,1e-6,1e-5);
+  if(transition){
+   mark('build');
+   diagnostics.construction='spine-plateau';
+   diagnostics.transition={startT:transition.a,endT:transition.b,degree:2,continuity:'C1'};
+   result=buildSpinePlateau(resolved,transition,cad,hold);
+   diagnostics.buildElapsedMs=performance.now()-phaseStarted;
   }else{
-   builder=hold(new oc.BRepOffsetAPI_ThruSections(true,false,1e-6));
-   if(typeof builder.CheckCompatibility==='function')builder.CheckCompatibility(nativeCompatibility);
+   let builder;
+   if(pipe){
+    // Build against the same fitted edge that supplied the arc-length
+    // stations. The solver can refine its spline spans, never the stations.
+    diagnostics.construction='spine-pipe';
+    const path=hold(cad.assembleWire([rail.edge]));
+    builder=hold(new oc.BRepOffsetAPI_MakePipeShell(path.wrapped));
+    builder.SetMode(false);
+    builder.SetMaxSegments(256);
+    builder.SetTolerance(1e-6,1e-6,1e-5);
+   }else{
+    builder=hold(new oc.BRepOffsetAPI_ThruSections(true,false,1e-6));
+    if(typeof builder.CheckCompatibility==='function')builder.CheckCompatibility(nativeCompatibility);
+   }
+   builder.SetMaxDegree(degree);
+   const addPoint=(side)=>{
+     const source=side==='start'?stations[0]:stations.at(-1),cap=capShape(params[`${side}Cap`]);
+     const sign=side==='start'?-1:1,roundLength=cap.kind==='round'?cap.lengthMm:0,step=roundLength||Math.max(1e-4,Math.hypot(...stations.at(side==='start'?1:-2).centerMm.map((v,i)=>v-source.centerMm[i]))*.5);
+     const inferred=source.centerMm.map((v,i)=>v+sign*step*source.normal[i]);const p=cap.pointMm??inferred;if(!point(p))throw new Error(`${side}Cap.pointMm 必须是有限 XYZ`);
+     if(typeof builder.AddVertex!=='function'||typeof cad.makeVertex!=='function')fail('LOFT_POINT_CAP_UNSUPPORTED','当前 OCCT 构建没有 AddVertex/makeVertex，无法生成点收尾',{capability:'AddVertex',supported:false});
+     capPoints.push(p);const vertex=hold(cad.makeVertex(p));if(side==='start')builder.AddVertex(vertex.wrapped);
+     else builder.AddVertex(vertex.wrapped);
+   };
+   mark('start-cap');
+   if(['point','round'].includes(capShape(params.startCap).kind))addPoint('start');
+   mark('add-wires');
+   wires.forEach(w=>pipe?builder.Add(w.wrapped,false,false):builder.AddWire(w.wrapped));
+   mark('end-cap');
+   if(['point','round'].includes(capShape(params.endCap).kind))addPoint('end');
+   mark('build');builder.Build();diagnostics.buildElapsedMs=performance.now()-phaseStarted;
+   if(!builder.IsDone()){
+    // Some shipped bindings expose GetStatus but cannot marshal its enum. Its
+    // failure must never replace the authoritative IsDone=false diagnosis.
+    try{const status=builder.GetStatus();const value=status?.value??status;if(typeof value==='number'||typeof value==='string')diagnostics.nativeStatus=value;else diagnostics.nativeStatusUnavailable=true;}
+    catch{diagnostics.nativeStatusUnavailable=true;}
+    const status=diagnostics.nativeStatus;
+    const reason=String(status).endsWith('_ProfilesInconsistent')?'截面顶点或边的对应关系不一致':String(status).endsWith('_NotSameTopology')?'截面开闭或拓扑类型不一致':String(status).endsWith('_WrongUsage')?'点截面的使用顺序不满足内核要求':null;
+    fail('LOFT_BUILD_FAILED',`多截面放样构造未完成${reason?`：${reason}`:''}；原模型保持。${status!==undefined?`内核状态：${status}。`:'内核未提供可读状态。'}具体截面位置尚未确认。`);
+   }
+   if(pipe){
+    diagnostics.pipeErrorMm=builder.ErrorOnSurface();
+    if(!Number.isFinite(diagnostics.pipeErrorMm)||diagnostics.pipeErrorMm<0||diagnostics.pipeErrorMm>(params.tolerance??.01))
+     fail('LOFT_BUILD_FAILED','脊线扫掠拟合误差超过公差，原模型保持。');
+    if(!builder.MakeSolid())fail('LOFT_BUILD_FAILED','脊线扫掠无法生成封闭实体，原模型保持。');
+   }
+   mark('shape');const raw=hold(builder.Shape());
+   if(raw.IsNull())fail('LOFT_SHAPE_EMPTY','放样构造返回空形状；原模型保持。');
+   result=cad.cast(raw);
   }
-  builder.SetMaxDegree(degree);
-  const addPoint=(side)=>{
-    const source=side==='start'?stations[0]:stations.at(-1),cap=capShape(params[`${side}Cap`]);
-    const sign=side==='start'?-1:1,roundLength=cap.kind==='round'?cap.lengthMm:0,step=roundLength||Math.max(1e-4,Math.hypot(...stations.at(side==='start'?1:-2).centerMm.map((v,i)=>v-source.centerMm[i]))*.5);
-    const inferred=source.centerMm.map((v,i)=>v+sign*step*source.normal[i]);const p=cap.pointMm??inferred;if(!point(p))throw new Error(`${side}Cap.pointMm 必须是有限 XYZ`);
-    if(typeof builder.AddVertex!=='function'||typeof cad.makeVertex!=='function')fail('LOFT_POINT_CAP_UNSUPPORTED','当前 OCCT 构建没有 AddVertex/makeVertex，无法生成点收尾',{capability:'AddVertex',supported:false});
-    capPoints.push(p);const vertex=hold(cad.makeVertex(p));if(side==='start')builder.AddVertex(vertex.wrapped);
-    else builder.AddVertex(vertex.wrapped);
-  };
-  mark('start-cap');
-  if(['point','round'].includes(capShape(params.startCap).kind))addPoint('start');
-  mark('add-wires');
-  wires.forEach(w=>pipe?builder.Add(w.wrapped,false,false):builder.AddWire(w.wrapped));
-  mark('end-cap');
-  if(['point','round'].includes(capShape(params.endCap).kind))addPoint('end');
-  mark('build');builder.Build();diagnostics.buildElapsedMs=performance.now()-phaseStarted;
-  if(!builder.IsDone()){
-   // Some shipped bindings expose GetStatus but cannot marshal its enum. Its
-   // failure must never replace the authoritative IsDone=false diagnosis.
-   try{const status=builder.GetStatus();const value=status?.value??status;if(typeof value==='number'||typeof value==='string')diagnostics.nativeStatus=value;else diagnostics.nativeStatusUnavailable=true;}
-   catch{diagnostics.nativeStatusUnavailable=true;}
-   const status=diagnostics.nativeStatus;
-   const reason=String(status).endsWith('_ProfilesInconsistent')?'截面顶点或边的对应关系不一致':String(status).endsWith('_NotSameTopology')?'截面开闭或拓扑类型不一致':String(status).endsWith('_WrongUsage')?'点截面的使用顺序不满足内核要求':null;
-   fail('LOFT_BUILD_FAILED',`多截面放样构造未完成${reason?`：${reason}`:''}；原模型保持。${status!==undefined?`内核状态：${status}。`:'内核未提供可读状态。'}具体截面位置尚未确认。`);
-  }
-  if(pipe){
-   diagnostics.pipeErrorMm=builder.ErrorOnSurface();
-   if(!Number.isFinite(diagnostics.pipeErrorMm)||diagnostics.pipeErrorMm<0||diagnostics.pipeErrorMm>(params.tolerance??.01))
-    fail('LOFT_BUILD_FAILED','脊线扫掠拟合误差超过公差，原模型保持。');
-   if(!builder.MakeSolid())fail('LOFT_BUILD_FAILED','脊线扫掠无法生成封闭实体，原模型保持。');
-  }
-  mark('shape');const raw=hold(builder.Shape());
-  if(raw.IsNull())fail('LOFT_SHAPE_EMPTY','放样构造返回空形状；原模型保持。');
-  result=cad.cast(raw);
   mark('validity');
   const analyzer=hold(new (cad.getOC().BRepCheck_Analyzer)(result.wrapped,true,false,false));if(!analyzer.IsValid())throw new Error('多截面放样拓扑无效，请检查截面顺序、自交及宽深');
   diagnostics.valid=true;mark('solids');
@@ -264,7 +273,7 @@ export function buildSectionCurveLoft(params,cad,rail=null){
   try{
    diagnostics.solidCount=solids.length;if(solids.length!==1)throw new Error('多截面放样须得到一个实体');
    mark('volume');
-   volume=resolved.some(isPeriodic)?measureSignedVolume(result,cad).volumeMm3:cad.measureVolume(result);
+   volume=transition||resolved.some(isPeriodic)?measureSignedVolume(result,cad).volumeMm3:cad.measureVolume(result);
    diagnostics.volumeMm3=volume;
    if(!Number.isFinite(volume)||volume<=1e-9)throw new Error('多截面放样须得到一个正体积实体');
   }finally{solids.forEach(dispose)}
@@ -274,10 +283,12 @@ export function buildSectionCurveLoft(params,cad,rail=null){
    diagnostics.spineCovered=true;
   }
   mark('volume-estimate');
-  const areas=resolved.map((s,i)=>capPoints.length&&isEllipse(s)?
+  const areas=transition?[]:resolved.map((s,i)=>capPoints.length&&isEllipse(s)?
    Math.PI/4*s.widthMm*s.depthMm:sectionArea(s,wires[i],sampled[i],cad));
-  let estimate=0;
-  for(let i=0;i<resolved.length-1;i++){
+  let estimate=transition?plateauVolume(resolved,transition):0;
+  if(transition&&(!Number.isFinite(estimate)||estimate<=0||Math.abs(volume-estimate)>estimate*1e-6))
+   fail('GEOMETRY_INVALID','直脊线过渡的实测体积与解析体积不一致，原模型保持。');
+  for(let i=0;i<areas.length-1;i++){
    const a=resolved[i],b=resolved[i+1];
    if(pipe){
     // The chord underestimates sharp bends. Here t is a fraction of the

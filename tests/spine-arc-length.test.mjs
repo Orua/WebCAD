@@ -9,6 +9,7 @@ import {CadKernel} from '../src/cad-kernel.js';
 import {decodeProject,encodeProjectV4} from '../src/project-container.js';
 import {validateProject} from '../src/document-validation.js';
 import {checksSpineCoverage,usesSpinePipe} from '../src/spine-pipe-policy.js';
+import {spinePlateauTransition} from '../src/spine-plateau.js';
 
 const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
 cad.setOC(oc);
@@ -34,7 +35,7 @@ function check(options,verify){
 }
 
 // Cut the finished solid, independently of station metadata or mesh bounds.
-function sectionAt(shape,x,width,depth=1){
+function sectionAt(shape,x,width,depth=1,tolerance=.01){
   const section=extractPlaneSection(shape,{plane:'YZ',offset:x},cad),edges=section.edges;
   let yMin=Infinity,yMax=-Infinity,zMin=Infinity,zMax=-Infinity;
   try{
@@ -53,8 +54,8 @@ function sectionAt(shape,x,width,depth=1){
       }finally{curve.delete();}
     }
     console.log({x,widthY:yMax-yMin,depthZ:zMax-zMin});
-    near(yMax-yMin,width,.01);
-    near(zMax-zMin,depth,.01);
+    near(yMax-yMin,width,tolerance);
+    near(zMax-zMin,depth,tolerance);
   }finally{edges.forEach(e=>e.delete());section.delete();}
 }
 
@@ -151,6 +152,56 @@ test('depth and absolute roll knots share s with the width law, incremental roll
     spineFrames.forEach((f,i)=>near(f.widthDirection[2],Math.sin((i+1)*5*Math.PI/180)));
   });
   check({autoAlign:true},({diagnostics})=>assert.equal(diagnostics.correspondence,'native-compatibility'));
+});
+
+const shoulder=(end,width=4.2)=>({
+  spine:{kind:'polyline',pointsMm:[[0,0,0],[40,0,0]]},
+  stations:{count:6,distribution:'arcLength'},volumeCheck:'error',
+  widthLaw:law([[0,4],[.5,4],[end,width],[1,width]]),depthLaw:2
+});
+
+test('a narrow transition keeps both constant spans and all original arc-length stations',()=>{
+  for(const [end,width] of [[.50005,4.2],[.501,4.2],[.505,4.1],[.5075,4.2]]){
+    const params=shoulder(end,width),original=structuredClone(params);
+    check(params,({diagnostics,spineSampling,spineFrames,volumeMm3,ratio},shape)=>{
+      assert.deepEqual(params,original);
+      assert.equal(diagnostics.construction,'spine-plateau');
+      assert.deepEqual(diagnostics.transition,{startT:.5,endT:end,degree:2,continuity:'C1'});
+      assert.equal(spineSampling.generatedCount,6);
+      assert.deepEqual(spineFrames.map(s=>s.t),[0,.2,.5,end,.8,1]);
+      const length=40*(end-.5);
+      near(volumeMm3,Math.PI/2*(4*20+(4+width)*length/2+width*(20-length)),1e-6);
+      near(ratio,1,1e-8);
+      for(const [x,w] of [[14,4],[20,4],[20+length/2,(4+width)/2],[40*end,width],[26,width]])
+        sectionAt(shape,x,w,2,.0001);
+    });
+  }
+});
+
+test('reversed, rotated shoulders support both dimension changes and preserve the authored seam',()=>{
+  const end=.505;
+  check({...shoulder(end,3),spine:{kind:'polyline',pointsMm:[[40,0,0],[28,0,0],[0,0,0]]},
+    depthLaw:law([[0,2],[.5,2],[end,3.5],[1,3.5]]),rollLawDeg:32,seamAngleDeg:58,loftDegree:3},
+    ({diagnostics,ratio},shape)=>{
+      assert.equal(diagnostics.construction,'spine-plateau');
+      near(ratio,1,1e-8);
+      sectionAt(shape,26,2,4,.0001);
+      sectionAt(shape,19.9,2.75,3.5,.0001);
+      sectionAt(shape,14,3.5,3,.0001);
+    });
+});
+
+test('a narrow interval alone never selects the shoulder surface for legacy, rolled or bent sweeps',()=>{
+  check(shoulder(.50005,4),({diagnostics})=>assert.equal(diagnostics.construction,undefined));
+  const p={...base,...shoulder(.505)};
+  check(p,({spineFrames})=>{
+    assert.ok(spinePlateauTransition(p,spineFrames));
+    for(const change of [{lawSampling:'stations'},{stations:{count:6}},{stations:{count:6,distribution:'curvature'}},
+      {rollLawDeg:law([[0,0],[1,360]])},{rollMode:'incremental',rollLawDeg:10},
+      {endCap:{kind:'round',lengthMm:2}},{spine:{pointsMm:[[0,0,0],[20,.01,0],[40,0,0]]}}]){
+      assert.equal(spinePlateauTransition({...p,...change},spineFrames),null);
+    }
+  });
 });
 
 test('the nearest profile is selected by travelled fraction, with ties going to the earlier profile',()=>{
