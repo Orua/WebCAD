@@ -633,6 +633,31 @@ struct ControlEnvelope {
   }
 };
 
+inline bool hasRoundedPrismWalls(const TopoDS_Shape& source) {
+  constexpr double angleTolerance = 1e-8;
+  gp_Dir axis(0, 0, 1);
+  int walls = 0;
+  std::vector<gp_Dir> planeNormals;
+  for (TopExp_Explorer it(source, TopAbs_FACE); it.More(); it.Next()) {
+    const BRepAdaptor_Surface surface(TopoDS::Face(it.Current()), true);
+    if (surface.GetType() == GeomAbs_Plane) {
+      planeNormals.push_back(surface.Plane().Axis().Direction());
+    } else if (surface.GetType() == GeomAbs_Cylinder) {
+      const auto direction = surface.Cylinder().Axis().Direction();
+      if (!walls) axis = direction;
+      else if (!axis.IsParallel(direction, angleTolerance)) return false;
+      ++walls;
+    } else return false;
+  }
+  if (walls < 2) return false;
+  int caps = 0;
+  for (const auto& normal : planeNormals) {
+    if (axis.IsParallel(normal, angleTolerance)) ++caps;
+    else if (!axis.IsNormal(normal, angleTolerance)) return false;
+  }
+  return caps == 2;
+}
+
 inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, json& detail, bool refineTrim = false, ControlEnvelope* envelope = nullptr) {
   BRepBuilderAPI_NurbsConvert convert(source, Standard_True);
   if (!convert.IsDone() || convert.Shape().IsNull()) throw std::runtime_error("OCCT could not convert the source to NURBS");
@@ -694,8 +719,8 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
   // A sloping trim on a drafted wall can cross the surface knot grid even
   // for a small twist. Retry a measured miss with finer axial spans. At a
   // fixed station a twist is rigid, so transverse spans need no subdivision.
-  // Only a capped analytic cylinder needs the extra rim resolution. Retry
-  // after a measured trim failure, preserving already successful FFD results.
+  // Capped cylinders and rounded prisms may need additional rim resolution.
+  // Retry only after a measured trim failure, preserving successful FFD results.
   bool ffdCylinder = false;
   if (field.kind == "ffd" && faces.Extent() == 3) {
     int walls = 0, caps = 0;
@@ -706,11 +731,12 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
     }
     ffdCylinder = walls == 1 && caps == 2;
   }
+  const bool canRefineFfdRim = field.kind == "ffd" && (ffdCylinder || hasRoundedPrismWalls(source));
   // 64 is a multiple of the original 4: knot insertion keeps all refined
   // poles inside the queried control hull (positive rational weights).
   const bool refineTwist = refineTrim && field.kind == "twist";
   const int divisions = curvedBendingTrim ? (refineTrim ? 144 : 32) : field.kind == "twist" ?
-    std::max(refineTwist ? 64 : 4, static_cast<int>(std::ceil(std::abs(field.angle) / (pi / 20)))) : (ffdCylinder && refineTrim ? 64 : 4);
+    std::max(refineTwist ? 64 : 4, static_cast<int>(std::ceil(std::abs(field.angle) / (pi / 20)))) : (canRefineFfdRim && refineTrim ? 64 : 4);
   const int fitSegments = refineTrim ? 192 : 64;
   const int axialSpans = cylinderSpans(source, field);
   SectionMap sectionMap(field);
@@ -838,7 +864,7 @@ inline TopoDS_Shape mapNurbs(const TopoDS_Shape& source, const Field& field, jso
         try {
           rebuilt[branch] = rebuildMappedPcurve(inFaceFrame, sourceBranch.curve, Handle(Geom_BSplineSurface)::DownCast(surface), first, last, branchResidual, reusedSource, fitSegments, context,affineCaps.count(n)!=0);
         } catch (const TrimResidual& error) {
-          if (curvedBendingTrim || field.kind == "twist" || ffdCylinder) throw;
+          if (curvedBendingTrim || field.kind == "twist" || canRefineFfdRim) throw;
           throw std::runtime_error(error.what());
         }
         if (reusedSource) ++trimsReused;

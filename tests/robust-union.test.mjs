@@ -9,6 +9,7 @@ import {getOperation} from '../src/operation-registry.js';
 import {assertCompilableFeature} from '../src/services/geometry-exchange.js';
 import {usesOrdinalTopology} from '../src/legacy-topology-policy.js';
 import {buildSpineLoft} from '../src/loft-spine.js';
+import {CadKernel} from '../src/cad-kernel.js';
 test('saved ordinal selections disable reordered Boolean recipes; semantic selections keep the optimized route',()=>{
   assert.equal(usesOrdinalTopology([{params:{faceIds:[3,4,6,7]}}]),true);
   assert.equal(usesOrdinalTopology([{params:{edgeIds:[0]}}]),true);
@@ -116,6 +117,38 @@ test('exact union coverage detects a missing bridge with identical extents and c
     assert.ok(Math.abs(volume(joined)-664)<1e-6);
     assert.ok(Math.abs(volume(ring)-640)<1e-6,'read-only coverage must not alter its input');
   }finally{[joined,ring,bridge,hole,stock].forEach(s=>s?.delete());}
+});
+
+test('exact coverage keeps the original swept body and torus pristine while simplifying their union',async()=>{
+  const kernel=new CadKernel(oc);
+  const rows=[[-13,10.7,2.4,2.9],[-11,11,3.4,4.1],[-8.5,9.9,4,5.1],[-6,7.6,4,5.7],
+    [-2.6,6.5,5,6.4],[3,6,5.4,5.4],[8,5.8,4.8,5.2],[11.6,5.1,2.9,3.6]];
+  const stations=rows.map(([x,z,widthMm,depthMm],i)=>{
+    const before=rows[Math.max(i-1,0)],after=rows[Math.min(i+1,rows.length-1)];
+    const dx=after[0]-before[0],dz=after[1]-before[1],length=Math.hypot(dx,dz);
+    return {centerMm:[x,0,z],normal:[dx/length,0,dz/length],widthDirection:[0,1,0],widthMm,depthMm,profile:{kind:'ellipse'}};
+  });
+  const features=[
+    {id:'stock',op:'curveSweep',refs:[],params:{pathType:'sections',stations,loftDegree:3,autoAlign:false,
+      volumeCheck:'warn',startCap:{kind:'round',lengthMm:.7},endCap:{kind:'round',lengthMm:.95}}},
+    {id:'ring',op:'torus',refs:[],params:{majorRadius:1.65,minorRadius:.55},placement:{version:1,
+      sourceAnchor:{kind:'model-origin'},sourcePoint:[0,0,0],frameSnapshot:{kind:'snapshot',
+        origin:[-5.35,0,11.62],quaternion:[Math.SQRT1_2,0,0,Math.SQRT1_2]}}},
+  ];
+  let joined,check;
+  try{
+    await kernel.rebuild({version:4,features,binaryAssets:{},imports:{}});
+    const sources=features.map(({id})=>kernel.activeShape(id));
+    const before=sources.map(shape=>shape.serialize());
+    joined=robustUnion(sources,{measure:volume,requireConnected:true,verifyMaterial:true});
+    check=new oc.BRepCheck_Analyzer(joined.wrapped,true,false,true);
+    assert.equal(check.IsValid(),true);
+    assert.equal(joined.booleanReport.solidCount,1);
+    assert.equal(joined.booleanReport.simplified,true);
+    assert.deepEqual(joined.booleanReport.materialCoverage.checks.map(row=>row.missingVolumeMm3),[0,0]);
+    assert.ok(Math.abs(volume(joined)-507.689528662)<1e-6);
+    assert.deepEqual(sources.map(shape=>shape.serialize()),before);
+  }finally{check?.delete();joined?.delete();kernel.dispose();}
 });
 
 test('exact coverage accepts contained and disconnected material; connection is a separate policy',()=>{

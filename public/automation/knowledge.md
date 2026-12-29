@@ -1,6 +1,6 @@
 # WebCAD AI 完整知识库
 
-API 2.2.0 · sha256:3accef607e8cf8f1a5474148ba5f5e41854a303ced05759ee340626f1b929e99
+API 2.2.0 · sha256:ff65569b25ea57a13219f5234ce88da5657d8eb2e01c087c2289851c8cbcd5be
 
 这是一份构建时的完整快照。调用前读取页面 info() 对比版本和目录哈希；变化时更新相关工具卡。尺寸单位 mm。
 
@@ -226546,15 +226546,15 @@ workbench.invokeExtension: contextPolicy=revision
     "method": "inspectThickness",
     "args": "Same inputSchema; webcad_submit also takes requestKey outside args"
   },
-  "description": "inspectThickness({context,bodyId,mode:\"ray\",point:[x,y,z],direction:[dx,dy,dz]})；或 mode:\"faces\",faceAId,faceBId,point；两面须平行且射线穿过连续材料。",
+  "description": "inspectThickness({context,bodyId,mode:\"ray\",point:[x,y,z],direction:[dx,dy,dz]})。point 须在实体真实边界上（默认容差 0.00001 mm），direction 须从该点进入材料。mode:\"faces\" 时指定 faceAId、faceBId，point 须在第一张有限面上，两面须平行且中间材料连续。",
   "synonyms": [
     "inspectThickness",
     "指定位置壁厚",
     "连续材料",
     "平行壁面"
   ],
-  "inputContract": "inspectThickness({context,bodyId,mode:\"ray\",point:[x,y,z],direction:[dx,dy,dz]})；或 mode:\"faces\",faceAId,faceBId,point；两面须平行且射线穿过连续材料。",
-  "outputContract": "返回第一段连续材料的进入、离开点与精确厚度 mm；不是全件最小壁厚证明。",
+  "inputContract": "inspectThickness({context,bodyId,mode:\"ray\",point:[x,y,z],direction:[dx,dy,dz]})。point 须在实体真实边界上（默认容差 0.00001 mm），direction 须从该点进入材料。mode:\"faces\" 时指定 faceAId、faceBId，point 须在第一张有限面上，两面须平行且中间材料连续。",
+  "outputContract": "返回从指定边界开始的第一段连续材料的进入、离开点与精确厚度 mm；不是全件最小壁厚证明。",
   "implementationStatus": "implemented",
   "contractStatus": "page-method",
   "runtimeAvailability": "requires_page",
@@ -226799,7 +226799,7 @@ workbench.invokeExtension: contextPolicy=revision
     "policy": "Discovery guidance only; compare input geometry, section/path, parameter meaning, result and side effects. Read the chosen full contract. These distinctions do not add execution blockers."
   },
   "readingGuide": "api.reading-map",
-  "docsHash": "sha256:f299b2d6f8b887665becd82f2ce5f64eeb86ac7a2fcd4f794f33d3af56270350"
+  "docsHash": "sha256:583b0b06873764ffde2bc9b4ab33f8fcbfdaee5004b1950c111fd1c3ed3e068e"
 }
 ```
 

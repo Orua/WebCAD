@@ -71,11 +71,23 @@ export function robustUnion(shapes,{fuzzyMm=0,glue='off',toolIds=[],toolNames=[]
     if(items.length===1)return copyFaceOrigins(items[0],items[0].clone());
     const useFuzzy=opt.fuzzyMm??fuzzyMm,useGlue=opt.glue??glue;
     let builder,args,tools,progress;
+    const isolated=[];
     try{
+      // SimplifyResult can update topology shared with the operands even
+      // when the fuse itself is non-destructive. Keep the source operands
+      // pristine so the coverage difference measures the original material.
+      if(verifyMaterial&&simplifyResult){
+        for(const item of items){
+          const copy=cad.deserializeShape(item.serialize());
+          isolated.push(copy);
+          copyFaceOrigins(item,copy);
+        }
+        items=isolated;
+      }
       builder=new oc.BRepAlgoAPI_Fuse();args=new oc.NCollection_List_TopoDS_Shape();tools=new oc.NCollection_List_TopoDS_Shape();args.Append(items[0].wrapped);items.slice(1).forEach(s=>tools.Append(s.wrapped));
       builder.SetArguments(args);builder.SetTools(tools);builder.SetNonDestructive(true);builder.SetRunParallel(false);builder.SetFuzzyValue(useFuzzy);builder.SetGlue(oc.BOPAlgo_GlueEnum[{off:'BOPAlgo_GlueOff',shift:'BOPAlgo_GlueShift',full:'BOPAlgo_GlueFull'}[useGlue]]);
       progress=new oc.Message_ProgressRange();builder.Build(progress);if(!builder.IsDone()||builder.HasErrors())throw new Error('多参数布尔运算失败');if(simplifyResult)builder.SimplifyResult(true,true,1e-7);return booleanFaceOrigins(items,cad.cast(builder.Shape()),builder);
-    }finally{try{releaseNativeBoolean(builder);}finally{[progress,tools,args].forEach(dispose);}}
+    }finally{try{releaseNativeBoolean(builder);}finally{[progress,tools,args,...isolated].forEach(dispose);}}
   }
   let lastError;
   for(let attempt=0;attempt<(allowFallback?2:1);attempt++){

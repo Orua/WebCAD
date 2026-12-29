@@ -243,6 +243,58 @@ test('FFD auto envelope covers transformed NURBS inputs before trim reconstructi
  }finally{kernel.dispose();}
 });
 
+test('FFD preserves both trims on a rounded rectangular frame under bilinear lift', async () => {
+ const {CadKernel}=await import('../src/cad-kernel.js');
+ const {measureExact}=await import('./freeform-exchange.mjs');
+ const kernel=new CadKernel(oc);
+ const outside={id:'outside',type:'roundedRectangle',originMm:[-14,-10],widthMm:28,heightMm:20,cornerRadiusMm:4};
+ const inside={id:'inside',type:'roundedRectangle',originMm:[-8.9,-7.8],widthMm:20,heightMm:14,cornerRadiusMm:2.2};
+ const profile={profileVersion:1,output:'face',entities:[outside,inside],
+  loops:[{id:'outer',edges:[{entityId:'outside',reversed:false}]},{id:'inner',edges:[{entityId:'inside',reversed:false}]}],
+  regions:[{id:'frame',outerLoopId:'outer',holeLoopIds:['inner']}]};
+ const features=[
+  {id:'outline',op:'sketchProfile',params:profile,refs:[]},
+  {id:'stock',op:'profileExtrude',params:{operation:'newBody',extent:'distance',direction:1,distanceMm:2.4},refs:['outline']},
+ ];
+ const doc={version:4,features,imports:{},binaryAssets:{}};
+ try {
+  await kernel.rebuild(doc);
+  const original=kernel.serializeFeatureShape('stock').data;
+  const envelope=await kernel.queryGeometry('stock','ffdControlEnvelope');
+  const displacements=[];
+  for(const i of [1,2])for(const j of [1,2])for(const k of [0,1])
+   displacements.push({i,j,k,dMm:[0,0,1.1*i*j/4]});
+  await kernel.rebuild({...doc,features:[...features,
+   {id:'raised',op:'deform',params:{kind:'ffd',lattice:{dims:[3,3,2],boundsMm:envelope.boundsMm},displacements},refs:['stock']},
+   {id:'section',op:'planeSection',params:{plane:'YZ',offset:0,result:'edges'},refs:['raised']},
+  ]});
+  const shape=kernel.activeShape('raised');
+  const {mapping}=shape.deformationReport;
+  const exact=measureExact(kernel,shape);
+  const volume=2.4*(28*20-20*14-(4-Math.PI)*(4**2-2.2**2));
+  assert.equal(exact.valid,true);
+  assert.equal(exact.closed,true);
+  assert.equal(exact.solidCount,1);
+  assert.ok(Math.abs(exact.volume-volume)<1e-4,`Measured volume ${exact.volume}, expected ${volume}`);
+  assert.equal(mapping.trimToleranceMm,1e-4);
+  assert.ok(mapping.maxTrimResidualMm<=1e-4);
+  assert.ok(mapping.refinementDivisions>4);
+  assert.deepEqual(kernel.serializeFeatureShape('stock').data,original);
+
+  const section=await kernel.queryGeometry('section','edge');
+  const endpoints=section.items.flatMap(edge=>[edge.startPoint,edge.endPoint]);
+  // In the central YZ plane the bilinear lift is 1.1 * 0.5 * (y + 10) / 20.
+  // Both thickness layers have the same lift at each wall of the frame.
+  for(const y of [-10,-7.8,6.2,10]){
+   for(const z of [0,2.4]){
+    const lifted=z+1.1*.5*(y+10)/20;
+    assert.ok(endpoints.some(p=>Math.hypot(p[0],p[1]-y,p[2]-lifted)<1e-4),
+      `Missing section endpoint near [0, ${y}, ${lifted}]`);
+   }
+  }
+ }finally{kernel.dispose();}
+});
+
 test('FFD control cage preflight preserves explicit bounds and rejects invalid drafts',async()=>{
  const {readFfdDraft}=await import('../src/ui/forms/deform.js');
  const draft={lattice:{dims:[2,2,2],boundsMm:[[0,0,0],[30,20,4]]},displacements:[{i:1,j:1,k:1,dMm:[0,0,1]}]};
