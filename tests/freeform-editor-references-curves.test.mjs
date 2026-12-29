@@ -12,6 +12,82 @@ import { resolveRebuildFeature } from '../src/rebuild-references.js';
 import { createKernel, measureExact, reopenStep } from './freeform-exchange.mjs';
 
 const feature = (id, op, params, refs = []) => ({ id, op, params, refs });
+
+test('a unique cylinder top rim keeps the selected cap through resize, cold reopen and restoration',async()=>{
+  const kernel=await createKernel(),cold=new kernel.constructor(kernel.oc);
+  const doc={version:4,documentId:'cylinder-rim',imports:{},binaryAssets:{},features:[
+    feature('stock','cylinder',{radius:7.15,height:9.25}),
+  ]};
+  async function commit(k,d){
+    const result=await k.rebuild(d,{captureReferences:true});
+    const accepted=applyReferenceUpdates(d,result.referenceUpdates);
+    k.adoptHistorySignature(accepted);
+    return accepted;
+  }
+  const anchor=d=>d.features[2].topologyReferences.bindings[0].selection.anchors[0];
+  function check(k,{radius,height}){
+    const face=k.shapes.get('cap'),body=measureExact(k,k.activeShape('finish'));
+    assert.ok(body.valid&&body.closed&&body.solidCount===1&&body.faceCount===3);
+    assert.ok(Math.abs(body.volume-Math.PI*radius*radius*height)<1e-5);
+    assert.ok(Math.abs(cad.measureArea(face)-Math.PI*radius*radius)<1e-5);
+    const edges=face.edges;
+    try{
+      assert.equal(edges.length,1);
+      for(let i=0;i<37;i++){
+        const p=edges[0].pointAt(i/37);
+        try{
+          const [x,y,z]=p.toTuple();
+          assert.ok(Math.abs(z-height)<1e-7&&Math.abs(Math.hypot(x,y)-radius)<1e-7);
+        }finally{p.delete();}
+      }
+    }finally{edges.forEach(edge=>edge.delete());}
+  }
+  try{
+    await commit(kernel,doc);
+    const faces=inspectReferenceGeometry(kernel.activeShape('stock'),cad).faces;
+    const top=faces.find(face=>face.role==='plane:2:max').id;
+    doc.features.push(
+      feature('rim','faceBoundary',{faceId:top,boundary:'outer',result:'edges'},['stock']),
+      feature('cap','surfaceFill',{boundary:{kind:'edges',edges:[{kind:'G0',refIndex:0,edgeId:0}]},output:{kind:'surface'}},['rim']),
+      feature('finish','replaceSurfacePatch',{removeFaceIds:[top],patches:[{refIndex:1,faceId:0}],toleranceMm:.001},['stock','cap'])
+    );
+    const original=await commit(kernel,doc);
+    assert.match(anchor(original).role,/^cylinder-top-rim:analytic:/);
+    check(kernel,original.features[0].params);
+    const edited=structuredClone(original);
+    edited.features[0].params={radius:8.9,height:11.8};
+    assertHistoryEditSafe(original,edited);
+    const accepted=await commit(kernel,edited);
+    check(kernel,edited.features[0].params);
+    await commit(cold,await decodeProject(encodeProjectV4(accepted)));
+    check(cold,edited.features[0].params);
+    await commit(kernel,original);
+    check(kernel,original.features[0].params);
+
+    const old=structuredClone(original);
+    // A position-only selection must resolve exactly before gaining a role;
+    // the historical fitted support is retained for saved downstream faces.
+    anchor(old).role=null;
+    delete old.features[3].topologyReferences;
+    const unsafe=structuredClone(old);
+    unsafe.features[0].params=edited.features[0].params;
+    await assert.rejects(commit(kernel,unsafe),e=>e.code==='STALE_REFERENCE'&&e.featureId==='cap');
+    const prior=await commit(cold,old);
+    assert.match(anchor(prior).role,/^cylinder-top-rim:fitted:/);
+    assert.ok(measureExact(cold,cold.activeShape('finish')).surfaces.includes('BSPLINE_SURFACE'));
+    const historical=await decodeProject(encodeProjectV4(prior));
+    historical.features[0].params=edited.features[0].params;
+    await commit(cold,historical);
+    assert.ok(measureExact(cold,cold.activeShape('finish')).surfaces.includes('BSPLINE_SURFACE'));
+
+    const replaced=structuredClone(accepted);
+    replaced.features[0].id='different-stock';
+    replaced.features[1].refs=['different-stock'];
+    delete replaced.features[1].topologyReferences;
+    replaced.features.pop();
+    await assert.rejects(commit(kernel,replaced),e=>e.code==='STALE_REFERENCE'&&e.featureId==='cap');
+  }finally{kernel.dispose();cold.dispose();}
+});
 function arcSketch() {
   const entities = [
     { id: 'bottom', type: 'line', startMm: [0, 0], endMm: [8, 0] },

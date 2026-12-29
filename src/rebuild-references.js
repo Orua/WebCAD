@@ -2,6 +2,7 @@ import {captureSurfaceBridgeReferences,inspectSurfaceBridgeReferences,rebindSurf
 import {legacyChamferEdges} from './modeling/feature-references/contract.js';
 import {patternRoles,patternLineage} from './modeling/feature-references/pattern-roles.js';
 import {sheetSupportRoles} from './modeling/feature-references/sheet-support.js';
+import {capBoundaryRoles} from './modeling/feature-references/cap-support.js';
 import {revolutionRoles,extrudedRimRoles,cutRimRoles,draftedStockRoles,inspectReferenceGeometry,
   staleTopology,withDrillPlaneRoles,withEndPlaneGuards} from './modeling/feature-references/geometry.js';
 import {captureExtendedReferences,captureFeatureReferences,featureReferencesCover,rebindExtendedReferences,rebindFeatureReferences,supportedReferencePaths} from './modeling/feature-references/feature.js';
@@ -130,6 +131,7 @@ export function resolveRebuildFeature(feature,inputs,cad,updates,capture,history
     const finishing=finishingOperations.has(feature.op);
     let geometry=inspectReferenceGeometry(shape,cad,{finishing,
       resizedStock:finishing&&source?.op==='transform'&&!!source.params.sizeMm&&!!record});
+    if(feature.op==='surfaceFill')geometry=capBoundaryRoles(geometry,shape,cad,source,inputs,history,feature);
     if(finishing){
       if(source?.op==='advancedLoft'||source?.op==='profileLoft')
         geometry=loftRimRoles(geometry,shape,source.op==='profileLoft'&&source.refs.length===2);

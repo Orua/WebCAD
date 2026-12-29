@@ -175,7 +175,7 @@ function measureSeams(ordered, face, oc, toleranceMm, hold) {
   return {angleRad,curvatureError};
 }
 
-export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_MM} = {}) {
+export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_MM,analyticCircle=false} = {}) {
   const oc = cad.getOC(), owned = [], hold = item => {owned.push(item);return item;};
   const topology = new Map(), usedRefs = new Set();
   let face, solid;
@@ -250,9 +250,14 @@ export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_M
     const degree = ordered.some(item => item.kind==='G2') ? 4 : 3;
     let samples = ordered.length===1 ? 36 : 16;
     const sourceWire = hold(cad.assembleWire(ordered.map(item => item.edge)));
+    // An unconstrained circular boundary is already an exact planar disk.
+    // A plate fit would approximate a plane and distort its integrated area.
+    const disk=analyticCircle&&boundary.kind==='edges'&&ordered.length===1&&ordered[0].kind==='G0'&&
+      !points.length&&!guides.length&&ordered[0].edge.geomType==='CIRCLE'&&
+      oc.BRep_Tool.IsClosed(ordered[0].edge.wrapped);
     let solverDeviationMm=0;
     function fit() {
-      if (ellipse) return cad.makeFace(sourceWire);
+      if (ellipse||disk) return cad.makeFace(sourceWire);
       const builder = hold(new oc.BRepOffsetAPI_MakeFilling(
         degree,samples,3,false,1e-5,toleranceMm/4,ANGLE_RAD,CURVATURE_PER_MM,8,12,
       ));
@@ -307,7 +312,7 @@ export function buildSurfaceFill(sources, params, cad, {endpointTolerance=JOIN_M
     }
     const result = solid ?? face;
     result.surfaceFillReport = {
-      ...(ellipse?{method:'analytic-ellipse'}:{}),
+      ...(ellipse?{method:'analytic-ellipse'}:disk?{method:'analytic-circle'}:{}),
       boundaryEdgeCount:ordered.length, guideCount:guides.length, pointCount:points.length,
       g1EdgeCount:ordered.filter(c => c.kind==='G1').length,
       g2EdgeCount:ordered.filter(c => c.kind==='G2').length,

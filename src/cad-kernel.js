@@ -85,6 +85,7 @@ import { sewFaces, surfaceTrim, diagnoseSurface } from './surface-repair.js';
 import {buildSurfaceFairing} from './modeling/manufacturing/surface-fairing.js';
 import {buildSurfaceSculpt} from './modeling/manufacturing/surface-sculpt.js';
 import {buildSurfaceFill} from './modeling/manufacturing/surface-fill.js';
+import {useExactCylinderCap} from './modeling/feature-references/cap-support.js';
 import {construct} from './modeling/freeform/construction.js';
 import {curveOps} from './modeling/freeform/curve-ops.js';
 import {surfaceOps} from './modeling/freeform/surface-ops.js';
@@ -423,7 +424,7 @@ export class CadKernel {
       }
       case 'rodJunction': return buildRodJunction(source(),p,this.oc,cad);
       case 'refineShape': return buildRefineShape(source());
-      case 'surfaceFill': return buildSurfaceFill(sources,p,cad);
+      case 'surfaceFill': return buildSurfaceFill(sources,p,cad,{analyticCircle:useExactCylinderCap(feature,historyFeatures,shapes,cad)});
       case 'blendCurve':
       case 'joinCurves':
       case 'extendCurve':
