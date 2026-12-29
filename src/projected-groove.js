@@ -244,7 +244,8 @@ function buildGroove(source,params,cad,{collectOnly=false}={}){
         let previousWidth=null,previousTangent=null;
         const stations=[];
         for(let i=0;i<count;i++){
-          const local=runLength*i/(count-1);
+          const last=i===count-1;
+          const local=last?runLength:runLength*i/(count-1);
           const seed=pointAtLength(runPath,local);
           phase='resample-'+i;const snapped=projectPoint(faces[row[0].faceId],cad,seed.point,hold);
           if(snapped.residualMm>maxResidual.value)maxResidual={value:snapped.residualMm,index:allProjected.length};
@@ -254,7 +255,12 @@ function buildGroove(source,params,cad,{collectOnly=false}={}){
             throw new Error(single?'路径离开所选面的内部，当前不支持跨面延续或沿边界滑移':'路径离开所列曲面的内部；跨面只能经过共享边，不能沿开放边界滑出');
           }
           phase='resample-normal-'+i;const surfaceNormal=faceNormal(faces[row[0].faceId],snapped.point,hold,snapped.uv,cad);
-          if(!projected.length||dist(projected.at(-1).point,snapped.point)>1e-6)projected.push({point:snapped.point,residualMm:snapped.residualMm,normal:surfaceNormal,faceId:row[0].faceId,t:(runStarts[r]+local)/length});
+          // Per-face sums can be one ulp short of the original path length.
+          // Only the two true path endpoints may close a section to a point.
+          const t=r===0&&i===0?0:r===runs.length-1&&last?1:(runStarts[r]+local)/walked;
+          const sample={point:snapped.point,residualMm:snapped.residualMm,normal:surfaceNormal,faceId:row[0].faceId,t};
+          if(!projected.length||dist(projected.at(-1).point,snapped.point)>1e-6)projected.push(sample);
+          else if(last)projected[projected.length-1]=sample;
         }
         for(let i=0;i<projected.length;i++){
           const t=projected[i].t;
@@ -270,7 +276,7 @@ function buildGroove(source,params,cad,{collectOnly=false}={}){
           if(i&&dot(surfaceNormal,projected[i-1].normal)<0.5)throw new Error('相邻投影点的面法向变化过大，请沿路径加密点，勿一次跨过可见半周或不同面');
           const widthMm=widthAt(t);
           const penetrationMm=penetrationAt(t);
-          const atTip=t===0||t===1;
+          const atTip=(r===0&&i===0)||(r===runs.length-1&&i===projected.length-1);
           if(widthMm===0||penetrationMm===0){
             if(!atTip){
               const name=widthMm===0?'widthLaw':'depthLaw';

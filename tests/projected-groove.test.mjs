@@ -137,6 +137,30 @@ test('depthLaw fades actual penetration on a plane and a cylinder',()=>{
   }finally{[result,stock].forEach(dispose);}
 });
 
+test('a cross-face zero-depth end closes to a point even when per-face length sums round down',()=>{
+  const plate=cad.makeBox([0,0,0],[13,8,3]),end=[13,4.42,1.1];
+  const points=[[4.1,2.21,3],[7.9,3.141,3],[11.7,3.91,3],[13,4.23,2.34],end];
+  const nearEnd=p=>Math.hypot(...p.map((v,i)=>v-end[i]))<.45;
+  try{
+    for(const reverse of [false,true]){
+      const result=buildProjectedGroove(plate,{faceIds:reverse?[1,5]:[5,1],pointsMm:reverse?[...points].reverse():points,
+        widthMm:.64,depthLaw:{kind:'spline',samples:reverse?[[0,0],[1,.25]]:[[0,.25],[1,0]]}},cad);
+      const edges=result.edges;
+      try{
+        const report=result.projectedGrooveReport,side=reverse?'start':'end';
+        assert.equal(report.zeroEndDepth[side],true);
+        assert.ok(Math.hypot(...report.tipPoints[side].map((v,i)=>v-end[i]))<1e-6);
+        assert.equal(report.stationCount,15);
+        for(const edge of edges){
+          const a=edge.startPoint,b=edge.endPoint;
+          try{assert.ok(!(nearEnd(a.toTuple())&&nearEnd(b.toTuple())&&edge.length>.6),'full-width terminal edge');}
+          finally{a.delete();b.delete();}
+        }
+      }finally{edges.forEach(dispose);dispose(result);}
+    }
+  }finally{dispose(plate);}
+});
+
 test('depthLaw may close a zero tip but rejects a mid-path zero or a missing depth',()=>{
   const plate=cad.makeBox([0,0,0],[20,6,8]);
   const topId=(()=>{const faces=plate.faces;try{
