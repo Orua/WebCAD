@@ -1717,7 +1717,7 @@ export class CadKernel {
       this.shapes.forEach((shape, id) => { if (!reused.has(id) && !next.has(id)) dispose(shape); });
       this.shapes.forEach((shape, id) => { if (next.has(id) && next.get(id) !== shape && !reused.has(id)) dispose(shape); });
       this.workbenchPrefix=workbenchStore;
-      this.patternSources=new Map(features.filter(f=>['linearPattern','circularPattern','pathPattern','transform','copy','mirror','union'].includes(f.op))
+      this.patternSources=new Map(features.filter(f=>['linearPattern','circularPattern','pathPattern','transform','copy','mirror','union','sketchProfile','profileExtrude'].includes(f.op))
         .map(f=>[f.id,structuredClone({op:f.op,params:f.params,refs:f.refs,placement:f.placement})]));
       this.shapes = next; this.active = active; this.historySignature = signatures; this.importsSignature = importsSignature; this.renderCache = nextRenderCache;
       this.featureFingerprints=fingerprints;

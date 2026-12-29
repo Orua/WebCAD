@@ -76,6 +76,8 @@ function transfers(source){
   return matrix?[{point:q=>transformPoint(matrix,q),direction:v=>transformPoint(matrix,v,true)}]:[];
 }
 
+const lineSupport=(a,b)=>['line',[xyz(a),xyz(b)].sort()];
+
 function descriptor(item,cad){
   if(item.geomType==='PLANE'){
     const center=tuple(item.center),normal=tuple(item.normalAt()),area=Math.round(cad.measureArea(item)*1e5);
@@ -83,7 +85,7 @@ function descriptor(item,cad){
   }
   if(item.geomType==='LINE'){
     const a=tuple(item.startPoint),b=tuple(item.endPoint);
-    return t=>['line',[xyz(t.point(a)),xyz(t.point(b))].sort()];
+    return t=>lineSupport(t.point(a),t.point(b));
   }
   if(item.geomType!=='CIRCLE')return null;
   const owned=[],hold=v=>{owned.push(v);return v;};
@@ -97,6 +99,38 @@ function descriptor(item,cad){
       return ['circle',xyz(t.point(center)),n.map(x=>sign*x),radius];
     };
   }finally{for(const v of owned.reverse())v.delete();}
+}
+
+// An extruded sketch line can move or change length without changing its ID.
+// Check the named segment against the actual sketch first. The caller also
+// checks the resulting rim against the extrude and each intervening BRep.
+function profileLineNames(feature,history,inputs,hold){
+  const names=new Map(),p=feature.params,id=feature.refs[0],sketch=history.get(id),shape=inputs.get(id);
+  if(feature.refs.length!==1||feature.placement||p.operation!=='newBody'||p.extent!=='distance'||
+     sketch?.op!=='sketchProfile'||sketch.placement||!shape?.wrapped||sketch.params.regions?.length!==1)return names;
+  const {entities,loops,regions:[region]}=sketch.params;
+  const lines=new Map(entities.filter(e=>e.type==='line'&&e.id).map(e=>[e.id,e]));
+  if(!lines.size)return names;
+  const supports=new Map();
+  for(const edge of shape.edges.map(hold)){
+    if(edge.geomType!=='LINE')continue;
+    const key=JSON.stringify(lineSupport(tuple(edge.startPoint),tuple(edge.endPoint)));
+    supports.set(key,(supports.get(key)??0)+1);
+  }
+  for(const loop of loops){
+    if(loop.id!==region.outerLoopId&&!region.holeLoopIds?.includes(loop.id))continue;
+    for(const {entityId} of loop.edges){
+      const line=lines.get(entityId);
+      if(!line)continue;
+      const key=z=>JSON.stringify(lineSupport([...line.startMm,z],[...line.endMm,z]));
+      if(supports.get(key(0))!==1)continue;
+      for(const [side,z] of [['start',0],['end',p.direction*p.distanceMm]]){
+        const k=key(z);
+        names.set(k,names.has(k)?null:contractHash(['profile-line',id,region.id,loop.id,entityId,side]));
+      }
+    }
+  }
+  return names;
 }
 
 // Equal supporting circles alone do not prove that two trims form one rim.
@@ -130,29 +164,42 @@ export function patternRoles(geometry,shape,cad,source,inputs,history){
     // Match once per level, including fused results. A parent role contains the
     // inner member ID; the outer pattern appends its own index, never the
     // intermediate world coordinates. Unsupported or non-unique matches stay null.
-    function derive(feature,result){
+    function derive(feature,result,seed=false){
       if(memo.has(feature))return memo.get(feature);
       const items=result[kind].map(hold),actual=items.map(item=>descriptor(item,cad));
       const keys=actual.map(describe=>describe&&JSON.stringify(describe(identity)));
-      const present=new Map(),index=new Map(),transforms=transfers(feature);
+      const present=new Map(),index=new Map();
       keys.forEach((key,i)=>present.set(key,present.has(key)?null:items[i]));
+      if(seed&&feature.op==='profileExtrude'){
+        const names=profileLineNames(feature,history,inputs,hold);
+        const data={items,actual,roles:keys.map(key=>names.has(key)&&!present.get(key)?null:names.get(key))};
+        memo.set(feature,data);
+        return data;
+      }
+      const transforms=transfers(feature);
       for(const id of feature.refs){
         const base=inputs?.get(id),parent=history?.get(id);
-        if(!base?.wrapped)return {actual,roles:[]};
-        const prior=patternLineage(parent,history)?derive(parent,base):null;
-        const raw=prior?null:base[kind].map(hold);
+        if(!base?.wrapped)return {items,actual,roles:keys.map(()=>null)};
+        const patterned=patternLineage(parent,history);
+        const traceSeed=kind==='edges'&&(seed||feature.op==='pathPattern')&&
+          (parent?.op==='profileExtrude'||carriers.has(parent?.op));
+        const prior=patterned||traceSeed?derive(parent,base,!patterned):null;
+        const raw=prior?.items??base[kind].map(hold);
         const prototypes=prior?.actual??raw.map(item=>descriptor(item,cad));
-        const allowMerge=!prior&&kind==='edges'&&feature.op==='pathPattern'&&feature.params.outputMode==='fuse';
+        const allowMerge=!patterned&&kind==='edges'&&feature.op==='pathPattern'&&feature.params.outputMode==='fuse';
         prototypes.forEach((describe,j)=>{
-          if(!describe)return;
-          const primitive=prior?prior.roles[j]:contractHash(describe(identity));
+          if(!describe||(seed&&raw[j].geomType!=='LINE'))return;
+          // Undefined means an ordinary, unnamed seed primitive. Null marks a
+          // conflict and must never be promoted back into a coordinate key.
+          let primitive=prior?.roles[j];
+          if(!seed&&!patterned&&primitive===undefined)primitive=contractHash(describe(identity));
           transforms.forEach((t,i)=>{
             const key=JSON.stringify(describe(t));
             if(!present.has(key))return;
-            const role=primitive?'pattern:'+contractHash([feature.op,id,i,primitive]):null;
+            const role=primitive?'pattern:'+contractHash([feature.op,id,i,primitive]):primitive;
             const previous=index.get(key);
             if(!previous)index.set(key,{role,station:t,arc:allowMerge?raw[j]:null});
-            else if(previous.role!==role)previous.role=null;
+            else if(seed||previous.role!==role)previous.role=null;
             else if(feature.op==='pathPattern'){
               if(!allowMerge||previous.station!==t||!mergedRim(previous.arc,raw[j],present.get(key),cad))previous.role=null;
               previous.arc=null; // A third contributor is always ambiguous.
@@ -162,10 +209,11 @@ export function patternRoles(geometry,shape,cad,source,inputs,history){
       }
       const roles=keys.map(key=>index.get(key)?.role),seen=new Set(),duplicates=new Set();
       for(const role of roles){
+        if(!role)continue;
         if(seen.has(role))duplicates.add(role);
         seen.add(role);
       }
-      const data={actual,roles:roles.map(r=>duplicates.has(r)?null:r)};
+      const data={items,actual,roles:roles.map(r=>duplicates.has(r)?null:r)};
       memo.set(feature,data);
       return data;
     }

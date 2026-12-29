@@ -207,6 +207,58 @@ check('a fused path binds two connected sketch semicircles to one rim, never to 
   assert.equal(edgeAt(k,'end',74,5,6,2),-1);
   valid(k,k.activeShape('end'));
 });
+check('a path follows the named extruded line through a union and seed shift, but rejects its replacement',async k=>{
+  function profile(width,frontId='front'){
+    const points=[[1,1],[width,1],[width,4],[1,4]];
+    const entities=points.map((startMm,i)=>({id:i?'side'+i:frontId,type:'line',startMm,endMm:points[(i+1)%4]}));
+    return {profileVersion:1,output:'face',entities,
+      loops:[{id:'loop',edges:entities.map(({id:entityId})=>({entityId,reversed:false}))}],
+      regions:[{id:'outside',outerLoopId:'loop',holeLoopIds:[]}]};
+  }
+  const fs=[f('sketch','sketchProfile',profile(6)),
+    f('tooth','profileExtrude',{operation:'newBody',extent:'distance',distanceMm:2,direction:1},['sketch']),
+    f('foot','box',{width:11,depth:6,height:1}),f('union','union',{},['foot','tooth']),
+    f('seed','transform',{x:0},['union']),
+    f('arr','pathPattern',{segments:[{type:'line',points:[[0,0,0],[36,0,0]]}],count:5,outputMode:'fuse'},['seed'])];
+  const front=(id,shift,width,h)=>{
+    const edges=k.shapes.get(id).edges;
+    try{return edges.findIndex(e=>{
+      if(e.geomType!=='LINE')return false;
+      const m=e.pointAt(.5);
+      try{
+        const [x,y,z]=m.toTuple();
+        return Math.hypot(x-shift-(1+width)/2,y-1,z-h)<1e-6&&Math.abs(cad.measureLength(e)-(width-1))<1e-6;
+      }finally{m.delete();}
+    });}finally{edges.forEach(e=>e.delete());}
+  };
+  await commit(k,doc(fs));
+  const edgeIds=[front('arr',27,6,2)];
+  const ticket=captureViewportSelectionReferences(k.activeShape('arr'),cad,{bodyId:'arr',kind:'edge',ids:edgeIds},k);
+  assert.equal(ticket.status,'captured');
+  // A second tooth contributing precisely the same edge invalidates ownership.
+  const history=new Map(k.patternSources),shapes=new Map(k.shapes);
+  history.set('second',{...history.get('tooth')});
+  shapes.set('second',shapes.get('tooth'));
+  history.set('union',{...history.get('union'),refs:['foot','tooth','second']});
+  const shared=patternRoles(geom(k,'arr'),shapes.get('arr'),cad,fs.at(-1),shapes,history).edges[edgeIds[0]];
+  assert.equal(shared.role,null);assert.equal(shared.exact,null);
+  const saved=await commit(k,doc([...fs,f('end','chamfer',{edgeIds,distance:.4},['arr'])]));
+  const original=k.activeShape('end');
+  await assert.rejects(edit(k,saved,rows=>{rows[0].params=profile(6,'replacement');}),{code:'STALE_REFERENCE'});
+  assert.equal(k.activeShape('end'),original);
+  for(const [width,h,dx] of [[6,2.6,0],[7,2,0],[6,2,9]]){
+    const edited=await edit(k,saved,rows=>{
+      rows[0].params=profile(width);rows[1].params.distanceMm=h;rows[4].params.x=dx;
+    });
+    const desired=front('arr',27+dx,width,h);
+    assert.ok(desired>=0);
+    assert.deepEqual(edited.features.at(-1).params.edgeIds,[desired]);
+    assert.deepEqual(resolveViewportSelectionReferences(k.shapes.get('arr'),cad,ticket,k).selection.ids,[desired]);
+    assert.equal(front('end',27+dx,width,h),-1);
+    if(dx)assert.ok(front('end',27,width,h)>=0);
+    valid(k,k.activeShape('end'));
+  }
+});
 check('a repeated boss retains the selected top face on both groove and extrusion',async k=>{
   for(const op of ['faceGroove','faceExtrude']){
     const fs=linear(14,true);
