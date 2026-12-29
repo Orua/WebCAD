@@ -10,6 +10,7 @@ const sweepFields=[
   pathType,points,
   ['segments','连续线弧段（2–64 段，JSON）',advancedFields.pathPattern.find(([key])=>key==='segments')[2],'json'],
   ['closed','分段路径闭合',false,'boolean'],
+  ['transitionMode','折角过渡','auto',['auto','right','round','transformed']],
   ['spineKind','脊线类型','polyline',['polyline','bspline']],
   ['spinePoints','脊线点 X,Y,Z（2–128 点，mm）','0,0,0\n3,0,0\n30,0,0','points3'],
   ['stationCount','站数（2–64）',5,'count'],
@@ -41,6 +42,7 @@ export const profileFields=[
 const choices={
   pathType:{arc:'三点圆弧',spline:'样条曲线',segments:'连续线弧段',spine:'脊线（变截面）',sections:'有序截面'},
   section:{round:'圆形',ellipse:'椭圆',roundedRectangle:'圆角扁带',chamferedSquare:'倒角方线'},
+  transitionMode:{auto:'自动（开放随形，闭合直角）',right:'直角相交 · right',round:'圆滑过渡 · round',transformed:'随形 · transformed'},
   spineKind:{polyline:'折线',bspline:'B 样条'},
   distribution:{uniform:'按参数均分',arcLength:'按弧长',curvature:'按曲率加密'},
   rollMode:{absolute:'绝对角（相对未滚转标架）',incremental:'逐站累加'},
@@ -105,7 +107,7 @@ function visibleFields(op,c){
       if(c.spineKind.value==='bspline')show('tolerance');
     }else if(mode==='sections')show('stations','loftDegree');
     else{
-      if(mode==='segments')show('segments','closed');
+      if(mode==='segments')show('segments','closed','transitionMode');
       else show('points');
       if(mode==='spline')show('tolerance');
       show('section');
@@ -132,7 +134,7 @@ function hintText(op,c){
     (c.lawSampling.value==='preserveKnots'?'关键点占用站数，间距可能不等。':'')+'不扭转请填 0°。';
   if(c.pathType.value==='sections')return '按顺序给出截面中心、法向、宽度方向、宽和厚。';
   const shape=c.section.value;
-  return (c.pathType.value==='segments'?segments:c.pathType.value==='arc'?'依次输入起点、弧上点和终点。':'依次输入 3–30 个样条点。')+
+  return (c.pathType.value==='segments'?segments+'有尖角时请选择直角相交或圆滑过渡。':c.pathType.value==='arc'?'依次输入起点、弧上点和终点。':'依次输入 3–30 个样条点。')+
     (shape==='round'?'':'斜面路径请指定放置前的法向，所有点须共面。')+
     (shape==='roundedRectangle'?'宽沿平面法向，厚沿径向。':shape==='ellipse'?'宽沿径向，厚沿平面法向。':'');
 }
@@ -144,7 +146,9 @@ export function mountPathForm(form,op,{addField,readParams,element},base){
   const hint=element('p',{class:'property-footnote wide'});
   for(const spec of specs){
     const [key,,,kind]=spec;
-    const input=kind==='law'?lawField(form,spec,base,element):addField(form,spec,values[key]);
+    // A patch cannot remove an explicit choice from the stored recipe.
+    const displaySpec=key==='transitionMode'&&base?.transitionMode?[key,spec[1],base.transitionMode,kind.slice(1)]:spec;
+    const input=kind==='law'?lawField(form,spec,base,element):addField(form,displaySpec,values[key]);
     if(choices[key])for(const option of input.options)option.textContent=choices[key][option.value];
     if(key==='stationCount')input.max='64';
     if(key==='loftDegree'){input.min='2';input.max='8';}
@@ -180,6 +184,7 @@ export function mountPathForm(form,op,{addField,readParams,element},base){
     // Read only visible changes. The command service merges the patch with the saved feature.
     const selected=specs.filter(([key,,,kind])=>active(key)&&kind!=='law'&&changed(key));
     const patch=readParams(form,selected);
+    if(patch.transitionMode==='auto')delete patch.transitionMode;
     if(op==='curveSweep'&&controls.pathType.value==='spine'){
       const {spinePoints,spineKind,stationCount,distribution}=patch;
       if(stationCount>64)throw Error('脊线站数须为 2–64 的整数。');

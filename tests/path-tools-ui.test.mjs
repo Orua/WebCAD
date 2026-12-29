@@ -74,6 +74,36 @@ const strip={section:'roundedRectangle',sectionWidth:4,sectionDepth:2,sectionCor
 const pattern={segments,count:5,closed:false,orientation:'tangent',planeNormal:normal,outputMode:'compound'};
 const extrude={operation:'newBody',extent:'toPlane',direction:1,planePoint:[0,0,3],planeNormal:normal,allowanceMm:0};
 
+test('segment corner choices round-trip without changing implicit open and closed defaults',()=>{
+  const {set,read,inputs}=formFor('curveSweep');
+  assert.equal(inputs.transitionMode.disabled,true);
+  const a=63*Math.PI/180,y=-Math.sin(a),z=Math.cos(a);
+  const path=[{type:'line',points:[[-13,0,0],[0,0,0]]},{type:'line',points:[[0,0,0],[0,12*z,-12*y]]}];
+  set({pathType:'segments',segments:JSON.stringify(path),section:'roundedRectangle',sectionWidth:7,
+    sectionDepth:2.4,sectionCornerRadius:.42,usePlaneNormal:true,planeNormalY:y,planeNormalZ:z});
+  assert.equal(inputs.transitionMode.disabled,false);
+  assert.ok(!Object.hasOwn(read(),'transitionMode'));
+  set({closed:true});
+  assert.ok(!Object.hasOwn(read(),'transitionMode'));
+  set({closed:false});
+  for(const transitionMode of ['right','round','transformed']){
+    set({transitionMode});
+    const params=read();
+    assert.equal(params.transitionMode,transitionMode);
+    assert.deepEqual(params.segments,path);
+    validateOperationExample('curveSweep',params);
+    const edit=formFor('curveSweep',params);
+    assert.equal(edit.inputs.transitionMode.value,transitionMode);
+    assert.ok(!edit.inputs.transitionMode.options.some(o=>o.value==='auto'));
+    assert.deepEqual(edit.read(),{});
+    const next=transitionMode==='round'?'right':'round';
+    edit.set({transitionMode:next});
+    assert.deepEqual(edit.read(),{transitionMode:next});
+  }
+  set({pathType:'arc'});
+  assert.ok(!Object.hasOwn(read(),'transitionMode'));
+});
+
 test('A: spine controls use station objects, sections use arrays and hidden inputs never leak',()=>{
   const {inputs,set,read}=formFor('curveSweep');
   validateOperationExample('curveSweep',read());
