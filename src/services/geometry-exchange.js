@@ -147,14 +147,18 @@ export function installCompiledCandidate(document,{manifest,bytes,context,recipe
 // Local BReps baked before these solver and member-binding changes can be
 // valid solids yet contain the wrong material. Revise only affected branches,
 // including their downstream machining. Native snapshot hashes stay separate.
-const revisedSolvers=new Set(['curveSweep','profileExtrude','fittedSurface','gordonSurface','variableBridge',
+const revisedSolvers=new Set(['profileExtrude','fittedSurface','gordonSurface','variableBridge',
  'linearPattern','circularPattern','pathPattern']);
+const checkedSolvers=new Set(['curveSweep','profileSweep','holeWizard','cut','projectedGroove','slopeContinue',
+ 'surfaceFill','guidedLoft','joinSurfaces','flattenFace']);
 export function localCheckpointFingerprint(document,featureId,consumerKernelBuildId=LOCAL_KERNEL_BUILD_ID){
  const byId=new Map(document.features.map(f=>[f.id,f])),seen=new Set(),artifacts=[];
  const visit=id=>{if(seen.has(id))return;seen.add(id);const row=byId.get(id);if(!row)throw serviceError('STALE_REFERENCE','检查点引用不存在');for(const ref of row.refs||[])visit(ref);if(id!==featureId&&row.compiledCheckpoint)artifacts.push([id,row.compiledCheckpoint.artifactSha256,row.compiledCheckpoint.kernelBuildId,row.compiledCheckpoint.semanticVersion]);};visit(featureId);
- const revised=[...seen].some(id=>revisedSolvers.has(byId.get(id).op)||(id!==featureId&&byId.get(id).op==='cut'));
+ const ops=[...seen].map(id=>byId.get(id).op);
+ const solverRevision=ops.some(op=>checkedSolvers.has(op))?'bounded-surface-3':
+   ops.some(op=>revisedSolvers.has(op))?'path-surface-2':null;
  return contractHash({recipe:geometryRecipeFingerprint(document,featureId,consumerKernelBuildId),upstreamArtifacts:artifacts,
-  semanticVersion:LOCAL_REBUILD_SEMANTICS,...(revised?{solverRevision:'path-surface-2'}:{})});
+  semanticVersion:LOCAL_REBUILD_SEMANTICS,...(solverRevision?{solverRevision}:{})});
 }
 export function compiledCheckpointBytes(document,feature,sourceBytes){
  const c=feature.compiledCheckpoint;if(!c)return null;

@@ -3222,6 +3222,9 @@
     },
     {
       "operation": "mirror",
+      "sourcePaths": [
+        "src/work-frame.js"
+      ],
       "semanticVersion": "1.2.0",
       "localImpact": "Deterministic seed perturbation and source-linked numeric recipe overrides, preserving creation placement",
       "servicesImpact": "none; local mirror operation unchanged in routing",
@@ -3230,7 +3233,8 @@
       "documentImpact": "Seed and overrides replay from current source recipe; undo/save retain params",
       "cacheImpact": "Full params and source geometry signature invalidate derived mirror",
       "requiredTests": [
-        "tests/mirror-variation.test.mjs"
+        "tests/mirror-variation.test.mjs",
+        "tests/work-frame.test.mjs"
       ],
       "schemaFiles": [],
       "targetedTests": [],
@@ -3263,7 +3267,8 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/manufacturing/hole-wizard.js"
       ],
       "localImpact": "Exact plain, counterbore, or countersink hole with flat or angled blind drill point",
       "servicesImpact": "Local execution; no Services algorithm change",
@@ -3272,7 +3277,8 @@
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/hole-wizard.test.mjs"
       ],
       "manualChecks": []
     },
@@ -3456,7 +3462,9 @@
         "src/cad-kernel.js",
         "src/editor-actions.js",
         "services/WebCADServices/native/occt-worker",
-        "services/WebCADServices/src/WebCADServices.Runtime"
+        "services/WebCADServices/src/WebCADServices.Runtime",
+        "src/modeling/face-origins.js",
+        "src/workbench/hole-rim.js"
       ],
       "schemaFiles": [
         "contracts/services/v1/execution-routing.json"
@@ -3845,7 +3853,8 @@
         "tests/path-tools-history.test.mjs",
         "tests/operation-contract.test.mjs",
         "tests/local-checkpoint.test.mjs",
-        "tests/rebuild-pool.test.mjs"
+        "tests/rebuild-pool.test.mjs",
+        "tests/robust-union.test.mjs"
       ],
       "manualChecks": []
     },
@@ -4117,7 +4126,9 @@
       "sourcePaths": [
         "src/cad-kernel.js",
         "src/operation-catalog.js",
-        "src/operation-registry.js"
+        "src/operation-registry.js",
+        "src/modeling/profiles/profile-solid-features.js",
+        "src/modeling/sweep-intersections.js"
       ],
       "localImpact": "Sweep a saved exact planar section, retaining Face holes, along one saved exact open or closed path, with explicit material result",
       "servicesImpact": "Shared Services routing and capability checks apply",
@@ -4126,7 +4137,8 @@
       "documentImpact": "Feature recipe and referenced source bodies retained by the document authority",
       "cacheImpact": "Feature signature/render cache and static contract hashes",
       "requiredTests": [
-        "tests/operation-contract.test.mjs"
+        "tests/operation-contract.test.mjs",
+        "tests/profile-solid-features.test.mjs"
       ],
       "manualChecks": []
     },
@@ -4585,6 +4597,9 @@
     },
     {
       "operation": "guidedLoft",
+      "sourcePaths": [
+        "src/loft-guided.js"
+      ],
       "semanticVersion": "guidedLoft-1",
       "localImpact": "Four exact B-spline patches per interval with framed boundary rails; G1/G2 bound to actual current source jets",
       "servicesImpact": "none; fixed local WASM",
@@ -4844,7 +4859,8 @@
         "src/surface-repair.js",
         "src/workbench/match-patch-rims.js",
         "src/workbench/local-region.js",
-        "src/workbench/model-guide.js"
+        "src/workbench/model-guide.js",
+        "src/workbench/hole-rim.js"
       ],
       "localImpact": "Preserve raw Boolean topology on revolution surfaces, reject an empty cut before volume integration, sew a closed single-face shell, and match patch rims by geometric projection. Synchronize the shared edge parameterization on retained aperture faces when a fitted patch needs it.",
       "servicesImpact": "Existing local WASM and workbench execution paths.",

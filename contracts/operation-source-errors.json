@@ -211,7 +211,8 @@
       "tests/path-tools-history.test.mjs",
       "tests/operation-contract.test.mjs",
       "tests/local-checkpoint.test.mjs",
-      "tests/rebuild-pool.test.mjs"
+      "tests/rebuild-pool.test.mjs",
+      "tests/robust-union.test.mjs"
     ],
     "codes": [
       "CONTINUITY_UNSUPPORTED",

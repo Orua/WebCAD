@@ -9,6 +9,17 @@ import {encodeProjectV4,decodeProject} from '../src/project-container.js';
 import {hasSurfaceSolveReport} from '../src/local-checkpoint-reports.js';
 import {contractHash} from '../src/contracts/operation-schema.js';
 import {geometryRecipeFingerprint,localCheckpointFingerprint,LOCAL_REBUILD_SEMANTICS} from '../src/services/geometry-exchange.js';
+test('solver guards reject old baked shapes and their descendants without expiring unchanged branches',()=>{
+  for(const op of ['profileSweep','curveSweep','holeWizard','cut','projectedGroove','guidedLoft','surfaceFill','slopeContinue','joinSurfaces','flattenFace','gordonSurface','box']){
+    const d={imports:{},features:[{id:'raw',op,params:{},refs:[]},{id:'m',op:'transform',params:{x:1},refs:['raw']}]};
+    for(const id of ['raw','m']){
+      const revised=op==='curveSweep'||op==='gordonSurface'||(id==='m'&&op==='cut');
+      const old=contractHash({recipe:geometryRecipeFingerprint(d,id),upstreamArtifacts:[],semanticVersion:LOCAL_REBUILD_SEMANTICS,
+        ...(revised?{solverRevision:'path-surface-2'}:{})});
+      assert.equal(localCheckpointFingerprint(d,id)===old,['gordonSurface','box'].includes(op),op+'/'+id);
+    }
+  }
+});
 
 test('pre-revision local BReps and their machined descendants rebuild without invalidating unrelated solids',async()=>{
   const oc=await init({wasmBinary:fs.readFileSync(new URL('../node_modules/replicad-opencascadejs/dist/replicad_single.wasm',import.meta.url))});
